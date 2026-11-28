@@ -164,7 +164,7 @@ export function absentText(meta, camp = false) {
 }
 
 // Règle de couleur demandée mais absente du fichier publié (collecte antérieure à l'option).
-export const NOCAMP_TEXT = L('Règle de couleur indisponible : le jeu Élite publié date d’avant cette option (elle arrivera avec la prochaine collecte). Décochez-la dans ⚙ Réglages pour voir toutes les parties.', 'Colour rule unavailable: the published Elite dataset predates this option (it will come with the next collection). Untick it in ⚙ Settings to see all games.');
+export const NOCAMP_TEXT = L('Règle de couleur indisponible : le jeu Élite publié date d’avant cette option (elle arrivera avec la prochaine collecte). Décoche-la dans ⚙ Réglages pour voir toutes les parties.', 'Colour rule unavailable: the published Elite dataset predates this option (it will come with the next collection). Untick it in ⚙ Settings to see all games.');
 export const CAMP_LABEL = L('mon camp seulement', 'my side only');
 
 export const SOURCE_LABELS = { direct: L('mise à jour continue (branche donnees-elite)', 'continuous updates (donnees-elite branch)'), site: L('copie publiée avec le site', 'copy published with the site') };

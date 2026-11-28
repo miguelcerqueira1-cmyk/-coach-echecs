@@ -59,7 +59,7 @@ export function seuilAutreCoup(entry, color) {
   return Math.max(50, Math.min(150, mine - 60));
 }
 
-const ART = { p: 'votre pion', n: 'votre Cavalier', b: 'votre Fou', r: 'votre Tour', q: 'votre Dame' };
+const ART = { p: 'ton pion', n: 'ton Cavalier', b: 'ton Fou', r: 'ta Tour', q: 'ta Dame' };
 const ART_EN = { p: 'your pawn', n: 'your knight', b: 'your bishop', r: 'your rook', q: 'your queen' };
 
 // Raison affichée dans la bulle d'un coup refusé. Uniquement des faits : le piège de la fiche

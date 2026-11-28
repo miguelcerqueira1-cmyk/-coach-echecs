@@ -81,7 +81,7 @@ export const VERDICT_TEXT = langue() === 'en' ? {
 } : {
   repertoire: '✔ Coup du répertoire',
   bon: '✔ Bon coup (le moteur est d’accord)',
-  'bon-hors-fiche': '✔ Bon coup, mais ce n’est pas celui de votre répertoire',
+  'bon-hors-fiche': '✔ Bon coup, mais ce n’est pas celui de ton répertoire',
   inconnu: '✔ Coup joué',
   imprecision: '≈ Imprécision',
   erreur: '✘ Erreur',

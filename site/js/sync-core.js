@@ -65,7 +65,7 @@ export async function dechiffrer(texte, code) {
   let bytes;
   try { bytes = new Uint8Array(await subtle().decrypt({ name: 'AES-GCM', iv: deb64(iv) }, await cle(code), deb64(ct))); } catch { throw new Error('Code de synchronisation incorrect (déchiffrement impossible).'); }
   if (gz === '1') {
-    if (typeof DecompressionStream === 'undefined') throw new Error('Ce navigateur ne sait pas décompresser ces données : mettez-le à jour.');
+    if (typeof DecompressionStream === 'undefined') throw new Error('Ce navigateur ne sait pas décompresser ces données : mets-le à jour.');
     bytes = await transformer(bytes, DecompressionStream);
   }
   return JSON.parse(td.decode(bytes));

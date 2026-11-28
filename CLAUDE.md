@@ -13,9 +13,9 @@ bugs connus sont dans `STATE.md`.** Ne pas recopier de code ici.
 
 ## Chantier en cours (détail et prochaine étape : `STATE.md`)
 
-Aucun chantier en cours (2026-11-28 : fiches + « Pourquoi » des 29 ouvertures, vidéos, ouverture reconnue en direct,
-« qui prend l'avantage », accueil du premier lancement : tout est fait). Le prochain est à choisir avec
-l'utilisatrice (pistes dans `STATE.md`).
+Plan « vu par un débutant » en 6 étapes, une à la fois (accueil, conseiller d'ouvertures, pages publiques, parcours
+débutant, objectif + rappels, partage) : avancement et prochaine étape dans `STATE.md`. Ton du site : « tu » partout
+(pages légales exceptées).
 
 ## Le projet en deux lignes
 

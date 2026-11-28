@@ -26,7 +26,9 @@ test('répertoires : 29, quatre groupes, racines légales, fiches gratuites exis
   }
   const ids = new Set(LIGNES.map((e) => e.id));
   for (const id of FICHES_GRATUITES) assert.ok(ids.has(id), id);
-  assert.deepEqual(FICHES_GRATUITES, ['gd-orthodoxe', 'ita-giuoco-piano', 'esp-fermee', 'lon-classique', 'eco-fc5', 'cat-fermee', 'vie-gambit', 'sm-accepte', 'ang-sicilienne-inversee', 'ck-classique', 'ck-avance-short', 'e5-italienne', 'sic-taimanov', 'fr-avance', 'scan-da5', 'pirc-classique', 'ale-moderne', 'phi-hanham', 'naj-anglaise', 'dragon-yougoslave', 'kid-classique', 'gdrn-orthodoxe', 'cl-c5-db6', 'grun-echange', 'ben-moderne', 'bogo-de7', 'hol-leningrad', 'nimzo-rubinstein', 'ca-dragon-inverse', 'cr-kia']);
+  // 3 fiches gratuites par ouverture (décision du 2026-11-28) ; la fiche du piège de l’accueil en fait partie.
+  for (const r of Object.values(REPERTOIRES)) assert.equal(r.gratuites.length, 3, r.id);
+  assert.ok(FICHES_GRATUITES.includes('vie-fc4-cxe4'));
   // Une fiche gratuite appartient à son répertoire ; un répertoire avec contenu en a au moins une.
   for (const r of Object.values(REPERTOIRES)) {
     for (const id of r.gratuites) assert.equal(LIGNES.find((e) => e.id === id).rep, r.id);
@@ -80,7 +82,7 @@ test('sortie de répertoire générique : Sicilienne, et plusieurs répertoires 
   const d2 = repertoireDeviation(g2, entries, ['gd', 'londres']);
   assert.equal(d2.rep, 'londres');
   assert.equal(d2.who, 'adversaire');
-  assert.match(alertePgn(g2, d2).texte, /l’adversaire quitte vos fiches/);
+  assert.match(alertePgn(g2, d2).texte, /l’adversaire quitte tes fiches/);
   // 1.e4 avec les Blancs alors que le répertoire Blancs commence par 1.d4 : hors répertoire.
   assert.equal(repertoireDeviation({ san: ['e4', 'e5'], color: 'w' }, entries, ['gd', 'londres']).rep, null);
   // 1…e5 contre 1.e4 avec la Sicilienne : sortie dès le 1er coup, avec le rappel du répertoire.

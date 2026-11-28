@@ -90,9 +90,9 @@ export class ChoixPage {
     this.el.innerHTML = `<div class="choix">
       <ol class="choix-steps" aria-label="${L('Étapes', 'Steps')}">${this.etapes.map((id, i) => `<li class="${i === this.step ? 'on' : i < this.step ? 'done' : ''}">${i + 1}. ${esc(GROUPES[id]?.titre || TITRES_ROUTINE[id])}</li>`).join('')}</ol>
       ${g ? `<h2 data-choix-q>${esc(g.question)}</h2>
-      <p class="small muted">${L('Un ou plusieurs choix, ou aucun : passez l’étape. Les ouvertures « bientôt » sont en préparation (fiches vérifiées par Stockfish avant publication).', 'One or more choices, or none: skip the step. Openings marked “soon” are in preparation (lines checked by Stockfish before publication).')}</p>
+      <p class="small muted">${L('Un ou plusieurs choix, ou aucun : passe l’étape. Les ouvertures « bientôt » sont en préparation (fiches vérifiées par Stockfish avant publication).', 'One or more choices, or none: skip the step. Openings marked “soon” are in preparation (lines checked by Stockfish before publication).')}</p>
       <div class="choix-grid">${parGroupe(g.id).map(card).join('')}</div>` : this.routineHtml(etape)}
-      ${derniereOuverture ? `<p class="small choix-recap">${L('Votre répertoire :', 'Your repertoire:')} ${resume.length ? `<strong>${resume.map(esc).join(' · ')}</strong>` : `<span class="muted">${L('aucune ouverture choisie pour l’instant', 'no opening chosen yet')}</span>`}</p>` : ''}
+      ${derniereOuverture ? `<p class="small choix-recap">${L('Ton répertoire :', 'Your repertoire:')} ${resume.length ? `<strong>${resume.map(esc).join(' · ')}</strong>` : `<span class="muted">${L('aucune ouverture choisie pour l’instant', 'no opening chosen yet')}</span>`}</p>` : ''}
       <p class="error-text small" data-choix-err role="alert">${esc(this.error)}</p>
       <div class="actions choix-nav">
         ${this.step ? `<button type="button" data-choix-prev>${L('← Retour', '← Back')}</button>` : ''}
@@ -116,7 +116,7 @@ export class ChoixPage {
     }));
     this.el.querySelector('[data-choix-prev]')?.addEventListener('click', () => { this.step--; this.error = ''; this.render(); });
     this.el.querySelector('[data-choix-next]').addEventListener('click', () => {
-      if (derniereOuverture && !this.sel.size) { this.error = L('Choisissez au moins une ouverture.', 'Choose at least one opening.'); this.render(); return; }
+      if (derniereOuverture && !this.sel.size) { this.error = L('Choisis au moins une ouverture.', 'Choose at least one opening.'); this.render(); return; }
       if (etape === 'jeu' && (!this.profil.sites.length || !this.profil.cadences.length)) { this.error = L('Choisis au moins un site et une cadence.', 'Choose at least one site and one time control.'); this.render(); return; }
       if (!last) { this.step++; this.error = ''; this.render(); window.scrollTo(0, 0); return; }
       try {

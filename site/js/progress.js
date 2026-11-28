@@ -2,7 +2,7 @@
 // - lignes : lignes complètes rejouées (module « Lignes ») ;
 // - drills : punitions chronométrées (module « Anti-trash ») ;
 // - jours : jours d'entraînement (série 🔥) ;
-// - sorties : sorties de répertoire repérées dans vos vraies parties (« Mes parties »).
+// - sorties : sorties de répertoire repérées dans tes vraies parties (« Mes parties »).
 // La maîtrise d'une fiche combine la révision espacée de ses positions (70 %) et la
 // réussite aux exercices de cette fiche (30 %) ; sans exercice, seules les positions comptent.
 import { key } from './training-core.js';

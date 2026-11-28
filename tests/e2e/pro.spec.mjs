@@ -23,7 +23,9 @@ test('formule gratuite : marque, 3 variantes ouvertes, contenu Pro verrouillé, 
   // Répertoire : la ligne principale est ouverte, une autre fiche est verrouillée.
   await page.goto('./#/repertoire');
   await expect(page.locator('tr[data-id="gd-orthodoxe"]:not([data-locked]) [data-test="gd-orthodoxe"]')).toBeVisible();
-  const locked = page.locator('tr[data-id="gd-echange"][data-locked]');
+  // 3 fiches gratuites par ouverture : gd-orthodoxe, gd-ff4, gd-echange ; la Tarrasch est Pro.
+  await expect(page.locator('tr[data-id="gd-echange"]:not([data-locked])')).toBeVisible();
+  const locked = page.locator('tr[data-id="gd-tarrasch"][data-locked]');
   await expect(locked).toContainText('🔒 Pro');
   await expect(locked.locator('[data-test]')).toHaveCount(0);
   await locked.locator('[data-unlock]').click();
@@ -47,7 +49,7 @@ test('formule gratuite : marque, 3 variantes ouvertes, contenu Pro verrouillé, 
   await dlg.locator('[data-pro-close]').click();
   await page.click('[data-tuile="apprendre"]');
   await page.click('[data-course="gd"]');
-  await expect(page.locator('[data-lesson="gd-echange"]')).toHaveText('🔒 Pro');
+  await expect(page.locator('[data-lesson="gd-tarrasch"]')).toHaveText('🔒 Pro');
   await page.click('[data-lesson="gd-orthodoxe"]');
   await expect(page.locator('[data-panel]')).toContainText('Nom officiel');
 });

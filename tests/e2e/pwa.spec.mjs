@@ -99,7 +99,7 @@ test('hors connexion : Moteur (Stockfish), Répertoire et Entraînement après u
   await page.goto('./#/entrainement');
   await page.click('#page-entrainement [data-tuile="entrainer"]');
   await page.click('#page-entrainement [data-lines]');
-  await expect(page.locator('#page-entrainement [data-status]')).toContainText('À vous', { timeout: 15000 });
+  await expect(page.locator('#page-entrainement [data-status]')).toContainText('À toi', { timeout: 15000 });
 
   await context.setOffline(false);
   expect(errors).toEqual([]);

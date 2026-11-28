@@ -63,7 +63,7 @@ test('parcours complet @smoke : conseil → coup confirmé → réponse adverse 
   let s = await waitAdvice(page);
   expect(s.ply).toBe(0);
   expect(s.depth).toBeGreaterThan(5);
-  await expect(page.locator('#turn-banner')).toContainText('À vous de jouer');
+  await expect(page.locator('#turn-banner')).toContainText('À toi de jouer');
   await expect(page.locator('#advice')).toContainText('Coup conseillé par le moteur');
   await expect(page.locator('.board-arrows line.arrow-best')).toHaveCount(1);
   // La recommandation n'est pas jouée tant qu'elle n'est pas confirmée.
@@ -183,7 +183,7 @@ test('import PGN puis export PGN identique', async ({ page }) => {
   await newGame(page, { source: 'pgn', text: pgn, color: 'b' });
   const s = await waitAdvice(page);
   expect(s.ply).toBe(8);
-  await expect(page.locator('#turn-banner')).toContainText('Saisissez le coup réellement joué');
+  await expect(page.locator('#turn-banner')).toContainText('Saisis le coup réellement joué');
   await page.click('#btn-export');
   const out = await page.inputValue('#export-pgn');
   expect(out).toContain('1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6');
@@ -320,7 +320,7 @@ test('mode « Indice d’abord » : coup caché jusqu’à « Montrer le coup »
   await page.goto('./');
   const s = await waitAdvice(page);
   const advice = page.locator('#advice');
-  await expect(advice).toContainText('À vous de trouver le meilleur coup');
+  await expect(advice).toContainText('À toi de trouver le meilleur coup');
   await expect(page.locator('.board-arrows line')).toHaveCount(0);
   await expect(advice.locator('.candidates')).toHaveCount(0);
   await expect(page.locator('#optimal')).toContainText('Masqué');
@@ -345,7 +345,7 @@ test('mode « Indice d’abord » : coup caché jusqu’à « Montrer le coup »
   await page.fill('#notation-input', (await page.evaluate(() => window.__coach.state.analysis.advice.best.lan)));
   await page.press('#notation-input', 'Enter');
   await waitAdvice(page);
-  await expect(advice).toContainText('À vous de trouver le meilleur coup');
+  await expect(advice).toContainText('À toi de trouver le meilleur coup');
 });
 
 test('3 coups candidats (MultiPV) : rejoués, notation française, flèches discrètes, position passée', async ({ page }) => {

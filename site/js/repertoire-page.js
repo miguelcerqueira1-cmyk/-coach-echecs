@@ -251,7 +251,7 @@ export class RepertoirePage {
     const name = (e) => `<button type="button" class="link-btn" data-goto="${e.id}">${esc(e.nom)}</button>`;
     if (this.sort === 'eval') {
       const top = list.filter((e) => this.sortValue(e) != null).slice(0, 3);
-      return `<div class="card ranking small"><strong>${L('Meilleure évaluation Stockfish pour vous', 'Best Stockfish evaluation for you')}</strong> ${L(`(fin de la ligne, profondeur ${this.data.moteur.profondeur}) :`, `(end of the line, depth ${this.data.moteur.profondeur}):`)} ${top.map((e) => `${name(e)} (${esc(scoreText(toWhite(e.verification.main, 'w')))})`).join(' · ')}<p class="muted tiny">${L('Évaluation de la position à la fin de la fiche, point de vue des Blancs. Une évaluation moteur n’est pas un taux de victoire.', 'Evaluation of the position at the end of the line, from White’s point of view. An engine evaluation is not a win rate.')}</p></div>`;
+      return `<div class="card ranking small"><strong>${L('Meilleure évaluation Stockfish pour toi', 'Best Stockfish evaluation for you')}</strong> ${L(`(fin de la ligne, profondeur ${this.data.moteur.profondeur}) :`, `(end of the line, depth ${this.data.moteur.profondeur}):`)} ${top.map((e) => `${name(e)} (${esc(scoreText(toWhite(e.verification.main, 'w')))})`).join(' · ')}<p class="muted tiny">${L('Évaluation de la position à la fin de la fiche, point de vue des Blancs. Une évaluation moteur n’est pas un taux de victoire.', 'Evaluation of the position at the end of the line, from White’s point of view. An engine evaluation is not a win rate.')}</p></div>`;
     }
     const withStats = list.map((e) => ({ e, s: this.sortStats(e) })).filter((x) => x.s?.total);
     if (!withStats.length) return `<p class="muted small">${L(`Aucune statistique (${src}) pour ces fiches.`, `No statistics (${src}) for these lines.`)}</p>`;
@@ -261,9 +261,9 @@ export class RepertoirePage {
     const worst = scored.length ? scored.reduce((a, b) => (this.myScore(b.e, b.s) < this.myScore(a.e, a.s) ? b : a)) : null;
     return `<div class="card ranking small">
       <div>📊 <strong>${L('La plus jouée', 'Most played')}</strong> (${src})${L(' :', ':')} ${name(most.e)} — ${most.s.total.toLocaleString(LOC())} ${L('parties', 'games')}</div>
-      ${best ? `<div>🏆 <strong>${L('Meilleur score pour vous', 'Best score for you')}</strong>${L(' :', ':')} ${name(best.e)} — ${p1(this.myScore(best.e, best.s))} (${best.s.total.toLocaleString(LOC())} ${L('parties', 'games')})</div>` : ''}
+      ${best ? `<div>🏆 <strong>${L('Meilleur score pour toi', 'Best score for you')}</strong>${L(' :', ':')} ${name(best.e)} — ${p1(this.myScore(best.e, best.s))} (${best.s.total.toLocaleString(LOC())} ${L('parties', 'games')})</div>` : ''}
       ${worst && worst !== best ? `<div>⚠️ <strong>${L('Score le plus faible', 'Lowest score')}</strong>${L(' :', ':')} ${name(worst.e)} — ${p1(this.myScore(worst.e, worst.s))}</div>` : ''}
-      <p class="muted tiny">${L(`Score = victoires + ½ nulles pour votre camp, dans les parties qui ont atteint la position finale de la fiche (au moins ${SCORE_MIN_GAMES} parties pour le score). Fréquences observées, pas une évaluation.`, `Score = wins + ½ draws for your side, in games that reached the final position of the line (at least ${SCORE_MIN_GAMES} games for the score). Observed frequencies, not an evaluation.`)}</p>
+      <p class="muted tiny">${L(`Score = victoires + ½ nulles pour ton camp, dans les parties qui ont atteint la position finale de la fiche (au moins ${SCORE_MIN_GAMES} parties pour le score). Fréquences observées, pas une évaluation.`, `Score = wins + ½ draws for your side, in games that reached the final position of the line (at least ${SCORE_MIN_GAMES} games for the score). Observed frequencies, not an evaluation.`)}</p>
     </div>`;
   }
 
@@ -376,7 +376,7 @@ export class RepertoirePage {
       <h2>${couleurDe(id) === 'w' ? '♙' : '♟'} ${esc(r.titre)} <span class="badge soon-badge">${L('bientôt', 'soon')}</span></h2>
       <p class="small muted">${esc(r.sousTitre)}</p>
       <p>${L('Les fiches de cette ouverture sont en préparation : chaque piège et chaque punition sera vérifié par Stockfish avant publication.', 'The lines of this opening are being prepared: every trap and every punishment will be checked by Stockfish before publication.')}</p>
-      <p class="small">${L('En attendant, l’<strong>arbre des coups joués</strong> ci-dessous (statistiques Lichess, à votre niveau ou chez les maîtres) et le <strong>Moteur</strong> fonctionnent déjà pour cette ouverture.', 'Meanwhile, the <strong>tree of played moves</strong> below (Lichess statistics, at your level or among masters) and the <strong>Engine</strong> already work for this opening.')}</p>
+      <p class="small">${L('En attendant, l’<strong>arbre des coups joués</strong> ci-dessous (statistiques Lichess, à ton niveau ou chez les maîtres) et le <strong>Moteur</strong> fonctionnent déjà pour cette ouverture.', 'Meanwhile, the <strong>tree of played moves</strong> below (Lichess statistics, at your level or among masters) and the <strong>Engine</strong> already work for this opening.')}</p>
     </section>`;
   }
 
@@ -544,7 +544,7 @@ export class RepertoirePage {
       return `<article class="card trash-card ${kind}">
         <div class="trash-top"><span class="badge">${esc(reps[e.rep].titre)}</span> <span class="badge eco">${esc(e.eco)}</span> ${v?.ok ? `<span class="badge ok">✔ Stockfish${L(' :', ':')} ${esc(fin)}</span>` : ''}</div>
         <h3>${esc(e.nom)}</h3>
-        <p class="trash-move">${kind === 'punition' ? L('Coup adverse', 'Opponent’s move') : L('Votre erreur à éviter', 'Your mistake to avoid')}${L(' :', ':')} <mark>${esc(no)} ${esc(sanFr(err))} ?</mark></p>
+        <p class="trash-move">${kind === 'punition' ? L('Coup adverse', 'Opponent’s move') : L('Ton erreur à éviter', 'Your mistake to avoid')}${L(' :', ':')} <mark>${esc(no)} ${esc(sanFr(err))} ?</mark></p>
         <p class="small"><strong>${kind === 'punition' ? L('Réfutation immédiate', 'Immediate refutation') : L('Sanction', 'Penalty')}${L(' :', ':')}</strong> <span class="line">${markedLineHtml(c.san, -1, c.marked + 1) || '—'}</span></p>
         <p class="small">${esc(c.texte)}</p>
         <div class="actions"><button type="button" class="primary small-btn" data-test-claim="${e.id}:${kind}">▶ ${L('Tester', 'Test')}</button>
@@ -557,7 +557,7 @@ export class RepertoirePage {
         <div class="actions"><button type="button" class="primary small-btn" data-test="${e.id}">▶ ${L('Tester', 'Test')}</button><button type="button" class="link-btn" data-goto="${e.id}">${L('Voir la fiche', 'View the line')}</button></div>
       </article>`);
     return `<section class="trash">
-      <p class="small">${L('Coups bizarres fréquents en Blitz autour de 1000 Elo : sorties de Dame précoces, gambits douteux, poussées de pions hâtives, et vos propres réflexes perdants. Chaque réfutation est vérifiée par Stockfish.', 'Odd moves common in Blitz around 1000 Elo: early queen sorties, dubious gambits, hasty pawn pushes, and your own losing reflexes. Every refutation is checked by Stockfish.')}</p>
+      <p class="small">${L('Coups bizarres fréquents en Blitz autour de 1000 Elo : sorties de Dame précoces, gambits douteux, poussées de pions hâtives, et tes propres réflexes perdants. Chaque réfutation est vérifiée par Stockfish.', 'Odd moves common in Blitz around 1000 Elo: early queen sorties, dubious gambits, hasty pawn pushes, and your own losing reflexes. Every refutation is checked by Stockfish.')}</p>
       <h2>${L('Coups adverses à punir', 'Opponent moves to punish')} (${punitions.length})</h2><div class="trash-grid">${punitions.map((e) => card(e, 'punition')).join('') || `<p class="muted">${L('Aucun.', 'None.')}</p>`}</div>
       ${loufoques.length ? `<h2>${L('Coups atypiques sans réfutation forcée', 'Unusual moves without a forced refutation')} (${loufoques.length})</h2><p class="muted small">${L('Le moteur les juge inférieurs mais sans punition tactique immédiate : jouer simplement le plan indiqué.', 'The engine rates them as inferior but with no immediate tactical punishment: simply play the plan given.')}</p><div class="trash-grid">${loufoques.map(plain).join('')}</div>` : ''}
       <h2>${L('Pièges à ne pas commettre', 'Traps not to fall into')} (${pieges.length})</h2><div class="trash-grid">${pieges.map((e) => card(e, 'piege')).join('') || `<p class="muted">${L('Aucun.', 'None.')}</p>`}</div>
@@ -648,7 +648,7 @@ export class RepertoirePage {
     const toggle = `<div class="seg"><button type="button" data-tree-src="niveau" aria-selected="${src === 'niveau'}">${L('Mon niveau', 'My level')}</button><button type="button" data-tree-src="maitres" aria-selected="${src === 'maitres'}">${L('Maîtres', 'Masters')}</button><button type="button" data-tree-src="elite" aria-selected="${src === 'elite'}">${L('Élite blitz/rapide', 'Elite blitz/rapid')}</button></div>`;
     const titre = `<h2>${L('Arbre des coups joués', 'Tree of played moves')}</h2>`;
     if (!this.tree) {
-      return `${titre}${toggle}<p class="muted small">${L('Touchez « Arbre des coups joués » sur une fiche, ou', 'Tap “Tree of played moves” on a line, or')} <button type="button" class="link-btn" data-tree-root>${L('partez de la racine du répertoire', 'start from the root of the repertoire')}</button>${L(', pour explorer tous les coups réellement joués — à votre niveau (coups loufoques compris), chez les maîtres ou chez les meilleurs joueurs blitz/rapide en ligne.', ', to explore every move actually played — at your level (odd moves included), among masters or among the best online blitz/rapid players.')}</p>`;
+      return `${titre}${toggle}<p class="muted small">${L('Touche « Arbre des coups joués » sur une fiche, ou', 'Tap “Tree of played moves” on a line, or')} <button type="button" class="link-btn" data-tree-root>${L('pars de la racine du répertoire', 'start from the root of the repertoire')}</button>${L(', pour explorer tous les coups réellement joués — à ton niveau (coups loufoques compris), chez les maîtres ou chez les meilleurs joueurs blitz/rapide en ligne.', ', to explore every move actually played — at your level (odd moves included), among masters or among the best online blitz/rapid players.')}</p>`;
     }
     const t = this.tree;
     const c = new Chess();
@@ -681,7 +681,7 @@ export class RepertoirePage {
       if (src === 'elite' && n.games?.length) {
         games = `<details class="master-games elite-games" open><summary>${L('Parties exemples du top', 'Example games from the top')} (${n.games.length})</summary><ul>${n.games.map((g, i) => `<li><button type="button" class="link-btn" data-elite-game="${i}">${esc(g.label)}</button> <span class="muted small">${esc(g.r.replace('1/2-1/2', '½-½'))}, ${esc(String(g.y))} · ${esc(g.platform)} ${esc(SPEED_LABELS[g.s] || g.s)}</span> <a class="tiny" href="${esc(g.url)}" target="_blank" rel="noopener" title="${L(`Voir la partie sur ${esc(g.platform)}`, `View the game on ${esc(g.platform)}`)}">↗</a></li>`).join('')}</ul></details>`;
       }
-      const who = { niveau: L('à votre niveau', 'at your level'), maitres: L('de maîtres', 'by masters'), elite: L(`du top blitz/rapide (${esc(splitText(n.split))})`, `from the blitz/rapid top (${esc(splitText(n.split))})`) }[src];
+      const who = { niveau: L('à ton niveau', 'at your level'), maitres: L('de maîtres', 'by masters'), elite: L(`du top blitz/rapide (${esc(splitText(n.split))})`, `from the blitz/rapid top (${esc(splitText(n.split))})`) }[src];
       body = `${n.opening ? `<p class="small"><span class="badge eco">${esc(n.opening.eco)}</span> ${esc(n.opening.name)}</p>` : ''}
         <p class="muted small">${L(`${n.total.toLocaleString(LOC())} parties ${who} · trait aux ${turn === 'w' ? 'Blancs' : 'Noirs'}`, `${n.total.toLocaleString('en-US')} games ${who} · ${camp(turn)} to move`)}</p>
         ${src === 'elite' ? `<p class="muted tiny">${L('Fréquences observées chez les meilleurs joueurs en ligne, pas une évaluation moteur.', 'Observed frequencies among the best online players, not an engine evaluation.')} ${esc(eliteSummary(n.meta))}</p>` : ''}
@@ -761,7 +761,7 @@ export class RepertoirePage {
     if (el.status !== 'ok') return `${head}<p class="muted small">${L('Jeu de données Élite non publié sur ce site.', 'Elite dataset not published on this site.')}</p>`;
     // Parties du top limitées aux ouvertures choisies dont les données Élite sont collectées.
     const suivis = this.data.choisis.filter((id) => REPERTOIRES[id]?.elite);
-    if (!suivis.length) return `${head}<p class="muted small">${L(`Données Élite pas encore collectées pour vos ouvertures (${esc(this.data.choisis.map((id) => REPERTOIRES[id].titre).join(', '))}).`, `Elite data not yet collected for your openings (${esc(this.data.choisis.map((id) => REPERTOIRES[id].titre).join(', '))}).`)}</p>`;
+    if (!suivis.length) return `${head}<p class="muted small">${L(`Données Élite pas encore collectées pour tes ouvertures (${esc(this.data.choisis.map((id) => REPERTOIRES[id].titre).join(', '))}).`, `Elite data not yet collected for your openings (${esc(this.data.choisis.map((id) => REPERTOIRES[id].titre).join(', '))}).`)}</p>`;
     const list = recentInfo(el.data).filter((g) => suivis.includes(g.rep));
     this.liveList = list; // le numéro des boutons renvoie à CETTE liste filtrée
     const rows = list.map((g, i) => `<li>
@@ -770,9 +770,9 @@ export class RepertoirePage {
         <span class="muted small">${esc(g.r.replace('1/2-1/2', '½-½'))} · ${esc(g.platform)} ${esc(SPEED_LABELS[g.s] || g.s)}${g.opening ? ` · ${esc(g.opening)}` : ''}</span>
         <a class="tiny" href="${esc(g.url)}" target="_blank" rel="noopener" title="${L(`Voir la partie sur ${esc(g.platform)}`, `View the game on ${esc(g.platform)}`)}">↗</a></li>`).join('');
     return `${head}
-      <p class="muted tiny">${esc(eliteSummary(el.data.meta))} ${L(`Dernières parties des 50 meilleurs joueurs blitz/rapide de Lichess et Chess.com qui atteignent votre répertoire (${esc(suivis.map((id) => REPERTOIRES[id].titre).join(' ou '))}, quel que soit l’ordre des coups) ; une partie apparaît au passage suivant sa fin (≈ toutes les 30 min, parfois plus tard).`, `Latest games of the 50 best blitz/rapid players on Lichess and Chess.com that reach your repertoire (${esc(suivis.map((id) => REPERTOIRES[id].titre).join(' or '))}, whatever the move order); a game appears on the next run after it ends (≈ every 30 min, sometimes later).`)}</p>
+      <p class="muted tiny">${esc(eliteSummary(el.data.meta))} ${L(`Dernières parties des 50 meilleurs joueurs blitz/rapide de Lichess et Chess.com qui atteignent ton répertoire (${esc(suivis.map((id) => REPERTOIRES[id].titre).join(' ou '))}, quel que soit l’ordre des coups) ; une partie apparaît au passage suivant sa fin (≈ toutes les 30 min, parfois plus tard).`, `Latest games of the 50 best blitz/rapid players on Lichess and Chess.com that reach your repertoire (${esc(suivis.map((id) => REPERTOIRES[id].titre).join(' or '))}, whatever the move order); a game appears on the next run after it ends (≈ every 30 min, sometimes later).`)}</p>
       ${rows ? `<ul class="live-list">${rows}</ul>` : `<p class="muted small">${L('Aucune partie récente dans le jeu de données.', 'No recent game in the dataset.')}</p>`}
-      <p class="muted tiny">${L('Toucher une partie l’ouvre sur l’échiquier (votre partie actuelle est sauvegardée).', 'Tapping a game opens it on the board (your current game is saved).')}</p>`;
+      <p class="muted tiny">${L('Toucher une partie l’ouvre sur l’échiquier (ta partie actuelle est sauvegardée).', 'Tapping a game opens it on the board (your current game is saved).')}</p>`;
   }
 
   renderLive() {
@@ -806,7 +806,7 @@ export class RepertoirePage {
       ${e.video?.liens?.length ? `<h3 class="small">${L('Sélection vérifiée', 'Verified selection')}</h3>${curatedVideosHtml(e, 'vd-curated vd-curated-dlg')}<h3 class="small">${L('Recherche par langue', 'Search by language')}</h3>` : ''}
       <div class="chips">${Object.entries(LANGS).map(([k, l]) => `<button type="button" class="chip" data-vlang="${k}" aria-pressed="${k === lang}">${esc(l.label)}</button>`).join('')}</div>`;
     const render = (body) => {
-      dlg.innerHTML = `${head}${body}<p class="muted tiny">${L('L’application trouve et classe les vidéos ; elle ne les regarde pas. Pour garder un passage précis, utilisez « ⏱ Garder ce passage ».', 'The app finds and sorts videos; it does not watch them. To keep an exact moment, use “⏱ Keep this moment”.')}</p>`;
+      dlg.innerHTML = `${head}${body}<p class="muted tiny">${L('L’application trouve et classe les vidéos ; elle ne les regarde pas. Pour garder un passage précis, utilise « ⏱ Garder ce passage ».', 'The app finds and sorts videos; it does not watch them. To keep an exact moment, use “⏱ Keep this moment”.')}</p>`;
       dlg.querySelector('[data-vclose]').onclick = () => dlg.close();
       dlg.querySelectorAll('[data-vlang]').forEach((b) => { b.onclick = () => this.openVideos(id, b.dataset.vlang); });
       dlg.querySelectorAll('[data-vkeep]').forEach((b) => { b.onclick = () => this.keepVideo(id, `https://www.youtube.com/watch?v=${b.dataset.vkeep}`); });

@@ -230,7 +230,7 @@ export function repertoireDeviation(game, entries, reps = null) {
     if (best.rep === null || d.ply > best.ply) best = d;
   }
   if (best.who === 'moi' && best.ply === 1 && game.color === 'b') {
-    best.note = L(`Votre répertoire (${REPERTOIRES[best.rep]?.titre || best.rep}) prévoit ${best.expected.map(sanFr).join(' ou ')} ici.`, `Your repertoire (${REPERTOIRES[best.rep]?.titre || best.rep}) expects ${best.expected.map(sanFr).join(' or ')} here.`);
+    best.note = L(`Ton répertoire (${REPERTOIRES[best.rep]?.titre || best.rep}) prévoit ${best.expected.map(sanFr).join(' ou ')} ici.`, `Your repertoire (${REPERTOIRES[best.rep]?.titre || best.rep}) expects ${best.expected.map(sanFr).join(' or ')} here.`);
   }
   return best;
 }
@@ -272,7 +272,7 @@ function deviationDans(game, tree, rep) {
   return { rep, who: 'aucun', ply: game.san.length };
 }
 
-// Alerte d'une partie collée en PGN : où la partie quitte vos fiches et ce que disent les fiches.
+// Alerte d'une partie collée en PGN : où la partie quitte tes fiches et ce que disent les fiches.
 // Faits uniquement (fiches vérifiées par Stockfish, chess.js) ; ligne = coups SAN à ouvrir sur
 // l'échiquier (réfutation ou coup de la fiche), null s'il n'y a rien à montrer.
 export function alertePgn(game, d) {
@@ -286,25 +286,25 @@ export function alertePgn(game, d) {
     return out;
   };
   const coup = (ply, san) => `${moveNo(ply)} ${sanFr(san)}`;
-  if (!d?.rep) return { niveau: 'info', texte: L('Partie hors de votre répertoire (Gambit Dame avec les Blancs, Caro-Kann avec les Noirs) : rien à comparer.', 'Game outside your repertoire (Queen’s Gambit with White, Caro-Kann with Black): nothing to compare.'), ligne: null };
+  if (!d?.rep) return { niveau: 'info', texte: L('Partie hors de ton répertoire (Gambit Dame avec les Blancs, Caro-Kann avec les Noirs) : rien à comparer.', 'Game outside your repertoire (Queen’s Gambit with White, Caro-Kann with Black): nothing to compare.'), ligne: null };
   const err = d.err;
   if ((d.who === 'adversaire-erreur' || (d.who === 'adversaire' && err)) && err) {
     const ligne = toSan(game.san.slice(0, d.ply + 1), err.suite || []);
     const puni = d.who === 'adversaire-erreur' && d.punished;
     return {
       niveau: puni ? 'ok' : 'warn',
-      texte: L(`Au coup ${coup(d.ply, d.played)}, l’adversaire a joué une déviation connue (fiche « ${err.nom} ») ! ${puni ? 'Vous l’avez punie ✔' : `Elle se punit : ${err.texte}`}`, `On move ${coup(d.ply, d.played)}, your opponent played a known deviation (line “${err.nom}”)! ${puni ? 'You punished it ✔' : `It can be punished: ${err.texte}`}`),
+      texte: L(`Au coup ${coup(d.ply, d.played)}, l’adversaire a joué une déviation connue (fiche « ${err.nom} ») ! ${puni ? 'Tu l’as punie ✔' : `Elle se punit : ${err.texte}`}`, `On move ${coup(d.ply, d.played)}, your opponent played a known deviation (line “${err.nom}”)! ${puni ? 'You punished it ✔' : `It can be punished: ${err.texte}`}`),
       ligne, bouton: L('Voir la réfutation', 'Show the refutation'),
     };
   }
-  if (d.who === 'adversaire') return { niveau: 'info', texte: L(`Au coup ${coup(d.ply, d.played)}, l’adversaire quitte vos fiches avec un coup qu’elles ne couvrent pas : à partir d’ici, c’est le moteur qui juge.`, `On move ${coup(d.ply, d.played)}, your opponent leaves your lines with a move they don’t cover: from here on, the engine is the judge.`), ligne: null };
+  if (d.who === 'adversaire') return { niveau: 'info', texte: L(`Au coup ${coup(d.ply, d.played)}, l’adversaire quitte tes fiches avec un coup qu’elles ne couvrent pas : à partir d’ici, c’est le moteur qui juge.`, `On move ${coup(d.ply, d.played)}, your opponent leaves your lines with a move they don’t cover: from here on, the engine is the judge.`), ligne: null };
   if (d.who === 'moi') {
     const attendu = (d.expected || []).map(sanFr).join(L(' ou ', ' or '));
     const ligne = d.expected?.length ? (() => { const c = new Chess(); try { const l = game.san.slice(0, d.ply).map((s) => c.move(s).san); l.push(c.move(d.expected[0]).san); return l; } catch { return null; } })() : null;
-    if (d.trap) return { niveau: 'warn', texte: L(`Au coup ${coup(d.ply, d.played)}, vous êtes tombé dans le piège de la fiche « ${d.trap.nom} » : ${d.trap.texte}`, `On move ${coup(d.ply, d.played)}, you fell into the trap of the line “${d.trap.nom}”: ${d.trap.texte}`), ligne, bouton: L('Voir le bon coup', 'Show the right move') };
-    return { niveau: 'warn', texte: L(`Au coup ${coup(d.ply, d.played)}, vous sortez de la théorie de vos fiches : le coup prévu était ${attendu}.${d.note ? ` ${d.note}` : ''}`, `On move ${coup(d.ply, d.played)}, you leave the theory of your lines: the planned move was ${attendu}.${d.note ? ` ${d.note}` : ''}`), ligne, bouton: L('Voir le coup de la fiche', 'Show the line’s move') };
+    if (d.trap) return { niveau: 'warn', texte: L(`Au coup ${coup(d.ply, d.played)}, tu es tombé dans le piège de la fiche « ${d.trap.nom} » : ${d.trap.texte}`, `On move ${coup(d.ply, d.played)}, you fell into the trap of the line “${d.trap.nom}”: ${d.trap.texte}`), ligne, bouton: L('Voir le bon coup', 'Show the right move') };
+    return { niveau: 'warn', texte: L(`Au coup ${coup(d.ply, d.played)}, tu sors de la théorie de tes fiches : le coup prévu était ${attendu}.${d.note ? ` ${d.note}` : ''}`, `On move ${coup(d.ply, d.played)}, you leave the theory of your lines: the planned move was ${attendu}.${d.note ? ` ${d.note}` : ''}`), ligne, bouton: L('Voir le coup de la fiche', 'Show the line’s move') };
   }
-  return { niveau: 'ok', texte: L('Vous avez suivi vos fiches jusqu’au bout ✔', 'You followed your lines to the end ✔'), ligne: null };
+  return { niveau: 'ok', texte: L('Tu as suivi tes fiches jusqu’au bout ✔', 'You followed your lines to the end ✔'), ligne: null };
 }
 
 // Variante (fiche) jouée dans une vraie partie : la fiche de mes répertoires choisis, de ma couleur,
@@ -327,8 +327,8 @@ export function ficheJouee(game, entries, reps = null, couleurs = {}) {
 }
 
 // Position d'une vraie partie à retravailler (module « Positions de mes parties » de l'Entraînement) :
-// - sortie : à vous de jouer, vous avez quitté les fiches (attendu : un coup des fiches) ;
-// - punition : l'adversaire a commis l'erreur prévue par une fiche et vous ne l'avez pas punie
+// - sortie : à toi de jouer, tu as quitté les fiches (attendu : un coup des fiches) ;
+// - punition : l'adversaire a commis l'erreur prévue par une fiche et tu ne l'as pas punie
 //   (attendu : le 1er coup de la punition, vérifiée par Stockfish).
 // moves/expected en UCI depuis la position initiale ; null si rien à retravailler.
 export function positionARevoir(game, d) {
@@ -444,11 +444,11 @@ export function evalTxt(cp) {
 }
 
 // Moments clés d'une partie, du point de vue du joueur (game.color) :
-// - 'donne'    : votre coup laisse l'adversaire prendre l'avantage (≥ 0,5 pour lui après le coup,
-//                alors que vous n'étiez pas déjà nettement moins bien) ;
-// - 'occasion' : vous aviez (ou pouviez avoir) l'avantage (≥ 1) et votre coup en laisse filer une
+// - 'donne'    : ton coup laisse l'adversaire prendre l'avantage (≥ 0,5 pour lui après le coup,
+//                alors que tu n'étais pas déjà nettement moins bien) ;
+// - 'occasion' : tu avais (ou pouvais avoir) l'avantage (≥ 1) et ton coup en laisse filer une
 //                grande partie (perte ≥ 1,2) sans pour autant donner l'avantage ;
-// - 'cadeau'   : erreur adverse (perte ≥ 1,5) ; saisie = votre coup suivant ne la gâche pas (perte < 1).
+// - 'cadeau'   : erreur adverse (perte ≥ 1,5) ; saisie = ton coup suivant ne la gâche pas (perte < 1).
 // Chaque moment : avant / après (centipions côté Blancs), meilleur coup, explication factuelle.
 export function momentsCles(game, plies, max = 5) {
   const pov = (cp) => (game.color === 'w' ? cp : -cp);
@@ -488,7 +488,7 @@ function explication(p) {
   return t ? t[0].toUpperCase() + t.slice(1) + '.' : '';
 }
 
-// Position d'un moment clé à rejouer (« Positions de mes parties ») : à vous de jouer, attendu = meilleur coup Stockfish.
+// Position d'un moment clé à rejouer (« Positions de mes parties ») : à toi de jouer, attendu = meilleur coup Stockfish.
 export function positionMoment(game, plies, m) {
   if (!m.bestUci || m.mover !== game.color) return null;
   const moves = plies.slice(0, m.i).map((p) => p.uci);
@@ -507,7 +507,7 @@ export function bilan(game, plies, deviation) {
   const count = (id) => mine.filter((p) => p.cls?.id === id).length;
   const pistes = [];
   if (deviation?.who === 'moi' && deviation.expected?.length) {
-    pistes.push({ id: 'repertoire', text: L(`Revoir l’ouverture : au coup ${moveNo(deviation.ply)} vous avez joué ${sanFr(deviation.played)}, votre répertoire prévoit ${deviation.expected.map(sanFr).join(' ou ')}${deviation.fiche ? ` (par exemple fiche « ${deviation.fiche.nom} »)` : ''}. Le mode Entraînement permet de le répéter.`, `Review the opening: on move ${moveNo(deviation.ply)} you played ${sanFr(deviation.played)}, your repertoire expects ${deviation.expected.map(sanFr).join(' or ')}${deviation.fiche ? ` (for example line “${deviation.fiche.nom}”)` : ''}. Training mode lets you drill it.`) });
+    pistes.push({ id: 'repertoire', text: L(`Revoir l’ouverture : au coup ${moveNo(deviation.ply)} tu as joué ${sanFr(deviation.played)}, ton répertoire prévoit ${deviation.expected.map(sanFr).join(' ou ')}${deviation.fiche ? ` (par exemple fiche « ${deviation.fiche.nom} »)` : ''}. Le mode Entraînement permet de le répéter.`, `Review the opening: on move ${moveNo(deviation.ply)} you played ${sanFr(deviation.played)}, your repertoire expects ${deviation.expected.map(sanFr).join(' or ')}${deviation.fiche ? ` (for example line “${deviation.fiche.nom}”)` : ''}. Training mode lets you drill it.`) });
   } else if (deviation?.who === 'adversaire-erreur' && !deviation.punished) {
     pistes.push({ id: 'punition', text: L(`L’adversaire a commis une erreur connue au coup ${moveNo(deviation.ply)} (${sanFr(deviation.played)}) : la punition était ${sanFr(deviation.expected[0])} (fiche « ${deviation.err.nom} »).`, `Your opponent made a known mistake on move ${moveNo(deviation.ply)} (${sanFr(deviation.played)}): the punishment was ${sanFr(deviation.expected[0])} (line “${deviation.err.nom}”).`) });
   }
@@ -517,7 +517,7 @@ export function bilan(game, plies, deviation) {
   }
   const missed = theirs.filter((p) => p.cls?.id === 'gaffe').map((p) => plies[p.i + 1]).find((n) => n && n.mover === game.color && n.loss >= 150);
   if (missed) {
-    pistes.push({ id: 'occasion', text: L(`Saisir les cadeaux : au coup ${moveNo(missed.i)}, après une gaffe adverse, ${sanFr(missed.bestSan)} gardait un net avantage ; vous avez joué ${sanFr(missed.san)} (perte ≈ ${(Math.min(missed.loss, 1000) / 100).toFixed(1).replace('.', ',')}).`, `Take the gifts: on move ${moveNo(missed.i)}, after an opponent’s blunder, ${sanFr(missed.bestSan)} kept a clear advantage; you played ${sanFr(missed.san)} (loss ≈ ${(Math.min(missed.loss, 1000) / 100).toFixed(1)}).`) });
+    pistes.push({ id: 'occasion', text: L(`Saisir les cadeaux : au coup ${moveNo(missed.i)}, après une gaffe adverse, ${sanFr(missed.bestSan)} gardait un net avantage ; tu as joué ${sanFr(missed.san)} (perte ≈ ${(Math.min(missed.loss, 1000) / 100).toFixed(1).replace('.', ',')}).`, `Take the gifts: on move ${moveNo(missed.i)}, after an opponent’s blunder, ${sanFr(missed.bestSan)} kept a clear advantage; you played ${sanFr(missed.san)} (loss ≈ ${(Math.min(missed.loss, 1000) / 100).toFixed(1)}).`) });
   }
   const byPhase = {};
   for (const p of errors) byPhase[p.phase] = (byPhase[p.phase] || 0) + p.loss;
@@ -597,14 +597,14 @@ export function motifs(fen, sans, color) {
 }
 
 const RAPPELS = {
-  'en-prise': L('Avant de jouer, vérifiez chaque pièce : est-elle attaquée ? est-elle défendue ? (une pièce non défendue est une cible)', 'Before moving, check every piece: is it attacked? is it defended? (an undefended piece is a target)'),
-  fourchette: L('Repérez les cases de fourchette des Cavaliers et de la Dame adverses avant de placer deux pièces sur des cases attaquables ensemble.', 'Spot the fork squares of the opponent’s knights and queen before putting two pieces on squares that can be attacked together.'),
-  mat: L('Quand le Roi est exposé, cherchez d’abord les échecs adverses (échecs, prises, menaces : dans cet ordre).', 'When the king is exposed, look for the opponent’s checks first (checks, captures, threats: in that order).'),
-  'materiel-perdu': L('Calculez la réponse forcée de l’adversaire (prises et échecs) avant de jouer un coup qui semble actif.', 'Calculate the opponent’s forcing replies (captures and checks) before playing a move that looks active.'),
-  occasion: L('Après chaque coup adverse, demandez-vous : « qu’est-ce qui a changé ? une pièce ne se défend plus ? un échec est possible ? »', 'After each opponent’s move, ask yourself: “what has changed? is a piece no longer defended? is a check possible?”'),
-  repertoire: L('Révisez la ligne de votre répertoire (Entraînement → Révision espacée) jusqu’au coup où vous en êtes sorti.', 'Review the line of your repertoire (Training → Spaced repetition) up to the move where you left it.'),
-  finale: L('En finale, activez le Roi et comptez les tempos des pions passés avant de vous lancer.', 'In the endgame, activate the king and count the tempi of passed pawns before committing.'),
-  ouverture: L('Dans l’ouverture : développez, roquez, ne bougez pas deux fois la même pièce sans raison.', 'In the opening: develop, castle, don’t move the same piece twice without a reason.'),
+  'en-prise': L('Avant de jouer, vérifie chaque pièce : est-elle attaquée ? est-elle défendue ? (une pièce non défendue est une cible)', 'Before moving, check every piece: is it attacked? is it defended? (an undefended piece is a target)'),
+  fourchette: L('Repère les cases de fourchette des Cavaliers et de la Dame adverses avant de placer deux pièces sur des cases attaquables ensemble.', 'Spot the fork squares of the opponent’s knights and queen before putting two pieces on squares that can be attacked together.'),
+  mat: L('Quand le Roi est exposé, cherche d’abord les échecs adverses (échecs, prises, menaces : dans cet ordre).', 'When the king is exposed, look for the opponent’s checks first (checks, captures, threats: in that order).'),
+  'materiel-perdu': L('Calcule la réponse forcée de l’adversaire (prises et échecs) avant de jouer un coup qui semble actif.', 'Calculate the opponent’s forcing replies (captures and checks) before playing a move that looks active.'),
+  occasion: L('Après chaque coup adverse, demande-toi : « qu’est-ce qui a changé ? une pièce ne se défend plus ? un échec est possible ? »', 'After each opponent’s move, ask yourself: “what has changed? is a piece no longer defended? is a check possible?”'),
+  repertoire: L('Révise la ligne de ton répertoire (Entraînement → Révision espacée) jusqu’au coup où tu en es sorti.', 'Review the line of your repertoire (Training → Spaced repetition) up to the move where you left it.'),
+  finale: L('En finale, active le Roi et compte les tempos des pions passés avant de te lancer.', 'In the endgame, activate the king and count the tempi of passed pawns before committing.'),
+  ouverture: L('Dans l’ouverture : développe, roque, ne bouge pas deux fois la même pièce sans raison.', 'In the opening: develop, castle, don’t move the same piece twice without a reason.'),
 };
 
 // `deep[i]` (facultatif) : { best: { pv, cp }, played: { pv, cp } } — variantes de Stockfish
@@ -622,7 +622,7 @@ export function rapport(game, plies, b, deviation, deep = {}) {
   else if (avg <= 50 && b.counts.gaffe <= 1) note = { titre: L('Bonne partie', 'Good game'), ton: 'ok' };
   else if (avg <= 100) note = { titre: L('Partie correcte, avec des moments à revoir', 'Decent game, with moments to review'), ton: '' };
   else note = { titre: L('Partie difficile', 'Tough game'), ton: 'ko' };
-  const resultat = L({ victoire: 'Vous avez gagné', défaite: 'Vous avez perdu', nulle: 'Partie nulle', 'en cours': 'Partie non terminée' }, { victoire: 'You won', défaite: 'You lost', nulle: 'Draw', 'en cours': 'Game not finished' })[game.outcome] || L('Résultat inconnu', 'Unknown result');
+  const resultat = L({ victoire: 'Tu as gagné', défaite: 'Tu as perdu', nulle: 'Partie nulle', 'en cours': 'Partie non terminée' }, { victoire: 'You won', défaite: 'You lost', nulle: 'Draw', 'en cours': 'Game not finished' })[game.outcome] || L('Résultat inconnu', 'Unknown result');
   const synthese = L(`${resultat}. ${nMine} coups analysés : ${exact} sans faute (${precision ?? '?'} %), ${b.counts.imprecision} imprécision(s), ${b.counts.erreur} erreur(s), ${b.counts.gaffe} gaffe(s)${avg != null ? ` ; perte moyenne ${(avg / 100).toFixed(2).replace('.', ',')} pion par coup` : ''}.`, `${resultat}. ${nMine} moves analysed: ${exact} without error (${precision ?? '?'}%), ${b.counts.imprecision} inaccurac(y/ies), ${b.counts.erreur} mistake(s), ${b.counts.gaffe} blunder(s)${avg != null ? `; average loss ${(avg / 100).toFixed(2)} pawn per move` : ''}.`);
 
   // Phases : où la partie s'est jouée.
@@ -642,7 +642,7 @@ export function rapport(game, plies, b, deviation, deep = {}) {
   for (const p of plies) {
     if (p.mover === color || !p.cls || p.cls.id === 'imprecision') continue;
     const r = plies[p.i + 1];
-    if (r && r.mover === color && r.cpBefore != null && !r.cls) bons.push({ i: r.i, text: L(`${moveNo(r.i)} ${sanFr(r.san)} : bonne réponse à l’${p.cls.label.toLowerCase()} adverse ${moveNo(p.i)} ${sanFr(p.san)} (évaluation ${pourVous(r.cpAfter, color)} pour vous).`, `${moveNo(r.i)} ${sanFr(r.san)}: good answer to the opponent’s ${p.cls.label.toLowerCase()} ${moveNo(p.i)} ${sanFr(p.san)} (evaluation ${pourVous(r.cpAfter, color)} for you).`) });
+    if (r && r.mover === color && r.cpBefore != null && !r.cls) bons.push({ i: r.i, text: L(`${moveNo(r.i)} ${sanFr(r.san)} : bonne réponse à l’${p.cls.label.toLowerCase()} adverse ${moveNo(p.i)} ${sanFr(p.san)} (évaluation ${pourVous(r.cpAfter, color)} pour toi).`, `${moveNo(r.i)} ${sanFr(r.san)}: good answer to the opponent’s ${p.cls.label.toLowerCase()} ${moveNo(p.i)} ${sanFr(p.san)} (evaluation ${pourVous(r.cpAfter, color)} for you).`) });
   }
   let run = 0; let best = { len: 0, end: -1 };
   for (const p of mine) { run = p.cls ? 0 : run + 1; if (run > best.len) best = { len: run, end: p.i }; }
@@ -701,8 +701,8 @@ export function rapport(game, plies, b, deviation, deep = {}) {
   if (pire && pire.loss > 60 && (pire.phase === 'finale' || pire.phase === 'ouverture')) themes.add(pire.phase);
 
   const aRetenir = [...themes].map((t) => RAPPELS[t]).filter(Boolean).slice(0, 5);
-  if (!aRetenir.length) aRetenir.push(L('Rien de grave : continuez à vérifier les menaces adverses à chaque coup, c’est ce qui a fonctionné ici.', 'Nothing serious: keep checking the opponent’s threats on every move, that’s what worked here.'));
-  const exercices = erreurs.map((e) => ({ i: e.i, text: L(`Position avant ${e.coup} : retrouvez ${e.meilleurCoup} (sans regarder la solution).`, `Position before ${e.coup}: find ${e.meilleurCoup} (without looking at the solution).`) }));
+  if (!aRetenir.length) aRetenir.push(L('Rien de grave : continue à vérifier les menaces adverses à chaque coup, c’est ce qui a fonctionné ici.', 'Nothing serious: keep checking the opponent’s threats on every move, that’s what worked here.'));
+  const exercices = erreurs.map((e) => ({ i: e.i, text: L(`Position avant ${e.coup} : retrouve ${e.meilleurCoup} (sans regarder la solution).`, `Position before ${e.coup}: find ${e.meilleurCoup} (without looking at the solution).`) }));
   return { note, synthese, precision, phases, bons: bons.slice(0, 5), erreurs, occasions: occasions.slice(0, 2), aRetenir, exercices };
 }
 

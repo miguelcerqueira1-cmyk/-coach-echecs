@@ -111,7 +111,7 @@ test('rapport détaillé : erreur expliquée (mat du berger), variante et bon co
   assert.equal(e.apres, 'perdant (mat en vue)');
   assert.ok(r.aRetenir.some((x) => /échecs adverses/.test(x)));
   assert.equal(r.exercices[0].i, 5);
-  assert.match(r.synthese, /Vous avez perdu/);
+  assert.match(r.synthese, /Tu as perdu/);
 });
 
 test('motifs tactiques : fourchette de Cavalier et matériel', () => {
@@ -167,7 +167,7 @@ test('PGN collé : alerte de déviation (erreur adverse connue, sortie de théor
   assert.match(a1.texte, /^Au coup 2… Fg4, l’adversaire a joué une déviation connue \(fiche « .+ »\) ! Elle se punit/);
   assert.deepEqual(a1.ligne.slice(0, 5), ['d4', 'd5', 'c4', 'Bg4', 'cxd5']);
   const a2 = al(['d4', 'd5', 'Nf3'], 'w');
-  assert.match(a2.texte, /^Au coup 2\. Cf3, vous sortez de la théorie de vos fiches : le coup prévu était c4\./);
+  assert.match(a2.texte, /^Au coup 2\. Cf3, tu sors de la théorie de tes fiches : le coup prévu était c4\./);
   assert.deepEqual(a2.ligne, ['d4', 'd5', 'c4']);
   assert.equal(al(['f4', 'e5'], 'w').niveau, 'info');
 });

@@ -514,7 +514,7 @@ function renderTurn() {
   const player = turn === g.playerColor;
   el.className = 'turn-banner ' + (player ? 'player' : 'opponent');
   el.innerHTML = `<span class="dot ${turn}"></span><span>${L(`Trait aux ${COLOR_NAMES[turn]}${st.inCheck ? ' — échec !' : ''}`, `${turn === 'w' ? 'White' : 'Black'} to move${st.inCheck ? ' — check!' : ''}`)}<br>
-    <span class="sub">${player ? L('À vous de jouer', 'Your move') : L('Saisissez le coup réellement joué par l’adversaire', 'Enter the move your opponent actually played')}</span></span>`;
+    <span class="sub">${player ? L('À toi de jouer', 'Your move') : L('Saisis le coup réellement joué par l’adversaire', 'Enter the move your opponent actually played')}</span></span>`;
 }
 
 function renderBoard() {
@@ -559,8 +559,8 @@ function renderBoard() {
   }
   board.setArrows(arrows);
   $('view-banner').classList.toggle('hidden', live);
-  if (!live) $('view-text').textContent = (ply === 0 ? L('Vous consultez la position de départ.', 'You are viewing the starting position.') : L(`Vous consultez la position après ${moveLabel(ply - 1)}.`, `You are viewing the position after ${moveLabel(ply - 1)}.`))
-    + ' ' + L('Jouez un coup sur l’échiquier pour essayer une autre idée : la partie ne change pas.', 'Play a move on the board to try another idea: the game does not change.');
+  if (!live) $('view-text').textContent = (ply === 0 ? L('Tu consultes la position de départ.', 'You are viewing the starting position.') : L(`Tu consultes la position après ${moveLabel(ply - 1)}.`, `You are viewing the position after ${moveLabel(ply - 1)}.`))
+    + ' ' + L('Joue un coup sur l’échiquier pour essayer une autre idée : la partie ne change pas.', 'Play a move on the board to try another idea: the game does not change.');
   $('btn-quitter-brouillon').classList.add('hidden');
 }
 
@@ -655,9 +655,9 @@ const pct = (permille) => L((permille / 10).toFixed(1).replace('.', ',') + ' %',
 function evalBlock(adv) {
   const wdl = adv.wdlPlayer;
   const wdlHtml = wdl ? `
-    ${L(`<dt>Estimation V/N/D</dt><dd>victoire ${pct(wdl.win)} · nulle ${pct(wdl.draw)} · défaite ${pct(wdl.loss)} <span class="muted">(pour vous)</span>`, `<dt>W/D/L estimate</dt><dd>win ${pct(wdl.win)} · draw ${pct(wdl.draw)} · loss ${pct(wdl.loss)} <span class="muted">(for you)</span>`)}
+    ${L(`<dt>Estimation V/N/D</dt><dd>victoire ${pct(wdl.win)} · nulle ${pct(wdl.draw)} · défaite ${pct(wdl.loss)} <span class="muted">(pour toi)</span>`, `<dt>W/D/L estimate</dt><dd>win ${pct(wdl.win)} · draw ${pct(wdl.draw)} · loss ${pct(wdl.loss)} <span class="muted">(for you)</span>`)}
     <div class="wdl-bar" aria-hidden="true"><span style="width:${wdl.win / 10}%"></span><span style="width:${wdl.draw / 10}%"></span><span style="width:${wdl.loss / 10}%"></span></div>
-    <span class="muted small">${L('Estimation issue du modèle interne du moteur (jeu de niveau moteur des deux côtés), pas une probabilité garantie contre votre adversaire.', 'Estimate from the engine’s internal model (engine-level play on both sides), not a guaranteed probability against your opponent.')}</span></dd>` : '';
+    <span class="muted small">${L('Estimation issue du modèle interne du moteur (jeu de niveau moteur des deux côtés), pas une probabilité garantie contre ton adversaire.', 'Estimate from the engine’s internal model (engine-level play on both sides), not a guaranteed probability against your opponent.')}</span></dd>` : '';
   return `<dt>${L('Évaluation', 'Evaluation')}</dt><dd><strong>${esc(adv.scoreText)}</strong> <span class="muted">${L(`(point de vue des Blancs${adv.scoreWhite?.type === 'cp' ? ', en pions' : ''})`, `(from White’s point of view${adv.scoreWhite?.type === 'cp' ? ', in pawns' : ''})`)}</span><br><span class="small">${esc(adv.verdict)}</span></dd>${wdlHtml}`;
 }
 
@@ -695,7 +695,7 @@ function deviationNote() {
   if (d.who === 'opponent') {
     return `<p class="note">${L(`L’adversaire a joué <strong>${esc(sanFr(d.played))}</strong> ; la meilleure réponse calculée était ${esc(sanFr(d.expected))}. L’ancienne ligne est abandonnée : nouveau calcul à partir du coup réel.`, `Your opponent played <strong>${esc(sanFr(d.played))}</strong>; the best calculated reply was ${esc(sanFr(d.expected))}. The old line is dropped: new calculation from the actual move.`)}</p>`;
   }
-  return `<p class="note">${L(`Vous avez joué <strong>${esc(sanFr(d.played))}</strong> au lieu du coup conseillé ${esc(sanFr(d.expected))}. L’analyse repart de votre coup réel.`, `You played <strong>${esc(sanFr(d.played))}</strong> instead of the recommended move ${esc(sanFr(d.expected))}. The analysis restarts from your actual move.`)}</p>`;
+  return `<p class="note">${L(`Tu as joué <strong>${esc(sanFr(d.played))}</strong> au lieu du coup conseillé ${esc(sanFr(d.expected))}. L’analyse repart de ton coup réel.`, `You played <strong>${esc(sanFr(d.played))}</strong> instead of the recommended move ${esc(sanFr(d.expected))}. The analysis restarts from your actual move.`)}</p>`;
 }
 
 function renderMini() {
@@ -715,9 +715,9 @@ function renderMini() {
     el.innerHTML = v?.status === 'ready'
       ? `${L('Position consultée — meilleur coup : ', 'Viewed position — best move: ')}<strong class="best">${esc(sanFr(v.advice.best.san))}</strong> <span class="muted">(${esc(v.advice.scoreText)})</span>`
       : `<span class="muted">${L('Position consultée — Stockfish analyse…', 'Viewed position — Stockfish is analysing…')}</span>`;
-  } else if (adv.isPlayerTurn && moveHidden()) el.innerHTML = `<span class="muted">${L('Mode indice : à vous de trouver le coup.', 'Hint mode: find the move yourself.')}</span>`;
+  } else if (adv.isPlayerTurn && moveHidden()) el.innerHTML = `<span class="muted">${L('Mode indice : à toi de trouver le coup.', 'Hint mode: find the move yourself.')}</span>`;
   else if (adv.isPlayerTurn) el.innerHTML = `${L('Conseil : ', 'Advice: ')}<strong class="best">${esc(sanFr(adv.best.san))}</strong> — ${esc(adv.bestDescription)} <span class="muted">(${esc(adv.scoreText)})</span>`;
-  else el.innerHTML = `${L('Meilleure réponse adverse calculée : ', 'Best calculated reply for your opponent: ')}<strong class="reply">${esc(sanFr(adv.best.san))}</strong> <span class="muted">${L('— saisissez le coup réel', '— enter the actual move')}</span>`;
+  else el.innerHTML = `${L('Meilleure réponse adverse calculée : ', 'Best calculated reply for your opponent: ')}<strong class="reply">${esc(sanFr(adv.best.san))}</strong> <span class="muted">${L('— saisis le coup réel', '— enter the actual move')}</span>`;
 }
 
 function renderAdvice() {
@@ -738,7 +738,7 @@ function renderAdvice() {
   renderButtons();
   if (a.status === 'over') {
     const st = g.status();
-    el.innerHTML = `<p class="label">${L('Partie terminée', 'Game over')}</p><p class="move-big">${esc(st.result)}</p><p class="desc">${L('Plus aucun calcul n’est lancé. Exportez la partie ou commencez-en une nouvelle.', 'No more calculations are run. Export the game or start a new one.')}</p>`;
+    el.innerHTML = `<p class="label">${L('Partie terminée', 'Game over')}</p><p class="move-big">${esc(st.result)}</p><p class="desc">${L('Plus aucun calcul n’est lancé. Exporte la partie ou commence-en une nouvelle.', 'No more calculations are run. Export the game or start a new one.')}</p>`;
     return;
   }
   if (a.status === 'waiting-engine') {
@@ -774,15 +774,15 @@ function renderAdvice() {
     const hints = [];
     if (r >= 1) hints.push(...indicesNiveau1(adv, th, state.game.playerColor));
     if (r >= 2) hints.push(indiceNiveau2(adv));
-    body = `<p class="label">${L('À vous de trouver le meilleur coup', 'Find the best move yourself')}</p>
-      ${hints.length ? `<ul class="hints">${hints.map((h) => `<li>${h}</li>`).join('')}</ul>` : `<p class="desc">${L('Réfléchissez, puis demandez de l’aide si besoin.', 'Think it over, then ask for help if needed.')}</p>`}
+    body = `<p class="label">${L('À toi de trouver le meilleur coup', 'Find the best move yourself')}</p>
+      ${hints.length ? `<ul class="hints">${hints.map((h) => `<li>${h}</li>`).join('')}</ul>` : `<p class="desc">${L('Réfléchis, puis demande de l’aide si besoin.', 'Think it over, then ask for help if needed.')}</p>`}
       <dl>${evalBlock(adv)}</dl>
       <div class="actions hint-actions">
         <button type="button" id="btn-hint1" ${r >= 1 ? 'disabled' : ''}>${L('💡 Indice', '💡 Hint')}</button>
         <button type="button" id="btn-hint2" ${r >= 2 ? 'disabled' : ''}>${L('📖 Explication', '📖 Explanation')}</button>
         <button type="button" class="primary" id="btn-hint3">${L('👁 Montrer le coup', '👁 Show the move')}</button>
       </div>
-      <p class="muted small">${L('Jouez votre coup directement sur l’échiquier quand vous l’avez trouvé : il sera comparé au calcul du moteur.', 'Play your move directly on the board once you have found it: it will be compared with the engine’s calculation.')}</p>`;
+      <p class="muted small">${L('Joue ton coup directement sur l’échiquier quand tu l’as trouvé : il sera comparé au calcul du moteur.', 'Play your move directly on the board once you have found it: it will be compared with the engine’s calculation.')}</p>`;
   } else if (adv.isPlayerTurn) {
     body = `<p class="label">${L('Coup conseillé par le moteur', 'Move recommended by the engine')}</p>
       <p class="move-big best">${esc(sanFr(adv.best.san))}</p>
@@ -796,12 +796,12 @@ function renderAdvice() {
       <div class="actions">
         <button type="button" class="primary" id="btn-play-best">${L(`Confirmer : je joue ${esc(sanFr(adv.best.san))}`, `Confirm: I play ${esc(sanFr(adv.best.san))}`)}</button>
       </div>
-      <p class="muted small">${L('Le coup n’est enregistré qu’après confirmation. Vous pouvez aussi jouer un autre coup sur l’échiquier.', 'The move is only recorded after confirmation. You can also play another move on the board.')}</p>`;
+      <p class="muted small">${L('Le coup n’est enregistré qu’après confirmation. Tu peux aussi jouer un autre coup sur l’échiquier.', 'The move is only recorded after confirmation. You can also play another move on the board.')}</p>`;
   } else {
     body = `<p class="label">${L('Meilleure réponse adverse calculée', 'Best calculated reply for your opponent')}</p>
       <p class="move-big reply">${esc(sanFr(adv.best.san))}</p>
       <p class="desc">${esc(adv.bestDescription)}</p>
-      <p class="small muted">${L('Le moteur indique le coup le plus fort pour l’adversaire ; un humain peut jouer autre chose. Saisissez le coup qu’il a réellement joué.', 'The engine shows the strongest move for your opponent; a human may play something else. Enter the move they actually played.')}</p>
+      <p class="small muted">${L('Le moteur indique le coup le plus fort pour l’adversaire ; un humain peut jouer autre chose. Saisis le coup qu’il a réellement joué.', 'The engine shows the strongest move for your opponent; a human may play something else. Enter the move they actually played.')}</p>
       <dl>${evalBlock(adv)}<dt>${L('Suite calculée', 'Calculated line')}</dt><dd class="line">${esc(adv.lineText)}</dd></dl>
       ${candidatesBlock(adv)}`;
   }
@@ -888,7 +888,7 @@ function renderCoach() {
   }
   if (c.status === 'ready' && c.mode === 'free' && c.token && state.game.isCurrent(c.token)) {
     el.innerHTML = `${head}<div class="text">${c.html}</div>
-      <p class="muted small">${L(`Construite uniquement à partir des calculs de Stockfish (profondeur ${c.meta?.depth ?? '—'}) et des règles du jeu, sans IA. Flèche rouge pointillée (si présente) : une menace sérieuse de l’adversaire. Pour un texte rédigé par Claude, activez l’API (⚙ Réglages).`, `Built only from Stockfish’s calculations (depth ${c.meta?.depth ?? '—'}) and the rules of the game, without AI. Dotted red arrow (if shown): a serious threat from your opponent. For a text written by Claude, enable the API (⚙ Settings).`)}</p>`;
+      <p class="muted small">${L(`Construite uniquement à partir des calculs de Stockfish (profondeur ${c.meta?.depth ?? '—'}) et des règles du jeu, sans IA. Flèche rouge pointillée (si présente) : une menace sérieuse de l’adversaire. Pour un texte rédigé par Claude, active l’API (⚙ Réglages).`, `Built only from Stockfish’s calculations (depth ${c.meta?.depth ?? '—'}) and the rules of the game, without AI. Dotted red arrow (if shown): a serious threat from your opponent. For a text written by Claude, enable the API (⚙ Settings).`)}</p>`;
     return;
   }
   if (c.status === 'loading') {
@@ -908,10 +908,10 @@ function renderCoach() {
     return;
   }
   if (missing) {
-    el.innerHTML = `${head}<p class="muted small">${state.settings.autoExplain ? L('L’explication s’affiche automatiquement quand c’est à vous de jouer.', 'The explanation appears automatically when it is your move.') : L('Touchez « Expliquer » pour une explication du conseil.', 'Tap “Explain” for an explanation of the advice.')} ${L('Version gratuite, calculée sans IA.', 'Free version, calculated without AI.')}</p>`;
+    el.innerHTML = `${head}<p class="muted small">${state.settings.autoExplain ? L('L’explication s’affiche automatiquement quand c’est à toi de jouer.', 'The explanation appears automatically when it is your move.') : L('Touche « Expliquer » pour une explication du conseil.', 'Tap “Explain” for an explanation of the advice.')} ${L('Version gratuite, calculée sans IA.', 'Free version, calculated without AI.')}</p>`;
     return;
   }
-  el.innerHTML = `${head}<p class="muted small">${state.settings.autoExplain ? L('L’explication arrive automatiquement quand c’est à vous de jouer.', 'The explanation arrives automatically when it is your move.') : L('Touchez « Expliquer » pour une explication du conseil.', 'Tap “Explain” for an explanation of the advice.')}</p>`;
+  el.innerHTML = `${head}<p class="muted small">${state.settings.autoExplain ? L('L’explication arrive automatiquement quand c’est à toi de jouer.', 'The explanation arrives automatically when it is your move.') : L('Touche « Expliquer » pour une explication du conseil.', 'Tap “Explain” for an explanation of the advice.')}</p>`;
 }
 
 // Moteur en panne (souvent après une mise en arrière-plan sur iPhone) : redémarrage automatique au
@@ -1376,7 +1376,7 @@ function bindUi() {
     const cands = parseMoveText(state.game.chessAt(), text);
     if (!cands.length) { notationMsg(L(`« ${text} » n’est pas un coup légal pour les ${COLOR_NAMES[state.game.turn()]}.`, `“${text}” is not a legal move for ${state.game.turn() === 'w' ? 'White' : 'Black'}.`), true); return; }
     if (cands.length > 1) {
-      notationMsg(L(`Saisie ambiguë : ${cands.map((c) => `${sanFr(c.move.san)} (notation ${c.how})`).join(' ou ')}. Précisez, par ex. en notation ${cands[0].move.lan}.`, `Ambiguous input: ${cands.map((c) => `${sanFr(c.move.san)} (${c.how} notation)`).join(' or ')}. Be more specific, e.g. in notation ${cands[0].move.lan}.`), true);
+      notationMsg(L(`Saisie ambiguë : ${cands.map((c) => `${sanFr(c.move.san)} (notation ${c.how})`).join(' ou ')}. Précise, par ex. en notation ${cands[0].move.lan}.`, `Ambiguous input: ${cands.map((c) => `${sanFr(c.move.san)} (${c.how} notation)`).join(' or ')}. Be more specific, e.g. in notation ${cands[0].move.lan}.`), true);
       return;
     }
     if (playMove(cands[0].move.lan, 'notation')) input.value = '';
@@ -1537,11 +1537,11 @@ function createFromForm() {
   try {
     if (src === 'pgn') {
       const txt = $('new-pgn').value.trim();
-      if (!txt) return L('Collez un PGN.', 'Paste a PGN.');
+      if (!txt) return L('Colle un PGN.', 'Paste a PGN.');
       g = Game.fromPgn(txt, { playerColor: color, level });
     } else if (src === 'fen') {
       const fen = $('new-fen').value.trim();
-      if (!fen) return L('Saisissez une FEN.', 'Enter a FEN.');
+      if (!fen) return L('Saisis une FEN.', 'Enter a FEN.');
       g = Game.create({ playerColor: color, fen, level });
     } else {
       g = Game.create({ playerColor: color, level });
@@ -1577,7 +1577,7 @@ async function copy(text, ok) {
     await navigator.clipboard.writeText(text);
     $('export-msg').textContent = ok;
   } catch {
-    $('export-msg').textContent = L('Copie impossible : sélectionnez le texte manuellement.', 'Copy failed: select the text manually.');
+    $('export-msg').textContent = L('Copie impossible : sélectionne le texte manuellement.', 'Copy failed: select the text manually.');
   }
 }
 
@@ -1590,7 +1590,7 @@ function openSettings() {
   $('set-opp-arrow').checked = s.showOpponentArrow;
   $('set-sons').checked = s.sons !== false;
   $('set-vibrations').checked = s.vibrations !== false;
-  $('set-ouvertures').textContent = L(`Votre répertoire : ${resume(choisis())}.`, `Your repertoire: ${resume(choisis())}.`);
+  $('set-ouvertures').textContent = L(`Ton répertoire : ${resume(choisis())}.`, `Your repertoire: ${resume(choisis())}.`);
   $('set-elite-camp').checked = !!s.eliteCamp;
   $('set-api').value = s.apiUrl;
   $('set-code').value = '';
@@ -1688,7 +1688,7 @@ function ensureGamesPage() {
     el: $('page-parties'), engine, client: lichess, getToken: () => store.getLichessToken(),
     setToken: (t) => store.setLichessToken(t), authMessage: state.authMessage || '',
     openLine: (san, color, label) => openSanInBoard(san, color, label),
-    openGame: (g) => openSanInBoard(g.san, g.color, L(`votre partie contre ${g.color === 'w' ? g.black : g.white}`, `your game against ${g.color === 'w' ? g.black : g.white}`), {
+    openGame: (g) => openSanInBoard(g.san, g.color, L(`ta partie contre ${g.color === 'w' ? g.black : g.white}`, `your game against ${g.color === 'w' ? g.black : g.white}`), {
       headers: { White: g.white, Black: g.black, WhiteElo: g.whiteElo ? String(g.whiteElo) : '', BlackElo: g.blackElo ? String(g.blackElo) : '', Site: g.url || '', Date: (g.date || '').slice(0, 10).replace(/-/g, '.'), Result: g.result || '' },
     }),
   });
@@ -1698,7 +1698,7 @@ function ensureGamesPage() {
 // Bilan de la partie de l'échiquier : analysée coup par coup sur la page « Mes parties ».
 function openBilan() {
   const g = state.game;
-  if (!g.ply) { notationMsg(L('Jouez au moins un coup avant de demander un bilan.', 'Play at least one move before asking for a summary.'), true); return; }
+  if (!g.ply) { notationMsg(L('Joue au moins un coup avant de demander un bilan.', 'Play at least one move before asking for a summary.'), true); return; }
   if (g.record.start.fen !== DEFAULT_POSITION) { notationMsg(L('Bilan indisponible pour une partie commencée depuis une position (FEN).', 'Summary unavailable for a game started from a position (FEN).'), true); return; }
   stopAutoplay();
   const st = g.status();

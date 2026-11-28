@@ -32,7 +32,7 @@ export function describe(dump) {
   if (has('revision-v1')) parts.push('révisions');
   if (has('reglages:v1')) parts.push('réglages et apparence');
   if (has('partie:v1')) parts.push('partie en cours');
-  if (has('analyses-v1')) parts.push('analyses de vos parties');
+  if (has('analyses-v1')) parts.push('analyses de tes parties');
   if (has('mes-parties')) parts.push('pseudos de Mes parties');
   return parts.length ? parts.join(', ') : 'aucune donnée reconnue';
 }

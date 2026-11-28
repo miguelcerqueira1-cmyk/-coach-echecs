@@ -462,7 +462,7 @@ export default [
   {
     id: 'gd-marshall-gambit', rep: 'gd', famille: 'Semi-Slave', nom: 'Gambit Marshall de la Semi-Slave (4.e4)', badge: 'theorie',
     ligne: '1. d4 d5 2. c4 e6 3. Nc3 c6 4. e4 dxe4 5. Nxe4 Bb4+ 6. Bd2 Qxd4 7. Bxb4 Qxe4+ 8. Be2 Na6',
-    plan: 'Gambit du pion d4 contre la triangulation noire : développement très rapide et cases noires affaiblies autour du roi noir (Fc3/Fd6). Ligne tranchante, à jouer si vous aimez l’initiative.',
+    plan: 'Gambit du pion d4 contre la triangulation noire : développement très rapide et cases noires affaiblies autour du roi noir (Fc3/Fd6). Ligne tranchante, à jouer si tu aimes l’initiative.',
     structure: 'Centre ouvert ; pion de moins mais pression sur les cases noires (d6, f6, g7).',
     punition: null, piege: null,
     cases: 'd6, g7, f6 (cases noires)',

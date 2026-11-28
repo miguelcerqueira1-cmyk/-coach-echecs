@@ -91,7 +91,7 @@ function planFactuel(fen, color) {
   const rights = c.getCastlingRights(color);
   const kingHome = color === 'w' ? 'e1' : 'e8';
   const k = pieces(c, color).find((p) => p.type === 'k');
-  if (k?.square === kingHome && (rights.k || rights.q)) out.push(L('votre Roi est encore au centre : le roque reste possible et souvent utile', 'your king is still in the centre: castling is still possible and often useful'));
+  if (k?.square === kingHome && (rights.k || rights.q)) out.push(L('ton Roi est encore au centre : le roque reste possible et souvent utile', 'your king is still in the centre: castling is still possible and often useful'));
   const home = color === 'w' ? { b1: 'n', g1: 'n', c1: 'b', f1: 'b' } : { b8: 'n', g8: 'n', c8: 'b', f8: 'b' };
   const nonDev = Object.entries(home).filter(([sq, t]) => { const p = c.get(sq); return p && p.type === t && p.color === color; });
   if (nonDev.length) out.push(`${L('pièces mineures pas encore développées : ', 'minor pieces not yet developed: ')}${plural(nonDev, ([sq, t]) => `${ART[t]}${EN_}${sq}`)}`);
@@ -151,7 +151,7 @@ export function explicationGratuite({ game, advice, threat, deviation, masquer =
       else if (swing != null) t += L(' : pas de menace immédiate importante', ': no important immediate threat');
       m.push(t + '.');
     } else if (game.status().inCheck) {
-      m.push(L('Vous êtes en échec : il faut d’abord le parer.', 'You are in check: deal with it first.'));
+      m.push(L('Tu es en échec : il faut d’abord le parer.', 'You are in check: deal with it first.'));
     }
     const danger = piecesEnDanger(fen, color);
     if (danger.length) m.push(L(`Pièces actuellement attaquées et insuffisamment protégées : ${plural(danger, pieceAt)}.`, `Pieces currently attacked and not sufficiently protected: ${plural(danger, pieceAt)}.`));
@@ -162,21 +162,21 @@ export function explicationGratuite({ game, advice, threat, deviation, masquer =
     const plan = planFactuel(fen, color);
     let pl = plan.length ? `${plan.map((x) => x[0].toUpperCase() + x.slice(1)).join('. ')}. ` : '';
     if (!masquer) pl += `${L('Suite calculée par le moteur : ', 'Continuation computed by the engine: ')}<span class="line">${esc(advice.lineText)}</span>.`;
-    else if (!plan.length) pl = L(`Évaluation actuelle : ${evalTxt}. Cherchez le coup qui améliore votre position.`, `Current evaluation: ${evalTxt}. Look for the move that improves your position.`);
+    else if (!plan.length) pl = L(`Évaluation actuelle : ${evalTxt}. Cherche le coup qui améliore ta position.`, `Current evaluation: ${evalTxt}. Look for the move that improves your position.`);
     sections.push({ titre: 'Plan', html: pl });
   } else {
     // Tour de l'adversaire
     const raisons = raisonsDuCoup(fen, advice.best);
     let r = L(`Le coup le plus fort pour l’adversaire selon le moteur est ${mv(advice.best.san)} — ${esc(advice.bestDescription)}.`, `The strongest move for the opponent according to the engine is ${mv(advice.best.san)} — ${esc(advice.bestDescription)}.`);
     if (raisons.length) r += L(` Il ${raisons.join(' ; ')}.`, ` It ${raisons.join('; ')}.`);
-    r += L(` Évaluation : ${evalTxt}. Un humain peut jouer autre chose : saisissez le coup réellement joué.`, ` Evaluation: ${evalTxt}. A human may play something else: enter the move actually played.`);
+    r += L(` Évaluation : ${evalTxt}. Un humain peut jouer autre chose : saisis le coup réellement joué.`, ` Evaluation: ${evalTxt}. A human may play something else: enter the move actually played.`);
     sections.push({ titre: L('Meilleure réponse adverse calculée', 'Best computed opponent reply'), html: r });
     const danger = piecesEnDanger(fen, color);
     sections.push({
       titre: L('À surveiller', 'To watch'),
       html: danger.length
-        ? L(`Vos pièces attaquées et insuffisamment protégées : ${plural(danger, pieceAt)}.`, `Your pieces attacked and not sufficiently protected: ${plural(danger, pieceAt)}.`)
-        : L('Aucune de vos pièces n’est en prise pour l’instant.', 'None of your pieces is hanging for now.'),
+        ? L(`Tes pièces attaquées et insuffisamment protégées : ${plural(danger, pieceAt)}.`, `Your pieces attacked and not sufficiently protected: ${plural(danger, pieceAt)}.`)
+        : L('Aucune de tes pièces n’est en prise pour l’instant.', 'None of your pieces is hanging for now.'),
     });
   }
   return sections;

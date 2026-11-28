@@ -332,6 +332,8 @@ dialog fieldset label, dialog label.check { display: flex; align-items: center; 
   .pills .pill:not(.plan):not(.err):not(.warn) { display: none; }
   .pills .pill.plan:not(.pro) { display: none; } /* le bouton « Passer Pro » suffit */
   .pro-cta { font-size: .8rem; padding: .3rem .65rem; }
+  .top { gap: .5rem; }
+  .top .pro-long { display: none; } /* « ⚡ Pro » : barre du haut sur une seule ligne */
   .brand-mark { width: 30px; height: 30px; }
   .tabs { order: 3; width: 100%; margin: 0; }
   .tabs a { flex: 1; text-align: center; }
@@ -953,3 +955,15 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; color
 .choix-grid-mini { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
 .choix-card.choix-mini { min-height: 52px; justify-content: center; }
 .choix h3.small { margin: .4rem 0 0; font-size: .95rem; }
+
+/* Accueil : sous-titre, piège jouable, captures, données. */
+.acc-sub { margin: 0; max-width: 620px; color: var(--muted); }
+.acc-defi h2, .acc-donnees h2 { margin-top: 0; }
+.acc-defi-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.acc-defi-msg { padding: .6rem .7rem; border-radius: 10px; background: var(--surface-2); }
+.acc-mini { display: inline-block; margin-top: .5rem; text-decoration: none; }
+.acc-captures { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: .75rem; }
+.acc-capture { margin: 0; padding: .5rem; }
+.acc-capture img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); }
+.acc-capture figcaption { margin-top: .4rem; text-align: center; }
+@media (max-width: 640px) { .acc-defi-grid { grid-template-columns: minmax(0, 1fr); } }

@@ -57,10 +57,10 @@
     <div class="pills">
       <span id="engine-pill" class="pill" title="État du moteur Stockfish">Moteur…</span>
       <span id="coach-pill" class="pill" title="État des explications Claude">Claude…</span>
-      <span id="plan-pill" class="pill plan" title="Votre formule">Gratuit</span>
+      <span id="plan-pill" class="pill plan" title="Ta formule">Gratuit</span>
     </div>
     <button id="btn-langue" class="lang-btn" type="button" data-no-i18n title="English / Français">EN</button>
-    <button id="btn-pro" class="pro-cta" type="button">⚡ Passer Pro</button>
+    <button id="btn-pro" class="pro-cta" type="button">⚡ <span class="pro-long">Passer </span>Pro</button>
     <button id="btn-settings" class="icon-btn" type="button" aria-label="Réglages" title="Réglages">⚙</button>
   </header>
 
@@ -151,7 +151,7 @@
         <label><input type="radio" name="source" value="pgn"> Partie PGN</label>
         <label><input type="radio" name="source" value="fen"> Position FEN</label>
       </fieldset>
-      <textarea id="new-pgn" class="hidden" rows="6" placeholder="Collez ici le PGN (en-têtes facultatifs)"></textarea>
+      <textarea id="new-pgn" class="hidden" rows="6" placeholder="Colle ici le PGN (en-têtes facultatifs)"></textarea>
       <input id="new-fen" class="hidden" type="text" placeholder="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" spellcheck="false">
       <p id="new-fen-note" class="note hidden">Une FEN ne contient pas l’historique : les répétitions antérieures seront inconnues.</p>
       <label class="row">Mon niveau
@@ -235,7 +235,7 @@
       <label class="check"><input type="checkbox" id="set-sons"> 🔊 Sons (coups, réussites, erreurs)</label>
       <label class="check"><input type="checkbox" id="set-vibrations"> 📳 Vibration sur erreur (Android)</label>
       <h3 id="data-titre">Mes données (sauvegarde, changer d’appareil)</h3>
-      <p class="muted small">Exportez votre progression, vos révisions, vos réglages et vos analyses dans un fichier, puis importez-le sur votre autre appareil (téléphone ↔ ordinateur). Le jeton Lichess, le code d’accès et la clé YouTube ne sont jamais exportés : ressaisissez-les dans « Avancé ».</p>
+      <p class="muted small">Exporte ta progression, tes révisions, tes réglages et tes analyses dans un fichier, puis importe-le sur ton autre appareil (téléphone ↔ ordinateur). Le jeton Lichess, le code d’accès et la clé YouTube ne sont jamais exportés : ressaisis-les dans « Avancé ».</p>
       <div class="dlg-actions left">
         <button type="button" id="data-export">⤓ Exporter mes données</button>
         <label class="file-btn"><input type="file" id="data-import" hidden>⤒ Importer un fichier</label>
@@ -267,7 +267,7 @@
         <label>Jeton Lichess personnel
           <input id="set-lichess" type="password" autocomplete="off" spellcheck="false">
         </label>
-        <p class="muted small">Créez-le sur lichess.org → Préférences → Jetons d’accès API, <strong>sans cocher aucune permission</strong>. Il reste sur cet appareil. Inutile si le relais Cloudflare est configuré.</p>
+        <p class="muted small">Crée-le sur lichess.org → Préférences → Jetons d’accès API, <strong>sans cocher aucune permission</strong>. Il reste sur cet appareil. Inutile si le relais Cloudflare est configuré.</p>
         <div class="dlg-actions left">
           <button type="button" id="clear-lichess">Effacer le jeton de cet appareil</button>
         </div>

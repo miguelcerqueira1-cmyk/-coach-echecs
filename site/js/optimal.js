@@ -165,7 +165,7 @@ export class OptimalPanel {
     const head = `<h2>${L('Coup optimal', 'Best move')} <span class="muted small">— ${L(`trait aux ${side}`, `${camp(turn)} to move`)}</span></h2>`;
     if (this.hidden) {
       this.el.innerHTML = `${head}
-        <p class="muted">${L('Masqué en mode « Indice d’abord » : touchez « Montrer le coup » pour voir le coup du moteur et les statistiques.', 'Hidden in “Hint first” mode: tap “Show the move” to see the engine move and the statistics.')}</p>`;
+        <p class="muted">${L('Masqué en mode « Indice d’abord » : touche « Montrer le coup » pour voir le coup du moteur et les statistiques.', 'Hidden in “Hint first” mode: tap “Show the move” to see the engine move and the statistics.')}</p>`;
       return;
     }
     this.el.innerHTML = `
@@ -231,7 +231,7 @@ export class OptimalPanel {
     else if (m.status === 'notoken') body = `<span class="muted">${L('Avec la connexion Lichess (bouton ci-dessus).', 'With the Lichess login (button above).')}</span>`;
     else if (m.status === 'error') body = `<span class="error-text">${esc(m.error)}</span>`;
     else if (m.status === 'ok') {
-      if (!m.total || !m.top) body = `<span class="muted">${L('Position jamais atteinte dans les parties de maîtres : vous êtes hors de la théorie.', 'Position never reached in masters’ games: you are out of theory.')}</span>`;
+      if (!m.total || !m.top) body = `<span class="muted">${L('Position jamais atteinte dans les parties de maîtres : tu es hors de la théorie.', 'Position never reached in masters’ games: you are out of theory.')}</span>`;
       else {
         const share = (100 * m.top.stats.total) / m.total;
         body = `<strong class="mv-master">${esc(sanFr(m.top.san))}</strong> <span class="eval">${p1(share)} ${L('des parties', 'of games')}</span>
@@ -248,7 +248,7 @@ export class OptimalPanel {
     return `<details class="master-games"><summary>${L('Parties de référence', 'Reference games')} (${m.games.length})</summary><ul>
       ${m.games.map((g) => `<li><button type="button" class="link-btn" data-master="${esc(g.id)}">${esc(g.white.name)} (${g.white.rating}) – ${esc(g.black.name)} (${g.black.rating})</button>
         <span class="muted small">${res(g)}, ${esc(String(g.year))}${g.uci ? ' · ' + esc(sanFr(uciToSan(this.game.fen(), g.uci) || g.uci)) : ''}</span></li>`).join('')}
-    </ul><p class="muted tiny">${L('Toucher une partie l’ouvre sur l’échiquier (votre partie actuelle est sauvegardée).', 'Tapping a game opens it on the board (your current game is saved).')}</p></details>`;
+    </ul><p class="muted tiny">${L('Toucher une partie l’ouvre sur l’échiquier (ta partie actuelle est sauvegardée).', 'Tapping a game opens it on the board (your current game is saved).')}</p></details>`;
   }
 
   blockElite(turn) {
@@ -274,7 +274,7 @@ export class OptimalPanel {
       ${e.games.map((g, i) => `<li><button type="button" class="link-btn" data-elite-game="${i}">${esc(g.label)}</button>
         <span class="muted small">${esc(g.r.replace('1/2-1/2', '½-½'))}, ${esc(String(g.y))} · ${esc(g.platform)} ${esc(SPEED_LABELS[g.s] || g.s)}</span>
         <a class="tiny" href="${esc(g.url)}" target="_blank" rel="noopener" title="${L(`Voir la partie sur ${esc(g.platform)}`, `View the game on ${esc(g.platform)}`)}">↗</a></li>`).join('')}
-    </ul><p class="muted tiny">${L('Toucher une partie l’ouvre sur l’échiquier (votre partie actuelle est sauvegardée).', 'Tapping a game opens it on the board (your current game is saved).')}</p></details>`;
+    </ul><p class="muted tiny">${L('Toucher une partie l’ouvre sur l’échiquier (ta partie actuelle est sauvegardée).', 'Tapping a game opens it on the board (your current game is saved).')}</p></details>`;
   }
 
   filters(f) {

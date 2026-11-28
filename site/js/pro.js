@@ -1,5 +1,5 @@
 // Formule Gratuit / Pro de BlitzRefute.
-// - Gratuit : page Moteur, Mes parties, et une variante de base par ouverture (fiche, leçon) ;
+// - Gratuit : page Moteur, Mes parties, et 3 variantes par ouverture (fiches, leçons) ;
 // - Pro : encyclopédie complète, entraînement (lignes, révision espacée, anti-trash, séance du
 //   jour, mes vraies erreurs).
 // LIMITE ASSUMÉE : tout se passe sur l'appareil (site statique, aucun serveur de licences) ; le
@@ -16,14 +16,14 @@ const KEY = 'coach-echecs:pro';
 const CODE_HASHES = ['96c385bdf2fc8a78972ab9b37af0d4375c2a459080f437b4a8002323adf10248'];
 
 // Variantes de base offertes : listées par répertoire dans site/data/repertoires/meta.js
-// (`gratuites`, une fiche par répertoire dès qu'il a du contenu ; la Caro-Kann en garde deux).
+// (`gratuites`, trois fiches par répertoire).
 export const FREE_FICHES = FICHES_GRATUITES;
 
 export const PRO_FEATURES = [
-  ['📚', L('L’encyclopédie complète', 'The complete encyclopedia'), L('Toutes les variantes de vos ouvertures : plans, pièges, réfutations vérifiées par Stockfish, vidéos', 'All the lines of your openings: plans, traps, refutations checked by Stockfish, videos')],
+  ['📚', L('L’encyclopédie complète', 'The complete encyclopedia'), L('Toutes les variantes de tes ouvertures : plans, pièges, réfutations vérifiées par Stockfish, vidéos', 'All the lines of your openings: plans, traps, refutations checked by Stockfish, videos')],
   ['⏱', L('Réflexes anti-trash', 'Anti-trash reflexes'), L('Punitions chronométrées des coups douteux du Blitz', 'Timed punishments of dubious Blitz moves')],
-  ['🧠', L('Répétition espacée', 'Spaced repetition'), L('Les lignes reviennent juste avant que vous les oubliiez', 'Lines come back just before you forget them')],
-  ['🎯', L('Positions de mes parties', 'Positions from my games'), L('Vos sorties de répertoire Lichess / Chess.com transformées en exercices', 'Your Lichess / Chess.com repertoire deviations turned into exercises')],
+  ['🧠', L('Répétition espacée', 'Spaced repetition'), L('Les lignes reviennent juste avant que tu les oublies', 'Lines come back just before you forget them')],
+  ['🎯', L('Positions de mes parties', 'Positions from my games'), L('Tes sorties de répertoire Lichess / Chess.com transformées en exercices', 'Your Lichess / Chess.com repertoire deviations turned into exercises')],
   ['📖', L('Tous les cours', 'All the lessons'), L('Chaque variante en leçon pas à pas, piège et punition à jouer', 'Each line as a step-by-step lesson, with a trap and a punishment to play')],
   ['♚', L('Toutes les finales essentielles', 'All the essential endgames'), L('Lucena, Philidor, opposition, règle du carré : jouées contre Stockfish', 'Lucena, Philidor, opposition, rule of the square: played against Stockfish')],
 ];
@@ -35,8 +35,8 @@ export function comparatif() {
   return [
     [L('Moteur d’analyse Stockfish', 'Stockfish analysis engine'), '✔', '✔'],
     [L('Mes parties : import, analyse, rapport', 'My games: import, analysis, report'), '✔', '✔'],
-    [L('Variantes de mes ouvertures (fiches)', 'Lines of my openings'), L(`1 par ouverture (${n})`, `1 per opening (${n})`), L('Toutes, et les nouvelles', 'All, and new ones')],
-    [L('Leçons pas à pas', 'Step-by-step lessons'), L('1 par ouverture', '1 per opening'), L('Toutes', 'All')],
+    [L('Variantes de mes ouvertures (fiches)', 'Lines of my openings'), L(`3 par ouverture (${n})`, `3 per opening (${n})`), L('Toutes, et les nouvelles', 'All, and new ones')],
+    [L('Leçons pas à pas', 'Step-by-step lessons'), L('3 par ouverture', '3 per opening'), L('Toutes', 'All')],
     [L('S’entraîner (répétition espacée)', 'Practice (spaced repetition)'), '—', '✔'],
     [L('Réflexes anti-trash chronométrés', 'Timed anti-trash reflexes'), '—', '✔'],
     [L('⚡ Rush réfutations', '⚡ Refutation rush'), L('variantes gratuites', 'free lines'), L('toutes mes ouvertures', 'all my openings')],

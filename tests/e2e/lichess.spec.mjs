@@ -247,7 +247,7 @@ test('Répertoire : classement des variantes (plus jouée, meilleur score, éval
   await page.selectOption('[data-sort]', 'joue-niveau');
   const box = page.locator('[data-ranking]');
   await expect(box).toContainText('La plus jouée', { timeout: 60000 });
-  await expect(box).toContainText('Meilleur score pour vous');
+  await expect(box).toContainText('Meilleur score pour toi');
   await page.selectOption('[data-sort]', 'eval');
   await expect(box).toContainText('Meilleure évaluation Stockfish');
   // Tri décroissant de l'évaluation pour les Blancs.

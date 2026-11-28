@@ -16,7 +16,7 @@ export default [
       texte: 'Après …c4, la Dame b3 est attaquée par un pion : prendre en b7 par réflexe la perd simplement (…Fxb7). Il fallait retirer la Dame (Dc2, Dd1).',
     },
     cases: 'e5 (avant-poste du Cavalier), b2 (point faible quand la Dame quitte d1), c7 (case de fourchette)',
-    echanger: 'Fou g3 contre le Fou d6 seulement si cela ouvre la colonne h pour vous ; Cavaliers sur e5 si les Noirs échangent',
+    echanger: 'Fou g3 contre le Fou d6 seulement si cela ouvre la colonne h pour toi ; Cavaliers sur e5 si les Noirs échangent',
     conserver: 'Fou de cases noires (le « Fou du Londres »), structure c3-d4-e3',
     video: { recherche: 'London System against 1...d5 main plan', url: null,
       liens: [

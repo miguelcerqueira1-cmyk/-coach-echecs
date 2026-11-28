@@ -41,7 +41,7 @@ export function playersSectionHtml(idx, query, ficheCount) {
       <p class="muted">${L(`Couvert : les joueurs du top 50 blitz et rapide de Lichess et de Chess.com, les joueurs suivis (${esc(suivis.join(', ') || 'aucun')} ; comptes en ligne vérifiés seulement) et les tournois retransmis sur Lichess (${(m.tournois || []).length} tournois, joueurs 2600+ ou suivis) — seulement leurs parties récentes qui atteignent les ouvertures du répertoire, transpositions comprises.`, `Covered: the top 50 blitz and rapid players on Lichess and Chess.com, followed players (${esc(suivis.join(', ') || 'none')}; verified online accounts only) and tournaments broadcast on Lichess (${(m.tournois || []).length} tournaments, players 2600+ or followed) — only their recent games that reach the repertoire openings, transpositions included.`)}</p></div>`;
   }
   return found.slice(0, MAX_PLAYERS).map((j) => playerHtml(idx.data, j)).join('')
-    + (found.length > MAX_PLAYERS ? `<p class="muted tiny">${L(`${found.length - MAX_PLAYERS} autre(s) joueur(s) correspondent : précisez le nom.`, `${found.length - MAX_PLAYERS} other player(s) match: refine the name.`)}</p>` : '');
+    + (found.length > MAX_PLAYERS ? `<p class="muted tiny">${L(`${found.length - MAX_PLAYERS} autre(s) joueur(s) correspondent : précise le nom.`, `${found.length - MAX_PLAYERS} other player(s) match: refine the name.`)}</p>` : '');
 }
 
 function playerHtml(data, j) {

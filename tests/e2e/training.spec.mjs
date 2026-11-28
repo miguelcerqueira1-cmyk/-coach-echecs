@@ -37,20 +37,20 @@ test('Entraînement (fiches) : coup du répertoire validé, erreur détectée pa
   await page.click('[data-start]');
   const log = page.locator('[data-log]');
   // 1.d4 : coup du répertoire.
-  await expect(page.locator('[data-status]')).toContainText('À vous');
+  await expect(page.locator('[data-status]')).toContainText('À toi');
   await move(page, 'd2d4');
   await expect(log).toContainText('Coup du répertoire');
   await expect(log).toContainText('Adversaire :');
-  await expect(page.locator('[data-status]')).toContainText('À vous', { timeout: 10000 });
+  await expect(page.locator('[data-status]')).toContainText('À toi', { timeout: 10000 });
   // Un coup faible : le pion a2-a4 laisse b4 ; selon la position, verdict par Stockfish ou fiche.
   await move(page, 'a2a4');
-  await expect(log).toContainText(/Vous : .*a4/, { timeout: 30000 });
+  await expect(log).toContainText(/Toi : .*a4/, { timeout: 30000 });
   const first = await log.locator('li').first().innerText();
   expect(first).toMatch(/répertoire joue|Imprécision|Erreur|Gaffe|Bon coup/);
   if (await page.locator('[data-retry]').count()) {
     await page.click('[data-retry]');
     await expect(log).toContainText('Nouvel essai');
-    await expect(page.locator('[data-status]')).toContainText('À vous');
+    await expect(page.locator('[data-status]')).toContainText('À toi');
   }
 });
 
@@ -126,7 +126,7 @@ async function cliquerDash(page, sel) {
   await page.locator(sel).first().click();
 }
 async function ours(page, uci) {
-  await expect(status(page)).toContainText('À vous', { timeout: 10000 });
+  await expect(status(page)).toContainText('À toi', { timeout: 10000 });
   await move(page, uci);
 }
 
@@ -399,7 +399,7 @@ test('Ma routine du jour : blocs à cocher (gardés), suivi du soir, théorie pr
   await expect(page.locator('#page-entrainement [data-relire-coups] span.cur')).toHaveCount(1, { timeout: 5000 });
   await page.click('#page-entrainement [data-relire-go2]');
   await expect(page.locator('#page-entrainement [data-relire-go2]')).toHaveCount(0);
-  await expect(page.locator('#page-entrainement [data-status]')).toContainText('À vous', { timeout: 10000 });
+  await expect(page.locator('#page-entrainement [data-status]')).toContainText('À toi', { timeout: 10000 });
 });
 
 test('Routine : 10 problèmes Lichess dans l’appli (dernier coup adverse, coup faux refusé, solution)', async ({ page }) => {
@@ -565,7 +565,7 @@ test('Rush réfutations : 3 vies, score, fin de partie et record', async ({ page
   await carte.locator('[data-rush]').click();
   await expect(page.locator('#page-entrainement .rush-head')).toContainText('Score : 0');
   await expect(page.locator('#page-entrainement .rush-vies')).toHaveText('❤️❤️❤️');
-  await expect(page.locator('#page-entrainement [data-status]')).toContainText('punissez', { timeout: 10000 });
+  await expect(page.locator('#page-entrainement [data-status]')).toContainText('punis', { timeout: 10000 });
   const sq = (s) => page.locator(`#page-entrainement [data-sq="${s}"]`);
   // Réussite : la punition de la fiche, coup par coup → +1 et position suivante.
   const jouerPunition = async () => {
@@ -581,7 +581,7 @@ test('Rush réfutations : 3 vies, score, fin de partie et record', async ({ page
   await jouerPunition();
   await expect(page.locator('#page-entrainement .rush-head')).toContainText('Score : 1');
   // Erreur : temps écoulé simulé → une vie de moins, punition montrée.
-  await expect(page.locator('#page-entrainement [data-status]')).toContainText('punissez', { timeout: 10000 });
+  await expect(page.locator('#page-entrainement [data-status]')).toContainText('punis', { timeout: 10000 });
   await page.evaluate(() => window.__coach.training.drill.endTrash(false, 'test'));
   await expect(page.locator('#page-entrainement .rush-vies')).toHaveText('❤️❤️🤍');
   await expect(page.locator('#page-entrainement [data-feedback]')).toContainText('La punition');

@@ -1,13 +1,13 @@
 // Modules d'exercices de la page Entraînement :
-// - « Lignes » : l'application joue les coups adverses d'une fiche, vous jouez les vôtres ;
+// - « Lignes » : l'application joue les coups adverses d'une fiche, tu joues les tiens ;
 //   une erreur affiche le bon coup et « Pourquoi ce coup ? » (à défaut, le plan) ;
-// - « Anti-trash » : un coup douteux adverse est joué, vous devez enchaîner la punition
+// - « Anti-trash » : un coup douteux adverse est joué, tu dois enchaîner la punition
 //   de la fiche avant la fin du chronomètre.
 // Coup refusé : case rouge, secousse et bulle (raison tirée de chess.js ou du piège de la fiche).
 // Série de réussites du premier coup ; en fin de séance, bilan et « Refaire mes erreurs de la séance »
 // : les positions ratées reviennent jusqu'à ce qu'elles soient toutes validées.
-// - « Positions de mes parties » (kind 'reelles') : positions de vos parties Lichess/Chess.com où vous
-//   avez quitté les fiches ou manqué une punition ; une position validée sort de la liste.
+// - « Positions de mes parties » (kind 'reelles') : positions de tes parties Lichess/Chess.com où tu
+//   as quitté les fiches ou manqué une punition ; une position validée sort de la liste.
 // Les coups attendus sont ceux des fiches (lignes vérifiées par Stockfish) ; rien n'est inventé.
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
@@ -81,7 +81,7 @@ export class DrillRunner {
   colorOf(e) { return this.data.repertoires[e.rep].couleur; }
 
   layout() {
-    const title = this.rush ? L('⚡ Rush réfutations', '⚡ Refutation rush') : { examen: L('🎯 Test de départ', '🎯 Starting test'), trash: L('⏱ Drill anti-trash', '⏱ Anti-trash drill'), reelles: L('🎯 Positions de mes parties', '🎯 Positions from my games') }[this.kind] || (this.guided ? L('📖 À vous : pratique guidée', '📖 Your turn: guided practice') : L('📚 Lignes du répertoire', '📚 Repertoire lines'));
+    const title = this.rush ? L('⚡ Rush réfutations', '⚡ Refutation rush') : { examen: L('🎯 Test de départ', '🎯 Starting test'), trash: L('⏱ Drill anti-trash', '⏱ Anti-trash drill'), reelles: L('🎯 Positions de mes parties', '🎯 Positions from my games') }[this.kind] || (this.guided ? L('📖 À toi : pratique guidée', '📖 Your turn: guided practice') : L('📚 Lignes du répertoire', '📚 Repertoire lines'));
     this.el.innerHTML = `<div class="train-layout drill" data-drill="${this.kind}">
       <section>
         ${this.rush ? '<div data-rush-top></div>' : ''}
@@ -187,8 +187,8 @@ export class DrillRunner {
     if (this.apercu && !this.guided && !this.apercuVu.has(c.e.id)) { this.apercuVu.add(c.e.id); this.relire(c); return; }
     this.chess = new Chess();
     this.log(this.guided
-      ? L(`Rejouez la ligne que vous venez d’apprendre. En cas d’hésitation : un indice, puis le coup.`, `Replay the line you have just learned. If you hesitate: a hint, then the move.`)
-      : L(`Ligne « ${esc(c.e.nom)} » : l’application joue l’adversaire, à vous les coups ${c.color === 'w' ? 'blancs' : 'noirs'}.`, `Line “${esc(c.e.nom)}”: the app plays your opponent, you play the ${c.color === 'w' ? 'White' : 'Black'} moves.`), 'muted');
+      ? L(`Rejoue la ligne que tu viens d’apprendre. En cas d’hésitation : un indice, puis le coup.`, `Replay the line you have just learned. If you hesitate: a hint, then the move.`)
+      : L(`Ligne « ${esc(c.e.nom)} » : l’application joue l’adversaire, à toi les coups ${c.color === 'w' ? 'blancs' : 'noirs'}.`, `Line “${esc(c.e.nom)}”: the app plays your opponent, you play the ${c.color === 'w' ? 'White' : 'Black'} moves.`), 'muted');
     this.advance();
   }
 
@@ -248,7 +248,7 @@ export class DrillRunner {
       }, 450);
       return;
     }
-    this.status(L(`À vous (${c.color === 'w' ? 'Blancs' : 'Noirs'}) : ${step.moteur ? 'coup de la suite Stockfish' : 'coup de la ligne'} ?`, `Your move (${c.color === 'w' ? 'White' : 'Black'}): ${step.moteur ? 'Stockfish continuation move' : 'line move'}?`), 'player');
+    this.status(L(`À toi (${c.color === 'w' ? 'Blancs' : 'Noirs'}) : ${step.moteur ? 'coup de la suite Stockfish' : 'coup de la ligne'} ?`, `Your move (${c.color === 'w' ? 'White' : 'Black'}): ${step.moteur ? 'Stockfish continuation move' : 'line move'}?`), 'player');
     this.draw({ interactive: true });
     this.startMoveClock();
   }
@@ -323,9 +323,9 @@ export class DrillRunner {
     }
     const good = sanFr(step.san);
     const arrow = { from: step.uci.slice(0, 2), to: step.uci.slice(2, 4), kind: 'best' };
-    // Autre coup de votre répertoire (transposition d'une autre fiche) : pas une faute.
+    // Autre coup de ton répertoire (transposition d'une autre fiche) : pas une faute.
     if (t.ours.get(k)?.has(mv.lan)) {
-      this.log(L(`≈ ${esc(sanFr(mv.san))} est aussi dans votre répertoire, mais cette fiche continue par <strong>${esc(good)}</strong>.`, `≈ ${esc(sanFr(mv.san))} is also in your repertoire, but this line continues with <strong>${esc(good)}</strong>.`), 'muted');
+      this.log(L(`≈ ${esc(sanFr(mv.san))} est aussi dans ton répertoire, mais cette fiche continue par <strong>${esc(good)}</strong>.`, `≈ ${esc(sanFr(mv.san))} is also in your repertoire, but this line continues with <strong>${esc(good)}</strong>.`), 'muted');
       c.wait = true;
       this.draw({ arrows: [arrow] });
       this.later(() => { c.wait = false; this.chess.move(toObj(step.uci)); c.i++; this.advance(); }, 1300);
@@ -354,7 +354,7 @@ export class DrillRunner {
     </div>`);
     this.log(L(`✘ ${esc(sanFr(mv.san))} — attendu ${esc(good)}`, `✘ ${esc(sanFr(mv.san))} — expected ${esc(good)}`), 'ko');
     c.wait = true;
-    this.status(L('Erreur : lisez l’explication', 'Mistake: read the explanation'), 'opponent');
+    this.status(L('Erreur : lis l’explication', 'Mistake: read the explanation'), 'opponent');
     this.draw({ arrows: [arrow] });
     this.$('[data-continue]').addEventListener('click', () => {
       this.feedback('');
@@ -379,7 +379,7 @@ export class DrillRunner {
       this.log(L(`↺ ${esc(sanFr(mv.san))} — indice donné`, `↺ ${esc(sanFr(mv.san))} — hint given`), 'muted');
     } else {
       this.board.setHint(null);
-      this.feedback(`<div class="drill-fb"><p>${L(`Le coup de la ligne est <strong>${esc(sanFr(step.san))}</strong> (flèche verte) : jouez-le pour continuer.`, `The line’s move is <strong>${esc(sanFr(step.san))}</strong> (green arrow): play it to continue.`)}</p></div>`);
+      this.feedback(`<div class="drill-fb"><p>${L(`Le coup de la ligne est <strong>${esc(sanFr(step.san))}</strong> (flèche verte) : joue-le pour continuer.`, `The line’s move is <strong>${esc(sanFr(step.san))}</strong> (green arrow): play it to continue.`)}</p></div>`);
       this.draw({ interactive: true, arrows: [arrow] });
       return;
     }
@@ -445,7 +445,7 @@ export class DrillRunner {
     this.log(this.kind === 'examen'
       ? L('🎯 Test de départ : à chaque position, joue le coup de ton répertoire. Un seul essai, pas de chrono.', '🎯 Starting test: in each position, play your repertoire move. One try, no clock.')
       : this.kind === 'reelles'
-      ? L('🎯 Positions de vos vraies parties : retrouvez le bon coup (celui de votre répertoire, ou celui de Stockfish pour un moment clé). Une position ratée repasse en fin de liste.', '🎯 Positions from your real games: find the right move (your repertoire move, or Stockfish’s for a key moment). A missed position goes back to the end of the list.')
+      ? L('🎯 Positions de tes vraies parties : retrouve le bon coup (celui de ton répertoire, ou celui de Stockfish pour un moment clé). Une position ratée repasse en fin de liste.', '🎯 Positions from your real games: find the right move (your repertoire move, or Stockfish’s for a key moment). A missed position goes back to the end of the list.')
       : L('🎯 Révision ciblée : seulement les positions ratées, jusqu’à ce qu’elles soient toutes validées.', '🎯 Targeted review: only the missed positions, until they are all solved.'), 'muted');
     this.nextReview();
   }
@@ -457,9 +457,9 @@ export class DrillRunner {
     if (!this.queue.length && this.kind === 'examen') { this.cur = null; this.done(); return; }
     if (!this.queue.length) {
       this.cur = null;
-      this.status(L('Toutes vos erreurs sont corrigées ✔', 'All your mistakes are fixed ✔'), 'player');
+      this.status(L('Toutes tes erreurs sont corrigées ✔', 'All your mistakes are fixed ✔'), 'player');
       this.$('[data-head]').innerHTML = `<p><strong>${this.kind === 'reelles' ? L('Vraies erreurs corrigées', 'Real mistakes fixed') : L('Révision ciblée terminée', 'Targeted review finished')}</strong></p>`;
-      this.feedback(`<div class="drill-fb ok" data-review-done><p>${L(`✔ Toutes les positions ${this.kind === 'reelles' ? 'de vos parties' : 'ratées'} sont validées.`, `✔ All the ${this.kind === 'reelles' ? 'positions from your games' : 'missed positions'} are solved.`)}${this.streak.best ? L(` Meilleure série : 🔥 ${this.streak.best}.`, ` Best streak: 🔥 ${this.streak.best}.`) : ''}</p>
+      this.feedback(`<div class="drill-fb ok" data-review-done><p>${L(`✔ Toutes les positions ${this.kind === 'reelles' ? 'de tes parties' : 'ratées'} sont validées.`, `✔ All the ${this.kind === 'reelles' ? 'positions from your games' : 'missed positions'} are solved.`)}${this.streak.best ? L(` Meilleure série : 🔥 ${this.streak.best}.`, ` Best streak: 🔥 ${this.streak.best}.`) : ''}</p>
         <div class="actions"><button type="button" class="primary" data-end>${L('Terminer', 'Finish')}</button></div></div>`);
       this.$('[data-end]').addEventListener('click', () => this.done());
       return;
@@ -477,7 +477,7 @@ export class DrillRunner {
     this.cur = { e: m.e, color: m.color, steps, i: m.i, errors: 0, review: m };
     this.chess = new Chess();
     for (const st of steps.slice(0, m.i)) this.chess.move(toObj(st.uci));
-    this.status(L('À vous : retrouvez le coup de la ligne', 'Your turn: find the line’s move'), 'player');
+    this.status(L('À toi : retrouve le coup de la ligne', 'Your turn: find the line’s move'), 'player');
     this.draw({ interactive: true });
   }
 
@@ -495,13 +495,13 @@ export class DrillRunner {
       this.draw({ interactive: true });
       return;
     }
-    const vous = m.played ? L(`vous aviez joué <strong>${esc(sanFr(m.played))}</strong>`, `you played <strong>${esc(sanFr(m.played))}</strong>`) : L('la partie s’est arrêtée là', 'the game stopped there');
+    const vous = m.played ? L(`tu avais joué <strong>${esc(sanFr(m.played))}</strong>`, `you played <strong>${esc(sanFr(m.played))}</strong>`) : L('la partie s’est arrêtée là', 'the game stopped there');
     // Texte dans un seul <span> : la boîte de statut est en flex (sinon le <strong> forme une colonne à part).
     this.status('<span>' + (m.posKind === 'punition'
-      ? L(`L’adversaire vient de faire l’erreur prévue par la fiche (${vous}) : punissez-la !`, `Your opponent has just made the mistake covered by the line (${vous}): punish it!`)
+      ? L(`L’adversaire vient de faire l’erreur prévue par la fiche (${vous}) : punis-la !`, `Your opponent has just made the mistake covered by the line (${vous}): punish it!`)
       : m.posKind === 'moment'
-        ? L(`Moment clé de votre partie : ${vous}. Trouvez le meilleur coup (calculé par Stockfish).`, `Key moment of your game: ${vous}. Find the best move (calculated by Stockfish).`)
-        : L(`Ici, ${vous} et vous êtes sorti du répertoire : quel est le coup de vos fiches ?`, `Here, ${vous} and left your repertoire: what is the move from your lines?`)) + '</span>', 'player');
+        ? L(`Moment clé de ta partie : ${vous}. Trouve le meilleur coup (calculé par Stockfish).`, `Key moment of your game: ${vous}. Find the best move (calculated by Stockfish).`)
+        : L(`Ici, ${vous} et tu es sorti du répertoire : quel est le coup de tes fiches ?`, `Here, ${vous} and left your repertoire: what is the move from your lines?`)) + '</span>', 'player');
     this.draw({ interactive: true });
   }
 
@@ -537,7 +537,7 @@ export class DrillRunner {
     this.log(L(`✘ ${esc(sanFr(mv.san))} — attendu ${esc(sanFr(bestSan))}`, `✘ ${esc(sanFr(mv.san))} — expected ${esc(sanFr(bestSan))}`), 'ko');
     c.wait = true;
     this.draw({ arrows: [{ from: m.expected[0].slice(0, 2), to: m.expected[0].slice(2, 4), kind: 'best' }] });
-    this.feedback(`<div class="drill-fb ko"><p>${m.posKind === 'moment' ? L(`✘ Le meilleur coup était <strong>${esc(sanFr(bestSan))}</strong> (flèche verte, calcul Stockfish).`, `✘ The best move was <strong>${esc(sanFr(bestSan))}</strong> (green arrow, Stockfish calculation).`) : L(`✘ Le coup de votre répertoire est <strong>${esc(sanFr(bestSan))}</strong> (flèche verte).`, `✘ Your repertoire move is <strong>${esc(sanFr(bestSan))}</strong> (green arrow).`)}</p>
+    this.feedback(`<div class="drill-fb ko"><p>${m.posKind === 'moment' ? L(`✘ Le meilleur coup était <strong>${esc(sanFr(bestSan))}</strong> (flèche verte, calcul Stockfish).`, `✘ The best move was <strong>${esc(sanFr(bestSan))}</strong> (green arrow, Stockfish calculation).`) : L(`✘ Le coup de ton répertoire est <strong>${esc(sanFr(bestSan))}</strong> (flèche verte).`, `✘ Your repertoire move is <strong>${esc(sanFr(bestSan))}</strong> (green arrow).`)}</p>
       ${m.texte ? `<p class="small">${esc(m.texte)}</p>` : ''}
       <p class="small muted">${L('La position repasse en fin de liste.', 'The position goes back to the end of the list.')}</p>
       <div class="actions"><button type="button" class="primary" data-continue>${L('Continuer', 'Continue')}</button></div></div>`);
@@ -611,7 +611,7 @@ export class DrillRunner {
     this.later(() => {
       const mv = this.chess.move(toObj(d.bad.uci));
       const no = `${Math.floor(d.bad.ply / 2) + 1}${d.bad.ply % 2 ? '…' : '.'}`;
-      this.log(L(`⚠ L’adversaire joue <strong>${esc(no)} ${esc(sanFr(mv.san))} ?!</strong> — punissez-le : ${d.ours} coup(s) en ${this.timeLimit} s.`, `⚠ Your opponent plays <strong>${esc(no)} ${esc(sanFr(mv.san))} ?!</strong> — punish it: ${d.ours} move(s) in ${this.timeLimit} s.`), 'warn');
+      this.log(L(`⚠ L’adversaire joue <strong>${esc(no)} ${esc(sanFr(mv.san))} ?!</strong> — punis-le : ${d.ours} coup(s) en ${this.timeLimit} s.`, `⚠ Your opponent plays <strong>${esc(no)} ${esc(sanFr(mv.san))} ?!</strong> — punish it: ${d.ours} move(s) in ${this.timeLimit} s.`), 'warn');
       c.t0 = performance.now();
       c.timer = setInterval(() => this.tick(), 100);
       this.advanceTrash();
@@ -644,7 +644,7 @@ export class DrillRunner {
       this.later(() => { if (c.over) return; this.chess.move(toObj(step.uci)); c.i++; this.advanceTrash(); }, 250);
       return;
     }
-    this.status(L(`⏱ À vous : punissez ! (${c.steps.slice(c.i).filter((s) => s.ours).length} coup(s))`, `⏱ Your turn: punish! (${c.steps.slice(c.i).filter((s) => s.ours).length} move(s))`), 'player');
+    this.status(L(`⏱ À toi : punis ! (${c.steps.slice(c.i).filter((s) => s.ours).length} coup(s))`, `⏱ Your turn: punish! (${c.steps.slice(c.i).filter((s) => s.ours).length} move(s))`), 'player');
     this.draw({ interactive: true });
   }
 
@@ -693,7 +693,7 @@ export class DrillRunner {
       this.endTrash(true);
       return;
     }
-    this.endTrash(false, L(`${sanFr(mv.san)} au lieu de ${sanFr(step.san)}${cp != null ? ` (Stockfish : ${(cp / 100).toFixed(1).replace('.', ',')} pour vous, la punition de la fiche fait mieux)` : ''}`, `${sanFr(mv.san)} instead of ${sanFr(step.san)}${cp != null ? ` (Stockfish: ${(cp / 100).toFixed(1)} for you, the line’s punishment does better)` : ''}`));
+    this.endTrash(false, L(`${sanFr(mv.san)} au lieu de ${sanFr(step.san)}${cp != null ? ` (Stockfish : ${(cp / 100).toFixed(1).replace('.', ',')} pour toi, la punition de la fiche fait mieux)` : ''}`, `${sanFr(mv.san)} instead of ${sanFr(step.san)}${cp != null ? ` (Stockfish: ${(cp / 100).toFixed(1)} for you, the line’s punishment does better)` : ''}`));
   }
 
   endTrash(ok, why = '') {

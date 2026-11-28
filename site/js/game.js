@@ -297,10 +297,10 @@ export function frenchToEnglishPgn(text) {
 
 export function loadPgnTolerant(raw) {
   const text = cleanPgn(raw);
-  if (!String(raw || '').trim()) throw new Error('Le texte est vide : collez le PGN de la partie.');
+  if (!String(raw || '').trim()) throw new Error('Le texte est vide : colle le PGN de la partie.');
   if (!text) throw new Error('Ce texte n’est pas un PGN lisible (aucun coup trouvé).');
   if (/^https?:\/\//i.test(text)) {
-    throw new Error('Vous avez collé un lien. Collez plutôt le texte PGN : sur Lichess, « Partager & exporter » → PGN ; sur Chess.com, « Partager » → onglet PGN → Copier.');
+    throw new Error('Tu as collé un lien. Colle plutôt le texte PGN : sur Lichess, « Partager & exporter » → PGN ; sur Chess.com, « Partager » → onglet PGN → Copier.');
   }
   let firstError;
   for (const candidate of [text, frenchToEnglishPgn(text)]) {
@@ -313,8 +313,8 @@ export function loadPgnTolerant(raw) {
     }
   }
   const m = String(firstError?.message || '').match(/Invalid move in PGN: (\S+)/);
-  if (m) throw new Error(`Coup illégal ou non reconnu dans le PGN : « ${m[1]} ». Vérifiez que le PGN est complet et commence bien à la position initiale (ou contient l’en-tête FEN).`);
-  throw new Error('Ce texte n’est pas un PGN lisible. Copiez le PGN complet depuis Lichess (« Partager & exporter » → PGN) ou Chess.com (« Partager » → PGN).');
+  if (m) throw new Error(`Coup illégal ou non reconnu dans le PGN : « ${m[1]} ». Vérifie que le PGN est complet et commence bien à la position initiale (ou contient l’en-tête FEN).`);
+  throw new Error('Ce texte n’est pas un PGN lisible. Copie le PGN complet depuis Lichess (« Partager & exporter » → PGN) ou Chess.com (« Partager » → PGN).');
 }
 
 // ---------- Saisie en notation ----------

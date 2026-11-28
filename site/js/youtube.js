@@ -58,9 +58,9 @@ export class YouTubeClient {
     const data = await r.json().catch(() => ({}));
     if (!r.ok) {
       const reason = data?.error?.errors?.[0]?.reason || data?.error?.status || r.status;
-      if (reason === 'quotaExceeded') throw new Error('Quota YouTube du jour épuisé (environ 100 recherches par jour) : réessayez demain.');
+      if (reason === 'quotaExceeded') throw new Error('Quota YouTube du jour épuisé (environ 100 recherches par jour) : réessaie demain.');
       if (reason === 'keyInvalid' || r.status === 400) throw new Error('Clé API YouTube refusée.');
-      if (r.status === 403) throw new Error('Clé API YouTube non autorisée pour ce site (vérifiez les restrictions de la clé).');
+      if (r.status === 403) throw new Error('Clé API YouTube non autorisée pour ce site (vérifie les restrictions de la clé).');
       throw new Error(`YouTube : erreur ${reason}`);
     }
     const ids = (data.items || []).map((it) => it.id?.videoId).filter(Boolean);

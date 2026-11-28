@@ -102,7 +102,7 @@ test('Mes parties : import Lichess + Chess.com, sorties du répertoire, analyse 
     .filter((x) => x.moves && !x.corrige).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0]);
   await card.locator('[data-real]').click();
   const sq = (s) => page.locator(`#page-entrainement [data-sq="${s}"]`);
-  await expect(page.locator('#page-entrainement [data-status]')).toContainText(first.kind === 'punition' ? 'punissez' : 'sorti du répertoire');
+  await expect(page.locator('#page-entrainement [data-status]')).toContainText(first.kind === 'punition' ? 'punis' : 'sorti du répertoire');
   // Mauvais coup : refusé, bulle, la position repasse en fin de liste.
   const wrong = first.color === 'w' ? ['h2', 'h3'] : ['h7', 'h6'];
   await sq(wrong[0]).click(); await sq(wrong[1]).click();
@@ -235,7 +235,7 @@ test('rapport détaillé : erreur expliquée avec la suite du moteur, bon coup, 
   await page.click('#btn-bilan');
   const rep = page.locator('#page-parties [data-report]');
   await expect(rep).toContainText('Rapport détaillé', { timeout: 60000 });
-  await expect(rep).toContainText('Vous avez perdu');
+  await expect(rep).toContainText('Tu as perdu');
   await expect(rep).toContainText('2. g4');
   // Variantes approfondies : la réfutation est le mat.
   await expect(rep).toContainText('Ce qui pouvait suivre : 2… Dh4#', { timeout: 60000 });
@@ -320,5 +320,5 @@ test('bilan : moment clé « avantage donné » avec l’évaluation, puis « Re
   await expect(moment).toContainText('avantage décisif pour les Noirs');
   await expect(moment).toContainText('→ −');
   await moment.locator('[data-rejouer]').click();
-  await expect(page.locator('#page-entrainement [data-status]')).toContainText('Moment clé de votre partie', { timeout: 15000 });
+  await expect(page.locator('#page-entrainement [data-status]')).toContainText('Moment clé de ta partie', { timeout: 15000 });
 });

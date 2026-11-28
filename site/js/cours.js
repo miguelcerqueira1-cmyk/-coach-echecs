@@ -2,7 +2,7 @@
 // 1. Présentation (nom, idée, structure) ; 2. les coups un par un, avec le nom officiel de
 // l'ouverture atteint à chaque étape et des commentaires factuels ; 3. à retenir (cases,
 // échanges, piège, punition — séquences jouables coup par coup sur l'échiquier —, vidéos) ;
-// 4. à vous : pratique guidée (indices, puis le coup).
+// 4. à toi : pratique guidée (indices, puis le coup).
 import { chargerPourquoi, pourquoi } from './pourquoi.js';
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
@@ -16,7 +16,7 @@ const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const toObj = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
-const STAGES = () => [L('Présentation', 'Overview'), L('Les coups', 'The moves'), L('À retenir', 'Key points'), L('À vous', 'Your turn')];
+const STAGES = () => [L('Présentation', 'Overview'), L('Les coups', 'The moves'), L('À retenir', 'Key points'), L('À toi', 'Your turn')];
 const BADGE = () => ({ theorie: L('Théorie', 'Theory'), piege: L('Piège Blitz', 'Blitz trap'), loufoque: L('Coup loufoque', 'Offbeat move') });
 
 export class LessonView {
@@ -140,7 +140,7 @@ export class LessonView {
     if (this.stage === 0) {
       this.drawAt(this.steps.length - 1, { arrow: false });
       const finalName = nomFr(e.ecoNom);
-      panel.innerHTML = `<p class="muted small">${esc(e.famille)} · <span class="badge eco">${esc(e.eco)}</span> <span class="badge">${esc(BADGE()[e.badge] || e.badge)}</span> · ${L(`vous avez les ${me}`, `you have ${this.color === 'w' ? 'White' : 'Black'}`)}</p>
+      panel.innerHTML = `<p class="muted small">${esc(e.famille)} · <span class="badge eco">${esc(e.eco)}</span> <span class="badge">${esc(BADGE()[e.badge] || e.badge)}</span> · ${L(`tu as les ${me}`, `you have ${this.color === 'w' ? 'White' : 'Black'}`)}</p>
         <h2>${esc(e.nom)}</h2>
         <p class="lesson-official">${L('Nom officiel : ', 'Official name: ')}<strong>${esc(finalName)}</strong><br><span class="muted tiny">${esc(e.ecoNom)} (${esc(e.eco)})</span></p>
         <h3>${L('L’idée', 'The idea')}</h3><p>${esc(e.plan)}</p>
@@ -156,18 +156,18 @@ export class LessonView {
       const total = this.steps.length;
       // Explication juste sous l'échiquier (visible sans défiler sur téléphone) ; à côté : tous les coups.
       if (!s) {
-        under.innerHTML = `<div class="card lesson-step"><h2>${L('Position de départ', 'Starting position')}</h2><p>${me === 'Blancs' ? L('Vous avez les Blancs : vous jouez le premier coup.', 'You have White: you play the first move.') : L('Vous avez les Noirs : l’adversaire commence.', 'You have Black: your opponent starts.')}</p><p class="muted small">${L('Touchez « Suivant » pour avancer coup par coup. Flèche verte : votre coup ; orange : celui de l’adversaire.', 'Tap “Next” to go move by move. Green arrow: your move; orange: your opponent’s.')}</p></div>`;
+        under.innerHTML = `<div class="card lesson-step"><h2>${L('Position de départ', 'Starting position')}</h2><p>${me === 'Blancs' ? L('Tu as les Blancs : tu joues le premier coup.', 'You have White: you play the first move.') : L('Tu as les Noirs : l’adversaire commence.', 'You have Black: your opponent starts.')}</p><p class="muted small">${L('Touche « Suivant » pour avancer coup par coup. Flèche verte : ton coup ; orange : celui de l’adversaire.', 'Tap “Next” to go move by move. Green arrow: your move; orange: your opponent’s.')}</p></div>`;
       } else {
-        under.innerHTML = `<div class="card lesson-step"><p class="muted small">${L('Coup', 'Move')} ${this.ply + 1} / ${total} · ${s.ours ? L('<strong>votre coup</strong>', '<strong>your move</strong>') : L('coup de l’adversaire', 'opponent’s move')}</p>
+        under.innerHTML = `<div class="card lesson-step"><p class="muted small">${L('Coup', 'Move')} ${this.ply + 1} / ${total} · ${s.ours ? L('<strong>ton coup</strong>', '<strong>your move</strong>') : L('coup de l’adversaire', 'opponent’s move')}</p>
           <h2 class="lesson-move ${s.ours ? 'ours' : 'theirs'}">${esc(s.label)}</h2>
-          ${s.nom ? `<p class="lesson-newname">${L('📛 Vous entrez dans : ', '📛 You are entering: ')}<strong>${esc(s.nom.fr)}</strong> <span class="muted tiny">(${esc(s.nom.eco)})</span></p>` : ''}
+          ${s.nom ? `<p class="lesson-newname">${L('📛 Tu entres dans : ', '📛 You are entering: ')}<strong>${esc(s.nom.fr)}</strong> <span class="muted tiny">(${esc(s.nom.eco)})</span></p>` : ''}
           ${this.cmpLigneHtml()}
           ${(() => { const q = !s.moteur && pourquoi(this.pq, s.fen, s.uci, langue()); return q ? `<p class="lesson-pourquoi" data-pourquoi><strong>${L('💡 Pourquoi ce coup ?', '💡 Why this move?')}</strong> ${esc(q)}</p>` : ''; })()}
           <ul class="lesson-notes">${s.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
           ${this.ply === total - 1 ? `<div class="actions"><button type="button" class="primary" data-next>${L('À retenir →', 'Key points →')}</button></div>` : ''}</div>`;
         under.querySelector('[data-next]')?.addEventListener('click', () => this.go(2));
       }
-      panel.innerHTML = `<h2>${L('Les coups de la ligne', 'The moves of the line')}</h2><p class="small muted">${L('Touchez un coup pour y aller. En vert : vos coups.', 'Tap a move to go there. In green: your moves.')}</p>
+      panel.innerHTML = `<h2>${L('Les coups de la ligne', 'The moves of the line')}</h2><p class="small muted">${L('Touche un coup pour y aller. En vert : tes coups.', 'Tap a move to go there. In green: your moves.')}</p>
         <p class="moves-annot">${this.steps.map((x) => `${x.ply === this.nFiche ? L('<span class="suite-sep small muted" title="Au-delà de la fiche : meilleurs coups de Stockfish">🤖 suite Stockfish :</span> ', '<span class="suite-sep small muted" title="Beyond the line: Stockfish’s best moves">🤖 Stockfish continuation:</span> ') : ''}<button type="button" class="m ${x.ours ? 'mine' : ''} ${x.moteur ? 'moteur' : ''} ${x.ply === this.ply ? 'current' : ''}" data-ply="${x.ply}">${esc(x.label)}</button>`).join(' ')}</p>`;
       panel.insertAdjacentHTML('beforeend', this.cmpPanelHtml());
       panel.querySelectorAll('[data-ply]').forEach((b) => b.addEventListener('click', () => { this.stop(); this.ply = Number(b.dataset.ply); this.render(); }));
@@ -204,14 +204,14 @@ export class LessonView {
       ${claim(e.piege, 'piege')}${claim(e.punition, 'punition')}
       ${liens.length ? `<h3>${L('🎬 Pour aller plus loin', '🎬 Going further')}</h3><ul>${liens.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.titre)}</a> <span class="muted small">(${l.chaine ? `${esc(l.chaine)}, ` : ''}${esc(String(l.langue).toUpperCase())})</span>
         ${l.chapitre ? `<br><span class="badge tiny video-chap">${L(`▶ s’ouvre à ${esc(l.chapitre)}`, `▶ opens at ${esc(l.chapitre)}`)}</span>` : L('<br><span class="muted tiny">Début de la vidéo (l’auteur n’a pas publié de chapitres)</span>', '<br><span class="muted tiny">Start of the video (the author has not published chapters)</span>')}</li>`).join('')}</ul>` : ''}
-      <div class="actions"><button type="button" class="primary" data-next>${L('À vous de jouer la ligne →', 'Your turn to play the line →')}</button></div>`;
+      <div class="actions"><button type="button" class="primary" data-next>${L('À toi de jouer la ligne →', 'Your turn to play the line →')}</button></div>`;
     panel.querySelector('[data-next]').addEventListener('click', () => this.go(3));
     panel.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => { this.drill = null; this.el.querySelector('[data-under]').innerHTML = ''; this.showClaim(e[b.dataset.show]); }));
     panel.querySelectorAll('[data-drill]').forEach((b) => b.addEventListener('click', () => this.startDrill(b.dataset.drill)));
   }
 
   // ---------- Séquence jouable (piège ou punition) ----------
-  // Vous jouez vous-même chaque coup de la ligne (les deux camps), le coup fautif compris :
+  // Tu joues toi-même chaque coup de la ligne (les deux camps), le coup fautif compris :
   // seul le coup suivant de la séquence est accepté ; « Indice » montre la pièce à jouer.
 
   startDrill(kind) {
@@ -250,18 +250,18 @@ export class LessonView {
     let body;
     if (done) {
       body = `<p class="drill-done">${L('✔ Séquence jouée jusqu’au bout.', '✔ Sequence played to the end.')}</p><p>${esc(c.texte)}</p>
-        <p class="muted small">${piege ? L('Retenez le coup marqué « ? » : c’est le réflexe à ne pas avoir.', 'Remember the move marked “?”: it’s the reflex to avoid.') : L('Retenez la suite après le coup fautif « ? » : c’est elle qui le punit.', 'Remember the continuation after the faulty move “?”: it’s what punishes it.')}</p>`;
+        <p class="muted small">${piege ? L('Retiens le coup marqué « ? » : c’est le réflexe à ne pas avoir.', 'Remember the move marked “?”: it’s the reflex to avoid.') : L('Retiens la suite après le coup fautif « ? » : c’est elle qui le punit.', 'Remember the continuation after the faulty move “?”: it’s what punishes it.')}</p>`;
     } else {
       const next = d.i === c.marked
-        ? (piege ? L(`C’est le coup fautif : jouez <strong>${esc(this.drillLabel(d.i))}</strong> pour voir pourquoi il perd.`, `This is the faulty move: play <strong>${esc(this.drillLabel(d.i))}</strong> to see why it loses.`) : L(`L’adversaire commet l’erreur : jouez <strong>${esc(this.drillLabel(d.i))}</strong> pour lui.`, `Your opponent makes the mistake: play <strong>${esc(this.drillLabel(d.i))}</strong> for them.`))
+        ? (piege ? L(`C’est le coup fautif : joue <strong>${esc(this.drillLabel(d.i))}</strong> pour voir pourquoi il perd.`, `This is the faulty move: play <strong>${esc(this.drillLabel(d.i))}</strong> to see why it loses.`) : L(`L’adversaire commet l’erreur : joue <strong>${esc(this.drillLabel(d.i))}</strong> pour lui.`, `Your opponent makes the mistake: play <strong>${esc(this.drillLabel(d.i))}</strong> for them.`))
         : d.i > c.marked
-          ? L(`${piege ? 'La sanction' : 'La punition'} : jouez <strong>${esc(this.drillLabel(d.i))}</strong>.`, `${piege ? 'The sanction' : 'The punishment'}: play <strong>${esc(this.drillLabel(d.i))}</strong>.`)
-          : L(`Mise en place : jouez <strong>${esc(this.drillLabel(d.i))}</strong>.`, `Setup: play <strong>${esc(this.drillLabel(d.i))}</strong>.`);
+          ? L(`${piege ? 'La sanction' : 'La punition'} : joue <strong>${esc(this.drillLabel(d.i))}</strong>.`, `${piege ? 'The sanction' : 'The punishment'}: play <strong>${esc(this.drillLabel(d.i))}</strong>.`)
+          : L(`Mise en place : joue <strong>${esc(this.drillLabel(d.i))}</strong>.`, `Setup: play <strong>${esc(this.drillLabel(d.i))}</strong>.`);
       body = `<p>${L(`Trait ${side}.`, `${chess.turn() === 'w' ? 'White' : 'Black'} to move.`)} ${next}</p>${d.msg ? `<p class="drill-msg" role="status">${esc(d.msg)}</p>` : ''}`;
     }
     const under = this.el.querySelector('[data-under]');
     under.innerHTML = `<div class="card lesson-step lesson-drill" data-drill-card="${d.kind}">
-      <p class="muted small">${piege ? L('⚠ Le piège, à jouer vous-même', '⚠ The trap, to play yourself') : L('🎯 La punition, à jouer vous-même', '🎯 The punishment, to play yourself')} · ${L('coup', 'move')} ${Math.min(d.i + 1, total)} / ${total}</p>
+      <p class="muted small">${piege ? L('⚠ Le piège, à jouer toi-même', '⚠ The trap, to play yourself') : L('🎯 La punition, à jouer toi-même', '🎯 The punishment, to play yourself')} · ${L('coup', 'move')} ${Math.min(d.i + 1, total)} / ${total}</p>
       ${body}
       <p class="moves-annot small">${moves}</p>
       <div class="actions">
@@ -288,7 +288,7 @@ export class LessonView {
       const fault = d.i === d.c.marked;
       d.i++;
       d.hint = false;
-      d.msg = fault ? (d.kind === 'piege' ? L('Voilà l’erreur. Regardez maintenant la sanction.', 'There’s the mistake. Now watch the sanction.') : L('Voilà l’erreur adverse. À vous de la punir.', 'There’s your opponent’s mistake. Your turn to punish it.')) : null;
+      d.msg = fault ? (d.kind === 'piege' ? L('Voilà l’erreur. Regarde maintenant la sanction.', 'There’s the mistake. Now watch the sanction.') : L('Voilà l’erreur adverse. À toi de la punir.', 'There’s your opponent’s mistake. Your turn to punish it.')) : null;
     } else {
       d.msg = L(`Ce n’est pas le coup de la séquence : ici, on joue ${this.drillLabel(d.i)}.`, `That’s not the sequence’s move: here, the move is ${this.drillLabel(d.i)}.`);
       const chess = new Chess();

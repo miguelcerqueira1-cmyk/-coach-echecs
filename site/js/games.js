@@ -160,7 +160,7 @@ export class GamesPage {
     const tasks = [];
     if (p.lichess) tasks.push(['Lichess', () => this.fetchLichess(p.lichess.trim(), max)]);
     if (p.chesscom) tasks.push(['Chess.com', () => this.fetchChessCom(p.chesscom.trim(), max)]);
-    if (!tasks.length) { this.status.general = L('Indiquez au moins un pseudo.', 'Enter at least one username.'); this.render(); return; }
+    if (!tasks.length) { this.status.general = L('Indique au moins un pseudo.', 'Enter at least one username.'); this.render(); return; }
     for (const [site] of tasks) this.status[site] = { state: 'loading' };
     this.render();
     await Promise.all(tasks.map(async ([site, fn]) => {
@@ -322,7 +322,7 @@ export class GamesPage {
         <div class="actions"><button type="button" class="primary" data-import>${L('Charger mes parties', 'Load my games')}</button></div>
         <p class="small"><a href="#/progression">${L('📈 Voir ma progression', '📈 See my progress')}</a> ${L('(classements, routine, entraînement)', '(ratings, routine, training)')}</p>
         <ul class="games-status">${st('Lichess')}${st('Chess.com')}${this.status.general ? `<li class="error-text">${esc(this.status.general)}</li>` : ''}</ul>
-        <p class="muted small">${L('Lichess : tes parties sont chargées grâce à la connexion (ou au jeton de ⚙). Chess.com : API publique, sans compte. Rien n’est envoyé ailleurs ; l’analyse est faite par Stockfish sur votre appareil.', 'Lichess: your games are loaded through the login (or the ⚙ token). Chess.com: public API, no account needed. Nothing is sent anywhere else; the analysis is done by Stockfish on your device.')}</p>
+        <p class="muted small">${L('Lichess : tes parties sont chargées grâce à la connexion (ou au jeton de ⚙). Chess.com : API publique, sans compte. Rien n’est envoyé ailleurs ; l’analyse est faite par Stockfish sur ton appareil.', 'Lichess: your games are loaded through the login (or the ⚙ token). Chess.com: public API, no account needed. Nothing is sent anywhere else; the analysis is done by Stockfish on your device.')}</p>
       </div>
       ${this.pgnHtml()}
       ${this.summaryHtml()}
@@ -427,10 +427,10 @@ export class GamesPage {
       <p>${L('Total : ', 'Total: ')}${fmt(all)}</p>
       <ul>
         ${parRep.map(({ id, s: st }) => `<li>${camp(id)}, ${esc(REPERTOIRES[id].titre)}${L(' : ', ': ')}${fmt(st)}</li>`).join('')}
-        ${horsBlancs.n ? `<li>${L('Blancs, hors de vos répertoires : ', 'White, outside your repertoires: ')}${fmt(horsBlancs)}</li>` : ''}
-        ${horsNoirs.n ? `<li>${L('Noirs, hors de vos répertoires : ', 'Black, outside your repertoires: ')}${fmt(horsNoirs)}</li>` : ''}
+        ${horsBlancs.n ? `<li>${L('Blancs, hors de tes répertoires : ', 'White, outside your repertoires: ')}${fmt(horsBlancs)}</li>` : ''}
+        ${horsNoirs.n ? `<li>${L('Noirs, hors de tes répertoires : ', 'Black, outside your repertoires: ')}${fmt(horsNoirs)}</li>` : ''}
       </ul>
-      ${topDev.length ? `<p><strong>${L('Vos sorties de répertoire les plus fréquentes :', 'Your most frequent repertoire deviations:')}</strong></p><ul>${topDev.map(([k, n]) => `<li>${esc(k)} ${L(`(${n} fois)`, `(${n} time${n > 1 ? 's' : ''})`)}</li>`).join('')}</ul>` : ''}
+      ${topDev.length ? `<p><strong>${L('Tes sorties de répertoire les plus fréquentes :', 'Your most frequent repertoire deviations:')}</strong></p><ul>${topDev.map(([k, n]) => `<li>${esc(k)} ${L(`(${n} fois)`, `(${n} time${n > 1 ? 's' : ''})`)}</li>`).join('')}</ul>` : ''}
       ${agg}
     </div>`;
   }
@@ -525,13 +525,13 @@ export class GamesPage {
       <p class="small">${this.deviationText(g)}</p>
       ${this.graphHtml(cached.evals, g.color)}
       <div class="analysis-grid">
-        <div><div class="board-wrap" data-review-board></div><p class="small muted" data-review-caption>${L('Touchez un coup pour voir la position (flèche verte : meilleur coup, rouge : coup joué).', 'Tap a move to see the position (green arrow: best move, red: move played).')}</p></div>
+        <div><div class="board-wrap" data-review-board></div><p class="small muted" data-review-caption>${L('Touche un coup pour voir la position (flèche verte : meilleur coup, rouge : coup joué).', 'Tap a move to see the position (green arrow: best move, red: move played).')}</p></div>
         <div>
           <h3>${L('Bilan', 'Summary')}</h3>
           <p class="small">${L(`${b.counts.gaffe} gaffe(s) · ${b.counts.erreur} erreur(s) · ${b.counts.imprecision} imprécision(s)${b.avg != null ? ` · perte moyenne ${(b.avg / 100).toFixed(2).replace('.', ',')} pion/coup` : ''}`, `${b.counts.gaffe} blunder(s) · ${b.counts.erreur} mistake(s) · ${b.counts.imprecision} inaccurac(y/ies)${b.avg != null ? ` · average loss ${(b.avg / 100).toFixed(2)} pawn/move` : ''}`)}</p>
           <h3>${L('Moments clés : qui prend l’avantage', 'Key moments: who takes the advantage')}</h3>
           ${this.momentsHtml(g, plies)}
-          <h3>${L('Vos erreurs principales', 'Your main mistakes')}</h3>
+          <h3>${L('Tes erreurs principales', 'Your main mistakes')}</h3>
           ${b.errors.length ? `<ul>${b.errors.map((p) => `<li><button type="button" class="link-btn" data-ply="${p.i}">${line(p)}</button> — ${esc(p.cls.label)}${L(' ; le moteur préférait ', '; the engine preferred ')}<strong>${fr(p.bestSan)}</strong> (${L('perte', 'loss')} ≈ ${dec((Math.min(p.loss, 1000) / 100).toFixed(1))})</li>`).join('')}</ul>` : `<p class="small muted">${L('Aucune erreur détectée à ce niveau d’analyse.', 'No mistake detected at this analysis depth.')}</p>`}
           <h3>${L('Trois pistes de travail', 'Three things to work on')}</h3>
           <ol>${b.pistes.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ol>
@@ -584,16 +584,16 @@ export class GamesPage {
       let detail;
       if (m.type === 'cadeau') {
         detail = L(`${avantageTxt(m.apres)} ${chiffres}. `, `${avantageTxt(m.apres)} ${chiffres}. `)
-          + (m.saisi === true ? L('Vous en avez profité ✔', 'You took advantage of it ✔') : m.saisi === false ? L(`Vous ne l’avez pas exploitée : ${moveNo(m.i + 1)} ${fr(m.suite)} rendait une partie de l’avantage.`, `You did not exploit it: ${moveNo(m.i + 1)} ${fr(m.suite)} gave part of it back.`) : '');
+          + (m.saisi === true ? L('Tu en as profité ✔', 'You took advantage of it ✔') : m.saisi === false ? L(`Tu ne l’as pas exploitée : ${moveNo(m.i + 1)} ${fr(m.suite)} rendait une partie de l’avantage.`, `You did not exploit it: ${moveNo(m.i + 1)} ${fr(m.suite)} gave part of it back.`) : '');
       } else {
         const ctx = m.apresCadeau ? L(' juste après une erreur adverse', ' right after an opponent’s mistake') : '';
         detail = (m.type === 'donne'
-          ? L(`Après votre coup${ctx}, ${avantageTxt(m.apres)} ${chiffres}.`, `After your move${ctx}, ${avantageTxt(m.apres)} ${chiffres}.`)
-          : L(`Vous aviez ${VOUS_AVIEZ[avantage(m.avant)?.ampleur] || 'l’avantage'}${ctx} ; après votre coup : ${avantageTxt(m.apres)} ${chiffres}.`, `You had ${VOUS_AVIEZ[avantage(m.avant)?.ampleur] || 'the advantage'}${ctx}; after your move: ${avantageTxt(m.apres)} ${chiffres}.`))
+          ? L(`Après ton coup${ctx}, ${avantageTxt(m.apres)} ${chiffres}.`, `After your move${ctx}, ${avantageTxt(m.apres)} ${chiffres}.`)
+          : L(`Tu avais ${VOUS_AVIEZ[avantage(m.avant)?.ampleur] || 'l’avantage'}${ctx} ; après ton coup : ${avantageTxt(m.apres)} ${chiffres}.`, `You had ${VOUS_AVIEZ[avantage(m.avant)?.ampleur] || 'the advantage'}${ctx}; after your move: ${avantageTxt(m.apres)} ${chiffres}.`))
           + (m.explication ? ` ${esc(m.explication)}` : '')
           + (positionMoment(g, plies, m) ? ` <button type="button" class="small-btn" data-rejouer="${m.i}">${L('🎯 Rejouer ce moment', '🎯 Replay this moment')}</button>` : '');
       }
-      return `<li class="moment-${m.type}"><strong>${TYPE[m.type]}</strong> · ${coup} (${m.mover === g.color ? L('vous', 'you') : L('adversaire', 'opponent')})<br>${detail}</li>`;
+      return `<li class="moment-${m.type}"><strong>${TYPE[m.type]}</strong> · ${coup} (${m.mover === g.color ? L('toi', 'you') : L('adversaire', 'opponent')})<br>${detail}</li>`;
     }).join('')}</ul>`;
   }
 
@@ -612,27 +612,27 @@ export class GamesPage {
   reportHtml(g, plies, b, cached) {
     const r = rapport(g, plies, b, g.deviation, cached.deep || {});
     const at = (i, label) => `<button type="button" class="link-btn" data-ply="${i}">${label}</button>`;
-    const pending = !cached.deep ? `<p class="state small"><span class="spinner"></span> ${L('Stockfish approfondit vos erreurs (variantes « ce qui aurait pu se passer »)…', 'Stockfish is looking deeper into your mistakes (“what could have happened” lines)…')}</p>` : '';
+    const pending = !cached.deep ? `<p class="state small"><span class="spinner"></span> ${L('Stockfish approfondit tes erreurs (variantes « ce qui aurait pu se passer »)…', 'Stockfish is looking deeper into your mistakes (“what could have happened” lines)…')}</p>` : '';
     return `<section class="card report" data-report>
       <h3>${L('📝 Rapport détaillé', '📝 Detailed report')}</h3>
       <p class="report-note ${r.note.ton ? 'note-' + r.note.ton : ''}"><strong>${esc(r.note.titre)}.</strong> ${esc(r.synthese)}</p>
       <h4>${L('Déroulement', 'How the game went')}</h4>
       <ul>${r.phases.map((x) => `<li><strong>${esc(phaseTxt(x.phase)[0].toUpperCase() + phaseTxt(x.phase).slice(1))}</strong>${L(' : ', ': ')}${esc(x.avis)}${x.coups ? ` <span class="muted">(${L(`${x.coups} coups${x.loss != null ? `, perte moyenne ${(x.loss / 100).toFixed(2).replace('.', ',')}` : ''}`, `${x.coups} moves${x.loss != null ? `, average loss ${(x.loss / 100).toFixed(2)}` : ''}`)})</span>` : ''}</li>`).join('')}</ul>
-      <h4>${L('✔ Vos bons coups', '✔ Your good moves')}</h4>
+      <h4>${L('✔ Tes bons coups', '✔ Your good moves')}</h4>
       ${r.bons.length ? `<ul>${r.bons.map((x) => `<li>${at(x.i, '▸')} ${esc(x.text)}</li>`).join('')}</ul>` : `<p class="small muted">${L('Pas de coup marquant détecté (aucune erreur adverse à sanctionner, ou pas de longue série sans faute).', 'No standout move detected (no opponent mistake to punish, or no long streak without errors).')}</p>`}
-      <h4>${L('✘ Vos erreurs, expliquées', '✘ Your mistakes, explained')}</h4>
+      <h4>${L('✘ Tes erreurs, expliquées', '✘ Your mistakes, explained')}</h4>
       ${pending}
       ${r.erreurs.length ? r.erreurs.map((e) => `<div class="report-err">
-        <p><strong>${at(e.i, esc(e.coup))}</strong> — ${esc(e.cls.label)} (${esc(phaseTxt(e.phase))}). ${L('Évaluation pour vous : ', 'Evaluation for you: ')}${esc(e.avant)} → <strong>${esc(e.apres)}</strong> (${L(`perte ≈ ${esc(e.perte)} pion${e.perte === '1,0' ? '' : 's'}`, `loss ≈ ${esc(e.perte)} pawn${e.perte === '1.0' ? '' : 's'}`)}).</p>
+        <p><strong>${at(e.i, esc(e.coup))}</strong> — ${esc(e.cls.label)} (${esc(phaseTxt(e.phase))}). ${L('Évaluation pour toi : ', 'Evaluation for you: ')}${esc(e.avant)} → <strong>${esc(e.apres)}</strong> (${L(`perte ≈ ${esc(e.perte)} pion${e.perte === '1,0' ? '' : 's'}`, `loss ≈ ${esc(e.perte)} pawn${e.perte === '1.0' ? '' : 's'}`)}).</p>
         ${e.pourquoi.length ? `<p><strong>${L('Pourquoi :', 'Why:')}</strong> ${esc(e.pourquoi.join(L(' ; ', '; ')))}.</p>` : ''}
-        ${e.refutation ? `<p><strong>${L('Ce qui pouvait suivre :', 'What could follow:')}</strong> <span class="line">${esc(e.refutation)}</span>${e.refutationEval ? ` → ${esc(e.refutationEval)}${L(' pour vous', ' for you')}` : ''}.</p>` : ''}
-        <p><strong>${L('Le meilleur coup :', 'The best move:')}</strong> ${esc(e.meilleurCoup)}${e.meilleureLigne ? `${L(', par exemple ', ', for example ')}<span class="line">${esc(e.meilleureLigne)}</span>` : ''} → ${esc(e.meilleureEval)}${L(' pour vous', ' for you')}${e.gains.length ? ` (${esc(e.gains.join(', '))})` : ''}.</p>
+        ${e.refutation ? `<p><strong>${L('Ce qui pouvait suivre :', 'What could follow:')}</strong> <span class="line">${esc(e.refutation)}</span>${e.refutationEval ? ` → ${esc(e.refutationEval)}${L(' pour toi', ' for you')}` : ''}.</p>` : ''}
+        <p><strong>${L('Le meilleur coup :', 'The best move:')}</strong> ${esc(e.meilleurCoup)}${e.meilleureLigne ? `${L(', par exemple ', ', for example ')}<span class="line">${esc(e.meilleureLigne)}</span>` : ''} → ${esc(e.meilleureEval)}${L(' pour toi', ' for you')}${e.gains.length ? ` (${esc(e.gains.join(', '))})` : ''}.</p>
       </div>`).join('') : `<p class="small muted">${L('Aucune erreur détectée à ce niveau d’analyse. 👏', 'No mistake detected at this analysis depth. 👏')}</p>`}
       ${r.occasions.length ? `<h4>${L('💡 Occasions manquées', '💡 Missed opportunities')}</h4><ul>${r.occasions.map((x) => `<li>${at(x.i, '▸')} ${esc(x.text)}</li>`).join('')}</ul>` : ''}
       <h4>${L('🧠 À retenir pour la prochaine partie', '🧠 Remember for your next game')}</h4>
       <ul>${r.aRetenir.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-      ${r.exercices.length ? `<h4>${L('🎯 Exercices sur vos positions', '🎯 Exercises from your positions')}</h4><ul>${r.exercices.map((x) => `<li><button type="button" class="link-btn" data-exo="${x.i}">${esc(x.text)}</button></li>`).join('')}</ul>` : ''}
-      <p class="muted tiny">${L('Rapport rédigé automatiquement à partir des calculs de Stockfish (évaluations et variantes) et des règles du jeu (chess.js), sans IA. Les variantes sont des calculs du moteur, pas des certitudes sur ce qu’aurait joué votre adversaire.', 'Report written automatically from Stockfish calculations (evaluations and lines) and the rules of the game (chess.js), without AI. The lines are engine calculations, not certainties about what your opponent would have played.')}</p>
+      ${r.exercices.length ? `<h4>${L('🎯 Exercices sur tes positions', '🎯 Exercises from your positions')}</h4><ul>${r.exercices.map((x) => `<li><button type="button" class="link-btn" data-exo="${x.i}">${esc(x.text)}</button></li>`).join('')}</ul>` : ''}
+      <p class="muted tiny">${L('Rapport rédigé automatiquement à partir des calculs de Stockfish (évaluations et variantes) et des règles du jeu (chess.js), sans IA. Les variantes sont des calculs du moteur, pas des certitudes sur ce qu’aurait joué ton adversaire.', 'Report written automatically from Stockfish calculations (evaluations and lines) and the rules of the game (chess.js), without AI. The lines are engine calculations, not certainties about what your opponent would have played.')}</p>
     </section>`;
   }
 
@@ -644,7 +644,7 @@ export class GamesPage {
       this.reviewBoard.setPosition(new Chess(p.fenBefore), { lastMove: null });
       this.reviewBoard.setArrows([]);
       const cap = this.el.querySelector('[data-review-caption]');
-      if (cap) cap.innerHTML = L(`🎯 Exercice : ${p.mover === 'w' ? 'les Blancs' : 'les Noirs'} jouent. Trouvez le meilleur coup, puis touchez <button type="button" class="link-btn" data-sol="${i}">voir la solution</button>.`, `🎯 Exercise: ${p.mover === 'w' ? 'White' : 'Black'} to play. Find the best move, then tap <button type="button" class="link-btn" data-sol="${i}">show the solution</button>.`);
+      if (cap) cap.innerHTML = L(`🎯 Exercice : ${p.mover === 'w' ? 'les Blancs' : 'les Noirs'} jouent. Trouve le meilleur coup, puis touche <button type="button" class="link-btn" data-sol="${i}">voir la solution</button>.`, `🎯 Exercise: ${p.mover === 'w' ? 'White' : 'Black'} to play. Find the best move, then tap <button type="button" class="link-btn" data-sol="${i}">show the solution</button>.`);
       cap?.querySelector('[data-sol]')?.addEventListener('click', () => this.showPly(g, plies, i));
       return;
     }
@@ -654,7 +654,7 @@ export class GamesPage {
     this.reviewBoard.setArrows(arrows);
     const cap = this.el.querySelector('[data-review-caption]');
     if (cap) {
-      cap.innerHTML = L(`Avant ${moveNo(i)} ${fr(p.san)} (${p.mover === g.color ? 'vous' : 'adversaire'}) : évaluation ${esc(formatScore({ type: 'cp', value: p.cpBefore }))}`, `Before ${moveNo(i)} ${fr(p.san)} (${p.mover === g.color ? 'you' : 'opponent'}): evaluation ${esc(formatScore({ type: 'cp', value: p.cpBefore }))}`)
+      cap.innerHTML = L(`Avant ${moveNo(i)} ${fr(p.san)} (${p.mover === g.color ? 'toi' : 'adversaire'}) : évaluation ${esc(formatScore({ type: 'cp', value: p.cpBefore }))}`, `Before ${moveNo(i)} ${fr(p.san)} (${p.mover === g.color ? 'you' : 'opponent'}): evaluation ${esc(formatScore({ type: 'cp', value: p.cpBefore }))}`)
         + (p.bestSan ? L(` · meilleur coup : <strong>${fr(p.bestSan)}</strong>`, ` · best move: <strong>${fr(p.bestSan)}</strong>`) : L(' · coup joué = meilleur coup du moteur', ' · move played = engine’s best move'))
         + (p.cls ? ` · <strong>${esc(p.cls.label)}</strong>` : '');
       if (temps) {
@@ -678,7 +678,7 @@ export class GamesPage {
     return `<svg class="eval-graph" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-label="${L('Courbe d’évaluation (au-dessus : avantage Blancs)', 'Evaluation graph (above: White advantage)')}">
       <rect x="0" y="0" width="${w}" height="${h / 2}" class="g-white"/><rect x="0" y="${h / 2}" width="${w}" height="${h / 2}" class="g-black"/>
       <polyline points="${pts}" class="g-line"/></svg>
-      <p class="muted tiny">${L(`Courbe d’évaluation Stockfish (haut : avantage Blancs, bas : avantage Noirs) — vous avez les ${color === 'w' ? 'Blancs' : 'Noirs'}.`, `Stockfish evaluation graph (top: White advantage, bottom: Black advantage) — you have ${color === 'w' ? 'White' : 'Black'}.`)}</p>`;
+      <p class="muted tiny">${L(`Courbe d’évaluation Stockfish (haut : avantage Blancs, bas : avantage Noirs) — tu as les ${color === 'w' ? 'Blancs' : 'Noirs'}.`, `Stockfish evaluation graph (top: White advantage, bottom: Black advantage) — you have ${color === 'w' ? 'White' : 'Black'}.`)}</p>`;
   }
 
   // Bandeau Lichess : connecté (pseudo, se déconnecter) ou bouton de connexion.

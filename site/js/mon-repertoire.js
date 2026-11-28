@@ -53,7 +53,7 @@ export function choisis(storage = localStorage) {
 
 export function enregistrer(ids, storage = localStorage, { auto = false } = {}) {
   const ok = Object.keys(REPERTOIRES).filter((id) => ids.includes(id));
-  if (!ok.length) throw new Error('Choisissez au moins une ouverture.');
+  if (!ok.length) throw new Error('Choisis au moins une ouverture.');
   try { storage.setItem(KEY, JSON.stringify({ ids: ok, auto, at: new Date().toISOString() })); } catch { /* stockage plein */ }
   return ok;
 }

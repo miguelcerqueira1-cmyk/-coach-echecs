@@ -11,8 +11,8 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
   l'Anglaise, Contre le Londres, Bogo-indienne, Écossaise, Philidor, Viennoise, Alekhine, Dragon, Benoni / Benko, Hollandaise, Smith-Morra, Grünfeld.
   Puis (2026-11-28) vidéos (342 → 21 fiches sans vidéo) et plan en 3 chantiers TERMINÉ : ouverture reconnue en direct,
   « qui prend l'avantage » dans le bilan, accueil unique du premier lancement (détails plus bas).
-  **Prochaine étape : à choisir avec l'utilisatrice** (pistes : variantes perso, accueil plus vendeur + pages publiques
-  par ouverture (SEO), partie B du plan après la micro-entreprise). Méthode et outils : § « Session des 27–28/11 » ci-dessous.
+  **Chantier en cours : plan « vu par un débutant » en 6 étapes (détail ci-dessous) ; étape 1 faite, prochaine : 2. conseiller
+  d'ouvertures.** Autres pistes : variantes perso, partie B du plan après la micro-entreprise). Méthode et outils : § « Session des 27–28/11 » ci-dessous.
 - L'utilisatrice autorise à enchaîner liste → fiches → Pourquoi → tests → publication sans attendre sa validation
   (résumé simple ensuite) ; elle donne son « continue » entre deux ouvertures (parfois « les 2 / 3 suivantes »,
   ou une heure précise via une tâche programmée).
@@ -23,6 +23,23 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
   l'utilisatrice) ; ne plus la signaler comme défaut.
 - **En attente de l'utilisatrice** : micro-entreprise (SIRET → pages légales) ; réponse de Lichess sur l'usage commercial.
 - Pseudos de l'utilisatrice : Lichess **LeugiMC**, Chess.com **QG_Miguel**.
+
+### Plan « vu par un débutant » (2026-11-28, validé : « on fait tout », un par un)
+
+Ordre : 1. accueil plus clair et visuel ✅ ; 2. conseiller d'ouvertures (« Je ne sais pas quoi jouer ») ; 3. pages
+publiques par ouverture (SEO) ; 4. parcours débutant 0 → 1200 (mats de base, fourchette, clouage, pièce en prise,
+puis ouvertures) ; 5. objectif de cote + rappels (notifications ; iPhone : seulement appli installée) ; 6. social :
+partager un piège (sans serveur), classement du Rush plus tard (pseudos : vie privée, modération). Le texte
+« qui est derrière » sera écrit par l'utilisatrice ; aucun avis inventé (bouton « donne ton avis » possible).
+**Étape 1 faite** : « tu » partout (convertisseur de phrases explicites appliqué au site, aux clés FR de
+i18n-en.js et aux tests ; les pages légales gardent « vous ») ; **3 fiches gratuites par ouverture** (meta.js :
+fiche d'origine + 2 plus jouées hors « loufoque » ; textes pro.js / aide.js ; test unitaire « 3 par ouverture ») ;
+barre du haut sur une ligne au téléphone (« ⚡ Pro », `.pro-long` masqué ≤ 520 px) ; accueil : sous-titre clair,
+« Commencer gratuitement », phrase Stockfish sans jargon, **piège jouable** (`DEFI` : Partie viennoise 6…Cxb5 ?
+7.Dxf7#, fiche gratuite vie-fc4-cxe4 ; indice au 1er essai raté, solution au 2e), **3 captures** de l'appli
+(`site/img/accueil/*.jpg`, script `scripts/captures-accueil.mjs` à relancer quand l'interface change),
+fonctionnalités réécrites sans jargon, encadré **« Pas de compte à créer »** (données sur l'appareil, sauvegarde
+et synchro). Prochaine étape : 2. conseiller d'ouvertures.
 
 ### Accueil unique du premier lancement (2026-11-28) — chantier 3/3 (plan terminé)
 

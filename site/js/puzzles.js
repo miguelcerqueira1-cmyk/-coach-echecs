@@ -1,5 +1,5 @@
 // « Tactique anti-tunnel » dans l'application : 10 problèmes Lichess du thème du jour, joués sur
-// l'échiquier de BlitzRefute. Le dernier coup adverse est rejoué sous vos yeux (habitude « son coup
+// l'échiquier de BlitzRefute. Le dernier coup adverse est rejoué sous tes yeux (habitude « son coup
 // d'abord ») ; coup faux : la pièce ne bouge pas, bulle d'explication ; « Voir la solution » rejoue
 // la suite de Lichess. Problème réussi = résolu sans erreur ni solution affichée.
 import { sons } from './sons.js';

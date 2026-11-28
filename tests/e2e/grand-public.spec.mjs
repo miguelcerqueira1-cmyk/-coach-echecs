@@ -44,7 +44,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   // Rien choisi : la validation finale est refusée.
   for (let i = 0; i < 3; i++) await ch.locator('[data-choix-next]').click();
   await ch.locator('[data-choix-next]').click();
-  await expect(ch.locator('[data-choix-err]')).toHaveText('Choisissez au moins une ouverture.');
+  await expect(ch.locator('[data-choix-err]')).toHaveText('Choisis au moins une ouverture.');
   for (let i = 0; i < 3; i++) await ch.locator('[data-choix-prev]').click();
   await choisir(page, ['londres']);
   await expect(ch.locator('[data-rep="londres"]')).toHaveAttribute('aria-pressed', 'true');
@@ -88,13 +88,13 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await page.reload();
   await expect(page.locator('.tour-bulle')).toHaveCount(0);
   // Répertoire : seulement les ouvertures choisies ; le Londres a ses fiches
-  // (1 gratuite, les autres verrouillées), l'Indienne du Roi est annoncée « bientôt ».
+  // (3 gratuites, les autres verrouillées), l'Indienne du Roi est annoncée « bientôt ».
   const rep = page.locator('#page-repertoire');
   await expect(rep.locator('tr[data-id="lon-classique"]:not([data-locked])')).toBeVisible();
   await expect(rep.locator('[data-view]')).toHaveCount(4); // 3 ouvertures + Anti-trash
   await expect(rep.locator('[data-view="gd"]')).toHaveCount(0);
   await expect(rep.locator('tr[data-id]')).toHaveCount(21);
-  await expect(rep.locator('tr[data-id][data-locked]')).toHaveCount(20);
+  await expect(rep.locator('tr[data-id][data-locked]')).toHaveCount(18); // 3 fiches gratuites par ouverture
   // Tous les répertoires ont désormais des fiches : l'Indienne du Roi a été vidée dans les données
   // servies à ce test (voir plus haut) pour garder la couverture de l'affichage « bientôt ».
   await rep.locator('[data-view="indienne-roi"]').click();
@@ -120,7 +120,7 @@ test('utilisateur existant : Gambit Dame + Caro-Kann gardés, choix modifié dan
   await page.goto('./#/repertoire');
   await expect(page.locator('#page-repertoire tr[data-id="gd-orthodoxe"]')).toBeVisible();
   await page.click('#btn-settings');
-  await expect(page.locator('#set-ouvertures')).toHaveText('Votre répertoire : Gambit Dame · Défense Caro-Kann.');
+  await expect(page.locator('#set-ouvertures')).toHaveText('Ton répertoire : Gambit Dame · Défense Caro-Kann.');
   await page.click('#set-ouvertures-btn');
   const ch = page.locator('#page-ouvertures');
   await expect(ch.locator('[data-rep="gd"]')).toHaveAttribute('aria-pressed', 'true');
@@ -229,6 +229,22 @@ test('première visite : choisir l’anglais sur l’accueil ne compte pas comme
   await expect(page).toHaveURL(/#\/accueil$/);
   await page.click('#btn-langue');
   await expect(page).toHaveURL(/#\/accueil$/);
-  await expect(page.locator('#page-accueil')).toContainText('Choose my openings');
+  await expect(page.locator('#page-accueil')).toContainText('Start for free');
   expect(await page.evaluate(() => localStorage.getItem('coach-echecs:mon-repertoire'))).toBeNull();
+});
+
+test('accueil : piège jouable tout de suite (indice, puis mat), captures de l’appli, « sans compte » expliqué', async ({ page }) => {
+  await setup(page);
+  await page.goto('./');
+  const acc = page.locator('#page-accueil');
+  await expect(acc.locator('[data-acc-choix]')).toContainText('Commencer gratuitement');
+  await expect(acc.locator('.acc-capture img')).toHaveCount(3);
+  await expect(acc.locator('.acc-donnees')).toContainText('Pas de compte à créer');
+  const b = acc.locator('[data-acc-board]');
+  await b.locator('[data-sq="d2"]').click();
+  await b.locator('[data-sq="d3"]').click();
+  await expect(acc.locator('[data-acc-msg]')).toContainText('Indice');
+  await b.locator('[data-sq="h5"]').click();
+  await b.locator('[data-sq="f7"]').click();
+  await expect(acc.locator('[data-acc-msg]')).toContainText('Bravo : Dxf7 est mat');
 });
