@@ -31,6 +31,13 @@ publiques par ouverture (SEO) ; 4. parcours débutant 0 → 1200 (mats de base, 
 puis ouvertures) ; 5. objectif de cote + rappels (notifications ; iPhone : seulement appli installée) ; 6. social :
 partager un piège (sans serveur), classement du Rush plus tard (pseudos : vie privée, modération). Le texte
 « qui est derrière » sera écrit par l'utilisatrice ; aucun avis inventé (bouton « donne ton avis » possible).
+**Ajouts demandés le 2026-11-29 (à placer dans les prochaines étapes ; NE PAS démarrer avant son feu vert) :**
+7. **Barre d'avantage sous l'échiquier** (page Moteur) : barre Blancs / Noirs qui bouge à chaque coup selon
+l'évaluation Stockfish (cp ou mat, côté Blancs ; même échelle que le bilan : équilibré < 0,5, léger < 1,5, net < 3,
+décisif ≥ 3), pour voir si le coup joué était bon ou pas ; données = moteur uniquement (jeton de partie respecté).
+8. **Sons plus agréables** : remplacer les sons actuels (coup, prise, réussite, erreur) par des sons plus doux,
+libres de droits (source et licence notées) ou synthétisés, réglage on/off conservé.
+L'utilisatrice dira quand démarrer les étapes ; pour l'instant rien n'est lancé.
 **Étape 1 faite** : « tu » partout (convertisseur de phrases explicites appliqué au site, aux clés FR de
 i18n-en.js et aux tests ; les pages légales gardent « vous ») ; **3 fiches gratuites par ouverture** (meta.js :
 fiche d'origine + 2 plus jouées hors « loufoque » ; textes pro.js / aide.js ; test unitaire « 3 par ouverture ») ;
