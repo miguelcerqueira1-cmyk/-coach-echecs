@@ -3,6 +3,23 @@
 Lu au début de chaque session (voir CLAUDE.md). Mis à jour à chaque fonctionnalité, étape ou projet
 terminé. Les règles stables (stack, architecture, conventions, commandes) sont dans CLAUDE.md.
 
+## ▶ Reprise (sauvegarde du 2026-11-30, changement de compte)
+
+- **Branche de travail** : `claude/intelligent-noether-xvt971` (poussée, arbre propre). `main` = `6407d61`
+  (étape 1 du plan débutant, en ligne et vérifiée). La branche n'a d'avance sur `main` que des commits de
+  `STATE.md` / `CLAUDE.md` (aucun code non publié). **Aucune Pull Request ouverte** ; rien à fusionner côté code.
+- **Code** : aucun changement de code depuis l'étape 1 ; aucun bug ouvert connu (le test e2e mobile « défilement »
+  est parfois lent, passe au 2e essai).
+- **Depuis l'étape 1** : seulement de la planification (ajout des étapes 7 et 8 ci-dessous) et de l'aide à la
+  création de la micro-entreprise sur le guichet unique INPI (hors code : activité « Activités de services →
+  Services d'information », édition / vente en ligne d'une appli web ; type d'origine « Création » ; attestation
+  de non-condamnation + filiation rédigée ; justificatif de domicile). SIRET attendu → à reporter ensuite dans
+  les pages légales (`site/js/legal.js`).
+- **Prochaine étape précise** : NE RIEN DÉMARRER sans le feu vert de l'utilisatrice (« pour le moment on fait
+  rien »). Quand elle le donne : étape 2 du plan « vu par un débutant » = conseiller d'ouvertures (« Je ne sais
+  pas quoi jouer »), puis 3 → 8 dans l'ordre (voir § Plan « vu par un débutant »). En attente aussi : son texte
+  « qui est derrière BlitzRefute », son SIRET.
+
 ## En bref (mis à jour le 2026-11-28)
 
 - **Chantier TERMINÉ (2026-11-28)** : fiches complétées + « 💡 Pourquoi ce coup ? » pour les **29 / 29** ouvertures, en ligne :
@@ -11,7 +28,7 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
   l'Anglaise, Contre le Londres, Bogo-indienne, Écossaise, Philidor, Viennoise, Alekhine, Dragon, Benoni / Benko, Hollandaise, Smith-Morra, Grünfeld.
   Puis (2026-11-28) vidéos (342 → 21 fiches sans vidéo) et plan en 3 chantiers TERMINÉ : ouverture reconnue en direct,
   « qui prend l'avantage » dans le bilan, accueil unique du premier lancement (détails plus bas).
-  **Chantier en cours : plan « vu par un débutant » en 6 étapes (détail ci-dessous) ; étape 1 faite, prochaine : 2. conseiller
+  **Chantier en cours : plan « vu par un débutant » en 8 étapes (détail ci-dessous) ; étape 1 faite, prochaine : 2. conseiller
   d'ouvertures.** Autres pistes : variantes perso, partie B du plan après la micro-entreprise). Méthode et outils : § « Session des 27–28/11 » ci-dessous.
 - L'utilisatrice autorise à enchaîner liste → fiches → Pourquoi → tests → publication sans attendre sa validation
   (résumé simple ensuite) ; elle donne son « continue » entre deux ouvertures (parfois « les 2 / 3 suivantes »,

@@ -13,8 +13,8 @@ bugs connus sont dans `STATE.md`.** Ne pas recopier de code ici.
 
 ## Chantier en cours (détail et prochaine étape : `STATE.md`)
 
-Plan « vu par un débutant » en 6 étapes, une à la fois (accueil, conseiller d'ouvertures, pages publiques, parcours
-débutant, objectif + rappels, partage) : avancement et prochaine étape dans `STATE.md`. Ton du site : « tu » partout
+Plan « vu par un débutant » en 8 étapes, une à la fois (accueil, conseiller d'ouvertures, pages publiques, parcours
+débutant, objectif + rappels, partage, barre d'avantage, sons) : avancement et prochaine étape dans `STATE.md`. Ton du site : « tu » partout
 (pages légales exceptées).
 
 ## Le projet en deux lignes
