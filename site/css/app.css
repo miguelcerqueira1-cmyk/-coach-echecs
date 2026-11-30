@@ -1004,3 +1004,17 @@ body[data-page="accueil"] #engine-pill, body[data-page="ouvertures"] #engine-pil
 .parcours-tout > summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; }
 /* Explication courte dans une puce (« · les coups douteux à punir »). */
 .chip-aide { font-weight: 400; font-size: .85em; opacity: .8; }
+
+/* Répertoire et leçons sur téléphone : l'ouverture dans un menu, filtres repliés (« ⚙ Filtrer et trier »). */
+.rep-view-select { display: none; }
+.rep-plus > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; gap: .3rem; font-weight: 600; }
+.rep-plus[open] > summary { margin-bottom: .4rem; }
+@media (max-width: 720px) {
+  .rep-view-select { display: grid; gap: .25rem; font-weight: 600; }
+  .rep-view-select select { width: 100%; max-width: 100%; min-height: 44px; }
+  .rep-ouvertures { display: none; }
+}
+.lesson-top .rep-view-select { flex: 1 1 100%; }
+.cours-classement > summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; }
+/* Téléphone : l'état du moteur seulement sur la page Moteur (la barre du haut reste sur une ligne ailleurs). */
+@media (max-width: 720px) { body[data-page]:not([data-page="moteur"]) #engine-pill { display: none; } }

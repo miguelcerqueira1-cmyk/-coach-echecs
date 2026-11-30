@@ -340,6 +340,26 @@ test('Répertoire sur téléphone @mobile : cartes lisibles, pas de défilement 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   await expect(page.locator('.rep-table thead')).toBeHidden();
+  // Compact : l'ouverture dans un menu (pas de rangée de boutons), filtres et tri repliés,
+  // première fiche visible sur le premier écran.
+  await expect(page.locator('#page-repertoire [data-view-select]')).toBeVisible();
+  await expect(page.locator('#page-repertoire .rep-ouvertures')).toBeHidden();
+  await expect(page.locator('#page-repertoire [data-rep-plus]')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#page-repertoire [data-sort]')).toBeHidden();
+  const y = (await page.locator('.rep-table tbody tr').first().boundingBox()).y;
+  expect(y).toBeLessThan(page.viewportSize().height);
+  await page.locator('#page-repertoire [data-view-select]').selectOption('ck');
+  await expect(page.locator('#page-repertoire .rep-table tbody tr[data-id^="ck-"]').first()).toBeVisible();
+  await page.locator('#page-repertoire [data-rep-plus] > summary').click();
+  await expect(page.locator('#page-repertoire [data-sort]')).toBeVisible();
+  // Leçons : même menu d'ouverture, explication du classement repliée.
+  await page.goto('./#/entrainement');
+  await page.click('[data-tuile="apprendre"]');
+  await page.locator('[data-course]').first().click();
+  await expect(page.locator('[data-crep-select]')).toBeVisible();
+  await expect(page.locator('.course .rep-ouvertures')).toBeHidden();
+  await expect(page.locator('.cours-classement')).not.toHaveAttribute('open', '');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
 
 // ---------- Vraies API Lichess (CI, site publié) ----------

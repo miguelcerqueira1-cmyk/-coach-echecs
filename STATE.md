@@ -119,8 +119,12 @@ Mots gardés (choix de l'utilisatrice, 2026-11-30) avec une courte explication :
 douteux à punir », « Coup loufoque · coup bizarre » (classe `.chip-aide`), tuile « Rush et anti-trash (coups douteux
 à punir) » ; plus de « fréquent sous 1200 » (non adapté au niveau de la personne). « Pour les joueurs de club et de
 Blitz » reste tel quel sur l'accueil.
-**Point 7 à faire ensuite (validé par l'utilisatrice)** : Répertoire et leçons plus compacts sur téléphone (un écran
-entier de boutons avant la première fiche ; mots « Anti-trash », « Coup loufoque » peu clairs pour un débutant).
+**Point 7 fait (2026-11-30)** : Répertoire et leçons compacts sur téléphone (≤ 720 px) : l'ouverture dans un menu
+déroulant (`data-view-select`, `data-crep-select` ; les puces `.rep-ouvertures` restent sur grand écran), filtres de
+type + tri + export PGN rangés dans « ⚙ Filtrer et trier » (`data-rep-plus`, replié sur téléphone, ouvert sur grand
+écran, résumé des filtres actifs), recherche toujours visible ; leçons : explication du classement repliée
+(« ℹ️ Comment sont classées les leçons ? »), carte « Importe tes parties » allégée ; état du moteur affiché seulement
+sur la page Moteur au téléphone. La première fiche apparaît sur le premier écran (test e2e @mobile).
 
 - Pistes notées pour plus tard : classement du Rush entre joueurs (serveur, pseudos, modération : après Cloudflare),
   texte « Qui est derrière BlitzRefute » (à écrire par l'utilisatrice), rappels à l'heure pile (Web Push),
