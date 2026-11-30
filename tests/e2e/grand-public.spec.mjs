@@ -176,6 +176,27 @@ test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation
   await expect(ch.locator('[data-rt="cote"][data-val="moins1000"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('pages publiques : une page par ouverture lisible sans l’appli, fiches gratuites en entier, liens vers l’appli (FR et EN)', async ({ page }) => {
+  await setup(page);
+  await page.goto('./ouvertures/partie-viennoise/');
+  await expect(page.locator('h1')).toHaveText('Partie viennoise : plan, pièges et punitions');
+  await expect(page.locator('article.fiche')).toHaveCount(3);
+  await expect(page.locator('#vie-fc4-cxe4')).toContainText('6. Cb5 Cxb5? 7. Dxf7#');
+  await expect(page.locator('#vie-fc4-cxe4 .plateau img')).toHaveCount(30);
+  await expect(page.locator('li', { hasText: '🔒' }).first()).toBeVisible();
+  // Page anglaise, puis l'appli ouverte en anglais.
+  await page.click('header a[hreflang="en"]');
+  await expect(page.locator('h1')).toHaveText('Vienna Game: plan, traps and punishments');
+  await expect(page.locator('#vie-fc4-cxe4')).toContainText('6. Nb5 Nxb5? 7. Qxf7#');
+  await page.click('a.bouton');
+  await expect(page.locator('#page-accueil')).toBeVisible();
+  await expect(page.locator('#page-accueil [data-acc-choix]')).toContainText('Start for free');
+  // Depuis l'accueil de l'appli : chaque ouverture mène à sa page publique.
+  await page.locator('#page-accueil .acc-opening a', { hasText: 'Caro-Kann' }).click();
+  await expect(page).toHaveURL(/\/en\/openings\/caro-kann-defence\/$/);
+  await expect(page.locator('article.fiche')).toHaveCount(3);
+});
+
 test('accueil et choix des ouvertures sur téléphone @mobile : pas de défilement horizontal', async ({ page }) => {
   await setup(page);
   await page.goto('./');

@@ -172,6 +172,8 @@ const EN = {
  }
 };
 const EN_GROUPES = {"blancs": {"titre": "With White", "question": "With White, I play…"}, "contre-e4": {"titre": "Against 1.e4", "question": "With Black, against 1.e4, I play…"}, "contre-d4": {"titre": "Against 1.d4", "question": "With Black, against 1.d4, I play…"}, "autres": {"titre": "Against 1.c4 / 1.Nf3", "question": "With Black, against 1.c4 or 1.Nf3, I play…"}};
+// Textes anglais aussi exportés tels quels (pages publiques générées en Node, scripts/pages-publiques.mjs).
+export { EN as REPERTOIRES_EN, EN_GROUPES as GROUPES_EN };
 if (langue() === 'en') {
   for (const [id, t] of Object.entries(EN)) Object.assign(REPERTOIRES[id], t);
   for (const [id, t] of Object.entries(EN_GROUPES)) Object.assign(GROUPES[id], t);

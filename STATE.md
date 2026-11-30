@@ -11,8 +11,8 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
   l'Anglaise, Contre le Londres, Bogo-indienne, Écossaise, Philidor, Viennoise, Alekhine, Dragon, Benoni / Benko, Hollandaise, Smith-Morra, Grünfeld.
   Puis (2026-11-28) vidéos (342 → 21 fiches sans vidéo) et plan en 3 chantiers TERMINÉ : ouverture reconnue en direct,
   « qui prend l'avantage » dans le bilan, accueil unique du premier lancement (détails plus bas).
-  **Chantier en cours : plan « vu par un débutant » en 6 étapes (détail ci-dessous) ; étapes 1 et 2 faites, prochaine : 3. pages
-  publiques par ouverture (SEO).** Autres pistes : variantes perso, partie B du plan après la micro-entreprise). Méthode et outils : § « Session des 27–28/11 » ci-dessous.
+  **Chantier en cours : plan « vu par un débutant » en 6 étapes (détail ci-dessous) ; étapes 1, 2 et 3 faites, prochaine : 4. parcours
+  débutant 0 → 1200.** Autres pistes : variantes perso, partie B du plan après la micro-entreprise). Méthode et outils : § « Session des 27–28/11 » ci-dessous.
 - L'utilisatrice autorise à enchaîner liste → fiches → Pourquoi → tests → publication sans attendre sa validation
   (résumé simple ensuite) ; elle donne son « continue » entre deux ouvertures (parfois « les 2 / 3 suivantes »,
   ou une heure précise via une tâche programmée).
@@ -49,7 +49,21 @@ GD refusé/Slave + Contre le Londres · Contre l'Anglaise + Contre 1.Cf3 ; attaq
 « Prendre ces ouvertures » coche les conseils (remplace le choix en cours), revient à l'étape 1 avec un message,
 et reprend la cote dans l'étape « Mon temps » du premier lancement. Tests : `tests/unit/conseiller.test.mjs`,
 e2e grand-public (parcours + téléphone). Texte « Comment ça marche » de l'accueil mis à jour.
-Prochaine étape : 3. pages publiques par ouverture (SEO).
+**Étape 3 faite (2026-11-30)** : pages publiques par ouverture, HTML statique lisible sans JavaScript, générées
+à chaque build par `scripts/pages-publiques.mjs` (appelé par build.mjs, rien de généré dans le dépôt) :
+`ouvertures/<slug>/` (FR) et `en/openings/<slug>/` (EN) pour les 29 répertoires, deux index, `sitemap.xml`
+(61 adresses). Choix de l'utilisatrice : les 3 fiches gratuites EN ENTIER (ligne, plan, structure, cases,
+échanger / garder, piège ou punition avec la mention « vérifié par Stockfish », vidéos confirmées, diagramme
+statique de la position après l'erreur), les fiches Pro par leur nom seulement (🔒) ; FR + EN. Balises title,
+description, canonical, hreflang, Open Graph. Slugs : `site/js/pages-publiques-core.js` (aussi utilisé par l'accueil,
+dont la liste des ouvertures mène maintenant à ces pages). Pied de page de l'appli : liens « Les ouvertures
+expliquées / Openings explained ». `?lang=en` dans l'adresse de l'appli = interface anglaise (lien des pages EN).
+**sw.js ignore ces pages et le sitemap** (sinon une navigation écrasait la copie d'index.html) ; build.mjs les
+exclut du pré-cache. Tests : `tests/unit/pages-publiques.test.mjs` (aucun plan de fiche Pro, liens internes,
+sitemap), e2e grand-public. À faire par l'utilisatrice si elle veut : Google Search Console (propriété « préfixe
+d'URL » du site, puis envoyer `sitemap.xml`) ; pour la vérification, la balise meta fournie par Google peut être
+ajoutée dans index.html.
+Prochaine étape : 4. parcours débutant 0 → 1200.
 
 ### Accueil unique du premier lancement (2026-11-28) — chantier 3/3 (plan terminé)
 

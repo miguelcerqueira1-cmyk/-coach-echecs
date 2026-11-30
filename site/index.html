@@ -10,6 +10,9 @@
     // Version anglaise : la page reste masquée jusqu'à la traduction (pas de flash en français) ;
     // i18n.js retire la classe, et par sécurité elle tombe après 2,5 s.
     try {
+      // Lien venant d'une page publique anglaise (?lang=en) : l'appli s'ouvre en anglais.
+      var q = /[?&]lang=(en|fr)\b/.exec(location.search);
+      if (q) localStorage.setItem('coach-echecs:langue', q[1]);
       if (localStorage.getItem('coach-echecs:langue') === 'en') {
         document.documentElement.classList.add('i18n-attente');
         document.documentElement.lang = 'en';
@@ -133,6 +136,7 @@
     Moteur : Stockfish (GPLv3) via stockfish.js · Règles : chess.js · Pièces : « Celtic » de Maurizio Monge (<a href="pieces/LICENSE.txt">MIT</a>).
     <br>Données : Lichess (problèmes, statistiques d’ouvertures, évaluations, parties) et Chess.com (parties publiques), via leurs services publics.
     BlitzRefute est une application indépendante, ni affiliée ni approuvée par Lichess ou Chess.com.
+    <br><a href="ouvertures/">Les ouvertures expliquées</a> · <a href="en/openings/" hreflang="en">Openings explained</a>
     <br><a href="#/legal/mentions">Mentions légales</a> · <a href="#/legal/cgv">Conditions de vente</a> · <a href="#/legal/confidentialite">Confidentialité</a>
   </footer>
 

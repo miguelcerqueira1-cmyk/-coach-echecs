@@ -46,6 +46,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== SCOPE.origin || !url.pathname.startsWith(SCOPE.pathname)) return;
   const path = url.pathname.slice(SCOPE.pathname.length);
   if (path === 'sw.js' || path.endsWith('.wasm')) return;
+  // Pages publiques par ouverture (HTML statique, scripts/pages-publiques.mjs) : servies par le réseau,
+  // jamais prises pour index.html (une navigation y écraserait la copie de l'appli).
+  if (path.startsWith('ouvertures/') || path.startsWith('en/openings/') || path === 'sitemap.xml') return;
   if (path.startsWith('fc-creations/')) return; // redirection vers un autre site : jamais en cache ni prise pour index.html
   if (req.mode === 'navigate') {
     event.respondWith(networkFirst(event, req, new URL('index.html', SCOPE).href));

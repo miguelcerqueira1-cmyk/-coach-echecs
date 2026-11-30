@@ -8,6 +8,7 @@ import { langue } from './i18n.js';
 import { comparatifHtml, getPaymentUrl } from './pro.js';
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
+import { cheminPage } from './pages-publiques-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -54,7 +55,7 @@ export class AccueilPage {
     const total = c ? Object.values(c).reduce((a, b) => a + b, 0) : null;
     const opening = (r) => {
       const n = c?.[r.id] || 0;
-      return `<li class="acc-opening"><span>${r.couleur === 'w' ? '♙' : '♟'} ${esc(r.titre)}</span>${c ? (n ? `<span class="badge ok">${n} ${L('fiches', 'lines')}</span>` : `<span class="badge soon-badge">${L('bientôt', 'soon')}</span>`) : ''}</li>`;
+      return `<li class="acc-opening"><a href="./${cheminPage(r.titre, langue())}">${r.couleur === 'w' ? '♙' : '♟'} ${esc(r.titre)}</a>${c ? (n ? `<span class="badge ok">${n} ${L('fiches', 'lines')}</span>` : `<span class="badge soon-badge">${L('bientôt', 'soon')}</span>`) : ''}</li>`;
     };
     const cta = aChoisi() ? L('Modifier mes ouvertures', 'Change my openings') : L('Commencer gratuitement', 'Start for free');
     this.el.innerHTML = `<div class="acc">

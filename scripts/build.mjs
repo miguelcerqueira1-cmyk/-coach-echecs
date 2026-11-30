@@ -4,6 +4,7 @@ import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } 
 import { createHash } from 'node:crypto';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { genererPages, DOSSIERS } from './pages-publiques.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -26,6 +27,9 @@ const config = {
   builtAt: new Date().toISOString(),
 };
 writeFileSync(join(dist, 'config.json'), JSON.stringify(config, null, 2) + '\n');
+// Pages publiques par ouverture (référencement) + sitemap.xml : hors service worker et hors pré-cache.
+const pagesPubliques = genererPages(dist);
+console.log(`build: ${pagesPubliques.length} pages publiques (sitemap.xml)`);
 
 // Service worker : liste des fichiers de l'application à garder hors connexion, et version
 // du cache = identifiant de build + empreinte du contenu (une modification locale suffit aussi
@@ -33,10 +37,11 @@ writeFileSync(join(dist, 'config.json'), JSON.stringify(config, null, 2) + '\n')
 // cache), les gros jeux Élite (relus en ligne, mis en cache à l'usage), la source du répertoire,
 // et fc-creations/ (redirection vers le site FC Créations, qui a son propre dépôt).
 const NOT_PRECACHED = new Set(['sw.js', 'config.json', '.nojekyll', 'engine/stockfish.wasm', 'engine/COPYING.txt',
-  'data/elite.json', 'data/joueurs.json', 'data/repertoire.js']);
+  'data/elite.json', 'data/joueurs.json', 'data/repertoire.js', 'sitemap.xml']);
+const publique = (f) => Object.values(DOSSIERS).some((d) => f.startsWith(`${d}/`));
 const files = (function walk(d) {
   return readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
-})(dist).map((f) => relative(dist, f).split(sep).join('/')).filter((f) => !NOT_PRECACHED.has(f) && !f.startsWith('fc-creations/')).sort();
+})(dist).map((f) => relative(dist, f).split(sep).join('/')).filter((f) => !NOT_PRECACHED.has(f) && !f.startsWith('fc-creations/') && !publique(f)).sort();
 const hash = createHash('sha256');
 for (const f of files) hash.update(f).update(readFileSync(join(dist, f)));
 const swVersion = `${config.build}-${hash.digest('hex').slice(0, 10)}`;
