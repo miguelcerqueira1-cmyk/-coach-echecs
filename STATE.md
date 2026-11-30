@@ -21,7 +21,8 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
   pour les 29 répertoires (FR + EN, contrôlés par verifie-pourquoi en CI).
 - **Décision prise (2026-11-28)** : la fiche Smith-Morra sm-siberien (6…Dc7 7.De2) reste telle quelle (choix de
   l'utilisatrice) ; ne plus la signaler comme défaut.
-- **En attente de l'utilisatrice** : micro-entreprise (SIRET → pages légales) ; réponse de Lichess sur l'usage commercial.
+- **En attente de l'utilisatrice** : micro-entreprise demandée (SIRET → pages légales) ; passage du site chez
+  Cloudflare avec un nouveau nom de domaine BlitzRefute (en cours de création ; puis remettre les pages publiques) ; réponse de Lichess sur l'usage commercial.
 - Pseudos de l'utilisatrice : Lichess **LeugiMC**, Chess.com **QG_Miguel**.
 
 ### Plan « vu par un débutant » (2026-11-28, validé : « on fait tout », un par un)
@@ -49,7 +50,13 @@ GD refusé/Slave + Contre le Londres · Contre l'Anglaise + Contre 1.Cf3 ; attaq
 « Prendre ces ouvertures » coche les conseils (remplace le choix en cours), revient à l'étape 1 avec un message,
 et reprend la cote dans l'étape « Mon temps » du premier lancement. Tests : `tests/unit/conseiller.test.mjs`,
 e2e grand-public (parcours + téléphone). Texte « Comment ça marche » de l'accueil mis à jour.
-**Étape 3 faite (2026-11-30)** : pages publiques par ouverture, HTML statique lisible sans JavaScript, générées
+**Étape 3 RETIRÉE du site le 2026-11-30 (choix de l'utilisatrice)** : elle a demandé sa micro-entreprise et va
+passer le site chez Cloudflare sous un nouveau nom de domaine « BlitzRefute » (en cours de création) ; les pages
+publiques seront remises sur ce domaine. Le générateur reste dans le dépôt, débranché : build.mjs ne l'appelle
+plus (sauf `PAGES_PUBLIQUES=1`), liens de l'accueil et du pied de page retirés, test e2e retiré (le test unitaire
+du générateur reste). Pour rebrancher : changer `SITE_URL` dans scripts/pages-publiques.mjs, remettre l'appel
+dans build.mjs, les liens (accueil, pied de page, classes lien-fr / lien-en) et le test e2e (voir le commit 8c7d566).
+Ce qui avait été fait : pages publiques par ouverture, HTML statique lisible sans JavaScript, générées
 à chaque build par `scripts/pages-publiques.mjs` (appelé par build.mjs, rien de généré dans le dépôt) :
 `ouvertures/<slug>/` (FR) et `en/openings/<slug>/` (EN) pour les 29 répertoires, deux index, `sitemap.xml`
 (61 adresses). Choix de l'utilisatrice : les 3 fiches gratuites EN ENTIER (ligne, plan, structure, cases,

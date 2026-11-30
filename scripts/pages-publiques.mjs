@@ -17,7 +17,7 @@ import { Chess } from '../site/vendor/chess.js';
 import { REPERTOIRES, GROUPES, REPERTOIRES_EN, GROUPES_EN } from '../site/data/repertoires/meta.js';
 import { sanFr } from '../site/js/analysis.js';
 import { nomFr } from '../site/js/lesson-core.js';
-import { DOSSIERS, slug } from '../site/js/pages-publiques-core.js';
+import { DOSSIERS, slug } from './pages-publiques-core.mjs';
 
 export { DOSSIERS, slug };
 

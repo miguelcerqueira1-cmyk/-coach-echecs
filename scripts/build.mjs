@@ -27,9 +27,13 @@ const config = {
   builtAt: new Date().toISOString(),
 };
 writeFileSync(join(dist, 'config.json'), JSON.stringify(config, null, 2) + '\n');
-// Pages publiques par ouverture (référencement) + sitemap.xml : hors service worker et hors pré-cache.
-const pagesPubliques = genererPages(dist);
-console.log(`build: ${pagesPubliques.length} pages publiques (sitemap.xml)`);
+// Pages publiques par ouverture (référencement) + sitemap.xml : DÉBRANCHÉES le 2026-11-30 (choix de
+// l'utilisatrice : à rebrancher sur le futur domaine BlitzRefute chez Cloudflare, après avoir changé SITE_URL
+// dans scripts/pages-publiques.mjs). Pour les remettre : PAGES_PUBLIQUES=1 npm run build.
+if (process.env.PAGES_PUBLIQUES === '1') {
+  const pagesPubliques = genererPages(dist);
+  console.log(`build: ${pagesPubliques.length} pages publiques (sitemap.xml)`);
+}
 
 // Service worker : liste des fichiers de l'application à garder hors connexion, et version
 // du cache = identifiant de build + empreinte du contenu (une modification locale suffit aussi

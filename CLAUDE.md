@@ -97,10 +97,9 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/accueil.js, js/choix.js  Page d'accueil publique, écran de choix des ouvertures
   js/conseiller-core.js       Conseiller « Je ne sais pas quoi jouer » (3 réponses → 1 ouverture par situation)
   js/parcours-core.js         Parcours débutant 0 → 1200 (9 étapes, déblocage, gratuit) ; affiché par training.js
-  js/pages-publiques-core.js  Adresses des pages publiques par ouverture (slugs) ; pages générées par scripts/pages-publiques.mjs
   pieces/                     SVG « Celtic » (Maurizio Monge, MIT, LICENSE.txt) ; vendor/ et engine/ GÉNÉRÉS (postinstall)
 worker/src/                   Cloudflare Worker (API Claude, relais explorer) : index.js, prompt.js
-scripts/                      vendor, build (→ dist/ + pages publiques ouvertures/, en/openings/, sitemap.xml), serve, icons, repertoire (ECO + noms par coup → JSON),
+scripts/                      vendor, build (→ dist/), pages-publiques (débranché, voir STATE.md), serve, icons, repertoire (ECO + noms par coup → JSON),
                               verify-repertoire (+ uci-node, Stockfish Node), probe-line,
                               outils-fiches/ (trous Élite, contrôle des coups, punitions, écriture FR + EN),
                               elite.mjs / elite-core.mjs / elite-suivis.mjs (collecte Élite), verify-videos
@@ -157,7 +156,7 @@ npm ci                         # dépendances + copie chess.js / Stockfish dans 
 npm test                       # tests unitaires (≈ 186)
 npm run build                  # dist/ (COACH_API_URL=... pour l'API Claude)
 node scripts/serve.mjs 4180 dist /coach-echecs/            # serveur local (port libre)
-BASE_URL=http://localhost:4180/coach-echecs/ npx playwright test   # e2e (≈ 110), WITH_WEBKIT=1 en CI
+BASE_URL=http://localhost:4180/coach-echecs/ npx playwright test   # e2e (≈ 109), WITH_WEBKIT=1 en CI
 npm run verify:repertoire      # après modification d'une fiche (recalcule data/verification.json)
 node scripts/verify-repertoire.mjs --check
 cd worker && npm ci && npm test
