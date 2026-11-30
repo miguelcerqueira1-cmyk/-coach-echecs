@@ -105,7 +105,7 @@ liens des pages publiques propres à chaque langue, classes `lien-fr` / `lien-en
 - ⭐ « Donne ton avis » (Aide + bouton en pied de page) : note 1–5 + texte, envoyé par e-mail à l'adresse de support
   (ou copié) ; jamais publié sur le site.
 
-**Retour « vu par une nouvelle joueuse » (2026-11-30)** : visite complète simulée sur iPhone (accueil, piège,
+**Retour « vu par un nouveau joueur ou une nouvelle joueuse » (2026-11-30)** : visite complète simulée sur iPhone (accueil, piège,
 conseiller, routine, visite guidée, parcours, Répertoire, leçons, Moteur). 7 points relevés ; **1 à 6 corrigés** :
 1. débutant : visite guidée qui commence par « 🌱 Ton parcours débutant » (7 étapes, `etapesVisite()` de tour.js,
    seulement si le parcours est proposé et pas fini) ; routine repliée avec la phrase « Commence par l'étape en cours
