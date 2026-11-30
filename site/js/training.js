@@ -69,7 +69,8 @@ function toast(texte) {
 }
 
 // Libellé d'un répertoire avec le camp joué : « ♙ Gambit Dame (Blancs) ».
-const repLabel = (id, { camp = true } = {}) => `${couleurDe(id) === 'w' ? '♙' : '♟'} ${REPERTOIRES[id]?.titre || id}${camp ? ` <span class="muted small">(${couleurDe(id) === 'w' ? L('Blancs', 'White') : L('Noirs', 'Black')})</span>` : ''}`;
+const campDansTitre = (t) => /\((Noirs|Blancs|Black|White)\)\s*$/.test(t || '');
+const repLabel = (id, { camp = true } = {}) => `${couleurDe(id) === 'w' ? '♙' : '♟'} ${REPERTOIRES[id]?.titre || id}${camp && !campDansTitre(REPERTOIRES[id]?.titre) ? ` <span class="muted small">(${couleurDe(id) === 'w' ? L('Blancs', 'White') : L('Noirs', 'Black')})</span>` : ''}`;
 const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const dateFr = (t) => new Date(t).toLocaleString(LOC, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
@@ -237,6 +238,7 @@ export class TrainingPage {
     const tuile = (id, ico, t, sous) => `<button type="button" class="tuile" data-tuile="${id}" aria-pressed="${zone === id}"><span class="tuile-ico" aria-hidden="true">${ico}</span><strong>${t}</strong><span class="small muted">${sous}</span></button>`;
     const parcours = this.parcoursEtat();
     const parcoursEnHaut = parcours.d.propose && !parcours.fini;
+    this.parcoursEnHaut = parcoursEnHaut;
     this.el.innerHTML = `<div class="train-hub" data-zone-actif="${zone}">
       ${parcoursEnHaut ? this.parcoursHtml(parcours) : ''}
       <section class="card continuer">
@@ -731,8 +733,10 @@ export class TrainingPage {
     const lien = (l) => (l.interne ? `<a class="btn-link" href="${esc(l.url)}">${esc(l.label)} →</a>` : `<a class="btn-link" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`);
     const hist = historique(data, date, 7);
     const v = (x) => (x == null ? '—' : x);
-    return `<details class="card routine" data-routine ${this.routineFermee ? '' : 'open'}>
+    const debutant = this.parcoursEnHaut;
+    return `<details class="card routine" data-routine ${this.routineFermee ?? debutant ? '' : 'open'}>
       <summary><h2>${L('📅 Ma routine du jour', '📅 My daily routine')}</h2> <span class="routine-prog">${faits} / ${blocs.length}</span>${s ? ` <span class="badge ok">🔥 ${L(`${s} jour(s) complet(s)`, `${s} full day(s)`)}</span>` : ''}</summary>
+      ${debutant ? `<p class="small routine-debutant" data-routine-debutant>${L('🌱 Commence par l’étape en cours du <strong>parcours débutant</strong> (en haut) ; la routine vient en plus, quand tu as le temps.', '🌱 Start with the current step of the <strong>beginner path</strong> (above); the routine comes on top, when you have time.')}</p>` : ''}
       <p class="routine-rule">${L('<strong>Son coup d’abord :</strong> avant chaque coup, un coup d’œil à la pièce qu’il vient de bouger (que menace-t-elle ?), puis mon coup est-il sûr ?', '<strong>Their move first:</strong> before every move, glance at the piece they just moved (what does it threaten?), then: is my move safe?')}</p>
       <p class="small muted routine-profil">${L('Ma routine :', 'My routine:')} ${esc(this.profilTexte(profil))} · <button type="button" class="link-btn" data-routine-edit>${L('⚙ Modifier', '⚙ Edit')}</button></p>
       ${dimanche ? L('<p class="small muted">Dimanche : jour off. Seulement la théorie, le reste se repose.</p>', '<p class="small muted">Sunday: day off. Theory only, everything else rests.</p>') : ''}
@@ -860,7 +864,7 @@ export class TrainingPage {
         action = `<div class="actions">${aChoisi() ? '' : `<a class="btn-like primary" href="#/ouvertures">${L('Choisir mes ouvertures', 'Choose my openings')}</a>`}${aChoisi() && premier ? `<button type="button" class="primary" data-course="${premier}">${L('Ma première leçon', 'My first lesson')}</button>` : ''}</div>`;
       }
       detail = `<div class="parcours-detail" data-parcours-cours="${cur.id}">
-        <h3>${cur.ico} ${esc(cur.titre)}</h3>
+        <h3>${L(`Étape ${ETAPES_PARCOURS.indexOf(ETAPES_PARCOURS.find((x) => x.id === cur.id)) + 1} / ${ETAPES_PARCOURS.length}`, `Step ${ETAPES_PARCOURS.indexOf(ETAPES_PARCOURS.find((x) => x.id === cur.id)) + 1} / ${ETAPES_PARCOURS.length}`)} · ${cur.ico} ${esc(cur.titre)}${cur.type === 'ouvertures' ? '' : ` <span class="muted small">${cur.ok} / ${cur.objectif}</span>`}</h3>
         <p class="small">${esc(cur.explication)}</p>
         <p class="small"><strong>${L('À retenir :', 'Remember:')}</strong> ${esc(cur.retenir)}</p>
         ${action}
@@ -869,8 +873,8 @@ export class TrainingPage {
     return `<section class="card hub-card hub-parcours" data-parcours>
       <h2>${L('🌱 Parcours débutant (0 → 1200)', '🌱 Beginner path (0 → 1200)')}</h2>
       <p class="small">${fini ? L('✔ Parcours terminé : tu as les bases. Continue avec tes ouvertures et les problèmes par thème.', '✔ Path complete: you have the basics. Keep going with your openings and the puzzles by theme.') : L(`Les bases dans l’ordre, une étape après l’autre : ${faits} / ${ETAPES_PARCOURS.length} faite(s). Gratuit.`, `The basics in order, one step after another: ${faits} / ${ETAPES_PARCOURS.length} done. Free.`)}</p>
-      <ol class="parcours-liste">${etats.map(ligne).join('')}</ol>
       ${detail}
+      ${fini ? `<ol class="parcours-liste">${etats.map(ligne).join('')}</ol>` : `<details class="parcours-tout" data-parcours-tout><summary class="small">${L(`Voir les ${ETAPES_PARCOURS.length} étapes`, `See the ${ETAPES_PARCOURS.length} steps`)}</summary><ol class="parcours-liste">${etats.map(ligne).join('')}</ol></details>`}
     </section>`;
   }
 

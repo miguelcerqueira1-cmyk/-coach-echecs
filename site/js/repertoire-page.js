@@ -309,7 +309,7 @@ export class RepertoirePage {
         <div class="chips" aria-label="${L('Ouverture', 'Opening')}">
           ${d.choisis.map((id) => {
             const n = count((e) => e.rep === id);
-            return chip('data-view', id, this.view, `${couleurDe(id) === 'w' ? '♙' : '♟'} ${esc(REPERTOIRES[id].titre)} <span class="muted small">(${camp(couleurDe(id))})</span>${n ? '' : ` <span class="badge soon-badge">${L('bientôt', 'soon')}</span>`}`, n || null);
+            return chip('data-view', id, this.view, `${couleurDe(id) === 'w' ? '♙' : '♟'} ${esc(REPERTOIRES[id].titre)}${/\((Noirs|Blancs|Black|White)\)\s*$/.test(REPERTOIRES[id].titre) ? '' : ` <span class="muted small">(${camp(couleurDe(id))})</span>`}${n ? '' : ` <span class="badge soon-badge">${L('bientôt', 'soon')}</span>`}`, n || null);
           }).join('')}
           ${chip('data-view', 'trash', this.view, L('🗑 Anti-trash Blitz', '🗑 Blitz anti-trash'), count((e) => e.punition || e.piege || e.badge === 'loufoque'))}
         </div>

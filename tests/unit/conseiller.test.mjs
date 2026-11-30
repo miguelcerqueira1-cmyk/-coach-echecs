@@ -19,7 +19,8 @@ test('chaque proposition cite des répertoires existants du bon groupe, avec un 
 test('toutes les combinaisons de réponses donnent une ouverture par situation, sans dépasser le niveau', () => {
   for (const style of STYLES) for (const theorie of THEORIES) for (const niveau of Object.keys(NIVEAUX)) {
     const r = conseiller({ style, theorie, niveau });
-    assert.deepEqual(Object.keys(r).sort(), ['autres', 'blancs', 'contre-d4', 'contre-e4']);
+    // Débutant (niveau 0) : 3 ouvertures ; sinon une par situation, 1.c4 / 1.Cf3 compris.
+    assert.deepEqual(Object.keys(r).sort(), NIVEAUX[niveau] === 0 ? ['blancs', 'contre-d4', 'contre-e4'] : ['autres', 'blancs', 'contre-d4', 'contre-e4']);
     for (const p of Object.values(r)) assert.ok(p.niveau <= NIVEAUX[niveau], `${p.reps} trop difficile pour ${niveau}`);
   }
 });

@@ -106,6 +106,7 @@ export class ChoixPage {
         <ul class="conseil-liste">${Object.entries(res).map(([g, p]) => `<li data-conseil-groupe="${esc(g)}"><span class="small muted">${esc(GROUPES[g].titre)}</span>
           <strong>${p.reps.map((r) => `${REPERTOIRES[r].couleur === 'w' ? '♙' : '♟'} ${esc(REPERTOIRES[r].titre)}`).join(' + ')}</strong>
           <span class="small">${esc(L(...p.texte))}</span></li>`).join('')}</ul>
+        ${Object.keys(res).length < Object.keys(GROUPES).length ? `<p class="small">${L('Pour bien démarrer, 3 ouvertures suffisent. Contre 1.c4 ou 1.Cf3 (plus rares à ton niveau), tu pourras en ajouter plus tard.', 'To get started, 3 openings are enough. Against 1.c4 or 1.Nf3 (rarer at your level), you can add some later.')}</p>` : ''}
         <p class="small muted">${L('Choisies selon tes réponses parmi les ouvertures de l’appli ; chacune a des fiches gratuites pour essayer.', 'Picked from the app’s openings according to your answers; each has free lines to try.')}</p>
       </section>` : ''}
       <p class="error-text small" data-choix-err role="alert">${esc(this.error)}</p>

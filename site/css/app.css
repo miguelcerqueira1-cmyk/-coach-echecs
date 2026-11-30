@@ -996,3 +996,9 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; color
 .partage-lien { width: 100%; max-width: 100%; margin-top: .3rem; }
 .avis-etoiles { display: flex; gap: .3rem; margin: .3rem 0 .5rem; }
 .avis-etoile { font-size: 1.6rem; line-height: 1; min-width: 44px; min-height: 44px; background: transparent; border: 1px solid var(--border); border-radius: 10px; color: var(--reply); }
+
+/* Nouveaux visiteurs : pas d'état technique du moteur sur l'accueil, le choix des ouvertures et les défis. */
+body[data-page="accueil"] #engine-pill, body[data-page="ouvertures"] #engine-pill, body[data-page="defi"] #engine-pill { display: none; }
+.routine-debutant { margin: .2rem 0 .4rem; padding: .45rem .6rem; border-radius: 10px; background: color-mix(in srgb, var(--best) 14%, transparent); }
+.parcours-tout { margin-top: .6rem; }
+.parcours-tout > summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; }

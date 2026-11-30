@@ -3,6 +3,7 @@
 // l'écran ; on change de page par le hash. Aucune donnée envoyée nulle part.
 
 import { langue } from './i18n.js';
+import { lire as lireParcours, etat as etatParcours, enCours } from './parcours-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 export const KEY = 'coach-echecs:visite'; // 'a-faire' | 'faite'
@@ -16,6 +17,18 @@ export const ETAPES = [
   { page: null, cible: '#btn-settings', titre: L('⚙ Réglages et aide', '⚙ Settings and help'), texte: L('Apparence, installation de l’appli sur ton téléphone, tes données, et l’aide si tu as une question. Bon jeu !', 'Appearance, installing the app on your phone, your data, and help if you have a question. Enjoy!') },
 ];
 
+// Débutant (parcours proposé au premier lancement) : la visite commence par le parcours débutant,
+// et la routine est présentée comme un complément.
+const ETAPE_PARCOURS = { page: '#/entrainement', cible: '[data-parcours]', titre: L('🌱 Ton parcours débutant', '🌱 Your beginner path'), texte: L('Commence ici : une étape à la fois (pièce en prise, mats, fourchette…), avec une courte explication puis des problèmes. L’étape suivante s’ouvre quand tu réussis.', 'Start here: one step at a time (hanging pieces, mates, forks…), with a short explanation, then puzzles. The next step opens when you succeed.') };
+const ROUTINE_DEBUTANT = { ...ETAPES[0], texte: L('En plus du parcours, quand tu as le temps : ton programme de chaque jour, adapté à ton temps (problèmes, théorie, parties).', 'On top of the path, when you have time: your plan for each day, fitted to your time (puzzles, theory, games).') };
+export function etapesVisite(storage = globalThis.localStorage) {
+  const d = lireParcours(storage);
+  if (!d.propose) return ETAPES;
+  const json = (k, def) => { try { return JSON.parse(storage.getItem(k) || 'null') ?? def; } catch { return def; } };
+  const ctx = { finales: json('coach-echecs:finales-v1', {}), aChoisi: !!storage.getItem('coach-echecs:mon-repertoire'), lecons: Object.keys(json('coach-echecs:progression-v1', {}).cours || {}).length };
+  return enCours(etatParcours(d, ctx)) ? [ETAPE_PARCOURS, ROUTINE_DEBUTANT, ...ETAPES.slice(1)] : ETAPES;
+}
+
 export function aFaire(storage = localStorage) {
   try { return storage.getItem(KEY) === 'a-faire'; } catch { return false; }
 }
@@ -26,7 +39,7 @@ export function marquer(etat, storage = localStorage) {
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-export function lancerVisite({ etapes = ETAPES } = {}) {
+export function lancerVisite({ etapes = etapesVisite() } = {}) {
   document.querySelector('.tour-bulle')?.remove();
   let i = 0;
   let cible = null;

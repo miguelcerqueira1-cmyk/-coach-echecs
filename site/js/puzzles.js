@@ -215,10 +215,25 @@ export class PuzzleRunner {
     b.focus({ preventScroll: true });
   }
 
+  // Lichess ne répond pas (hors connexion, service en panne) : pas d'échiquier vide, mais le message, la
+  // solution de repli et un bouton pour réessayer, tout en haut de l'écran.
   erreur(err) {
     this.status(L('Problèmes indisponibles pour le moment.', 'Puzzles unavailable for now.'), 'err');
     this.$('[data-solution]').hidden = true;
-    this.$('[data-feedback]').innerHTML = `<p class="errbox">${esc(err?.message || L('Lichess injoignable.', 'Lichess unreachable.'))} ${L('Vérifie ta connexion, ou fais les problèmes directement sur Lichess :', 'Check your connection, or do the puzzles directly on Lichess:')} <a href="${esc(this.theme.url)}" target="_blank" rel="noopener">${esc(this.theme.nom)} ↗</a></p>`;
+    const board = this.$('[data-board]');
+    board.hidden = true;
+    board.insertAdjacentHTML('afterend', `<div class="errbox puz-indispo" data-puz-indispo>
+      <p>${L('Les problèmes viennent de Lichess, qui ne répond pas en ce moment', 'Puzzles come from Lichess, which isn’t responding right now')}${err?.message ? ` (${esc(err.message)})` : ''}. ${L('Vérifie ta connexion Internet, puis réessaie.', 'Check your Internet connection, then try again.')}</p>
+      <div class="actions"><button type="button" class="primary" data-puz-reessayer>${L('↻ Réessayer', '↻ Try again')}</button>
+      <a class="btn-like" href="${esc(this.theme.url)}" target="_blank" rel="noopener">${L(`Faire « ${esc(this.theme.nom)} » sur Lichess ↗`, `Do “${esc(this.theme.nom)}” on Lichess ↗`)}</a></div>
+    </div>`);
+    this.$('[data-puz-reessayer]').addEventListener('click', () => {
+      this.$('[data-puz-indispo]')?.remove();
+      board.hidden = false;
+      this.prochain = this.charger();
+      this.prochain.catch(() => {});
+      this.suivant();
+    });
   }
 
   finir() {

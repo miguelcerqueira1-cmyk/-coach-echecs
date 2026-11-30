@@ -680,3 +680,21 @@ test('Parcours débutant : proposé en haut, étape 1 « Pièce en prise » (5 p
   const d = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:problemes-v1')));
   expect(d.themes.hangingPiece).toEqual({ n: 1, ok: 1 });
 });
+
+test('Lichess injoignable : pas d’échiquier vide, message clair, réessayer et lien vers Lichess', async ({ page }) => {
+  await setup(page); // Lichess bloqué
+  await page.goto('./#/entrainement');
+  await page.evaluate(() => localStorage.setItem('coach-echecs:parcours-v1', JSON.stringify({ propose: true, etapes: {} })));
+  await page.reload();
+  // L'étape en cours et son bouton passent avant la liste des étapes (repliée).
+  const card = page.locator('.train-hub > [data-parcours]');
+  await expect(card.locator('[data-parcours-cours="en-prise"]')).toContainText('Étape 1 / 9');
+  await expect(card.locator('[data-parcours-tout]')).not.toHaveAttribute('open', '');
+  await card.locator('[data-parcours-go="en-prise"]').click();
+  const indispo = page.locator('[data-puz-indispo]');
+  await expect(indispo).toContainText('Lichess, qui ne répond pas');
+  await expect(page.locator('#page-entrainement [data-board]')).toBeHidden();
+  await expect(indispo.locator('a[href*="lichess.org/training/hangingPiece"]')).toBeVisible();
+  await indispo.locator('[data-puz-reessayer]').click();
+  await expect(page.locator('[data-puz-indispo]')).toContainText('ne répond pas'); // toujours bloqué : message à nouveau
+});

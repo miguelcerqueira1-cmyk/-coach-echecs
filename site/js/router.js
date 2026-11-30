@@ -14,6 +14,7 @@ export function initRouter({ onShow }) {
       document.getElementById(`page-${p}`).classList.toggle('hidden', p !== page);
       document.querySelector(`.tabs [data-page="${p}"]`)?.setAttribute('aria-current', p === page ? 'page' : 'false');
     }
+    document.body.dataset.page = page; // CSS : éléments propres à une page (ex. état du moteur masqué sur l'accueil)
     onShow(page);
   };
   window.addEventListener('hashchange', show);

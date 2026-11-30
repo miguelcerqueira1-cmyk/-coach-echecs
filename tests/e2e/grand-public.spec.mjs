@@ -161,14 +161,16 @@ test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation
   await expect(res.locator('[data-conseil-groupe="blancs"]')).toContainText('Système de Londres');
   await expect(res.locator('[data-conseil-groupe="contre-e4"]')).toContainText('Défense scandinave');
   await expect(res.locator('[data-conseil-groupe="contre-d4"]')).toContainText('Gambit Dame refusé / Slave (Noirs) + ♟ Contre le Système de Londres');
-  await expect(res.locator('li')).toHaveCount(4);
+  await expect(res.locator('li')).toHaveCount(3); // débutant : 3 ouvertures, pas encore 1.c4 / 1.Cf3
+  await expect(res).toContainText('3 ouvertures suffisent');
   await ch.locator('[data-conseil-prendre]').click();
   await expect(ch.locator('[data-choix-q]')).toHaveText('Avec les Blancs, je joue…');
   await expect(ch.locator('[data-choix-info]')).toContainText('Les ouvertures conseillées sont cochées');
   await expect(ch.locator('[data-rep="londres"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(ch.locator('[data-rep="gd"]')).toHaveAttribute('aria-pressed', 'false');
   for (let i = 0; i < 3; i++) await ch.locator('[data-choix-next]').click();
-  await expect(ch.locator('.choix-recap')).toContainText('Système de Londres · Défense scandinave · Gambit Dame refusé / Slave (Noirs) · Contre le Système de Londres · Contre l’Anglaise (1.c4 e5) · Contre 1.Cf3 (Réti)');
+  await expect(ch.locator('.choix-recap')).toContainText('Système de Londres · Défense scandinave · Gambit Dame refusé / Slave (Noirs) · Contre le Système de Londres');
+  await expect(ch.locator('.choix-recap')).not.toContainText('Réti');
   // La cote donnée au conseiller est reprise dans l'étape « Mon temps » du premier lancement.
   await ch.locator('[data-choix-next]').click();
   await ch.locator('[data-rt="sites"][data-val="lichess"]').click();
@@ -180,6 +182,15 @@ test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation
   await expect(page).toHaveURL(/#\/entrainement$/);
   await expect(page.locator('.train-hub > [data-parcours]')).toContainText('Parcours débutant (0 → 1200)');
   await expect(page.locator('[data-parcours-cours="en-prise"]')).toBeVisible();
+  await expect(page.locator('.tour-bulle')).toContainText('Ton parcours débutant');
+  await expect(page.locator('.tour-bulle')).toContainText('1 / 7');
+  await expect(page.locator('[data-routine]')).not.toHaveAttribute('open', ''); // routine repliée, en complément
+  await expect(page.locator('[data-routine-debutant]')).toContainText('Commence par l’étape en cours');
+  await page.click('.tour-bulle [data-tour-passer]');
+  // « (Noirs) » n'est plus écrit deux fois après « Gambit Dame refusé / Slave (Noirs) ».
+  await page.goto('./#/repertoire');
+  await expect(page.locator('#page-repertoire')).toContainText('Gambit Dame refusé / Slave (Noirs)');
+  await expect(page.locator('#page-repertoire')).not.toContainText('(Noirs) (Noirs)');
 });
 
 test('accueil et choix des ouvertures sur téléphone @mobile : pas de défilement horizontal', async ({ page }) => {

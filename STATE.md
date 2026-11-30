@@ -104,6 +104,20 @@ liens des pages publiques propres à chaque langue, classes `lien-fr` / `lien-en
   Le lien suit l'adresse du site en cours : après le changement de domaine, les nouveaux liens suivront.
 - ⭐ « Donne ton avis » (Aide + bouton en pied de page) : note 1–5 + texte, envoyé par e-mail à l'adresse de support
   (ou copié) ; jamais publié sur le site.
+
+**Retour « vu par une nouvelle joueuse » (2026-11-30)** : visite complète simulée sur iPhone (accueil, piège,
+conseiller, routine, visite guidée, parcours, Répertoire, leçons, Moteur). 7 points relevés ; **1 à 6 corrigés** :
+1. débutant : visite guidée qui commence par « 🌱 Ton parcours débutant » (7 étapes, `etapesVisite()` de tour.js,
+   seulement si le parcours est proposé et pas fini) ; routine repliée avec la phrase « Commence par l'étape en cours
+   du parcours débutant » ; 2. carte du parcours : « Étape n / 9 » + explication + bouton d'abord, liste des 9 étapes
+   repliée (`data-parcours-tout`) ; 3. conseiller : 3 ouvertures pour un débutant (`groupesPour` : pas de
+   « contre 1.c4 / 1.Cf3 » au niveau 0, phrase « 3 ouvertures suffisent ») ; 4. « (Noirs) » plus écrit deux fois
+   (titre qui contient déjà le camp : repLabel de training.js, puces du Répertoire) ; 5. état du moteur masqué sur
+   l'accueil, le choix et les défis (`body[data-page]` posé par router.js) ; 6. Lichess injoignable : échiquier masqué,
+   message clair, « ↻ Réessayer » et lien vers le thème sur Lichess (`data-puz-indispo`, puzzles.js).
+**Point 7 à faire ensuite (validé par l'utilisatrice)** : Répertoire et leçons plus compacts sur téléphone (un écran
+entier de boutons avant la première fiche ; mots « Anti-trash », « Coup loufoque » peu clairs pour un débutant).
+
 - Pistes notées pour plus tard : classement du Rush entre joueurs (serveur, pseudos, modération : après Cloudflare),
   texte « Qui est derrière BlitzRefute » (à écrire par l'utilisatrice), rappels à l'heure pile (Web Push),
   pages publiques sur le nouveau domaine.

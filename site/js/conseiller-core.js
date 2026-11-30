@@ -65,8 +65,12 @@ export function note(p, { style, theorie, niveau }) {
   return s;
 }
 
+// Groupes conseillés : un débutant (niveau 0) commence par 3 ouvertures (Blancs, contre 1.e4, contre 1.d4) ;
+// 1.c4 et 1.Cf3 viendront plus tard (il peut toujours les cocher lui-même).
+export const groupesPour = ({ niveau } = {}) => ((NIVEAUX[niveau] ?? 0) === 0 ? ['blancs', 'contre-e4', 'contre-d4'] : Object.keys(PROPOSITIONS));
+
 // Une proposition par situation (la mieux notée ; à égalité, la première de la liste).
-export function conseiller(reponses, groupes = Object.keys(PROPOSITIONS)) {
+export function conseiller(reponses, groupes = groupesPour(reponses)) {
   const out = {};
   for (const g of groupes) {
     const liste = PROPOSITIONS[g] || [];
