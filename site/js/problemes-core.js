@@ -31,7 +31,7 @@ export const THEMES_PROBLEMES = [
   { id: 'intermezzo', nom: L('Coup intermédiaire', 'Intermezzo'), groupe: L('Motifs', 'Motifs') },
   { id: 'sacrifice', nom: L('Sacrifice', 'Sacrifice'), groupe: L('Motifs', 'Motifs') },
   { id: 'quietMove', nom: L('Coup tranquille', 'Quiet move'), groupe: L('Motifs', 'Motifs') },
-  { id: 'defensiveMove', nom: L('Coup défensif', 'Defensive move'), groupe: L('Bases', 'Basics') },
+  { id: 'defensiveMove', nom: L('Coup défensif', 'Defensive move'), groupe: L('Bases', 'Basics'), gratuit: true }, // aussi dans la routine du jour
   { id: 'kingsideAttack', nom: L('Attaque à l’aile roi', 'Kingside attack'), groupe: L('Phases', 'Phases') },
   { id: 'exposedKing', nom: L('Roi exposé', 'Exposed king'), groupe: L('Phases', 'Phases') },
   { id: 'opening', nom: L('Ouverture', 'Opening'), groupe: L('Phases', 'Phases') },

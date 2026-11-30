@@ -189,6 +189,8 @@ export const EXACT = {
   "Confidentialité": "Privacy",
   "Paiement unique": "One-off payment",
   "Ce que Pro apporte en détail": "What Pro adds, in detail",
+  "Voir le comparatif Gratuit / Pro": "See the Free / Pro comparison",
+  "Préviens-moi à l’ouverture": "Let me know when it opens",
   "Pour importer tes parties : connexion officielle sur lichess.org, ton mot de passe n’est jamais vu par l’appli.": "To import your games: official sign-in on lichess.org, the app never sees your password.",
   "Réglages techniques, facultatifs : la plupart des joueurs n’en ont pas besoin.": "Optional technical settings: most players don’t need them.",
   "Moteur et statistiques": "Engine and statistics",

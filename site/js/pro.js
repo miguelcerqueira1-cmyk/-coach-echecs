@@ -7,7 +7,10 @@
 // vente, pas une protection : une vraie vente exige une vérification côté serveur.
 // Le code d'accès n'est jamais écrit en clair ici : seule son empreinte SHA-256 est comparée.
 
-import { FICHES_GRATUITES } from '../data/repertoires/meta.js';
+import { FICHES_GRATUITES, REPERTOIRES } from '../data/repertoires/meta.js';
+import { THEMES_PROBLEMES } from './problemes-core.js';
+import { LEGAL } from '../data/legal.js';
+import { choisis } from './mon-repertoire.js';
 import { langue } from './i18n.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
@@ -31,20 +34,43 @@ export const PRO_FEATURES = [
 // Comparatif Gratuit / Pro (accueil et fenêtre Pro) : reflète exactement les verrous de l'appli
 // (FREE_FICHES, finales.gratuit, problemes-core gratuit, niveaux Stockfish 1–4, modules `need`).
 export function comparatif() {
-  const n = FREE_FICHES.length;
+  const nTh = THEMES_PROBLEMES.filter((t) => t.gratuit).length;
   return [
     [L('Moteur d’analyse Stockfish', 'Stockfish analysis engine'), '✔', '✔'],
     [L('Mes parties : import, analyse, rapport', 'My games: import, analysis, report'), '✔', '✔'],
-    [L('Variantes de mes ouvertures (fiches)', 'Lines of my openings'), L(`3 par ouverture (${n})`, `3 per opening (${n})`), L('Toutes, et les nouvelles', 'All, and new ones')],
+    [L('🌱 Parcours débutant (9 étapes)', '🌱 Beginner path (9 steps)'), '✔', '✔'],
+    [L('Variantes de mes ouvertures (fiches)', 'Lines of my openings'), L('3 par ouverture', '3 per opening'), L('Toutes, et les nouvelles', 'All, and new ones')],
     [L('Leçons pas à pas', 'Step-by-step lessons'), L('3 par ouverture', '3 per opening'), L('Toutes', 'All')],
-    [L('S’entraîner (répétition espacée)', 'Practice (spaced repetition)'), '—', '✔'],
-    [L('Réflexes anti-trash chronométrés', 'Timed anti-trash reflexes'), '—', '✔'],
-    [L('⚡ Rush réfutations', '⚡ Refutation rush'), L('variantes gratuites', 'free lines'), L('toutes mes ouvertures', 'all my openings')],
+    [L('S’entraîner (répétition espacée)', 'Practice (spaced repetition)'), L('fiches gratuites', 'free lines'), L('toutes mes fiches', 'all my lines')],
+    [L('Réflexes anti-trash chronométrés', 'Timed anti-trash reflexes'), L('fiches gratuites', 'free lines'), L('toutes mes fiches', 'all my lines')],
+    [L('⚡ Rush réfutations', '⚡ Refutation rush'), L(`${RUSH_GRATUITS} parties par jour`, `${RUSH_GRATUITS} games a day`), L('illimité', 'unlimited')],
     [L('Positions ratées de mes parties', 'Missed positions from my games'), '—', '✔'],
-    [L('Problèmes par thème', 'Puzzles by theme'), L('3 thèmes', '3 themes'), L('26 thèmes', '26 themes')],
+    [L('Problèmes par thème', 'Puzzles by theme'), L(`${nTh} thèmes`, `${nTh} themes`), L(`${THEMES_PROBLEMES.length} thèmes`, `${THEMES_PROBLEMES.length} themes`)],
     [L('Finales essentielles', 'Essential endgames'), '3', '8'],
     [L('Partie contre Stockfish', 'Game against Stockfish'), L('niveaux 1 à 4', 'levels 1 to 4'), L('10 niveaux', '10 levels')],
   ];
+}
+
+// Rush réfutations en formule gratuite : parties par jour (toutes les ouvertures choisies).
+export const RUSH_GRATUITS = 3;
+
+// Fiches de MES ouvertures (gratuites / toutes), d'après data/repertoire.json (chargé une fois).
+let comptes = null;
+export async function chargerComptes() {
+  if (comptes) return comptes;
+  try {
+    const d = await (await fetch('./data/repertoire.json')).json();
+    comptes = {};
+    for (const e of d.entries) (comptes[e.rep] ||= []).push(e.id);
+  } catch { comptes = null; }
+  return comptes;
+}
+export function fichesDeMesOuvertures(c = comptes, ids = choisis()) {
+  if (!c) return null;
+  const reps = ids.filter((r) => c[r]?.length);
+  const toutes = reps.reduce((n, r) => n + c[r].length, 0);
+  const gratuites = reps.reduce((n, r) => n + c[r].filter((id) => FREE_FICHES.includes(id)).length, 0);
+  return { reps, toutes, gratuites };
 }
 
 export function comparatifHtml() {
@@ -92,21 +118,57 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 let PAYMENT_URL = '';
 export function setPaymentUrl(url) { PAYMENT_URL = /^https:\/\//.test(url || '') ? url : ''; }
 
+let SUPPORT_EMAIL = '';
+export function setSupportEmail(e) { SUPPORT_EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(e || '') ? e : ''; }
+
+// Fenêtre « Passer Pro », version courte : pourquoi c'est verrouillé, ce que Pro débloque pour MES
+// ouvertures (chiffres réels), 3 avantages, le prix et la garantie ; le comparatif complet est replié.
+// Elle s'ouvre toujours en haut (sur téléphone, le haut était hors de l'écran).
+function corpsHtml() {
+  const m = fichesDeMesOuvertures();
+  const perso = m && m.reps.length
+    ? `<p class="pro-perso">${L(`Pour tes ouvertures (${esc(m.reps.map((r) => REPERTOIRES[r]?.titre).join(', '))}) : <strong>${m.gratuites} fiches gratuites → ${m.toutes} avec Pro</strong>.`, `For your openings (${esc(m.reps.map((r) => REPERTOIRES[r]?.titre).join(', '))}): <strong>${m.gratuites} free lines → ${m.toutes} with Pro</strong>.`)}</p>` : '';
+  return `${perso}
+    <ul class="pro-points">
+      <li>📚 ${L('Toutes les variantes de tes ouvertures, avec leurs leçons, pièges et réfutations vérifiées par Stockfish', 'All the lines of your openings, with their lessons, traps and Stockfish-checked refutations')}</li>
+      <li>🧠 ${L('S’entraîner, Réflexes anti-trash et Rush sans limite, sur toutes tes fiches', 'Practice, anti-trash reflexes and the rush without limits, on all your lines')}</li>
+      <li>🎯 ${L('Tes erreurs de partie (Lichess, Chess.com) transformées en exercices', 'Your game mistakes (Lichess, Chess.com) turned into exercises')}</li>
+    </ul>
+    <p class="pro-prix"><strong>${L('29 € une seule fois', '€29 one-off')}</strong> · ${L('accès à vie, sans abonnement, nouvelles variantes comprises', 'lifetime access, no subscription, new lines included')}</p>
+    ${LEGAL.rembourse14j ? `<p class="small ok-text pro-garantie">✔ ${L('Satisfait ou remboursé : 14 jours pour changer d’avis, sans justification.', 'Money-back guarantee: 14 days to change your mind, no questions asked.')}</p>` : ''}`;
+}
+
 export function openPaywall({ reason = '', paymentUrl = PAYMENT_URL } = {}) {
   const dlg = document.getElementById('dlg-pro');
   if (!dlg) return;
   dlg.querySelector('[data-pro-reason]').innerHTML = reason
     ? `<span class="pro-lock">🔒</span> <strong>${esc(reason)}</strong> ${L('fait partie de BlitzRefute Pro.', 'is part of BlitzRefute Pro.')}` : '';
+  const remplir = () => { dlg.querySelector('[data-pro-corps]').innerHTML = corpsHtml(); };
+  remplir();
+  if (!comptes) chargerComptes().then(() => { if (dlg.open) remplir(); });
   dlg.querySelector('[data-pro-compare]').innerHTML = comparatifHtml();
   dlg.querySelector('[data-pro-list]').innerHTML = PRO_FEATURES.map(([i, t, d]) => `<li><span class="pro-ico" aria-hidden="true">${i}</span><span><strong>${esc(t)}</strong><br><span class="muted small">${esc(d)}</span></span></li>`).join('');
+  dlg.querySelector('[data-pro-comparatif]').open = false;
   const buy = dlg.querySelector('[data-pro-buy]');
   const soon = dlg.querySelector('[data-pro-soon]');
   buy.hidden = !paymentUrl;
   if (paymentUrl) buy.href = paymentUrl;
   soon.hidden = !!paymentUrl;
+  const prev = dlg.querySelector('[data-pro-prevenir]');
+  const mail = lienPrevenir();
+  prev.hidden = !!paymentUrl || !mail;
+  if (mail) prev.href = mail;
   dlg.querySelector('[data-pro-msg]').textContent = '';
   dlg.querySelector('[data-pro-code]').value = '';
   if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+  dlg.querySelector('#pro-title')?.focus({ preventScroll: true });
+}
+
+// « Préviens-moi à l'ouverture » : e-mail préparé vers l'adresse de support (aucun serveur, aucune liste).
+export function lienPrevenir() {
+  if (!SUPPORT_EMAIL) return '';
+  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(L('Préviens-moi à l’ouverture de BlitzRefute Pro', 'Let me know when BlitzRefute Pro opens'))}&body=${encodeURIComponent(L('Bonjour, je souhaite être prévenu(e) quand l’achat de BlitzRefute Pro sera ouvert. Merci !', 'Hello, I would like to be told when BlitzRefute Pro can be bought. Thanks!'))}`;
 }
 
 export function bindPaywall() {

@@ -69,3 +69,13 @@ test('avis : note et texte dans le message, aucune donnée personnelle', () => {
   assert.match(m, /Super appli/);
   assert.match(m, /Version : abc1234/);
 });
+
+test('formule gratuite : Rush limité par jour, fiches gratuites de mes ouvertures comptées', async () => {
+  const { partiesDuJour } = await import('../../site/js/rush-core.js');
+  const now = new Date(2026, 10, 30, 20, 0);
+  const hier = new Date(2026, 10, 29, 20, 0);
+  assert.equal(partiesDuJour({ parties: [{ date: now.toISOString() }, { date: hier.toISOString() }, { date: now.toISOString() }] }, now), 2);
+  const { fichesDeMesOuvertures } = await import('../../site/js/pro.js');
+  const m = fichesDeMesOuvertures({ gd: ['gd-orthodoxe', 'gd-ff4', 'gd-echange', 'gd-tarrasch'], ck: ['ck-classique', 'ck-x'] }, ['gd', 'ck', 'inconnu']);
+  assert.deepEqual(m, { reps: ['gd', 'ck'], toutes: 6, gratuites: 4 });
+});

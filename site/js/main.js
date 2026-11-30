@@ -1,6 +1,6 @@
 // Contrôleur principal. Principe : l'état de partie (game.js) est la source de vérité ;
 // Stockfish calcule ; chess.js valide ; Claude explique les résultats calculés.
-import { bindPaywall, renderPlan, openPaywall, setPaymentUrl, sha256Hex } from './pro.js';
+import { bindPaywall, renderPlan, openPaywall, setPaymentUrl, setSupportEmail, sha256Hex } from './pro.js';
 import { initChoix, choisis, resume } from './mon-repertoire.js';
 import { AccueilPage } from './accueil.js';
 import { ChoixPage } from './choix.js';
@@ -145,6 +145,7 @@ async function init() {
   } catch { /* pas de config publiée : pas d'API Claude */ }
   demarrerStats(state.config); // compteur de visites anonyme, site publié seulement
   setPaymentUrl(state.config.paymentUrl);
+  setSupportEmail(state.config.supportEmail);
   bindPaywall();
   renderPlan();
   $('btn-pro').addEventListener('click', () => openPaywall());

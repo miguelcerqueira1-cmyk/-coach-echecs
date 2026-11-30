@@ -41,12 +41,14 @@ test('formule gratuite : marque, 3 variantes ouvertes, contenu Pro verrouillé, 
   await expect(dlg.locator('[data-pro-msg]')).toHaveText('Code non reconnu.');
   await dlg.locator('[data-pro-close]').click();
   expect(await page.evaluate(() => localStorage.getItem('coach-echecs:pro'))).toBeNull();
-  // Entraînement : module anti-trash réservé, leçon de base ouverte, leçon Pro verrouillée.
+  // Entraînement : Réflexes anti-trash ouverts sur les fiches gratuites, leçon de base ouverte, leçon Pro verrouillée.
   await page.goto('./#/entrainement');
   await page.click('[data-tuile="reflexes"]');
+  await expect(page.locator('[data-zone="reflexes"]').first()).toBeVisible();
   await page.click('[data-trash]');
-  await expect(dlg).toContainText('Le module Réflexes anti-trash');
-  await dlg.locator('[data-pro-close]').click();
+  await expect(page.locator('#page-entrainement [data-quit]')).toBeVisible();
+  await expect(dlg).toBeHidden();
+  await page.click('#page-entrainement [data-quit]');
   await page.click('[data-tuile="apprendre"]');
   await page.click('[data-course="gd"]');
   await expect(page.locator('[data-lesson="gd-tarrasch"]')).toHaveText('🔒 Pro');
@@ -95,4 +97,38 @@ test('pages légales : mentions, conditions de vente, confidentialité (brouillo
   await expect(page.locator('#page-legal')).toContainText('Politique de confidentialité');
   await page.locator('#page-legal a[href="#/legal/mentions"]').click();
   await expect(page.locator('#page-legal')).toContainText('Hébergement');
+});
+
+test('formule gratuite : de quoi essayer (S’entraîner sur les fiches gratuites, 3 Rush par jour) ; fenêtre Pro courte et personnalisée', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/entrainement');
+  // S'entraîner : ouvert sur les fiches gratuites (pas de fenêtre Pro).
+  await page.click('[data-tuile="entrainer"]');
+  await expect(page.locator('[data-zone="entrainer"] .gratuit-note').first()).toContainText('3 fiches gratuites de chaque ouverture');
+  await page.click('[data-lines]');
+  await expect(page.locator('#dlg-pro')).toBeHidden();
+  await expect(page.locator('#page-entrainement [data-quit]')).toBeVisible();
+  const ids = await page.evaluate(() => (window.__coach.training.drill?.entries || []).map((e) => e.id));
+  expect(ids.length).toBeGreaterThan(0);
+  expect(ids.every((id) => ['gd-orthodoxe', 'gd-ff4', 'gd-echange', 'ck-classique', 'ck-avance-short', 'ck-avance-tal'].includes(id))).toBe(true);
+  await page.click('#page-entrainement [data-quit]');
+  // Rush : 3 parties gratuites par jour, puis la fenêtre Pro.
+  await page.evaluate(() => {
+    const now = new Date().toISOString();
+    localStorage.setItem('coach-echecs:rush-v1', JSON.stringify({ best: 4, parties: [{ date: now, score: 1 }, { date: now, score: 4 }, { date: now, score: 2 }] }));
+  });
+  await page.reload();
+  await page.click('[data-tuile="reflexes"]');
+  await expect(page.locator('[data-rush-gratuit]')).toContainText('encore 0 aujourd’hui');
+  await page.click('[data-rush]');
+  const dlg = page.locator('#dlg-pro');
+  await expect(dlg).toBeVisible();
+  await expect(dlg.locator('[data-pro-reason]')).toContainText('Plus de 3 parties de Rush par jour');
+  // Fenêtre courte : mes ouvertures en chiffres réels, garantie, « Préviens-moi », comparatif replié.
+  await expect(dlg.locator('.pro-perso')).toContainText('Gambit Dame, Défense Caro-Kann');
+  await expect(dlg.locator('.pro-perso')).toContainText(/6 fiches gratuites → \d+ avec Pro/);
+  await expect(dlg.locator('.pro-garantie')).toContainText('14 jours');
+  await expect(dlg.locator('[data-pro-prevenir]')).toHaveAttribute('href', /^mailto:blitzrefute@gmail\.com\?subject=/);
+  await expect(dlg.locator('[data-pro-comparatif]')).not.toHaveAttribute('open', '');
+  expect(await dlg.evaluate((d) => d.scrollTop)).toBe(0);
 });

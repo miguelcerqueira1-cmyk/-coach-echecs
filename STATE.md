@@ -119,6 +119,18 @@ Mots gardés (choix de l'utilisatrice, 2026-11-30) avec une courte explication :
 douteux à punir », « Coup loufoque · coup bizarre » (classe `.chip-aide`), tuile « Rush et anti-trash (coups douteux
 à punir) » ; plus de « fréquent sous 1200 » (non adapté au niveau de la personne). « Pour les joueurs de club et de
 Blitz » reste tel quel sur l'accueil.
+**Retour « futur client » (2026-11-30)** — visite en personne qui hésite à acheter ; points 1, 2, 4 à 9 faits
+(le 3, pages légales « à compléter », attend le SIRET). Décisions de l'utilisatrice : « donner des choses gratuites
+pour donner envie d'acheter », le plus clair possible pour les nouveaux :
+- Fenêtre Pro courte (pro.js `corpsHtml`) : raison, « Pour tes ouvertures (…) : X fiches gratuites → Y avec Pro »
+  (chiffres réels, `chargerComptes` / `fichesDeMesOuvertures`), 3 avantages, « 29 € une seule fois », « Satisfait ou
+  remboursé : 14 jours » (LEGAL.rembourse14j), « 🔔 Préviens-moi à l'ouverture » (mailto vers supportEmail, aussi sur
+  l'accueil ; `setSupportEmail`), comparatif complet replié (« Voir le comparatif Gratuit / Pro »). S'ouvre en haut
+  (scrollTop 0, focus sur le titre) : avant, sur téléphone, elle s'ouvrait en bas.
+- Formule gratuite élargie : S'entraîner et Réflexes anti-trash sur les fiches gratuites (Pro : toutes) ; Rush sur
+  toutes les réfutations de mes ouvertures, `RUSH_GRATUITS` = 3 parties par jour (`partiesDuJour`, rush-core) ;
+  « Coup défensif » gratuit dans Problèmes par thème (cohérent avec la routine) ; comparatif mis à jour (parcours
+  débutant, nombre de thèmes calculé). « Positions de mes parties » reste Pro.
 **Point 7 fait (2026-11-30)** : Répertoire et leçons compacts sur téléphone (≤ 720 px) : l'ouverture dans un menu
 déroulant (`data-view-select`, `data-crep-select` ; les puces `.rep-ouvertures` restent sur grand écran), filtres de
 type + tri + export PGN rangés dans « ⚙ Filtrer et trier » (`data-rep-plus`, replié sur téléphone, ouvert sur grand

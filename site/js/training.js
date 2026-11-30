@@ -11,9 +11,9 @@ import {
 } from './training-core.js';
 import { DrillRunner } from './drills.js';
 import { trashDrill } from './drills-core.js';
-import { isPro, canOpenFiche, openPaywall } from './pro.js';
+import { isPro, canOpenFiche, openPaywall, RUSH_GRATUITS } from './pro.js';
 import { prendreDemande } from './demande-entrainement.js';
-import { charger as chargerRush, enregistrer as enregistrerRush } from './rush-core.js';
+import { charger as chargerRush, enregistrer as enregistrerRush, partiesDuJour } from './rush-core.js';
 import { initialiser as initXp, enregistrer as enregistrerXp, niveau, xpDuJour, verifierBadges, BADGES, OBJECTIFS } from './succes-core.js';
 import { sons } from './sons.js';
 import { positionsDepart, bilanDepart, charger as chargerDepart, enregistrer as enregistrerDepart } from './depart-core.js';
@@ -290,7 +290,8 @@ export class TrainingPage {
           </div>
         </section>
         <section class="card hub-card" data-zone="entrainer">
-          <h2>${L('📚 S’entraîner', '📚 Practise')}${lock}</h2>
+          <h2>${L('📚 S’entraîner', '📚 Practise')}</h2>
+          ${isPro() ? '' : `<p class="small gratuit-note">${L('Gratuit : sur les 3 fiches gratuites de chaque ouverture. Pro : toutes tes fiches.', 'Free: on the 3 free lines of each opening. Pro: all your lines.')}</p>`}
           <p class="small">${L('L’application joue l’adversaire, tu joues la théorie de mémoire. Erreur : le plan et le bon coup, et la position revient en fin de séance.', 'The app plays the opponent, you play the theory from memory. Mistake: the plan and the right move, and the position comes back at the end of the session.')}</p>
           <div class="actions"><button type="button" class="primary" data-lines>${L('Commencer', 'Start')}</button></div>
           <details class="hub-reglages"><summary class="small">${L(`⚙ Réglages : ${p.lN} lignes`, `⚙ Settings: ${p.lN} lines`)} · ${p.complet === '0' ? L('fiche seule', 'line only') : L('ligne complète', 'full line')} · ${Number(p.lTemps) ? L(`${p.lTemps} s par coup`, `${p.lTemps} s per move`) : L('temps libre', 'no time limit')}${Number(p.lRepet) > 1 ? ` · ${L(`${p.lRepet} fois sans faute`, `${p.lRepet} times without a mistake`)}` : ''}</summary>
@@ -304,11 +305,13 @@ export class TrainingPage {
         <section class="card hub-card hub-rush" data-zone="reflexes">
           <h2>${L('⚡ Rush réfutations', '⚡ Refutation rush')}</h2>
           <p class="small">${L('Les coups douteux de tes ouvertures s’enchaînent : punis-les avant la fin du chrono, qui raccourcit à chaque réussite. 3 vies. Bats ton record !', 'Dubious moves from your openings come one after another: punish them before the clock runs out; it gets shorter with every success. 3 lives. Beat your best!')}</p>
-          <p class="small"><strong>${L(`🏆 Record : ${chargerRush().best}`, `🏆 Best: ${chargerRush().best}`)}</strong> <span class="muted">· ${L(`${this.idsRush().length} réfutation(s) disponibles`, `${this.idsRush().length} refutation(s) available`)}</span></p>
+          <p class="small"><strong>${L(`🏆 Record : ${chargerRush().best}`, `🏆 Best: ${chargerRush().best}`)}</strong> <span class="muted">· ${L(`${this.idsRush().length} réfutation(s) de tes ouvertures`, `${this.idsRush().length} refutation(s) from your openings`)}</span></p>
+          ${isPro() ? '' : `<p class="small muted" data-rush-gratuit>${L(`Gratuit : ${RUSH_GRATUITS} parties par jour (encore ${this.rushRestants()} aujourd’hui). Pro : sans limite.`, `Free: ${RUSH_GRATUITS} games a day (${this.rushRestants()} left today). Pro: unlimited.`)}</p>`}
           <div class="actions"><button type="button" class="primary" data-rush>${L('⚡ Jouer', '⚡ Play')}</button></div>
         </section>
         <section class="card hub-card" data-zone="reflexes">
-          <h2>${L('⏱ Réflexes anti-trash', '⏱ Anti-trash reflexes')}${lock}</h2>
+          <h2>${L('⏱ Réflexes anti-trash', '⏱ Anti-trash reflexes')}</h2>
+          ${isPro() ? '' : `<p class="small gratuit-note">${L('Gratuit : sur les fiches gratuites. Pro : toutes tes fiches.', 'Free: on the free lines. Pro: all your lines.')}</p>`}
           <p class="small">${L(`Un coup douteux de blitz est joué : enchaîne la punition avant la fin du chrono. ${nTrash} exercices.`, `A dubious blitz move is played: find the punishment before the clock runs out. ${nTrash} exercises.`)}</p>
           <div class="actions"><button type="button" class="primary" data-trash>${L('Commencer', 'Start')}</button></div>
           <details class="hub-reglages"><summary class="small">${L(`⚙ Réglages : ${p.tN} exercices · ${p.tTime} s`, `⚙ Settings: ${p.tN} exercises · ${p.tTime} s`)}</summary>
@@ -403,16 +406,23 @@ export class TrainingPage {
     this.bindStockfish();
     this.el.querySelector('[data-real]')?.addEventListener('click', need(L('« Positions de mes parties »', '“Positions from my games”'), () => this.runReelles()));
     this.el.querySelectorAll('[data-course]').forEach((b) => b.addEventListener('click', () => { this.view = 'cours'; this.courseRep = b.dataset.course; this.renderSetup(); window.scrollTo(0, 0); }));
-    this.el.querySelector('[data-lines]').addEventListener('click', need(L('L’entraînement en répétition espacée', 'Spaced-repetition practice'), () => {
-      this.runDrill('lignes', pickFiches(board, { rep: this.prefs.lRep || null, n: Number(this.prefs.lN) || 3 }));
-    }));
-    const trashIds = (rep) => pickFiches(board, { rep, n: 999, needPunition: true })
+    // Formule gratuite : S'entraîner et Réflexes sur les fiches gratuites (3 par ouverture) ; Pro : toutes.
+    const ouvertes = { fiches: board.fiches.filter((f) => canOpenFiche(f.id)) };
+    this.el.querySelector('[data-lines]').addEventListener('click', () => {
+      const ids = pickFiches(ouvertes, { rep: this.prefs.lRep || null, n: Number(this.prefs.lN) || 3 });
+      if (!ids.length) { openPaywall({ reason: L('L’entraînement sur toutes tes fiches', 'Practice on all your lines') }); return; }
+      this.runDrill('lignes', ids);
+    });
+    const trashIds = (rep) => pickFiches(ouvertes, { rep, n: 999, needPunition: true })
       .filter((id) => { const e = this.data.entries.find((x) => x.id === id); return trashDrill(e, this.data.repertoires[e.rep].couleur); });
-    this.el.querySelector('[data-trash]').addEventListener('click', need(L('Le module Réflexes anti-trash', 'The anti-trash reflexes module'), () => {
-      this.runDrill('trash', shuffle(trashIds(this.prefs.tRep || null)).slice(0, Number(this.prefs.tN) || 5), { timeLimit: Number(this.prefs.tTime) || 10 });
-    }));
-    this.el.querySelectorAll('[data-dash-line]').forEach((b) => b.addEventListener('click', need(L('La révision des lignes', 'Line review'), () => this.runDrill('lignes', [b.dataset.dashLine]))));
-    this.el.querySelectorAll('[data-dash-trash]').forEach((b) => b.addEventListener('click', need(L('Le drill de punition', 'The punishment drill'), () => this.runDrill('trash', [b.dataset.dashTrash], { timeLimit: Number(this.prefs.tTime) || 10 }))));
+    this.el.querySelector('[data-trash]').addEventListener('click', () => {
+      const ids = shuffle(trashIds(this.prefs.tRep || null)).slice(0, Number(this.prefs.tN) || 5);
+      if (!ids.length) { openPaywall({ reason: L('Les Réflexes anti-trash sur toutes tes fiches', 'Anti-trash reflexes on all your lines') }); return; }
+      this.runDrill('trash', ids, { timeLimit: Number(this.prefs.tTime) || 10 });
+    });
+    const siOuverte = (id, quoi, fn) => () => (canOpenFiche(id) ? fn() : openPaywall({ reason: quoi }));
+    this.el.querySelectorAll('[data-dash-line]').forEach((b) => b.addEventListener('click', siOuverte(b.dataset.dashLine, L('La révision des lignes', 'Line review'), () => this.runDrill('lignes', [b.dataset.dashLine]))));
+    this.el.querySelectorAll('[data-dash-trash]').forEach((b) => b.addEventListener('click', siOuverte(b.dataset.dashTrash, L('Le drill de punition', 'The punishment drill'), () => this.runDrill('trash', [b.dataset.dashTrash], { timeLimit: Number(this.prefs.tTime) || 10 }))));
     this.el.querySelectorAll('[data-dash-lesson]').forEach((b) => b.addEventListener('click', () => this.openLesson(b.dataset.dashLesson)));
     const dash = this.el.querySelector('[data-dashboard]');
     dash?.addEventListener('toggle', () => { this.dashOpen = dash.open; });
@@ -577,14 +587,17 @@ export class TrainingPage {
 
   // ---------- Rush réfutations ----------
 
-  // Positions du Rush : punitions des fiches ouvertes (formule gratuite : variantes gratuites).
+  // Positions du Rush : punitions de toutes les fiches de mes ouvertures (formule gratuite : RUSH_GRATUITS parties par jour).
   idsRush() {
-    return this.data.entries.filter((e) => this.actifs().includes(e.rep) && canOpenFiche(e.id) && trashDrill(e, this.data.repertoires[e.rep].couleur)).map((e) => e.id);
+    return this.data.entries.filter((e) => this.actifs().includes(e.rep) && trashDrill(e, this.data.repertoires[e.rep].couleur)).map((e) => e.id);
   }
+
+  rushRestants() { return isPro() ? Infinity : Math.max(0, RUSH_GRATUITS - partiesDuJour(chargerRush())); }
 
   lancerRush() {
     const ids = this.idsRush();
-    if (!ids.length) { openPaywall({ reason: L('Le Rush réfutations sur tes ouvertures', 'The refutation rush on your openings') }); return; }
+    if (!ids.length) return;
+    if (!this.rushRestants()) { openPaywall({ reason: L(`Plus de ${RUSH_GRATUITS} parties de Rush par jour`, `More than ${RUSH_GRATUITS} rush games a day`) }); return; }
     this.runDrill('trash', ids, { rush: true });
     window.scrollTo(0, 0);
   }
@@ -592,7 +605,8 @@ export class TrainingPage {
   finRush(score) {
     const r = enregistrerRush(score);
     this.renderSetup();
-    const plus = isPro() ? '' : L(' Avec Pro : toutes les réfutations de tes ouvertures dans le Rush.', ' With Pro: every refutation of your openings in the rush.');
+    const reste = this.rushRestants();
+    const plus = isPro() ? '' : (reste ? L(` Encore ${reste} partie(s) gratuite(s) aujourd’hui.`, ` ${reste} free game(s) left today.`) : L(` C’était ta dernière partie gratuite du jour (${RUSH_GRATUITS} par jour) : reviens demain, ou passe Pro pour jouer sans limite.`, ` That was your last free game today (${RUSH_GRATUITS} a day): come back tomorrow, or go Pro to play without limits.`));
     const msg = r.record
       ? L(`⚡ Rush : ${score} — nouveau record 🏆 (avant : ${r.avant}).`, `⚡ Rush: ${score} — new personal best 🏆 (before: ${r.avant}).`)
       : L(`⚡ Rush : ${score} (record : ${r.best}).`, `⚡ Rush: ${score} (best: ${r.best}).`);

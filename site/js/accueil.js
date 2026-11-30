@@ -5,7 +5,7 @@
 import { localiserData } from './donnees-langue.js';
 import { GROUPES, REPERTOIRES, parGroupe, aChoisi } from './mon-repertoire.js';
 import { langue } from './i18n.js';
-import { comparatifHtml, getPaymentUrl } from './pro.js';
+import { comparatifHtml, getPaymentUrl, lienPrevenir } from './pro.js';
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -113,7 +113,7 @@ export class AccueilPage {
       <section class="card acc-pricing" aria-label="${L('Formules', 'Plans')}">
         <h2>${L('Gratuit ou Pro', 'Free or Pro')}</h2>
         ${comparatifHtml()}
-        ${getPaymentUrl() ? `<p><a class="pro-cta" href="${esc(getPaymentUrl())}" target="_blank" rel="noopener">${L('⚡ Passer Pro — accès à vie', '⚡ Go Pro — lifetime access')}</a></p>` : `<p class="pro-soon small">${L('Le paiement en ligne ouvre bientôt.', 'Online payment opens soon.')}</p>`}
+        ${getPaymentUrl() ? `<p><a class="pro-cta" href="${esc(getPaymentUrl())}" target="_blank" rel="noopener">${L('⚡ Passer Pro — accès à vie', '⚡ Go Pro — lifetime access')}</a></p>` : `<p class="pro-soon small">${L('Le paiement en ligne ouvre bientôt.', 'Online payment opens soon.')}</p>${lienPrevenir() ? `<p><a class="btn-like" href="${esc(lienPrevenir())}" data-acc-prevenir>${L('🔔 Préviens-moi à l’ouverture', '🔔 Let me know when it opens')}</a></p>` : ''}`}
       </section>
 
       <p class="acc-bottom"><a class="pro-cta acc-main" href="#/ouvertures">${cta} →</a></p>

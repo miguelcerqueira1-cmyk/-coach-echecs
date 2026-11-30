@@ -32,3 +32,9 @@ export function melanger(items, dernier = null, rnd = Math.random) {
   if (a.length > 1 && dernier != null && a[0] === dernier) [a[0], a[1]] = [a[1], a[0]];
   return a;
 }
+
+// Parties de Rush jouées aujourd'hui (jour local) : la formule gratuite en permet RUSH_GRATUITS par jour (pro.js).
+export function partiesDuJour(d, now = new Date()) {
+  const j = (t) => { const x = new Date(t); return `${x.getFullYear()}-${x.getMonth()}-${x.getDate()}`; };
+  return (d.parties || []).filter((p) => j(p.date) === j(now)).length;
+}

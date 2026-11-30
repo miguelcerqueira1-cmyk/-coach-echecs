@@ -1018,3 +1018,10 @@ body[data-page="accueil"] #engine-pill, body[data-page="ouvertures"] #engine-pil
 .cours-classement > summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; }
 /* Téléphone : l'état du moteur seulement sur la page Moteur (la barre du haut reste sur une ligne ailleurs). */
 @media (max-width: 720px) { body[data-page]:not([data-page="moteur"]) #engine-pill { display: none; } }
+
+/* Fenêtre Pro courte ; notes « Gratuit : … » des modules. */
+.pro-perso { margin: .4rem 0; padding: .5rem .7rem; border-radius: 10px; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pro-points { margin: .4rem 0; padding-left: 0; list-style: none; display: grid; gap: .35rem; }
+.pro-prix { margin: .5rem 0 .2rem; }
+.pro-garantie { margin: 0 0 .4rem; }
+.gratuit-note { margin: .2rem 0 .4rem; color: var(--best); }

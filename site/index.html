@@ -325,19 +325,21 @@
   <dialog id="dlg-pro" class="dlg-pro" aria-labelledby="pro-title">
     <div class="pro-head">
       <span class="brand-mark" aria-hidden="true">⚡</span>
-      <div><h2 id="pro-title">BlitzRefute Pro</h2><p class="muted small">L’encyclopédie interactive et l’arme fatale pour maîtriser tes ouvertures et détruire les pièges en Blitz.</p></div>
+      <div><h2 id="pro-title" tabindex="-1">BlitzRefute Pro</h2><p class="muted small">L’encyclopédie interactive et l’arme fatale pour maîtriser tes ouvertures et détruire les pièges en Blitz.</p></div>
     </div>
     <p class="pro-reason" data-pro-reason></p>
-    <div data-pro-compare></div>
-    <details class="pro-details">
-      <summary class="small">Ce que Pro apporte en détail</summary>
-      <ul class="pro-list" data-pro-list></ul>
-    </details>
+    <div data-pro-corps></div>
     <div class="pro-actions">
       <a class="pro-cta pro-buy" data-pro-buy href="#" target="_blank" rel="noopener" hidden>⚡ Passer Pro — accès à vie</a>
       <p class="pro-soon small" data-pro-soon>Le paiement en ligne ouvre bientôt.</p>
+      <a class="btn-like" data-pro-prevenir href="#" hidden>🔔 Préviens-moi à l’ouverture</a>
       <button type="button" data-pro-close>Plus tard</button>
     </div>
+    <details class="pro-details" data-pro-comparatif>
+      <summary class="small">Voir le comparatif Gratuit / Pro</summary>
+      <div data-pro-compare></div>
+      <ul class="pro-list" data-pro-list></ul>
+    </details>
     <p class="small muted"><span>Paiement unique</span> · <a href="#/legal/cgv" data-pro-cgv>Conditions de vente</a> · <a href="#/legal/confidentialite" data-pro-cgv>Confidentialité</a></p>
     <details class="pro-code">
       <summary class="small">J’ai un code d’accès</summary>
