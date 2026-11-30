@@ -984,3 +984,15 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; color
 .parcours-ico { display: inline-block; width: 1.2em; }
 .parcours-detail { margin-top: .6rem; padding: .7rem .8rem; border-radius: 12px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .parcours-detail h3 { margin: 0 0 .3rem; }
+
+/* Objectif de cote et rappel quotidien (Ma progression). */
+.prog-objectif-ligne { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin: .4rem 0; }
+.prog-objectif-ligne strong { font-size: 1.25rem; }
+.rappel-bandeau { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .55rem 16px; background: color-mix(in srgb, var(--accent) 22%, var(--surface)); border-bottom: 1px solid var(--accent); font-size: .95rem; }
+.rappel-bandeau > span { flex: 1 1 200px; }
+
+/* Défi partagé, partage, avis. */
+.defi { max-width: 1000px; margin: 0 auto; padding: 1rem 16px 2rem; display: grid; gap: 1rem; }
+.partage-lien { width: 100%; max-width: 100%; margin-top: .3rem; }
+.avis-etoiles { display: flex; gap: .3rem; margin: .3rem 0 .5rem; }
+.avis-etoile { font-size: 1.6rem; line-height: 1; min-width: 44px; min-height: 44px; background: transparent; border: 1px solid var(--border); border-radius: 10px; color: var(--reply); }

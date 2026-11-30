@@ -13,8 +13,8 @@ bugs connus sont dans `STATE.md`.** Ne pas recopier de code ici.
 
 ## Chantier en cours (détail et prochaine étape : `STATE.md`)
 
-Plan « vu par un débutant » en 6 étapes, une à la fois (accueil, conseiller d'ouvertures, pages publiques, parcours
-débutant, objectif + rappels, partage) : avancement et prochaine étape dans `STATE.md`. Ton du site : « tu » partout
+Plan « vu par un débutant » en 6 étapes TERMINÉ (pages publiques retirées en attendant le nouveau domaine) :
+détail et suite dans `STATE.md`. Ton du site : « tu » partout
 (pages légales exceptées). **Tout existe toujours en français ET en anglais.**
 
 ## Le projet en deux lignes
@@ -97,6 +97,8 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/accueil.js, js/choix.js  Page d'accueil publique, écran de choix des ouvertures
   js/conseiller-core.js       Conseiller « Je ne sais pas quoi jouer » (3 réponses → 1 ouverture par situation)
   js/parcours-core.js         Parcours débutant 0 → 1200 (9 étapes, déblocage, gratuit) ; affiché par training.js
+  js/objectif-core.js, js/rappels-core.js / rappels.js  Objectif de cote et rappel quotidien (Ma progression ; sw.js : periodicsync)
+  js/defi.js / defi-core.js, js/partage.js  Défi partagé par lien (#/defi/<fiche>/<p|g>), partage ; avis dans aide.js
   pieces/                     SVG « Celtic » (Maurizio Monge, MIT, LICENSE.txt) ; vendor/ et engine/ GÉNÉRÉS (postinstall)
 worker/src/                   Cloudflare Worker (API Claude, relais explorer) : index.js, prompt.js
 scripts/                      vendor, build (→ dist/), pages-publiques (débranché, voir STATE.md), serve, icons, repertoire (ECO + noms par coup → JSON),
@@ -105,7 +107,7 @@ scripts/                      vendor, build (→ dist/), pages-publiques (débra
                               elite.mjs / elite-core.mjs / elite-suivis.mjs (collecte Élite), verify-videos
 data/chess-openings/          Base ECO CC0 (lichess-org/chess-openings)
 data/verification.json        Résultats Stockfish (profondeur 18) par empreinte de fiche
-tests/unit/ (37 fichiers)     node:test — npm test
+tests/unit/ (38 fichiers)     node:test — npm test
 tests/e2e/                    Playwright, vrai Stockfish : app, lichess, elite, games, training, pwa, pro, grand-public
 .github/workflows/deploy.yml  vérification → tests e2e (image Playwright) → Worker → Pages → contrôle du site publié
 .github/workflows/elite.yml   collecte Élite (≈ toutes les heures, complète le lundi) → branche donnees-elite
@@ -146,17 +148,17 @@ site/data/repertoires/en/<id>.js  Textes anglais des fiches (mêmes ids)
 
 `partie:v1`, `partie-precedente:v1`, `reglages:v1` (dont theme/board/accent, eliteCamp), `entrainement`,
 `revision-v1`, `progression-v1`, `mes-parties`, `analyses-v1`, `videos-perso`, `lichess-cache-v1`,
-`youtube-v1`, `rush-v1`, `xp-v1`, `depart-v1`, `pro` (formule, propre à l'appareil), `installation-v1` (propre à l'appareil), `problemes-v1`, `stockfish-v1`, `langue`, `sync-v1` (propre à l'appareil), `mon-repertoire` (ouvertures choisies), `parcours-v1` (parcours débutant) ; **secrets** (jamais exportés) : `jeton-lichess`, `code-acces`, `cle-youtube`, `sync-cle`.
+`youtube-v1`, `rush-v1`, `xp-v1`, `depart-v1`, `pro` (formule, propre à l'appareil), `installation-v1` (propre à l'appareil), `problemes-v1`, `stockfish-v1`, `langue`, `sync-v1` (propre à l'appareil), `mon-repertoire` (ouvertures choisies), `parcours-v1` (parcours débutant), `objectif-v1` (objectif de cote), `rappels-v1` (rappel quotidien, propre à l'appareil) ; **secrets** (jamais exportés) : `jeton-lichess`, `code-acces`, `cle-youtube`, `sync-cle`.
 Ajouter ici toute nouvelle clé ; un secret n'est jamais exporté par « Mes données ».
 
 ## Commandes utiles
 
 ```
 npm ci                         # dépendances + copie chess.js / Stockfish dans site/
-npm test                       # tests unitaires (≈ 186)
+npm test                       # tests unitaires (≈ 190)
 npm run build                  # dist/ (COACH_API_URL=... pour l'API Claude)
 node scripts/serve.mjs 4180 dist /coach-echecs/            # serveur local (port libre)
-BASE_URL=http://localhost:4180/coach-echecs/ npx playwright test   # e2e (≈ 109), WITH_WEBKIT=1 en CI
+BASE_URL=http://localhost:4180/coach-echecs/ npx playwright test   # e2e (≈ 112), WITH_WEBKIT=1 en CI
 npm run verify:repertoire      # après modification d'une fiche (recalcule data/verification.json)
 node scripts/verify-repertoire.mjs --check
 cd worker && npm ci && npm test

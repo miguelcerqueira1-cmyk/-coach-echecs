@@ -21,6 +21,7 @@ import { demanderEntrainement } from './demande-entrainement.js';
 import { boutonLichess } from './lien-lichess.js';
 import { filtrerData, REPERTOIRES } from './mon-repertoire.js';
 import { couleurDe } from '../data/repertoires/meta.js';
+import { partager, lienDuDefi, texteDuDefi, afficherResultat } from './partage.js';
 import { langue } from './i18n.js';
 
 // Phrases en français ou en anglais selon la langue de l'interface.
@@ -507,7 +508,7 @@ export class RepertoirePage {
     const engineAlt = v && v.afterError?.best && kind === 'punition' && v.afterError.best !== rest[1]
       ? `<div class="muted tiny">${L('Meilleure suite selon le moteur après l’erreur :', 'Best continuation according to the engine after the mistake:')} ${esc(v.afterError.pv.slice(0, 4).map(sanFr).join(' '))}</div>` : '';
     return `<div class="line small">${markedLineHtml(c.san, c.marked)}</div><p class="small">${esc(c.texte)}</p>${verdict}${engineAlt}
-      <div><button type="button" class="link-btn small" data-test-claim="${e.id}:${kind}">▶ ${L('Tester', 'Test')}</button></div>`;
+      <div><button type="button" class="link-btn small" data-test-claim="${e.id}:${kind}">▶ ${L('Tester', 'Test')}</button> · <button type="button" class="link-btn small" data-partager="${e.id}:${kind === 'punition' ? 'p' : 'g'}">🔗 ${L('Partager en défi', 'Share as a challenge')}</button></div><p class="tiny" data-partage-msg="${e.id}:${kind === 'punition' ? 'p' : 'g'}" role="status"></p>`;
   }
 
   videoCell(e) {
@@ -930,6 +931,13 @@ export class RepertoirePage {
       }
       if (b.dataset.test) this.test(b.dataset.test);
       if (b.dataset.testClaim) { const [id, kind] = b.dataset.testClaim.split(':'); this.test(id, kind); }
+      if (b.dataset.partager) {
+        const [id, genre] = b.dataset.partager.split(':');
+        const url = lienDuDefi(id, genre);
+        const e = entry(id);
+        partager({ titre: 'BlitzRefute', texte: texteDuDefi(REPERTOIRES[e?.rep]?.titre || ''), url })
+          .then((etat) => afficherResultat(this.el.querySelector(`[data-partage-msg="${b.dataset.partager}"]`), etat, url));
+      }
       if (b.dataset.goto) {
         const e = entry(b.dataset.goto);
         this.view = e.rep; this.badge = ''; this.query = e.id;

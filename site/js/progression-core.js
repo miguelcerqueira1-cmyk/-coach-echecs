@@ -65,9 +65,9 @@ export function seriesParties(data, site, now = Date.now()) {
 // /pub/player/{u}/stats → classements actuels et records Chess.com.
 export function statsChessCom(json) {
   const out = [];
-  for (const [k, nom] of [['chess_blitz', 'Blitz'], ['chess_rapid', L('Rapide', 'Rapid')], ['chess_bullet', 'Bullet'], ['chess_daily', L('Partie par jour', 'Daily')]]) {
+  for (const [k, nom, id] of [['chess_blitz', 'Blitz', 'blitz'], ['chess_rapid', L('Rapide', 'Rapid'), 'rapid'], ['chess_bullet', 'Bullet', 'bullet'], ['chess_daily', L('Partie par jour', 'Daily'), 'daily']]) {
     const s = json?.[k];
-    if (s?.last?.rating) out.push({ nom, actuel: s.last.rating, max: s.best?.rating ?? null, bilan: s.record ? { v: s.record.win, n: s.record.draw, d: s.record.loss } : null });
+    if (s?.last?.rating) out.push({ id, nom, actuel: s.last.rating, max: s.best?.rating ?? null, bilan: s.record ? { v: s.record.win, n: s.record.draw, d: s.record.loss } : null });
   }
   return out;
 }

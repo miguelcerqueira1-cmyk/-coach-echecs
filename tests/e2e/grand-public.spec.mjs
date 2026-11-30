@@ -244,6 +244,94 @@ test('Ma progression : courbe Lichess, classements Chess.com, routine sur 4 sema
   await expect(page.locator('[data-periode="0"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('Ma progression : objectif de cote (départ = cote actuelle, avancement), rappel quotidien en bandeau', async ({ page }) => {
+  await setup(page, { existant: true });
+  const CORS = { 'access-control-allow-origin': '*' };
+  await page.route('https://lichess.org/api/user/LeugiMC/rating-history', (r) => r.fulfill({ headers: CORS, json: [
+    { name: 'Blitz', points: [[2026, 5, 1, 990], [2026, 10, 20, 1042]] },
+  ] }));
+  await page.addInitScript(() => localStorage.setItem('coach-echecs:mes-parties', JSON.stringify({ lichess: 'LeugiMC' })));
+  await page.goto('./#/progression');
+  const obj = page.locator('[data-prog-objectif]');
+  await expect(obj.locator('[data-obj-actuel]')).toHaveText('1042');
+  await obj.locator('[data-obj-cible]').fill('1000');
+  await obj.locator('[data-obj-fixer]').click();
+  await expect(obj.locator('[data-obj-err]')).toContainText('plus haut que ta cote actuelle');
+  await obj.locator('[data-obj-cible]').fill('1200');
+  await obj.locator('[data-obj-fixer]').click();
+  await expect(obj).toContainText('Mon objectif · Blitz Lichess');
+  await expect(obj).toContainText('Encore 158 point(s)');
+  const o = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:objectif-v1')));
+  expect(o).toMatchObject({ site: 'lichess', perf: 'blitz', cible: 1200, depart: 1042 });
+  // Rappel : activé à 00:00 (donc déjà dû aujourd'hui), pas d'entraînement aujourd'hui → bandeau au chargement suivant.
+  const rp = page.locator('[data-prog-rappels]');
+  await rp.locator('[data-rappel-actif]').check();
+  await rp.locator('[data-rappel-heure]').fill('00:00');
+  await rp.locator('[data-rappel-heure]').dispatchEvent('change');
+  expect((await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:rappels-v1')))).heure).toBe('00:00');
+  await page.reload();
+  const bandeau = page.locator('.rappel-bandeau');
+  await expect(bandeau).toContainText('Ta routine du jour t’attend');
+  await bandeau.locator('[data-rappel-go]').click();
+  await expect(page).toHaveURL(/#\/entrainement$/);
+  await expect(bandeau).toHaveCount(0);
+  // Une seule fois par jour.
+  await page.reload();
+  await page.waitForTimeout(500);
+  await expect(page.locator('.rappel-bandeau')).toHaveCount(0);
+  // Le rappel est propre à l'appareil : pas dans « Mes données ».
+  const exp = await page.evaluate(async () => (await import('./js/transfer.js')).exportData?.() ?? null);
+  if (exp) expect(JSON.stringify(exp)).not.toContain('rappels-v1');
+});
+
+test('Défi partagé : lien ouvert à la première visite, indice, coup gagnant, puis accueil ; piège joué avec les Noirs', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/defi/vie-fc4-cxe4/p');
+  const d = page.locator('#page-defi');
+  await expect(d).toContainText('Défi BlitzRefute');
+  await expect(d).toContainText('Le coup 6…Cxb5 ? est une erreur connue. Tu as les Blancs');
+  await d.locator('[data-sq="b3"]').click();
+  await d.locator('[data-sq="f7"]').click();
+  await expect(d.locator('[data-defi-msg]')).toContainText('Indice : c’est ta Dame h5 qui joue.');
+  await d.locator('[data-sq="h5"]').click();
+  await d.locator('[data-sq="f7"]').click();
+  await expect(d.locator('[data-defi-msg]')).toContainText('Bravo : Dxf7# !');
+  await expect(d.locator('[data-defi-msg]')).toContainText('Suite vérifiée par Stockfish');
+  await d.locator('[data-defi-msg] a[href="#/accueil"]').click();
+  await expect(page.locator('#page-accueil')).toBeVisible();
+  // Piège : l'erreur est au camp de la fiche (Blancs), c'est aux Noirs de punir (7.Fd3 ? Ce4 !).
+  await page.goto('./#/defi/gd-orthodoxe/g');
+  await expect(d).toContainText('Le coup 7.Fd3 ? est une erreur connue. Tu as les Noirs');
+  await d.locator('[data-sq="f6"]').click();
+  await d.locator('[data-sq="e4"]').click();
+  await expect(d.locator('[data-defi-msg]')).toContainText('Bravo : Ce4 !');
+  await page.goto('./#/defi/nexistepas/p');
+  await expect(d).toContainText('Défi introuvable');
+});
+
+test('Partager un piège depuis une fiche (lien vers le défi) et donner son avis', async ({ page }) => {
+  await setup(page, { existant: true });
+  await page.goto('./#/repertoire');
+  const row = page.locator('#page-repertoire tr[data-id="gd-orthodoxe"]');
+  if (await row.locator('[data-deplier]').isVisible()) await row.locator('[data-deplier]').click(); // téléphone : fiche repliée
+  await row.locator('[data-partager="gd-orthodoxe:g"]').click();
+  const msg = row.locator('[data-partage-msg="gd-orthodoxe:g"]');
+  await expect(msg).toContainText(/Lien copié|Copie ce lien/);
+  if (await msg.locator('input').count()) await expect(msg.locator('input')).toHaveValue(/#\/defi\/gd-orthodoxe\/g$/);
+  // Avis : depuis le pied de page, note + texte, message préparé (e-mail ou copie).
+  await page.click('#foot-avis');
+  const dlg = page.locator('#dlg-aide');
+  await expect(dlg).toBeVisible();
+  await dlg.locator('[data-avis-envoyer]').click();
+  await expect(dlg.locator('[data-avis-msg]')).toContainText('Choisis une note');
+  await dlg.locator('[data-avis-note="4"]').click();
+  await expect(dlg.locator('[data-avis-note="4"]')).toHaveText('★');
+  await expect(dlg.locator('[data-avis-note="5"]')).toHaveText('☆');
+  await dlg.locator('[data-avis]').fill('Très utile pour mes ouvertures');
+  await dlg.locator('[data-avis-envoyer]').click();
+  await expect(dlg.locator('[data-avis-msg]')).toContainText(/messagerie|copié|Copie impossible/);
+});
+
 test('version anglaise : bouton EN, interface traduite, notation anglaise, retour en français', async ({ page }) => {
   await setup(page, { existant: true });
   await page.goto('./#/moteur');

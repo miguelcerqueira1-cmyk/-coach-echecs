@@ -111,3 +111,41 @@ async function staleWhileRevalidate(event, req) {
   }
   return network;
 }
+
+// ---------- Rappel d'entraînement quotidien (js/rappels.js) ----------
+// Passage périodique (Chrome sur Android, appli installée) : notification si l'heure choisie est passée,
+// pas encore de rappel aujourd'hui et pas d'entraînement aujourd'hui. Réglages : copie dans le Cache Storage.
+const CACHE_RAPPELS = 'coach-echecs-rappels';
+const CLE_RAPPELS = () => `${self.location.origin}/__coach-echecs-rappels__`;
+const jourLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+async function rappelPeriodique() {
+  const cache = await caches.open(CACHE_RAPPELS);
+  const res = await cache.match(CLE_RAPPELS());
+  if (!res) return;
+  const c = await res.json();
+  const now = new Date();
+  const m = /^(\d{1,2}):(\d{2})$/.exec(c.heure || '');
+  if (!c.actif || !m || now.getHours() * 60 + now.getMinutes() < Number(m[1]) * 60 + Number(m[2])) return;
+  const j = jourLocal(now);
+  if (c.dernier === j || (c.jours || []).includes(j) || (c.jours || []).includes(now.toISOString().slice(0, 10))) return;
+  const visibles = (await self.clients.matchAll({ type: 'window' })).some((w) => w.visibilityState === 'visible');
+  if (visibles) return; // appli ouverte : c'est elle qui affiche le bandeau
+  await self.registration.showNotification(c.titre || 'BlitzRefute', { body: c.texte || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'rappel', data: { url: '#/entrainement' } });
+  await cache.put(CLE_RAPPELS(), new Response(JSON.stringify({ ...c, dernier: j }), { headers: { 'content-type': 'application/json' } }));
+}
+
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === 'rappel') event.waitUntil(rappelPeriodique());
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || '#/entrainement', self.registration.scope).href;
+  event.waitUntil((async () => {
+    const fenetres = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const w = fenetres.find((x) => x.url.startsWith(self.registration.scope));
+    if (w) { await w.focus(); return w.navigate(url).catch(() => {}); }
+    return self.clients.openWindow(url);
+  })());
+});

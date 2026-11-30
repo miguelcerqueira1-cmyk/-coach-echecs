@@ -7,6 +7,9 @@ import { charger as chargerRoutine, blocsDuJour, profilDe, jour } from './routin
 import { loadProgress, vraiesErreurs } from './progress.js';
 import { chargerFinales } from './finales.js';
 import FINALES from '../data/finales.js';
+import { lire as lireObjectif, ecrire as ecrireObjectif, creer as creerObjectif, avancement, coteDe, PERFS_OBJECTIF } from './objectif-core.js';
+import { lire as lireRappels, ecrire as ecrireRappels, capacite, heureValide } from './rappels-core.js';
+import { environnement, activerNotifications, synchroniser as synchroniserRappels } from './rappels.js';
 import { langue } from './i18n.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
@@ -127,17 +130,110 @@ export class ProgressionPage {
     </div>`;
   }
 
+  // ---------- 🎯 Objectif de cote ----------
+  // Cote actuelle d'un site et d'une cadence (null si pas encore chargée ou inconnue).
+  coteActuelle(site, perf) {
+    if (site === 'lichess') return this.lichess?.etat === 'ok' ? coteDe(this.lichess.series, perf) : null;
+    return this.chesscom?.etat === 'ok' ? coteDe(this.chesscom.stats, perf) : null;
+  }
+
+  objectifHtml() {
+    const o = lireObjectif();
+    const ps = this.pseudos();
+    const nomSite = { lichess: 'Lichess', chesscom: 'Chess.com' };
+    const nomPerf = { blitz: 'Blitz', rapid: L('Rapide', 'Rapid'), bullet: 'Bullet' };
+    if (o && !this.editObjectif) {
+      const a = avancement(o, this.coteActuelle(o.site, o.perf));
+      const titre = `${nomPerf[o.perf]} ${nomSite[o.site]}`;
+      const corps = a
+        ? `<p class="prog-objectif-ligne"><span>${L('Départ', 'Start')} <strong>${a.depart}</strong></span><span>${L('Aujourd’hui', 'Today')} <strong class="${a.gagne > 0 ? 'ok-text' : a.gagne < 0 ? 'error-text' : ''}">${a.actuel}</strong></span><span>${L('Objectif', 'Goal')} <strong>${a.cible}</strong></span></p>
+          <div class="xp-bar obj" role="img" aria-label="${L(`${a.pct} % du chemin`, `${a.pct}% of the way`)}"><span style="width:${a.pct}%"></span></div>
+          <p class="small">${a.atteint ? L('🎉 <strong>Objectif atteint !</strong> Fixe-toi le suivant quand tu veux.', '🎉 <strong>Goal reached!</strong> Set the next one whenever you like.') : L(`Encore <strong>${a.reste} point(s)</strong> : ${signe(a.gagne)} depuis le ${esc(new Date(o.debut).toLocaleDateString('fr-FR'))}.`, `<strong>${a.reste} point(s)</strong> to go: ${signe(a.gagne)} since ${esc(new Date(o.debut).toLocaleDateString('en-GB'))}.`)}</p>`
+        : `<p class="small muted">${L(`Cote ${titre} en cours de chargement (ou pseudo manquant dans Mes parties). Objectif : ${o.cible}, départ ${o.depart}.`, `${titre} rating loading (or username missing in My games). Goal: ${o.cible}, start ${o.depart}.`)}</p>`;
+      return `<h3>🎯 ${L('Mon objectif', 'My goal')} · ${esc(titre)}</h3>${corps}
+        <div class="actions"><button type="button" data-obj-modifier>${L('Changer d’objectif', 'Change goal')}</button><button type="button" class="link-btn" data-obj-suppr>${L('Supprimer', 'Delete')}</button></div>
+        <p class="muted tiny">${L('Cote lue sur le site (historique public Lichess, classement actuel Chess.com) : aucune prévision.', 'Rating read from the site (Lichess public history, current Chess.com rating): no forecast.')}</p>`;
+    }
+    const sites = ['lichess', 'chesscom'].filter((x) => ps[x]);
+    if (!sites.length) return `<h3>🎯 ${L('Mon objectif de cote', 'My rating goal')}</h3>${L('<p class="small muted">Indique ton pseudo Lichess ou Chess.com dans <a href="#/parties">Mes parties</a> : l’appli suivra ta vraie cote jusqu’à ton objectif.</p>', '<p class="small muted">Enter your Lichess or Chess.com username in <a href="#/parties">My games</a>: the app will follow your real rating up to your goal.</p>')}`;
+    const f = this.formObjectif ||= { site: o?.site && sites.includes(o.site) ? o.site : sites[0], perf: o?.perf || 'blitz' };
+    if (!sites.includes(f.site)) f.site = sites[0];
+    const actuel = this.coteActuelle(f.site, f.perf);
+    return `<h3>🎯 ${L('Mon objectif de cote', 'My rating goal')}</h3>
+      <p class="small">${L('Choisis un but : l’appli suit ta vraie cote jusqu’à ce que tu l’atteignes.', 'Choose a goal: the app follows your real rating until you reach it.')}</p>
+      <label class="row">${L('Site', 'Site')} <select data-obj-site>${sites.map((x) => `<option value="${x}" ${x === f.site ? 'selected' : ''}>${nomSite[x]}</option>`).join('')}</select></label>
+      <label class="row">${L('Cadence', 'Time control')} <select data-obj-perf>${PERFS_OBJECTIF.map((x) => `<option value="${x}" ${x === f.perf ? 'selected' : ''}>${nomPerf[x]}</option>`).join('')}</select></label>
+      <p class="small">${actuel != null ? L(`Ta cote actuelle : <strong data-obj-actuel>${actuel}</strong>`, `Your current rating: <strong data-obj-actuel>${actuel}</strong>`) : L('<span class="muted">Cote pas encore disponible pour ce site et cette cadence (chargement, ou aucune partie classée).</span>', '<span class="muted">Rating not available yet for this site and time control (loading, or no rated game).</span>')}</p>
+      <label class="row">${L('Objectif', 'Goal')} <input type="number" inputmode="numeric" data-obj-cible min="100" max="3500" step="10" value="${actuel != null ? Math.ceil((actuel + 100) / 50) * 50 : ''}"></label>
+      <div class="actions"><button type="button" class="primary" data-obj-fixer ${actuel == null ? 'disabled' : ''}>${L('Fixer mon objectif', 'Set my goal')}</button>${o ? `<button type="button" data-obj-annuler>${L('Annuler', 'Cancel')}</button>` : ''}</div>
+      <p class="error-text small" data-obj-err role="alert"></p>`;
+  }
+
+  bindObjectif() {
+    const q = (x) => this.el.querySelector(x);
+    q('[data-obj-modifier]')?.addEventListener('click', () => { this.editObjectif = true; this.render(); });
+    q('[data-obj-annuler]')?.addEventListener('click', () => { this.editObjectif = false; this.render(); });
+    q('[data-obj-suppr]')?.addEventListener('click', () => { ecrireObjectif(null); this.editObjectif = false; this.render(); });
+    q('[data-obj-site]')?.addEventListener('change', (e) => { this.formObjectif.site = e.target.value; this.render(); });
+    q('[data-obj-perf]')?.addEventListener('change', (e) => { this.formObjectif.perf = e.target.value; this.render(); });
+    q('[data-obj-fixer]')?.addEventListener('click', () => {
+      const f = this.formObjectif;
+      try {
+        ecrireObjectif(creerObjectif({ ...f, cible: q('[data-obj-cible]').value, actuel: this.coteActuelle(f.site, f.perf) }));
+        this.editObjectif = false;
+        this.render();
+      } catch {
+        q('[data-obj-err]').textContent = L('Choisis un objectif plus haut que ta cote actuelle.', 'Choose a goal higher than your current rating.');
+      }
+    });
+  }
+
+  // ---------- 🔔 Rappel quotidien ----------
+  rappelsHtml() {
+    const c = lireRappels();
+    const env = environnement();
+    const cap = capacite(env);
+    const etat = !c.actif ? ''
+      : cap === 'ios-navigateur' ? L('Sur iPhone, les notifications ne marchent que dans l’appli installée sur l’écran d’accueil (⚙ Réglages → « 📲 Comment installer l’appli »). Ici, le rappel s’affiche quand tu ouvres l’appli.', 'On iPhone, notifications only work in the app installed on the home screen (⚙ Settings → “📲 How to install the app”). Here, the reminder shows when you open the app.')
+        : cap === 'aucune' ? L('Ce navigateur n’envoie pas de notifications : le rappel s’affiche quand tu ouvres l’appli.', 'This browser doesn’t send notifications: the reminder shows when you open the app.')
+          : env.permission === 'granted' ? L('✔ Notifications autorisées. Appli fermée, le téléphone choisit le moment exact du passage (souvent un peu après l’heure) ; appli ouverte, le rappel s’affiche en haut de la page.', '✔ Notifications allowed. With the app closed, the phone picks the exact moment (often a bit after the time); with the app open, the reminder shows at the top of the page.')
+            : env.permission === 'denied' ? L('Notifications bloquées pour ce site (réglages du navigateur) : le rappel s’affiche quand tu ouvres l’appli.', 'Notifications are blocked for this site (browser settings): the reminder shows when you open the app.')
+              : '';
+    return `<h3>🔔 ${L('Rappel quotidien', 'Daily reminder')}</h3>
+      <p class="small">${L('Un rappel par jour à l’heure choisie, seulement si tu ne t’es pas encore entraîné ce jour-là.', 'One reminder a day at the time you choose, only if you haven’t trained yet that day.')}</p>
+      <p><label class="check"><input type="checkbox" data-rappel-actif ${c.actif ? 'checked' : ''}> ${L('Me rappeler de m’entraîner', 'Remind me to train')}</label></p>
+      <label class="row">${L('Heure', 'Time')} <input type="time" data-rappel-heure value="${esc(c.heure)}" ${c.actif ? '' : 'disabled'}></label>
+      ${c.actif && cap === 'notif' && env.permission === 'default' ? `<div class="actions"><button type="button" class="primary" data-rappel-notif>${L('Autoriser les notifications', 'Allow notifications')}</button></div>` : ''}
+      ${etat ? `<p class="small muted" data-rappel-etat>${etat}</p>` : ''}
+      <p class="muted tiny">${L('Réglage propre à cet appareil. Rien n’est envoyé à un serveur.', 'Setting specific to this device. Nothing is sent to a server.')}</p>`;
+  }
+
+  bindRappels() {
+    const q = (x) => this.el.querySelector(x);
+    const maj = (patch) => { ecrireRappels({ ...lireRappels(), ...patch }); synchroniserRappels(); this.render(); };
+    q('[data-rappel-actif]')?.addEventListener('change', async (e) => {
+      maj({ actif: e.target.checked });
+      if (e.target.checked && capacite(environnement()) === 'notif' && Notification.permission === 'default') { await activerNotifications(); this.render(); }
+    });
+    q('[data-rappel-heure]')?.addEventListener('change', (e) => { if (heureValide(e.target.value)) maj({ heure: e.target.value }); });
+    q('[data-rappel-notif]')?.addEventListener('click', async () => { await activerNotifications(); this.render(); });
+  }
+
   render() {
     this.el.innerHTML = `<div class="progression">
       <section class="card"><h2>📈 ${L('Ma progression', 'My progress')}</h2>
         <p class="small muted">${L('Tes classements, ta routine et ton entraînement au même endroit. Chiffres tirés de Lichess, de Chess.com et de ce que tu as fait dans l’appli : rien n’est estimé.', 'Your ratings, your routine and your training in one place. Figures taken from Lichess, Chess.com and what you did in the app: nothing is estimated.')}</p>
         <div class="chips" role="group" aria-label="${L('Période des courbes', 'Curve period')}">${PERIODES.map(([k, l]) => `<button type="button" class="chip" data-periode="${k}" aria-pressed="${String(Number(k) === this.periode)}">${l}</button>`).join('')}</div>
       </section>
+      <section class="card" data-prog-objectif>${this.objectifHtml()}</section>
+      <section class="card" data-prog-rappels>${this.rappelsHtml()}</section>
       <section class="card" data-prog-lichess><h3>Lichess${this.pseudos().lichess ? ` · ${esc(this.pseudos().lichess)}` : ''}</h3>${this.lichessHtml()}</section>
       <section class="card" data-prog-chesscom><h3>Chess.com${this.pseudos().chesscom ? ` · ${esc(this.pseudos().chesscom)}` : ''}</h3>${this.chessComHtml()}</section>
       <section class="card" data-prog-routine><h3>📅 ${L('Ma routine (4 dernières semaines)', 'My routine (last 4 weeks)')}</h3>${this.routineHtml()}</section>
       <section class="card" data-prog-entrainement><h3>🎯 ${L('Mon entraînement', 'My training')}</h3>${this.entrainementHtml()}</section>
     </div>`;
     this.el.querySelectorAll('[data-periode]').forEach((b) => b.addEventListener('click', () => { this.periode = Number(b.dataset.periode); this.render(); }));
+    this.bindObjectif();
+    this.bindRappels();
   }
 }

@@ -354,6 +354,8 @@ export const EXACT = {
   "Entraînement du répertoire": "Repertoire training",
   "Accueil BlitzRefute": "BlitzRefute home",
   "Ma progression": "My progress",
+  "Défi": "Challenge",
+  "Donne ton avis": "Give your opinion",
   "Colle ici le PGN (en-têtes facultatifs)": "Paste the PGN here (headers optional)",
   "Saisi une fois, conservé sur cet appareil": "Entered once, kept on this device",
   "Code d’accès": "Access code",

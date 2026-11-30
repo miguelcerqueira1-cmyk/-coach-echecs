@@ -5,6 +5,8 @@ import { initChoix, choisis, resume } from './mon-repertoire.js';
 import { AccueilPage } from './accueil.js';
 import { ChoixPage } from './choix.js';
 import './pwa.js'; // service worker, bandeau de mise à jour
+import { demarrer as demarrerRappels } from './rappels.js';
+import { DefiPage } from './defi.js';
 import { demarrer as demarrerInstallation, sauvegarder, copierDonnees } from './installation.js';
 import { demarrerSync } from './sync.js';
 import { demarrerStats, lireVues, resumeVues } from './stats.js';
@@ -88,6 +90,7 @@ const optimal = new OptimalPanel({
   },
 });
 let repertoirePage = null;
+let defiPage = null;
 let ficheDemandee = null; // fiche à ouvrir dans le Répertoire (lien « Voir la fiche » du Moteur)
 let legalPage = null;
 let trainingPage = null;
@@ -152,6 +155,7 @@ async function init() {
   });
   refreshCoachPill();
   renderAll();
+  demarrerRappels(); // rappel d'entraînement quotidien (bandeau à l'heure choisie, appli ouverte)
   initRouter({
     onShow: (page) => {
       if (page === 'repertoire') {
@@ -173,6 +177,7 @@ async function init() {
       if (page === 'parties') ensureGamesPage().show();
       if (page === 'accueil') { accueilPage ??= new AccueilPage({ el: $('page-accueil') }); accueilPage.show(); }
       if (page === 'legal') { legalPage ??= new LegalPage({ el: $('page-legal') }); legalPage.show(); }
+      if (page === 'defi') { defiPage ??= new DefiPage({ el: $('page-defi'), onVoirFiche: (id) => ouvrirFicheRepertoire(id) }); defiPage.show(); }
       if (page === 'progression') { progressionPage ??= new ProgressionPage({ el: $('page-progression'), client: lichess }); progressionPage.show(); }
       if (page === 'ouvertures') {
         // Choix enregistré : rechargement, pour que toutes les pages suivent les nouvelles ouvertures.
@@ -1305,13 +1310,13 @@ function bindUi() {
   $('btn-settings').onclick = openSettings;
   $('set-ouvertures-btn').addEventListener('click', () => { $('dlg-settings').close(); location.hash = '#/ouvertures'; });
   $('set-visite-btn').addEventListener('click', () => { $('dlg-settings').close(); lancerVisite(); });
-  $('set-aide-btn').addEventListener('click', () => {
-    $('dlg-settings').close();
-    ouvrirAide({
-      supportEmail: state.config.supportEmail || '',
-      infos: () => ({ build: state.config.build || '', page: location.hash || '#/moteur', ua: navigator.userAgent, ecran: `${innerWidth}×${innerHeight}`, moteur: engine.state }),
-    });
+  const aide = (section = '') => ouvrirAide({
+    supportEmail: state.config.supportEmail || '',
+    infos: () => ({ build: state.config.build || '', page: location.hash || '#/moteur', ua: navigator.userAgent, ecran: `${innerWidth}×${innerHeight}`, moteur: engine.state }),
+    section,
   });
+  $('set-aide-btn').addEventListener('click', () => { $('dlg-settings').close(); aide(); });
+  $('foot-avis')?.addEventListener('click', () => aide('aide-avis'));
   $('btn-live').onclick = () => viewAt(state.game.ply);
   $('btn-vues').onclick = async () => {
     const out = $('vues-resultat');

@@ -11,8 +11,8 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
   l'Anglaise, Contre le Londres, Bogo-indienne, Écossaise, Philidor, Viennoise, Alekhine, Dragon, Benoni / Benko, Hollandaise, Smith-Morra, Grünfeld.
   Puis (2026-11-28) vidéos (342 → 21 fiches sans vidéo) et plan en 3 chantiers TERMINÉ : ouverture reconnue en direct,
   « qui prend l'avantage » dans le bilan, accueil unique du premier lancement (détails plus bas).
-  **Chantier en cours : plan « vu par un débutant » en 6 étapes (détail ci-dessous) ; étapes 1 à 4 faites, prochaine : 5. objectif de
-  cote + rappels.** Autres pistes : variantes perso, partie B du plan après la micro-entreprise). Méthode et outils : § « Session des 27–28/11 » ci-dessous.
+  **Chantier en cours : plan « vu par un débutant » en 6 étapes (détail ci-dessous) ; plan TERMINÉ (étapes 1, 2, 4, 5, 6 en ligne ; étape 3
+  retirée en attendant le nouveau domaine).** Suite : à décider avec l'utilisatrice (voir « Pistes » en bas de l'étape 6). Autres pistes : variantes perso, partie B du plan après la micro-entreprise). Méthode et outils : § « Session des 27–28/11 » ci-dessous.
 - L'utilisatrice autorise à enchaîner liste → fiches → Pourquoi → tests → publication sans attendre sa validation
   (résumé simple ensuite) ; elle donne son « continue » entre deux ouvertures (parfois « les 2 / 3 suivantes »,
   ou une heure précise via une tâche programmée).
@@ -81,7 +81,32 @@ Carte « 🌱 Parcours débutant » en haut de l'Entraînement si proposée (pre
 Tests : `tests/unit/parcours.test.mjs`, e2e training (étape réussie) et grand-public (débutant au 1er lancement).
 Règle rappelée par l'utilisatrice (2026-11-30) : **tout existe toujours en français ET en anglais** (pied de page :
 liens des pages publiques propres à chaque langue, classes `lien-fr` / `lien-en`).
-Prochaine étape : 5. objectif de cote + rappels (notifications ; iPhone : seulement appli installée).
+**Étape 5 faite (2026-11-30)** — page Ma progression :
+- 🎯 Objectif de cote (`objectif-core.js`, clé `objectif-v1`, exportée) : site (Lichess / Chess.com, ceux dont le
+  pseudo est connu dans Mes parties) + cadence (blitz / rapid / bullet) + cible > cote actuelle ; la cote actuelle
+  devient le départ ; affichage départ / aujourd'hui / objectif, barre, écart restant, « objectif atteint ». Cote
+  lue sur l'historique public Lichess ou le classement Chess.com (statsChessCom renvoie maintenant un `id`). Aucune prévision.
+- 🔔 Rappel quotidien, version simple sans serveur (choix de l'utilisatrice) : `rappels-core.js` + `rappels.js`, clé
+  `rappels-v1` (propre à l'appareil, exclue de l'export). Heure choisie ; pas de rappel si entraînement du jour
+  (progression-v1.jours) ni deux fois par jour. Appli ouverte : bandeau `.rappel-bandeau` (vérifié à l'ouverture
+  puis chaque minute). Appli fermée : sw.js (`periodicsync` « rappel », Chrome Android appli installée, moment choisi
+  par le système) lit sa copie des réglages dans le Cache Storage `coach-echecs-rappels` et envoie la notification ;
+  `notificationclick` ouvre #/entrainement. iPhone hors appli installée : pas de notification, bandeau seulement.
+  Rappels « à l'heure pile » (Web Push via le Worker) : plus tard, après le passage chez Cloudflare.
+
+**Étape 6 faite (2026-11-30)** :
+- 🔗 Défi partagé : bouton « Partager en défi » sur chaque punition / piège des fiches (Répertoire), y compris Pro
+  (choix de l'utilisatrice : le lien ne montre que la position et le coup). Lien `#/defi/<fiche>/<p|g>` (+ `?lang=en`
+  si l'expéditeur est en anglais) ; page `#/defi` (`defi.js`, `defi-core.js`) ouverte même à la 1re visite : position
+  après l'erreur, trouver le coup suivant de la ligne vérifiée (un mat immédiat compte aussi), indice puis solution,
+  puis « Découvrir BlitzRefute » (nouveau) ou « Voir la fiche ». Partage : feuille de partage du téléphone, sinon
+  copie, sinon lien affiché (`partage.js`). Test unitaire : chaque punition et piège publiés donnent un défi jouable.
+  Le lien suit l'adresse du site en cours : après le changement de domaine, les nouveaux liens suivront.
+- ⭐ « Donne ton avis » (Aide + bouton en pied de page) : note 1–5 + texte, envoyé par e-mail à l'adresse de support
+  (ou copié) ; jamais publié sur le site.
+- Pistes notées pour plus tard : classement du Rush entre joueurs (serveur, pseudos, modération : après Cloudflare),
+  texte « Qui est derrière BlitzRefute » (à écrire par l'utilisatrice), rappels à l'heure pile (Web Push),
+  pages publiques sur le nouveau domaine.
 
 ### Accueil unique du premier lancement (2026-11-28) — chantier 3/3 (plan terminé)
 

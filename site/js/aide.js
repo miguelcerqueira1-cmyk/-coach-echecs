@@ -34,7 +34,12 @@ export function lienMail(email, sujet, corps) {
   return `mailto:${email}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
 }
 
-export function ouvrirAide({ supportEmail = '', infos = () => ({}) } = {}) {
+// Avis envoyé par e-mail (note de 1 à 5, texte libre, version de l'appli) : jamais publié.
+export function messageAvis({ note = 0, texte = '', build = '' } = {}) {
+  return `${note ? `${L('Note', 'Rating')} : ${'★'.repeat(note)}${'☆'.repeat(5 - note)} (${note}/5)\n` : ''}${texte}\n\n---\n${L('Version', 'Version')} : ${build || '?'}`;
+}
+
+export function ouvrirAide({ supportEmail = '', infos = () => ({}), section = '' } = {}) {
   const dlg = document.getElementById('dlg-aide');
   if (!dlg) return;
   const contact = /@/.test(supportEmail)
@@ -44,11 +49,38 @@ export function ouvrirAide({ supportEmail = '', infos = () => ({}) } = {}) {
     <h3>${L('Questions fréquentes', 'Frequently asked questions')}</h3>
     ${FAQ.map(([q, r]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('')}
     <h3>${L('Contact', 'Contact')}</h3>${contact}
+    <h3 id="aide-avis">⭐ ${L('Donne ton avis', 'Give your opinion')}</h3>
+    <p class="small">${L('Ton avis nous aide à améliorer BlitzRefute. Il nous arrive par e-mail : il n’est jamais publié sur le site.', 'Your opinion helps us improve BlitzRefute. It reaches us by e-mail: it is never published on the site.')}</p>
+    <div class="avis-etoiles" role="group" aria-label="${L('Note de 1 à 5', 'Rating from 1 to 5')}">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="avis-etoile" data-avis-note="${n}" aria-pressed="false" aria-label="${n} / 5">☆</button>`).join('')}</div>
+    <label>${L('Ce que tu aimes, ce qui manque :', 'What you like, what is missing:')} <textarea data-avis rows="3"></textarea></label>
+    <div class="dlg-actions left"><button type="button" class="primary" data-avis-envoyer>${/@/.test(supportEmail) ? L('Envoyer par e-mail', 'Send by e-mail') : L('Copier le message', 'Copy the message')}</button></div>
+    <p class="small" data-avis-msg role="status"></p>
     <h3>🐞 ${L('Signaler un problème', 'Report a problem')}</h3>
     <label>${L('Qu’est-ce qui ne va pas ?', 'What’s wrong?')} <textarea data-bug rows="4" placeholder="${L('Ex. : sur la page Entraînement, le bouton … ne fait rien quand…', 'E.g.: on the Training page, the … button does nothing when…')}"></textarea></label>
     <p class="muted tiny">${L('Un petit diagnostic est joint (page, version, navigateur, écran) : aucune donnée personnelle, ni tes parties ni ta progression.', 'A short diagnostic is attached (page, version, browser, screen): no personal data, neither your games nor your progress.')}</p>
     <div class="dlg-actions left"><button type="button" class="primary" data-bug-envoyer>${/@/.test(supportEmail) ? L('Envoyer par e-mail', 'Send by e-mail') : L('Copier le message', 'Copy the message')}</button></div>
     <p class="small" data-bug-msg role="status"></p>`;
+  let note = 0;
+  dlg.querySelectorAll('[data-avis-note]').forEach((b) => b.addEventListener('click', () => {
+    note = Number(b.dataset.avisNote);
+    dlg.querySelectorAll('[data-avis-note]').forEach((x) => { const on = Number(x.dataset.avisNote) <= note; x.textContent = on ? '★' : '☆'; x.setAttribute('aria-pressed', String(Number(x.dataset.avisNote) === note)); });
+  }));
+  dlg.querySelector('[data-avis-envoyer]').addEventListener('click', async () => {
+    const txt = dlg.querySelector('[data-avis]').value.trim();
+    const msg = dlg.querySelector('[data-avis-msg]');
+    if (!note && !txt) { msg.textContent = L('Choisis une note ou écris quelques mots.', 'Pick a rating or write a few words.'); msg.className = 'small error-text'; return; }
+    const corps = messageAvis({ note, texte: txt, build: infos().build });
+    const mail = lienMail(supportEmail, L(`BlitzRefute : mon avis${note ? ` (${note}/5)` : ''}`, `BlitzRefute: my opinion${note ? ` (${note}/5)` : ''}`), corps);
+    if (mail) { location.href = mail; msg.textContent = L('Ta messagerie s’ouvre avec le message prêt : il ne reste qu’à l’envoyer. Merci !', 'Your mail app opens with the message ready: just send it. Thank you!'); msg.className = 'small ok-text'; return; }
+    try {
+      await navigator.clipboard.writeText(corps);
+      msg.textContent = L('✔ Message copié : colle-le où tu veux nous l’envoyer. Merci !', '✔ Message copied: paste it wherever you want to send it to us. Thank you!');
+      msg.className = 'small ok-text';
+    } catch {
+      msg.textContent = L('Copie impossible : sélectionne le texte à la main.', 'Copy failed: select the text by hand.');
+      msg.className = 'small error-text';
+    }
+  });
   dlg.querySelector('[data-bug-envoyer]').addEventListener('click', async () => {
     const txt = dlg.querySelector('[data-bug]').value.trim();
     const msg = dlg.querySelector('[data-bug-msg]');
@@ -66,4 +98,5 @@ export function ouvrirAide({ supportEmail = '', infos = () => ({}) } = {}) {
     }
   });
   if (!dlg.open) dlg.showModal();
+  if (section) dlg.querySelector(`#${section}`)?.scrollIntoView({ block: 'start' });
 }
