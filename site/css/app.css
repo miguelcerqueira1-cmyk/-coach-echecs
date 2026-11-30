@@ -1002,3 +1002,5 @@ body[data-page="accueil"] #engine-pill, body[data-page="ouvertures"] #engine-pil
 .routine-debutant { margin: .2rem 0 .4rem; padding: .45rem .6rem; border-radius: 10px; background: color-mix(in srgb, var(--best) 14%, transparent); }
 .parcours-tout { margin-top: .6rem; }
 .parcours-tout > summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; }
+/* Explication courte dans une puce (« · les coups douteux à punir »). */
+.chip-aide { font-weight: 400; font-size: .85em; opacity: .8; }

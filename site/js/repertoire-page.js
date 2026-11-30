@@ -311,13 +311,13 @@ export class RepertoirePage {
             const n = count((e) => e.rep === id);
             return chip('data-view', id, this.view, `${couleurDe(id) === 'w' ? '♙' : '♟'} ${esc(REPERTOIRES[id].titre)}${/\((Noirs|Blancs|Black|White)\)\s*$/.test(REPERTOIRES[id].titre) ? '' : ` <span class="muted small">(${camp(couleurDe(id))})</span>`}${n ? '' : ` <span class="badge soon-badge">${L('bientôt', 'soon')}</span>`}`, n || null);
           }).join('')}
-          ${chip('data-view', 'trash', this.view, L('🗑 Anti-trash Blitz', '🗑 Blitz anti-trash'), count((e) => e.punition || e.piege || e.badge === 'loufoque'))}
+          ${chip('data-view', 'trash', this.view, L('🗑 Anti-trash Blitz <span class="chip-aide">· les coups douteux à punir</span>', '🗑 Blitz anti-trash <span class="chip-aide">· dubious moves to punish</span>'), count((e) => e.punition || e.piege || e.badge === 'loufoque'))}
         </div>
         <div class="chips" aria-label="${L('Type de ligne', 'Line type')}">
           ${chip('data-badge-chip', '', this.badge, L('Tous types', 'All types'))}
           ${chip('data-badge-chip', 'theorie', this.badge, L('Théorie', 'Theory'))}
           ${chip('data-badge-chip', 'piege', this.badge, L('Piège Blitz', 'Blitz trap'))}
-          ${chip('data-badge-chip', 'loufoque', this.badge, L('Coup loufoque', 'Odd move'))}
+          ${chip('data-badge-chip', 'loufoque', this.badge, L('Coup loufoque <span class="chip-aide">· coup bizarre</span>', 'Odd move <span class="chip-aide">· strange move</span>'))}
         </div>
         <div class="rep-filters">
           <input type="search" data-q list="rep-joueurs" placeholder="${L('Rechercher : nom, coup (Fg4, Bg4, 2…Fg4), code ECO (B12) ou joueur (Carlsen)', 'Search: name, move (Bg4, 2…Bg4), ECO code (B12) or player (Carlsen)')}" value="${esc(this.query)}">

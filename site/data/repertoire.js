@@ -56,7 +56,7 @@ export { REPERTOIRES, GROUPES };
 export const BADGES = {
   theorie: { label: 'Théorie', desc: 'Ligne principale ou secondaire reconnue' },
   piege: { label: 'Piège Blitz', desc: 'Piège fréquent en partie rapide' },
-  loufoque: { label: 'Coup loufoque à réfuter', desc: 'Coup adverse atypique, fréquent sous 1200' },
+  loufoque: { label: 'Coup loufoque à réfuter', desc: 'Coup bizarre de l’adversaire' },
 };
 
 // Toutes les fiches, répertoire par répertoire (ordre de REPERTOIRES).

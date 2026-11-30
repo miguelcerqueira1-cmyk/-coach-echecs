@@ -269,7 +269,7 @@ export class TrainingPage {
       <nav class="tuiles" aria-label="${L('Sections de l’entraînement', 'Training sections')}">
         ${tuile('apprendre', '📖', L('Apprendre', 'Learn'), L('leçons pas à pas', 'step-by-step lessons'))}
         ${tuile('entrainer', '📚', L('S’entraîner', 'Practise'), L('de mémoire, mes erreurs', 'from memory, my mistakes'))}
-        ${tuile('reflexes', '⚡', L('Réflexes', 'Reflexes'), L('Rush et anti-trash', 'Rush and anti-trash'))}
+        ${tuile('reflexes', '⚡', L('Réflexes', 'Reflexes'), L('Rush et anti-trash (coups douteux à punir)', 'Rush and anti-trash (dubious moves to punish)'))}
         ${tuile('plus', '🧩', L('Plus', 'More'), L('problèmes, finales, Stockfish', 'puzzles, endgames, Stockfish'))}
       </nav>
       <div class="hub-grid">

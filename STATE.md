@@ -115,6 +115,10 @@ conseiller, routine, visite guidée, parcours, Répertoire, leçons, Moteur). 7 
    (titre qui contient déjà le camp : repLabel de training.js, puces du Répertoire) ; 5. état du moteur masqué sur
    l'accueil, le choix et les défis (`body[data-page]` posé par router.js) ; 6. Lichess injoignable : échiquier masqué,
    message clair, « ↻ Réessayer » et lien vers le thème sur Lichess (`data-puz-indispo`, puzzles.js).
+Mots gardés (choix de l'utilisatrice, 2026-11-30) avec une courte explication : « 🗑 Anti-trash Blitz · les coups
+douteux à punir », « Coup loufoque · coup bizarre » (classe `.chip-aide`), tuile « Rush et anti-trash (coups douteux
+à punir) » ; plus de « fréquent sous 1200 » (non adapté au niveau de la personne). « Pour les joueurs de club et de
+Blitz » reste tel quel sur l'accueil.
 **Point 7 à faire ensuite (validé par l'utilisatrice)** : Répertoire et leçons plus compacts sur téléphone (un écran
 entier de boutons avant la première fiche ; mots « Anti-trash », « Coup loufoque » peu clairs pour un débutant).
 
