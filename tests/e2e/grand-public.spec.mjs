@@ -105,6 +105,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await expect(page.locator('[data-course="londres"]')).toBeVisible();
   await expect(page.locator('[data-routine-profil]')).toHaveCount(0);
   await expect(page.locator('[data-routine]')).toContainText('Ma routine : 20 min par jour · Lichess · Blitz');
+  await expect(page.locator('.train-hub > [data-parcours]')).toHaveCount(0); // 1000–1400 : parcours dans « Plus » seulement
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:routine-v1'))).niveau).toBe('easier');
   // Revenir à l'accueil depuis le logo.
   await page.click('.brand');
@@ -174,6 +175,11 @@ test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation
   await ch.locator('[data-rt="cadences"][data-val="blitz"]').click();
   await ch.locator('[data-choix-next]').click();
   await expect(ch.locator('[data-rt="cote"][data-val="moins1000"]')).toHaveAttribute('aria-pressed', 'true');
+  // Débutant : après la création, l'Entraînement s'ouvre avec le parcours débutant en haut.
+  await ch.locator('[data-choix-next]').click();
+  await expect(page).toHaveURL(/#\/entrainement$/);
+  await expect(page.locator('.train-hub > [data-parcours]')).toContainText('Parcours débutant (0 → 1200)');
+  await expect(page.locator('[data-parcours-cours="en-prise"]')).toBeVisible();
 });
 
 test('pages publiques : une page par ouverture lisible sans l’appli, fiches gratuites en entier, liens vers l’appli (FR et EN)', async ({ page }) => {

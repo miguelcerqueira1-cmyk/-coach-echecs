@@ -9,6 +9,7 @@ import { GROUPES, REPERTOIRES, parGroupe, choisis, aChoisi, enregistrer } from '
 import { marquer as marquerVisite } from './tour.js';
 import { langue } from './i18n.js';
 import { conseiller } from './conseiller-core.js';
+import { pourDebutant, lire as lireParcours, ecrire as ecrireParcours } from './parcours-core.js';
 import { charger as chargerRoutine, enregistrer as enregistrerRoutine, profilDe, normaliserProfil, TEMPS, SITES, CADENCES } from './routine-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
@@ -200,6 +201,8 @@ export class ChoixPage {
           d.profil = normaliserProfil(this.profil);
           d.niveau = (COTES.find((c) => c.id === this.profil.cote) || COTES[0]).niveau;
           enregistrerRoutine(d);
+          // Débutant (moins de 1000 ou « je ne sais pas ») : le parcours débutant est proposé d'office.
+          if (pourDebutant(this.profil.cote)) { ecrireParcours({ ...lireParcours(), propose: true }); this.debutant = true; }
         }
         if (premierChoix) marquerVisite('a-faire'); // nouvel utilisateur : visite guidée au rechargement
       } catch (e) {
@@ -207,7 +210,7 @@ export class ChoixPage {
         this.render();
         return;
       }
-      this.onSaved?.();
+      this.onSaved?.({ debutant: !!this.debutant });
     });
   }
 }

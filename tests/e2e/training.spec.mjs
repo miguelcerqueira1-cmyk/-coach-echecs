@@ -638,3 +638,45 @@ test('Leçon Caro-Kann : « 💡 Pourquoi ce coup ? » sous l’échiquier, coup
   await page.click('[data-step]'); // 1…c6
   await expect(page.locator('[data-pourquoi]')).toContainText('prépare …d5');
 });
+
+test('Parcours débutant : proposé en haut, étape 1 « Pièce en prise » (5 problèmes réussis), étapes suivantes verrouillées', async ({ page }) => {
+  await setup(page);
+  const fx = JSON.parse(readFileSync(new URL('../fixtures/puzzle-hanging.json', import.meta.url), 'utf8'));
+  let k = 0;
+  const urls = [];
+  await page.route(/https:\/\/lichess\.org\/api\/puzzle\/next/, (r) => {
+    k++;
+    urls.push(r.request().url());
+    r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ...fx, puzzle: { ...fx.puzzle, id: `pa${k}` } }) });
+  });
+  await page.goto('./#/entrainement');
+  // Sans « proposé » : le parcours est dans la section « Plus ».
+  await expect(page.locator('.train-hub > [data-parcours]')).toHaveCount(0);
+  await page.evaluate(() => localStorage.setItem('coach-echecs:parcours-v1', JSON.stringify({ propose: true, etapes: { 'en-prise': { ok: 4, n: 6 } } })));
+  await page.reload();
+  const card = page.locator('.train-hub > [data-parcours]');
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('0 / 9 faite(s)');
+  await expect(card.locator('[data-parcours-etape="en-prise"]')).toContainText('4 / 5');
+  await expect(card.locator('[data-parcours-etape="mat-1"]')).toHaveClass(/ferme/);
+  await expect(card.locator('[data-parcours-cours="en-prise"]')).toContainText('Valeur des pièces');
+  await card.locator('[data-parcours-go="en-prise"]').click();
+  await expect.poll(() => urls[0] || '').toContain('angle=hangingPiece');
+  expect(urls[0]).toContain('difficulty=easiest');
+  await expect(page.locator('#page-entrainement [data-puzzles]')).toContainText('🌱 Pièce en prise');
+  await expect(page.locator('#page-entrainement [data-status]')).toContainText('Il a joué', { timeout: 10000 });
+  await sq(page, 'a6').click();
+  await sq(page, 'b6').click();
+  await expect(page.locator('#page-entrainement [data-status]')).toContainText('Continue', { timeout: 5000 });
+  await sq(page, 'g8').click();
+  await sq(page, 'h7').click();
+  await expect(page.locator('#page-entrainement [data-feedback]')).toContainText('Étape « Pièce en prise » réussie');
+  await page.click('#page-entrainement [data-quit]');
+  const apres = page.locator('.train-hub > [data-parcours]');
+  await expect(apres.locator('.hub-result')).toContainText('l’étape suivante est ouverte');
+  await expect(apres).toContainText('1 / 9 faite(s)');
+  await expect(apres.locator('[data-parcours-cours="mat-1"]')).toContainText('Mat en 1');
+  // Le problème compte aussi pour le classement des problèmes par thème.
+  const d = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:problemes-v1')));
+  expect(d.themes.hangingPiece).toEqual({ n: 1, ok: 1 });
+});

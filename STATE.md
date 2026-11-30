@@ -11,8 +11,8 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
   l'Anglaise, Contre le Londres, Bogo-indienne, Écossaise, Philidor, Viennoise, Alekhine, Dragon, Benoni / Benko, Hollandaise, Smith-Morra, Grünfeld.
   Puis (2026-11-28) vidéos (342 → 21 fiches sans vidéo) et plan en 3 chantiers TERMINÉ : ouverture reconnue en direct,
   « qui prend l'avantage » dans le bilan, accueil unique du premier lancement (détails plus bas).
-  **Chantier en cours : plan « vu par un débutant » en 6 étapes (détail ci-dessous) ; étapes 1, 2 et 3 faites, prochaine : 4. parcours
-  débutant 0 → 1200.** Autres pistes : variantes perso, partie B du plan après la micro-entreprise). Méthode et outils : § « Session des 27–28/11 » ci-dessous.
+  **Chantier en cours : plan « vu par un débutant » en 6 étapes (détail ci-dessous) ; étapes 1 à 4 faites, prochaine : 5. objectif de
+  cote + rappels.** Autres pistes : variantes perso, partie B du plan après la micro-entreprise). Méthode et outils : § « Session des 27–28/11 » ci-dessous.
 - L'utilisatrice autorise à enchaîner liste → fiches → Pourquoi → tests → publication sans attendre sa validation
   (résumé simple ensuite) ; elle donne son « continue » entre deux ouvertures (parfois « les 2 / 3 suivantes »,
   ou une heure précise via une tâche programmée).
@@ -63,7 +63,18 @@ exclut du pré-cache. Tests : `tests/unit/pages-publiques.test.mjs` (aucun plan 
 sitemap), e2e grand-public. À faire par l'utilisatrice si elle veut : Google Search Console (propriété « préfixe
 d'URL » du site, puis envoyer `sitemap.xml`) ; pour la vérification, la balise meta fournie par Google peut être
 ajoutée dans index.html.
-Prochaine étape : 4. parcours débutant 0 → 1200.
+**Étape 4 faite (2026-11-30)** : parcours débutant 0 → 1200, entièrement gratuit (`parcours-core.js`, clé
+`coach-echecs:parcours-v1` { propose, etapes: { id: { ok, n } } }). 9 étapes dans l'ordre, chacune débloquée par la
+précédente : Pièce en prise · Mat en 1 · Mat du couloir · Fourchette · Clouage · Enfilade (problèmes Lichess du thème,
+niveau « easiest », 5 réussis du premier coup, pas forcément d'affilée ; comptent aussi pour le classement problèmes) ·
+Mats de base (finales escalier, Dame, Tour contre Stockfish) · Mat en 2 · Tes ouvertures (ouvertures choisies + une
+1re leçon). Chaque étape : explication + « À retenir » FR + EN (définitions, sans chiffre sauf la valeur des pièces).
+Carte « 🌱 Parcours débutant » en haut de l'Entraînement si proposée (premier lancement avec la cote « moins de
+1000 » ou « je ne sais pas » → `propose: true` et arrivée sur #/entrainement), sinon dans la section « Plus ».
+Tests : `tests/unit/parcours.test.mjs`, e2e training (étape réussie) et grand-public (débutant au 1er lancement).
+Règle rappelée par l'utilisatrice (2026-11-30) : **tout existe toujours en français ET en anglais** (pied de page :
+liens des pages publiques propres à chaque langue, classes `lien-fr` / `lien-en`).
+Prochaine étape : 5. objectif de cote + rappels (notifications ; iPhone : seulement appli installée).
 
 ### Accueil unique du premier lancement (2026-11-28) — chantier 3/3 (plan terminé)
 

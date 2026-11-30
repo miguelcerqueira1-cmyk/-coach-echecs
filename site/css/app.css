@@ -974,3 +974,15 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; color
 .conseil-res h3 { margin: 0 0 .4rem; }
 .conseil-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
 .conseil-liste li { display: grid; gap: .15rem; padding: .5rem .6rem; border-radius: 10px; background: var(--surface-2); }
+/* Liens propres à une langue (pied de page : pages publiques FR / EN). */
+html[lang="en"] .lien-fr, html:not([lang="en"]) .lien-en { display: none; }
+
+/* Parcours débutant (Entraînement). */
+.parcours-liste { list-style: none; margin: .4rem 0; padding: 0; display: grid; gap: .3rem; }
+.parcours-etape { padding: .4rem .6rem; border-radius: 10px; background: var(--surface-2); font-size: .95rem; }
+.parcours-etape.fait { color: var(--best); }
+.parcours-etape.cours { box-shadow: inset 0 0 0 2px var(--accent); font-weight: 700; }
+.parcours-etape.ferme { opacity: .6; }
+.parcours-ico { display: inline-block; width: 1.2em; }
+.parcours-detail { margin-top: .6rem; padding: .7rem .8rem; border-radius: 12px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.parcours-detail h3 { margin: 0 0 .3rem; }

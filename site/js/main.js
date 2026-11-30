@@ -176,7 +176,7 @@ async function init() {
       if (page === 'progression') { progressionPage ??= new ProgressionPage({ el: $('page-progression'), client: lichess }); progressionPage.show(); }
       if (page === 'ouvertures') {
         // Choix enregistré : rechargement, pour que toutes les pages suivent les nouvelles ouvertures.
-        choixPage ??= new ChoixPage({ el: $('page-ouvertures'), onSaved: () => { location.hash = '#/repertoire'; location.reload(); } });
+        choixPage ??= new ChoixPage({ el: $('page-ouvertures'), onSaved: ({ debutant } = {}) => { location.hash = debutant ? '#/entrainement' : '#/repertoire'; location.reload(); } });
         choixPage.show();
       }
       // Le moteur est partagé : en revenant sur la page Moteur, on relance le calcul si

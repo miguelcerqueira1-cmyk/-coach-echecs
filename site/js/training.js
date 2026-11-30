@@ -33,7 +33,8 @@ import { NIVEAUX_SF, lire as lireSF, departDepuis } from './partie-stockfish-cor
 import { loadProgress, saveProgress, dashboard, pickFiches, planTheorie, recordLesson, vraiesErreurs, markCorrige, bilanFiches } from './progress.js';
 import { LessonView } from './cours.js';
 import { courseOrder, courseOrderFreq } from './lesson-core.js';
-import { filtrerData, REPERTOIRES } from './mon-repertoire.js';
+import { filtrerData, REPERTOIRES, aChoisi } from './mon-repertoire.js';
+import { ETAPES as ETAPES_PARCOURS, FINALES_PARCOURS, OBJECTIF as OBJECTIF_PARCOURS, etat as etatParcours, enCours as etapeEnCours, etapeDe, lire as lireParcours, ecrire as ecrireParcours, noter as noterParcours } from './parcours-core.js';
 import { couleurDe } from '../data/repertoires/meta.js';
 import { jour, blocsDuJour, charger, enregistrer, cocher, noter, historique, serie, SUIVI, NIVEAUX, niveauProblemes, CHRONOS, chronoProblemes, profilDe, normaliserProfil, TEMPS, SITES, CADENCES } from './routine-core.js';
 
@@ -234,7 +235,10 @@ export class TrainingPage {
     const nbBadges = Object.keys(xp.badges).length;
     const zone = ['apprendre', 'entrainer', 'reflexes', 'plus'].includes(p.zone) ? p.zone : 'apprendre';
     const tuile = (id, ico, t, sous) => `<button type="button" class="tuile" data-tuile="${id}" aria-pressed="${zone === id}"><span class="tuile-ico" aria-hidden="true">${ico}</span><strong>${t}</strong><span class="small muted">${sous}</span></button>`;
+    const parcours = this.parcoursEtat();
+    const parcoursEnHaut = parcours.d.propose && !parcours.fini;
     this.el.innerHTML = `<div class="train-hub" data-zone-actif="${zone}">
+      ${parcoursEnHaut ? this.parcoursHtml(parcours) : ''}
       <section class="card continuer">
         <button type="button" class="pro-cta" data-continuer>${L('▶ Continuer', '▶ Continue')}</button>
         <p class="small"><span class="muted">${L('Prochaine étape :', 'Next step:')}</span> <strong>${esc(suite.label)}</strong></p>
@@ -313,6 +317,7 @@ export class TrainingPage {
         </section>
       </div>
       <div data-zone="plus">
+      ${parcoursEnHaut ? '' : this.parcoursHtml(parcours)}
       <section class="card hub-card" data-depart>
         <h2>${L('🎯 Test de départ', '🎯 Starting test')}</h2>
         <p class="small">${(() => { const d = chargerDepart(); return d ? L(`Dernier résultat : <strong>${d.ok} / ${d.total}</strong> (${esc(new Date(d.date).toLocaleDateString(LOC))}).`, `Last result: <strong>${d.ok} / ${d.total}</strong> (${esc(new Date(d.date).toLocaleDateString(LOC))}).`) : L('5 positions de tes ouvertures, un essai chacune : découvre ce que tu sais déjà.', '5 positions from your openings, one try each: find out what you already know.'); })()}</p>
@@ -392,6 +397,7 @@ export class TrainingPage {
       this.runFinale(f);
     }));
     this.bindProblemes();
+    this.bindParcours();
     this.bindStockfish();
     this.el.querySelector('[data-real]')?.addEventListener('click', need(L('« Positions de mes parties »', '“Positions from my games”'), () => this.runReelles()));
     this.el.querySelectorAll('[data-course]').forEach((b) => b.addEventListener('click', () => { this.view = 'cours'; this.courseRep = b.dataset.course; this.renderSetup(); window.scrollTo(0, 0); }));
@@ -824,6 +830,82 @@ export class TrainingPage {
       }).join('')}</ul>
       <p class="muted tiny">${L('✔ réussie · ⭐ réussie sans indice', '✔ solved · ⭐ solved without a hint')}</p>
     </section>`;
+  }
+
+  // ---------- 🌱 Parcours débutant 0 → 1200 (parcours-core.js), entièrement gratuit ----------
+  parcoursEtat() {
+    const d = lireParcours();
+    const etats = etatParcours(d, { finales: chargerFinales(), aChoisi: aChoisi(), lecons: Object.keys(loadProgress().cours || {}).length });
+    const cur = etapeEnCours(etats);
+    return { d, etats, cur, fini: !cur, faits: etats.filter((e) => e.fait).length };
+  }
+
+  parcoursHtml({ etats, cur, fini, faits }) {
+    const ligne = (e, i) => {
+      const ico = e.fait ? '✔' : e.ouverte ? '▶' : '🔒';
+      const prog = e.type === 'ouvertures' ? '' : ` <span class="muted tiny">${e.ok} / ${e.objectif}</span>`;
+      return `<li class="parcours-etape ${e.fait ? 'fait' : e === cur ? 'cours' : e.ouverte ? '' : 'ferme'}" data-parcours-etape="${e.id}"><span class="parcours-ico" aria-hidden="true">${ico}</span> ${i + 1}. ${e.ico} ${esc(e.titre)}${prog}</li>`;
+    };
+    let detail = '';
+    if (cur) {
+      let action;
+      if (cur.type === 'problemes') {
+        action = `<div class="actions"><button type="button" class="primary" data-parcours-go="${cur.id}">${cur.ok ? L('Continuer les problèmes', 'Continue the puzzles') : L('Commencer les problèmes', 'Start the puzzles')}</button></div>
+          <p class="muted tiny">${L(`Étape réussie à ${OBJECTIF_PARCOURS} problèmes réussis du premier coup (pas forcément d’affilée). Problèmes de la base Lichess (CC0), niveau débutant.`, `Step passed after ${OBJECTIF_PARCOURS} puzzles solved on the first try (not necessarily in a row). Puzzles from the Lichess database (CC0), beginner level.`)}</p>`;
+      } else if (cur.type === 'finales') {
+        const p = chargerFinales();
+        action = `<ul class="finales-list">${FINALES_PARCOURS.map((id) => FINALES.find((f) => f.id === id)).filter(Boolean).map((f) => `<li><button type="button" class="finale-btn" data-finale-id="${f.id}"><span>${p[f.id]?.ok ? '<span class="finale-etat">✔</span> ' : ''}<strong>${esc(f.titre)}</strong></span></button></li>`).join('')}</ul>`;
+      } else {
+        const premier = this.actifs()[0];
+        action = `<div class="actions">${aChoisi() ? '' : `<a class="btn-like primary" href="#/ouvertures">${L('Choisir mes ouvertures', 'Choose my openings')}</a>`}${aChoisi() && premier ? `<button type="button" class="primary" data-course="${premier}">${L('Ma première leçon', 'My first lesson')}</button>` : ''}</div>`;
+      }
+      detail = `<div class="parcours-detail" data-parcours-cours="${cur.id}">
+        <h3>${cur.ico} ${esc(cur.titre)}</h3>
+        <p class="small">${esc(cur.explication)}</p>
+        <p class="small"><strong>${L('À retenir :', 'Remember:')}</strong> ${esc(cur.retenir)}</p>
+        ${action}
+      </div>`;
+    }
+    return `<section class="card hub-card hub-parcours" data-parcours>
+      <h2>${L('🌱 Parcours débutant (0 → 1200)', '🌱 Beginner path (0 → 1200)')}</h2>
+      <p class="small">${fini ? L('✔ Parcours terminé : tu as les bases. Continue avec tes ouvertures et les problèmes par thème.', '✔ Path complete: you have the basics. Keep going with your openings and the puzzles by theme.') : L(`Les bases dans l’ordre, une étape après l’autre : ${faits} / ${ETAPES_PARCOURS.length} faite(s). Gratuit.`, `The basics in order, one step after another: ${faits} / ${ETAPES_PARCOURS.length} done. Free.`)}</p>
+      <ol class="parcours-liste">${etats.map(ligne).join('')}</ol>
+      ${detail}
+    </section>`;
+  }
+
+  bindParcours() {
+    this.el.querySelector('[data-parcours-go]')?.addEventListener('click', (ev) => this.runParcours(etapeDe(ev.currentTarget.dataset.parcoursGo)));
+  }
+
+  runParcours(etape) {
+    if (!etape) return;
+    this.s = null;
+    window.scrollTo(0, 0);
+    const theme = { id: etape.theme, nom: etape.titre, url: `https://lichess.org/training/${etape.theme}` };
+    this.drill = new PuzzleRunner({
+      el: this.el, queue: this.client.queue, theme, n: OBJECTIF_PARCOURS,
+      titre: `🌱 ${etape.titre}`,
+      note: L('Parcours débutant : problèmes de la base Lichess (licence CC0), niveau débutant. Ils comptent aussi pour ton classement problèmes de l’appli (pas sur Lichess).', 'Beginner path: puzzles from the Lichess database (CC0 licence), beginner level. They also count for your in-app puzzle rating (not on Lichess).'),
+      vus: lireProblemes().vus,
+      difficulty: 'easiest',
+      onResultat: (p, reussi) => {
+        ecrireParcours(noterParcours(lireParcours(), etape.id, reussi));
+        const r = noterProbleme(lireProblemes(), { id: p.id, theme: etape.theme, difficulte: Number(p.rating), reussi });
+        ecrireProblemes(r.data);
+        const ok = Math.min(OBJECTIF_PARCOURS, lireParcours().etapes[etape.id]?.ok || 0);
+        return ok >= OBJECTIF_PARCOURS ? L(`✔ Étape « ${etape.titre} » réussie !`, `✔ Step “${etape.titre}” passed!`) : L(`Parcours : ${ok} / ${OBJECTIF_PARCOURS} réussi(s) du premier coup.`, `Path: ${ok} / ${OBJECTIF_PARCOURS} solved on the first try.`);
+      },
+      onDone: () => {
+        this.drill = null;
+        this.view = null;
+        this.renderSetup();
+        const e = etatParcours(lireParcours(), { finales: chargerFinales(), aChoisi: aChoisi(), lecons: Object.keys(loadProgress().cours || {}).length }).find((x) => x.id === etape.id);
+        const msg = e?.fait ? L(`✔ Étape « ${etape.titre} » réussie : l’étape suivante est ouverte.`, `✔ Step “${etape.titre}” passed: the next step is open.`) : L(`${etape.titre} : ${e?.ok || 0} / ${OBJECTIF_PARCOURS} réussi(s) du premier coup. Continue quand tu veux.`, `${etape.titre}: ${e?.ok || 0} / ${OBJECTIF_PARCOURS} solved on the first try. Continue whenever you like.`);
+        this.el.querySelector('[data-parcours]')?.insertAdjacentHTML('afterbegin', `<p class="hub-result">${esc(msg)}</p>`);
+        this.el.querySelector('[data-parcours]')?.scrollIntoView({ block: 'start' });
+      },
+    });
   }
 
   // ---------- 🧩 Problèmes par thème (classement propre à l'appli) ----------
