@@ -95,6 +95,7 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
                               repertoire.json, elite.json, joueurs.json GÉNÉRÉS
   js/mon-repertoire.js        Ouvertures choisies (`coach-echecs:mon-repertoire`), filtrerData
   js/accueil.js, js/choix.js  Page d'accueil publique, écran de choix des ouvertures
+  js/conseiller-core.js       Conseiller « Je ne sais pas quoi jouer » (3 réponses → 1 ouverture par situation)
   pieces/                     SVG « Celtic » (Maurizio Monge, MIT, LICENSE.txt) ; vendor/ et engine/ GÉNÉRÉS (postinstall)
 worker/src/                   Cloudflare Worker (API Claude, relais explorer) : index.js, prompt.js
 scripts/                      vendor, build (→ dist/), serve, icons, repertoire (ECO + noms par coup → JSON),
@@ -103,7 +104,7 @@ scripts/                      vendor, build (→ dist/), serve, icons, repertoir
                               elite.mjs / elite-core.mjs / elite-suivis.mjs (collecte Élite), verify-videos
 data/chess-openings/          Base ECO CC0 (lichess-org/chess-openings)
 data/verification.json        Résultats Stockfish (profondeur 18) par empreinte de fiche
-tests/unit/ (13 fichiers)     node:test — npm test
+tests/unit/ (34 fichiers)     node:test — npm test
 tests/e2e/                    Playwright, vrai Stockfish : app, lichess, elite, games, training, pwa, pro, grand-public
 .github/workflows/deploy.yml  vérification → tests e2e (image Playwright) → Worker → Pages → contrôle du site publié
 .github/workflows/elite.yml   collecte Élite (≈ toutes les heures, complète le lundi) → branche donnees-elite
@@ -151,10 +152,10 @@ Ajouter ici toute nouvelle clé ; un secret n'est jamais exporté par « Mes don
 
 ```
 npm ci                         # dépendances + copie chess.js / Stockfish dans site/
-npm test                       # tests unitaires (≈ 170)
+npm test                       # tests unitaires (≈ 180)
 npm run build                  # dist/ (COACH_API_URL=... pour l'API Claude)
 node scripts/serve.mjs 4180 dist /coach-echecs/            # serveur local (port libre)
-BASE_URL=http://localhost:4180/coach-echecs/ npx playwright test   # e2e (≈ 99), WITH_WEBKIT=1 en CI
+BASE_URL=http://localhost:4180/coach-echecs/ npx playwright test   # e2e (≈ 108), WITH_WEBKIT=1 en CI
 npm run verify:repertoire      # après modification d'une fiche (recalcule data/verification.json)
 node scripts/verify-repertoire.mjs --check
 cd worker && npm ci && npm test

@@ -967,3 +967,10 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; color
 .acc-capture img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); }
 .acc-capture figcaption { margin-top: .4rem; text-align: center; }
 @media (max-width: 640px) { .acc-defi-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Conseiller d'ouvertures (« Je ne sais pas quoi jouer »). */
+.choix-aide { justify-self: start; min-height: 44px; border: 1px dashed var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--text); border-radius: 12px; padding: .5rem .9rem; font-weight: 600; text-align: left; max-width: 100%; }
+.choix-info { margin: 0; padding: .5rem .7rem; border-radius: 10px; background: color-mix(in srgb, var(--best) 14%, transparent); }
+.conseil-res h3 { margin: 0 0 .4rem; }
+.conseil-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.conseil-liste li { display: grid; gap: .15rem; padding: .5rem .6rem; border-radius: 10px; background: var(--surface-2); }

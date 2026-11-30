@@ -146,6 +146,36 @@ test('utilisateur existant : Gambit Dame + Caro-Kann gardés, choix modifié dan
   expect(keys).toContain(KEY);
 });
 
+test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation, cochées dans le choix', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/ouvertures');
+  const ch = page.locator('#page-ouvertures');
+  await ch.locator('[data-conseil-ouvrir]').click();
+  await expect(ch.locator('[data-choix-q]')).toHaveText('Je ne sais pas quoi jouer : 3 questions');
+  await expect(ch.locator('[data-conseil-res]')).toHaveCount(0);
+  await ch.locator('[data-cs="style"][data-val="solide"]').click();
+  await ch.locator('[data-cs="theorie"][data-val="peu"]').click();
+  await ch.locator('[data-cs="niveau"][data-val="moins1000"]').click();
+  const res = ch.locator('[data-conseil-res]');
+  await expect(res.locator('[data-conseil-groupe="blancs"]')).toContainText('Système de Londres');
+  await expect(res.locator('[data-conseil-groupe="contre-e4"]')).toContainText('Défense scandinave');
+  await expect(res.locator('[data-conseil-groupe="contre-d4"]')).toContainText('Gambit Dame refusé / Slave (Noirs) + ♟ Contre le Système de Londres');
+  await expect(res.locator('li')).toHaveCount(4);
+  await ch.locator('[data-conseil-prendre]').click();
+  await expect(ch.locator('[data-choix-q]')).toHaveText('Avec les Blancs, je joue…');
+  await expect(ch.locator('[data-choix-info]')).toContainText('Les ouvertures conseillées sont cochées');
+  await expect(ch.locator('[data-rep="londres"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(ch.locator('[data-rep="gd"]')).toHaveAttribute('aria-pressed', 'false');
+  for (let i = 0; i < 3; i++) await ch.locator('[data-choix-next]').click();
+  await expect(ch.locator('.choix-recap')).toContainText('Système de Londres · Défense scandinave · Gambit Dame refusé / Slave (Noirs) · Contre le Système de Londres · Contre l’Anglaise (1.c4 e5) · Contre 1.Cf3 (Réti)');
+  // La cote donnée au conseiller est reprise dans l'étape « Mon temps » du premier lancement.
+  await ch.locator('[data-choix-next]').click();
+  await ch.locator('[data-rt="sites"][data-val="lichess"]').click();
+  await ch.locator('[data-rt="cadences"][data-val="blitz"]').click();
+  await ch.locator('[data-choix-next]').click();
+  await expect(ch.locator('[data-rt="cote"][data-val="moins1000"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('accueil et choix des ouvertures sur téléphone @mobile : pas de défilement horizontal', async ({ page }) => {
   await setup(page);
   await page.goto('./');
@@ -154,6 +184,10 @@ test('accueil et choix des ouvertures sur téléphone @mobile : pas de défileme
   expect(await overflow()).toBeLessThanOrEqual(0);
   await page.locator('#page-accueil [data-acc-choix]').click();
   await expect(page.locator('#page-ouvertures [data-rep="gd"]')).toBeVisible();
+  expect(await overflow()).toBeLessThanOrEqual(0);
+  await page.locator('#page-ouvertures [data-conseil-ouvrir]').click();
+  for (const [q, v] of [['style', 'attaque'], ['theorie', 'beaucoup'], ['niveau', '1000-1400']]) await page.click(`#page-ouvertures [data-cs="${q}"][data-val="${v}"]`);
+  await expect(page.locator('#page-ouvertures [data-conseil-res]')).toContainText('Défense sicilienne');
   expect(await overflow()).toBeLessThanOrEqual(0);
 });
 

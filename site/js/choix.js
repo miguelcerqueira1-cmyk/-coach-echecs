@@ -8,6 +8,7 @@ import { localiserData } from './donnees-langue.js';
 import { GROUPES, REPERTOIRES, parGroupe, choisis, aChoisi, enregistrer } from './mon-repertoire.js';
 import { marquer as marquerVisite } from './tour.js';
 import { langue } from './i18n.js';
+import { conseiller } from './conseiller-core.js';
 import { charger as chargerRoutine, enregistrer as enregistrerRoutine, profilDe, normaliserProfil, TEMPS, SITES, CADENCES } from './routine-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
@@ -19,6 +20,17 @@ export const COTES = [
   { id: '1000-1400', niveau: 'easier', nom: '1000 – 1400' },
   { id: 'plus1400', niveau: 'normal', nom: L('Plus de 1400', 'Over 1400') },
   { id: 'inconnu', niveau: 'easiest', nom: L('Je ne sais pas', 'I don’t know') },
+];
+
+// Conseiller (« Je ne sais pas quoi jouer ») : 3 questions → une proposition par situation.
+const Q_STYLE = [
+  ['attaque', L('⚔ Attaquer, tendre des pièges', '⚔ Attack, set traps')],
+  ['solide', L('🛡 Jouer solide et tranquille', '🛡 Play solid and calm')],
+  ['inconnu', L('🤷 Je ne sais pas', '🤷 I don’t know')],
+];
+const Q_THEORIE = [
+  ['peu', L('📄 Peu de théorie : le même plan contre presque tout', '📄 Little theory: the same plan against almost everything')],
+  ['beaucoup', L('📚 J’aime apprendre des variantes', '📚 I like learning lines')],
 ];
 
 const TITRES_ROUTINE = { jeu: L('Où je joue', 'Where I play'), temps: L('Mon temps', 'My time') };
@@ -40,6 +52,8 @@ export class ChoixPage {
     this.etapes = [...ETAPES, ...(this.avecRoutine ? ['jeu', 'temps'] : [])];
     this.profil ??= { temps: 45, sites: [], cadences: [], cote: null };
     this.error = '';
+    this.info = '';
+    this.conseil = null; // { style, theorie, niveau } pendant le conseiller
     this.render();
     if (this.counts) return;
     try {
@@ -72,7 +86,57 @@ export class ChoixPage {
       <span class="muted">${L('Tout reste sur ton appareil ; modifiable ensuite (Entraînement → Ma routine → ⚙ Modifier).', 'Everything stays on your device; you can change it later (Training → My routine → ⚙ Edit).')}</span></p>`;
   }
 
+  conseilHtml() {
+    const c = this.conseil;
+    const puce = (q, val, label) => `<button type="button" class="choix-card choix-mini" data-cs="${q}" data-val="${esc(val)}" aria-pressed="${c[q] === val}"><strong>${esc(label)}</strong><span class="choix-check" aria-hidden="true">${c[q] === val ? '✔' : ''}</span></button>`;
+    const pret = c.style && c.theorie && c.niveau;
+    const res = pret ? conseiller(c) : null;
+    return `<div class="choix">
+      <h2 data-choix-q>${L('Je ne sais pas quoi jouer : 3 questions', 'I don’t know what to play: 3 questions')}</h2>
+      <p class="small muted">${L('Réponds, et l’appli te propose une ouverture pour chaque situation. Rien n’est définitif : tu pourras en changer quand tu veux.', 'Answer, and the app suggests one opening for each situation. Nothing is final: you can change whenever you like.')}</p>
+      <h3 class="small">${L('1. Ce que tu préfères', '1. What you prefer')}</h3>
+      <div class="choix-grid choix-grid-mini">${Q_STYLE.map(([v, l]) => puce('style', v, l)).join('')}</div>
+      <h3 class="small">${L('2. Le temps que tu veux passer à apprendre', '2. How much time you want to spend learning')}</h3>
+      <div class="choix-grid choix-grid-mini">${Q_THEORIE.map(([v, l]) => puce('theorie', v, l)).join('')}</div>
+      <h3 class="small">${L('3. Ta cote environ', '3. Your rating, roughly')}</h3>
+      <div class="choix-grid choix-grid-mini">${COTES.map((x) => puce('niveau', x.id, x.nom)).join('')}</div>
+      ${res ? `<section class="card conseil-res" data-conseil-res>
+        <h3>${L('💡 Nos conseils pour toi', '💡 Our suggestions for you')}</h3>
+        <ul class="conseil-liste">${Object.entries(res).map(([g, p]) => `<li data-conseil-groupe="${esc(g)}"><span class="small muted">${esc(GROUPES[g].titre)}</span>
+          <strong>${p.reps.map((r) => `${REPERTOIRES[r].couleur === 'w' ? '♙' : '♟'} ${esc(REPERTOIRES[r].titre)}`).join(' + ')}</strong>
+          <span class="small">${esc(L(...p.texte))}</span></li>`).join('')}</ul>
+        <p class="small muted">${L('Choisies selon tes réponses parmi les ouvertures de l’appli ; chacune a des fiches gratuites pour essayer.', 'Picked from the app’s openings according to your answers; each has free lines to try.')}</p>
+      </section>` : ''}
+      <p class="error-text small" data-choix-err role="alert">${esc(this.error)}</p>
+      <div class="actions choix-nav">
+        <button type="button" data-conseil-retour>${L('← Retour au choix', '← Back to the choice')}</button>
+        ${res ? `<button type="button" class="primary" data-conseil-prendre>${L('Prendre ces ouvertures', 'Take these openings')}</button>` : ''}
+      </div>
+    </div>`;
+  }
+
+  renderConseil() {
+    this.el.innerHTML = this.conseilHtml();
+    this.el.querySelectorAll('[data-cs]').forEach((b) => b.addEventListener('click', () => {
+      this.conseil[b.dataset.cs] = b.dataset.val;
+      this.render();
+    }));
+    this.el.querySelector('[data-conseil-retour]').addEventListener('click', () => { this.conseil = null; this.render(); window.scrollTo(0, 0); });
+    this.el.querySelector('[data-conseil-prendre]')?.addEventListener('click', () => {
+      const res = conseiller(this.conseil);
+      this.sel = new Set(Object.values(res).flatMap((p) => p.reps));
+      this.profil.cote ??= this.conseil.niveau; // la cote sert aussi à la routine (premier lancement)
+      this.conseil = null;
+      this.step = 0;
+      this.error = '';
+      this.info = L('✔ Les ouvertures conseillées sont cochées. Vérifie chaque étape : tu peux en ajouter ou en retirer.', '✔ The suggested openings are ticked. Check each step: you can add or remove some.');
+      this.render();
+      window.scrollTo(0, 0);
+    });
+  }
+
   render() {
+    if (this.conseil) { this.renderConseil(); return; }
     const etape = this.etapes[this.step];
     const g = GROUPES[etape];
     const last = this.step === this.etapes.length - 1;
@@ -89,6 +153,8 @@ export class ChoixPage {
     const resume = [...this.sel].map((id) => REPERTOIRES[id]?.titre).filter(Boolean);
     this.el.innerHTML = `<div class="choix">
       <ol class="choix-steps" aria-label="${L('Étapes', 'Steps')}">${this.etapes.map((id, i) => `<li class="${i === this.step ? 'on' : i < this.step ? 'done' : ''}">${i + 1}. ${esc(GROUPES[id]?.titre || TITRES_ROUTINE[id])}</li>`).join('')}</ol>
+      ${g ? `<button type="button" class="choix-aide" data-conseil-ouvrir>${L('🤔 Je ne sais pas quoi jouer : aide-moi à choisir', '🤔 I don’t know what to play: help me choose')}</button>` : ''}
+      ${this.info && g ? `<p class="small choix-info" data-choix-info role="status">${esc(this.info)}</p>` : ''}
       ${g ? `<h2 data-choix-q>${esc(g.question)}</h2>
       <p class="small muted">${L('Un ou plusieurs choix, ou aucun : passe l’étape. Les ouvertures « bientôt » sont en préparation (fiches vérifiées par Stockfish avant publication).', 'One or more choices, or none: skip the step. Openings marked “soon” are in preparation (lines checked by Stockfish before publication).')}</p>
       <div class="choix-grid">${parGroupe(g.id).map(card).join('')}</div>` : this.routineHtml(etape)}
@@ -114,6 +180,13 @@ export class ChoixPage {
       this.error = '';
       this.render();
     }));
+    this.el.querySelector('[data-conseil-ouvrir]')?.addEventListener('click', () => {
+      this.conseil = { style: null, theorie: null, niveau: null };
+      this.error = '';
+      this.info = '';
+      this.render();
+      window.scrollTo(0, 0);
+    });
     this.el.querySelector('[data-choix-prev]')?.addEventListener('click', () => { this.step--; this.error = ''; this.render(); });
     this.el.querySelector('[data-choix-next]').addEventListener('click', () => {
       if (derniereOuverture && !this.sel.size) { this.error = L('Choisis au moins une ouverture.', 'Choose at least one opening.'); this.render(); return; }

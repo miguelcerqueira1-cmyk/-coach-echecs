@@ -3,7 +3,7 @@
 Lu au début de chaque session (voir CLAUDE.md). Mis à jour à chaque fonctionnalité, étape ou projet
 terminé. Les règles stables (stack, architecture, conventions, commandes) sont dans CLAUDE.md.
 
-## En bref (mis à jour le 2026-11-28)
+## En bref (mis à jour le 2026-11-30)
 
 - **Chantier TERMINÉ (2026-11-28)** : fiches complétées + « 💡 Pourquoi ce coup ? » pour les **29 / 29** ouvertures, en ligne :
   Caro-Kann, Gambit Dame, Sicilienne, Londres, Nimzo / Indienne de la Dame, Najdorf, Italienne, Espagnole, 1…e5,
@@ -11,8 +11,8 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
   l'Anglaise, Contre le Londres, Bogo-indienne, Écossaise, Philidor, Viennoise, Alekhine, Dragon, Benoni / Benko, Hollandaise, Smith-Morra, Grünfeld.
   Puis (2026-11-28) vidéos (342 → 21 fiches sans vidéo) et plan en 3 chantiers TERMINÉ : ouverture reconnue en direct,
   « qui prend l'avantage » dans le bilan, accueil unique du premier lancement (détails plus bas).
-  **Chantier en cours : plan « vu par un débutant » en 6 étapes (détail ci-dessous) ; étape 1 faite, prochaine : 2. conseiller
-  d'ouvertures.** Autres pistes : variantes perso, partie B du plan après la micro-entreprise). Méthode et outils : § « Session des 27–28/11 » ci-dessous.
+  **Chantier en cours : plan « vu par un débutant » en 6 étapes (détail ci-dessous) ; étapes 1 et 2 faites, prochaine : 3. pages
+  publiques par ouverture (SEO).** Autres pistes : variantes perso, partie B du plan après la micro-entreprise). Méthode et outils : § « Session des 27–28/11 » ci-dessous.
 - L'utilisatrice autorise à enchaîner liste → fiches → Pourquoi → tests → publication sans attendre sa validation
   (résumé simple ensuite) ; elle donne son « continue » entre deux ouvertures (parfois « les 2 / 3 suivantes »,
   ou une heure précise via une tâche programmée).
@@ -39,7 +39,17 @@ barre du haut sur une ligne au téléphone (« ⚡ Pro », `.pro-long` masqué �
 7.Dxf7#, fiche gratuite vie-fc4-cxe4 ; indice au 1er essai raté, solution au 2e), **3 captures** de l'appli
 (`site/img/accueil/*.jpg`, script `scripts/captures-accueil.mjs` à relancer quand l'interface change),
 fonctionnalités réécrites sans jargon, encadré **« Pas de compte à créer »** (données sur l'appareil, sauvegarde
-et synchro). Prochaine étape : 2. conseiller d'ouvertures.
+et synchro).
+**Étape 2 faite (2026-11-30)** : conseiller d'ouvertures dans l'écran de choix (bouton « 🤔 Je ne sais pas quoi
+jouer » à chaque étape d'ouvertures). 3 questions (style : attaquer / solide / je ne sais pas ; théorie : peu /
+j'aime apprendre ; cote : mêmes choix que `COTES`) → une proposition par situation (`conseiller-core.js` :
+`PROPOSITIONS` par groupe avec style / théorie / niveau minimum, `note`, `conseiller` ; textes FR + EN sans
+chiffre, qui disent ce que couvrent les fiches). Ex. : débutant solide peu de théorie → Londres · Scandinave ·
+GD refusé/Slave + Contre le Londres · Contre l'Anglaise + Contre 1.Cf3 ; attaquant → Italienne + Smith-Morra.
+« Prendre ces ouvertures » coche les conseils (remplace le choix en cours), revient à l'étape 1 avec un message,
+et reprend la cote dans l'étape « Mon temps » du premier lancement. Tests : `tests/unit/conseiller.test.mjs`,
+e2e grand-public (parcours + téléphone). Texte « Comment ça marche » de l'accueil mis à jour.
+Prochaine étape : 3. pages publiques par ouverture (SEO).
 
 ### Accueil unique du premier lancement (2026-11-28) — chantier 3/3 (plan terminé)
 
