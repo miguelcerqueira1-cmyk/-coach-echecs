@@ -13,8 +13,8 @@ bugs connus sont dans `STATE.md`.** Ne pas recopier de code ici.
 
 ## Chantier en cours (détail et prochaine étape : `STATE.md`)
 
-Plan « vu par un débutant » en 6 étapes TERMINÉ (pages publiques retirées en attendant le nouveau domaine) :
-détail et suite dans `STATE.md`. Ton du site : « tu » partout
+Refonte du design (vert + crème, clair par défaut), puis désencombrement, explorateur « Je découvre », leçons plus
+ludiques : détail, décisions et étape en cours dans `STATE.md`. Ton du site : « tu » partout
 (pages légales exceptées). **Tout existe toujours en français ET en anglais.**
 
 ## Le projet en deux lignes

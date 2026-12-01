@@ -3,7 +3,7 @@
 Lu au début de chaque session (voir CLAUDE.md). Mis à jour à chaque fonctionnalité, étape ou projet
 terminé. Les règles stables (stack, architecture, conventions, commandes) sont dans CLAUDE.md.
 
-## En bref (mis à jour le 2026-11-30)
+## En bref (mis à jour le 2026-12-01)
 
 - **Chantier TERMINÉ (2026-11-28)** : fiches complétées + « 💡 Pourquoi ce coup ? » pour les **29 / 29** ouvertures, en ligne :
   Caro-Kann, Gambit Dame, Sicilienne, Londres, Nimzo / Indienne de la Dame, Najdorf, Italienne, Espagnole, 1…e5,
@@ -13,6 +13,8 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
   « qui prend l'avantage » dans le bilan, accueil unique du premier lancement (détails plus bas).
   **Chantier en cours : plan « vu par un débutant » en 6 étapes (détail ci-dessous) ; plan TERMINÉ (étapes 1, 2, 4, 5, 6 en ligne ; étape 3
   retirée en attendant le nouveau domaine).** Suite : à décider avec l'utilisatrice (voir « Pistes » en bas de l'étape 6). Autres pistes : variantes perso, partie B du plan après la micro-entreprise). Méthode et outils : § « Session des 27–28/11 » ci-dessous.
+- **CHANTIER EN COURS (2026-12-01) : refonte du design, puis désencombrement** — détail dans « Plan après les retours
+  des testeurs » ci-dessous. Étape en cours : **maquette** (4 écrans de téléphone) à faire valider AVANT de toucher l'appli.
 - L'utilisatrice autorise à enchaîner liste → fiches → Pourquoi → tests → publication sans attendre sa validation
   (résumé simple ensuite) ; elle donne son « continue » entre deux ouvertures (parfois « les 2 / 3 suivantes »,
   ou une heure précise via une tâche programmée).
@@ -24,6 +26,50 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
 - **En attente de l'utilisatrice** : retours de ses testeurs (une personne qui ne sait pas jouer, une qui sait jouer ; 2026-12-01) ; micro-entreprise demandée (SIRET → pages légales) ; passage du site chez
   Cloudflare avec un nouveau nom de domaine BlitzRefute (en cours de création ; puis remettre les pages publiques) ; réponse de Lichess sur l'usage commercial.
 - Pseudos de l'utilisatrice : Lichess **LeugiMC**, Chess.com **QG_Miguel**.
+
+### Plan après les retours des testeurs (2026-12-01, validé par l'utilisatrice)
+
+**Retours de 2 vraies personnes** (testé par l'utilisatrice en navigation privée) :
+- Ami qui ne joue pas du tout : « trop chargé », perdu au début, **surtout juste après le questionnaire** (écran
+  d'arrivée = Entraînement) ; s'y retrouve en fouillant ; aime l'idée d'avoir beaucoup d'informations et de données,
+  mais elles doivent **apparaître quand on clique** ; l'appli « fait très appli codée par IA ».
+  Son idée : **« explorateur à l'envers »** — bouton « Je découvre », on choisit le 1er coup de l'adversaire sur
+  l'échiquier, l'appli montre les réponses possibles expliquées très simplement et finit par « aux échecs, ça s'appelle
+  le Gambit Dame » (sans IA en direct : réutiliser les « 💡 Pourquoi ce coup ? » vérifiés et les noms ECO / nomFr).
+- Ami qui joue (~400 Elo, a beaucoup joué, connaît des ouvertures, se dit débutant) : l'appli devrait viser débutants +
+  intermédiaires ; comparé à Chess.com, nos cours sont **plus théoriques que ludiques**.
+
+**Décisions** :
+- **Cible pour la sortie** : « je connais les règles → ≈ 1500 Elo ». Pas encore les grands débutants qui ne connaissent
+  pas les règles ; question « Tu connais les règles ? » au début → si non : message bienveillant vers les leçons gratuites
+  de Lichess (lichess.org/learn), puis retour. « Les règles en 10 minutes » maison : plus tard, si demande.
+- **Ordre des chantiers** (un à la fois) :
+  1. **Refonte du design** (en premier) — maquette d'abord, validée sur téléphone, puis application à toute l'appli.
+  2. **Désencombrer** : écran d'accueil de l'appli ultra simple (grosse carte « Ta prochaine étape » + 4 gros boutons),
+     tout le reste derrière un clic ; « Voir plus » partout (Entraînement d'abord — c'est là que l'ami s'est perdu —,
+     Moteur, bilan des parties).
+  3. **Explorateur « Je découvre »** (l'idée de l'ami).
+  4. **Leçons plus ludiques** : « À ton avis, quel coup ici ? » avant l'explication, textes courts (une idée par écran),
+     petites victoires (étoiles, sons, défis courts).
+  5. Plus tard : « Les règles en 10 minutes ».
+
+**Design — décisions de l'utilisatrice (2026-12-01)** : refonte inspirée de 3 modèles Pinterest (envoyés par elle) :
+« Trail / Days » (randonnée : fond crème / sable, vert forêt, titres à empattements Playfair Display + texte Inter, icônes
+au trait fin, photos, pastilles de filtre, barre d'onglets en bas), tableau de bord « glassmorphism » lavande (garder SA
+STRUCTURE — « Bonjour », 3 chiffres clés, grande carte objectif / prochaine étape, liste du jour, bouton central —, PAS
+ses couleurs violettes, jugées « IA »), appli bancaire verte (vert forêt + crème, gros chiffres, actions rapides en ronds,
+bouton central dans la barre du bas, écran de démarrage plein écran vert foncé). Raisons : l'appli actuelle « fait IA »
+(néon violet sur bleu nuit, émojis partout, cartes identiques empilées, trop de texte, pas d'identité) ; vert + crème =
+couleurs d'un échiquier de club.
+- **Clair par défaut**, **mode sombre en option** (« vert nuit ») ; **tout en vert** (pas d'orange : une seule couleur
+  d'action, le vert forêt ; sauge pour le secondaire) ; échiquier par défaut vert / crème assorti.
+- Titres à empattements + texte sans empattements lisible ; **vraies icônes au trait** (SVG locales) au lieu des émojis ;
+  **barre d'onglets en bas sur téléphone** (Accueil · Apprendre · S'entraîner · Mes parties · Profil) ; nouvel écran
+  **Accueil** (structure du modèle 2) ; **écran de démarrage** du 1er lancement (modèle 3).
+- Méthode : maquette de 4 écrans (Accueil, leçon, fiche du Répertoire, exercice) → validation (téléphone, amis) → appli.
+- Réseau : Pinterest autorisé dans l'environnement (pin.it, api.pinterest.com, pinterest.com, www/fr.pinterest.com,
+  i.pinimg.com) le 2026-12-01 à la demande de l'utilisatrice. Les modèles : pins 1086282372658872297,
+  286260120063416269, 1136947868464691758 (images i.pinimg.com en 736x).
 
 ### Plan « vu par un débutant » (2026-11-28, validé : « on fait tout », un par un)
 
