@@ -21,7 +21,7 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
   pour les 29 répertoires (FR + EN, contrôlés par verifie-pourquoi en CI).
 - **Décision prise (2026-11-28)** : la fiche Smith-Morra sm-siberien (6…Dc7 7.De2) reste telle quelle (choix de
   l'utilisatrice) ; ne plus la signaler comme défaut.
-- **En attente de l'utilisatrice** : micro-entreprise demandée (SIRET → pages légales) ; passage du site chez
+- **En attente de l'utilisatrice** : retours de ses testeurs (une personne qui ne sait pas jouer, une qui sait jouer ; 2026-12-01) ; micro-entreprise demandée (SIRET → pages légales) ; passage du site chez
   Cloudflare avec un nouveau nom de domaine BlitzRefute (en cours de création ; puis remettre les pages publiques) ; réponse de Lichess sur l'usage commercial.
 - Pseudos de l'utilisatrice : Lichess **LeugiMC**, Chess.com **QG_Miguel**.
 
