@@ -115,6 +115,16 @@ function ensureTrainingPage() {
   return trainingPage;
 }
 
+// Chantier 2 (désencombrer) : sur téléphone, le détail du conseil est replié derrière « Voir plus »
+// (ouvert d'office sur grand écran ; le dernier choix est gardé pendant la visite).
+let voirPlusOuvert = null;
+const grandEcran = () => window.matchMedia?.('(min-width: 721px)').matches;
+function voirPlus(html) {
+  if (!html.trim()) return '';
+  const ouvert = voirPlusOuvert ?? grandEcran();
+  return `<details class="voir-plus" data-voir-plus ${ouvert ? 'open' : ''}><summary>${L('Voir plus', 'See more')}</summary>${html}</details>`;
+}
+
 async function init() {
   // Langue (avant tout affichage) : en anglais, la traduction suit chaque rendu.
   try { await initLangue(); } catch { /* reste en français */ }
@@ -161,6 +171,15 @@ async function init() {
   bindPaywall();
   renderPlan();
   $('btn-pro').addEventListener('click', () => openPaywall());
+  // « Voir plus » du conseil : le choix (ouvert / fermé) suit d'un conseil à l'autre.
+  $('advice').addEventListener('toggle', (ev) => { if (ev.target.matches?.('[data-voir-plus]')) voirPlusOuvert = ev.target.open; }, true);
+  // Téléphone : outils secondaires et statistiques du Coup optimal repliés (boutons « Plus d'outils », « Voir les statistiques »).
+  const bascule = (btn, cls) => $(btn).addEventListener('click', () => {
+    const on = $('page-moteur').classList.toggle(cls);
+    $(btn).setAttribute('aria-expanded', String(on));
+  });
+  bascule('btn-outils', 'outils-ouverts');
+  bascule('btn-stats', 'stats-ouvertes');
   window.addEventListener('pro-change', () => {
     renderPlan();
     if (repertoirePage) repertoirePage.render();
@@ -807,7 +826,7 @@ function renderAdvice() {
     if (r >= 2) hints.push(indiceNiveau2(adv));
     body = `<p class="label">${L('À toi de trouver le meilleur coup', 'Find the best move yourself')}</p>
       ${hints.length ? `<ul class="hints">${hints.map((h) => `<li>${h}</li>`).join('')}</ul>` : `<p class="desc">${L('Réfléchis, puis demande de l’aide si besoin.', 'Think it over, then ask for help if needed.')}</p>`}
-      <dl>${evalBlock(adv)}</dl>
+      ${voirPlus(`<dl>${evalBlock(adv)}</dl>`)}
       <div class="actions hint-actions">
         <button type="button" id="btn-hint1" ${r >= 1 ? 'disabled' : ''}>${L('💡 Indice', '💡 Hint')}</button>
         <button type="button" id="btn-hint2" ${r >= 2 ? 'disabled' : ''}>${L('📖 Explication', '📖 Explanation')}</button>
@@ -818,12 +837,12 @@ function renderAdvice() {
     body = `<p class="label">${L('Coup conseillé par le moteur', 'Move recommended by the engine')}</p>
       <p class="move-big best">${esc(sanFr(adv.best.san))}</p>
       <p class="desc">${esc(adv.bestDescription)}</p>
-      <dl>
+      ${voirPlus(`<dl>
         ${evalBlock(adv)}
         <dt>${L('Réponse adverse principale', 'Main opponent reply')}</dt><dd>${adv.reply ? `${esc(sanFr(adv.reply.san))} <span class="muted">${L('— calculée, pas une prédiction du choix humain', '— calculated, not a prediction of a human choice')}</span>` : '—'}</dd>
         <dt>${L('Suite calculée', 'Calculated line')}</dt><dd class="line">${esc(adv.lineText)}</dd>
       </dl>
-      ${candidatesBlock(adv)}
+      ${candidatesBlock(adv)}${techDetails(adv, a)}`)}
       <div class="actions">
         <button type="button" class="primary" id="btn-play-best">${L(`Confirmer : je joue ${esc(sanFr(adv.best.san))}`, `Confirm: I play ${esc(sanFr(adv.best.san))}`)}</button>
       </div>
@@ -833,11 +852,11 @@ function renderAdvice() {
       <p class="move-big reply">${esc(sanFr(adv.best.san))}</p>
       <p class="desc">${esc(adv.bestDescription)}</p>
       <p class="small muted">${L('Le moteur indique le coup le plus fort pour l’adversaire ; un humain peut jouer autre chose. Saisis le coup qu’il a réellement joué.', 'The engine shows the strongest move for your opponent; a human may play something else. Enter the move they actually played.')}</p>
-      <dl>${evalBlock(adv)}<dt>${L('Suite calculée', 'Calculated line')}</dt><dd class="line">${esc(adv.lineText)}</dd></dl>
-      ${candidatesBlock(adv)}`;
+      ${voirPlus(`<dl>${evalBlock(adv)}<dt>${L('Suite calculée', 'Calculated line')}</dt><dd class="line">${esc(adv.lineText)}</dd></dl>
+      ${candidatesBlock(adv)}${techDetails(adv, a)}`)}`;
   }
   const liveLine = computing && adv ? `<p class="small muted" id="live-text"></p>` : '';
-  el.innerHTML = `<p>${badge}</p>${deviationNote()}${claimNote}${body}${liveLine}${adv ? techDetails(adv, a) : ''}`;
+  el.innerHTML = `<p>${badge}</p>${deviationNote()}${claimNote}${body}${liveLine}${adv && adv.isPlayerTurn && moveHidden() ? voirPlus(techDetails(adv, a)) : ''}`;
   $('btn-hint1')?.addEventListener('click', () => setReveal(1));
   $('btn-hint2')?.addEventListener('click', () => setReveal(2));
   $('btn-hint3')?.addEventListener('click', () => setReveal(3));
@@ -1116,9 +1135,8 @@ function renderViewAdvice(el) {
     body = `<p class="label">${L('Meilleur coup selon Stockfish', 'Best move according to Stockfish')}</p>
       <p class="move-big ${turn === g.playerColor ? 'best' : 'reply'}">${esc(sanFr(adv.best.san))}</p>
       <p class="desc">${esc(adv.bestDescription)}</p>
-      <dl>${evalBlock(adv)}<dt>${L('Suite calculée', 'Calculated line')}</dt><dd class="line">${esc(adv.lineText)}</dd>
-        ${played ? `<dt>${L('Coup réellement joué', 'Move actually played')}</dt><dd><strong>${esc(sanFr(played.san))}</strong> ${same ? `<span class="ok">${L('✔ c’était le meilleur coup', '✔ it was the best move')}</span>` : `<span class="muted">${L('(différent du calcul)', '(different from the calculation)')}</span>`}</dd>` : ''}
-      </dl>${candidatesBlock(adv)}${techDetails(adv, { movetime: adv.movetime })}`;
+      ${played ? `<p class="small">${L('Coup réellement joué :', 'Move actually played:')} <strong>${esc(sanFr(played.san))}</strong> ${same ? `<span class="ok">${L('✔ c’était le meilleur coup', '✔ it was the best move')}</span>` : `<span class="muted">${L('(différent du calcul)', '(different from the calculation)')}</span>`}</p>` : ''}
+      ${voirPlus(`<dl>${evalBlock(adv)}<dt>${L('Suite calculée', 'Calculated line')}</dt><dd class="line">${esc(adv.lineText)}</dd></dl>${candidatesBlock(adv)}${techDetails(adv, { movetime: adv.movetime })}`)}`;
   }
   el.innerHTML = `<p><span class="badge">${L('Position consultée', 'Viewed position')}</span> <strong>${esc(where)}</strong> — ${L(`trait aux ${COLOR_NAMES[turn]}`, `${turn === 'w' ? 'White' : 'Black'} to move`)}</p>${body}
     <p class="muted small">${L('Ce n’est pas la position actuelle de la partie.', 'This is not the current position of the game.')} <button type="button" class="link-btn" id="btn-back-live">${L('Revenir à la position actuelle', 'Back to the current position')}</button></p>`;
@@ -1282,9 +1300,8 @@ function renderVarianteAdvice(el) {
     body = `<p class="label">${L('Meilleur coup selon Stockfish', 'Best move according to Stockfish')}</p>
       <p class="move-big best">${esc(sanFr(adv.best.san))}</p>
       <p class="desc">${esc(adv.bestDescription)}</p>
-      <dl>${evalBlock(adv)}<dt>${L('Suite calculée', 'Calculated line')}</dt><dd class="line">${esc(adv.lineText)}</dd></dl>
       <p><button type="button" id="btn-brouillon-best">${L(`Essayer ${sanFr(adv.best.san)}`, `Try ${sanFr(adv.best.san)}`)}</button></p>
-      ${candidatesBlock(adv)}${techDetails(adv, { movetime: adv.movetime })}`;
+      ${voirPlus(`<dl>${evalBlock(adv)}<dt>${L('Suite calculée', 'Calculated line')}</dt><dd class="line">${esc(adv.lineText)}</dd></dl>${candidatesBlock(adv)}${techDetails(adv, { movetime: adv.movetime })}`)}`;
   }
   el.innerHTML = `<p><span class="badge">${L('🧪 Brouillon', '🧪 Draft')}</span> ${L(`trait aux ${COLOR_NAMES[turn]}`, `${turn === 'w' ? 'White' : 'Black'} to move`)}</p>${body}
     <p class="muted small">${L('La partie réelle ne change pas. « Annuler » retire le dernier coup essayé.', 'The real game does not change. “Undo” removes the last move tried.')}</p>`;

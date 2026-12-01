@@ -270,7 +270,7 @@ export class OptimalPanel {
   eliteGames() {
     const e = this.elite;
     if (e.status !== 'ok' || !e.games.length) return '';
-    return `<details class="master-games elite-games"><summary>${L('Parties exemples', 'Example games')} (${e.games.length})</summary><ul>
+    return `<details class="master-games elite-games" data-elite-games ${this.eliteGamesOuvert ? 'open' : ''}><summary>${L('Parties exemples', 'Example games')} (${e.games.length})</summary><ul>
       ${e.games.map((g, i) => `<li><button type="button" class="link-btn" data-elite-game="${i}">${esc(g.label)}</button>
         <span class="muted small">${esc(g.r.replace('1/2-1/2', '½-½'))}, ${esc(String(g.y))} · ${esc(g.platform)} ${esc(SPEED_LABELS[g.s] || g.s)}</span>
         <a class="tiny" href="${esc(g.url)}" target="_blank" rel="noopener" title="${L(`Voir la partie sur ${esc(g.platform)}`, `View the game on ${esc(g.platform)}`)}">↗</a></li>`).join('')}
@@ -351,6 +351,8 @@ export class OptimalPanel {
   }
 
   bind() {
+    // La liste des parties exemples reste ouverte quand le panneau se redessine (calcul en cours).
+    this.el.querySelector('[data-elite-games]')?.addEventListener('toggle', (ev) => { this.eliteGamesOuvert = ev.target.open; });
     this.el.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click', () => { this.tableSource = b.dataset.src; this.render(); }));
     this.el.querySelectorAll('[data-master]').forEach((b) => b.addEventListener('click', () => this.onOpenMaster?.(b.dataset.master)));
     this.el.querySelectorAll('[data-elite-game]').forEach((b) => b.addEventListener('click', () => {

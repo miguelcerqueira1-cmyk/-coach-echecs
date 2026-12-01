@@ -295,6 +295,22 @@ test('téléphone @mobile : pas de défilement horizontal, saisie au toucher', a
   await page.screenshot({ path: 'test-results/mobile.png', fullPage: true });
 });
 
+test('téléphone @mobile : Moteur allégé (détail du conseil, statistiques et outils repliés)', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/moteur');
+  await waitAdvice(page);
+  const vp = page.locator('#advice [data-voir-plus]').first();
+  await expect(vp).not.toHaveAttribute('open', '');
+  await vp.locator('> summary').click();
+  await expect(vp.locator('dl').first()).toBeVisible();
+  await expect(page.locator('#optimal')).toBeHidden();
+  await page.click('#btn-stats');
+  await expect(page.locator('#optimal')).toBeVisible();
+  await expect(page.locator('#btn-explain')).toBeHidden();
+  await page.click('#btn-outils');
+  await expect(page.locator('#btn-explain')).toBeVisible();
+});
+
 test('téléphone @mobile : jouer un coup ne fait pas défiler la page loin de l’échiquier', async ({ page }) => {
   await setup(page);
   await page.goto('./#/moteur');

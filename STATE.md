@@ -107,6 +107,28 @@ couleurs d'un échiquier de club.
      111 e2e au vert (local, Chromium) ; débordement de « Ma progression » sur téléphone corrigé au passage.
   **Mis en ligne le 2026-12-01** (une seule fois, choix de l'utilisatrice). À faire ensuite : avis de l'utilisatrice
   sur téléphone, retouches ; puis chantier 2 (désencombrer, Entraînement d'abord).
+- **Chantier 2 « désencombrer » (démarré le 2026-12-01)** — choix de l'utilisatrice : XP / niveau / objectif du jour /
+  badges / petits chiffres **déplacés de S'entraîner vers Profil** ; routine du jour en **liste courte** (case, titre,
+  durée, Commencer ; explication et réglages au toucher ; « Le soir : mes 3 chiffres » replié) ; écrans : S'entraîner,
+  puis Moteur et bilan de Mes parties (« Voir plus ») ; **une seule mise en ligne à la fin**, puis point avec elle.
+  **FAIT (2026-12-01)** :
+  - S'entraîner (≈ 3 250 → 2 200 px sur téléphone) : carte verte « Continuer » (même style que l'Accueil, `titre` /
+    `sous` de `prochaineAction`) + lien « Mes points et badges » ; bloc XP / objectif / badges / chiffres retiré
+    (`.hub-head` = simple conteneur des messages de résultat) ; routine : une ligne par bloc (case, titre, durée,
+    action principale), « Détails » repliés (`data-routine-detail="<bloc>"` : texte, niveau / chrono, révision,
+    variantes apprises), « Le soir : mes 3 chiffres » replié (`data-routine-soir`) ; ouvertures gardées pendant la visite.
+  - Profil (#/progression) : nouvelle carte en tête « ⭐ Mes points et badges » (`data-prog-points` : niveau, objectif
+    du jour réglable, chiffres `data-prog-chiffres`, badges) ; la maîtrise vient de repertoire.json (ouvertures choisies).
+  - Moteur (≈ 3 550 → 2 000 px sur téléphone, **≤ 720 px seulement**, tout reste ouvert sur ordinateur) : détail du
+    conseil (évaluation, suite, 3 meilleurs coups, détails du calcul) dans « Voir plus » (`voirPlus()` de main.js,
+    choix gardé d'un conseil à l'autre) ; « Coup optimal » caché derrière « Voir les statistiques » (`#btn-stats`) ;
+    outils secondaires (Brouillon, Analyser davantage, Expliquer, Bilan, Importer, Exporter : classe `outil-plus`)
+    derrière « Plus d'outils » (`#btn-outils`) ; bandeau « Trait aux Noirs » sans barre orange.
+  - Bilan de Mes parties : rapport détaillé, mon temps et la liste des coups dans « Voir plus » (`data-bilan-plus`,
+    ouvert d'office sur ordinateur) ; restent visibles : ouverture, courbe, échiquier, bilan, moments clés, erreurs, pistes.
+  - Tests : e2e adaptés (détails à ouvrir, points dans Profil) + test @mobile « Moteur allégé » ; parties exemples
+    Élite : la liste reste ouverte quand le panneau se redessine. 196 unitaires + 112 e2e au vert. **Mis en ligne.**
+  Suite : point avec l’utilisatrice (ses retours sur le téléphone), puis chantier 3 (explorateur « Je découvre »).
 - **Prochaines étapes du design** : retours de l'utilisatrice sur l'appli refaite, retouches ; puis chantier 2
   (désencombrer). Règles de design stables : CLAUDE.md.
 - Réseau : Pinterest autorisé dans l'environnement (pin.it, api.pinterest.com, pinterest.com, www/fr.pinterest.com,

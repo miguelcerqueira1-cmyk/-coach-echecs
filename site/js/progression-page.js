@@ -4,7 +4,9 @@ import {
   seriesLichess, seriesParties, statsChessCom, chargerClassements, routineParSemaine, tendance, cheminCourbe,
 } from './progression-core.js';
 import { charger as chargerRoutine, blocsDuJour, profilDe, jour } from './routine-core.js';
-import { loadProgress, vraiesErreurs } from './progress.js';
+import { loadProgress, vraiesErreurs, dashboard, chargerRevision } from './progress.js';
+import { initialiser as initXp, enregistrer as enregistrerXp, niveau, xpDuJour, BADGES, OBJECTIFS } from './succes-core.js';
+import { filtrerData, REPERTOIRES } from './mon-repertoire.js';
 import { chargerFinales } from './finales.js';
 import FINALES from '../data/finales.js';
 import { lire as lireObjectif, ecrire as ecrireObjectif, creer as creerObjectif, avancement, coteDe, PERFS_OBJECTIF } from './objectif-core.js';
@@ -32,6 +34,10 @@ export class ProgressionPage {
   }
 
   show() {
+    if (!this.data) {
+      // Maîtrise par ouverture (même calcul que l'Entraînement) : répertoire des ouvertures choisies.
+      fetch('./data/repertoire.json', { cache: 'no-cache' }).then((r) => r.json()).then((j) => { this.data = filtrerData(j); this.render(); }).catch(() => {});
+    }
     const { lichess, chesscom } = this.pseudos();
     if (lichess && this.lichess?.pseudo !== lichess) this.chargerLichess(lichess);
     if (chesscom && this.chesscom?.pseudo !== chesscom) this.chargerChessCom(chesscom);
@@ -219,8 +225,38 @@ export class ProgressionPage {
     q('[data-rappel-notif]')?.addEventListener('click', async () => { await activerNotifications(); this.render(); });
   }
 
+  // Points (XP), niveau, objectif du jour, badges et petits chiffres (déplacés de S'entraîner, 2026-12).
+  pointsHtml() {
+    const p = loadProgress();
+    const xp = initXp(p);
+    const nv = niveau(xp.total);
+    const duJour = xpDuJour(xp);
+    const nb = Object.keys(xp.badges).length;
+    const board = this.data ? dashboard(this.data, chargerRevision(), p) : null;
+    const actifs = this.data ? this.data.choisis.filter((id) => this.data.entries.some((e) => e.rep === id)) : [];
+    return `<h2>${L('⭐ Mes points et badges', '⭐ My points and badges')}</h2>
+      <div class="xp-row">
+        <div class="xp-box" data-xp-niveau><strong>${L(`Niveau ${nv.n}`, `Level ${nv.n}`)}</strong> <span class="muted small">${xp.total} XP</span>
+          <div class="xp-bar"><span style="width:${nv.pct}%"></span></div>
+          <span class="tiny muted">${L(`encore ${nv.haut - xp.total} XP pour le niveau ${nv.n + 1}`, `${nv.haut - xp.total} XP to level ${nv.n + 1}`)}</span></div>
+        <div class="xp-box" data-xp-objectif><strong>${L('🎯 Objectif du jour', '🎯 Daily goal')}</strong> <span class="small ${duJour >= xp.objectif ? 'ok-text' : 'muted'}">${duJour} / ${xp.objectif} XP${duJour >= xp.objectif ? ' ✔' : ''}</span>
+          <div class="xp-bar obj"><span style="width:${Math.min(100, Math.round((100 * duJour) / xp.objectif))}%"></span></div>
+          <label class="tiny muted">${L('Objectif', 'Goal')} <select data-objectif>${OBJECTIFS.map((o) => `<option value="${o}" ${o === xp.objectif ? 'selected' : ''}>${o} XP</option>`).join('')}</select></label></div>
+      </div>
+      ${board ? `<div class="hub-stats" data-prog-chiffres>
+        <div><span class="hub-big">🔥 ${board.streak}</span><span class="muted small">${L('jour(s) d’affilée', 'day(s) in a row')}</span></div>
+        ${actifs.map((id) => `<div><span class="hub-big">${board.byRep[id].pct} %</span><span class="muted small">${esc(REPERTOIRES[id].titre)}</span></div>`).join('')}
+        <div><span class="hub-big">${actifs.reduce((a, id) => a + board.byRep[id].due, 0)}</span><span class="muted small">${L('position(s) à revoir', 'position(s) to review')}</span></div>
+      </div>` : ''}
+      <details class="badges" data-badges><summary class="small"><strong>${L(`🏅 Mes badges (${nb} / ${BADGES.length})`, `🏅 My badges (${nb} / ${BADGES.length})`)}</strong></summary>
+        <div class="badges-grid">${BADGES.map(([id, ico, nom]) => `<div class="badge-item ${xp.badges[id] ? 'obtenu' : ''}" title="${esc(L(nom[0], nom[1]))}"><span class="badge-ico">${xp.badges[id] ? ico : '🔒'}</span><span class="tiny">${esc(L(nom[0], nom[1]))}</span></div>`).join('')}</div>
+        <p class="tiny muted">${L('Les points (XP) se gagnent en s’entraînant : ligne réussie 10, punition trouvée 10, leçon 20, erreur de partie corrigée 15, problème 5, finale 15.', 'Points (XP) are earned by training: line passed 10, punishment found 10, lesson 20, game mistake fixed 15, puzzle 5, endgame 15.')}</p>
+      </details>`;
+  }
+
   render() {
     this.el.innerHTML = `<div class="progression">
+      <section class="card" data-prog-points>${this.pointsHtml()}</section>
       <section class="card"><h2>📈 ${L('Ma progression', 'My progress')}</h2>
         <p class="small muted">${L('Tes classements, ta routine et ton entraînement au même endroit. Chiffres tirés de Lichess, de Chess.com et de ce que tu as fait dans l’appli : rien n’est estimé.', 'Your ratings, your routine and your training in one place. Figures taken from Lichess, Chess.com and what you did in the app: nothing is estimated.')}</p>
         <div class="chips" role="group" aria-label="${L('Période des courbes', 'Curve period')}">${PERIODES.map(([k, l]) => `<button type="button" class="chip" data-periode="${k}" aria-pressed="${String(Number(k) === this.periode)}">${l}</button>`).join('')}</div>
@@ -233,6 +269,12 @@ export class ProgressionPage {
       <section class="card" data-prog-entrainement><h3>🎯 ${L('Mon entraînement', 'My training')}</h3>${this.entrainementHtml()}</section>
     </div>`;
     this.el.querySelectorAll('[data-periode]').forEach((b) => b.addEventListener('click', () => { this.periode = Number(b.dataset.periode); this.render(); }));
+    this.el.querySelector('[data-objectif]')?.addEventListener('change', (ev) => {
+      const d = initXp(loadProgress());
+      d.objectif = Number(ev.target.value) || 50;
+      enregistrerXp(d);
+      this.render();
+    });
     this.bindObjectif();
     this.bindRappels();
   }

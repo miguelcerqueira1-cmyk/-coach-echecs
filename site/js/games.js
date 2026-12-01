@@ -538,11 +538,15 @@ export class GamesPage {
           <p class="muted tiny">${L(`Pistes déduites des calculs de Stockfish (${this.prefs.precision} ms par position) et des règles, sans IA.`, `Suggestions derived from Stockfish calculations (${this.prefs.precision} ms per position) and the rules, without AI.`)}</p>
         </div>
       </div>
+      <details class="voir-plus bilan-plus" data-bilan-plus ${this.bilanPlus ?? window.matchMedia?.('(min-width: 721px)').matches ? 'open' : ''}>
+        <summary>${L('Voir plus : rapport détaillé, mon temps, tous les coups', 'See more: detailed report, my time, all moves')}</summary>
       ${this.tempsHtml(g, plies)}
       ${this.reportHtml(g, plies, b, cached)}
       <h3>${L('Coups', 'Moves')}</h3>
       <p class="moves-annot">${plies.map((p) => `<button type="button" class="m ${p.mover === g.color ? 'mine' : ''} ${p.cls ? 'c-' + p.cls.id : ''}" data-ply="${p.i}">${p.i % 2 === 0 ? `${p.i / 2 + 1}.` : ''}${fr(p.san)}${p.cls && p.mover === g.color ? p.cls.mark : ''}</button>`).join(' ')}</p>
+      </details>
     </div>`;
+    box.querySelector('[data-bilan-plus]').addEventListener('toggle', (ev) => { this.bilanPlus = ev.target.open; });
     const bel = box.querySelector('[data-review-board]');
     this.reviewBoard = new Board(bel, { piecesUrl: './pieces/' });
     this.reviewBoard.setOrientation(g.color);

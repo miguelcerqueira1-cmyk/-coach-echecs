@@ -14,7 +14,8 @@ import { trashDrill } from './drills-core.js';
 import { isPro, canOpenFiche, openPaywall, RUSH_GRATUITS } from './pro.js';
 import { prendreDemande } from './demande-entrainement.js';
 import { charger as chargerRush, enregistrer as enregistrerRush, partiesDuJour } from './rush-core.js';
-import { initialiser as initXp, enregistrer as enregistrerXp, niveau, xpDuJour, verifierBadges, BADGES, OBJECTIFS } from './succes-core.js';
+import { svgIcone } from './icones.js';
+import { initialiser as initXp, enregistrer as enregistrerXp, verifierBadges, BADGES } from './succes-core.js';
 import { sons } from './sons.js';
 import { positionsDepart, bilanDepart, charger as chargerDepart, enregistrer as enregistrerDepart } from './depart-core.js';
 import { PuzzleRunner } from './puzzles.js';
@@ -251,8 +252,6 @@ export class TrainingPage {
     const nSort = reelles.filter((x) => x.kind === 'sortie').length;
     const suite = this.prochaineAction();
     const xp = initXp(this.progress);
-    const nv = niveau(xp.total);
-    const duJour = xpDuJour(xp);
     const ctxBadges = {
       lecons: Object.keys(this.progress.cours || {}).length,
       maitrisees: board.fiches.filter((f) => f.pct >= 80).length,
@@ -269,7 +268,6 @@ export class TrainingPage {
       const b = BADGES.find(([id]) => id === nouveaux[0]);
       setTimeout(() => { sons.reussite(); toast(L(`🏅 Nouveau badge : ${b[1]} ${b[2][0]}${nouveaux.length > 1 ? ` (+${nouveaux.length - 1})` : ''}`, `🏅 New badge: ${b[1]} ${b[2][1]}${nouveaux.length > 1 ? ` (+${nouveaux.length - 1})` : ''}`)); }, 300);
     }
-    const nbBadges = Object.keys(xp.badges).length;
     const zone = ['apprendre', 'entrainer', 'reflexes', 'plus'].includes(p.zone) ? p.zone : 'apprendre';
     const tuile = (id, ico, t, sous) => `<button type="button" class="tuile" data-tuile="${id}" aria-pressed="${zone === id}"><span class="tuile-ico" aria-hidden="true">${ico}</span><strong>${t}</strong><span class="small muted">${sous}</span></button>`;
     const parcours = this.parcoursEtat();
@@ -277,32 +275,16 @@ export class TrainingPage {
     this.parcoursEnHaut = parcoursEnHaut;
     this.el.innerHTML = `<div class="train-hub" data-zone-actif="${zone}">
       ${parcoursEnHaut ? this.parcoursHtml(parcours) : ''}
-      <section class="card continuer">
-        <button type="button" class="pro-cta" data-continuer>${L('▶ Continuer', '▶ Continue')}</button>
-        <p class="small"><span class="muted">${L('Prochaine étape :', 'Next step:')}</span> <strong>${esc(suite.label)}</strong></p>
-        <p class="small"><button type="button" class="link-btn" data-jouer-ordi>${L('♟ Ou joue une partie contre l’ordinateur', '♟ Or play a game against the computer')}</button></p>
+      <section class="continuer">
+        <button type="button" class="m-etape" data-continuer>
+          <span class="m-etape-haut"><span class="m-sur">${L('▶ Continuer', '▶ Continue')}</span><span class="m-go">${svgIcone('fleche')}</span></span>
+          <span class="m-etape-titre">${esc(suite.titre || suite.label)}</span>
+          <span class="m-etape-sous">${L('Prochaine étape :', 'Next step:')} ${esc(suite.sous || suite.label)}</span>
+        </button>
+        <p class="small"><button type="button" class="link-btn" data-jouer-ordi>${L('♟ Ou joue une partie contre l’ordinateur', '♟ Or play a game against the computer')}</button> · <a href="#/progression" data-lien-progression>${L('Mes points et badges', 'My points and badges')}</a></p>
       </section>
       ${this.routineHtml(board, next, seen)}
-      <section class="card hub-head" ${parcoursEnHaut && xp.total === 0 ? 'hidden' : ''}>
-        <div class="xp-row">
-          <div class="xp-box" data-xp-niveau><strong>${L(`⭐ Niveau ${nv.n}`, `⭐ Level ${nv.n}`)}</strong> <span class="muted small">${xp.total} XP</span>
-            <div class="xp-bar"><span style="width:${nv.pct}%"></span></div>
-            <span class="tiny muted">${L(`encore ${nv.haut - xp.total} XP pour le niveau ${nv.n + 1}`, `${nv.haut - xp.total} XP to level ${nv.n + 1}`)}</span></div>
-          <div class="xp-box" data-xp-objectif><strong>${L('🎯 Objectif du jour', '🎯 Daily goal')}</strong> <span class="small ${duJour >= xp.objectif ? 'ok-text' : 'muted'}">${duJour} / ${xp.objectif} XP${duJour >= xp.objectif ? ' ✔' : ''}</span>
-            <div class="xp-bar obj"><span style="width:${Math.min(100, Math.round((100 * duJour) / xp.objectif))}%"></span></div>
-            <label class="tiny muted">${L('Objectif', 'Goal')} <select data-objectif>${OBJECTIFS.map((o) => `<option value="${o}" ${o === xp.objectif ? 'selected' : ''}>${o} XP</option>`).join('')}</select></label></div>
-        </div>
-        <details class="badges" data-badges><summary class="small"><strong>${L(`🏅 Mes badges (${nbBadges} / ${BADGES.length})`, `🏅 My badges (${nbBadges} / ${BADGES.length})`)}</strong></summary>
-          <div class="badges-grid">${BADGES.map(([id, ico, nom]) => `<div class="badge-item ${xp.badges[id] ? 'obtenu' : ''}" title="${esc(L(nom[0], nom[1]))}"><span class="badge-ico">${xp.badges[id] ? ico : '🔒'}</span><span class="tiny">${esc(L(nom[0], nom[1]))}</span></div>`).join('')}</div>
-          <p class="tiny muted">${L('Les points (XP) se gagnent en s’entraînant : ligne réussie 10, punition trouvée 10, leçon 20, erreur de partie corrigée 15, problème 5, finale 15.', 'Points (XP) are earned by training: line passed 10, punishment found 10, lesson 20, game mistake fixed 15, puzzle 5, endgame 15.')}</p>
-        </details>
-        <div class="hub-stats">
-          <div><span class="hub-big">🔥 ${board.streak}</span><span class="muted small">${L('jour(s) d’affilée', 'day(s) in a row')}</span></div>
-          ${actifs.map((id) => `<div><span class="hub-big">${board.byRep[id].pct} %</span><span class="muted small">${esc(REPERTOIRES[id].titre)}</span></div>`).join('')}
-          <div><span class="hub-big">${actifs.reduce((a, id) => a + board.byRep[id].due, 0)}</span><span class="muted small">${L('position(s) à revoir', 'position(s) to review')}</span></div>
-        </div>
-      </section>
-      <p class="hub-prog"><a class="btn-like" href="#/progression" data-lien-progression>${L('📈 Ma progression', '📈 My progress')}</a> <span class="muted small">${L('classements, routine et entraînement sur 4 semaines', 'ratings, routine and training over 4 weeks')}</span></p>
+      <div class="hub-head" data-resultats></div>
       <nav class="tuiles" aria-label="${L('Sections de l’entraînement', 'Training sections')}">
         ${tuile('apprendre', '📖', L('Apprendre', 'Learn'), L('leçons pas à pas', 'step-by-step lessons'))}
         ${tuile('entrainer', '📚', L('S’entraîner', 'Practise'), L('de mémoire, mes erreurs', 'from memory, my mistakes'))}
@@ -421,12 +403,6 @@ export class TrainingPage {
       this.runDrill('lignes', plan.ids, { preset: plan.rapide ? { complet: '0', lTemps: 5, lRepet: 1 } : { complet: '0', lTemps: 0, lRepet: 1, apercu: true } });
     }));
     this.el.querySelector('[data-rush]')?.addEventListener('click', () => this.lancerRush());
-    this.el.querySelector('[data-objectif]')?.addEventListener('change', (ev) => {
-      const d = initXp(this.progress);
-      d.objectif = Number(ev.target.value) || 50;
-      enregistrerXp(d);
-      this.renderSetup();
-    });
     this.el.querySelector('[data-depart-go]')?.addEventListener('click', () => this.lancerDepart());
     // Tuiles : une seule section affichée à la fois (choix mémorisé).
     this.el.querySelectorAll('[data-tuile]').forEach((b) => b.addEventListener('click', () => this.montrerZone(b.dataset.tuile)));
@@ -787,9 +763,10 @@ export class TrainingPage {
     const date = jour();
     const lecon = this.prochaineLecon(next, seen);
     const plan = planTheorie(board, this.progress.cours, { peut: canOpenFiche });
-    const theorie = `${lecon ? `<button type="button" class="small-btn primary" data-routine-lecon="${esc(lecon.id)}">${L(`📖 Apprendre : ${esc(lecon.nom)}`, `📖 Learn: ${esc(lecon.nom)}`)}</button>` : ''}${plan.ids.length
+    const theorieLecon = lecon ? `<button type="button" class="small-btn primary" data-routine-lecon="${esc(lecon.id)}">${L(`📖 Apprendre : ${esc(lecon.nom)}`, `📖 Learn: ${esc(lecon.nom)}`)}</button>` : '';
+    const theorieRevision = plan.ids.length
       ? `<button type="button" class="small-btn${lecon ? '' : ' primary'}" data-routine-theorie>${plan.rapide ? L('⚡ Réviser en rythme Blitz (5 s par coup)', '⚡ Review at Blitz pace (5 s per move)') : L(`🔁 Réviser ${plan.ids.length} variante(s) apprise(s) : relire puis jouer`, `🔁 Review ${plan.ids.length} learned line(s): read through, then play`)}</button>`
-      : L('<span class="muted tiny">La révision s’ouvre après ta première leçon.</span>', '<span class="muted tiny">Review opens after your first lesson.</span>')}`;
+      : L('<span class="muted tiny">La révision s’ouvre après ta première leçon.</span>', '<span class="muted tiny">Review opens after your first lesson.</span>');
     const data = charger();
     const profil = profilDe(data);
     if (!profil || this.editRoutine) return this.profilHtml(profil);
@@ -810,18 +787,30 @@ export class TrainingPage {
       <ol class="routine-list">${blocs.map((b, i) => {
         const ok = j.faits.includes(b.id);
         const bloque = b.id === 'blitz' && !blocs.filter((x) => x.id !== 'blitz').every((x) => j.faits.includes(x.id));
-        return `<li class="routine-item ${ok ? 'done' : ''}">
-          <label class="routine-check"><input type="checkbox" data-bloc="${b.id}" ${ok ? 'checked' : ''}> <span><strong>${i + 1}. ${esc(b.titre)}</strong> <span class="muted small">· ${b.min} min</span></span></label>
-          <p class="small">${esc(b.texte)}${bloque ? L(' <span class="muted">(après les blocs 1 à 5)</span>', ' <span class="muted">(after blocks 1 to 5)</span>') : ''}</p>
-          <div class="routine-actions">${b.action === 'problemes' ? `<button type="button" class="small-btn primary" data-routine-problemes>${L(`🧩 Faire les ${b.n || 10} problèmes ici`, `🧩 Do the ${b.n || 10} puzzles here`)}</button><label class="small routine-niveau">${L('Niveau', 'Level')} <select data-routine-niveau>${NIVEAUX.map((n) => `<option value="${n.id}" ${n.id === niveauProblemes(data) ? 'selected' : ''}>${esc(n.nom)}</option>`).join('')}</select></label><label class="small routine-niveau">${L('Chrono', 'Timer')} <select data-routine-chrono>${CHRONOS.map((t) => `<option value="${t}" ${t === chronoProblemes(data) ? 'selected' : ''}>${t ? L(`${t} s par problème`, `${t} s per puzzle`) : L('Sans chrono', 'No timer')}</option>`).join('')}</select></label>` : ''}${b.action === 'theorie' ? theorie : ''}${b.lien ? lien(b.lien) : ''}</div>${b.action === 'theorie' ? this.apprisesHtml(board) : ''}
+        // Une ligne par bloc : case, titre, durée et l'action principale ; le reste au toucher (« Détails »).
+        const principal = b.action === 'problemes'
+          ? `<button type="button" class="small-btn primary" data-routine-problemes>${L(`🧩 Faire les ${b.n || 10} problèmes ici`, `🧩 Do the ${b.n || 10} puzzles here`)}</button>`
+          : b.action === 'theorie' ? (lecon ? theorieLecon : theorieRevision) : b.lien ? lien(b.lien) : '';
+        const reglages = b.action === 'problemes' ? `<label class="small routine-niveau">${L('Niveau', 'Level')} <select data-routine-niveau>${NIVEAUX.map((n) => `<option value="${n.id}" ${n.id === niveauProblemes(data) ? 'selected' : ''}>${esc(n.nom)}</option>`).join('')}</select></label><label class="small routine-niveau">${L('Chrono', 'Timer')} <select data-routine-chrono>${CHRONOS.map((t) => `<option value="${t}" ${t === chronoProblemes(data) ? 'selected' : ''}>${t ? L(`${t} s par problème`, `${t} s per puzzle`) : L('Sans chrono', 'No timer')}</option>`).join('')}</select></label>` : '';
+        const second = b.action === 'theorie' && lecon ? theorieRevision : b.action !== 'theorie' && b.action && b.lien ? lien(b.lien) : '';
+        return `<li class="routine-item ${ok ? 'done' : ''}" data-routine-item="${b.id}">
+          <div class="routine-ligne">
+            <label class="routine-check"><input type="checkbox" data-bloc="${b.id}" ${ok ? 'checked' : ''}> <span><strong>${i + 1}. ${esc(b.titre)}</strong> <span class="muted small">· ${b.min} min</span></span></label>
+            ${principal ? `<div class="routine-actions">${principal}</div>` : ''}
+          </div>
+          <details class="routine-detail" data-routine-detail="${b.id}"><summary class="small">${L('Détails', 'Details')}</summary>
+            <p class="small">${esc(b.texte)}${bloque ? L(' <span class="muted">(après les blocs 1 à 5)</span>', ' <span class="muted">(after blocks 1 to 5)</span>') : ''}</p>
+            ${reglages || second ? `<div class="routine-actions">${reglages}${second}</div>` : ''}${b.action === 'theorie' ? this.apprisesHtml(board) : ''}
+          </details>
         </li>`;
       }).join('')}</ol>
-      <h3>${L('Le soir : mes 3 chiffres', 'In the evening: my 3 numbers')}</h3>
+      <details class="routine-soir" data-routine-soir><summary class="small"><strong>${L('Le soir : mes 3 chiffres', 'In the evening: my 3 numbers')}</strong></summary>
       <div class="routine-suivi">${Object.entries(SUIVI).map(([k, d]) => `<label>${esc(d.label)} <input type="number" inputmode="numeric" min="${d.min}" max="${d.max}" data-suivi="${k}" value="${j[k] ?? ''}"></label>`).join('')}</div>
       <details class="routine-hist"><summary class="small">${L('Mes 7 derniers jours', 'My last 7 days')}</summary>
         <table class="routine-table"><thead><tr><th>${L('Jour', 'Day')}</th><th>${L('Blocs', 'Blocks')}</th><th>${L('Menaces ratées', 'Missed threats')}</th><th>Blitz</th><th>${L('Au temps', 'On time')}</th><th>${L('Problèmes', 'Puzzles')}</th></tr></thead>
         <tbody>${hist.map((h) => `<tr><td>${esc(new Date(`${h.date}T12:00:00`).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric' }))}</td><td>${h.faits}/${h.total}</td><td>${v(h.menaces)}</td><td>${v(h.blitz)}</td><td>${v(h.temps)}</td><td>${h.problemes == null ? '—' : `${h.problemes}/10`}</td></tr>`).join('')}</tbody></table>
         <p class="muted tiny">${L('Les chiffres qui comptent : les menaces ratées et les Blitz perdus au temps. S’ils baissent sur 2 à 3 semaines, tu progresses.', 'The numbers that matter: missed threats and Blitz games lost on time. If they go down over 2 to 3 weeks, you are improving.')}</p>
+      </details>
       </details>
     </details>`;
   }
@@ -832,7 +821,13 @@ export class TrainingPage {
     if (!el) return;
     el.querySelector('[data-routine-edit]')?.addEventListener('click', (ev) => { ev.preventDefault(); this.editRoutine = true; this.renderSetup(); });
     const date = jour();
-    el.addEventListener('toggle', () => { this.routineFermee = !el.open; });
+    el.addEventListener('toggle', (ev) => { if (ev.target === el) this.routineFermee = !el.open; });
+    this.detailsOuverts ??= new Set();
+    el.querySelectorAll('[data-routine-detail], [data-routine-soir]').forEach((d) => {
+      const k = d.dataset.routineDetail || 'soir';
+      d.open = this.detailsOuverts.has(k);
+      d.addEventListener('toggle', (ev) => { ev.stopPropagation(); if (d.open) this.detailsOuverts.add(k); else this.detailsOuverts.delete(k); });
+    });
     el.querySelectorAll('[data-bloc]').forEach((c) => c.addEventListener('change', () => {
       enregistrer(cocher(charger(), date, c.dataset.bloc, c.checked));
       this.renderSetup();

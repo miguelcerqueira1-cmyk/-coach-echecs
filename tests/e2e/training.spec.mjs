@@ -203,6 +203,9 @@ test('Accueil Entraînement sur téléphone @mobile : modules et progression lis
   await setup(page, { prefs: { rep: 'gd', source: 'fiches' } });
   await page.goto('./#/entrainement');
   await expect(page.locator('[data-routine]')).toBeVisible();
+  // Allégé : points et badges dans Profil ; détail des blocs de la routine replié.
+  await expect(page.locator('#page-entrainement [data-xp-niveau]')).toHaveCount(0);
+  await expect(page.locator('[data-routine-detail]').first()).not.toHaveAttribute('open', '');
   await page.click('[data-tuile="entrainer"]');
   await openAll(page);
   await expect(page.locator('.dash-row').first()).toBeVisible();
@@ -364,9 +367,12 @@ test('Ma routine du jour : blocs à cocher (gardés), suivi du soir, théorie pr
   expect([1, 6]).toContain(n);
   await r.locator('[data-bloc]').first().check();
   await expect(page.locator('[data-routine] .routine-prog')).toHaveText(`1 / ${n}`);
+  // « Le soir : mes 3 chiffres » est replié : il s'ouvre d'un toucher.
+  await page.click('[data-routine-soir] > summary');
   await page.fill('[data-suivi="problemes"]', '7');
   await page.locator('[data-suivi="problemes"]').blur();
   await page.reload();
+  await page.click('[data-routine-soir] > summary');
   await expect(page.locator('[data-routine] .routine-prog')).toHaveText(`1 / ${n}`);
   await expect(page.locator('[data-suivi="problemes"]')).toHaveValue('7');
   await page.locator('[data-routine] .routine-hist summary').click();
@@ -384,7 +390,8 @@ test('Ma routine du jour : blocs à cocher (gardés), suivi du soir, théorie pr
   });
   await page.reload();
   await expect(page.locator('[data-routine-theorie]')).toContainText('relire puis jouer');
-  // Mes variantes apprises : nom, ECO, coups en notation française, revoir la leçon.
+  // Mes variantes apprises : nom, ECO, coups en notation française, revoir la leçon (dans « Détails » du bloc Théorie).
+  await page.click('[data-routine-detail="theorie"] > summary');
   await page.click('[data-appris] summary');
   await expect(page.locator('[data-appris]')).toContainText('Mes variantes apprises (1)');
   await expect(page.locator('[data-appris] .appris-coups')).toContainText('1. d4 d5 2. c4');
@@ -413,6 +420,8 @@ test('Routine : 10 problèmes Lichess dans l’appli (dernier coup adverse, coup
   await page.goto('./#/entrainement');
   const btn = page.locator('[data-routine-problemes]');
   if (!(await btn.count())) test.skip(true, 'dimanche : pas de bloc tactique');
+  // Niveau et chrono : dans « Détails » du bloc (liste courte).
+  await page.click('[data-routine-detail="tactique"] > summary');
   await page.selectOption('[data-routine-niveau]', 'easier');
   await page.selectOption('[data-routine-chrono]', '15');
   await page.reload();
@@ -596,7 +605,6 @@ test('Test de départ : 5 positions, un essai chacune, bilan avec les variantes 
   await page.goto('./#/entrainement');
   const suite = page.locator('.continuer');
   await expect(suite).toContainText('Test de départ');
-  await expect(page.locator('[data-xp-niveau]')).toContainText('Niveau 1');
   await suite.locator('[data-continuer]').click();
   await expect(page.locator('#page-entrainement [data-drill="examen"]')).toBeVisible();
   const sq = (s) => page.locator(`#page-entrainement [data-sq="${s}"]`);
@@ -622,9 +630,11 @@ test('Test de départ : 5 positions, un essai chacune, bilan avec les variantes 
   const d = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:depart-v1')));
   expect(d.total).toBe(5);
   expect(d.ok).toBeGreaterThanOrEqual(4);
-  // Points gagnés (5 par bonne réponse) : visibles dans l'objectif du jour.
-  await expect(page.locator('[data-xp-objectif]')).toContainText(`${d.ok * 5} / 50 XP`);
   await expect(page.locator('.continuer')).not.toContainText('Test de départ');
+  // Points gagnés (5 par bonne réponse) : visibles dans Profil (objectif du jour, niveau).
+  await page.click('[data-lien-progression]');
+  await expect(page.locator('[data-xp-niveau]')).toContainText('Niveau 1');
+  await expect(page.locator('[data-xp-objectif]')).toContainText(`${d.ok * 5} / 50 XP`);
 });
 
 test('Leçon Caro-Kann : « 💡 Pourquoi ce coup ? » sous l’échiquier, coup par coup', async ({ page }) => {

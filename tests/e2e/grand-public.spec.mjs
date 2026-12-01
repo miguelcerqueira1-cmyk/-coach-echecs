@@ -193,7 +193,8 @@ test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation
   await expect(page.locator('.tour-bulle')).toContainText('1 / 7');
   await expect(page.locator('[data-routine]')).not.toHaveAttribute('open', ''); // routine repliée, en complément
   await expect(page.locator('[data-routine-debutant]')).toContainText('Commence par l’étape en cours');
-  await expect(page.locator('[data-continuer]').locator('xpath=..')).toContainText('Parcours débutant : étape 1 / 9, Pièce en prise');
+  await expect(page.locator('[data-continuer]')).toContainText('Pièce en prise');
+  await expect(page.locator('[data-continuer]')).toContainText('Parcours débutant · étape 1 sur 9');
   await expect(page.locator('.hub-head')).toBeHidden(); // rien fait encore : pas de XP, badges ni compteurs à 0
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:reglages:v1'))).level).toBe('debutant');
   await page.click('.tour-bulle [data-tour-passer]');

@@ -99,12 +99,13 @@
         <button id="btn-new" type="button">Nouvelle partie</button>
         <button id="btn-undo" type="button">Annuler</button>
         <button id="btn-flip" type="button">Retourner</button>
-        <button id="btn-brouillon" type="button" title="Essayer des coups sans modifier la partie">🧪 Brouillon</button>
-        <button id="btn-deeper" type="button">Analyser davantage</button>
-        <button id="btn-explain" type="button">Expliquer</button>
-        <button id="btn-bilan" type="button">📋 Bilan de la partie</button>
-        <button id="btn-import" type="button">Importer</button>
-        <button id="btn-export" type="button">Exporter</button>
+        <button id="btn-brouillon" type="button" class="outil-plus" title="Essayer des coups sans modifier la partie">🧪 Brouillon</button>
+        <button id="btn-deeper" type="button" class="outil-plus">Analyser davantage</button>
+        <button id="btn-explain" type="button" class="outil-plus">Expliquer</button>
+        <button id="btn-bilan" type="button" class="outil-plus">📋 Bilan de la partie</button>
+        <button id="btn-import" type="button" class="outil-plus">Importer</button>
+        <button id="btn-export" type="button" class="outil-plus">Exporter</button>
+        <button id="btn-outils" type="button" class="outils-toggle" aria-expanded="false">Plus d’outils ▾</button>
       </nav>
       <form id="notation-form" class="notation" autocomplete="off">
         <label for="notation-input">Saisir un coup</label>
@@ -118,6 +119,7 @@
     <section class="side-col">
       <article id="advice" class="card advice" aria-live="polite"></article>
       <article id="optimal" class="card optimal" aria-live="polite"></article>
+      <button id="btn-stats" type="button" class="stats-toggle" aria-expanded="false">Voir les statistiques (Lichess, maîtres, élite) ▾</button>
       <article class="card moves-card">
         <div class="moves-head">
           <h2>Coups joués</h2>
