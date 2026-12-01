@@ -172,7 +172,8 @@ couleurs d'un échiquier de club.
   **Animations de « Commencer » à choisir** (`transitions.js`, `?anim=a|b|c`, « a » par défaut, aucune si « réduire les
   animations ») : A appui discret + fondu ; B vague diagonale de cases crème / vert depuis le bouton ; C expansion de la
   surface crème. Aperçu hors appli : `site/apercu/animations.html` (non pré-caché, ignoré par sw.js) + 3 GIF envoyés.
-  **En attente : le choix A, B ou C de l'utilisatrice** → garder la variante choisie seule, retirer les autres et l'aperçu.
+  **Choix de l'utilisatrice : variante B (échiquier)** → seule gardée (`transitionEchiquier`), A, C, `?anim=` et la page
+  d'aperçu retirés. Rappel de sa demande : garder la structure de base (questionnaire des nouveaux joueurs via « Commencer »).
 - **Prochaines étapes du design** : retours de l'utilisatrice sur l'appli refaite, retouches ; puis chantier 2
   (désencombrer). Règles de design stables : CLAUDE.md.
 - Réseau : Pinterest autorisé dans l'environnement (pin.it, api.pinterest.com, pinterest.com, www/fr.pinterest.com,

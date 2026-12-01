@@ -2,13 +2,13 @@
 // en-tête (logo, nom, slogan ; panier → boutique = fenêtre Pro avec le tableau des forfaits), encadré vert
 // « Mes ouvertures » (Choisir / Modifier), puis 4 boutons crème : Commencer (questionnaire pour un nouveau
 // visiteur, sinon « Ta prochaine étape »), Jouer contre l'ordinateur, Résoudre ce problème (défi du piège
-// de la Partie viennoise), Parcourir les ouvertures (« Je découvre »). Transitions de « Commencer » : transitions.js.
+// de la Partie viennoise), Parcourir les ouvertures (« Je découvre »). Animation de « Commencer » : transitions.js.
 import { langue } from './i18n.js';
 import { aChoisi, choisis, resume } from './mon-repertoire.js';
 import { demanderEntrainement } from './demande-entrainement.js';
 import { openPaywall } from './pro.js';
 import { svgIcone } from './icones.js';
-import { transition, varianteChoisie } from './transitions.js';
+import { transitionEchiquier } from './transitions.js';
 
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -54,7 +54,7 @@ export class MaisonPage {
       this.enCours = true;
       // Nouveau visiteur : le questionnaire (règles, ouvertures, routine) ; sinon la prochaine étape.
       const aller = () => (aChoisi() ? demanderEntrainement({ type: 'continuer' }) : (location.hash = '#/ouvertures'));
-      transition(varianteChoisie(), commencer, aller).finally(() => { this.enCours = false; });
+      transitionEchiquier(commencer, aller).finally(() => { this.enCours = false; });
     });
     q('[data-m-jouer]').addEventListener('click', () => { location.hash = '#/entrainement/jouer'; });
     q('[data-m-probleme]').addEventListener('click', () => { location.hash = PROBLEME; });

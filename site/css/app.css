@@ -1311,12 +1311,11 @@ body[data-page="maison"] .foot { display: none; } /* mentions et liens légaux :
   .tabs a[aria-current="page"] .ico-svg { background: var(--sage); border-radius: 999px; padding: 3px 14px; box-sizing: content-box; }
 }
 @media (prefers-reduced-motion: reduce) { .m-bouton { transition: none; } }
-/* Transitions de « Commencer » (js/transitions.js) */
+/* Animation « échiquier » de « Commencer » (js/transitions.js) */
 .transition-voile { position: fixed; inset: 0; z-index: 200; pointer-events: auto; overflow: hidden; }
 .transition-case { position: absolute; display: block; }
 .transition-case.clair { background: #EFEBDD; }
 .transition-case.fonce { background: #7A9A6C; }
-.transition-surface { position: absolute; display: block; background: #F5F1E8; }
 /* Carte verte « Continuer » de S'entraîner (training.js) */
 .m-etape { display: flex; flex-direction: column; gap: 10px; width: 100%; text-align: left; text-decoration: none; background: var(--accent); color: var(--accent-contrast);
   border: 0; border-radius: 24px; padding: 20px; min-height: 0; font: inherit; cursor: pointer; }

@@ -458,24 +458,22 @@ test('Accueil : en-tête, encadré « Mes ouvertures », 4 boutons crème et leu
   await m.locator('[data-m-decouvrir]').click();
   await expect(page).toHaveURL(/#\/decouvrir$/);
   await page.goto('./#/maison');
-  // « Commencer », nouveau visiteur : le questionnaire (variante d'animation par défaut).
+  // « Commencer », nouveau visiteur : le questionnaire (après l'animation échiquier).
   await m.locator('[data-m-commencer]').click();
   await expect(page).toHaveURL(/#\/ouvertures$/);
   await expect(page.locator('#page-ouvertures [data-regles-q]')).toBeVisible();
 });
 
-test('Accueil : « Commencer » avec les 3 animations mène à la prochaine étape ; animations réduites respectées', async ({ page, browser }) => {
+test('Accueil : « Commencer » (animation échiquier) mène à la prochaine étape ; animations réduites respectées', async ({ page, browser }) => {
   await setup(page, { existant: true });
-  for (const v of ['a', 'b', 'c']) {
-    await page.goto(`./?anim=${v}#/maison`);
-    await page.locator('#page-maison [data-m-commencer]').click();
-    await expect(page).toHaveURL(/#\/entrainement$/);
-    await expect(page.locator('.transition-voile')).toHaveCount(0);
-    await expect(page.locator('#page-entrainement')).toBeVisible();
-  }
+  await page.goto('./#/maison');
+  await page.locator('#page-maison [data-m-commencer]').click();
+  await expect(page).toHaveURL(/#\/entrainement$/);
+  await expect(page.locator('.transition-voile')).toHaveCount(0);
+  await expect(page.locator('#page-entrainement')).toBeVisible();
   const ctx = await browser.newContext({ reducedMotion: 'reduce' });
   const p2 = await ctx.newPage();
-  await p2.goto('./?anim=b#/maison');
+  await p2.goto('./#/maison');
   await p2.locator('#page-maison [data-m-commencer]').click();
   await expect(p2).toHaveURL(/#\/ouvertures$/);
   expect(await p2.locator('.transition-case').count()).toBe(0);

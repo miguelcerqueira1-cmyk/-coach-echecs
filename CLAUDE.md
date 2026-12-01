@@ -96,8 +96,7 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/mon-repertoire.js        Ouvertures choisies (`coach-echecs:mon-repertoire`), filtrerData
   js/choix.js                 Choix des ouvertures (1er lancement : « Tu connais les règles ? », puis ouvertures, routine)
   js/maison.js                Accueil unique (#/maison ; #/accueil y renvoie) : fond vert, logo + slogan + panier (boutique =
-                              fenêtre Pro), encadré « Mes ouvertures », 4 boutons crème ; js/transitions.js (animations A/B/C)
-  apercu/animations.html      Page d'aperçu hors appli (comparaison des animations de « Commencer », ?anim=a|b|c)
+                              fenêtre Pro), encadré « Mes ouvertures », 4 boutons crème ; js/transitions.js (animation « échiquier »)
   js/decouvrir.js / decouvrir-core.js  Explorateur « Je découvre » (#/decouvrir) : coups expliqués (Pourquoi) + noms ECO
   js/icones.js                Icônes au trait (SVG) : remplace à l'affichage les émojis des textes (émoji gardé, masqué)
   fonts/                      Inter + Playfair Display (woff2 locaux, OFL)
