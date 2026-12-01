@@ -127,7 +127,9 @@ couleurs d'un échiquier de club.
   - Bilan de Mes parties : rapport détaillé, mon temps et la liste des coups dans « Voir plus » (`data-bilan-plus`,
     ouvert d'office sur ordinateur) ; restent visibles : ouverture, courbe, échiquier, bilan, moments clés, erreurs, pistes.
   - Tests : e2e adaptés (détails à ouvrir, points dans Profil) + test @mobile « Moteur allégé » ; parties exemples
-    Élite : la liste reste ouverte quand le panneau se redessine. 196 unitaires + 112 e2e au vert. **Mis en ligne.**
+    Élite : la liste reste ouverte quand le panneau se redessine. 196 unitaires + 112 e2e au vert. **Mis en ligne (commit 7ad604f, Pages OK)** ; contrôle du site publié : 22 tests
+    OK, seul « @online import Chess.com réel » en échec (« Chess.com injoignable (réseau) », 2 essais à 14 h 13 et 14 h 18 UTC) :
+    problème de réseau Chess.com ↔ GitHub, pas du code ; à revérifier au prochain déploiement.
   Suite : point avec l’utilisatrice (ses retours sur le téléphone), puis chantier 3 (explorateur « Je découvre »).
 - **Prochaines étapes du design** : retours de l'utilisatrice sur l'appli refaite, retouches ; puis chantier 2
   (désencombrer). Règles de design stables : CLAUDE.md.
