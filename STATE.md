@@ -16,7 +16,7 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
 - L'utilisatrice autorise à enchaîner liste → fiches → Pourquoi → tests → publication sans attendre sa validation
   (résumé simple ensuite) ; elle donne son « continue » entre deux ouvertures (parfois « les 2 / 3 suivantes »,
   ou une heure précise via une tâche programmée).
-- **Publication** : tout est sur `main` et en ligne. Dernière mise en ligne vérifiée : choix des ouvertures en 2 étapes Blancs / Noirs (commit 0462199, deploy.yml réussi le 2026-12-01 vers 10 h 17, heure française, tests iPhone compris).
+- **Publication** : tout est sur `main` et en ligne. Dernière mise en ligne vérifiée : corrections de la revue « avant sortie » (commit 3f2335f, deploy.yml réussi le 2026-12-01 vers 11 h 12, heure française, tests iPhone compris).
 - **Compteurs** : **574 fiches** vérifiées par Stockfish (profondeur 18), toutes traduites ; « Pourquoi » complets
   pour les 29 répertoires (FR + EN, contrôlés par verifie-pourquoi en CI).
 - **Décision prise (2026-11-28)** : la fiche Smith-Morra sm-siberien (6…Dc7 7.De2) reste telle quelle (choix de
