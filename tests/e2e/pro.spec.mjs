@@ -16,7 +16,7 @@ async function setup(page, { pro = false } = {}) {
 
 test('formule gratuite : marque, 3 variantes ouvertes, contenu Pro verrouillé, fenêtre Pro', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await expect(page.locator('h1')).toHaveText('BlitzRefute');
   await expect(page.locator('#plan-pill')).toHaveText('Gratuit');
   await expect(page.locator('#btn-pro')).toBeVisible();

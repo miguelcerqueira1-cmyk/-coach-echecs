@@ -179,7 +179,7 @@ test('Mes parties : revenir sur Moteur pendant une analyse ne bloque pas le calc
   await page.evaluate(() => { window.__coach.games.prefs.precision = 800; });
   await page.locator('.game-card').first().locator('[data-analyse]').click();
   await page.waitForTimeout(500);
-  await page.click('.tabs a[data-page=moteur]');
+  await page.evaluate(() => { location.hash = '#/moteur'; });
   await page.waitForFunction(() => {
     const s = window.__coach.state;
     return s.analysis.status === 'ready' && s.game.isCurrent(s.analysis.advice.token);
@@ -200,7 +200,7 @@ test('Bilan de la partie de l’échiquier : analyse Stockfish et pistes sur la 
       sessionStorage.setItem('e2e-init', '1');
     }
   });
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await page.waitForFunction(() => window.__coach?.engine.state === 'ready', null, { timeout: 60000 });
   for (const m of ['d4', 'd5', 'c4', 'e6', 'Nc3', 'Nf6', 'Bg5', 'Be7']) {
     await page.fill('#notation-input', m);
@@ -225,7 +225,7 @@ test('rapport détaillé : erreur expliquée avec la suite du moteur, bon coup, 
       sessionStorage.setItem('e2e-init', '1');
     }
   });
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await page.waitForFunction(() => window.__coach?.engine.state === 'ready', null, { timeout: 60000 });
   for (const m of ['f3', 'e5', 'g4', 'Qh4#']) {
     await page.fill('#notation-input', m);
@@ -306,7 +306,7 @@ test('bilan : moment clé « avantage donné » avec l’évaluation, puis « Re
       sessionStorage.setItem('e2e-init', '1');
     }
   });
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await page.waitForFunction(() => window.__coach?.engine.state === 'ready', null, { timeout: 60000 });
   for (const m of ['e4', 'e5', 'Qh5', 'Nc6', 'Qxe5+', 'Nxe5']) {
     await page.fill('#notation-input', m);

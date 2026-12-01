@@ -63,7 +63,7 @@ const play = async (page, moves) => {
 
 test('Élite : bloc du Coup optimal, table, parties exemples ouvertes sur l’échiquier, position absente', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   const panel = page.locator('#optimal');
   const block = panel.locator('.elite-block');
   await expect(block).toContainText('Élite blitz/rapide');
@@ -134,7 +134,7 @@ test('Élite : colonne Statistiques et arbre du Répertoire (présente, absente,
 
 test('Élite : règle de couleur (⚙) — seulement les parties où le joueur du top a notre camp', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await play(page, ['d4', 'd5', 'c4']);
   const data = JSON.parse(dataset);
   const fen = fenAfter(['d4', 'd5', 'c4']);
@@ -161,7 +161,7 @@ test('Élite : règle de couleur demandée sur un fichier publié avant l’opti
   try {
     await setup(page);
     await page.addInitScript(() => localStorage.setItem('coach-echecs:reglages:v1', JSON.stringify({ budget: 'rapide', autoExplain: false, eliteCamp: true })));
-    await page.goto('./');
+    await page.goto('./#/moteur');
     await play(page, ['d4', 'd5', 'c4']);
     await expect(page.locator('#optimal .elite-block .elite-absent')).toContainText('Règle de couleur indisponible');
     await expect(page.locator('#optimal .mv-elite')).toHaveCount(0);
@@ -173,7 +173,7 @@ test('Élite : règle de couleur demandée sur un fichier publié avant l’opti
 
 test('Élite : jeu de données non publié, affiché comme tel', async ({ page }) => {
   await setup(page, { elite: 'absent' });
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await expect(page.locator('#optimal .elite-block')).toContainText('Jeu de données Élite non publié');
   await page.goto('./#/repertoire');
   await expect(page.locator('.rep-table tbody tr[data-id]').first().locator('[data-label="Statistiques"]')).toContainText('Élite : jeu de données non publié');
@@ -184,7 +184,7 @@ test('Élite : branche donnees-elite d’abord (fraîcheur affichée), puis repl
   live.meta.generatedAt = new Date(Date.now() - 12 * 60000).toISOString();
   const calls = [];
   await setup(page, { live: JSON.stringify(live), calls });
-  await page.goto('./');
+  await page.goto('./#/moteur');
   const block = page.locator('#optimal .elite-block');
   await expect(block.locator('.elite-fresh')).toContainText('Mis à jour il y a 12 min');
   await expect(block.locator('.elite-fresh')).toContainText('mise à jour continue (branche donnees-elite)');

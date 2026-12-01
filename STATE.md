@@ -14,7 +14,8 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
   **Chantier en cours : plan « vu par un débutant » en 6 étapes (détail ci-dessous) ; plan TERMINÉ (étapes 1, 2, 4, 5, 6 en ligne ; étape 3
   retirée en attendant le nouveau domaine).** Suite : à décider avec l'utilisatrice (voir « Pistes » en bas de l'étape 6). Autres pistes : variantes perso, partie B du plan après la micro-entreprise). Méthode et outils : § « Session des 27–28/11 » ci-dessous.
 - **CHANTIER EN COURS (2026-12-01) : refonte du design, puis désencombrement** — détail dans « Plan après les retours
-  des testeurs » ci-dessous. Étape en cours : **maquette** (4 écrans de téléphone) à faire valider AVANT de toucher l'appli.
+  des testeurs » ci-dessous. **Refonte appliquée à toute l'appli et mise en ligne** (voir « Refonte : avancement ») ;
+  suite : retours de l'utilisatrice, puis chantier 2 (désencombrer).
 - L'utilisatrice autorise à enchaîner liste → fiches → Pourquoi → tests → publication sans attendre sa validation
   (résumé simple ensuite) ; elle donne son « continue » entre deux ouvertures (parfois « les 2 / 3 suivantes »,
   ou une heure précise via une tâche programmée).
@@ -76,10 +77,38 @@ couleurs d'un échiquier de club.
   5 Exercice Rush (vies, score, chrono, mat Dxf7#). Couleurs : crème #F5F1E8, vert forêt #1B4332, sauge clair #E3EADF,
   texte #1F2A24 / #5E6B63, bordures #E4DED2 ; échiquier #EFEBDD / #7A9A6C (cases marquées #D6E4B4 / #9DBB7E) ;
   Playfair Display (titres) + Inter. Mode sombre pas encore dessiné. En attente de l'avis de l'utilisatrice.
-- **Prochaines étapes du design** : 1. avis de l'utilisatrice (et de ses amis) sur la maquette, ajustements ; 2. dessiner
-  le mode sombre « vert nuit » ; 3. appliquer à toute l'appli (variables CSS des thèmes, polices, icônes SVG locales à la
-  place des émojis, barre d'onglets en bas sur téléphone, nouvel écran Accueil, écran de démarrage, échiquier vert / crème
-  par défaut ; garder les autres thèmes en option) ; puis chantier 2 (désencombrer). Règles de design stables : CLAUDE.md.
+- **Maquette VALIDÉE telle quelle (2026-12-01)** ; choix de l'utilisatrice pour l'application : **une seule mise en ligne
+  à la fin** (tout sur la branche de travail d'abord) ; mode sombre « vert nuit » ajouté **et anciens thèmes gardés** dans
+  les Réglages ; le Moteur s'ouvre par l'action ronde « Jouer » de l'Accueil (et l'analyse depuis Mes parties) : barre du
+  bas Accueil · Apprendre (Répertoire + leçons) · S'entraîner · Mes parties · Profil (progression + réglages).
+  Avancement de l'application : voir « Refonte : avancement » juste en dessous.
+- **Refonte : avancement (2026-12-01)** — appliquée à toute l'appli sur la branche de travail :
+  1. **Thèmes** : `foret` (clair, défaut : crème #F5F1E8, vert forêt #1B4332, sauge #E3EADF) et `nuit` (« vert nuit »,
+     fond #0F1A15, accent sauge #A7C4A0) ; anciens thèmes Nuit néon / Sombre classique / Clair gardés dans les Réglages ;
+     échiquier `foret` (#EFEBDD / #7A9A6C) et `foret-nuit`. Réglages d'avant la refonte : passage unique au thème Forêt
+     (`migrerDesign`, champ `design: 2` dans `reglages:v1` ; même règle dans le script de tête d'index.html). Polices
+     Inter + Playfair Display en local (`site/fonts/`, OFL), titres h1–h3 à empattements ; boutons principaux en pilule.
+  2. **Icônes** : `js/icones.js` dessine ~100 émojis en icônes au trait (SVG, couleur du texte) au moment de
+     l'affichage (MutationObserver lancé après la traduction) ; l'émoji reste dans le DOM, masqué (tests, traduction,
+     lecteurs d'écran inchangés). Pas d'icône dans les `<option>` (menus natifs).
+  3. **Navigation** : 5 onglets Accueil · Apprendre (#/repertoire) · S'entraîner · Mes parties · Profil (#/progression),
+     en haut sur ordinateur, **barre fixe en bas sur téléphone (≤ 720 px)** ; plus d'onglet Moteur (action « Jouer »
+     de l'Accueil, lien de la présentation, analyse depuis Mes parties). Nouvel **écran Accueil `#/maison`** (`maison.js`) :
+     page par défaut (adresse sans page, appli installée : `start_url ./#/maison`), arrivée après le choix des
+     ouvertures ; « Bonjour » + date, série de jours, problèmes réussis, maîtrise moyenne, carte « Ta prochaine étape »
+     (= `prochaineAction()` de l'Entraînement, avec `titre` / `sous`), actions Jouer (Moteur) · Apprendre (zone
+     Apprendre de l'Entraînement) · Rush · Répertoire, « Tes ouvertures » avec maîtrise. Nouvelles demandes
+     d'entraînement `{ type: 'rush' }` et `{ type: 'zone', zone }`. Page vue « maison » comptée (stats.js + Worker).
+  4. **Écran de démarrage** : le haut de la présentation (#/accueil, 1re visite) devient le plein écran vert de la
+     maquette (Cavalier, « Maîtrise tes ouvertures. Punis les pièges. », Commencer gratuitement / Jouer contre
+     l'ordinateur / Analyser une position). Pas de diaporama « 01 / 03 » (une seule page, rien qui bloque).
+  5. Tests : `tests/unit/design.test.mjs` ; e2e : `goto('./')` → `./#/moteur`, onglet Moteur → adresse, nouveau test
+     @mobile « écran Accueil et barre d'onglets en bas » ; captures de la présentation refaites. 196 unitaires +
+     111 e2e au vert (local, Chromium) ; débordement de « Ma progression » sur téléphone corrigé au passage.
+  **Mis en ligne le 2026-12-01** (une seule fois, choix de l'utilisatrice). À faire ensuite : avis de l'utilisatrice
+  sur téléphone, retouches ; puis chantier 2 (désencombrer, Entraînement d'abord).
+- **Prochaines étapes du design** : retours de l'utilisatrice sur l'appli refaite, retouches ; puis chantier 2
+  (désencombrer). Règles de design stables : CLAUDE.md.
 - Réseau : Pinterest autorisé dans l'environnement (pin.it, api.pinterest.com, pinterest.com, www/fr.pinterest.com,
   i.pinimg.com) le 2026-12-01 à la demande de l'utilisatrice. Les modèles : pins 1086282372658872297,
   286260120063416269, 1136947868464691758 (images i.pinimg.com en 736x).

@@ -33,7 +33,7 @@ const waitAdvice = (page) => page.waitForFunction(() => {
 }, null, { timeout: 120000 });
 
 test('manifeste : nom, portée relative, icônes servies', async ({ page, request }) => {
-  await page.goto('./');
+  await page.goto('./#/moteur');
   const href = await page.locator('link[rel="manifest"]').evaluate((l) => l.href);
   const res = await request.get(href);
   expect(res.ok()).toBe(true);
@@ -58,7 +58,7 @@ test('hors connexion : Moteur (Stockfish), Répertoire et Entraînement après u
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await expect(page.locator('#engine-pill')).toHaveText('Moteur prêt', { timeout: 60000 });
   await swReady(page);
   const names = await page.evaluate(() => caches.keys());
@@ -114,7 +114,7 @@ test('nouvelle version : bandeau « Recharger », mise à jour appliquée', asyn
   const original = readFileSync(file, 'utf8');
   try {
     await setup(page);
-    await page.goto('./');
+    await page.goto('./#/moteur');
     await swReady(page);
     const before = await page.evaluate(() => caches.keys());
     await expect(page.locator('.pwa-update')).toHaveCount(0);

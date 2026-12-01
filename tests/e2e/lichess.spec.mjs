@@ -60,7 +60,7 @@ test('Coup optimal : Stockfish local, Cloud Eval et meilleur % de victoire avec 
   const calls = [];
   await mockLichess(page, { explorerCalls: calls });
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitEngine(page);
   const panel = page.locator('#optimal');
   await expect(panel).toContainText('Meilleur coup — Stockfish');
@@ -93,7 +93,7 @@ test('Coup optimal : Stockfish local, Cloud Eval et meilleur % de victoire avec 
 test('Coup optimal : position absente du cache, explorateur sans jeton, erreur explicite', async ({ page }) => {
   await mockLichess(page, { cloud: 'absent', explorerStatus: 401 });
   await setup(page, { token: '' });
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitEngine(page);
   const panel = page.locator('#optimal');
   await expect(panel.locator('[data-lichess-connect]')).toContainText('Se connecter avec Lichess');
@@ -106,14 +106,14 @@ test('Coup optimal : position absente du cache, explorateur sans jeton, erreur e
 test('navigation entre les pages @smoke : la partie et l’analyse sont conservées', async ({ page }) => {
   await mockLichess(page);
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitEngine(page);
   await page.fill('#notation-input', 'e4');
   await page.press('#notation-input', 'Enter');
   await page.click('.tabs a[data-page=repertoire]');
   await expect(page.locator('#page-repertoire')).toBeVisible();
   await expect(page.locator('#page-moteur')).toBeHidden();
-  await page.click('.tabs a[data-page=moteur]');
+  await page.evaluate(() => { location.hash = '#/moteur'; });
   const moves = await page.evaluate(() => window.__coach.state.game.moves.map((m) => m.san));
   expect(moves).toEqual(['e4']);
 });
@@ -367,7 +367,7 @@ test('Répertoire sur téléphone @mobile : cartes lisibles, pas de défilement 
 test('@online Cloud Eval réel depuis le site publié', async ({ page }) => {
   test.skip(!process.env.ONLINE, 'uniquement en ligne');
   await setup(page, { token: '' });
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitEngine(page);
   await expect(page.locator('#optimal')).toContainText(/prof\. \d+/, { timeout: 30000 });
   const cloud = await page.evaluate(() => window.__coach.optimal.cloud);
@@ -377,7 +377,7 @@ test('@online Cloud Eval réel depuis le site publié', async ({ page }) => {
 test('@online Opening Explorer réel avec jeton personnel (CORS depuis le site publié)', async ({ page }) => {
   test.skip(!process.env.ONLINE || !process.env.LICHESS_TOKEN, 'nécessite ONLINE et le secret LICHESS_TOKEN');
   await setup(page, { token: process.env.LICHESS_TOKEN });
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitEngine(page);
   await expect.poll(() => page.evaluate(() => window.__coach.optimal.explorer.status), { timeout: 30000 }).not.toBe('loading');
   const ex = await page.evaluate(() => window.__coach.optimal.explorer);
@@ -398,7 +398,7 @@ test('Répertoire : toucher une étiquette filtre les fiches de ce type', async 
 test('Expliquer sans API Claude : explication gratuite sous l’échiquier', async ({ page }) => {
   await mockLichess(page);
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitEngine(page);
   await page.click('#btn-explain');
   const coach = page.locator('.board-col #coach');

@@ -58,7 +58,7 @@ async function newGame(page, { color = 'w', source = 'initial', text = '' } = {}
 
 test('parcours complet @smoke : conseil → coup confirmé → réponse adverse réelle différente → rechargement', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await expect(page.locator('#engine-pill')).toHaveText('Moteur prêt', { timeout: 60000 });
   let s = await waitAdvice(page);
   expect(s.ply).toBe(0);
@@ -103,7 +103,7 @@ test('parcours complet @smoke : conseil → coup confirmé → réponse adverse 
 
 test('coup différent du conseil : on repart du vrai choix du joueur', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   const s = await waitAdvice(page);
   const other = s.best === 'g1f3' ? ['b1', 'c3'] : ['g1', 'f3'];
   await clickMove(page, ...other);
@@ -115,7 +115,7 @@ test('coup différent du conseil : on repart du vrai choix du joueur', async ({ 
 
 test('glisser-déposer', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitAdvice(page);
   await page.locator('[data-sq="d2"] .piece').dragTo(page.locator('[data-sq="d4"]'));
   expect((await snap(page)).moves).toEqual(['d4']);
@@ -123,7 +123,7 @@ test('glisser-déposer', async ({ page }) => {
 
 test('promotion : choix explicite de la pièce', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitAdvice(page);
   await newGame(page, { source: 'fen', text: '8/P6k/8/8/8/8/8/K7 w - - 0 1' });
   await waitAdvice(page);
@@ -137,7 +137,7 @@ test('promotion : choix explicite de la pièce', async ({ page }) => {
 
 test('annulation : le coup disparaît, la révision augmente, nouveau calcul', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitAdvice(page);
   await typeMove(page, 'e4');
   const a = await snap(page);
@@ -150,7 +150,7 @@ test('annulation : le coup disparaît, la révision augmente, nouveau calcul', a
 
 test('réponse d’analyse tardive ignorée après changement de position', async ({ page }) => {
   await setup(page, { budget: 'approfondi' });
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await page.waitForFunction(() => window.__coach?.state.analysis.status === 'computing', null, { timeout: 60000 });
   // On joue pendant le calcul de 10 s : l'ancien résultat ne doit jamais s'afficher.
   await typeMove(page, 'e4');
@@ -177,7 +177,7 @@ test('réponse d’analyse tardive ignorée après changement de position', asyn
 
 test('import PGN puis export PGN identique', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitAdvice(page);
   const pgn = '[Event "Test"]\n[White "Moi"]\n[Black "Adv"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 *';
   await newGame(page, { source: 'pgn', text: pgn, color: 'b' });
@@ -192,7 +192,7 @@ test('import PGN puis export PGN identique', async ({ page }) => {
 
 test('répétition : nulle réclamable signalée, la partie continue', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitAdvice(page);
   for (const m of ['Nf3', 'Nf6', 'Ng1', 'Ng8', 'Nf3', 'Nf6', 'Ng1', 'Ng8']) await typeMove(page, m);
   await waitAdvice(page);
@@ -202,7 +202,7 @@ test('répétition : nulle réclamable signalée, la partie continue', async ({ 
 
 test('mat : fin de partie, plus aucun calcul', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitAdvice(page);
   for (const m of ['e4', 'e5', 'Fc4', 'Cc6', 'Dh5', 'Cf6', 'Dxf7']) await typeMove(page, m);
   await expect(page.locator('#turn-banner')).toContainText('Partie terminée : 1-0');
@@ -212,7 +212,7 @@ test('mat : fin de partie, plus aucun calcul', async ({ page }) => {
 
 test('navigation dans l’historique sans modifier la partie', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitAdvice(page);
   for (const m of ['e4', 'e5', 'Nf3']) await typeMove(page, m);
   await page.click('[data-nav=start]');
@@ -225,7 +225,7 @@ test('navigation dans l’historique sans modifier la partie', async ({ page }) 
 test('panne du moteur affichée, aucun conseil fabriqué', async ({ page }) => {
   await setup(page);
   await page.route('**/engine/stockfish.wasm*', (r) => r.fulfill({ status: 404, body: '' }));
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await expect(page.locator('#engine-pill')).toHaveText('Moteur en panne');
   await expect(page.locator('#advice')).toContainText('Moteur indisponible');
   await expect(page.locator('#advice')).not.toContainText('Coup conseillé');
@@ -237,7 +237,7 @@ test('panne du moteur affichée, aucun conseil fabriqué', async ({ page }) => {
 
 test('sans API Claude : explication gratuite calculée, Claude indiqué comme indisponible', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitAdvice(page);
   await expect(page.locator('#coach-pill')).toHaveText('Claude : indisponible');
   await expect(page.locator('#coach')).toContainText('calculée · gratuite');
@@ -260,7 +260,7 @@ test('Claude (API simulée) : explication affichée, coup non calculé signalé,
     const best = body.engine.bestMove.fr;
     return route.fulfill({ headers: cors, json: { text: `**Pourquoi ce coup :** [${best}] est le coup calculé. Évitez [Rh8] et [Cxz9].`, model: 'claude-test', remainingToday: 99 } });
   });
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await expect(page.locator('#coach-pill')).toHaveText('Claude : prêt');
   await waitAdvice(page);
   await page.click('#btn-explain');
@@ -283,7 +283,7 @@ test('Claude (API simulée) : explication affichée, coup non calculé signalé,
 
 test('téléphone @mobile : pas de défilement horizontal, saisie au toucher', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitAdvice(page);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
@@ -297,7 +297,7 @@ test('téléphone @mobile : pas de défilement horizontal, saisie au toucher', a
 
 test('téléphone @mobile : jouer un coup ne fait pas défiler la page loin de l’échiquier', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitAdvice(page);
   // Plusieurs coups pour que la liste des coups doive défiler.
   for (const [a, b] of [['e2', 'e4'], ['e7', 'e5'], ['g1', 'f3'], ['b8', 'c6'], ['f1', 'b5'], ['a7', 'a6'], ['b5', 'a4'], ['g8', 'f6']]) {
@@ -317,7 +317,7 @@ test('téléphone @mobile : jouer un coup ne fait pas défiler la page loin de l
 
 test('mode « Indice d’abord » : coup caché jusqu’à « Montrer le coup »', async ({ page }) => {
   await setup(page, { helpMode: 'indice' });
-  await page.goto('./');
+  await page.goto('./#/moteur');
   const s = await waitAdvice(page);
   const advice = page.locator('#advice');
   await expect(advice).toContainText('À toi de trouver le meilleur coup');
@@ -350,7 +350,7 @@ test('mode « Indice d’abord » : coup caché jusqu’à « Montrer le coup »
 
 test('3 coups candidats (MultiPV) : rejoués, notation française, flèches discrètes, position passée', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitAdvice(page);
   const cands = await page.evaluate(() => window.__coach.state.analysis.advice.candidates.map((c) => ({ san: c.san, lan: c.move.lan, gap: c.gap })));
   expect(cands).toHaveLength(3);
@@ -376,7 +376,7 @@ test('3 coups candidats (MultiPV) : rejoués, notation française, flèches disc
 
 test('brouillon : essayer des coups depuis une position passée sans modifier la partie', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitAdvice(page);
   for (const m of ['e4', 'e5', 'Cf3', 'Cc6']) await typeMove(page, m);
   const avant = await waitAdvice(page);
@@ -421,7 +421,7 @@ test('brouillon : essayer des coups depuis une position passée sans modifier la
 
 test('position passée : meilleur coup Stockfish calculé pour la position consultée', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitAdvice(page);
   for (const m of ['e4', 'e5', 'Cf3', 'Cc6', 'Fc4']) await page.fill('#notation-input', m).then(() => page.press('#notation-input', 'Enter'));
   await waitAdvice(page);
@@ -445,8 +445,8 @@ test('position passée : meilleur coup Stockfish calculé pour la position consu
 });
 
 test('partie importée : noms et classements des joueurs affichés au-dessus de l’échiquier', async ({ page }) => {
-  await page.goto('./'); // nouveau visiteur : accueil, puis le Moteur par l'onglet
-  await page.click('.tabs [data-page="moteur"]');
+  await page.goto('./#/moteur'); // nouveau visiteur : accueil, puis le Moteur par l'onglet
+  await page.evaluate(() => { location.hash = '#/moteur'; });
   const pgn = '[Event "Tata Steel"]\n[Site "https://lichess.org/abcdefgh"]\n[Date "2019.01.20"]\n[White "Carlsen, Magnus"]\n[Black "Giri, Anish"]\n[WhiteElo "2835"]\n[BlackElo "2783"]\n[Result "1/2-1/2"]\n\n1. d4 d5 2. c4 c6 1/2-1/2';
   await newGame(page, { source: 'pgn', text: pgn });
   const info = page.locator('#game-info');
@@ -458,19 +458,24 @@ test('partie importée : noms et classements des joueurs affichés au-dessus de 
   await expect(info).toBeHidden();
 });
 
-test('apparence : Nuit néon par défaut, choix du thème et de l’échiquier, aperçu annulable', async ({ page }) => {
-  await page.goto('./');
+test('apparence : Forêt (crème et vert) par défaut, anciens réglages migrés, choix du thème et de l’échiquier, aperçu annulable', async ({ page }) => {
+  await page.goto('./#/moteur');
   const root = page.locator('html');
-  await expect(root).toHaveAttribute('data-theme', 'neon');
-  await expect(root).toHaveAttribute('data-board', 'neon');
+  await expect(root).toHaveAttribute('data-theme', 'foret');
+  await expect(root).toHaveAttribute('data-board', 'foret');
   const sq = () => page.evaluate(() => getComputedStyle(document.querySelector('#board .sq.light')).backgroundColor);
-  expect(await sq()).toBe('rgb(199, 202, 240)');
+  expect(await sq()).toBe('rgb(239, 235, 221)');
+  // Réglages d'avant la refonte (Nuit néon enregistré) : passage unique au nouveau thème.
+  await page.evaluate(() => localStorage.setItem('coach-echecs:reglages:v1', JSON.stringify({ theme: 'neon', board: 'noyer' })));
+  await page.reload();
+  await expect(root).toHaveAttribute('data-theme', 'foret');
+  await expect(root).toHaveAttribute('data-board', 'foret');
   // Aperçu puis fermeture sans enregistrer : retour à l'apparence précédente.
   await page.click('#btn-settings');
   await page.selectOption('#set-board', 'noyer');
   await expect(root).toHaveAttribute('data-board', 'noyer');
   await page.click('#form-settings button[value=cancel]');
-  await expect(root).toHaveAttribute('data-board', 'neon');
+  await expect(root).toHaveAttribute('data-board', 'foret');
   // Enregistré : conservé après rechargement, sans flash (appliqué dès le <head>).
   await page.click('#btn-settings');
   await page.selectOption('#set-theme', 'clair');
@@ -480,10 +485,18 @@ test('apparence : Nuit néon par défaut, choix du thème et de l’échiquier, 
   await expect(root).toHaveAttribute('data-theme', 'light');
   await expect(root).toHaveAttribute('data-board', 'marbre');
   expect(await sq()).toBe('rgb(236, 233, 228)');
+  // Mode sombre « vert nuit » : choisi, il reste choisi.
+  await page.click('#btn-settings');
+  await page.selectOption('#set-theme', 'nuit');
+  await page.selectOption('#set-board', 'auto');
+  await page.click('#form-settings button[value=ok]');
+  await page.reload();
+  await expect(root).toHaveAttribute('data-theme', 'nuit');
+  await expect(root).toHaveAttribute('data-board', 'foret-nuit');
 });
 
 test('mes données : copier dans le navigateur puis coller dans l’appli installée (iPhone)', async ({ page, browser }) => {
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await page.evaluate(() => {
     localStorage.setItem('coach-echecs:progression-v1', JSON.stringify({ lignes: { 'gd-orthodoxe': { ok: 3, ko: 0 } }, drills: {}, jours: ['2026-11-20'], sorties: [], cours: {} }));
     localStorage.setItem('coach-echecs:jeton-lichess', 'lip_secret');
@@ -512,7 +525,7 @@ test('mes données : copier dans le navigateur puis coller dans l’appli instal
 });
 
 test('mes données : export (sans secrets) puis import sur un autre appareil', async ({ page, browser }) => {
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await page.evaluate(() => {
     localStorage.setItem('coach-echecs:progression-v1', JSON.stringify({ lignes: { 'gd-orthodoxe': { ok: 2, ko: 0 } }, drills: {}, jours: ['2026-10-22'], sorties: [], cours: {} }));
     localStorage.setItem('coach-echecs:jeton-lichess', 'lip_secret');
@@ -539,7 +552,7 @@ test('mes données : export (sans secrets) puis import sur un autre appareil', a
 
 test('réglages : visites par page indisponibles sans serveur (site local)', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await page.click('#btn-settings');
   await page.locator('#form-settings details summary', { hasText: 'Avancé' }).click();
   await page.click('#btn-vues');
@@ -548,7 +561,7 @@ test('réglages : visites par page indisponibles sans serveur (site local)', asy
 
 test('réglages : empreinte d’un nouveau code Pro, sans enregistrer le code', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await page.click('#btn-settings');
   await page.locator('#form-settings details summary', { hasText: 'Avancé' }).click();
   await page.fill('#empreinte-code', 'court');
@@ -571,7 +584,7 @@ test('serveur en ligne sans Claude activé (503) : pas de badge « erreur », ex
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
     return route.fulfill({ status: 503, headers: cors, json: { error: 'Serveur mal configuré : code d’accès absent.' } });
   });
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await waitAdvice(page);
   await expect(page.locator('#coach-pill')).toHaveClass(/hidden/);
   await expect(page.locator('#coach-pill')).not.toHaveText('Claude : erreur');
@@ -580,7 +593,7 @@ test('serveur en ligne sans Claude activé (503) : pas de badge « erreur », ex
 
 test('réglages simplifiés : l’essentiel en haut, le technique replié dans « Avancé »', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await page.click('#btn-settings');
   for (const id of ['#set-langue', '#set-ouvertures-btn', '#set-level', '#set-help', '#connect-lichess', '#set-theme', '#data-export']) await expect(page.locator(id)).toBeVisible();
   for (const id of ['#set-budget', '#set-code', '#set-lichess', '#set-youtube', '#set-auto', '#set-api']) await expect(page.locator(id)).toBeHidden();
@@ -608,7 +621,7 @@ test('téléphone : fiches du Répertoire repliées, détail d’un toucher ; r�
 
 test('Moteur : meilleur coup provisoire fléché pendant le calcul, avant le résultat final', async ({ page }) => {
   await setup(page, { budget: 'approfondi' });
-  await page.goto('./');
+  await page.goto('./#/moteur');
   const t0 = Date.now();
   await expect(page.locator('#live-text')).toContainText('meilleur coup provisoire', { timeout: 8000 });
   await expect(page.locator('.board-arrows line').first()).toBeAttached();

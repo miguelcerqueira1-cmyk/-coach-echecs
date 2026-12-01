@@ -30,7 +30,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
     data.entries = data.entries.filter((e) => e.rep !== 'indienne-roi');
     await route.fulfill({ response: res, json: data });
   });
-  await page.goto('./');
+  await page.goto('./#/moteur');
   const acc = page.locator('#page-accueil');
   await expect(acc).toBeVisible();
   await expect(page).toHaveURL(/#\/accueil$/);
@@ -119,7 +119,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
 
 test('utilisateur existant : Gambit Dame + Caro-Kann gardés, choix modifié dans ⚙', async ({ page }) => {
   await setup(page, { existant: true });
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await expect(page.locator('#page-moteur')).toBeVisible();
   expect(JSON.parse(await page.evaluate((k) => localStorage.getItem(k), KEY))).toMatchObject({ ids: ['gd', 'ck'], auto: true });
   await page.goto('./#/repertoire');
@@ -133,7 +133,10 @@ test('utilisateur existant : Gambit Dame + Caro-Kann gardés, choix modifié dan
   await expect(ch.locator('[data-rep="ck"]')).toHaveAttribute('aria-pressed', 'true');
   await choisir(page, ['ck', 'sicilienne']);
   await ch.locator('[data-choix-next]').click();
-  await expect(page).toHaveURL(/#\/repertoire$/);
+  // Choix enregistré : retour à l'écran Accueil de l'appli, qui montre les nouvelles ouvertures.
+  await expect(page).toHaveURL(/#\/maison$/);
+  await expect(page.locator('#page-maison [data-m-rep="sicilienne"]')).toBeVisible();
+  await page.click('.tabs [data-page="repertoire"]');
   const rep = page.locator('#page-repertoire');
   await expect(rep.locator('[data-view="gd"]')).toBeVisible();
   await expect(rep.locator('[data-view="sicilienne"]')).not.toContainText('bientôt');
@@ -217,7 +220,7 @@ test('nouveau visiteur arrivé sur une adresse de page (« #/moteur ») : accuei
 
 test('jouer contre l’ordinateur depuis l’accueil, et « Je ne joue pas encore en ligne » dans le questionnaire', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await page.click('#page-accueil [data-acc-jouer]');
   await expect(page.locator('#page-entrainement [data-partie-sf]')).toBeVisible();
   await expect(page).toHaveURL(/#\/entrainement$/);
@@ -243,7 +246,7 @@ test('jouer contre l’ordinateur depuis l’accueil, et « Je ne joue pas encor
 
 test('accueil et choix des ouvertures sur téléphone @mobile : pas de défilement horizontal', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await expect(page.locator('#page-accueil')).toBeVisible();
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(await overflow()).toBeLessThanOrEqual(0);
@@ -395,7 +398,7 @@ test('version anglaise : bouton EN, interface traduite, notation anglaise, retou
   await setup(page, { existant: true });
   await page.goto('./#/moteur');
   await page.click('#btn-langue');
-  await expect(page.locator('.tabs [data-page="entrainement"]')).toHaveText('Training');
+  await expect(page.locator('.tabs [data-page="entrainement"]')).toContainText('Train');
   await expect(page.locator('#btn-langue')).toHaveText('FR');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.goto('./#/repertoire');
@@ -407,12 +410,12 @@ test('version anglaise : bouton EN, interface traduite, notation anglaise, retou
   await page.click('#btn-settings');
   await expect(page.locator('#set-langue')).toHaveValue('en');
   await page.selectOption('#set-langue', 'fr');
-  await expect(page.locator('.tabs [data-page="entrainement"]')).toHaveText('Entraînement');
+  await expect(page.locator('.tabs [data-page="entrainement"]')).toContainText('S’entraîner');
 });
 
 test('première visite : choisir l’anglais sur l’accueil ne compte pas comme un ancien utilisateur', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   await expect(page).toHaveURL(/#\/accueil$/);
   await page.click('#btn-langue');
   await expect(page).toHaveURL(/#\/accueil$/);
@@ -422,7 +425,7 @@ test('première visite : choisir l’anglais sur l’accueil ne compte pas comme
 
 test('accueil : piège jouable tout de suite (indice, puis mat), captures de l’appli, « sans compte » expliqué', async ({ page }) => {
   await setup(page);
-  await page.goto('./');
+  await page.goto('./#/moteur');
   const acc = page.locator('#page-accueil');
   await expect(acc.locator('[data-acc-choix]')).toContainText('Commencer gratuitement');
   await expect(acc.locator('.acc-capture img')).toHaveCount(3);
@@ -434,4 +437,32 @@ test('accueil : piège jouable tout de suite (indice, puis mat), captures de l�
   await b.locator('[data-sq="h5"]').click();
   await b.locator('[data-sq="f7"]').click();
   await expect(acc.locator('[data-acc-msg]')).toContainText('Bravo : Dxf7 est mat');
+});
+
+test('refonte : écran Accueil (Bonjour, prochaine étape, actions) et barre d’onglets en bas @mobile', async ({ page }) => {
+  await setup(page, { existant: true });
+  await page.goto('./');
+  // Adresse sans page : l'écran Accueil de l'appli.
+  const m = page.locator('#page-maison');
+  await expect(m.locator('h1')).toHaveText('Bonjour');
+  await expect(m.locator('.m-chiffre')).toHaveCount(3);
+  await expect(m.locator('[data-m-etape]')).toContainText('Ta prochaine étape');
+  await expect(m.locator('[data-m-rep="gd"]')).toContainText('Gambit Dame');
+  // Barre d'onglets fixée en bas de l'écran, sans défilement horizontal, icônes au trait (pas d'émoji visible).
+  const nav = await page.locator('.tabs').boundingBox();
+  const vp = page.viewportSize();
+  expect(Math.round(nav.y + nav.height)).toBeGreaterThanOrEqual(vp.height - 2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width);
+  await expect(page.locator('.tabs a')).toHaveCount(5);
+  // « Jouer » ouvre le Moteur ; « Apprendre » (onglet) le Répertoire.
+  await m.locator('[data-m-jouer]').click();
+  await expect(page.locator('#page-moteur')).toBeVisible();
+  await page.click('.tabs [data-page="repertoire"]');
+  await expect(page.locator('#page-repertoire')).toBeVisible();
+  await page.click('.tabs [data-page="maison"]');
+  await expect(m.locator('h1')).toBeVisible();
+  // Un émoji des textes est dessiné en icône (l'émoji reste dans le texte, masqué).
+  await page.goto('./#/entrainement');
+  const ico = page.locator('#page-entrainement .ico').first();
+  await expect(ico.locator('svg')).toBeVisible();
 });

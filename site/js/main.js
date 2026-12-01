@@ -3,6 +3,7 @@
 import { bindPaywall, renderPlan, openPaywall, setPaymentUrl, setSupportEmail, sha256Hex } from './pro.js';
 import { initChoix, choisis, resume } from './mon-repertoire.js';
 import { AccueilPage } from './accueil.js';
+import { MaisonPage } from './maison.js';
 import { ChoixPage } from './choix.js';
 import './pwa.js'; // service worker, bandeau de mise à jour
 import { demarrer as demarrerRappels } from './rappels.js';
@@ -24,6 +25,7 @@ import * as store from './storage.js';
 import { LichessClient } from './lichess.js';
 import { OptimalPanel, DEFAULT_FILTER } from './optimal.js';
 import { initRouter } from './router.js';
+import { initIcones } from './icones.js';
 import { terminerConnexion, connecter as connecterLichess } from './lichess-auth.js';
 import { aFaire as visiteAFaire, lancerVisite } from './tour.js';
 import { ouvrirAide } from './aide.js';
@@ -95,6 +97,7 @@ let ficheDemandee = null; // fiche à ouvrir dans le Répertoire (lien « Voir l
 let legalPage = null;
 let trainingPage = null;
 let accueilPage = null;
+let maisonPage = null;
 let progressionPage = null;
 let choixPage = null;
 let gamesPage = null;
@@ -107,9 +110,15 @@ function filterLabel() {
   return `${sp} · ${r}`;
 }
 
+function ensureTrainingPage() {
+  trainingPage ??= new TrainingPage({ el: $('page-entrainement'), engine, client: lichess, getFilter: currentFilter, filterLabel, openSan: (san, color, label) => openSanInBoard(san, color, label) });
+  return trainingPage;
+}
+
 async function init() {
   // Langue (avant tout affichage) : en anglais, la traduction suit chaque rendu.
   try { await initLangue(); } catch { /* reste en français */ }
+  initIcones(); // icônes au trait à la place des émojis (après la traduction)
   $('btn-langue').textContent = langue() === 'en' ? 'FR' : 'EN';
   $('btn-langue').title = langue() === 'en' ? 'Passer en français' : 'Switch to English';
   $('btn-langue').onclick = () => choisirLangue(langue() === 'en' ? 'fr' : 'en');
@@ -174,10 +183,8 @@ async function init() {
         });
         repertoirePage.show().then(() => { if (ficheDemandee) { repertoirePage.ouvrirFiche(ficheDemandee); ficheDemandee = null; } });
       }
-      if (page === 'entrainement') {
-        trainingPage ??= new TrainingPage({ el: $('page-entrainement'), engine, client: lichess, getFilter: currentFilter, filterLabel, openSan: (san, color, label) => openSanInBoard(san, color, label) });
-        trainingPage.show();
-      }
+      if (page === 'entrainement') ensureTrainingPage().show();
+      if (page === 'maison') { maisonPage ??= new MaisonPage({ el: $('page-maison'), getTraining: ensureTrainingPage }); maisonPage.show(); }
       if (page === 'parties') ensureGamesPage().show();
       if (page === 'accueil') { accueilPage ??= new AccueilPage({ el: $('page-accueil') }); accueilPage.show(); }
       if (page === 'legal') { legalPage ??= new LegalPage({ el: $('page-legal') }); legalPage.show(); }
@@ -185,7 +192,7 @@ async function init() {
       if (page === 'progression') { progressionPage ??= new ProgressionPage({ el: $('page-progression'), client: lichess }); progressionPage.show(); }
       if (page === 'ouvertures') {
         // Choix enregistré : rechargement, pour que toutes les pages suivent les nouvelles ouvertures.
-        choixPage ??= new ChoixPage({ el: $('page-ouvertures'), onSaved: ({ debutant } = {}) => { location.hash = debutant ? '#/entrainement' : '#/repertoire'; location.reload(); } });
+        choixPage ??= new ChoixPage({ el: $('page-ouvertures'), onSaved: () => { location.hash = '#/maison'; location.reload(); } });
         choixPage.show();
       }
       // Le moteur est partagé : en revenant sur la page Moteur, on relance le calcul si
@@ -1345,7 +1352,7 @@ function bindUi() {
     try {
       const r = resumeVues(await lireVues(api, 30));
       if (!r.total) { out.textContent = L('Aucune page vue enregistrée pour l’instant.', 'No page views recorded yet.'); return; }
-      const NOMS = { accueil: L('Accueil', 'Home'), ouvertures: L('Choix des ouvertures', 'Opening choice'), moteur: L('Moteur', 'Engine'), repertoire: L('Répertoire', 'Repertoire'), entrainement: L('Entraînement', 'Training'), progression: L('Ma progression', 'My progress'), parties: L('Mes parties', 'My games') };
+      const NOMS = { maison: L('Accueil', 'Home'), accueil: L('Présentation', 'About'), ouvertures: L('Choix des ouvertures', 'Opening choice'), moteur: L('Moteur', 'Engine'), repertoire: L('Répertoire', 'Repertoire'), entrainement: L('Entraînement', 'Training'), progression: L('Ma progression', 'My progress'), parties: L('Mes parties', 'My games') };
       out.innerHTML = `<p><strong>${r.total}</strong> ${L('pages vues', 'page views')}</p><ul>${r.pages.map(([p, n]) => `<li>${esc(NOMS[p] || p)} : ${n}</li>`).join('')}</ul>`
         + `<p class="muted">${L('Par jour', 'Per day')} : ${r.parJour.slice(0, 14).map((j) => `${esc(j.jour.slice(5))} ${j.n}`).join(' · ')}</p>`
         + `<p class="muted">${L('Comptage anonyme sans cookies (visites de tests et « ne pas suivre » exclues). Visiteurs uniques : tableau de bord Cloudflare → Web Analytics.', 'Anonymous cookie-free count (test visits and “do not track” excluded). Unique visitors: Cloudflare dashboard → Web Analytics.')}</p>`;
@@ -1626,9 +1633,9 @@ function openSettings() {
   $('set-youtube').placeholder = store.getYoutubeKey() ? L('Clé enregistrée sur cet appareil (laisser vide pour la garder)', 'Key saved on this device (leave empty to keep it)') : L('AIza… (clé restreinte à ce site)', 'AIza… (key restricted to this site)');
   $('set-theme').innerHTML = Object.entries(THEMES).map(([k, t]) => `<option value="${k}">${esc(t.label)}</option>`).join('');
   $('set-board').innerHTML = Object.entries(BOARDS).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
-  $('set-theme').value = s.theme || 'neon';
+  $('set-theme').value = s.theme || 'foret';
   $('set-board').value = s.board || 'auto';
-  $('set-accent').value = s.accent || getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#9d8cff';
+  $('set-accent').value = s.accent || getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#1B4332';
   $('set-accent').dataset.custom = s.accent ? '1' : '';
   $('dlg-settings').showModal();
 }

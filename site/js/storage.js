@@ -47,13 +47,21 @@ export const DEFAULT_SETTINGS = {
   vibrations: true, // vibration sur erreur (Android)
   eliteCamp: false, // Élite : seulement les parties où le joueur du top tient notre camp
   apiUrl: '', // vide = valeur publiée dans config.json
-  theme: 'neon', // 'neon' | 'sombre' | 'clair'
+  theme: 'foret', // 'foret' | 'nuit' | 'neon' | 'sombre' | 'clair' (js/theme.js)
+  design: 2, // refonte 2026-12 : réglages plus anciens → nouveau thème une fois (loadSettings)
   board: 'auto', // style d'échiquier (js/theme.js), 'auto' = assorti au thème
   accent: '', // couleur principale personnalisée (#rrggbb), vide = celle du thème
 };
 
+// Réglages d'avant la refonte du design : on passe une fois au nouveau thème Forêt (les anciens
+// thèmes restent au choix dans les Réglages). Même règle dans le petit script de tête d'index.html.
+export function migrerDesign(s) {
+  if (s.design === 2) return s;
+  return { ...s, theme: 'foret', board: 'auto', accent: '', design: 2 };
+}
+
 export function loadSettings() {
-  try { return { ...DEFAULT_SETTINGS, ...(JSON.parse(get(KEY_SETTINGS) || '{}')) }; } catch { return { ...DEFAULT_SETTINGS }; }
+  try { return { ...DEFAULT_SETTINGS, ...migrerDesign(JSON.parse(get(KEY_SETTINGS) || '{}') || {}) }; } catch { return { ...DEFAULT_SETTINGS }; }
 }
 export function saveSettings(s) { set(KEY_SETTINGS, JSON.stringify(s)); }
 

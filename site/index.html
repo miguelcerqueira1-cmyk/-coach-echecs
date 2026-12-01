@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>BlitzRefute — ouvertures et réfutations en Blitz</title>
   <meta name="description" content="BlitzRefute — L’encyclopédie interactive et l’arme fatale pour maîtriser tes ouvertures et détruire les pièges en Blitz.">
-  <meta name="theme-color" content="#0b0d1e">
+  <meta name="theme-color" content="#F5F1E8">
   <script>
     // Version anglaise : la page reste masquée jusqu'à la traduction (pas de flash en français) ;
     // i18n.js retire la classe, et par sécurité elle tombe après 2,5 s.
@@ -26,11 +26,12 @@
     (function () {
       var s = {};
       try { s = JSON.parse(localStorage.getItem('coach-echecs:reglages:v1') || '{}'); } catch (e) { /* rien */ }
-      var t = s.theme || 'neon';
-      var boards = { neon: 'neon', sombre: 'classique', clair: 'classique-clair' };
+      if (s.design !== 2) s = { theme: 'foret' }; // refonte 2026-12 (storage.js : migrerDesign)
+      var boards = { foret: 'foret', nuit: 'foret-nuit', neon: 'neon', sombre: 'classique', clair: 'classique-clair' };
+      var t = boards[s.theme] ? s.theme : 'foret';
       var r = document.documentElement;
-      r.dataset.theme = t === 'sombre' ? 'dark' : t === 'clair' ? 'light' : 'neon';
-      r.dataset.board = s.board && s.board !== 'auto' ? s.board : (boards[t] || 'neon');
+      r.dataset.theme = t === 'sombre' ? 'dark' : t === 'clair' ? 'light' : t;
+      r.dataset.board = s.board && s.board !== 'auto' ? s.board : boards[t];
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,20 +43,23 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="BlitzRefute">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/playfair-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
   <header class="top">
     <a class="brand" href="#/accueil" title="L’encyclopédie interactive et l’arme fatale pour maîtriser tes ouvertures et détruire les pièges en Blitz.">
-      <span class="brand-mark" aria-hidden="true">⚡</span>
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21h12M8.5 21c-.3-2.6.7-4.6 3-6.5l-3.2.7-1.8 1.3L5 14.2c.5-2.6 2.2-4.8 4.5-6.2L10 4.5l1.6 1.8C15.5 6.3 18 9.6 18 14v7"/><path d="M11 9.5h.01"/></svg></span>
       <span class="brand-text"><h1 class="brand-name">BlitzRefute</h1><span class="brand-tag">Ouvertures &amp; réfutations Blitz</span></span>
     </a>
     <nav class="tabs" aria-label="Pages">
-      <a href="#/moteur" data-page="moteur">Moteur</a>
-      <a href="#/repertoire" data-page="repertoire">Répertoire</a>
-      <a href="#/entrainement" data-page="entrainement">Entraînement</a>
-      <a href="#/parties" data-page="parties">Mes parties</a>
+      <a href="#/maison" data-page="maison"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></a>
+      <a href="#/repertoire" data-page="repertoire"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"/></svg><span>Apprendre</span></a>
+      <a href="#/entrainement" data-page="entrainement"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>S’entraîner</span></a>
+      <a href="#/parties" data-page="parties"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Mes parties</span></a>
+      <a href="#/progression" data-page="progression"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Profil</span></a>
     </nav>
     <div class="pills">
       <span id="engine-pill" class="pill" title="État du moteur Stockfish">Moteur…</span>
@@ -127,6 +131,7 @@
   <main id="page-repertoire" class="page repertoire hidden" aria-label="Répertoire d’ouvertures"></main>
   <main id="page-entrainement" class="page training hidden" aria-label="Entraînement du répertoire"></main>
   <main id="page-parties" class="page games hidden" aria-label="Mes parties"></main>
+  <main id="page-maison" class="page maison-page hidden" aria-label="Accueil"></main>
   <main id="page-accueil" class="page accueil hidden" aria-label="Accueil BlitzRefute"></main>
   <main id="page-ouvertures" class="page ouvertures hidden" aria-label="Mes ouvertures"></main>
   <main id="page-progression" class="page progression-page hidden" aria-label="Ma progression"></main>
@@ -325,7 +330,7 @@
 
   <dialog id="dlg-pro" class="dlg-pro" aria-labelledby="pro-title">
     <div class="pro-head">
-      <span class="brand-mark" aria-hidden="true">⚡</span>
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21h12M8.5 21c-.3-2.6.7-4.6 3-6.5l-3.2.7-1.8 1.3L5 14.2c.5-2.6 2.2-4.8 4.5-6.2L10 4.5l1.6 1.8C15.5 6.3 18 9.6 18 14v7"/><path d="M11 9.5h.01"/></svg></span>
       <div><h2 id="pro-title" tabindex="-1">BlitzRefute Pro</h2><p class="muted small">L’encyclopédie interactive et l’arme fatale pour maîtriser tes ouvertures et détruire les pièges en Blitz.</p></div>
     </div>
     <p class="pro-reason" data-pro-reason></p>

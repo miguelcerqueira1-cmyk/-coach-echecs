@@ -114,7 +114,7 @@ test('appli installée qui s’ouvre vide : proposition de récupérer les donn�
   const page = await ctx.newPage();
   await page.route(/https:\/\/(lichess\.org|explorer\.lichess\.org|raw\.githubusercontent\.com)\//, (r) => r.abort());
   await page.addInitScript(() => { Object.defineProperty(navigator, 'standalone', { get: () => true }); });
-  await page.goto('./');
+  await page.goto('./#/moteur');
   const bandeau = page.locator('.inst-bandeau');
   await expect(bandeau).toContainText('Tu utilisais BlitzRefute dans ton navigateur', { timeout: 8000 });
   await bandeau.getByRole('button', { name: 'Récupérer mes données' }).click();

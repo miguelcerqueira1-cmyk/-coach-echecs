@@ -97,15 +97,19 @@ export class TrainingPage {
     window.addEventListener('demande-entrainement', () => { if (this.data) this.executerDemande(prendreDemande()); });
   }
 
+  // Données du répertoire (seulement les ouvertures choisies) ; aussi utilisé par l'écran Accueil.
+  async charger() {
+    if (this.data) return true;
+    try {
+      this.data = filtrerData(await (await fetch('./data/repertoire.json', { cache: 'no-cache' })).json());
+      return true;
+    } catch { return false; }
+  }
+
   async show() {
-    if (!this.data) {
-      try {
-        // Seulement les ouvertures choisies (Mon répertoire).
-        this.data = filtrerData(await (await fetch('./data/repertoire.json', { cache: 'no-cache' })).json());
-      } catch {
-        this.el.innerHTML = `<p class="errbox pad">${L('Impossible de charger le répertoire.', 'Could not load the repertoire.')}</p>`;
-        return;
-      }
+    if (!(await this.charger())) {
+      this.el.innerHTML = `<p class="errbox pad">${L('Impossible de charger le répertoire.', 'Could not load the repertoire.')}</p>`;
+      return;
     }
     // Lien « ♟ Jouer contre l'ordinateur » (#/entrainement/jouer : accueil, Moteur, routine) : même sans ouvertures choisies.
     if (location.hash.startsWith('#/entrainement/jouer')) { history.replaceState(null, '', '#/entrainement'); this.arreterEnCours(); this.jouerOrdi(); return; }
@@ -154,6 +158,13 @@ export class TrainingPage {
       this.prochaineAction().run();
     } else if (d.type === 'jouer') {
       this.jouerOrdi();
+    } else if (d.type === 'rush') {
+      this.renderSetup();
+      this.lancerRush();
+    } else if (d.type === 'zone') {
+      this.view = null;
+      this.renderSetup();
+      this.montrerZone(d.zone);
     } else this.renderSetup();
     window.scrollTo(0, 0);
   }
@@ -170,31 +181,36 @@ export class TrainingPage {
     const pc = this.parcoursEtat();
     if (pc.d.propose && pc.cur) {
       const c = pc.cur;
-      return { label: L(`Parcours débutant : étape ${ETAPES_PARCOURS.findIndex((x) => x.id === c.id) + 1} / ${ETAPES_PARCOURS.length}, ${c.titre}`, `Beginner path: step ${ETAPES_PARCOURS.findIndex((x) => x.id === c.id) + 1} / ${ETAPES_PARCOURS.length}, ${c.titre}`),
+      const n = ETAPES_PARCOURS.findIndex((x) => x.id === c.id) + 1;
+      return { label: L(`Parcours débutant : étape ${n} / ${ETAPES_PARCOURS.length}, ${c.titre}`, `Beginner path: step ${n} / ${ETAPES_PARCOURS.length}, ${c.titre}`),
+        titre: c.titre, sous: L(`Parcours débutant · étape ${n} sur ${ETAPES_PARCOURS.length}`, `Beginner path · step ${n} of ${ETAPES_PARCOURS.length}`), ok: c.ok, objectif: c.objectif,
         run: () => (c.type === 'problemes' ? this.runParcours(etapeDe(c.id)) : (this.renderSetup(), this.el.querySelector('[data-parcours]')?.scrollIntoView({ block: 'start' }))) };
     }
     // Nouveau venu (aucune leçon, test jamais fait) : le test de départ d'abord.
     if (!chargerDepart() && !Object.keys(p.cours || {}).length && positionsDepart(this.data.entries, actifs).length) {
-      return { label: L('Test de départ (2 min) : ce que tu sais déjà de tes ouvertures', 'Starting test (2 min): what you already know about your openings'), run: () => this.lancerDepart() };
+      return { label: L('Test de départ (2 min) : ce que tu sais déjà de tes ouvertures', 'Starting test (2 min): what you already know about your openings'),
+        titre: L('Test de départ', 'Starting test'), sous: L('2 min : ce que tu sais déjà de tes ouvertures', '2 min: what you already know about your openings'), run: () => this.lancerDepart() };
     }
     if (pro && reelles.length) {
-      return { label: L(`Corriger ${reelles.length} position(s) de mes parties`, `Fix ${reelles.length} position(s) from my games`), run: () => this.runReelles() };
+      return { label: L(`Corriger ${reelles.length} position(s) de mes parties`, `Fix ${reelles.length} position(s) from my games`),
+        titre: L(`Corriger ${reelles.length} position(s)`, `Fix ${reelles.length} position(s)`), sous: L('Tirées de tes parties', 'From your games'), run: () => this.runReelles() };
     }
     const dues = board.fiches.filter((f) => f.due > 0 && actifs.includes(f.rep) && canOpenFiche(f.id));
     if (pro && dues.length) {
       const ids = dues.sort((a, b) => b.due - a.due).slice(0, 3).map((f) => f.id);
       const n = dues.reduce((a, f) => a + f.due, 0);
-      return { label: L(`Réviser ${n} position(s) à revoir`, `Review ${n} position(s) due`), run: () => this.runDrill('lignes', ids, { preset: { complet: '0', lTemps: 0, lRepet: 1 } }) };
+      return { label: L(`Réviser ${n} position(s) à revoir`, `Review ${n} position(s) due`),
+        titre: L('Révision du jour', 'Today’s review'), sous: L(`${n} position(s) à revoir`, `${n} position(s) due`), run: () => this.runDrill('lignes', ids, { preset: { complet: '0', lTemps: 0, lRepet: 1 } }) };
     }
     for (const rep of actifs) {
       const e = this.ordreCours(rep).list.find((x) => !p.cours?.[x.id] && canOpenFiche(x.id));
-      if (e) return { label: L(`Apprendre : ${e.nom}`, `Learn: ${e.nom}`), run: () => this.openLesson(e.id) };
+      if (e) return { label: L(`Apprendre : ${e.nom}`, `Learn: ${e.nom}`), titre: e.nom, sous: L(`Leçon · ${REPERTOIRES[rep]?.titre || ''}`, `Lesson · ${REPERTOIRES[rep]?.titre || ''}`), run: () => this.openLesson(e.id) };
     }
     if (pro) {
       const ids = pickFiches({ fiches: board.fiches.filter((f) => actifs.includes(f.rep)) }, { n: 3 });
-      if (ids.length) return { label: L('Réviser mes variantes les plus faibles', 'Review my weakest lines'), run: () => this.runDrill('lignes', ids, { preset: { complet: '0', lTemps: 0, lRepet: 1 } }) };
+      if (ids.length) return { label: L('Réviser mes variantes les plus faibles', 'Review my weakest lines'), titre: L('Tes variantes les plus faibles', 'Your weakest lines'), sous: L('Révision', 'Review'), run: () => this.runDrill('lignes', ids, { preset: { complet: '0', lTemps: 0, lRepet: 1 } }) };
     }
-    return { label: L('Débloquer toutes les variantes avec Pro', 'Unlock every line with Pro'), run: () => { this.renderSetup(); openPaywall(); } };
+    return { label: L('Débloquer toutes les variantes avec Pro', 'Unlock every line with Pro'), titre: L('Toutes les variantes', 'Every line'), sous: L('Avec Pro', 'With Pro'), run: () => { this.renderSetup(); openPaywall(); } };
   }
 
   // ---------- Écran de départ ----------

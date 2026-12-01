@@ -8,6 +8,7 @@ import { langue } from './i18n.js';
 import { comparatifHtml, getPaymentUrl, lienPrevenir } from './pro.js';
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
+import { svgIcone } from './icones.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -58,17 +59,20 @@ export class AccueilPage {
     };
     const cta = aChoisi() ? L('Modifier mes ouvertures', 'Change my openings') : L('Commencer gratuitement', 'Start for free');
     this.el.innerHTML = `<div class="acc">
-      <section class="acc-hero">
-        <span class="brand-mark acc-mark" aria-hidden="true">⚡</span>
-        <h2 class="acc-title">BlitzRefute</h2>
-        <p class="acc-tagline">${L('L’encyclopédie interactive et l’arme fatale pour maîtriser tes ouvertures et détruire les pièges en Blitz.', 'The interactive encyclopedia and the ultimate weapon to master your openings and crush traps in Blitz.')}</p>
-        <p class="acc-sub">${L('Pour les joueurs de club et de Blitz : apprends tes ouvertures en leçons courtes, repère les pièges, punis les mauvais coups, et comprends tes vraies parties.', 'For club and Blitz players: learn your openings in short lessons, spot the traps, punish bad moves, and understand your real games.')}</p>
-        <div class="acc-cta">
-          <a class="pro-cta acc-main" href="#/ouvertures" data-acc-choix>${cta} →</a>
-          <a class="btn-like" href="#/entrainement/jouer" data-acc-jouer>${L('♟ Jouer contre l’ordinateur', '♟ Play against the computer')}</a>
-          <a class="btn-like" href="#/moteur">${L('Analyser une position (gratuit)', 'Analyse a position (free)')}</a>
+      <section class="acc-hero" aria-label="BlitzRefute">
+        <div class="acc-hero-marque"><span class="brand-mark acc-mark" aria-hidden="true">${svgIcone('cavalier', 'acc-mark-svg')}</span><span class="acc-title">BlitzRefute</span></div>
+        <div class="acc-hero-piece" aria-hidden="true"><span class="acc-rond acc-rond-1"></span><span class="acc-rond acc-rond-2"></span><span class="acc-ombre"></span><img src="pieces/wN.svg" alt="" width="190" height="190"></div>
+        <div class="acc-hero-texte">
+          <h2 class="acc-slogan">${L('Maîtrise tes ouvertures.', 'Master your openings.')}<br><span>${L('Punis les pièges.', 'Punish the traps.')}</span></h2>
+          <p class="acc-tagline">${L('L’encyclopédie interactive et l’arme fatale pour maîtriser tes ouvertures et détruire les pièges en Blitz.', 'The interactive encyclopedia and the ultimate weapon to master your openings and crush traps in Blitz.')}</p>
+          <p class="acc-sub">${L('Pour les joueurs de club et de Blitz : apprends tes ouvertures en leçons courtes, repère les pièges, punis les mauvais coups, et comprends tes vraies parties.', 'For club and Blitz players: learn your openings in short lessons, spot the traps, punish bad moves, and understand your real games.')}</p>
         </div>
-        <p class="muted small">${L('Tous les calculs viennent de Stockfish, l’un des moteurs d’échecs les plus forts au monde : aucune évaluation, aucun piège ni aucune statistique n’est inventé.', 'All calculations come from Stockfish, one of the strongest chess engines in the world: no evaluation, trap or statistic is made up.')}</p>
+        <div class="acc-cta">
+          <a class="acc-main" href="#/ouvertures" data-acc-choix>${cta} ${svgIcone('fleche')}</a>
+          <a class="acc-second" href="#/entrainement/jouer" data-acc-jouer>${L('Jouer contre l’ordinateur', 'Play against the computer')}</a>
+          <a class="acc-lien" href="#/moteur">${L('Analyser une position (gratuit)', 'Analyse a position (free)')}</a>
+        </div>
+        <p class="acc-note">${L('Tous les calculs viennent de Stockfish, l’un des moteurs d’échecs les plus forts au monde : aucune évaluation, aucun piège ni aucune statistique n’est inventé.', 'All calculations come from Stockfish, one of the strongest chess engines in the world: no evaluation, trap or statistic is made up.')}</p>
       </section>
 
       <section class="card acc-defi" aria-label="${L('Essaie tout de suite', 'Try it now')}">

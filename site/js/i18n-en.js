@@ -822,6 +822,18 @@ export const EXACT = {
   "Jouées avec les Noirs : 1.d4 Cf6 2.c4 e6 3.Cc3 Fb4 ou 3.Cf3 b6": "Played with Black: 1.d4 Nf6 2.c4 e6 3.Nc3 Bb4 or 3.Nf3 b6",
   "Jouée avec les Noirs : 1.c4 e5, une Sicilienne inversée": "Played with Black: 1.c4 e5, a reversed Sicilian",
   "Jouée avec les Noirs : 1.Cf3 d5, avec …Cf6, …c6 et le Fou c8 dehors": "Played with Black: 1.Nf3 d5, with …Nf6, …c6 and the c8 bishop out",
+  // Refonte du design (2026-12) : barre d'onglets et thèmes.
+  "Accueil": "Home",
+  "Apprendre": "Learn",
+  "S’entraîner": "Train",
+  "Profil": "Profile",
+  "Forêt (clair)": "Forest (light)",
+  "Vert nuit (sombre)": "Night green (dark)",
+  "Forêt (crème et vert)": "Forest (cream and green)",
+  "Nuit néon": "Neon night",
+  "Sombre classique": "Classic dark",
+  "Clair": "Light",
+  "Assorti au thème": "Matching the theme",
 };
 
 const virgule = (s) => s.replace(/(\d),(\d)/g, '$1.$2');
