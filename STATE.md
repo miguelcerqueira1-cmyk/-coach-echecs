@@ -16,7 +16,7 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
 - L'utilisatrice autorise à enchaîner liste → fiches → Pourquoi → tests → publication sans attendre sa validation
   (résumé simple ensuite) ; elle donne son « continue » entre deux ouvertures (parfois « les 2 / 3 suivantes »,
   ou une heure précise via une tâche programmée).
-- **Publication** : tout est sur `main` et en ligne. Dernière mise en ligne vérifiée : nouveau visiteur toujours sur l'accueil, choix des ouvertures proposé (commit 8443d0c, deploy.yml réussi le 2026-12-01 vers 9 h 34, heure française, tests iPhone compris).
+- **Publication** : tout est sur `main` et en ligne. Dernière mise en ligne vérifiée : choix des ouvertures en 2 étapes Blancs / Noirs (commit 0462199, deploy.yml réussi le 2026-12-01 vers 10 h 17, heure française, tests iPhone compris).
 - **Compteurs** : **574 fiches** vérifiées par Stockfish (profondeur 18), toutes traduites ; « Pourquoi » complets
   pour les 29 répertoires (FR + EN, contrôlés par verifie-pourquoi en CI).
 - **Décision prise (2026-11-28)** : la fiche Smith-Morra sm-siberien (6…Dc7 7.De2) reste telle quelle (choix de
@@ -137,6 +137,14 @@ posait les questions de la routine. Maintenant : première visite → accueil, s
 des ouvertures (main.js) ; sans ouvertures choisies, Entraînement montre « 👋 Bienvenue ! Commençons par tes
 ouvertures » et le Répertoire un bandeau « ouvertures d'exemple » avec « Choisir mes ouvertures → » (`data-choix-dabord`).
 Pour tester en nouveau client : fenêtre de navigation privée (rien de l'appareil n'est vu).
+**Revue « avant sortie » (2026-12-01, 2 passages : débutant qui connaît les règles, joueur occasionnel ~1200)** —
+priorités proposées, en attente du feu vert : bug du bilan (« ✅ Réfutation jouée » affiché quand c'est l'ADVERSAIRE qui
+punit mon erreur ; ligneOuvertureHtml sans notion de camp) ; S'entraîner s'ouvre en bas de page sur téléphone (pas de
+scrollTo) ; leçons : 9 Pro avant la 1re gratuite (ordre « plus jouées ») ; un seul point de départ (« Continuer » → Test
+de départ contredit parcours / routine) ; bouton « Jouer contre l'ordinateur » visible + Moteur expliqué ; « Je ne joue
+pas encore en ligne » dans « Où je joue » ; titre du Rush (nom de fiche ≠ position). Ensuite : Moteur simplifié niveau
+Débutant (V/N/D, « au lieu du coup conseillé »), entrée de leçon allégée, noms officiels traduits sur les fiches
+(nomFr), progression de l'import, vérifier si la connexion Lichess est vraiment nécessaire pour importer.
 **Choix des ouvertures en 2 étapes (2026-12-01, idée de l'utilisatrice)** : « Avec les Blancs » puis « Avec les
 Noirs » (au lieu de 4 étapes « contre 1.e4 / 1.d4 / 1.c4 »). Étape Noirs (choix.js) : un bloc par premier coup
 adverse, expliqué sans notation (« Si l'adversaire avance le pion devant son roi / sa dame », mini-échiquier du coup
