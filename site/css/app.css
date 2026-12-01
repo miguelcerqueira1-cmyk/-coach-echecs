@@ -1,15 +1,15 @@
-/* Polices locales (hors connexion) : Inter (texte) et Playfair Display (titres), licence OFL (fonts/LICENSE-*.txt). */
-@font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900;
-  src: url(../fonts/inter-latin-wght-normal.woff2) format("woff2-variations"), url(../fonts/inter-latin-wght-normal.woff2) format("woff2");
+/* Polices locales (hors connexion) : Nunito (texte, arrondie) et Bricolage Grotesque (titres), licence OFL (fonts/LICENSE-*.txt). */
+@font-face { font-family: "Nunito"; font-style: normal; font-display: swap; font-weight: 200 1000;
+  src: url(../fonts/nunito-latin-wght-normal.woff2) format("woff2-variations"), url(../fonts/nunito-latin-wght-normal.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900;
-  src: url(../fonts/inter-latin-ext-wght-normal.woff2) format("woff2-variations"), url(../fonts/inter-latin-ext-wght-normal.woff2) format("woff2");
+@font-face { font-family: "Nunito"; font-style: normal; font-display: swap; font-weight: 200 1000;
+  src: url(../fonts/nunito-latin-ext-wght-normal.woff2) format("woff2-variations"), url(../fonts/nunito-latin-ext-wght-normal.woff2) format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Playfair Display"; font-style: normal; font-display: swap; font-weight: 400 900;
-  src: url(../fonts/playfair-display-latin-wght-normal.woff2) format("woff2-variations"), url(../fonts/playfair-display-latin-wght-normal.woff2) format("woff2");
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-display: swap; font-weight: 200 800;
+  src: url(../fonts/bricolage-grotesque-latin-wght-normal.woff2) format("woff2-variations"), url(../fonts/bricolage-grotesque-latin-wght-normal.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Playfair Display"; font-style: normal; font-display: swap; font-weight: 400 900;
-  src: url(../fonts/playfair-display-latin-ext-wght-normal.woff2) format("woff2-variations"), url(../fonts/playfair-display-latin-ext-wght-normal.woff2) format("woff2");
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-display: swap; font-weight: 200 800;
+  src: url(../fonts/bricolage-grotesque-latin-ext-wght-normal.woff2) format("woff2-variations"), url(../fonts/bricolage-grotesque-latin-ext-wght-normal.woff2) format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 :root {
@@ -43,8 +43,8 @@
   --bar-edge: #6d736f;
   --radius: 18px;
   --shadow: 0 1px 2px rgba(31, 42, 36, .05);
-  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-title: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-title: "Bricolage Grotesque", "Nunito", system-ui, sans-serif;
   color-scheme: light;
 }
 :root[data-theme="nuit"] {
@@ -205,7 +205,7 @@ body {
 h1 { font-size: 1.15rem; margin: 0; letter-spacing: .01em; }
 h2 { font-size: 1.1rem; margin: 0 0 .5rem; }
 h3 { font-size: 1rem; margin: 1rem 0 .4rem; }
-/* Titres à empattements (Playfair Display) dans les thèmes Forêt / Vert nuit. */
+/* Titres en Bricolage Grotesque (gras, ludique) dans les thèmes Forêt / Vert nuit. */
 h1, h2, h3, dialog h2 { font-family: var(--font-title); font-weight: 700; color: var(--title, inherit); }
 :root:not([data-theme]), :root[data-theme="foret"] { --title: var(--accent); }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -1347,3 +1347,99 @@ body[data-page="maison"] .foot { display: none; } /* mentions et liens légaux :
 .en-savoir-plus > summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: .9rem; }
 @media (prefers-reduced-motion: reduce) { .devine-bravo, .devine-fin .devine-etoiles { animation: none; } }
 @media (max-width: 380px) { .devine-choix { grid-template-columns: minmax(0, 1fr); } }
+
+/* ======================================================================================
+   Style « grande feuille + boutons en relief » (2026-12-01, choisi par l'utilisatrice) —
+   thèmes Forêt et Vert nuit seulement (les anciens thèmes gardent leur style).
+   - Titres Bricolage Grotesque, texte Nunito.
+   - Boutons d'ACTION en relief (socle qui s'écrase à l'appui) ; listes et liens restent calmes.
+   - Plus de bordures grises : blocs doux (fond plein, grands arrondis, ombre légère).
+   - Écrans principaux (Accueil, leçons, exercices, Je découvre) : bande verte en haut, grande feuille crème.
+   ====================================================================================== */
+:root { --vert-ombre: #0F2A1F; --relief-blanc: #E1DBCD; --feuille: #F5F1E8; --bande: #1B4332; --bande-txt: #F5F1E8; --bande-doux: #A7C4A0; }
+:root[data-theme="nuit"] { --vert-ombre: #6F8C69; --relief-blanc: #0B1410; --feuille: #0F1A15; --bande: #16301F; --bande-txt: #E9EFE9; }
+:root:is([data-theme="foret"], [data-theme="nuit"]) h1,
+:root:is([data-theme="foret"], [data-theme="nuit"]) h2,
+:root:is([data-theme="foret"], [data-theme="nuit"]) h3 { font-weight: 800; letter-spacing: -.015em; }
+:root:is([data-theme="foret"], [data-theme="nuit"]) body { font-weight: 500; }
+
+/* Boutons d'action en relief */
+:root:is([data-theme="foret"], [data-theme="nuit"]) :is(button.primary, .btn-like.primary, .primary-link, .pro-cta, .m-bouton, .devine-btn, .m-etape, .relief) {
+  border: 0; box-shadow: 0 4px 0 var(--vert-ombre); transition: transform .08s ease, box-shadow .08s ease; font-weight: 800; }
+:root:is([data-theme="foret"], [data-theme="nuit"]) :is(button.primary, .btn-like.primary, .primary-link, .m-etape) { border-radius: 16px; }
+:root:is([data-theme="foret"], [data-theme="nuit"]) :is(.m-bouton, .devine-btn):not(.m-principal) { box-shadow: 0 4px 0 var(--relief-blanc); }
+:root:is([data-theme="foret"], [data-theme="nuit"]) .m-principal { box-shadow: 0 5px 0 var(--vert-ombre); }
+:root:is([data-theme="foret"], [data-theme="nuit"]) :is(button.primary, .btn-like.primary, .primary-link, .pro-cta, .m-bouton, .devine-btn, .m-etape):active:not(:disabled) {
+  transform: translateY(3px); box-shadow: 0 1px 0 var(--vert-ombre); }
+:root:is([data-theme="foret"], [data-theme="nuit"]) :is(.m-bouton, .devine-btn):not(.m-principal):active:not(:disabled) { box-shadow: 0 1px 0 var(--relief-blanc); }
+:root:is([data-theme="foret"], [data-theme="nuit"]) .devine-btn { background: var(--surface); }
+:root:is([data-theme="foret"], [data-theme="nuit"]) .devine-btn.faux { background: #F3D9D2; color: #8A3B2C; box-shadow: 0 4px 0 #E2BDB2; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { :root * { transition: none !important; } }
+
+/* Boutons ordinaires : sans bordure, fond plein discret */
+:where(:root[data-theme="foret"], :root[data-theme="nuit"]) button:not(:where(.primary, .link-btn, .m, .chip, .tuile, .m-bouton, .devine-btn, .m-etape, .m-panier, .pro-cta, .icon-btn, .lang-btn, .dec-coup, .dec-couleur, .choix-card, .hub-course, .finale-btn, .badge-btn)) {
+  border-color: transparent; background: var(--surface-2); }
+:root:is([data-theme="foret"], [data-theme="nuit"]) button:hover:not(:disabled) { border-color: transparent; filter: brightness(.98); }
+
+/* Blocs doux : plus de bordure grise */
+:root:is([data-theme="foret"], [data-theme="nuit"]) :is(.card, .lesson-name, .turn-banner, .train-status, .dec-coup, .dec-couleur, .choix-card, .hub-course, .tuile, .m-ouv, .chip, dialog) {
+  border-color: transparent; }
+:root:is([data-theme="foret"], [data-theme="nuit"]) .card { border-radius: 22px; box-shadow: 0 2px 14px rgba(27, 67, 50, .07); }
+:root[data-theme="nuit"] .card { box-shadow: none; }
+:root:is([data-theme="foret"], [data-theme="nuit"]) .chip { background: var(--surface-2); }
+:root:is([data-theme="foret"], [data-theme="nuit"]) :is(.lesson-newname, .lesson-pourquoi, .lesson-claim, .routine-rule, .report-note, .train-log li) { box-shadow: none; border-radius: 16px; }
+:root:is([data-theme="foret"], [data-theme="nuit"]) :is(input[type=text], input[type=url], input[type=password], input[type=search], input[type=number], textarea, select) {
+  border: 1.5px solid transparent; background: var(--surface-2); border-radius: 14px; }
+:root:is([data-theme="foret"], [data-theme="nuit"]) :is(input, textarea, select):focus-visible { border-color: var(--accent); }
+
+/* ---------- Grande feuille (téléphone) ---------- */
+@media (max-width: 720px) {
+  /* Accueil : en-tête et « Mes ouvertures » sur le vert, les 4 boutons dans la feuille crème. */
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .maison { padding-bottom: 0; min-height: calc(100dvh - var(--bas, 0px)); gap: 18px; }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .m-ouvertures { background: none; border: 0; padding: 0 2px; }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .m-ouv-btn { border: 0; padding: 0; min-height: 36px; text-decoration: underline; text-underline-offset: 3px; }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .m-feuille { flex: 1; margin: 4px -20px 0; padding: 26px 20px calc(24px + 8px); background: var(--feuille); border-radius: 30px 30px 0 0; }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .m-feuille .m-bouton:not(.m-principal) { background: var(--surface); color: var(--text); }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .m-feuille .m-principal { background: var(--accent); color: var(--accent-contrast); }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .m-boutons { gap: 14px; }
+
+  /* Leçon : bande verte (étapes, nom, échiquier, navigation), puis la feuille (question, explication, panneau). */
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .lesson { background: var(--bande); color: var(--bande-txt); margin: -.75rem -16px 0; padding: .75rem 16px 0; }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .lesson .lesson-name { background: transparent; color: var(--bande-txt); padding: .2rem 0; }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .lesson .lesson-name strong, :root:is([data-theme="foret"], [data-theme="nuit"]) .lesson .lesson-eco { color: var(--bande-txt); }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .lesson .lesson-name .muted { color: var(--bande-doux); }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .lesson .lesson-top .chip { background: rgba(245, 241, 232, .12); color: var(--bande-txt); }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .lesson .lesson-top .chip[aria-pressed="true"] { background: var(--bande-txt); color: var(--bande); }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .lesson .lesson-top [data-close] { background: rgba(245, 241, 232, .12); color: var(--bande-txt); }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .lesson .lesson-nav button:not(.primary) { background: rgba(245, 241, 232, .14); color: var(--bande-txt); }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .lesson .lesson-nav .muted { color: var(--bande-doux); }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .lesson .lesson-nav button.primary { background: var(--bande-txt); color: var(--bande); box-shadow: 0 4px 0 rgba(0, 0, 0, .25); }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .lesson .train-layout { gap: 0; }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .lesson .lesson-under { margin: 1rem -16px 0; padding: 22px 16px 4px; background: var(--feuille); color: var(--text); border-radius: 30px 30px 0 0; }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .lesson .lesson-under:empty { padding: 14px 16px 0; }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .lesson .lesson-under > .card { background: transparent; box-shadow: none; padding: 0; }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .lesson .train-layout > section:last-child { margin: 0 -16px; padding: 4px 16px 1rem; background: var(--feuille); color: var(--text); border-radius: 0; box-shadow: none; }
+
+  /* Exercices (lignes, anti-trash, problèmes, finales, partie contre Stockfish) : même principe. */
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .train-layout.drill { background: var(--bande); margin: -.75rem -16px 0; padding: .75rem 16px 0; gap: 0; }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .train-layout.drill > section:first-child { color: var(--bande-txt); padding-bottom: 1rem; }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .train-layout.drill > section:first-child :is(.train-status, .card) { background: rgba(245, 241, 232, .1); color: var(--bande-txt); box-shadow: none; }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .train-layout.drill > section:first-child .muted { color: var(--bande-doux); }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .train-layout.drill > section:first-child button:not(.primary) { background: rgba(245, 241, 232, .14); color: var(--bande-txt); }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .train-layout.drill > section:first-child button.primary { background: var(--bande-txt); color: var(--bande); box-shadow: 0 4px 0 rgba(0, 0, 0, .25); }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .train-layout.drill > :not(section:first-child) { margin: 0 -16px; padding: 22px 16px 1rem; background: var(--feuille); color: var(--text); border-radius: 30px 30px 0 0; box-shadow: none; }
+
+  /* Je découvre : titre et échiquier sur le vert, coups expliqués dans la feuille. */
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .decouvrir { background: var(--bande); color: var(--bande-txt); padding-bottom: 0; }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .decouvrir .dec-tete h1 { color: var(--bande-txt); }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .decouvrir .dec-tete :is(p, .muted) { color: var(--bande-doux); }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .decouvrir .dec-tete .link-btn { color: var(--bande-txt); }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .decouvrir > .dec-question { color: var(--bande-txt); }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .dec-feuille { display: flex; flex-direction: column; gap: .9rem; margin: .4rem -16px 0; padding: 22px 16px 1.2rem; background: var(--feuille); color: var(--text); border-radius: 30px 30px 0 0; }
+  :root:is([data-theme="foret"], [data-theme="nuit"]) .dec-couleur { background: var(--surface); color: var(--text); box-shadow: 0 4px 0 var(--relief-blanc); }
+}
+/* Sur ordinateur, la feuille de l'Accueil et de « Je découvre » reste un simple bloc. */
+@media (min-width: 721px) {
+  .dec-feuille { display: flex; flex-direction: column; gap: .9rem; }
+  .m-feuille { display: contents; }
+}

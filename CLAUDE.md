@@ -99,7 +99,7 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
                               fenêtre Pro), encadré « Mes ouvertures », 4 boutons crème ; js/transitions.js (animation « échiquier »)
   js/decouvrir.js / decouvrir-core.js  Explorateur « Je découvre » (#/decouvrir) : coups expliqués (Pourquoi) + noms ECO
   js/icones.js                Icônes au trait (SVG) : remplace à l'affichage les émojis des textes (émoji gardé, masqué)
-  fonts/                      Inter + Playfair Display (woff2 locaux, OFL)
+  fonts/                      Nunito (texte) + Bricolage Grotesque (titres), woff2 locaux, OFL
   js/conseiller-core.js       Conseiller « Je ne sais pas quoi jouer » (3 réponses → 1 ouverture par situation)
   js/parcours-core.js         Parcours débutant 0 → 1200 (9 étapes, déblocage, gratuit) ; affiché par training.js
   js/objectif-core.js, js/rappels-core.js / rappels.js  Objectif de cote et rappel quotidien (Ma progression ; sw.js : periodicsync)
@@ -131,7 +131,10 @@ site/data/repertoires/en/<id>.js  Textes anglais des fiches (mêmes ids)
   `neon` / `sombre` / `clair` au choix ; `reglages:v1.design = 2` (sinon passage unique au thème Forêt) ; **clair par défaut**, fond crème
   `#F5F1E8`, **vert forêt `#1B4332` seule couleur d'action** (tout en vert, pas d'orange), sauge clair `#E3EADF` pour le
   secondaire, texte `#1F2A24` / `#5E6B63`, bordures `#E4DED2` ; échiquier par défaut crème `#EFEBDD` / vert `#7A9A6C` ;
-  titres **Playfair Display** (empattements) + texte **Inter** ; **icônes au trait (SVG locales), jamais d'émojis** dans
+  titres **Bricolage Grotesque** (gras) + texte **Nunito** (arrondie) ; style « **grande feuille + boutons en relief** »
+  (2026-12) : boutons d'ACTION en relief (socle `--vert-ombre` qui s'écrase à l'appui), **aucune bordure grise** (blocs
+  doux : fond plein, grands arrondis, ombre légère), écrans principaux (Accueil, leçons, exercices, Je découvre) en bande
+  verte en haut + grande feuille crème arrondie qui monte du bas (téléphone) ; pages de consultation sur fond crème ; **icônes au trait (SVG locales), jamais d'émojis** dans
   l'interface ; **barre d'onglets en bas sur téléphone** (Accueil · Apprendre · S'entraîner · Mes parties · Profil) ;
   Accueil unique très simple (fond vert forêt, encadré « Mes ouvertures », 4 boutons crème empilés : Commencer · Jouer
   contre l'ordinateur · Résoudre ce problème · Parcourir les ouvertures ; panier en haut à droite → boutique) ; **mode sombre en

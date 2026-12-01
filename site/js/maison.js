@@ -39,12 +39,12 @@ export class MaisonPage {
         <p class="m-ouv-liste">${choisi ? esc(mes) : L('Aucune ouverture choisie pour l’instant.', 'No opening chosen yet.')}</p>
         <a class="m-ouv-btn" href="#/ouvertures" data-m-choix>${choisi ? L('Modifier mes ouvertures', 'Change my openings') : L('Choisir mes ouvertures', 'Choose my openings')}</a>
       </section>
-      <nav class="m-boutons" aria-label="${L('Que veux-tu faire ?', 'What do you want to do?')}">
+      <div class="m-feuille"><nav class="m-boutons" aria-label="${L('Que veux-tu faire ?', 'What do you want to do?')}">
         <button type="button" class="m-bouton m-principal" data-m-commencer>${L('Commencer', 'Start')}</button>
         <button type="button" class="m-bouton" data-m-jouer>${L('Jouer contre l’ordinateur', 'Play against the computer')}</button>
         <button type="button" class="m-bouton" data-m-probleme>${L('Résoudre ce problème', 'Solve this puzzle')}</button>
         <button type="button" class="m-bouton" data-m-decouvrir>${L('Parcourir les ouvertures', 'Browse the openings')}</button>
-      </nav>
+      </nav></div>
     </div>`;
     const q = (s) => this.el.querySelector(s);
     q('[data-m-panier]').addEventListener('click', () => openPaywall({ boutique: true }));

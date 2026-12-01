@@ -188,6 +188,14 @@ couleurs d'un échiquier de club.
   Textes : présentation = l'idée seule (structure dans « En savoir plus ») ; chaque coup = « Pourquoi ce coup ? »,
   commentaires factuels dans « En savoir plus ». Tests : unitaire (design.test), e2e training (leçon ludique).
   Pistes suivantes possibles : petits défis courts, « Les règles en 10 minutes » (plus tard).
+- **Nouveau style « grande feuille + boutons en relief » (2026-12-01, choisi par l'utilisatrice)** — FAIT : elle trouvait
+  la police et les encadrés « bureautique / Wikipédia » ; planches de comparaison (artifact
+  https://claude.ai/artifact/63tdWTLpV9jthdTCGQVBPo : polices, sans encadrés — jugé « bizarre » —, compromis, puis le
+  mélange B + C validé). Appliqué (thèmes Forêt et Vert nuit ; anciens thèmes inchangés) : polices Nunito + Bricolage
+  Grotesque (Inter et Playfair retirés) ; boutons d'action en relief (`button.primary`, `.btn-like.primary`, `.pro-cta`,
+  `.m-bouton`, `.devine-btn`, `.m-etape`) ; plus de bordures grises (cartes, champs, puces) ; téléphone : Accueil
+  (vert + feuille `.m-feuille` avec les 4 boutons), leçons (`.lesson` vert, feuille à partir de `.lesson-under`),
+  exercices (`.train-layout.drill` : échiquier sur le vert, panneau en feuille), Je découvre (`.dec-feuille`).
 - **Prochaines étapes du design** : retours de l'utilisatrice sur l'appli refaite, retouches ; puis chantier 2
   (désencombrer). Règles de design stables : CLAUDE.md.
 - Réseau : Pinterest autorisé dans l'environnement (pin.it, api.pinterest.com, pinterest.com, www/fr.pinterest.com,

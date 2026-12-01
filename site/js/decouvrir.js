@@ -93,6 +93,7 @@ export class DecouvrirPage {
         <p class="small muted">${L(`Tu as les ${this.couleur === 'w' ? 'Blancs' : 'Noirs'} · coup ${Math.floor(ply / 2) + 1}`, `You play ${this.couleur === 'w' ? 'White' : 'Black'} · move ${Math.floor(ply / 2) + 1}`)} · <button type="button" class="link-btn" data-dec-changer>${L('Changer de couleur', 'Switch colour')}</button></p>
       </header>
       <div class="board-wrap dec-board" data-dec-board></div>
+      <div class="dec-feuille">
       ${nom ? this.nomHtml(nom, fen) : ''}
       <p class="dec-question"><strong>${question}</strong></p>
       <div class="dec-coups">${montres.map(carte).join('')}</div>
@@ -101,7 +102,8 @@ export class DecouvrirPage {
         <button type="button" data-dec-retour ${ply ? '' : 'disabled'}>${L('◀ Revenir d’un coup', '◀ Back one move')}</button>
         <button type="button" data-dec-zero ${ply ? '' : 'disabled'}>${L('Recommencer', 'Start again')}</button>
       </div>
-      <p class="muted tiny">${L('Explications rédigées pour les fiches de BlitzRefute et vérifiées sur la position ; noms officiels de la base des ouvertures (ECO). Ce sont des idées, pas une évaluation.', 'Explanations written for BlitzRefute’s lines and checked on the position; official names from the openings database (ECO). These are ideas, not an evaluation.')}</p>
+      <p class="muted tiny dec-source">${L('Explications rédigées pour les fiches de BlitzRefute et vérifiées sur la position ; noms officiels de la base des ouvertures (ECO). Ce sont des idées, pas une évaluation.', 'Explanations written for BlitzRefute’s lines and checked on the position; official names from the openings database (ECO). These are ideas, not an evaluation.')}</p>
+      </div>
     </div>`;
 
     const board = new Board(this.el.querySelector('[data-dec-board]'), {
