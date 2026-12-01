@@ -121,9 +121,17 @@ site/data/repertoires/en/<id>.js  Textes anglais des fiches (mêmes ids)
   sourcés (« fréquence observée, pas une évaluation »). Anglais : `const L = (fr, en) => …` dans les modules
   (le français en 1er argument : les tests vérifient le français) ; textes des fiches dans
   `site/data/repertoires/en/<id>.js` (contrôle `node scripts/verifie-en.mjs`).
-- **Design** : variables CSS sur `:root[data-theme]` / `:root[data-board]` ; thème par défaut « Nuit néon »
-  (fond `#0b0d1e`, surfaces `#15183a`, accent `#9d8cff`, police Space Grotesk) ; flèches : vert = meilleur coup,
-  orange = réponse, rouge = menace / coup fautif, bleu = statistique.
+- **Design** : variables CSS sur `:root[data-theme]` / `:root[data-board]`. **Refonte décidée le 2026-12-01 (à appliquer
+  après validation de la maquette https://claude.ai/artifact/9fMa2qdcZcyPx5aojHQYKv)** : **clair par défaut**, fond crème
+  `#F5F1E8`, **vert forêt `#1B4332` seule couleur d'action** (tout en vert, pas d'orange), sauge clair `#E3EADF` pour le
+  secondaire, texte `#1F2A24` / `#5E6B63`, bordures `#E4DED2` ; échiquier par défaut crème `#EFEBDD` / vert `#7A9A6C` ;
+  titres **Playfair Display** (empattements) + texte **Inter** ; **icônes au trait (SVG locales), jamais d'émojis** dans
+  l'interface ; **barre d'onglets en bas sur téléphone** (Accueil · Apprendre · S'entraîner · Mes parties · Profil) ;
+  écran Accueil simple (« Bonjour », 3 chiffres, grande carte « Ta prochaine étape », 4 actions rondes) ; **mode sombre en
+  option** (« vert nuit », à dessiner). À éviter (« fait appli IA ») : néon violet, dégradés, émojis partout, cartes
+  identiques empilées, trop de texte affiché. Principe : peu d'informations à l'écran, le détail apparaît au clic.
+  Ancien thème (encore en place tant que la refonte n'est pas faite) : « Nuit néon » (fond `#0b0d1e`, accent `#9d8cff`,
+  Space Grotesk). Flèches : vert = meilleur coup, orange = réponse, rouge = menace / coup fautif, bleu = statistique.
 - **Téléphone d'abord** : aucun défilement horizontal (Chromium et WebKit/iPhone). Pièges Safari : un `<select>`
   ne rétrécit pas dans une grille (menus en pleine largeur) ; ne jamais recréer une case de recherche pendant
   la frappe ; listes de suggestions ≤ 12 ; tableaux larges → cartes.
@@ -181,6 +189,8 @@ gh workflow run elite.yml -R miguelcerqueira1-cmyk/-coach-echecs --ref main -f m
 - Environnement cloud : youtube.com, api.chess.com, github.io et le Worker *.workers.dev sont bloqués (vérifier
   via la CI) ; lichess.org et raw.githubusercontent.com sont joignables ; l'Opening Explorer Lichess demande un
   jeton (absent ici). Si un port est pris, servir `dist/` sur un autre port et utiliser `BASE_URL`.
+- Pinterest (pin.it, api.pinterest.com, pinterest.com, www/fr.pinterest.com, i.pinimg.com) est autorisé dans
+  l'environnement (2026-12-01) pour lire les modèles de design envoyés par l'utilisatrice (images en 736x).
 - Playwright local : si le Chromium attendu manque dans /opt/pw-browsers, pointer `PLAYWRIGHT_BROWSERS_PATH`
   vers un dossier où `chromium_headless_shell-<version attendue>/chrome-linux/headless_shell` est un lien vers le
   chrome-headless-shell installé (ne jamais lancer `playwright install`).

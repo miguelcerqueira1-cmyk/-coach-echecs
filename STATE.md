@@ -76,6 +76,10 @@ couleurs d'un échiquier de club.
   5 Exercice Rush (vies, score, chrono, mat Dxf7#). Couleurs : crème #F5F1E8, vert forêt #1B4332, sauge clair #E3EADF,
   texte #1F2A24 / #5E6B63, bordures #E4DED2 ; échiquier #EFEBDD / #7A9A6C (cases marquées #D6E4B4 / #9DBB7E) ;
   Playfair Display (titres) + Inter. Mode sombre pas encore dessiné. En attente de l'avis de l'utilisatrice.
+- **Prochaines étapes du design** : 1. avis de l'utilisatrice (et de ses amis) sur la maquette, ajustements ; 2. dessiner
+  le mode sombre « vert nuit » ; 3. appliquer à toute l'appli (variables CSS des thèmes, polices, icônes SVG locales à la
+  place des émojis, barre d'onglets en bas sur téléphone, nouvel écran Accueil, écran de démarrage, échiquier vert / crème
+  par défaut ; garder les autres thèmes en option) ; puis chantier 2 (désencombrer). Règles de design stables : CLAUDE.md.
 - Réseau : Pinterest autorisé dans l'environnement (pin.it, api.pinterest.com, pinterest.com, www/fr.pinterest.com,
   i.pinimg.com) le 2026-12-01 à la demande de l'utilisatrice. Les modèles : pins 1086282372658872297,
   286260120063416269, 1136947868464691758 (images i.pinimg.com en 736x).
