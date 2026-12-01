@@ -5,6 +5,7 @@
 // (où et à quelle cadence je joue ; temps par jour et niveau) remplissent la routine (routine-core.js) :
 // la routine du jour est alors prête, bâtie sur les ouvertures choisies. Rien ne quitte l'appareil.
 import { localiserData } from './donnees-langue.js';
+import { Chess } from '../vendor/chess.js';
 import { GROUPES, REPERTOIRES, parGroupe, choisis, aChoisi, enregistrer } from './mon-repertoire.js';
 import { marquer as marquerVisite } from './tour.js';
 import { langue } from './i18n.js';
@@ -14,7 +15,34 @@ import { charger as chargerRoutine, enregistrer as enregistrerRoutine, profilDe,
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ETAPES = Object.keys(GROUPES);
+// Deux étapes d'ouvertures (avec les Blancs, avec les Noirs) : avec les Noirs, les défenses sont rangées
+// selon le premier coup adverse, expliqué sans notation (pion du roi / pion de la dame), débuts rares repliés.
+const ETAPES = ['blancs', 'noirs'];
+const TITRES_OUVERTURES = { blancs: L('Avec les Blancs', 'With White'), noirs: L('Avec les Noirs', 'With Black') };
+const BLOCS_NOIRS = [
+  { id: 'contre-e4', coup: 'e2e4', titre: L('Si l’adversaire avance le pion devant son roi', 'If your opponent pushes the pawn in front of their king'), sous: L('Le début le plus fréquent (on l’écrit 1.e4).', 'The most common start (written 1.e4).') },
+  { id: 'contre-d4', coup: 'd2d4', titre: L('Si l’adversaire avance le pion devant sa dame', 'If your opponent pushes the pawn in front of their queen'), sous: L('Le deuxième début le plus fréquent (on l’écrit 1.d4).', 'The second most common start (written 1.d4).') },
+  { id: 'autres', rare: true, titre: L('Autres débuts, plus rares (1.c4, 1.Cf3)', 'Other, rarer starts (1.c4, 1.Nf3)'), sous: L('Tu pourras t’en occuper plus tard.', 'You can deal with these later.') },
+];
+// Libellés simples des situations (résultats du conseiller).
+export const SITUATIONS = {
+  blancs: L('Avec les Blancs', 'With White'),
+  'contre-e4': L('Avec les Noirs, si l’adversaire avance le pion du roi (1.e4)', 'With Black, if your opponent pushes the king’s pawn (1.e4)'),
+  'contre-d4': L('Avec les Noirs, si l’adversaire avance le pion de la dame (1.d4)', 'With Black, if your opponent pushes the queen’s pawn (1.d4)'),
+  autres: L('Avec les Noirs, débuts plus rares (1.c4, 1.Cf3)', 'With Black, rarer starts (1.c4, 1.Nf3)'),
+};
+
+// Petit échiquier de la position après le premier coup adverse (case de départ et d'arrivée surlignées).
+function miniPlateau(uci) {
+  const c = new Chess();
+  const m = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4) });
+  const rangs = c.board().slice().reverse().map((r) => r.slice().reverse()); // vu des Noirs
+  return `<div class="mini-plateau" aria-hidden="true">${rangs.flatMap((r, ri) => r.map((p, ci) => {
+    const sq = `${'hgfedcba'[ci]}${ri + 1}`;
+    const cls = `${(ri + ci) % 2 ? 'f' : 'c'}${sq === m.from || sq === m.to ? ' coup' : ''}`;
+    return `<span class="${cls}">${p ? `<img src="./pieces/${p.color}${p.type.toUpperCase()}.svg" alt="">` : ''}</span>`;
+  })).join('')}</div>`;
+}
 // Niveau approximatif → difficulté des problèmes de la routine (NIVEAUX de routine-core.js).
 export const COTES = [
   { id: 'moins1000', niveau: 'easiest', nom: L('Moins de 1000', 'Under 1000') },
@@ -103,7 +131,7 @@ export class ChoixPage {
       <div class="choix-grid choix-grid-mini">${COTES.map((x) => puce('niveau', x.id, x.nom)).join('')}</div>
       ${res ? `<section class="card conseil-res" data-conseil-res>
         <h3>${L('💡 Nos conseils pour toi', '💡 Our suggestions for you')}</h3>
-        <ul class="conseil-liste">${Object.entries(res).map(([g, p]) => `<li data-conseil-groupe="${esc(g)}"><span class="small muted">${esc(GROUPES[g].titre)}</span>
+        <ul class="conseil-liste">${Object.entries(res).map(([g, p]) => `<li data-conseil-groupe="${esc(g)}"><span class="small muted">${esc(SITUATIONS[g] || GROUPES[g].titre)}</span>
           <strong>${p.reps.map((r) => `${REPERTOIRES[r].couleur === 'w' ? '♙' : '♟'} ${esc(REPERTOIRES[r].titre)}`).join(' + ')}</strong>
           <span class="small">${esc(L(...p.texte))}</span></li>`).join('')}</ul>
         ${Object.keys(res).length < Object.keys(GROUPES).length ? `<p class="small">${L('Pour bien démarrer, 3 ouvertures suffisent. Contre 1.c4 ou 1.Cf3 (plus rares à ton niveau), tu pourras en ajouter plus tard.', 'To get started, 3 openings are enough. Against 1.c4 or 1.Nf3 (rarer at your level), you can add some later.')}</p>` : ''}
@@ -140,7 +168,7 @@ export class ChoixPage {
   render() {
     if (this.conseil) { this.renderConseil(); return; }
     const etape = this.etapes[this.step];
-    const g = GROUPES[etape];
+    const g = ETAPES.includes(etape) ? etape : null; // étape d'ouvertures (blancs | noirs)
     const last = this.step === this.etapes.length - 1;
     const derniereOuverture = this.step === ETAPES.length - 1;
     const card = (r) => {
@@ -154,12 +182,22 @@ export class ChoixPage {
     };
     const resume = [...this.sel].map((id) => REPERTOIRES[id]?.titre).filter(Boolean);
     this.el.innerHTML = `<div class="choix">
-      <ol class="choix-steps" aria-label="${L('Étapes', 'Steps')}">${this.etapes.map((id, i) => `<li class="${i === this.step ? 'on' : i < this.step ? 'done' : ''}">${i + 1}. ${esc(GROUPES[id]?.titre || TITRES_ROUTINE[id])}</li>`).join('')}</ol>
+      <ol class="choix-steps" aria-label="${L('Étapes', 'Steps')}">${this.etapes.map((id, i) => `<li class="${i === this.step ? 'on' : i < this.step ? 'done' : ''}">${i + 1}. ${esc(TITRES_OUVERTURES[id] || TITRES_ROUTINE[id])}</li>`).join('')}</ol>
       ${g ? `<button type="button" class="choix-aide" data-conseil-ouvrir>${L('🤔 Je ne sais pas quoi jouer : aide-moi à choisir', '🤔 I don’t know what to play: help me choose')}</button>` : ''}
       ${this.info && g ? `<p class="small choix-info" data-choix-info role="status">${esc(this.info)}</p>` : ''}
-      ${g ? `<h2 data-choix-q>${esc(g.question)}</h2>
-      <p class="small muted">${L('Un ou plusieurs choix, ou aucun : passe l’étape. Les ouvertures « bientôt » sont en préparation (fiches vérifiées par Stockfish avant publication).', 'One or more choices, or none: skip the step. Openings marked “soon” are in preparation (lines checked by Stockfish before publication).')}</p>
-      <div class="choix-grid">${parGroupe(g.id).map(card).join('')}</div>` : this.routineHtml(etape)}
+      ${g === 'blancs' ? `<h2 data-choix-q>${L('Avec les Blancs, je joue…', 'With White, I play…')}</h2>
+      <p class="small muted">${L('Avec les Blancs, c’est toi qui commences : une ouverture suffit. Un ou plusieurs choix, ou aucun : passe l’étape.', 'With White, you move first: one opening is enough. One or more choices, or none: skip the step.')}</p>
+      <div class="choix-grid">${parGroupe('blancs').map(card).join('')}</div>` : ''}
+      ${g === 'noirs' ? `<h2 data-choix-q>${L('Avec les Noirs, je joue…', 'With Black, I play…')}</h2>
+      <p class="small muted">${L('Avec les Noirs, c’est l’adversaire qui commence, et ta défense dépend de son premier coup. <strong>Choisis une défense dans chacun des deux premiers blocs</strong> pour être prêt dans la plupart des parties.', 'With Black, your opponent moves first, and your defence depends on their first move. <strong>Choose a defence in each of the first two blocks</strong> to be ready in most games.')}</p>
+      ${BLOCS_NOIRS.map((b) => {
+        const corps = `<div class="choix-grid">${parGroupe(b.id).map(card).join('')}</div>`;
+        const tete = `${b.coup ? miniPlateau(b.coup) : ''}<span><strong>${esc(b.titre)}</strong><br><span class="small muted">${esc(b.sous)}</span></span>`;
+        return b.rare
+          ? `<details class="choix-bloc rare" data-bloc="${b.id}" ${parGroupe(b.id).some((r) => this.sel.has(r.id)) ? 'open' : ''}><summary class="choix-bloc-tete">${tete}</summary>${corps}</details>`
+          : `<section class="choix-bloc" data-bloc="${b.id}"><div class="choix-bloc-tete">${tete}</div>${corps}</section>`;
+      }).join('')}` : ''}
+      ${g ? '' : this.routineHtml(etape)}
       ${derniereOuverture ? `<p class="small choix-recap">${L('Ton répertoire :', 'Your repertoire:')} ${resume.length ? `<strong>${resume.map(esc).join(' · ')}</strong>` : `<span class="muted">${L('aucune ouverture choisie pour l’instant', 'no opening chosen yet')}</span>`}</p>` : ''}
       <p class="error-text small" data-choix-err role="alert">${esc(this.error)}</p>
       <div class="actions choix-nav">

@@ -41,20 +41,24 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await acc.locator('[data-acc-choix]').click();
   const ch = page.locator('#page-ouvertures');
   await expect(ch.locator('[data-choix-q]')).toHaveText('Avec les Blancs, je joue…');
+  // 2 étapes d'ouvertures (Blancs, Noirs), puis où je joue et mon temps.
+  await expect(ch.locator('.choix-steps li')).toHaveText(['1. Avec les Blancs', '2. Avec les Noirs', '3. Où je joue', '4. Mon temps']);
   // Rien choisi : la validation finale est refusée.
-  for (let i = 0; i < 3; i++) await ch.locator('[data-choix-next]').click();
+  await ch.locator('[data-choix-next]').click();
   await ch.locator('[data-choix-next]').click();
   await expect(ch.locator('[data-choix-err]')).toHaveText('Choisis au moins une ouverture.');
-  for (let i = 0; i < 3; i++) await ch.locator('[data-choix-prev]').click();
+  await ch.locator('[data-choix-prev]').click();
   await choisir(page, ['londres']);
   await expect(ch.locator('[data-rep="londres"]')).toHaveAttribute('aria-pressed', 'true');
   await ch.locator('[data-choix-next]').click();
-  await expect(ch.locator('[data-choix-q]')).toHaveText('Avec les Noirs, contre 1.e4, je joue…');
-  await choisir(page, ['sicilienne']);
-  await ch.locator('[data-choix-next]').click();
-  await choisir(page, ['indienne-roi']);
-  await ch.locator('[data-choix-next]').click();
-  await expect(ch.locator('[data-choix-q]')).toHaveText('Avec les Noirs, contre 1.c4 ou 1.Cf3, je joue…');
+  // Avec les Noirs : un bloc par premier coup adverse, expliqué sans notation ; débuts rares repliés.
+  await expect(ch.locator('[data-choix-q]')).toHaveText('Avec les Noirs, je joue…');
+  await expect(ch.locator('[data-bloc="contre-e4"]')).toContainText('pion devant son roi');
+  await expect(ch.locator('[data-bloc="contre-e4"] .mini-plateau')).toBeVisible();
+  await expect(ch.locator('[data-bloc="contre-d4"]')).toContainText('pion devant sa dame');
+  await expect(ch.locator('[data-bloc="autres"]')).not.toHaveAttribute('open', '');
+  await expect(ch.locator('[data-rep="contre-anglaise"]')).toBeHidden();
+  await choisir(page, ['sicilienne', 'indienne-roi']);
   await expect(ch.locator('.choix-recap')).toContainText('Système de Londres · Défense sicilienne · Défense indienne du Roi');
   await ch.locator('[data-choix-next]').click();
   // Accueil unique : où et à quelle cadence je joue (au moins un site et une cadence), puis temps et niveau.
@@ -128,7 +132,7 @@ test('utilisateur existant : Gambit Dame + Caro-Kann gardés, choix modifié dan
   await ch.locator('[data-choix-next]').click();
   await expect(ch.locator('[data-rep="ck"]')).toHaveAttribute('aria-pressed', 'true');
   await choisir(page, ['ck', 'sicilienne']);
-  for (let i = 0; i < 3; i++) await ch.locator('[data-choix-next]').click();
+  await ch.locator('[data-choix-next]').click();
   await expect(page).toHaveURL(/#\/repertoire$/);
   const rep = page.locator('#page-repertoire');
   await expect(rep.locator('[data-view="gd"]')).toBeVisible();
@@ -168,7 +172,7 @@ test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation
   await expect(ch.locator('[data-choix-info]')).toContainText('Les ouvertures conseillées sont cochées');
   await expect(ch.locator('[data-rep="londres"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(ch.locator('[data-rep="gd"]')).toHaveAttribute('aria-pressed', 'false');
-  for (let i = 0; i < 3; i++) await ch.locator('[data-choix-next]').click();
+  await ch.locator('[data-choix-next]').click();
   await expect(ch.locator('.choix-recap')).toContainText('Système de Londres · Défense scandinave · Gambit Dame refusé / Slave (Noirs) · Contre le Système de Londres');
   await expect(ch.locator('.choix-recap')).not.toContainText('Réti');
   // La cote donnée au conseiller est reprise dans l'étape « Mon temps » du premier lancement.

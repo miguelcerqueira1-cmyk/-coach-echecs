@@ -1027,3 +1027,17 @@ body[data-page="accueil"] #engine-pill, body[data-page="ouvertures"] #engine-pil
 .gratuit-note { margin: .2rem 0 .4rem; color: var(--best); }
 .choix-dabord { border: 1px solid var(--accent); }
 .choix-dabord .btn-like { margin-top: .4rem; }
+
+/* Choix des ouvertures, étape « Avec les Noirs » : un bloc par premier coup adverse, avec un petit échiquier. */
+.choix-bloc { display: grid; gap: .5rem; padding: .7rem; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
+.choix-bloc.rare { opacity: .95; }
+.choix-bloc-tete { display: flex; align-items: center; gap: .7rem; }
+details.choix-bloc > summary { cursor: pointer; list-style: none; }
+details.choix-bloc > summary::-webkit-details-marker { display: none; }
+details.choix-bloc > summary::after { content: '▾'; margin-left: auto; color: var(--muted); }
+.mini-plateau { flex: 0 0 auto; display: grid; grid-template-columns: repeat(8, 1fr); width: 72px; height: 72px; border-radius: 4px; overflow: hidden; }
+.mini-plateau span { display: block; }
+.mini-plateau .c { background: var(--light-sq); }
+.mini-plateau .f { background: var(--dark-sq); }
+.mini-plateau .coup { box-shadow: inset 0 0 0 40px color-mix(in srgb, var(--best) 55%, transparent); }
+.mini-plateau img { width: 100%; height: 100%; display: block; }

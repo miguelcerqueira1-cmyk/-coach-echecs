@@ -137,6 +137,12 @@ posait les questions de la routine. Maintenant : première visite → accueil, s
 des ouvertures (main.js) ; sans ouvertures choisies, Entraînement montre « 👋 Bienvenue ! Commençons par tes
 ouvertures » et le Répertoire un bandeau « ouvertures d'exemple » avec « Choisir mes ouvertures → » (`data-choix-dabord`).
 Pour tester en nouveau client : fenêtre de navigation privée (rien de l'appareil n'est vu).
+**Choix des ouvertures en 2 étapes (2026-12-01, idée de l'utilisatrice)** : « Avec les Blancs » puis « Avec les
+Noirs » (au lieu de 4 étapes « contre 1.e4 / 1.d4 / 1.c4 »). Étape Noirs (choix.js) : un bloc par premier coup
+adverse, expliqué sans notation (« Si l'adversaire avance le pion devant son roi / sa dame », mini-échiquier du coup
+`miniPlateau`, notation entre parenthèses), phrase « Choisis une défense dans chacun des deux premiers blocs »,
+débuts rares (1.c4, 1.Cf3) repliés (`data-bloc="autres"`, ouvert si une ouverture y est cochée). Premier lancement :
+4 étapes (Blancs, Noirs, Où je joue, Mon temps). Résultats du conseiller avec des libellés simples (`SITUATIONS`).
 **Point 7 fait (2026-11-30)** : Répertoire et leçons compacts sur téléphone (≤ 720 px) : l'ouverture dans un menu
 déroulant (`data-view-select`, `data-crep-select` ; les puces `.rep-ouvertures` restent sur grand écran), filtres de
 type + tri + export PGN rangés dans « ⚙ Filtrer et trier » (`data-rep-plus`, replié sur téléphone, ouvert sur grand
