@@ -143,6 +143,9 @@ couleurs d'un échiquier de club.
   (ouvertures.json) traduit par `nomFr` (25 noms ajoutés : les 179 noms atteignables jusqu'à 6 demi-coups sont en
   français) ; « Revenir d'un coup », « Recommencer », « Changer de couleur ». Aucun chiffre, aucune IA en direct.
   Tests : `tests/unit/decouvrir.test.mjs` (coups légaux, ordre, noms), 2 e2e grand-public.
+  **Mis en ligne (commit 1ee6c1e, Pages OK).** Contrôle du site publié : même échec « @online import Chess.com réel »
+  (« Chess.com injoignable (réseau) », 3e déploiement d'affilée depuis 14 h UTC) : à faire vérifier par l'utilisatrice
+  (import Chess.com dans Mes parties sur son téléphone) ; si ça échoue chez elle aussi, enquêter (CORS / API Chess.com).
   Suite : point avec l'utilisatrice, puis chantier 4 (leçons plus ludiques).
 - **Prochaines étapes du design** : retours de l'utilisatrice sur l'appli refaite, retouches ; puis chantier 2
   (désencombrer). Règles de design stables : CLAUDE.md.
