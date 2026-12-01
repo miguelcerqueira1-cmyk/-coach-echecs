@@ -131,6 +131,12 @@ pour donner envie d'acheter », le plus clair possible pour les nouveaux :
   toutes les réfutations de mes ouvertures, `RUSH_GRATUITS` = 3 parties par jour (`partiesDuJour`, rush-core) ;
   « Coup défensif » gratuit dans Problèmes par thème (cohérent avec la routine) ; comparatif mis à jour (parcours
   débutant, nombre de thèmes calculé). « Positions de mes parties » reste Pro.
+**Correction (2026-12-01, signalée par l'utilisatrice en navigation privée)** : un nouveau visiteur arrivé sur une
+adresse de page (ex. « #/moteur » complétée par le navigateur) restait sur le Moteur, et l'onglet Entraînement lui
+posait les questions de la routine. Maintenant : première visite → accueil, sauf défi partagé, pages légales et choix
+des ouvertures (main.js) ; sans ouvertures choisies, Entraînement montre « 👋 Bienvenue ! Commençons par tes
+ouvertures » et le Répertoire un bandeau « ouvertures d'exemple » avec « Choisir mes ouvertures → » (`data-choix-dabord`).
+Pour tester en nouveau client : fenêtre de navigation privée (rien de l'appareil n'est vu).
 **Point 7 fait (2026-11-30)** : Répertoire et leçons compacts sur téléphone (≤ 720 px) : l'ouverture dans un menu
 déroulant (`data-view-select`, `data-crep-select` ; les puces `.rep-ouvertures` restent sur grand écran), filtres de
 type + tri + export PGN rangés dans « ⚙ Filtrer et trier » (`data-rep-plus`, replié sur téléphone, ouvert sur grand

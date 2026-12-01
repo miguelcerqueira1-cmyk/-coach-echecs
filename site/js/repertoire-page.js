@@ -19,7 +19,7 @@ import { canOpenFiche, openPaywall } from './pro.js';
 import { loadProgress, bilanFiches, etatFiche, chargerRevision } from './progress.js';
 import { demanderEntrainement } from './demande-entrainement.js';
 import { boutonLichess } from './lien-lichess.js';
-import { filtrerData, REPERTOIRES } from './mon-repertoire.js';
+import { filtrerData, REPERTOIRES, aChoisi } from './mon-repertoire.js';
 import { couleurDe } from '../data/repertoires/meta.js';
 import { partager, lienDuDefi, texteDuDefi, afficherResultat } from './partage.js';
 import { langue } from './i18n.js';
@@ -309,6 +309,7 @@ export class RepertoirePage {
     const plusOuvert = this.plusOuvert ?? (globalThis.matchMedia?.('(min-width: 721px)').matches ?? true);
     const actifs = [this.badge && { theorie: L('Théorie', 'Theory'), piege: L('Piège Blitz', 'Blitz trap'), loufoque: L('Coup loufoque', 'Odd move') }[this.badge], this.sort && L('trié', 'sorted')].filter(Boolean);
     this.el.innerHTML = `
+      ${aChoisi() ? '' : `<p class="card small choix-dabord" data-choix-dabord>${L('👋 Tu vois ici deux ouvertures d’exemple (Gambit Dame, Caro-Kann).', '👋 You are seeing two example openings here (Queen’s Gambit, Caro-Kann).')} <a class="btn-like primary" href="#/ouvertures">${L('Choisir mes ouvertures →', 'Choose my openings →')}</a></p>`}
       <div class="rep-head">
         <label class="rep-view-select">${L('Ouverture', 'Opening')}
           <select data-view-select>${d.choisis.map((id) => `<option value="${id}" ${this.view === id ? 'selected' : ''}>${esc(titreVue(id))} · ${count((e) => e.rep === id)} ${L('fiches', 'lines')}</option>`).join('')}

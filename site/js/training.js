@@ -196,6 +196,15 @@ export class TrainingPage {
     this.lesson = null;
     const actifs = this.actifs();
     if (!actifs.length) { this.renderEmpty(); return; }
+    // Pas encore d'ouvertures choisies (nouveau visiteur arrivé par l'onglet) : on commence par là, pas par la routine.
+    if (!aChoisi()) {
+      this.el.innerHTML = `<section class="card hub-card choix-dabord" data-choix-dabord>
+        <h2>${L('👋 Bienvenue ! Commençons par tes ouvertures', '👋 Welcome! Let’s start with your openings')}</h2>
+        <p class="small">${L('L’entraînement se construit sur les ouvertures que tu joues. Choisis-les en quelques secondes (ou laisse-toi conseiller si tu ne sais pas quoi jouer), puis dis combien de temps tu as : ta routine du jour sera prête.', 'Training is built on the openings you play. Pick them in a few seconds (or get advice if you don’t know what to play), then say how much time you have: your daily routine will be ready.')}</p>
+        <div class="actions"><a class="btn-like primary" href="#/ouvertures">${L('Choisir mes ouvertures →', 'Choose my openings →')}</a></div>
+      </section>`;
+      return;
+    }
     if (this.view === 'cours') { this.renderCourse(actifs.includes(this.courseRep) ? this.courseRep : actifs[0]); return; }
     const p = this.prefs;
     if (!actifs.includes(p.rep)) p.rep = actifs[0];

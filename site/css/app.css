@@ -1025,3 +1025,5 @@ body[data-page="accueil"] #engine-pill, body[data-page="ouvertures"] #engine-pil
 .pro-prix { margin: .5rem 0 .2rem; }
 .pro-garantie { margin: 0 0 .4rem; }
 .gratuit-note { margin: .2rem 0 .4rem; color: var(--best); }
+.choix-dabord { border: 1px solid var(--accent); }
+.choix-dabord .btn-like { margin-top: .4rem; }

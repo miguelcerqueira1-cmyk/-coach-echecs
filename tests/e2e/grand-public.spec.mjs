@@ -193,6 +193,21 @@ test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation
   await expect(page.locator('#page-repertoire')).not.toContainText('(Noirs) (Noirs)');
 });
 
+test('nouveau visiteur arrivé sur une adresse de page (« #/moteur ») : accueil d’abord ; onglets sans ouvertures choisies → choix proposé', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/moteur');
+  await expect(page).toHaveURL(/#\/accueil$/);
+  await expect(page.locator('#page-accueil')).toBeVisible();
+  // Par l'onglet, sans avoir choisi : pas les questions de la routine, mais le choix des ouvertures.
+  await page.click('.tabs [data-page="entrainement"]');
+  await expect(page.locator('[data-choix-dabord]')).toContainText('Commençons par tes ouvertures');
+  await expect(page.locator('[data-routine-profil]')).toHaveCount(0);
+  await page.click('.tabs [data-page="repertoire"]');
+  await expect(page.locator('#page-repertoire [data-choix-dabord]')).toContainText('ouvertures d’exemple');
+  await page.locator('#page-repertoire [data-choix-dabord] a').click();
+  await expect(page.locator('#page-ouvertures [data-choix-q]')).toHaveText('Avec les Blancs, je joue…');
+});
+
 test('accueil et choix des ouvertures sur téléphone @mobile : pas de défilement horizontal', async ({ page }) => {
   await setup(page);
   await page.goto('./');

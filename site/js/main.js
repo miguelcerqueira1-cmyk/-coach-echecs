@@ -117,7 +117,10 @@ async function init() {
   $('set-langue').onchange = (e) => choisirLangue(e.target.value);
   // Avant toute écriture locale : première visite → page d'accueil (sauf lien direct vers une page).
   const { premiereVisite } = initChoix();
-  if (premiereVisite && !location.hash.replace(/^#\/?/, '')) history.replaceState(null, '', '#/accueil');
+  // Les liens partagés (défi), les pages légales et le choix des ouvertures restent accessibles ; toute autre
+  // adresse (ex. « #/moteur » complétée par le navigateur) mène un nouveau visiteur à l'accueil.
+  const pageDemandee = location.hash.replace(/^#\/?/, '').split('/')[0];
+  if (premiereVisite && !['defi', 'legal', 'ouvertures', 'accueil'].includes(pageDemandee)) history.replaceState(null, '', '#/accueil');
   // Retour de « Se connecter avec Lichess » (?code=…) : jeton enregistré sur l'appareil, pseudo
   // rempli dans Mes parties, adresse nettoyée.
   const auth = await terminerConnexion();
