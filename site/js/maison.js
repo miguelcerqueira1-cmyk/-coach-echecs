@@ -1,10 +1,10 @@
 // Accueil de BlitzRefute (#/maison ; #/accueil y renvoie) — un seul écran pour tout le monde (2026-12) :
-// en-tête (logo, nom, slogan ; panier → boutique = fenêtre Pro avec le tableau des forfaits), encadré vert
-// « Mes ouvertures » (Choisir / Modifier), puis 4 boutons crème : Commencer (questionnaire pour un nouveau
+// en-tête (logo, nom, slogan ; panier → boutique = fenêtre Pro avec le tableau des forfaits), puis 4 boutons
+// (« Mes ouvertures » retiré le 2026-12-01 : les débutants n'en ont pas encore ; ⚙ Réglages et Répertoire) : Commencer (questionnaire pour un nouveau
 // visiteur, sinon « Ta prochaine étape »), Jouer contre l'ordinateur, Résoudre ce problème (défi du piège
 // de la Partie viennoise), Parcourir les ouvertures (« Je découvre »). Animation de « Commencer » : transitions.js.
 import { langue } from './i18n.js';
-import { aChoisi, choisis, resume } from './mon-repertoire.js';
+import { aChoisi } from './mon-repertoire.js';
 import { demanderEntrainement } from './demande-entrainement.js';
 import { openPaywall } from './pro.js';
 import { svgIcone } from './icones.js';
@@ -24,8 +24,6 @@ export class MaisonPage {
   }
 
   show() {
-    const choisi = aChoisi();
-    const mes = choisi ? resume(choisis()) : '';
     this.el.innerHTML = `<div class="maison">
       <header class="m-entete">
         <a class="m-marque" href="#/maison" aria-label="BlitzRefute">
@@ -34,12 +32,7 @@ export class MaisonPage {
         </a>
         <button type="button" class="m-panier" data-m-panier aria-label="${L('Boutique : forfaits et tarifs', 'Shop: plans and prices')}">${PANIER}</button>
       </header>
-      <section class="m-ouvertures" data-m-ouvertures>
-        <span class="m-ouv-sur">${L('Mes ouvertures', 'My openings')}</span>
-        <p class="m-ouv-liste">${choisi ? esc(mes) : L('Aucune ouverture choisie pour l’instant.', 'No opening chosen yet.')}</p>
-        <a class="m-ouv-btn" href="#/ouvertures" data-m-choix>${choisi ? L('Modifier mes ouvertures', 'Change my openings') : L('Choisir mes ouvertures', 'Choose my openings')}</a>
-      </section>
-      <div class="m-feuille"><nav class="m-boutons" aria-label="${L('Que veux-tu faire ?', 'What do you want to do?')}">
+      <div class="m-feuille"><span class="m-sur" aria-hidden="true">${L('Que veux-tu faire ?', 'What do you want to do?')}</span><nav class="m-boutons" aria-label="${L('Que veux-tu faire ?', 'What do you want to do?')}">
         <button type="button" class="m-bouton m-principal" data-m-commencer>${L('Commencer', 'Start')}</button>
         <button type="button" class="m-bouton" data-m-jouer>${L('Jouer contre l’ordinateur', 'Play against the computer')}</button>
         <button type="button" class="m-bouton" data-m-probleme>${L('Résoudre ce problème', 'Solve this puzzle')}</button>

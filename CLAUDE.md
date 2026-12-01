@@ -96,10 +96,10 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/mon-repertoire.js        Ouvertures choisies (`coach-echecs:mon-repertoire`), filtrerData
   js/choix.js                 Choix des ouvertures (1er lancement : « Tu connais les règles ? », puis ouvertures, routine)
   js/maison.js                Accueil unique (#/maison ; #/accueil y renvoie) : fond vert, logo + slogan + panier (boutique =
-                              fenêtre Pro), encadré « Mes ouvertures », 4 boutons crème ; js/transitions.js (animation « échiquier »)
+                              fenêtre Pro), « Que veux-tu faire ? », 4 boutons ; js/transitions.js (animation « échiquier »)
   js/decouvrir.js / decouvrir-core.js  Explorateur « Je découvre » (#/decouvrir) : coups expliqués (Pourquoi) + noms ECO
   js/icones.js                Icônes au trait (SVG) : remplace à l'affichage les émojis des textes (émoji gardé, masqué)
-  fonts/                      Nunito (texte) + Bricolage Grotesque (titres), woff2 locaux, OFL
+  fonts/                      Fraunces (titres) + Instrument Sans (interface) + JetBrains Mono (coups, chiffres), woff2 locaux, OFL
   js/conseiller-core.js       Conseiller « Je ne sais pas quoi jouer » (3 réponses → 1 ouverture par situation)
   js/parcours-core.js         Parcours débutant 0 → 1200 (9 étapes, déblocage, gratuit) ; affiché par training.js
   js/objectif-core.js, js/rappels-core.js / rappels.js  Objectif de cote et rappel quotidien (Ma progression ; sw.js : periodicsync)
@@ -131,12 +131,14 @@ site/data/repertoires/en/<id>.js  Textes anglais des fiches (mêmes ids)
   `neon` / `sombre` / `clair` au choix ; `reglages:v1.design = 2` (sinon passage unique au thème Forêt) ; **clair par défaut**, fond crème
   `#F5F1E8`, **vert forêt `#1B4332` seule couleur d'action** (tout en vert, pas d'orange), sauge clair `#E3EADF` pour le
   secondaire, texte `#1F2A24` / `#5E6B63`, bordures `#E4DED2` ; échiquier par défaut crème `#EFEBDD` / vert `#7A9A6C` ;
-  titres **Bricolage Grotesque** (gras) + texte **Nunito** (arrondie) ; style « **grande feuille + boutons en relief** »
+  direction « **Carnet tactique** » (2026-12) : titres **Fraunces**, interface **Instrument Sans**, coups / chiffres / chronos
+  **JetBrains Mono** (tabular-nums) ; blocs en fiches de carnet (repère de couleur sur le bord gauche, angles asymétriques
+  4 px à gauche) ; style « **grande feuille + boutons en relief** »
   (2026-12) : boutons d'ACTION en relief (socle `--vert-ombre` qui s'écrase à l'appui), **aucune bordure grise** (blocs
   doux : fond plein, grands arrondis, ombre légère), écrans principaux (Accueil, leçons, exercices, Je découvre) en bande
   verte en haut + grande feuille crème arrondie qui monte du bas (téléphone) ; pages de consultation sur fond crème ; **icônes au trait (SVG locales), jamais d'émojis** dans
   l'interface ; **barre d'onglets en bas sur téléphone** (Accueil · Apprendre · S'entraîner · Mes parties · Profil) ;
-  Accueil unique très simple (fond vert forêt, encadré « Mes ouvertures », 4 boutons crème empilés : Commencer · Jouer
+  Accueil unique très simple (fond vert forêt, sans bloc « Mes ouvertures », 4 boutons empilés : Commencer · Jouer
   contre l'ordinateur · Résoudre ce problème · Parcourir les ouvertures ; panier en haut à droite → boutique) ; **mode sombre en
   option** (« vert nuit »). Dans le code, on peut garder des émojis dans les textes : js/icones.js les dessine (ajouter
   tout nouvel émoji à `EMOJIS`). À éviter (« fait appli IA ») : néon violet, dégradés, émojis partout, cartes

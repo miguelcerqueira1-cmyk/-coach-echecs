@@ -39,8 +39,9 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   const acc = page.locator('#page-maison');
   await expect(acc).toBeVisible();
   await expect(page).toHaveURL(/#\/maison$/);
-  await expect(acc.locator('[data-m-ouvertures]')).toContainText('Aucune ouverture choisie');
-  await acc.locator('[data-m-choix]').click();
+  // Pas de bloc « Mes ouvertures » sur l'Accueil : « Commencer » mène au questionnaire.
+  await expect(acc.locator('[data-m-ouvertures]')).toHaveCount(0);
+  await acc.locator('[data-m-commencer]').click();
   await passerRegles(page);
   const ch = page.locator('#page-ouvertures');
   await expect(ch.locator('[data-choix-q]')).toHaveText('Avec les Blancs, je joue…');
@@ -118,7 +119,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   // Revenir à l'accueil depuis le logo.
   await page.click('.tabs [data-page="maison"]');
   await expect(page.locator('#page-maison')).toBeVisible();
-  await expect(page.locator('#page-maison [data-m-choix]')).toContainText('Modifier mes ouvertures');
+  await expect(page.locator('#page-maison [data-m-commencer]')).toBeVisible();
 });
 
 test('utilisateur existant : Gambit Dame + Caro-Kann gardés, choix modifié dans ⚙', async ({ page }) => {
@@ -139,7 +140,6 @@ test('utilisateur existant : Gambit Dame + Caro-Kann gardés, choix modifié dan
   await ch.locator('[data-choix-next]').click();
   // Choix enregistré : retour à l'écran Accueil de l'appli, qui montre les nouvelles ouvertures.
   await expect(page).toHaveURL(/#\/maison$/);
-  await expect(page.locator('#page-maison [data-m-ouvertures]')).toContainText('Défense sicilienne');
   await page.click('.tabs [data-page="repertoire"]');
   const rep = page.locator('#page-repertoire');
   await expect(rep.locator('[data-view="gd"]')).toBeVisible();
@@ -258,7 +258,7 @@ test('accueil et choix des ouvertures sur téléphone @mobile : pas de défileme
   await expect(page.locator('#page-maison')).toBeVisible();
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(await overflow()).toBeLessThanOrEqual(0);
-  await page.locator('#page-maison [data-m-choix]').click();
+  await page.locator('#page-maison [data-m-commencer]').click();
   await passerRegles(page);
   await expect(page.locator('#page-ouvertures [data-rep="gd"]')).toBeVisible();
   expect(await overflow()).toBeLessThanOrEqual(0);
@@ -441,7 +441,7 @@ test('Accueil : en-tête, encadré « Mes ouvertures », 4 boutons crème et leu
   await expect(m.locator('.m-nom')).toHaveText('BlitzRefute');
   await expect(m.locator('.m-slogan')).toHaveText('Ouvertures & pièges · Blitz et Rapide');
   await expect(m.locator('.m-bouton')).toHaveText(['Commencer', 'Jouer contre l’ordinateur', 'Résoudre ce problème', 'Parcourir les ouvertures']);
-  await expect(m.locator('[data-m-choix]')).toHaveText('Choisir mes ouvertures');
+  await expect(m.locator('[data-m-ouvertures]')).toHaveCount(0);
   // Panier : la boutique (fenêtre Pro) avec le tableau des forfaits déplié et le tarif.
   await m.locator('[data-m-panier]').click();
   const dlg = page.locator('#dlg-pro');

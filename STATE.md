@@ -196,6 +196,16 @@ couleurs d'un échiquier de club.
   `.m-bouton`, `.devine-btn`, `.m-etape`) ; plus de bordures grises (cartes, champs, puces) ; téléphone : Accueil
   (vert + feuille `.m-feuille` avec les 4 boutons), leçons (`.lesson` vert, feuille à partir de `.lesson-under`),
   exercices (`.train-layout.drill` : échiquier sur le vert, panneau en feuille), Je découvre (`.dec-feuille`).
+- **Direction « Carnet tactique » (2026-12-01, choisie par l'utilisatrice)** — FAIT : elle trouvait encore l'appli
+  « générée par IA / Wikipédia » ; maquettes A « Carnet tactique » / B « Club de tournoi »
+  (https://claude.ai/artifact/JWMyise87LX1LesVuTePUP) puis Accueil en A (https://claude.ai/artifact/Qmr7aHCKRMPSuP8HZTV2Kf).
+  Choix : A, en gardant l'appli telle quelle (mêmes écrans et parcours) ; **bloc « Mes ouvertures » retiré de l'Accueil**
+  (les débutants n'en ont pas encore ; reste dans ⚙ Réglages et le Répertoire ; « Commencer » mène toujours au
+  questionnaire pour un nouveau joueur). Appliqué : polices Fraunces + Instrument Sans + JetBrains Mono (Bricolage et
+  Nunito retirés) ; notation, chiffres, chronos en chasse fixe ; cartes en fiches de carnet (repère à gauche, angles
+  4 / 20 px), notes (« Pourquoi ce coup ? », « Tu entres dans », règle de la routine) en trait de marge ; boutons d'action
+  à angle bas gauche resserré ; Accueil : « Que veux-tu faire ? » en petites capitales mono, flèches à droite des boutons.
+  Les mêmes règles s'appliquent partout (thèmes Forêt et Vert nuit) ; dans les grandes feuilles, pas de repère.
 - **Prochaines étapes du design** : retours de l'utilisatrice sur l'appli refaite, retouches ; puis chantier 2
   (désencombrer). Règles de design stables : CLAUDE.md.
 - Réseau : Pinterest autorisé dans l'environnement (pin.it, api.pinterest.com, pinterest.com, www/fr.pinterest.com,
