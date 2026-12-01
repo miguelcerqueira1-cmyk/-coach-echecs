@@ -2,7 +2,6 @@
 // Stockfish calcule ; chess.js valide ; Claude explique les résultats calculés.
 import { bindPaywall, renderPlan, openPaywall, setPaymentUrl, setSupportEmail, sha256Hex } from './pro.js';
 import { initChoix, choisis, resume } from './mon-repertoire.js';
-import { AccueilPage } from './accueil.js';
 import { MaisonPage } from './maison.js';
 import { DecouvrirPage } from './decouvrir.js';
 import { ChoixPage } from './choix.js';
@@ -97,7 +96,6 @@ let defiPage = null;
 let ficheDemandee = null; // fiche à ouvrir dans le Répertoire (lien « Voir la fiche » du Moteur)
 let legalPage = null;
 let trainingPage = null;
-let accueilPage = null;
 let maisonPage = null;
 let decouvrirPage = null;
 let progressionPage = null;
@@ -141,7 +139,7 @@ async function init() {
   // Les liens partagés (défi), les pages légales et le choix des ouvertures restent accessibles ; toute autre
   // adresse (ex. « #/moteur » complétée par le navigateur) mène un nouveau visiteur à l'accueil.
   const pageDemandee = location.hash.replace(/^#\/?/, '').split('/')[0];
-  if (premiereVisite && !['defi', 'legal', 'ouvertures', 'accueil', 'decouvrir'].includes(pageDemandee)) history.replaceState(null, '', '#/accueil');
+  if (premiereVisite && !['defi', 'legal', 'ouvertures', 'maison', 'accueil', 'decouvrir', ''].includes(pageDemandee)) history.replaceState(null, '', '#/maison');
   // Retour de « Se connecter avec Lichess » (?code=…) : jeton enregistré sur l'appareil, pseudo
   // rempli dans Mes parties, adresse nettoyée.
   const auth = await terminerConnexion();
@@ -206,9 +204,8 @@ async function init() {
       }
       if (page === 'entrainement') ensureTrainingPage().show();
       if (page === 'decouvrir') { decouvrirPage ??= new DecouvrirPage({ el: $('page-decouvrir') }); decouvrirPage.show(); }
-      if (page === 'maison') { maisonPage ??= new MaisonPage({ el: $('page-maison'), getTraining: ensureTrainingPage }); maisonPage.show(); }
+      if (page === 'maison') { maisonPage ??= new MaisonPage({ el: $('page-maison') }); maisonPage.show(); }
       if (page === 'parties') ensureGamesPage().show();
-      if (page === 'accueil') { accueilPage ??= new AccueilPage({ el: $('page-accueil') }); accueilPage.show(); }
       if (page === 'legal') { legalPage ??= new LegalPage({ el: $('page-legal') }); legalPage.show(); }
       if (page === 'defi') { defiPage ??= new DefiPage({ el: $('page-defi'), onVoirFiche: (id) => ouvrirFicheRepertoire(id) }); defiPage.show(); }
       if (page === 'progression') { progressionPage ??= new ProgressionPage({ el: $('page-progression'), client: lichess }); progressionPage.show(); }

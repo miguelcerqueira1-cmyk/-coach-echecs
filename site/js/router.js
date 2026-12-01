@@ -1,9 +1,10 @@
 // Navigation entre les pages par l'ancre de l'URL (#/maison = Accueil de l'appli, #/moteur, #/repertoire, #/entrainement, #/parties,
 // #/accueil, #/ouvertures) : pas de rechargement, l'état de la partie et du moteur est conservé.
-const PAGES = ['maison', 'moteur', 'repertoire', 'entrainement', 'parties', 'accueil', 'ouvertures', 'progression', 'legal', 'defi', 'decouvrir'];
+const PAGES = ['maison', 'moteur', 'repertoire', 'entrainement', 'parties', 'ouvertures', 'progression', 'legal', 'defi', 'decouvrir'];
 
 export function currentPage() {
   const p = location.hash.replace(/^#\/?/, '').split('/')[0];
+  if (p === 'accueil') { history.replaceState(null, '', '#/maison'); return 'maison'; } // ancienne présentation → Accueil unique (2026-12)
   return PAGES.includes(p) ? p : 'maison'; // adresse sans page : l'écran Accueil de l'appli
 }
 

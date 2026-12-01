@@ -36,17 +36,15 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
     await route.fulfill({ response: res, json: data });
   });
   await page.goto('./#/moteur');
-  const acc = page.locator('#page-accueil');
+  const acc = page.locator('#page-maison');
   await expect(acc).toBeVisible();
-  await expect(page).toHaveURL(/#\/accueil$/);
-  await expect(acc).toContainText('L’encyclopédie interactive et l’arme fatale');
-  await expect(acc.locator('.acc-opening', { hasText: 'Gambit Dame' }).first()).toContainText('31 fiches');
-  await expect(acc.locator('.acc-opening', { hasText: 'Défense indienne du Roi' })).toContainText('bientôt');
-  await expect(acc).toContainText('29 €');
-  await acc.locator('[data-acc-choix]').click();
+  await expect(page).toHaveURL(/#\/maison$/);
+  await expect(acc.locator('[data-m-ouvertures]')).toContainText('Aucune ouverture choisie');
+  await acc.locator('[data-m-choix]').click();
   await passerRegles(page);
   const ch = page.locator('#page-ouvertures');
   await expect(ch.locator('[data-choix-q]')).toHaveText('Avec les Blancs, je joue…');
+  await expect(ch.locator('[data-rep="gd"]')).toContainText('31 fiches');
   // 2 étapes d'ouvertures (Blancs, Noirs), puis où je joue et mon temps.
   await expect(ch.locator('.choix-steps li')).toHaveText(['1. Avec les Blancs', '2. Avec les Noirs', '3. Où je joue', '4. Mon temps']);
   // Rien choisi : la validation finale est refusée.
@@ -118,9 +116,9 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await expect(page.locator('.train-hub > [data-parcours]')).toHaveCount(0); // 1000–1400 : parcours dans « Plus » seulement
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:routine-v1'))).niveau).toBe('easier');
   // Revenir à l'accueil depuis le logo.
-  await page.click('.brand');
-  await expect(page.locator('#page-accueil')).toBeVisible();
-  await expect(page.locator('#page-accueil [data-acc-choix]')).toContainText('Modifier mes ouvertures');
+  await page.click('.tabs [data-page="maison"]');
+  await expect(page.locator('#page-maison')).toBeVisible();
+  await expect(page.locator('#page-maison [data-m-choix]')).toContainText('Modifier mes ouvertures');
 });
 
 test('utilisateur existant : Gambit Dame + Caro-Kann gardés, choix modifié dans ⚙', async ({ page }) => {
@@ -141,7 +139,7 @@ test('utilisateur existant : Gambit Dame + Caro-Kann gardés, choix modifié dan
   await ch.locator('[data-choix-next]').click();
   // Choix enregistré : retour à l'écran Accueil de l'appli, qui montre les nouvelles ouvertures.
   await expect(page).toHaveURL(/#\/maison$/);
-  await expect(page.locator('#page-maison [data-m-rep="sicilienne"]')).toBeVisible();
+  await expect(page.locator('#page-maison [data-m-ouvertures]')).toContainText('Défense sicilienne');
   await page.click('.tabs [data-page="repertoire"]');
   const rep = page.locator('#page-repertoire');
   await expect(rep.locator('[data-view="gd"]')).toBeVisible();
@@ -214,8 +212,8 @@ test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation
 test('nouveau visiteur arrivé sur une adresse de page (« #/moteur ») : accueil d’abord ; onglets sans ouvertures choisies → choix proposé', async ({ page }) => {
   await setup(page);
   await page.goto('./#/moteur');
-  await expect(page).toHaveURL(/#\/accueil$/);
-  await expect(page.locator('#page-accueil')).toBeVisible();
+  await expect(page).toHaveURL(/#\/maison$/);
+  await expect(page.locator('#page-maison')).toBeVisible();
   // Par l'onglet, sans avoir choisi : pas les questions de la routine, mais le choix des ouvertures.
   await page.click('.tabs [data-page="entrainement"]');
   await expect(page.locator('[data-choix-dabord]')).toContainText('Commençons par tes ouvertures');
@@ -230,7 +228,7 @@ test('nouveau visiteur arrivé sur une adresse de page (« #/moteur ») : accuei
 test('jouer contre l’ordinateur depuis l’accueil, et « Je ne joue pas encore en ligne » dans le questionnaire', async ({ page }) => {
   await setup(page);
   await page.goto('./#/moteur');
-  await page.click('#page-accueil [data-acc-jouer]');
+  await page.click('#page-maison [data-m-jouer]');
   await expect(page.locator('#page-entrainement [data-partie-sf]')).toBeVisible();
   await expect(page).toHaveURL(/#\/entrainement$/);
   await page.goto('./#/ouvertures');
@@ -257,10 +255,10 @@ test('jouer contre l’ordinateur depuis l’accueil, et « Je ne joue pas encor
 test('accueil et choix des ouvertures sur téléphone @mobile : pas de défilement horizontal', async ({ page }) => {
   await setup(page);
   await page.goto('./#/moteur');
-  await expect(page.locator('#page-accueil')).toBeVisible();
+  await expect(page.locator('#page-maison')).toBeVisible();
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(await overflow()).toBeLessThanOrEqual(0);
-  await page.locator('#page-accueil [data-acc-choix]').click();
+  await page.locator('#page-maison [data-m-choix]').click();
   await passerRegles(page);
   await expect(page.locator('#page-ouvertures [data-rep="gd"]')).toBeVisible();
   expect(await overflow()).toBeLessThanOrEqual(0);
@@ -370,8 +368,8 @@ test('Défi partagé : lien ouvert à la première visite, indice, coup gagnant,
   await d.locator('[data-sq="f7"]').click();
   await expect(d.locator('[data-defi-msg]')).toContainText('Bravo : Dxf7# !');
   await expect(d.locator('[data-defi-msg]')).toContainText('Suite vérifiée par Stockfish');
-  await d.locator('[data-defi-msg] a[href="#/accueil"]').click();
-  await expect(page.locator('#page-accueil')).toBeVisible();
+  await d.locator('[data-defi-msg] a[href="#/maison"]').click();
+  await expect(page.locator('#page-maison')).toBeVisible();
   // Piège : l'erreur est au camp de la fiche (Blancs), c'est aux Noirs de punir (7.Fd3 ? Ce4 !).
   await page.goto('./#/defi/gd-orthodoxe/g');
   await expect(d).toContainText('Le coup 7.Fd3 ? est une erreur connue. Tu as les Noirs');
@@ -427,61 +425,91 @@ test('version anglaise : bouton EN, interface traduite, notation anglaise, retou
 test('première visite : choisir l’anglais sur l’accueil ne compte pas comme un ancien utilisateur', async ({ page }) => {
   await setup(page);
   await page.goto('./#/moteur');
-  await expect(page).toHaveURL(/#\/accueil$/);
+  await expect(page).toHaveURL(/#\/maison$/);
+  // L'Accueil n'a pas l'en-tête global : la langue se choisit depuis une autre page (ici le Moteur ouvert par « Jouer… »).
+  await page.goto('./#/decouvrir');
   await page.click('#btn-langue');
-  await expect(page).toHaveURL(/#\/accueil$/);
-  await expect(page.locator('#page-accueil')).toContainText('Start for free');
+  await page.goto('./#/maison');
+  await expect(page.locator('#page-maison [data-m-commencer]')).toHaveText('Start');
   expect(await page.evaluate(() => localStorage.getItem('coach-echecs:mon-repertoire'))).toBeNull();
 });
 
-test('accueil : piège jouable tout de suite (indice, puis mat), captures de l’appli, « sans compte » expliqué', async ({ page }) => {
+test('Accueil : en-tête, encadré « Mes ouvertures », 4 boutons crème et leurs destinations, panier → boutique', async ({ page }) => {
   await setup(page);
-  await page.goto('./#/moteur');
-  const acc = page.locator('#page-accueil');
-  await expect(acc.locator('[data-acc-choix]')).toContainText('Commencer gratuitement');
-  await expect(acc.locator('.acc-capture img')).toHaveCount(3);
-  await expect(acc.locator('.acc-donnees')).toContainText('Pas de compte à créer');
-  const b = acc.locator('[data-acc-board]');
-  await b.locator('[data-sq="d2"]').click();
-  await b.locator('[data-sq="d3"]').click();
-  await expect(acc.locator('[data-acc-msg]')).toContainText('Indice');
-  await b.locator('[data-sq="h5"]').click();
-  await b.locator('[data-sq="f7"]').click();
-  await expect(acc.locator('[data-acc-msg]')).toContainText('Bravo : Dxf7 est mat');
+  await page.goto('./');
+  const m = page.locator('#page-maison');
+  await expect(m.locator('.m-nom')).toHaveText('BlitzRefute');
+  await expect(m.locator('.m-slogan')).toHaveText('Ouvertures & pièges · Blitz et Rapide');
+  await expect(m.locator('.m-bouton')).toHaveText(['Commencer', 'Jouer contre l’ordinateur', 'Résoudre ce problème', 'Parcourir les ouvertures']);
+  await expect(m.locator('[data-m-choix]')).toHaveText('Choisir mes ouvertures');
+  // Panier : la boutique (fenêtre Pro) avec le tableau des forfaits déplié et le tarif.
+  await m.locator('[data-m-panier]').click();
+  const dlg = page.locator('#dlg-pro');
+  await expect(dlg).toBeVisible();
+  await expect(dlg.locator('[data-pro-comparatif]')).toHaveAttribute('open', '');
+  await expect(dlg.locator('.pro-compare')).toContainText('Partie contre Stockfish');
+  await expect(dlg.locator('.pro-compare tfoot')).toContainText('29 €');
+  await page.keyboard.press('Escape');
+  // « Résoudre ce problème » : le défi (piège de la Partie viennoise).
+  await m.locator('[data-m-probleme]').click();
+  await expect(page).toHaveURL(/#\/defi\/vie-fc4-cxe4\/p$/);
+  await page.goto('./#/maison');
+  // « Parcourir les ouvertures » : « Je découvre ».
+  await m.locator('[data-m-decouvrir]').click();
+  await expect(page).toHaveURL(/#\/decouvrir$/);
+  await page.goto('./#/maison');
+  // « Commencer », nouveau visiteur : le questionnaire (variante d'animation par défaut).
+  await m.locator('[data-m-commencer]').click();
+  await expect(page).toHaveURL(/#\/ouvertures$/);
+  await expect(page.locator('#page-ouvertures [data-regles-q]')).toBeVisible();
 });
 
-test('refonte : écran Accueil (Bonjour, prochaine étape, actions) et barre d’onglets en bas @mobile', async ({ page }) => {
+test('Accueil : « Commencer » avec les 3 animations mène à la prochaine étape ; animations réduites respectées', async ({ page, browser }) => {
+  await setup(page, { existant: true });
+  for (const v of ['a', 'b', 'c']) {
+    await page.goto(`./?anim=${v}#/maison`);
+    await page.locator('#page-maison [data-m-commencer]').click();
+    await expect(page).toHaveURL(/#\/entrainement$/);
+    await expect(page.locator('.transition-voile')).toHaveCount(0);
+    await expect(page.locator('#page-entrainement')).toBeVisible();
+  }
+  const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+  const p2 = await ctx.newPage();
+  await p2.goto('./?anim=b#/maison');
+  await p2.locator('#page-maison [data-m-commencer]').click();
+  await expect(p2).toHaveURL(/#\/ouvertures$/);
+  expect(await p2.locator('.transition-case').count()).toBe(0);
+  await ctx.close();
+});
+
+test('refonte : Accueil sur téléphone, tout visible sans défiler, barre d’onglets en bas @mobile', async ({ page }) => {
   await setup(page, { existant: true });
   await page.goto('./');
-  // Adresse sans page : l'écran Accueil de l'appli.
   const m = page.locator('#page-maison');
-  await expect(m.locator('h1')).toHaveText('Bonjour');
-  await expect(m.locator('.m-chiffre')).toHaveCount(3);
-  await expect(m.locator('[data-m-etape]')).toContainText('Ta prochaine étape');
-  await expect(m.locator('[data-m-rep="gd"]')).toContainText('Gambit Dame');
-  // Barre d'onglets fixée en bas de l'écran, sans défilement horizontal, icônes au trait (pas d'émoji visible).
-  const nav = await page.locator('.tabs').boundingBox();
   const vp = page.viewportSize();
+  const nav = await page.locator('.tabs').boundingBox();
   expect(Math.round(nav.y + nav.height)).toBeGreaterThanOrEqual(vp.height - 2);
+  // Les 4 boutons au-dessus de la barre du bas, sans défilement.
+  const dernier = await m.locator('[data-m-decouvrir]').boundingBox();
+  expect(dernier.y + dernier.height).toBeLessThanOrEqual(nav.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width);
   await expect(page.locator('.tabs a')).toHaveCount(5);
-  // « Jouer » ouvre le Moteur ; « Apprendre » (onglet) le Répertoire.
+  await expect(page.locator('.tabs [data-page="maison"]')).toHaveAttribute('aria-current', 'page');
   await m.locator('[data-m-jouer]').click();
-  await expect(page.locator('#page-moteur')).toBeVisible();
+  await expect(page.locator('#page-entrainement [data-partie-sf]')).toBeVisible();
   await page.click('.tabs [data-page="repertoire"]');
   await expect(page.locator('#page-repertoire')).toBeVisible();
   await page.click('.tabs [data-page="maison"]');
-  await expect(m.locator('h1')).toBeVisible();
+  await expect(m.locator('[data-m-commencer]')).toBeVisible();
   // Un émoji des textes est dessiné en icône (l'émoji reste dans le texte, masqué).
   await page.goto('./#/entrainement');
-  const ico = page.locator('#page-entrainement .ico').first();
-  await expect(ico.locator('svg')).toBeVisible();
+  await expect(page.locator('#page-entrainement .ico').first().locator('svg')).toBeVisible();
 });
 
 test('Je découvre : depuis la présentation, coup par coup jusqu’au nom de l’ouverture', async ({ page }) => {
   await setup(page);
-  await page.goto('./#/accueil');
-  await page.click('#page-accueil [data-acc-decouvrir]');
+  await page.goto('./#/accueil'); // ancienne adresse : renvoie à l'Accueil
+  await page.click('#page-maison [data-m-decouvrir]');
   await expect(page).toHaveURL(/#\/decouvrir$/);
   const d = page.locator('#page-decouvrir');
   await d.locator('[data-dec-couleur="b"]').click();
@@ -515,8 +543,8 @@ test('Je découvre : depuis l’Accueil de l’appli, « Apprendre » ouvre la l
 
 test('premier lancement : « Tu connais les règles ? », non → leçons gratuites de Lichess, puis continuer', async ({ page }) => {
   await setup(page);
-  await page.goto('./#/accueil');
-  await page.click('#page-accueil [data-acc-choix]');
+  await page.goto('./#/maison');
+  await page.click('#page-maison [data-m-commencer]');
   const ch = page.locator('#page-ouvertures');
   await expect(ch.locator('[data-regles-q]')).toHaveText('Tu connais déjà les règles des échecs ?');
   await ch.locator('[data-regles-non]').click();

@@ -138,7 +138,8 @@ function corpsHtml() {
     ${LEGAL.rembourse14j ? `<p class="small ok-text pro-garantie">✔ ${L('Satisfait ou remboursé : 14 jours pour changer d’avis, sans justification.', 'Money-back guarantee: 14 days to change your mind, no questions asked.')}</p>` : ''}`;
 }
 
-export function openPaywall({ reason = '', paymentUrl = PAYMENT_URL } = {}) {
+// boutique : ouverte depuis le panier de l'Accueil → tableau des forfaits déplié d'office.
+export function openPaywall({ reason = '', paymentUrl = PAYMENT_URL, boutique = false } = {}) {
   const dlg = document.getElementById('dlg-pro');
   if (!dlg) return;
   dlg.querySelector('[data-pro-reason]').innerHTML = reason
@@ -148,7 +149,7 @@ export function openPaywall({ reason = '', paymentUrl = PAYMENT_URL } = {}) {
   if (!comptes) chargerComptes().then(() => { if (dlg.open) remplir(); });
   dlg.querySelector('[data-pro-compare]').innerHTML = comparatifHtml();
   dlg.querySelector('[data-pro-list]').innerHTML = PRO_FEATURES.map(([i, t, d]) => `<li><span class="pro-ico" aria-hidden="true">${i}</span><span><strong>${esc(t)}</strong><br><span class="muted small">${esc(d)}</span></span></li>`).join('');
-  dlg.querySelector('[data-pro-comparatif]').open = false;
+  dlg.querySelector('[data-pro-comparatif]').open = boutique;
   const buy = dlg.querySelector('[data-pro-buy]');
   const soon = dlg.querySelector('[data-pro-soon]');
   buy.hidden = !paymentUrl;

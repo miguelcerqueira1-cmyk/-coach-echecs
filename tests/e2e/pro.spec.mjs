@@ -81,11 +81,12 @@ test('formule gratuite : comparatif Gratuit / Pro dans la fenêtre Pro et aperç
   await expect(dlg).toContainText('sans abonnement');
 });
 
-test('accueil : comparatif Gratuit / Pro', async ({ page }) => {
+test('accueil : le panier ouvre la boutique (comparatif Gratuit / Pro)', async ({ page }) => {
   await setup(page);
-  await page.goto('./#/accueil');
-  await expect(page.locator('.acc-pricing .pro-compare')).toContainText('Partie contre Stockfish');
-  await expect(page.locator('.acc-pricing')).toContainText('accès à vie');
+  await page.goto('./#/maison');
+  await page.click('#page-maison [data-m-panier]');
+  await expect(page.locator('#dlg-pro .pro-compare')).toContainText('Partie contre Stockfish');
+  await expect(page.locator('#dlg-pro')).toContainText('accès à vie');
 });
 
 test('pages légales : mentions, conditions de vente, confidentialité (brouillon tant que pas de SIRET)', async ({ page }) => {

@@ -45,7 +45,7 @@ const NOT_PRECACHED = new Set(['sw.js', 'config.json', '.nojekyll', 'engine/stoc
 const publique = (f) => Object.values(DOSSIERS).some((d) => f.startsWith(`${d}/`));
 const files = (function walk(d) {
   return readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
-})(dist).map((f) => relative(dist, f).split(sep).join('/')).filter((f) => !NOT_PRECACHED.has(f) && !f.startsWith('fc-creations/') && !publique(f)).sort();
+})(dist).map((f) => relative(dist, f).split(sep).join('/')).filter((f) => !NOT_PRECACHED.has(f) && !f.startsWith('fc-creations/') && !f.startsWith('apercu/') && !publique(f)).sort();
 const hash = createHash('sha256');
 for (const f of files) hash.update(f).update(readFileSync(join(dist, f)));
 const swVersion = `${config.build}-${hash.digest('hex').slice(0, 10)}`;

@@ -1,96 +1,63 @@
-// Écran « Accueil » de l'appli (#/maison, refonte 2026-12) : peu d'informations, le détail au clic.
-// « Bonjour », 3 chiffres (série de jours, problèmes réussis, maîtrise), la grande carte « Ta prochaine
-// étape » (même choix que « Continuer » de l'Entraînement), 5 actions rondes (dont « Découvrir »), puis tes ouvertures.
-// Tous les chiffres viennent des données de l'appareil (progression, problèmes, révision).
+// Accueil de BlitzRefute (#/maison ; #/accueil y renvoie) — un seul écran pour tout le monde (2026-12) :
+// en-tête (logo, nom, slogan ; panier → boutique = fenêtre Pro avec le tableau des forfaits), encadré vert
+// « Mes ouvertures » (Choisir / Modifier), puis 4 boutons crème : Commencer (questionnaire pour un nouveau
+// visiteur, sinon « Ta prochaine étape »), Jouer contre l'ordinateur, Résoudre ce problème (défi du piège
+// de la Partie viennoise), Parcourir les ouvertures (« Je découvre »). Transitions de « Commencer » : transitions.js.
 import { langue } from './i18n.js';
-import { loadProgress, dashboard, streak } from './progress.js';
-import { lire as lireProblemes } from './problemes-core.js';
-import { aChoisi, REPERTOIRES } from './mon-repertoire.js';
+import { aChoisi, choisis, resume } from './mon-repertoire.js';
 import { demanderEntrainement } from './demande-entrainement.js';
+import { openPaywall } from './pro.js';
 import { svgIcone } from './icones.js';
+import { transition, varianteChoisie } from './transitions.js';
 
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-export function dateDuJour(d = new Date(), lang = langue()) {
-  const t = d.toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-  return t.charAt(0).toUpperCase() + t.slice(1);
-}
+// Problème proposé : la punition gratuite de la Partie viennoise (6…Cxb5 ? 7.Dxf7#), vérifiée par Stockfish.
+export const PROBLEME = '#/defi/vie-fc4-cxe4/p';
+
+const PANIER = '<svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>';
 
 export class MaisonPage {
-  constructor({ el, getTraining }) {
+  constructor({ el }) {
     this.el = el;
-    this.getTraining = getTraining;
   }
 
-  async show() {
-    const tr = this.getTraining();
-    const ok = await tr.charger();
-    const p = loadProgress();
-    const actifs = ok ? tr.actifs() : [];
-    const board = ok ? dashboard(tr.data, tr.revision, p) : null;
-    const pctRep = (id) => board?.byRep[id]?.pct ?? 0;
-    const maitrise = actifs.length ? Math.round(actifs.reduce((a, id) => a + pctRep(id), 0) / actifs.length) : 0;
-    const pb = Object.values(lireProblemes().themes || {}).reduce((a, t) => a + (t.ok || 0), 0);
-    const jours = streak(p);
-    const suite = ok && aChoisi() ? tr.prochaineAction() : null;
-    this.suite = suite;
-
-    const chiffre = (ico, val, txt) => `<div class="m-chiffre">${svgIcone(ico)}<strong>${val}</strong><span>${txt}</span></div>`;
-    const action = (ico, txt, attr) => `<button type="button" class="m-action" ${attr}><span class="m-rond">${svgIcone(ico)}</span><span>${txt}</span></button>`;
-    const barre = (pct) => `<span class="m-barre"><span style="width:${Math.max(0, Math.min(100, pct))}%"></span></span>`;
-    let carte;
-    if (!aChoisi()) {
-      carte = `<a class="m-etape" href="#/ouvertures" data-m-etape>
-        <span class="m-etape-haut"><span class="m-sur">${L('Ta prochaine étape', 'Your next step')}</span><span class="m-go">${svgIcone('fleche')}</span></span>
-        <span class="m-etape-titre">${L('Choisis tes ouvertures', 'Choose your openings')}</span>
-        <span class="m-etape-sous">${L('Quelques secondes, ou laisse-toi conseiller', 'A few seconds, or get advice')}</span></a>`;
-    } else if (suite) {
-      const titre = suite.titre || suite.label.replace(/^[^:]+:\s*/, '');
-      const sous = suite.sous || (suite.label.includes(':') ? suite.label.split(':')[0] : L('Ta séance du jour', 'Today’s session'));
-      const prog = suite.objectif ? `<span class="m-etape-prog">${barre(100 * suite.ok / suite.objectif)}<span>${L(`${suite.ok} réussi(s) sur ${suite.objectif}`, `${suite.ok} done out of ${suite.objectif}`)}</span></span>` : '';
-      carte = `<button type="button" class="m-etape" data-m-etape>
-        <span class="m-etape-haut"><span class="m-sur">${L('Ta prochaine étape', 'Your next step')}</span><span class="m-go">${svgIcone('fleche')}</span></span>
-        <span class="m-etape-titre">${esc(titre)}</span>
-        <span class="m-etape-sous">${esc(sous)}</span>${prog}</button>`;
-    } else {
-      carte = `<p class="errbox">${L('Impossible de charger le répertoire.', 'Could not load the repertoire.')}</p>`;
-    }
-    const ouv = actifs.map((id) => {
-      const r = REPERTOIRES[id];
-      const pct = pctRep(id);
-      return `<a class="m-ouv" href="#/repertoire" data-m-rep="${id}"><img src="pieces/${r.couleur === 'w' ? 'wP' : 'bP'}.svg" alt="" width="34" height="34">
-        <span class="m-ouv-txt"><strong>${esc(r.titre)}</strong>${barre(pct)}</span><span class="m-pct">${pct} %</span></a>`;
-    }).join('');
-
+  show() {
+    const choisi = aChoisi();
+    const mes = choisi ? resume(choisis()) : '';
     this.el.innerHTML = `<div class="maison">
-      <header class="m-tete">
-        <span class="m-date">${dateDuJour()}</span>
-        <h1>${L('Bonjour', 'Hello')}</h1>
-        <span class="m-phrase">${L('Ta séance du jour t’attend.', 'Today’s session is waiting for you.')}</span>
+      <header class="m-entete">
+        <a class="m-marque" href="#/maison" aria-label="BlitzRefute">
+          <span class="brand-mark" aria-hidden="true">${svgIcone('cavalier', 'acc-mark-svg')}</span>
+          <span class="m-marque-txt"><span class="m-nom">BlitzRefute</span><span class="m-slogan">${L('Ouvertures & pièges · Blitz et Rapide', 'Openings & traps · Blitz and Rapid')}</span></span>
+        </a>
+        <button type="button" class="m-panier" data-m-panier aria-label="${L('Boutique : forfaits et tarifs', 'Shop: plans and prices')}">${PANIER}</button>
       </header>
-      <div class="m-chiffres">
-        ${chiffre('flamme', L(`${jours} jour${jours > 1 ? 's' : ''}`, `${jours} day${jours === 1 ? '' : 's'}`), L('Série en cours', 'Current streak'))}
-        ${chiffre('coche', pb, L('Problèmes réussis', 'Puzzles solved'))}
-        ${chiffre('graphique', `${maitrise} %`, L('Maîtrise', 'Mastery'))}
-      </div>
-      ${carte}
-      <nav class="m-actions" aria-label="${L('Actions rapides', 'Quick actions')}">
-        ${action('jouer', L('Jouer', 'Play'), 'data-m-jouer')}
-        ${action('livre', L('Apprendre', 'Learn'), 'data-m-apprendre')}
-        ${action('eclair', 'Rush', 'data-m-rush')}
-        ${action('graphique', L('Répertoire', 'Repertoire'), 'data-m-repertoire')}
-        ${action('loupe', L('Découvrir', 'Discover'), 'data-m-decouvrir')}
+      <section class="m-ouvertures" data-m-ouvertures>
+        <span class="m-ouv-sur">${L('Mes ouvertures', 'My openings')}</span>
+        <p class="m-ouv-liste">${choisi ? esc(mes) : L('Aucune ouverture choisie pour l’instant.', 'No opening chosen yet.')}</p>
+        <a class="m-ouv-btn" href="#/ouvertures" data-m-choix>${choisi ? L('Modifier mes ouvertures', 'Change my openings') : L('Choisir mes ouvertures', 'Choose my openings')}</a>
+      </section>
+      <nav class="m-boutons" aria-label="${L('Que veux-tu faire ?', 'What do you want to do?')}">
+        <button type="button" class="m-bouton m-principal" data-m-commencer>${L('Commencer', 'Start')}</button>
+        <button type="button" class="m-bouton" data-m-jouer>${L('Jouer contre l’ordinateur', 'Play against the computer')}</button>
+        <button type="button" class="m-bouton" data-m-probleme>${L('Résoudre ce problème', 'Solve this puzzle')}</button>
+        <button type="button" class="m-bouton" data-m-decouvrir>${L('Parcourir les ouvertures', 'Browse the openings')}</button>
       </nav>
-      ${ouv ? `<section class="m-section"><div class="m-section-tete"><h2>${L('Tes ouvertures', 'Your openings')}</h2><a href="#/ouvertures">${L('Modifier', 'Change')}</a></div>${ouv}</section>` : ''}
     </div>`;
-
-    const vers = (hash, demande) => { if (demande) demanderEntrainement(demande); location.hash = hash; };
-    this.el.querySelector('button[data-m-etape]')?.addEventListener('click', () => vers('#/entrainement', { type: 'continuer' }));
-    this.el.querySelector('[data-m-jouer]').addEventListener('click', () => vers('#/moteur'));
-    this.el.querySelector('[data-m-apprendre]').addEventListener('click', () => vers('#/entrainement', { type: 'zone', zone: 'apprendre' }));
-    this.el.querySelector('[data-m-rush]').addEventListener('click', () => vers('#/entrainement', { type: 'rush' }));
-    this.el.querySelector('[data-m-repertoire]').addEventListener('click', () => vers('#/repertoire'));
-    this.el.querySelector('[data-m-decouvrir]').addEventListener('click', () => vers('#/decouvrir'));
+    const q = (s) => this.el.querySelector(s);
+    q('[data-m-panier]').addEventListener('click', () => openPaywall({ boutique: true }));
+    const commencer = q('[data-m-commencer]');
+    commencer.addEventListener('click', () => {
+      if (this.enCours) return;
+      this.enCours = true;
+      // Nouveau visiteur : le questionnaire (règles, ouvertures, routine) ; sinon la prochaine étape.
+      const aller = () => (aChoisi() ? demanderEntrainement({ type: 'continuer' }) : (location.hash = '#/ouvertures'));
+      transition(varianteChoisie(), commencer, aller).finally(() => { this.enCours = false; });
+    });
+    q('[data-m-jouer]').addEventListener('click', () => { location.hash = '#/entrainement/jouer'; });
+    q('[data-m-probleme]').addEventListener('click', () => { location.hash = PROBLEME; });
+    q('[data-m-decouvrir]').addEventListener('click', () => { location.hash = '#/decouvrir'; });
   }
 }

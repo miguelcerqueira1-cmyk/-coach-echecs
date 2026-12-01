@@ -158,6 +158,21 @@ couleurs d'un échiquier de club.
     + lien lichess.org/learn + « Je connais les règles, continuer » (on ne bloque personne).
   - En attente : retour de la personne qui testera le parcours débutant ; idées si trop dur : 3 problèmes au lieu
     de 5, exemple résolu avant chaque étape, indice dès le 1er essai raté.
+- **Nouvel Accueil unique (2026-12-01, demande de l'utilisatrice avec une image de référence « esprit Apple »)** — FAIT :
+  choix : un seul accueil pour tout le monde (`#/maison` ; l'ancienne présentation `#/accueil` renvoie dessus, 1re
+  visite comprise ; accueil.js, captures et scripts/captures-accueil.mjs supprimés) ; fond vert forêt `--maison-bg`
+  (#1B4332 ; vert nuit : #0F1A15) ; en-tête propre (logo Cavalier, « BlitzRefute », slogan « Ouvertures & pièges · Blitz
+  et Rapide », panier 48 px → `openPaywall({ boutique: true })` : fenêtre Pro avec le tableau des forfaits déplié, le
+  tarif et le bouton d'achat) ; l'en-tête global est masqué sur l'Accueil sauf la barre d'onglets (langue et ⚙ : depuis
+  les autres pages ; pied de page masqué) ; encadré « Mes ouvertures » (liste des ouvertures choisies, bouton « Modifier
+  mes ouvertures » ou « Choisir mes ouvertures » pour un nouveau visiteur, fine bordure) ; 4 boutons crème : Commencer
+  (72 px, nouveau visiteur → questionnaire, sinon `demanderEntrainement({ type: 'continuer' })`), Jouer contre
+  l'ordinateur (#/entrainement/jouer), Résoudre ce problème (`#/defi/vie-fc4-cxe4/p`), Parcourir les ouvertures
+  (#/decouvrir) ; onglet actif : pastille sauge derrière l'icône. Tout tient sur un téléphone 390 × 844 sans défiler.
+  **Animations de « Commencer » à choisir** (`transitions.js`, `?anim=a|b|c`, « a » par défaut, aucune si « réduire les
+  animations ») : A appui discret + fondu ; B vague diagonale de cases crème / vert depuis le bouton ; C expansion de la
+  surface crème. Aperçu hors appli : `site/apercu/animations.html` (non pré-caché, ignoré par sw.js) + 3 GIF envoyés.
+  **En attente : le choix A, B ou C de l'utilisatrice** → garder la variante choisie seule, retirer les autres et l'aperçu.
 - **Prochaines étapes du design** : retours de l'utilisatrice sur l'appli refaite, retouches ; puis chantier 2
   (désencombrer). Règles de design stables : CLAUDE.md.
 - Réseau : Pinterest autorisé dans l'environnement (pin.it, api.pinterest.com, pinterest.com, www/fr.pinterest.com,

@@ -94,8 +94,10 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   data/repertoire.js          Agrège (REPERTOIRES, GROUPES, BADGES, LIGNES) + conventions des fiches ;
                               repertoire.json, elite.json, joueurs.json GÉNÉRÉS
   js/mon-repertoire.js        Ouvertures choisies (`coach-echecs:mon-repertoire`), filtrerData
-  js/accueil.js, js/choix.js  Présentation publique (#/accueil, haut = écran de démarrage vert), choix des ouvertures
-  js/maison.js                Écran Accueil de l'appli (#/maison, page par défaut) : Bonjour, 3 chiffres, prochaine étape
+  js/choix.js                 Choix des ouvertures (1er lancement : « Tu connais les règles ? », puis ouvertures, routine)
+  js/maison.js                Accueil unique (#/maison ; #/accueil y renvoie) : fond vert, logo + slogan + panier (boutique =
+                              fenêtre Pro), encadré « Mes ouvertures », 4 boutons crème ; js/transitions.js (animations A/B/C)
+  apercu/animations.html      Page d'aperçu hors appli (comparaison des animations de « Commencer », ?anim=a|b|c)
   js/decouvrir.js / decouvrir-core.js  Explorateur « Je découvre » (#/decouvrir) : coups expliqués (Pourquoi) + noms ECO
   js/icones.js                Icônes au trait (SVG) : remplace à l'affichage les émojis des textes (émoji gardé, masqué)
   fonts/                      Inter + Playfair Display (woff2 locaux, OFL)
@@ -132,7 +134,8 @@ site/data/repertoires/en/<id>.js  Textes anglais des fiches (mêmes ids)
   secondaire, texte `#1F2A24` / `#5E6B63`, bordures `#E4DED2` ; échiquier par défaut crème `#EFEBDD` / vert `#7A9A6C` ;
   titres **Playfair Display** (empattements) + texte **Inter** ; **icônes au trait (SVG locales), jamais d'émojis** dans
   l'interface ; **barre d'onglets en bas sur téléphone** (Accueil · Apprendre · S'entraîner · Mes parties · Profil) ;
-  écran Accueil simple (« Bonjour », 3 chiffres, grande carte « Ta prochaine étape », 4 actions rondes) ; **mode sombre en
+  Accueil unique très simple (fond vert forêt, encadré « Mes ouvertures », 4 boutons crème empilés : Commencer · Jouer
+  contre l'ordinateur · Résoudre ce problème · Parcourir les ouvertures ; panier en haut à droite → boutique) ; **mode sombre en
   option** (« vert nuit »). Dans le code, on peut garder des émojis dans les textes : js/icones.js les dessine (ajouter
   tout nouvel émoji à `EMOJIS`). À éviter (« fait appli IA ») : néon violet, dégradés, émojis partout, cartes
   identiques empilées, trop de texte affiché. Principe : peu d'informations à l'écran, le détail apparaît au clic.

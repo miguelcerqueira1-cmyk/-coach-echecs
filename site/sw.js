@@ -49,6 +49,7 @@ self.addEventListener('fetch', (event) => {
   // Pages publiques par ouverture (HTML statique, scripts/pages-publiques.mjs) : servies par le réseau,
   // jamais prises pour index.html (une navigation y écraserait la copie de l'appli).
   if (path.startsWith('ouvertures/') || path.startsWith('en/openings/') || path === 'sitemap.xml') return;
+  if (path.startsWith('apercu/')) return; // page d'aperçu (comparaison des animations) : réseau seulement
   if (path.startsWith('fc-creations/')) return; // redirection vers un autre site : jamais en cache ni prise pour index.html
   if (req.mode === 'navigate') {
     event.respondWith(networkFirst(event, req, new URL('index.html', SCOPE).href));
