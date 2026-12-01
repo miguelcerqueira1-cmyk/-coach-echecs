@@ -169,7 +169,9 @@ export class DrillRunner {
   // Vies et score : au-dessus de l'échiquier (visible sur téléphone) ; nom de la fiche dans le panneau.
   majRush(e) {
     this.$('[data-rush-top]').innerHTML = this.rushHead(null);
-    this.$('[data-head]').innerHTML = `<p class="small muted">${esc(e.nom)} <span class="badge eco">${esc(e.eco)}</span></p>`;
+    // Le nom de la fiche décrit sa ligne principale, pas forcément la position du coup douteux : on donne
+    // l'ouverture et la famille de la fiche, pas une suite de coups qui ne correspond pas à l'échiquier.
+    this.$('[data-head]').innerHTML = `<p class="small muted">${esc(this.data.repertoires[e.rep]?.titre || '')} · ${esc(e.famille || '')} <span class="badge eco">${esc(e.eco)}</span></p>`;
   }
 
   rushHead(e) {

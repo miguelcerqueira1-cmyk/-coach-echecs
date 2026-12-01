@@ -23,6 +23,7 @@ import { filtrerData, REPERTOIRES, aChoisi } from './mon-repertoire.js';
 import { couleurDe } from '../data/repertoires/meta.js';
 import { partager, lienDuDefi, texteDuDefi, afficherResultat } from './partage.js';
 import { langue } from './i18n.js';
+import { nomFr } from './lesson-core.js';
 
 // Phrases en français ou en anglais selon la langue de l'interface.
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -424,7 +425,7 @@ export class RepertoirePage {
       <td data-label="ECO · Nom" data-l="${L('ECO · Nom', 'ECO · Name')}">
         <span class="badge eco">${esc(e.eco)}</span> <span class="lock-badge">🔒 Pro</span>
         <div class="rep-name">${esc(e.nom)}</div>
-        <div class="muted tiny">${esc(e.ecoNom)}</div>
+        <div class="muted tiny">${esc(nomFr(e.ecoNom))}</div>
         ${this.teaser(e)}
         <button type="button" class="primary small-btn unlock-btn" data-unlock="${L(`La fiche « ${esc(e.nom)} »`, `The line “${esc(e.nom)}”`)}">${L('Débloquer avec Pro', 'Unlock with Pro')}</button>
       </td>
@@ -443,7 +444,7 @@ export class RepertoirePage {
       <td data-label="ECO · Nom" data-l="${L('ECO · Nom', 'ECO · Name')}">
         <span class="badge eco">${esc(e.eco)}</span> <button type="button" class="badge badge-btn ${BADGE_CLASS[e.badge]}" data-badge-filter="${e.badge}" title="${L('Afficher toutes les fiches de ce type', 'Show all lines of this type')}">${esc(BADGE_LABEL[e.badge])}</button>
         <div class="rep-name">${esc(e.nom)}</div>
-        <div class="muted tiny">${esc(e.ecoNom)}</div>
+        <div class="muted tiny">${esc(nomFr(e.ecoNom))}</div>
         <div class="etat-fiche">${this.etatHtml(e)}</div>
         <div class="row-actions">
           <button type="button" class="primary small-btn" data-entrainer="${e.id}">${this.etat(e).cours ? L('🎯 S’entraîner', '🎯 Practise') : L('📖 Apprendre', '📖 Learn')}</button>

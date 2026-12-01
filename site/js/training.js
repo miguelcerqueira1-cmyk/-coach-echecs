@@ -107,6 +107,8 @@ export class TrainingPage {
         return;
       }
     }
+    // Lien « ♟ Jouer contre l'ordinateur » (#/entrainement/jouer : accueil, Moteur, routine) : même sans ouvertures choisies.
+    if (location.hash.startsWith('#/entrainement/jouer')) { history.replaceState(null, '', '#/entrainement'); this.arreterEnCours(); this.jouerOrdi(); return; }
     const d = prendreDemande();
     if (d) { this.executerDemande(d); return; }
     if (!this.s && !this.drill && !this.lesson) this.renderSetup();
@@ -150,6 +152,8 @@ export class TrainingPage {
       this.runReelles({ gameId: d.gameId });
     } else if (d.type === 'continuer') {
       this.prochaineAction().run();
+    } else if (d.type === 'jouer') {
+      this.jouerOrdi();
     } else this.renderSetup();
     window.scrollTo(0, 0);
   }
@@ -162,6 +166,13 @@ export class TrainingPage {
     const actifs = this.actifs();
     const pro = isPro();
     const reelles = vraiesErreurs(p);
+    // Débutant (parcours proposé, pas fini) : un seul point de départ, l'étape en cours du parcours.
+    const pc = this.parcoursEtat();
+    if (pc.d.propose && pc.cur) {
+      const c = pc.cur;
+      return { label: L(`Parcours débutant : étape ${ETAPES_PARCOURS.findIndex((x) => x.id === c.id) + 1} / ${ETAPES_PARCOURS.length}, ${c.titre}`, `Beginner path: step ${ETAPES_PARCOURS.findIndex((x) => x.id === c.id) + 1} / ${ETAPES_PARCOURS.length}, ${c.titre}`),
+        run: () => (c.type === 'problemes' ? this.runParcours(etapeDe(c.id)) : (this.renderSetup(), this.el.querySelector('[data-parcours]')?.scrollIntoView({ block: 'start' }))) };
+    }
     // Nouveau venu (aucune leçon, test jamais fait) : le test de départ d'abord.
     if (!chargerDepart() && !Object.keys(p.cours || {}).length && positionsDepart(this.data.entries, actifs).length) {
       return { label: L('Test de départ (2 min) : ce que tu sais déjà de tes ouvertures', 'Starting test (2 min): what you already know about your openings'), run: () => this.lancerDepart() };
@@ -253,9 +264,10 @@ export class TrainingPage {
       <section class="card continuer">
         <button type="button" class="pro-cta" data-continuer>${L('▶ Continuer', '▶ Continue')}</button>
         <p class="small"><span class="muted">${L('Prochaine étape :', 'Next step:')}</span> <strong>${esc(suite.label)}</strong></p>
+        <p class="small"><button type="button" class="link-btn" data-jouer-ordi>${L('♟ Ou joue une partie contre l’ordinateur', '♟ Or play a game against the computer')}</button></p>
       </section>
       ${this.routineHtml(board, next, seen)}
-      <section class="card hub-head">
+      <section class="card hub-head" ${parcoursEnHaut && xp.total === 0 ? 'hidden' : ''}>
         <div class="xp-row">
           <div class="xp-box" data-xp-niveau><strong>${L(`⭐ Niveau ${nv.n}`, `⭐ Level ${nv.n}`)}</strong> <span class="muted small">${xp.total} XP</span>
             <div class="xp-bar"><span style="width:${nv.pct}%"></span></div>
@@ -403,6 +415,7 @@ export class TrainingPage {
     // Tuiles : une seule section affichée à la fois (choix mémorisé).
     this.el.querySelectorAll('[data-tuile]').forEach((b) => b.addEventListener('click', () => this.montrerZone(b.dataset.tuile)));
     this.el.querySelector('[data-continuer]')?.addEventListener('click', () => this.executerDemande({ type: 'continuer' }));
+    this.el.querySelector('[data-jouer-ordi]')?.addEventListener('click', () => this.jouerOrdi());
     this.el.querySelector('[data-start]').addEventListener('click', need(L('Ce mode d’entraînement', 'This training mode'), () => this.start()));
     this.el.querySelectorAll('[data-finale-id]').forEach((b) => b.addEventListener('click', () => {
       const f = FINALES.find((x) => x.id === b.dataset.finaleId);
@@ -458,7 +471,17 @@ export class TrainingPage {
 
   // Ordre du cours : « les plus jouées d'abord » (données Élite) par défaut quand le répertoire en a,
   // sinon l'ordre conseillé (théorie, pièges, coups loufoques).
+  // Formule gratuite : les leçons gratuites d'abord (la fiche d'origine en tête : la ligne principale), puis les
+  // leçons Pro dans l'ordre choisi. Sinon un débutant tombe d'abord sur une série de leçons verrouillées.
   ordreCours(rep) {
+    const o = this.ordreCoursBrut(rep);
+    if (isPro()) return o;
+    const g = REPERTOIRES[rep]?.gratuites || [];
+    const libres = o.list.filter((e) => g.includes(e.id)).sort((a, b) => g.indexOf(a.id) - g.indexOf(b.id));
+    return { ...o, list: [...libres, ...o.list.filter((e) => !g.includes(e.id))] };
+  }
+
+  ordreCoursBrut(rep) {
     const freq = courseOrderFreq(this.data.entries, rep);
     if (this.prefs.cOrdre === 'revoir') {
       // « À revoir d'abord » : variantes à revoir (mes vraies parties), puis les autres jouées, puis le reste.
@@ -629,6 +652,7 @@ export class TrainingPage {
   runDrill(kind, ids, { timeLimit = 10, then = null, guided = false, preset = null, rush = false } = {}) {
     if (!ids.length) { this.renderSetup(); return; }
     this.s = null;
+    window.scrollTo(0, 0); // sur téléphone, l'exercice s'ouvre sur l'échiquier, pas en bas de page
     const tree = Object.fromEntries(this.actifs().map((r) => [r, buildTree(this.data.entries, r)]));
     const p = { ...this.prefs, ...preset };
     this.drill = new DrillRunner({
@@ -704,6 +728,7 @@ export class TrainingPage {
   }
 
   profilTexte(p) {
+    if (p.horsLigne) return `${L(`${p.temps} min par jour`, `${p.temps} min a day`)} · ${L('parties contre l’ordinateur', 'games against the computer')}`;
     return `${L(`${p.temps} min par jour`, `${p.temps} min a day`)} · ${p.sites.map((x) => SITES[x]).join(' + ')} · ${p.cadences.map((x) => CADENCES[x]).join(', ')}`;
   }
 
@@ -715,7 +740,7 @@ export class TrainingPage {
       <h2>${L('📅 Construisons ta routine', '📅 Let’s build your routine')}</h2>
       <p class="small">${L('Trois questions, et l’appli te prépare chaque jour un programme adapté. Tu pourras les changer quand tu veux.', 'Three questions, and the app prepares a tailored programme for you every day. You can change them whenever you like.')}</p>
       <fieldset><legend>${L('⏱ Combien de temps par jour ?', '⏱ How much time per day?')}</legend>${TEMPS.map((t) => chk('temps', t, `${t} min`, Number(p.temps) === t)).join('')}</fieldset>
-      <fieldset><legend>${L('🌐 Où joues-tu ?', '🌐 Where do you play?')}</legend>${Object.entries(SITES).map(([k, l]) => chk('sites', k, l, p.sites.includes(k))).join('')}</fieldset>
+      <fieldset><legend>${L('🌐 Où joues-tu ?', '🌐 Where do you play?')}</legend>${Object.entries(SITES).map(([k, l]) => chk('sites', k, l, !p.horsLigne && p.sites.includes(k))).join('')}${chk('horsligne', '1', L('🙋 Je ne joue pas encore en ligne', '🙋 I don’t play online yet'), !!p.horsLigne)}</fieldset>
       <fieldset><legend>${L('⚡ Quelles cadences joues-tu ?', '⚡ Which time controls do you play?')}</legend>${Object.entries(CADENCES).map(([k, l]) => chk('cadences', k, l, p.cadences.includes(k))).join('')}</fieldset>
       <p class="error-text small" data-profil-err></p>
       <div class="actions"><button type="button" class="primary" data-profil-ok>${L('Créer ma routine', 'Create my routine')}</button>${profil ? `<button type="button" data-profil-annuler>${L('Annuler', 'Cancel')}</button>` : ''}</div>
@@ -727,12 +752,13 @@ export class TrainingPage {
     if (!el) return false;
     const val = (name) => [...el.querySelectorAll(`input[name="rp-${name}"]:checked`)].map((i) => i.value);
     el.querySelector('[data-profil-ok]').addEventListener('click', () => {
-      if (!val('sites').length || !val('cadences').length) {
+      const horsLigne = val('horsligne').length > 0;
+      if (!horsLigne && (!val('sites').length || !val('cadences').length)) {
         el.querySelector('[data-profil-err]').textContent = L('Choisis au moins un site et une cadence.', 'Choose at least one site and one time control.');
         return;
       }
       const d = charger();
-      d.profil = normaliserProfil({ temps: val('temps')[0], sites: val('sites'), cadences: val('cadences') });
+      d.profil = normaliserProfil({ temps: val('temps')[0], sites: val('sites'), cadences: val('cadences'), horsLigne });
       enregistrer(d);
       this.editRoutine = false;
       this.renderSetup();
@@ -1057,6 +1083,13 @@ export class TrainingPage {
       if (e) camp = couleurDe(e.rep) || camp;
       this.runStockfish({ niveau, camp, depart: e ? { chess: departDepuis(e.san), titre: e.nom } : { chess: departDepuis([]), titre: '' } });
     });
+  }
+
+  // Partie contre l'ordinateur en un clic : niveau mémorisé, sinon 1 pour un débutant (parcours proposé), 3 sinon ; Blancs.
+  jouerOrdi() {
+    const niv = Number(this.prefs.sfNiveau) || (lireParcours().propose ? 1 : 3);
+    const niveau = niv > 4 && !isPro() ? 4 : niv;
+    this.runStockfish({ niveau, camp: this.prefs.sfCamp === 'b' ? 'b' : 'w', depart: { chess: departDepuis([]), titre: '' } });
   }
 
   runStockfish({ niveau, camp, depart }) {

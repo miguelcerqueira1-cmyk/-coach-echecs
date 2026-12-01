@@ -10,6 +10,7 @@ import { GROUPES, REPERTOIRES, parGroupe, choisis, aChoisi, enregistrer } from '
 import { marquer as marquerVisite } from './tour.js';
 import { langue } from './i18n.js';
 import { conseiller } from './conseiller-core.js';
+import { loadSettings, saveSettings } from './storage.js';
 import { pourDebutant, lire as lireParcours, ecrire as ecrireParcours } from './parcours-core.js';
 import { charger as chargerRoutine, enregistrer as enregistrerRoutine, profilDe, normaliserProfil, TEMPS, SITES, CADENCES } from './routine-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -101,9 +102,9 @@ export class ChoixPage {
       return `<h2 data-choix-q>${L('Où et à quelle cadence joues-tu ?', 'Where and at what time control do you play?')}</h2>
         <p class="small muted">${L('Ta routine du jour te proposera des liens et des exercices adaptés (par exemple Puzzle Storm sur Lichess, Puzzle Rush sur Chess.com).', 'Your daily routine will offer matching links and exercises (for example Puzzle Storm on Lichess, Puzzle Rush on Chess.com).')}</p>
         <h3 class="small">${L('🌐 Sites', '🌐 Sites')}</h3>
-        <div class="choix-grid choix-grid-mini">${Object.entries(SITES).map(([k, l]) => puce('sites', k, l, p.sites.includes(k))).join('')}</div>
-        <h3 class="small">${L('⚡ Cadences', '⚡ Time controls')}</h3>
-        <div class="choix-grid choix-grid-mini">${Object.entries(CADENCES).map(([k, l]) => puce('cadences', k, l, p.cadences.includes(k))).join('')}</div>`;
+        <div class="choix-grid choix-grid-mini">${Object.entries(SITES).map(([k, l]) => puce('sites', k, l, p.sites.includes(k))).join('')}${puce('horsligne', '1', L('🙋 Je ne joue pas encore en ligne', '🙋 I don’t play online yet'), !!p.horsLigne)}</div>
+        ${p.horsLigne ? `<p class="small muted">${L('Pas de souci : ta routine te proposera de jouer contre l’ordinateur, ici dans l’appli. Tu pourras ajouter un site plus tard.', 'No problem: your routine will suggest playing against the computer, here in the app. You can add a site later.')}</p>` : `<h3 class="small">${L('⚡ Cadences', '⚡ Time controls')}</h3>
+        <div class="choix-grid choix-grid-mini">${Object.entries(CADENCES).map(([k, l]) => puce('cadences', k, l, p.cadences.includes(k))).join('')}</div>`}`;
     }
     const recap = [...this.sel].map((r) => REPERTOIRES[r]?.titre).filter(Boolean);
     return `<h2 data-choix-q>${L('Combien de temps par jour, et quel est ton niveau ?', 'How much time per day, and what is your level?')}</h2>
@@ -111,7 +112,7 @@ export class ChoixPage {
       <div class="choix-grid choix-grid-mini">${TEMPS.map((t) => puce('temps', t, `${t} min`, Number(p.temps) === t)).join('')}</div>
       <h3 class="small">${L('📈 Ta cote environ (pour régler la difficulté des problèmes)', '📈 Your rating, roughly (to set the puzzle difficulty)')}</h3>
       <div class="choix-grid choix-grid-mini">${COTES.map((c) => puce('cote', c.id, c.nom, p.cote === c.id)).join('')}</div>
-      <p class="small choix-recap">${L('Ta routine sera bâtie sur :', 'Your routine will be built on:')} <strong>${recap.map(esc).join(' · ')}</strong> · ${esc(L(`${p.temps} min par jour`, `${p.temps} min a day`))} · ${esc(p.sites.map((x) => SITES[x]).join(' + '))} · ${esc(p.cadences.map((x) => CADENCES[x]).join(', '))}.
+      <p class="small choix-recap">${L('Ta routine sera bâtie sur :', 'Your routine will be built on:')} <strong>${recap.map(esc).join(' · ')}</strong> · ${esc(L(`${p.temps} min par jour`, `${p.temps} min a day`))} · ${p.horsLigne ? esc(L('parties contre l’ordinateur', 'games against the computer')) : `${esc(p.sites.map((x) => SITES[x]).join(' + '))} · ${esc(p.cadences.map((x) => CADENCES[x]).join(', '))}`}.
       <span class="muted">${L('Tout reste sur ton appareil ; modifiable ensuite (Entraînement → Ma routine → ⚙ Modifier).', 'Everything stays on your device; you can change it later (Training → My routine → ⚙ Edit).')}</span></p>`;
   }
 
@@ -214,7 +215,9 @@ export class ChoixPage {
     this.el.querySelectorAll('[data-rt]').forEach((b) => b.addEventListener('click', () => {
       const { rt, val } = b.dataset;
       const p = this.profil;
-      if (rt === 'temps') p.temps = Number(val);
+      if (rt === 'horsligne') { p.horsLigne = !p.horsLigne; if (p.horsLigne) { p.sites = []; p.cadences = []; } }
+      else if (rt === 'sites' || rt === 'cadences') { p.horsLigne = false; p[rt] = p[rt].includes(val) ? p[rt].filter((x) => x !== val) : [...p[rt], val]; }
+      else if (rt === 'temps') p.temps = Number(val);
       else if (rt === 'cote') p.cote = val;
       else p[rt] = p[rt].includes(val) ? p[rt].filter((x) => x !== val) : [...p[rt], val];
       this.error = '';
@@ -230,7 +233,7 @@ export class ChoixPage {
     this.el.querySelector('[data-choix-prev]')?.addEventListener('click', () => { this.step--; this.error = ''; this.render(); });
     this.el.querySelector('[data-choix-next]').addEventListener('click', () => {
       if (derniereOuverture && !this.sel.size) { this.error = L('Choisis au moins une ouverture.', 'Choose at least one opening.'); this.render(); return; }
-      if (etape === 'jeu' && (!this.profil.sites.length || !this.profil.cadences.length)) { this.error = L('Choisis au moins un site et une cadence.', 'Choose at least one site and one time control.'); this.render(); return; }
+      if (etape === 'jeu' && !this.profil.horsLigne && (!this.profil.sites.length || !this.profil.cadences.length)) { this.error = L('Choisis au moins un site et une cadence.', 'Choose at least one site and one time control.'); this.render(); return; }
       if (!last) { this.step++; this.error = ''; this.render(); window.scrollTo(0, 0); return; }
       try {
         const premierChoix = !aChoisi();
@@ -241,7 +244,7 @@ export class ChoixPage {
           d.niveau = (COTES.find((c) => c.id === this.profil.cote) || COTES[0]).niveau;
           enregistrerRoutine(d);
           // Débutant (moins de 1000 ou « je ne sais pas ») : le parcours débutant est proposé d'office.
-          if (pourDebutant(this.profil.cote)) { ecrireParcours({ ...lireParcours(), propose: true }); this.debutant = true; }
+          if (pourDebutant(this.profil.cote)) { ecrireParcours({ ...lireParcours(), propose: true }); this.debutant = true; saveSettings({ ...loadSettings(), level: 'debutant' }); }
         }
         if (premierChoix) marquerVisite('a-faire'); // nouvel utilisateur : visite guidée au rechargement
       } catch (e) {

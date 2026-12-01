@@ -53,3 +53,14 @@ test('fiche correspondante et empreinte des positions', () => {
   const roque = ligne('e4 e5 Nf3 Nc6 Bc4 Bc5 O-O');
   assert.equal(uciDe(roque.fens[6], roque.fens[7]), 'e1g1');
 });
+
+test('bilan : mon erreur connue punie par l’adversaire n’est pas affichée comme une bonne nouvelle', async () => {
+  const { ligneOuvertureHtml } = await import('../../site/js/ouverture.js');
+  // 5.Cxf7 ? (Blancs, demi-coup 9) puni par 5…Dxg2 (fiche Blackburne-Shilling).
+  const etat = { nom: null, sortie: null, fiche: null, erreur: { ply: 9, coup: 'Nxf7', refuteSan: 'Qxg2', trouvee: true, kind: 'p', nom: 'Gambit Blackburne-Shilling', visible: true, id: 'ita-x' } };
+  const moi = ligneOuvertureHtml(etat, { boutons: false, camp: 'w' });
+  assert.match(moi, /Ton coup 5\.Cxf7 est une erreur connue, et l’adversaire l’a punie : 5…Dxg2/);
+  assert.doesNotMatch(moi, /✅/);
+  // Même position vue par le joueur qui a puni (Noirs) : la réfutation jouée est une réussite.
+  assert.match(ligneOuvertureHtml(etat, { boutons: false, camp: 'b' }), /✅ Réfutation jouée : 5…Dxg2/);
+});

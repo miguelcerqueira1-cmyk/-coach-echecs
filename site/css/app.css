@@ -1041,3 +1041,4 @@ details.choix-bloc > summary::after { content: '▾'; margin-left: auto; color: 
 .mini-plateau .f { background: var(--dark-sq); }
 .mini-plateau .coup { box-shadow: inset 0 0 0 40px color-mix(in srgb, var(--best) 55%, transparent); }
 .mini-plateau img { width: 100%; height: 100%; display: block; }
+.moteur-aide { margin: 0 0 .5rem; padding: .5rem .7rem; border-radius: 10px; background: color-mix(in srgb, var(--accent) 12%, transparent); }

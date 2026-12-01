@@ -138,13 +138,23 @@ des ouvertures (main.js) ; sans ouvertures choisies, Entraînement montre « �
 ouvertures » et le Répertoire un bandeau « ouvertures d'exemple » avec « Choisir mes ouvertures → » (`data-choix-dabord`).
 Pour tester en nouveau client : fenêtre de navigation privée (rien de l'appareil n'est vu).
 **Revue « avant sortie » (2026-12-01, 2 passages : débutant qui connaît les règles, joueur occasionnel ~1200)** —
-priorités proposées, en attente du feu vert : bug du bilan (« ✅ Réfutation jouée » affiché quand c'est l'ADVERSAIRE qui
+TOUT FAIT le 2026-12-01 (feu vert de l'utilisatrice), vérifié par un second passage. Détail : bug du bilan (« ✅ Réfutation jouée » affiché quand c'est l'ADVERSAIRE qui
 punit mon erreur ; ligneOuvertureHtml sans notion de camp) ; S'entraîner s'ouvre en bas de page sur téléphone (pas de
 scrollTo) ; leçons : 9 Pro avant la 1re gratuite (ordre « plus jouées ») ; un seul point de départ (« Continuer » → Test
 de départ contredit parcours / routine) ; bouton « Jouer contre l'ordinateur » visible + Moteur expliqué ; « Je ne joue
 pas encore en ligne » dans « Où je joue » ; titre du Rush (nom de fiche ≠ position). Ensuite : Moteur simplifié niveau
 Débutant (V/N/D, « au lieu du coup conseillé »), entrée de leçon allégée, noms officiels traduits sur les fiches
 (nomFr), progression de l'import, vérifier si la connexion Lichess est vraiment nécessaire pour importer.
+Réalisation : bilan (`ligneOuvertureHtml(..., { camp })`, « ⚠ Ton coup X est une erreur connue, et l'adversaire l'a
+punie ») ; `runDrill` → scrollTo(0,0) ; leçons gratuites d'abord en formule gratuite (`ordreCours` → `ordreCoursBrut`,
+fiche d'origine en tête) ; « ▶ Continuer » d'un débutant → étape en cours du parcours, XP / badges / compteurs masqués tant
+que 0 XP, réglage d'explications « Débutant » posé au 1er lancement ; visite (non débutant) : « Continuer » mentionné, plus
+de « Commence toujours ici » ; « ♟ Jouer contre l'ordinateur » : accueil, carte Continuer, Moteur (`#moteur-aide`, partie
+vide), routine hors ligne, lien `#/entrainement/jouer` (`jouerOrdi` : niveau mémorisé, sinon 1 débutant / 3) ; « 🙋 Je ne
+joue pas encore en ligne » (choix + ⚙ routine ; profil `horsLigne` : partie contre l'ordinateur, pas de bloc analyse ni
+Blitz) ; Rush : en-tête « ouverture · famille » ; Moteur : « (le moteur proposait X) », V/N/D masqué au niveau Débutant ;
+entrée de leçon : nom anglais masqué en français, « (N coups, Blancs et Noirs) » ; Répertoire : `nomFr(ecoNom)`. Connexion
+Lichess : bien nécessaire (l'export des parties répond 404 sans jeton) → message gardé ; import : progression déjà affichée.
 **Choix des ouvertures en 2 étapes (2026-12-01, idée de l'utilisatrice)** : « Avec les Blancs » puis « Avec les
 Noirs » (au lieu de 4 étapes « contre 1.e4 / 1.d4 / 1.c4 »). Étape Noirs (choix.js) : un bloc par premier coup
 adverse, expliqué sans notation (« Si l'adversaire avance le pion devant son roi / sa dame », mini-échiquier du coup

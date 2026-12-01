@@ -65,6 +65,7 @@ export class AccueilPage {
         <p class="acc-sub">${L('Pour les joueurs de club et de Blitz : apprends tes ouvertures en leçons courtes, repère les pièges, punis les mauvais coups, et comprends tes vraies parties.', 'For club and Blitz players: learn your openings in short lessons, spot the traps, punish bad moves, and understand your real games.')}</p>
         <div class="acc-cta">
           <a class="pro-cta acc-main" href="#/ouvertures" data-acc-choix>${cta} →</a>
+          <a class="btn-like" href="#/entrainement/jouer" data-acc-jouer>${L('♟ Jouer contre l’ordinateur', '♟ Play against the computer')}</a>
           <a class="btn-like" href="#/moteur">${L('Analyser une position (gratuit)', 'Analyse a position (free)')}</a>
         </div>
         <p class="muted small">${L('Tous les calculs viennent de Stockfish, l’un des moteurs d’échecs les plus forts au monde : aucune évaluation, aucun piège ni aucune statistique n’est inventé.', 'All calculations come from Stockfish, one of the strongest chess engines in the world: no evaluation, trap or statistic is made up.')}</p>

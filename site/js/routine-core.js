@@ -47,12 +47,15 @@ export function profilDe(data) {
   return data && Object.keys(data.jours || {}).length ? PROFIL_HISTORIQUE : null;
 }
 
-export function normaliserProfil({ temps, sites = [], cadences = [] } = {}) {
+// horsLigne : « je ne joue pas encore en ligne » → la partie du jour se joue contre l'ordinateur, dans l'appli.
+export function normaliserProfil({ temps, sites = [], cadences = [], horsLigne = false } = {}) {
   const t = TEMPS.includes(Number(temps)) ? Number(temps) : 45;
+  if (horsLigne) return { temps: t, sites: ['lichess'], cadences: ['rapide'], horsLigne: true };
   const si = sites.filter((x) => SITES[x]);
   const ca = cadences.filter((x) => CADENCES[x]);
   return { temps: t, sites: si.length ? si : ['lichess'], cadences: ca.length ? ca : ['blitz'] };
 }
+const ORDI = { url: '#/entrainement/jouer', label: L('♟ Jouer contre l’ordinateur', '♟ Play against the computer'), interne: true };
 
 const JOUER = { lichess: { url: 'https://lichess.org/', label: L('Lichess : jouer', 'Lichess: play') }, chesscom: { url: 'https://www.chess.com/play/online', label: L('Chess.com : jouer', 'Chess.com: play') } };
 const VITESSE = {
@@ -76,9 +79,10 @@ export function blocsDuJour(date = jour(), profil = PROFIL_HISTORIQUE) {
     { id: 'tactique', titre: L('Tactique anti-tunnel', 'Anti-tunnel tactics'), min: p.temps === 20 ? 8 : 15, texte: L(`${p.temps === 20 ? 5 : 10} problèmes, thème « ${theme.nom} », ici dans l’appli (chrono au choix). Avant de jouer : qu’a changé le dernier coup adverse ?`, `${p.temps === 20 ? 5 : 10} puzzles, theme “${theme.nom}”, here in the app (optional timer). Before moving: what did the opponent’s last move change?`), action: 'problemes', n: p.temps === 20 ? 5 : 10, theme, lien: { url: theme.url, label: L('ou sur Lichess', 'or on Lichess') } },
     p.temps >= 45 && { id: 'vitesse', titre: L('Vitesse', 'Speed'), min: 5, ...vit },
     { id: 'theorie', titre: L('Théorie', 'Theory'), min: p.temps === 20 ? 12 : 10, texte: L('Apprendre 1 nouvelle variante, puis réviser celles déjà apprises, sans chrono. Le rythme Blitz (5 s par coup) ne vient que sur les variantes maîtrisées.', 'Learn 1 new line, then review the ones already learned, without a timer. Blitz pace (5 s per move) only comes on mastered lines.'), action: 'theorie' },
-    p.temps >= 45 && rapide && { id: 'rapide', titre: L('1 partie rapide', '1 rapid game'), min: 25, texte: L('Une partie en 10 minutes. À CHAQUE coup : « son coup d’abord ».', 'One 10-minute game. On EVERY move: “their move first”.'), lien: historique ? JOUER.chesscom : JOUER[site] },
-    p.temps >= 45 && rapide && { id: 'analyse', titre: L('Analyse', 'Analysis'), min: 10, texte: L('Rejoue ta partie rapide moteur coupé : compte les menaces adverses ratées. Ensuite seulement, l’analyse du moteur (Mes parties).', 'Replay your rapid game with the engine off: count the opponent threats you missed. Only then, the engine analysis (My games).'), lien: { url: '#/parties', label: L('Mes parties', 'My games'), interne: true } },
-    p.temps >= 45 && court.length && { id: 'blitz', titre: L(`${nomCourt} (récompense)`, `${nomCourt} (reward)`), min: p.temps >= 90 ? 15 : 10, texte: L(`${p.temps >= 90 ? 5 : 3} parties maximum. 2 défaites d’affilée = stop pour aujourd’hui.`, `${p.temps >= 90 ? 5 : 3} games maximum. 2 losses in a row = stop for today.`), lien: historique ? JOUER.lichess : JOUER[site] },
+    p.temps >= 45 && p.horsLigne && { id: 'rapide', titre: L('1 partie contre l’ordinateur', '1 game against the computer'), min: 25, texte: L('Une partie ici dans l’appli, contre l’ordinateur à ton niveau. À CHAQUE coup : « son coup d’abord ».', 'One game here in the app, against the computer at your level. On EVERY move: “their move first”.'), lien: ORDI },
+    p.temps >= 45 && rapide && !p.horsLigne && { id: 'rapide', titre: L('1 partie rapide', '1 rapid game'), min: 25, texte: L('Une partie en 10 minutes. À CHAQUE coup : « son coup d’abord ».', 'One 10-minute game. On EVERY move: “their move first”.'), lien: historique ? JOUER.chesscom : JOUER[site] },
+    p.temps >= 45 && rapide && !p.horsLigne && { id: 'analyse', titre: L('Analyse', 'Analysis'), min: 10, texte: L('Rejoue ta partie rapide moteur coupé : compte les menaces adverses ratées. Ensuite seulement, l’analyse du moteur (Mes parties).', 'Replay your rapid game with the engine off: count the opponent threats you missed. Only then, the engine analysis (My games).'), lien: { url: '#/parties', label: L('Mes parties', 'My games'), interne: true } },
+    p.temps >= 45 && court.length && !p.horsLigne && { id: 'blitz', titre: L(`${nomCourt} (récompense)`, `${nomCourt} (reward)`), min: p.temps >= 90 ? 15 : 10, texte: L(`${p.temps >= 90 ? 5 : 3} parties maximum. 2 défaites d’affilée = stop pour aujourd’hui.`, `${p.temps >= 90 ? 5 : 3} games maximum. 2 losses in a row = stop for today.`), lien: historique ? JOUER.lichess : JOUER[site] },
   ].filter(Boolean);
   return dimanche ? { dimanche, blocs: tous.filter((b) => b.id === 'theorie') } : { dimanche, blocs: tous };
 }

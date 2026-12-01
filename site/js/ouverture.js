@@ -63,7 +63,9 @@ export function etatOuverture(fens, sans, data = donnees) {
 }
 
 // HTML de la ligne (vide si rien à dire). startFen sert aux numéros de coups.
-export function ligneOuvertureHtml(etat, { startFen, boutons = true } = {}) {
+// camp ('w' | 'b', facultatif) : le camp du joueur (bilan d'une partie). Une erreur connue jouée PAR LUI et punie
+// par l'adversaire n'est pas une bonne nouvelle : le texte le dit.
+export function ligneOuvertureHtml(etat, { startFen, boutons = true, camp = null } = {}) {
   if (!etat) return '';
   const morceaux = [];
   if (etat.nom) {
@@ -77,7 +79,15 @@ export function ligneOuvertureHtml(etat, { startFen, boutons = true } = {}) {
     const ref = e.refuteSan ? `${numero(e.ply + 1, startFen)}${sanFr(e.refuteSan)}` : '';
     const fiche = `« ${esc(e.nom)} »`;
     let txt;
-    if (e.kind === 'd') {
+    const trait0 = (startFen || '').split(' ')[1] === 'b' ? 'b' : 'w';
+    const erreurDe = (e.ply % 2 === 1) === (trait0 === 'w') ? 'w' : 'b';
+    if (camp && erreurDe === camp) {
+      // Mon erreur : punie par l'adversaire ou non.
+      if (e.trouvee === true) txt = L(`⚠ Ton coup ${coup} est une erreur connue, et l’adversaire l’a punie : ${ref} (fiche ${fiche})`, `⚠ Your move ${coup} is a known mistake, and your opponent punished it: ${ref} (line ${fiche})`);
+      else if (e.trouvee === false) txt = L(`⚠ Ton coup ${coup} est une erreur connue ; l’adversaire ne l’a pas punie (la réfutation était ${ref}, fiche ${fiche})`, `⚠ Your move ${coup} is a known mistake; your opponent did not punish it (the refutation was ${ref}, line ${fiche})`);
+      else txt = L(`⚠ Ton coup ${coup} est une erreur connue — la réfutation est ${ref} (fiche ${fiche})`, `⚠ Your move ${coup} is a known mistake — the refutation is ${ref} (line ${fiche})`);
+      morceaux.push(`<span class="ouv-alerte">${txt}</span>`);
+    } else if (e.kind === 'd') {
       // Coup douteux (pas une réfutation chiffrée ≥ 1,5) : la fiche montre simplement la bonne réponse.
       if (e.trouvee === true) txt = L(`✅ Bonne réponse au coup douteux : ${ref} (fiche ${fiche})`, `✅ Good answer to the dubious move: ${ref} (line ${fiche})`);
       else if (e.trouvee === false) txt = e.visible ? L(`ℹ La fiche ${fiche} répondait ${ref} à ${coup}`, `ℹ The line ${fiche} answered ${coup} with ${ref}`) : L(`ℹ Coup douteux ${coup} : réponse dans la fiche Pro ${fiche}`, `ℹ Dubious move ${coup}: answer in the Pro line ${fiche}`);
@@ -85,7 +95,7 @@ export function ligneOuvertureHtml(etat, { startFen, boutons = true } = {}) {
     } else if (e.trouvee === true) txt = L(`✅ Réfutation jouée : ${ref} (fiche ${fiche})`, `✅ Refutation played: ${ref} (line ${fiche})`);
     else if (e.trouvee === false) txt = e.visible ? L(`⚠ Réfutation manquée : ${ref} punissait ${coup} (fiche ${fiche})`, `⚠ Refutation missed: ${ref} punished ${coup} (line ${fiche})`) : L(`⚠ Réfutation manquée après ${coup} : voir la fiche Pro ${fiche}`, `⚠ Refutation missed after ${coup}: see the Pro line ${fiche}`);
     else txt = e.visible ? L(`⚠ Erreur connue : ${coup} — la réfutation est ${ref} (fiche ${fiche})`, `⚠ Known mistake: ${coup} — the refutation is ${ref} (line ${fiche})`) : L(`⚠ Erreur connue : ${coup} — réfutation dans la fiche Pro ${fiche}`, `⚠ Known mistake: ${coup} — refutation in the Pro line ${fiche}`);
-    morceaux.push(`<span class="ouv-alerte ${e.trouvee === true ? 'ok' : ''}">${txt}</span>`);
+    if (!(camp && erreurDe === camp)) morceaux.push(`<span class="ouv-alerte ${e.trouvee === true ? 'ok' : ''}">${txt}</span>`);
   } else if (etat.sortie) {
     const s = etat.sortie.san ? `${numero(etat.sortie.ply, startFen)}${sanFr(etat.sortie.san)}` : '';
     morceaux.push(`<span class="ouv-hors">${s ? L(`Hors des lignes connues depuis ${s}`, `Out of known lines since ${s}`) : L('Hors des lignes connues', 'Out of known lines')}</span>`);
@@ -111,9 +121,9 @@ export function resumeOuverture(fens, sans, data = donnees) {
   return { ...e, erreur: null, erreurs };
 }
 
-export function resumeOuvertureHtml(res, { startFen } = {}) {
+export function resumeOuvertureHtml(res, { startFen, camp = null } = {}) {
   if (!res?.nom) return '';
   const lignes = [ligneOuvertureHtml({ ...res, erreur: null }, { startFen })];
-  for (const e of res.erreurs) lignes.push(ligneOuvertureHtml({ nom: null, sortie: null, fiche: null, erreur: e }, { startFen }));
+  for (const e of res.erreurs) lignes.push(ligneOuvertureHtml({ nom: null, sortie: null, fiche: null, erreur: e }, { startFen, camp }));
   return lignes.filter(Boolean).map((l) => `<p class="opening-line">${l}</p>`).join('');
 }

@@ -190,6 +190,9 @@ test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation
   await expect(page.locator('.tour-bulle')).toContainText('1 / 7');
   await expect(page.locator('[data-routine]')).not.toHaveAttribute('open', ''); // routine repliée, en complément
   await expect(page.locator('[data-routine-debutant]')).toContainText('Commence par l’étape en cours');
+  await expect(page.locator('[data-continuer]').locator('xpath=..')).toContainText('Parcours débutant : étape 1 / 9, Pièce en prise');
+  await expect(page.locator('.hub-head')).toBeHidden(); // rien fait encore : pas de XP, badges ni compteurs à 0
+  expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:reglages:v1'))).level).toBe('debutant');
   await page.click('.tour-bulle [data-tour-passer]');
   // « (Noirs) » n'est plus écrit deux fois après « Gambit Dame refusé / Slave (Noirs) ».
   await page.goto('./#/repertoire');
@@ -210,6 +213,32 @@ test('nouveau visiteur arrivé sur une adresse de page (« #/moteur ») : accuei
   await expect(page.locator('#page-repertoire [data-choix-dabord]')).toContainText('ouvertures d’exemple');
   await page.locator('#page-repertoire [data-choix-dabord] a').click();
   await expect(page.locator('#page-ouvertures [data-choix-q]')).toHaveText('Avec les Blancs, je joue…');
+});
+
+test('jouer contre l’ordinateur depuis l’accueil, et « Je ne joue pas encore en ligne » dans le questionnaire', async ({ page }) => {
+  await setup(page);
+  await page.goto('./');
+  await page.click('#page-accueil [data-acc-jouer]');
+  await expect(page.locator('#page-entrainement [data-partie-sf]')).toBeVisible();
+  await expect(page).toHaveURL(/#\/entrainement$/);
+  await page.goto('./#/ouvertures');
+  const ch = page.locator('#page-ouvertures');
+  await ch.locator('[data-rep="londres"]').click();
+  await ch.locator('[data-choix-next]').click();
+  await ch.locator('[data-rep="ck"]').click();
+  await ch.locator('[data-choix-next]').click();
+  await ch.locator('[data-rt="horsligne"]').click();
+  await expect(ch).toContainText('jouer contre l’ordinateur, ici dans l’appli');
+  await expect(ch.locator('[data-rt="cadences"]')).toHaveCount(0);
+  await ch.locator('[data-choix-next]').click();
+  await ch.locator('[data-rt="temps"][data-val="45"]').click();
+  await expect(ch.locator('.choix-recap')).toContainText('parties contre l’ordinateur');
+  await ch.locator('[data-choix-next]').click();
+  await page.click('.tour-bulle [data-tour-passer]');
+  const routine = page.locator('[data-routine]');
+  await expect(routine).toContainText('1 partie contre l’ordinateur');
+  await expect(routine.locator('a[href="#/entrainement/jouer"]')).toBeVisible();
+  await expect(routine).not.toContainText('Blitz (récompense)');
 });
 
 test('accueil et choix des ouvertures sur téléphone @mobile : pas de défilement horizontal', async ({ page }) => {

@@ -521,7 +521,7 @@ export class GamesPage {
     const line = (p) => `${moveNo(p.i)} ${fr(p.san)}`;
     const ouv = resumeOuverture([...plies.map((p) => p.fenBefore), plies.at(-1)?.fenAfter].filter(Boolean), plies.map((p) => p.san));
     box.innerHTML = `<div class="card analysis-card">${head}
-      <div class="ouverture-bilan" data-ouverture>${resumeOuvertureHtml(ouv)}</div>
+      <div class="ouverture-bilan" data-ouverture>${resumeOuvertureHtml(ouv, { camp: g.color })}</div>
       <p class="small">${this.deviationText(g)}</p>
       ${this.graphHtml(cached.evals, g.color)}
       <div class="analysis-grid">
@@ -558,7 +558,7 @@ export class GamesPage {
       this.showPly(g, plies, Number(el.dataset.exo), { exo: true });
       box.querySelector('[data-review-board]').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }));
-    if (!ouv) chargerOuvertures().then(() => { const el = box.querySelector('[data-ouverture]'); if (el) el.innerHTML = resumeOuvertureHtml(resumeOuverture([...plies.map((p) => p.fenBefore), plies.at(-1)?.fenAfter].filter(Boolean), plies.map((p) => p.san))); });
+    if (!ouv) chargerOuvertures().then(() => { const el = box.querySelector('[data-ouverture]'); if (el) el.innerHTML = resumeOuvertureHtml(resumeOuverture([...plies.map((p) => p.fenBefore), plies.at(-1)?.fenAfter].filter(Boolean), plies.map((p) => p.san)), { camp: g.color }); });
     box.querySelector('[data-ouverture]')?.addEventListener('click', (ev) => {
       const f = ev.target.closest('[data-ouv-fiche]');
       if (f) window.dispatchEvent(new CustomEvent('ouvrir-fiche', { detail: f.dataset.ouvFiche }));

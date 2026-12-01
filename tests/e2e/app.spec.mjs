@@ -107,7 +107,7 @@ test('coup différent du conseil : on repart du vrai choix du joueur', async ({ 
   const s = await waitAdvice(page);
   const other = s.best === 'g1f3' ? ['b1', 'c3'] : ['g1', 'f3'];
   await clickMove(page, ...other);
-  await expect(page.locator('#advice')).toContainText('au lieu du coup conseillé');
+  await expect(page.locator('#advice')).toContainText('le moteur proposait');
   const s2 = await waitAdvice(page);
   expect(s2.moves[0]).toBe(other[0] === 'g1' ? 'Nf3' : 'Nc3');
   expect(s2.adviceFen).toBe(s2.fen);

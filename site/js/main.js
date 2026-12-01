@@ -462,7 +462,21 @@ async function explain({ auto = false } = {}) {
 
 // ---------- Rendu ----------
 
+// Au départ d'une partie vide : le Moteur est un outil d'analyse (on joue les deux camps) ; pour une vraie partie
+// contre l'ordinateur, un lien vers l'Entraînement.
+function renderMoteurAide() {
+  const el = $('moteur-aide');
+  if (!el) return;
+  const vide = !state.game.moves?.length;
+  el.classList.toggle('hidden', !vide);
+  if (vide && !el.dataset.rempli) {
+    el.innerHTML = L('🔍 Ici, tu <strong>analyses</strong> : joue les coups d’une partie (les tiens <em>et</em> ceux de l’adversaire), Stockfish te conseille à chaque coup. <a href="#/entrainement/jouer">♟ Jouer une partie contre l’ordinateur →</a>', '🔍 Here you <strong>analyse</strong>: play the moves of a game (yours <em>and</em> your opponent’s), Stockfish advises you at every move. <a href="#/entrainement/jouer">♟ Play a game against the computer →</a>');
+    el.dataset.rempli = '1';
+  }
+}
+
 function renderAll() {
+  renderMoteurAide();
   renderTurn();
   renderBoard();
   renderMoves();
@@ -662,7 +676,8 @@ function renderButtons() {
 const pct = (permille) => L((permille / 10).toFixed(1).replace('.', ',') + ' %', (permille / 10).toFixed(1) + '%');
 
 function evalBlock(adv) {
-  const wdl = adv.wdlPlayer;
+  // Niveau « Débutant » : pas d'estimation victoire / nulle / défaite (peu parlante, souvent mal comprise).
+  const wdl = state.settings.level === 'debutant' ? null : adv.wdlPlayer;
   const wdlHtml = wdl ? `
     ${L(`<dt>Estimation V/N/D</dt><dd>victoire ${pct(wdl.win)} · nulle ${pct(wdl.draw)} · défaite ${pct(wdl.loss)} <span class="muted">(pour toi)</span>`, `<dt>W/D/L estimate</dt><dd>win ${pct(wdl.win)} · draw ${pct(wdl.draw)} · loss ${pct(wdl.loss)} <span class="muted">(for you)</span>`)}
     <div class="wdl-bar" aria-hidden="true"><span style="width:${wdl.win / 10}%"></span><span style="width:${wdl.draw / 10}%"></span><span style="width:${wdl.loss / 10}%"></span></div>
@@ -704,7 +719,7 @@ function deviationNote() {
   if (d.who === 'opponent') {
     return `<p class="note">${L(`L’adversaire a joué <strong>${esc(sanFr(d.played))}</strong> ; la meilleure réponse calculée était ${esc(sanFr(d.expected))}. L’ancienne ligne est abandonnée : nouveau calcul à partir du coup réel.`, `Your opponent played <strong>${esc(sanFr(d.played))}</strong>; the best calculated reply was ${esc(sanFr(d.expected))}. The old line is dropped: new calculation from the actual move.`)}</p>`;
   }
-  return `<p class="note">${L(`Tu as joué <strong>${esc(sanFr(d.played))}</strong> au lieu du coup conseillé ${esc(sanFr(d.expected))}. L’analyse repart de ton coup réel.`, `You played <strong>${esc(sanFr(d.played))}</strong> instead of the recommended move ${esc(sanFr(d.expected))}. The analysis restarts from your actual move.`)}</p>`;
+  return `<p class="note">${L(`Tu as joué <strong>${esc(sanFr(d.played))}</strong> (le moteur proposait ${esc(sanFr(d.expected))}) : l’analyse repart de ton coup.`, `You played <strong>${esc(sanFr(d.played))}</strong> (the engine suggested ${esc(sanFr(d.expected))}): the analysis restarts from your move.`)}</p>`;
 }
 
 function renderMini() {
