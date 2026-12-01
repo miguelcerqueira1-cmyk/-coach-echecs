@@ -148,6 +148,16 @@ couleurs d'un échiquier de club.
   (import Chess.com dans Mes parties sur son téléphone) → **vérifié le 2026-12-01 : l'import Chess.com marche chez elle** ;
   l'échec vient donc du réseau entre GitHub et Chess.com, pas de l'appli.
   Suite : point avec l'utilisatrice, puis chantier 4 (leçons plus ludiques).
+- **Retours de l'utilisatrice (2026-12-01, après le chantier 3)** — FAIT :
+  - **Blitz ET Rapide** : textes de positionnement corrigés (titre de page, sous-titre de la marque « Ouvertures &
+    pièges · Blitz et Rapide », accroche « …détruire les pièges, en Blitz comme en Rapide », « Pour les joueurs de
+    club, en Blitz et en Rapide », présentation, fenêtre Pro, manifeste), FR + EN. Le nom BlitzRefute reste.
+    Gardés tels quels : noms de cadence, « rythme Blitz », « Piège Blitz », « Anti-trash Blitz », suivi « Blitz perdus au temps ».
+  - **Qui ne connaît pas les règles** : au premier lancement, 1er écran du questionnaire « Tu connais déjà les
+    règles des échecs ? » (choix.js `renderRegles`, état en mémoire, pas de nouvelle clé) ; Non → message bienveillant
+    + lien lichess.org/learn + « Je connais les règles, continuer » (on ne bloque personne).
+  - En attente : retour de la personne qui testera le parcours débutant ; idées si trop dur : 3 problèmes au lieu
+    de 5, exemple résolu avant chaque étape, indice dès le 1er essai raté.
 - **Prochaines étapes du design** : retours de l'utilisatrice sur l'appli refaite, retouches ; puis chantier 2
   (désencombrer). Règles de design stables : CLAUDE.md.
 - Réseau : Pinterest autorisé dans l'environnement (pin.it, api.pinterest.com, pinterest.com, www/fr.pinterest.com,

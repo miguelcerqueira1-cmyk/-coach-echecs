@@ -84,6 +84,8 @@ export class ChoixPage {
     this.error = '';
     this.info = '';
     this.conseil = null; // { style, theorie, niveau } pendant le conseiller
+    // Premier lancement : d'abord « Tu connais les règles ? » (non → leçons gratuites de Lichess, sans bloquer).
+    this.regles ??= this.avecRoutine ? 'question' : 'ok';
     this.render();
     if (this.counts) return;
     try {
@@ -166,7 +168,31 @@ export class ChoixPage {
     });
   }
 
+  // Cible du site : « je connais les règles → ≈ 1500 ». Qui ne connaît pas les règles est envoyé, gentiment,
+  // vers les leçons gratuites de Lichess (lichess.org/learn), et peut revenir ou continuer quand il veut.
+  renderRegles() {
+    const non = this.regles === 'non';
+    this.el.innerHTML = `<div class="choix regles" data-regles>
+      ${non ? `<h2>${L('Commence par les règles, on t’attend !', 'Start with the rules, we’ll be waiting!')}</h2>
+        <p>${L('BlitzRefute t’aide à progresser une fois les règles connues : ouvertures, pièges, punitions. Pour apprendre les règles en jouant, en une trentaine de minutes, les leçons gratuites de Lichess sont parfaites. Reviens ensuite, ta place est gardée.', 'BlitzRefute helps you improve once you know the rules: openings, traps, punishments. To learn the rules by playing, in about thirty minutes, Lichess’s free lessons are perfect. Come back afterwards, your place is kept.')}</p>
+        <div class="regles-actions">
+          <a class="btn-like primary" href="https://lichess.org/learn" target="_blank" rel="noopener" data-regles-lichess>${L('Apprendre les règles sur Lichess ↗', 'Learn the rules on Lichess ↗')}</a>
+          <button type="button" data-regles-oui>${L('Je connais les règles, continuer', 'I know the rules, continue')}</button>
+        </div>
+        <p class="small muted">${L('Lichess est un site d’échecs gratuit et indépendant de BlitzRefute.', 'Lichess is a free chess site, independent of BlitzRefute.')}</p>`
+      : `<h2 data-regles-q>${L('Tu connais déjà les règles des échecs ?', 'Do you already know the rules of chess?')}</h2>
+        <p class="small muted">${L('Comment bougent les pièces, l’échec et mat, le roque…', 'How the pieces move, checkmate, castling…')}</p>
+        <div class="regles-choix">
+          <button type="button" class="primary" data-regles-oui>${L('Oui, je connais les règles', 'Yes, I know the rules')}</button>
+          <button type="button" data-regles-non>${L('Non, pas encore', 'No, not yet')}</button>
+        </div>`}
+    </div>`;
+    this.el.querySelectorAll('[data-regles-oui]').forEach((b) => b.addEventListener('click', () => { this.regles = 'ok'; this.render(); window.scrollTo(0, 0); }));
+    this.el.querySelector('[data-regles-non]')?.addEventListener('click', () => { this.regles = 'non'; this.render(); window.scrollTo(0, 0); });
+  }
+
   render() {
+    if (this.regles !== 'ok') { this.renderRegles(); return; }
     if (this.conseil) { this.renderConseil(); return; }
     const etape = this.etapes[this.step];
     const g = ETAPES.includes(etape) ? etape : null; // étape d'ouvertures (blancs | noirs)

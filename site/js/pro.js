@@ -24,7 +24,7 @@ export const FREE_FICHES = FICHES_GRATUITES;
 
 export const PRO_FEATURES = [
   ['📚', L('L’encyclopédie complète', 'The complete encyclopedia'), L('Toutes les variantes de tes ouvertures : plans, pièges, réfutations vérifiées par Stockfish, vidéos', 'All the lines of your openings: plans, traps, refutations checked by Stockfish, videos')],
-  ['⏱', L('Réflexes anti-trash', 'Anti-trash reflexes'), L('Punitions chronométrées des coups douteux du Blitz', 'Timed punishments of dubious Blitz moves')],
+  ['⏱', L('Réflexes anti-trash', 'Anti-trash reflexes'), L('Punitions chronométrées des coups douteux du Blitz et du Rapide', 'Timed punishments of dubious Blitz and Rapid moves')],
   ['🧠', L('Répétition espacée', 'Spaced repetition'), L('Les lignes reviennent juste avant que tu les oublies', 'Lines come back just before you forget them')],
   ['🎯', L('Positions de mes parties', 'Positions from my games'), L('Tes sorties de répertoire Lichess / Chess.com transformées en exercices', 'Your Lichess / Chess.com repertoire deviations turned into exercises')],
   ['📖', L('Tous les cours', 'All the lessons'), L('Chaque variante en leçon pas à pas, piège et punition à jouer', 'Each line as a step-by-step lesson, with a trap and a punishment to play')],

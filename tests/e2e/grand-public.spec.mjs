@@ -5,6 +5,11 @@ import { test, expect } from '@playwright/test';
 const KEY = 'coach-echecs:mon-repertoire';
 
 // existant : données d'avant le passage grand public (réglages enregistrés) ; sinon visiteur neuf.
+// Premier lancement : « Tu connais les règles ? » → Oui.
+async function passerRegles(page) {
+  await page.locator('#page-ouvertures [data-regles-oui]').click();
+}
+
 async function setup(page, { existant = false } = {}) {
   await page.route(/https:\/\/(lichess\.org|explorer\.lichess\.org|raw\.githubusercontent\.com)\//, (r) => r.abort());
   await page.addInitScript((ex) => {
@@ -39,6 +44,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await expect(acc.locator('.acc-opening', { hasText: 'Défense indienne du Roi' })).toContainText('bientôt');
   await expect(acc).toContainText('29 €');
   await acc.locator('[data-acc-choix]').click();
+  await passerRegles(page);
   const ch = page.locator('#page-ouvertures');
   await expect(ch.locator('[data-choix-q]')).toHaveText('Avec les Blancs, je joue…');
   // 2 étapes d'ouvertures (Blancs, Noirs), puis où je joue et mon temps.
@@ -157,6 +163,7 @@ test('utilisateur existant : Gambit Dame + Caro-Kann gardés, choix modifié dan
 test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation, cochées dans le choix', async ({ page }) => {
   await setup(page);
   await page.goto('./#/ouvertures');
+  await passerRegles(page);
   const ch = page.locator('#page-ouvertures');
   await ch.locator('[data-conseil-ouvrir]').click();
   await expect(ch.locator('[data-choix-q]')).toHaveText('Je ne sais pas quoi jouer : 3 questions');
@@ -216,6 +223,7 @@ test('nouveau visiteur arrivé sur une adresse de page (« #/moteur ») : accuei
   await page.click('.tabs [data-page="repertoire"]');
   await expect(page.locator('#page-repertoire [data-choix-dabord]')).toContainText('ouvertures d’exemple');
   await page.locator('#page-repertoire [data-choix-dabord] a').click();
+  await passerRegles(page);
   await expect(page.locator('#page-ouvertures [data-choix-q]')).toHaveText('Avec les Blancs, je joue…');
 });
 
@@ -226,6 +234,7 @@ test('jouer contre l’ordinateur depuis l’accueil, et « Je ne joue pas encor
   await expect(page.locator('#page-entrainement [data-partie-sf]')).toBeVisible();
   await expect(page).toHaveURL(/#\/entrainement$/);
   await page.goto('./#/ouvertures');
+  await passerRegles(page);
   const ch = page.locator('#page-ouvertures');
   await ch.locator('[data-rep="londres"]').click();
   await ch.locator('[data-choix-next]').click();
@@ -252,6 +261,7 @@ test('accueil et choix des ouvertures sur téléphone @mobile : pas de défileme
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(await overflow()).toBeLessThanOrEqual(0);
   await page.locator('#page-accueil [data-acc-choix]').click();
+  await passerRegles(page);
   await expect(page.locator('#page-ouvertures [data-rep="gd"]')).toBeVisible();
   expect(await overflow()).toBeLessThanOrEqual(0);
   await page.locator('#page-ouvertures [data-conseil-ouvrir]').click();
@@ -501,4 +511,17 @@ test('Je découvre : depuis l’Accueil de l’appli, « Apprendre » ouvre la l
   await d.locator('[data-dec-apprendre]').first().click();
   await expect(page).toHaveURL(/#\/entrainement/);
   await expect(page.locator('#page-entrainement [data-lesson-view], #page-entrainement .lesson').first()).toBeVisible();
+});
+
+test('premier lancement : « Tu connais les règles ? », non → leçons gratuites de Lichess, puis continuer', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/accueil');
+  await page.click('#page-accueil [data-acc-choix]');
+  const ch = page.locator('#page-ouvertures');
+  await expect(ch.locator('[data-regles-q]')).toHaveText('Tu connais déjà les règles des échecs ?');
+  await ch.locator('[data-regles-non]').click();
+  await expect(ch).toContainText('Commence par les règles');
+  await expect(ch.locator('[data-regles-lichess]')).toHaveAttribute('href', 'https://lichess.org/learn');
+  await ch.locator('[data-regles-oui]').click();
+  await expect(ch.locator('[data-choix-q]')).toHaveText('Avec les Blancs, je joue…');
 });

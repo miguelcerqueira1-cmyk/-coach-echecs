@@ -1304,3 +1304,9 @@ button .ico, a .ico { color: inherit; }
 .dec-nom-eco { font-size: .78rem; opacity: .8; }
 .dec-nom-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .3rem; }
 .dec-nav { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+/* « Tu connais les règles ? » (choix.js, premier lancement) */
+.regles { max-width: 560px; }
+.regles h2 { font-size: 1.6rem; margin: .5rem 0 .3rem; }
+.regles-choix, .regles-actions { display: flex; flex-direction: column; gap: .6rem; margin: .8rem 0; }
+.regles-choix button, .regles-actions .btn-like, .regles-actions button { min-height: 52px; border-radius: 999px; font-weight: 600; }
