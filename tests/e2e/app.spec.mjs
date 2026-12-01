@@ -56,6 +56,13 @@ async function newGame(page, { color = 'w', source = 'initial', text = '' } = {}
   await page.click('#new-ok');
 }
 
+
+// L'Accueil n'affiche pas l'en-tête global (⚙) : on passe par le Moteur s'il le faut.
+async function ouvrirReglages(page) {
+  if (!(await page.locator('#btn-settings').isVisible())) await page.evaluate(() => { location.hash = '#/moteur'; });
+  await page.click('#btn-settings');
+}
+
 test('parcours complet @smoke : conseil → coup confirmé → réponse adverse réelle différente → rechargement', async ({ page }) => {
   await setup(page);
   await page.goto('./#/moteur');
@@ -487,13 +494,13 @@ test('apparence : Forêt (crème et vert) par défaut, anciens réglages migrés
   await expect(root).toHaveAttribute('data-theme', 'foret');
   await expect(root).toHaveAttribute('data-board', 'foret');
   // Aperçu puis fermeture sans enregistrer : retour à l'apparence précédente.
-  await page.click('#btn-settings');
+  await ouvrirReglages(page);
   await page.selectOption('#set-board', 'noyer');
   await expect(root).toHaveAttribute('data-board', 'noyer');
   await page.click('#form-settings button[value=cancel]');
   await expect(root).toHaveAttribute('data-board', 'foret');
   // Enregistré : conservé après rechargement, sans flash (appliqué dès le <head>).
-  await page.click('#btn-settings');
+  await ouvrirReglages(page);
   await page.selectOption('#set-theme', 'clair');
   await page.selectOption('#set-board', 'marbre');
   await page.click('#form-settings button[value=ok]');
@@ -502,7 +509,7 @@ test('apparence : Forêt (crème et vert) par défaut, anciens réglages migrés
   await expect(root).toHaveAttribute('data-board', 'marbre');
   expect(await sq()).toBe('rgb(236, 233, 228)');
   // Mode sombre « vert nuit » : choisi, il reste choisi.
-  await page.click('#btn-settings');
+  await ouvrirReglages(page);
   await page.selectOption('#set-theme', 'nuit');
   await page.selectOption('#set-board', 'auto');
   await page.click('#form-settings button[value=ok]');
@@ -517,7 +524,7 @@ test('mes données : copier dans le navigateur puis coller dans l’appli instal
     localStorage.setItem('coach-echecs:progression-v1', JSON.stringify({ lignes: { 'gd-orthodoxe': { ok: 3, ko: 0 } }, drills: {}, jours: ['2026-11-20'], sorties: [], cours: {} }));
     localStorage.setItem('coach-echecs:jeton-lichess', 'lip_secret');
   });
-  await page.click('#btn-settings');
+  await ouvrirReglages(page);
   // Presse-papiers refusé : le texte s'affiche pour une copie à la main.
   await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('refus')), readText: () => Promise.reject(new Error('refus')) } }); });
   await page.click('#data-copy');
@@ -528,7 +535,7 @@ test('mes données : copier dans le navigateur puis coller dans l’appli instal
   // « Appli installée » : mémoire vierge, collage à la main.
   const other = await (await browser.newContext()).newPage();
   await other.goto(page.url());
-  await other.click('#btn-settings');
+  await ouvrirReglages(other);
   await other.click('#data-paste');
   await other.fill('#data-paste-text', 'pas une sauvegarde');
   await other.click('#data-paste-ok');
@@ -546,7 +553,7 @@ test('mes données : export (sans secrets) puis import sur un autre appareil', a
     localStorage.setItem('coach-echecs:progression-v1', JSON.stringify({ lignes: { 'gd-orthodoxe': { ok: 2, ko: 0 } }, drills: {}, jours: ['2026-10-22'], sorties: [], cours: {} }));
     localStorage.setItem('coach-echecs:jeton-lichess', 'lip_secret');
   });
-  await page.click('#btn-settings');
+  await ouvrirReglages(page);
   const dl = page.waitForEvent('download');
   await page.click('#data-export');
   const file = await (await dl).path();
@@ -557,7 +564,7 @@ test('mes données : export (sans secrets) puis import sur un autre appareil', a
   // « Autre appareil » : nouveau contexte vierge.
   const other = await (await browser.newContext()).newPage();
   await other.goto(page.url());
-  await other.click('#btn-settings');
+  await ouvrirReglages(other);
   other.once('dialog', (d) => d.accept());
   await other.setInputFiles('#data-import', file);
   await other.waitForLoadState('load');
@@ -569,7 +576,7 @@ test('mes données : export (sans secrets) puis import sur un autre appareil', a
 test('réglages : visites par page indisponibles sans serveur (site local)', async ({ page }) => {
   await setup(page);
   await page.goto('./#/moteur');
-  await page.click('#btn-settings');
+  await ouvrirReglages(page);
   await page.locator('#form-settings details summary', { hasText: 'Avancé' }).click();
   await page.click('#btn-vues');
   await expect(page.locator('#vues-resultat')).toContainText('Serveur non configuré');
@@ -578,7 +585,7 @@ test('réglages : visites par page indisponibles sans serveur (site local)', asy
 test('réglages : empreinte d’un nouveau code Pro, sans enregistrer le code', async ({ page }) => {
   await setup(page);
   await page.goto('./#/moteur');
-  await page.click('#btn-settings');
+  await ouvrirReglages(page);
   await page.locator('#form-settings details summary', { hasText: 'Avancé' }).click();
   await page.fill('#empreinte-code', 'court');
   await page.click('#btn-empreinte');
@@ -610,7 +617,7 @@ test('serveur en ligne sans Claude activé (503) : pas de badge « erreur », ex
 test('réglages simplifiés : l’essentiel en haut, le technique replié dans « Avancé »', async ({ page }) => {
   await setup(page);
   await page.goto('./#/moteur');
-  await page.click('#btn-settings');
+  await ouvrirReglages(page);
   for (const id of ['#set-langue', '#set-ouvertures-btn', '#set-level', '#set-help', '#connect-lichess', '#set-theme', '#data-export']) await expect(page.locator(id)).toBeVisible();
   for (const id of ['#set-budget', '#set-code', '#set-lichess', '#set-youtube', '#set-auto', '#set-api']) await expect(page.locator(id)).toBeHidden();
   await page.locator('#set-avance summary').click();
@@ -628,7 +635,7 @@ test('téléphone : fiches du Répertoire repliées, détail d’un toucher ; r�
   await expect(row.locator('td[data-label="Plan & structure"]')).toBeVisible();
   await expect(row.locator('[data-deplier]')).toContainText('Replier');
   // Sons : activés par défaut, désactivables.
-  await page.click('#btn-settings');
+  await ouvrirReglages(page);
   await expect(page.locator('#set-sons')).toBeChecked();
   await page.uncheck('#set-sons');
   await page.click('#form-settings button[value=ok]');

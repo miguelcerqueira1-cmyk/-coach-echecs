@@ -32,6 +32,13 @@ const waitAdvice = (page) => page.waitForFunction(() => {
   return s && s.analysis.status === 'ready' && s.analysis.advice && s.game.isCurrent(s.analysis.advice.token);
 }, null, { timeout: 120000 });
 
+
+// L'Accueil n'affiche pas l'en-tête global (⚙) : on passe par le Moteur s'il le faut.
+async function ouvrirReglages(page) {
+  if (!(await page.locator('#btn-settings').isVisible())) await page.evaluate(() => { location.hash = '#/moteur'; });
+  await page.click('#btn-settings');
+}
+
 test('manifeste : nom, portée relative, icônes servies', async ({ page, request }) => {
   await page.goto('./#/moteur');
   const href = await page.locator('link[rel="manifest"]').evaluate((l) => l.href);
@@ -50,7 +57,7 @@ test('manifeste : nom, portée relative, icônes servies', async ({ page, reques
   }
   const apple = await page.locator('link[rel="apple-touch-icon"]').evaluate((l) => l.href);
   expect((await request.get(apple)).ok()).toBe(true);
-  await page.click('#btn-settings');
+  await ouvrirReglages(page);
   await expect(page.locator('#pwa-install')).toContainText('hors connexion');
 });
 
