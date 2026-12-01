@@ -145,7 +145,8 @@ couleurs d'un échiquier de club.
   Tests : `tests/unit/decouvrir.test.mjs` (coups légaux, ordre, noms), 2 e2e grand-public.
   **Mis en ligne (commit 1ee6c1e, Pages OK).** Contrôle du site publié : même échec « @online import Chess.com réel »
   (« Chess.com injoignable (réseau) », 3e déploiement d'affilée depuis 14 h UTC) : à faire vérifier par l'utilisatrice
-  (import Chess.com dans Mes parties sur son téléphone) ; si ça échoue chez elle aussi, enquêter (CORS / API Chess.com).
+  (import Chess.com dans Mes parties sur son téléphone) → **vérifié le 2026-12-01 : l'import Chess.com marche chez elle** ;
+  l'échec vient donc du réseau entre GitHub et Chess.com, pas de l'appli.
   Suite : point avec l'utilisatrice, puis chantier 4 (leçons plus ludiques).
 - **Prochaines étapes du design** : retours de l'utilisatrice sur l'appli refaite, retouches ; puis chantier 2
   (désencombrer). Règles de design stables : CLAUDE.md.
