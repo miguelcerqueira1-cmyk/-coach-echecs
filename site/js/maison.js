@@ -1,6 +1,6 @@
 // Écran « Accueil » de l'appli (#/maison, refonte 2026-12) : peu d'informations, le détail au clic.
 // « Bonjour », 3 chiffres (série de jours, problèmes réussis, maîtrise), la grande carte « Ta prochaine
-// étape » (même choix que « Continuer » de l'Entraînement), 4 actions rondes, puis tes ouvertures.
+// étape » (même choix que « Continuer » de l'Entraînement), 5 actions rondes (dont « Découvrir »), puis tes ouvertures.
 // Tous les chiffres viennent des données de l'appareil (progression, problèmes, révision).
 import { langue } from './i18n.js';
 import { loadProgress, dashboard, streak } from './progress.js';
@@ -80,6 +80,7 @@ export class MaisonPage {
         ${action('livre', L('Apprendre', 'Learn'), 'data-m-apprendre')}
         ${action('eclair', 'Rush', 'data-m-rush')}
         ${action('graphique', L('Répertoire', 'Repertoire'), 'data-m-repertoire')}
+        ${action('loupe', L('Découvrir', 'Discover'), 'data-m-decouvrir')}
       </nav>
       ${ouv ? `<section class="m-section"><div class="m-section-tete"><h2>${L('Tes ouvertures', 'Your openings')}</h2><a href="#/ouvertures">${L('Modifier', 'Change')}</a></div>${ouv}</section>` : ''}
     </div>`;
@@ -90,5 +91,6 @@ export class MaisonPage {
     this.el.querySelector('[data-m-apprendre]').addEventListener('click', () => vers('#/entrainement', { type: 'zone', zone: 'apprendre' }));
     this.el.querySelector('[data-m-rush]').addEventListener('click', () => vers('#/entrainement', { type: 'rush' }));
     this.el.querySelector('[data-m-repertoire]').addEventListener('click', () => vers('#/repertoire'));
+    this.el.querySelector('[data-m-decouvrir]').addEventListener('click', () => vers('#/decouvrir'));
   }
 }

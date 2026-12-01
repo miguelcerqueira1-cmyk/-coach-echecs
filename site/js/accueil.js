@@ -69,6 +69,7 @@ export class AccueilPage {
         </div>
         <div class="acc-cta">
           <a class="acc-main" href="#/ouvertures" data-acc-choix>${cta} ${svgIcone('fleche')}</a>
+          <a class="acc-second" href="#/decouvrir" data-acc-decouvrir>${L('Je découvre les ouvertures, coup par coup', 'Discover openings, move by move')}</a>
           <a class="acc-second" href="#/entrainement/jouer" data-acc-jouer>${L('Jouer contre l’ordinateur', 'Play against the computer')}</a>
           <a class="acc-lien" href="#/moteur">${L('Analyser une position (gratuit)', 'Analyse a position (free)')}</a>
         </div>

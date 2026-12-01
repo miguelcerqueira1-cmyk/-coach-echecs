@@ -32,7 +32,7 @@ export function demarrerStats(cfg = {}, env = globalThis) {
 // Pages vues : Cloudflare Web Analytics ne voit pas les changements de page par « # » ; chaque page
 // affichée est donc comptée par notre serveur (POST /v1/vue { p }) : un compteur par jour et par
 // page, sans cookie ni identifiant. Mêmes conditions que ci-dessus (site publié, hors tests, DNT).
-export const PAGES_SUIVIES = ['maison', 'accueil', 'ouvertures', 'moteur', 'repertoire', 'entrainement', 'progression', 'parties'];
+export const PAGES_SUIVIES = ['maison', 'decouvrir', 'accueil', 'ouvertures', 'moteur', 'repertoire', 'entrainement', 'progression', 'parties'];
 export function pageDe(hash) {
   const p = String(hash || '').replace(/^#\/?/, '').split(/[/?]/)[0];
   return PAGES_SUIVIES.includes(p) ? p : 'moteur';

@@ -1,6 +1,6 @@
 // Navigation entre les pages par l'ancre de l'URL (#/maison = Accueil de l'appli, #/moteur, #/repertoire, #/entrainement, #/parties,
 // #/accueil, #/ouvertures) : pas de rechargement, l'état de la partie et du moteur est conservé.
-const PAGES = ['maison', 'moteur', 'repertoire', 'entrainement', 'parties', 'accueil', 'ouvertures', 'progression', 'legal', 'defi'];
+const PAGES = ['maison', 'moteur', 'repertoire', 'entrainement', 'parties', 'accueil', 'ouvertures', 'progression', 'legal', 'defi', 'decouvrir'];
 
 export function currentPage() {
   const p = location.hash.replace(/^#\/?/, '').split('/')[0];

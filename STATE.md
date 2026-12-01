@@ -131,6 +131,19 @@ couleurs d'un échiquier de club.
     OK, seul « @online import Chess.com réel » en échec (« Chess.com injoignable (réseau) », 2 essais à 14 h 13 et 14 h 18 UTC) :
     problème de réseau Chess.com ↔ GitHub, pas du code ; à revérifier au prochain déploiement.
   Suite : point avec l’utilisatrice (ses retours sur le téléphone), puis chantier 3 (explorateur « Je découvre »).
+- **Chantier 3 « Je découvre » FAIT (2026-12-01)** — choix de l'utilisatrice : couleur au choix (Blancs : on choisit
+  son 1er coup ; Noirs : on choisit le coup de l'adversaire puis sa réponse) ; boutons sur l'Accueil de l'appli (5e
+  action ronde « Découvrir ») et sur la présentation (« Je découvre les ouvertures, coup par coup ») ; au nom d'une
+  ouverture : continuer, « Apprendre : <ouverture> » (leçon de la 1re fiche gratuite, si déjà choisie), « Ajouter
+  « … » à mes ouvertures » (puis Accueil) ou, nouveau visiteur, « Choisir mes ouvertures → ».
+  Réalisation : page `#/decouvrir` (`decouvrir.js`, ouverte même à la 1re visite, page vue « decouvrir » comptée),
+  cœur `decouvrir-core.js` : index des 29 fichiers « Pourquoi » (position + coup UCI → explication ; celle du camp
+  qui joue d'abord), coups triés par nombre de répertoires qui l'expliquent puis nombre de fiches qui passent par la
+  position suivante (lignes principales d'abord), 4 coups montrés puis « Voir les autres coups » ; nom officiel ECO
+  (ouvertures.json) traduit par `nomFr` (25 noms ajoutés : les 179 noms atteignables jusqu'à 6 demi-coups sont en
+  français) ; « Revenir d'un coup », « Recommencer », « Changer de couleur ». Aucun chiffre, aucune IA en direct.
+  Tests : `tests/unit/decouvrir.test.mjs` (coups légaux, ordre, noms), 2 e2e grand-public.
+  Suite : point avec l'utilisatrice, puis chantier 4 (leçons plus ludiques).
 - **Prochaines étapes du design** : retours de l'utilisatrice sur l'appli refaite, retouches ; puis chantier 2
   (désencombrer). Règles de design stables : CLAUDE.md.
 - Réseau : Pinterest autorisé dans l'environnement (pin.it, api.pinterest.com, pinterest.com, www/fr.pinterest.com,

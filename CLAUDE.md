@@ -96,6 +96,7 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/mon-repertoire.js        Ouvertures choisies (`coach-echecs:mon-repertoire`), filtrerData
   js/accueil.js, js/choix.js  Présentation publique (#/accueil, haut = écran de démarrage vert), choix des ouvertures
   js/maison.js                Écran Accueil de l'appli (#/maison, page par défaut) : Bonjour, 3 chiffres, prochaine étape
+  js/decouvrir.js / decouvrir-core.js  Explorateur « Je découvre » (#/decouvrir) : coups expliqués (Pourquoi) + noms ECO
   js/icones.js                Icônes au trait (SVG) : remplace à l'affichage les émojis des textes (émoji gardé, masqué)
   fonts/                      Inter + Playfair Display (woff2 locaux, OFL)
   js/conseiller-core.js       Conseiller « Je ne sais pas quoi jouer » (3 réponses → 1 ouverture par situation)

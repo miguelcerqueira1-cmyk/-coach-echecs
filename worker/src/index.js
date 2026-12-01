@@ -154,7 +154,7 @@ async function syncRoute(request, env, url, headers) {
   return r.ok ? json(r, 200, headers) : json({ error: 'Les données ont changé sur un autre appareil.', version: r.version }, 409, headers);
 }
 
-export const PAGES_SUIVIES = ['maison', 'accueil', 'ouvertures', 'moteur', 'repertoire', 'entrainement', 'progression', 'parties'];
+export const PAGES_SUIVIES = ['maison', 'decouvrir', 'accueil', 'ouvertures', 'moteur', 'repertoire', 'entrainement', 'progression', 'parties'];
 async function vuesRoute(request, env, url, headers) {
   const gate = env.GATE.get(env.GATE.idFromName('global'));
   if (url.pathname === '/v1/vues' && request.method === 'GET') {

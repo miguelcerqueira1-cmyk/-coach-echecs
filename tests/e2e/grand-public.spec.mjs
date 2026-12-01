@@ -467,3 +467,38 @@ test('refonte : écran Accueil (Bonjour, prochaine étape, actions) et barre d�
   const ico = page.locator('#page-entrainement .ico').first();
   await expect(ico.locator('svg')).toBeVisible();
 });
+
+test('Je découvre : depuis la présentation, coup par coup jusqu’au nom de l’ouverture', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/accueil');
+  await page.click('#page-accueil [data-acc-decouvrir]');
+  await expect(page).toHaveURL(/#\/decouvrir$/);
+  const d = page.locator('#page-decouvrir');
+  await d.locator('[data-dec-couleur="b"]').click();
+  await expect(d).toContainText('Ton adversaire commence');
+  await d.locator('[data-dec-coup="e2e4"]').click();
+  await expect(d.locator('[data-dec-nom]')).toContainText('Partie du pion Roi');
+  if (!(await d.locator('[data-dec-coup="c7c6"]').count())) await d.locator('[data-dec-tous]').click();
+  await expect(d.locator('[data-dec-coup="c7c6"]')).toContainText('Caro-Kann');
+  await d.locator('[data-dec-coup="c7c6"]').click();
+  await expect(d.locator('[data-dec-nom]')).toContainText('Aux échecs, ça s’appelle');
+  await expect(d.locator('[data-dec-nom]')).toContainText('Défense Caro-Kann');
+  // Nouveau visiteur : pas d'ouvertures encore, on l'invite à les choisir.
+  await expect(d.locator('[data-dec-choisir]')).toBeVisible();
+  await d.locator('[data-dec-retour]').click();
+  await expect(d.locator('[data-dec-nom]')).toContainText('Partie du pion Roi');
+});
+
+test('Je découvre : depuis l’Accueil de l’appli, « Apprendre » ouvre la leçon de l’ouverture choisie', async ({ page }) => {
+  await setup(page, { existant: true });
+  await page.goto('./#/maison');
+  await page.click('#page-maison [data-m-decouvrir]');
+  const d = page.locator('#page-decouvrir');
+  await d.locator('[data-dec-couleur="b"]').click();
+  await d.locator('[data-dec-coup="e2e4"]').click();
+  if (!(await d.locator('[data-dec-coup="c7c6"]').count())) await d.locator('[data-dec-tous]').click();
+  await d.locator('[data-dec-coup="c7c6"]').click();
+  await d.locator('[data-dec-apprendre]').first().click();
+  await expect(page).toHaveURL(/#\/entrainement/);
+  await expect(page.locator('#page-entrainement [data-lesson-view], #page-entrainement .lesson').first()).toBeVisible();
+});
