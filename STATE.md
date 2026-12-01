@@ -67,6 +67,15 @@ couleurs d'un échiquier de club.
   **barre d'onglets en bas sur téléphone** (Accueil · Apprendre · S'entraîner · Mes parties · Profil) ; nouvel écran
   **Accueil** (structure du modèle 2) ; **écran de démarrage** du 1er lancement (modèle 3).
 - Méthode : maquette de 4 écrans (Accueil, leçon, fiche du Répertoire, exercice) → validation (téléphone, amis) → appli.
+- **Maquette faite (2026-12-01)** : https://claude.ai/artifact/9fMa2qdcZcyPx5aojHQYKv (privée ; partage via son menu
+  Partager). 5 écrans de téléphone : 1 Démarrage (plein écran vert, Cavalier, « Maîtrise tes ouvertures. Punis les
+  pièges. », Commencer / Jouer contre l'ordinateur) · 2 Accueil (Bonjour, 3 chiffres, carte « Ta prochaine étape »,
+  4 actions rondes Jouer / Apprendre / Rush / Répertoire, « Tes ouvertures », barre d'onglets Accueil · Apprendre ·
+  S'entraîner · Mes parties · Profil) · 3 Leçon ludique (« Quel coup joue le Système de Londres ici ? », 3 choix, « Bien
+  vu ! ») · 4 Fiche du Répertoire (menu d'ouverture, recherche, sections repliables, Apprendre / S'entraîner) ·
+  5 Exercice Rush (vies, score, chrono, mat Dxf7#). Couleurs : crème #F5F1E8, vert forêt #1B4332, sauge clair #E3EADF,
+  texte #1F2A24 / #5E6B63, bordures #E4DED2 ; échiquier #EFEBDD / #7A9A6C (cases marquées #D6E4B4 / #9DBB7E) ;
+  Playfair Display (titres) + Inter. Mode sombre pas encore dessiné. En attente de l'avis de l'utilisatrice.
 - Réseau : Pinterest autorisé dans l'environnement (pin.it, api.pinterest.com, pinterest.com, www/fr.pinterest.com,
   i.pinimg.com) le 2026-12-01 à la demande de l'utilisatrice. Les modèles : pins 1086282372658872297,
   286260120063416269, 1136947868464691758 (images i.pinimg.com en 736x).
