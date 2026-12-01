@@ -306,6 +306,37 @@ export function commentaires(fen, san, l = langue()) {
 }
 
 // Étapes d'une leçon : chaque demi-coup de la fiche, qui le joue, commentaires et nom atteint.
+// « À ton avis, quel coup ici ? » : le coup de la ligne + 2 autres coups légaux, dans un ordre mélangé mais
+// stable (même position → même ordre). Les autres coups ne sont jamais jugés : ce sont « d'autres idées », et
+// l'appli dit seulement que, dans cette ligne, on joue le coup de la fiche. D'abord des coups qui ont une
+// explication pour cette position (autres fiches du répertoire), puis des coups naturels (développement d'une
+// pièce mineure, poussée d'un pion central, roque) ; jamais une prise du Roi ni un coup du même départ-arrivée.
+export function choixDevinette(fen, bonUci, autresExpliques = []) {
+  const c = new Chess(fen);
+  const legaux = c.moves({ verbose: true });
+  const graine = [...fen].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0, 7);
+  const melange = (arr) => arr.map((m, i) => ({ m, k: (Math.imul(graine ^ (i + 1), 2654435761) >>> 0) })).sort((a, b) => a.k - b.k).map((x) => x.m);
+  const naturel = (m) => (m.piece === 'n' || m.piece === 'b') && !m.captured ? 3
+    : m.piece === 'p' && 'cdef'.includes(m.from[0]) && !m.captured ? 2
+      : m.san.startsWith('O-O') ? 2 : m.piece === 'k' || m.piece === 'q' ? 0 : 1;
+  const pris = new Set([bonUci]);
+  const out = [];
+  for (const u of autresExpliques) {
+    const m = legaux.find((x) => x.lan === u);
+    if (m && !pris.has(u) && out.length < 2) { pris.add(u); out.push(m); }
+  }
+  // Cases centrales d'abord (un Cavalier en c3 plutôt qu'en a3) : des propositions crédibles.
+  const centre = (sq) => 7 - Math.abs('abcdefgh'.indexOf(sq[0]) - 3.5) - Math.abs(Number(sq[1]) - 4.5);
+  const note = (m) => naturel(m) * 10 + centre(m.to);
+  for (const m of melange(legaux).sort((a, b) => note(b) - note(a))) {
+    if (out.length >= 2) break;
+    if (!pris.has(m.lan)) { pris.add(m.lan); out.push(m); }
+  }
+  const bon = legaux.find((x) => x.lan === bonUci);
+  if (!bon) return [];
+  return melange([bon, ...out]).map((m) => ({ uci: m.lan, san: m.san, sanFr: sanFr(m.san), bon: m.lan === bonUci }));
+}
+
 export function lessonSteps(entry, color, { complet = false } = {}) {
   const c = new Chess();
   const noms = new Map((entry.noms || []).map((n) => [n.ply, n]));

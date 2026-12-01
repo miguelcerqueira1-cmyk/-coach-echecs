@@ -1326,3 +1326,24 @@ body[data-page="maison"] .foot { display: none; } /* mentions et liens légaux :
 .m-go .ico-svg { width: 20px; height: 20px; stroke-width: 2; }
 .m-etape-titre { font-family: var(--font-title); font-size: 1.75rem; font-weight: 700; line-height: 1.15; }
 .m-etape-sous { font-size: .9rem; opacity: .85; }
+
+/* ---------- Chantier 4 : leçons ludiques (cours.js) ---------- */
+.devinette .devine-q { font-size: 1.35rem; margin: .2rem 0 .7rem; }
+.devine-choix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.devine-btn { min-height: 52px; border-radius: 14px; font-size: 1.05rem; font-weight: 600; background: var(--surface); }
+.devine-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--sage); }
+.devine-btn.faux { text-decoration: line-through; opacity: .5; border-color: var(--threat); }
+.devine-msg { margin: .7rem 0 .3rem; }
+.devine-score { align-self: center; }
+.devine-bravo { display: inline-block; margin: .1rem 0 .4rem; padding: .3rem .8rem; border-radius: 999px; background: var(--sage); color: var(--accent); font-weight: 700;
+  animation: devine-pop .45s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes devine-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.devine-fin { margin: .8rem 0; padding: .8rem 1rem; border-radius: 16px; background: var(--sage); text-align: center; }
+.devine-etoiles { margin: 0 0 .3rem; font-size: 2rem; letter-spacing: .15em; color: #C9A227; }
+.devine-etoiles .vide, .cours-etoiles .vide { color: var(--border); }
+.cours-etoiles { color: #C9A227; letter-spacing: .05em; }
+.devine-fin .devine-etoiles { animation: devine-pop .6s cubic-bezier(.2, 1.4, .4, 1); }
+.en-savoir-plus { margin: .5rem 0; }
+.en-savoir-plus > summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { .devine-bravo, .devine-fin .devine-etoiles { animation: none; } }
+@media (max-width: 380px) { .devine-choix { grid-template-columns: minmax(0, 1fr); } }

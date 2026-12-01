@@ -28,6 +28,16 @@ async function move(page, uci) {
   await sq(page, uci.slice(2, 4)).click();
 }
 
+
+// Leçon : « Suivant », en répondant juste aux devinettes « À ton avis, quel coup ici ? » (mes coups).
+async function avancer(page) {
+  if (await page.locator('[data-devinette]').count()) {
+    const u = await page.evaluate(() => { const l = window.__coach.training.lesson; return l.steps[l.ply].uci; });
+    await page.click(`[data-devine="${u}"]`);
+  }
+  await page.click('[data-step]');
+}
+
 test('Entraînement (fiches) : coup du répertoire validé, erreur détectée par Stockfish, réessai', async ({ page }) => {
   await setup(page, { prefs: { rep: 'gd', source: 'fiches', length: 5 } });
   await page.goto('./#/entrainement');
@@ -241,10 +251,17 @@ test('Cours : leçon pas à pas (nom officiel à chaque étape), à retenir, pui
   await expect(page.locator('[data-panel]')).toContainText('Défense orthodoxe');
   await page.click('[data-panel] [data-next]');
   // 2. Les coups : 2.c4 = « Gambit Dame », 4.Fg5 cloue le Cavalier.
-  for (let i = 0; i < 3; i++) await page.click('[data-step]');
+  for (let i = 0; i < 2; i++) await avancer(page);
+  await page.click('[data-step]');
+  // 2.c4 est mon coup : d'abord « À ton avis, quel coup ici ? », puis l'explication.
+  await expect(page.locator('[data-devinette]')).toContainText('À ton avis, quel coup ici ?');
+  await page.click('[data-devine="c2c4"]');
+  await expect(page.locator('[data-bravo]')).toContainText('Bien vu !');
   await expect(page.locator('[data-under]')).toContainText('2. c4');
   await expect(page.locator('[data-name]')).toContainText('Gambit Dame');
-  for (let i = 0; i < 4; i++) await page.click('[data-step]');
+  for (let i = 0; i < 4; i++) await avancer(page);
+  if (await page.locator('[data-devinette]').count()) await page.click('[data-devine="c1g5"]');
+  await page.locator('[data-under] .en-savoir-plus > summary').click();
   await expect(page.locator('[data-under]')).toContainText('Cloue le Cavalier en f6 sur la Dame en d8');
   await page.click('[data-panel] [data-ply="17"]');
   await page.click('[data-under] [data-next]');
@@ -643,9 +660,11 @@ test('Leçon Caro-Kann : « 💡 Pourquoi ce coup ? » sous l’échiquier, coup
   await page.click('[data-course="ck"]');
   await page.click('[data-lesson="ck-classique"]');
   await page.click('[data-panel] [data-next]');
-  await page.click('[data-step]'); // 1.e4
+  await page.click('[data-step]'); // 1.e4 (coup adverse : montré tout de suite)
   await expect(page.locator('[data-pourquoi]')).toContainText('Pourquoi ce coup');
-  await page.click('[data-step]'); // 1…c6
+  await page.click('[data-step]'); // 1…c6 : mon coup, à deviner d'abord
+  await expect(page.locator('[data-devine]')).toHaveCount(3);
+  await page.click('[data-devine="c7c6"]');
   await expect(page.locator('[data-pourquoi]')).toContainText('prépare …d5');
 });
 
@@ -707,4 +726,34 @@ test('Lichess injoignable : pas d’échiquier vide, message clair, réessayer e
   await expect(indispo.locator('a[href*="lichess.org/training/hangingPiece"]')).toBeVisible();
   await indispo.locator('[data-puz-reessayer]').click();
   await expect(page.locator('[data-puz-indispo]')).toContainText('ne répond pas'); // toujours bloqué : message à nouveau
+});
+
+test('Leçon ludique : 2 erreurs → le coup est montré ; étoiles en fin de ligne, gardées dans la liste des leçons', async ({ page }) => {
+  await setup(page, { prefs: { rep: 'gd', source: 'fiches' } });
+  await page.goto('./#/entrainement');
+  await page.click('[data-course="gd"]');
+  await page.click('[data-lesson="gd-orthodoxe"]');
+  await page.click('[data-panel] [data-next]');
+  await page.click('[data-step]'); // 1.d4 : à deviner
+  const faux = await page.locator('[data-devine]').evaluateAll((bs) => bs.map((b) => b.dataset.devine).filter((u) => u !== 'd2d4'));
+  await page.click(`[data-devine="${faux[0]}"]`);
+  await expect(page.locator('[data-devine-msg]')).toContainText('Pas tout à fait');
+  await expect(page.locator(`[data-devine="${faux[0]}"]`)).toBeDisabled();
+  await page.click(`[data-devine="${faux[1]}"]`);
+  // 2 erreurs : le coup est montré avec son explication.
+  await expect(page.locator('[data-devinette]')).toHaveCount(0);
+  await expect(page.locator('[data-under]')).toContainText('1. d4');
+  // Le reste juste, jusqu'au bout de la ligne : étoiles.
+  for (let i = 0; i < 40 && !(await page.locator('[data-etoiles]').count()); i++) {
+    if (await page.locator('[data-devinette]').count()) {
+      const u = await page.evaluate(() => { const l = window.__coach.training.lesson; return l.steps[l.ply].uci; });
+      await page.click(`[data-devine="${u}"]`);
+    } else await page.click('[data-step]');
+  }
+  const n = Number(await page.locator('[data-etoiles]').getAttribute('data-etoiles'));
+  expect(n).toBeGreaterThanOrEqual(2);
+  await expect(page.locator('.devine-fin')).toContainText('du premier coup');
+  expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:progression-v1'))).etoiles['gd-orthodoxe']).toBe(n);
+  await page.click('[data-close]');
+  await expect(page.locator('[data-etoiles-lecon="gd-orthodoxe"]')).toHaveAttribute('aria-label', `${n} étoile(s) sur 3`);
 });

@@ -174,6 +174,20 @@ couleurs d'un échiquier de club.
   surface crème. Aperçu hors appli : `site/apercu/animations.html` (non pré-caché, ignoré par sw.js) + 3 GIF envoyés.
   **Choix de l'utilisatrice : variante B (échiquier)** → seule gardée (`transitionEchiquier`), A, C, `?anim=` et la page
   d'aperçu retirés. Rappel de sa demande : garder la structure de base (questionnaire des nouveaux joueurs via « Commencer »).
+- **Chantier 4 « leçons plus ludiques » FAIT (2026-12-01)** — choix de l'utilisatrice : 3 choix + l'échiquier ;
+  seulement MES coups à deviner ; étoiles + sons et petite animation ; une idée par écran, le reste replié.
+  Réalisation (cours.js, étape « Les coups ») : à chacun de mes coups de la fiche (pas la suite Stockfish, pas en
+  comparaison avec une partie), « À ton avis, quel coup ici ? » sur la position d'avant : 3 boutons (`choixDevinette`
+  de lesson-core.js : le coup de la ligne + 2 coups légaux crédibles — d'abord ceux qui ont un « Pourquoi » à cette
+  position, puis développement / pion central / roque vers le centre ; ordre mélangé mais stable ; jamais jugés :
+  « ce n'est pas celui de cette ligne ») ou le coup joué sur l'échiquier ; 1re erreur : choix barré + « Pas tout à
+  fait… » ; 2e erreur, « Passer » ou « Montre-moi le coup » : coup montré (compte comme non trouvé). Trouvé : son de
+  réussite + « Bien vu ! » (1er essai) / « C'est ça ! » animé ; erreur : son d'erreur. Lecture auto : s'arrête sur
+  une devinette. Fin de ligne : 1 à 3 étoiles (≥ 80 % trouvés du 1er coup → 3, ≥ 50 % → 2), meilleur résultat gardé
+  dans `progression-v1.etoiles` (champ à part : ne marque pas la leçon suivie), affichées dans la liste des leçons.
+  Textes : présentation = l'idée seule (structure dans « En savoir plus ») ; chaque coup = « Pourquoi ce coup ? »,
+  commentaires factuels dans « En savoir plus ». Tests : unitaire (design.test), e2e training (leçon ludique).
+  Pistes suivantes possibles : petits défis courts, « Les règles en 10 minutes » (plus tard).
 - **Prochaines étapes du design** : retours de l'utilisatrice sur l'appli refaite, retouches ; puis chantier 2
   (désencombrer). Règles de design stables : CLAUDE.md.
 - Réseau : Pinterest autorisé dans l'environnement (pin.it, api.pinterest.com, pinterest.com, www/fr.pinterest.com,

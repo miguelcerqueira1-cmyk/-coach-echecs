@@ -38,3 +38,17 @@ test('refonte : loadSettings migre des réglages enregistrés sans « design »'
   assert.equal(loadSettings().theme, 'neon');
   delete globalThis.localStorage;
 });
+
+test('leçons ludiques : 3 choix dont le coup de la ligne, ordre stable ; étoiles', async () => {
+  const { choixDevinette } = await import('../../site/js/lesson-core.js');
+  const { etoilesPour, recordEtoiles } = await import('../../site/js/progress.js');
+  const fen = 'rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2';
+  const c = choixDevinette(fen, 'c2c4');
+  assert.equal(c.length, 3);
+  assert.equal(c.filter((x) => x.bon).length, 1);
+  assert.equal(new Set(c.map((x) => x.uci)).size, 3);
+  assert.deepEqual(choixDevinette(fen, 'c2c4'), c);
+  assert.deepEqual([etoilesPour(8, 8), etoilesPour(5, 8), etoilesPour(1, 8), etoilesPour(0, 0)], [3, 2, 1, 0]);
+  const p = recordEtoiles(recordEtoiles({}, 'x', 3), 'x', 1);
+  assert.equal(p.etoiles.x, 3);
+});

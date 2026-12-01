@@ -16,6 +16,15 @@ export function emptyProgress() {
 }
 
 // Leçon suivie jusqu'au bout (module « Apprendre »).
+// Étoiles d'une leçon (1 à 3, devinettes « À ton avis, quel coup ici ? » trouvées du premier coup) :
+// on garde le meilleur résultat. Champ à part (p.etoiles) : gagner des étoiles ne marque pas la leçon « suivie ».
+export const etoilesPour = (bons, total) => (!total ? 0 : bons / total >= 0.8 ? 3 : bons / total >= 0.5 ? 2 : 1);
+export function recordEtoiles(p, id, n) {
+  if (!n) return p;
+  p.etoiles = { ...(p.etoiles || {}), [id]: Math.max(n, (p.etoiles || {})[id] || 0) };
+  return p;
+}
+
 export function recordLesson(p, id, now = Date.now()) {
   if (!(p.cours || {})[id]) gagner(GAINS.lecon, { now });
   p.cours = { ...(p.cours || {}), [id]: { vue: now, n: ((p.cours || {})[id]?.n || 0) + 1 } };
