@@ -19,7 +19,7 @@ export const PROBLEME = '#/defi/vie-fc4-cxe4/p';
 const PANIER = '<svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>';
 
 export class MaisonPage {
-  // prochaine() : promesse de { titre, sous } (« Ta prochaine étape », calculée par l'Entraînement), ou null.
+  // prochaine() : promesse de { titre, sous, premiersPas (liste HTML ou '') } (« Ta prochaine étape », calculée par l'Entraînement), ou null.
   constructor({ el, prochaine = null }) {
     this.el = el;
     this.prochaine = prochaine;
@@ -60,6 +60,8 @@ export class MaisonPage {
         if (!a || jeton !== this.jeton || !commencer.isConnected) return;
         q('[data-m-titre]').textContent = a.titre;
         q('[data-m-sous]').textContent = a.sous || '';
+        // Nouveau joueur : « Tes premiers pas » (repliés) juste sous la carte.
+        if (a.premiersPas) commencer.insertAdjacentHTML('afterend', a.premiersPas);
         commencer.setAttribute('aria-label', `${L('Ta prochaine étape', 'Your next step')} : ${a.titre}`);
       }).catch(() => { /* titre générique gardé */ });
     }

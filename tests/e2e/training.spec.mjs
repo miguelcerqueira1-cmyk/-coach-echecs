@@ -303,7 +303,12 @@ test('Cours : leçon pas à pas (nom officiel à chaque étape), à retenir, pui
   // Une erreur pendant la pratique : bilan, puis fin de la leçon.
   await expect(page.locator('#page-entrainement [data-recap]')).toContainText('✘ 1 ratée', { timeout: 15000 });
   await page.click('#page-entrainement [data-recap] [data-end]');
-  await expect(page.locator('.hub-result')).toContainText('Leçon « Variante orthodoxe', { timeout: 15000 });
+  // Écran « Bravo » : ce que je sais maintenant, la ligne, et la prochaine étape en gros (jamais seul).
+  const fin = page.locator('[data-ecran-bravo]');
+  await expect(fin).toContainText('Leçon terminée !', { timeout: 15000 });
+  await expect(fin).toContainText('Tu sais maintenant jouer « Variante orthodoxe');
+  await expect(fin.locator('[data-bravo-suite]')).toContainText('Ta prochaine étape');
+  await fin.locator('[data-bravo-cours]').click();
   await expect(page.locator('.course-item', { hasText: 'Variante orthodoxe' })).toContainText('Leçon suivie');
   const prog = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:progression-v1')));
   expect(prog.cours['gd-orthodoxe'].n).toBe(1);

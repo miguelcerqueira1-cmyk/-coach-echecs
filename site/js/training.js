@@ -37,6 +37,7 @@ import { courseOrder, courseOrderFreq } from './lesson-core.js';
 import { filtrerData, REPERTOIRES, aChoisi } from './mon-repertoire.js';
 import { ETAPES as ETAPES_PARCOURS, FINALES_PARCOURS, OBJECTIF as OBJECTIF_PARCOURS, etat as etatParcours, enCours as etapeEnCours, etapeDe, lire as lireParcours, ecrire as ecrireParcours, noter as noterParcours } from './parcours-core.js';
 import { couleurDe } from '../data/repertoires/meta.js';
+import { lire as lireDemarrage, etat as etatDemarrage, marquer as marquerDemarrage, listeHtml as premiersPasHtml, PAS as PAS_DEMARRAGE } from './demarrage-core.js';
 import { jour, blocsDuJour, charger, enregistrer, cocher, noter, historique, serie, SUIVI, NIVEAUX, niveauProblemes, CHRONOS, chronoProblemes, profilDe, normaliserProfil, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES } from './routine-core.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -191,6 +192,22 @@ export class TrainingPage {
         titre: c.titre, sous: L(`Parcours débutant · étape ${n} sur ${ETAPES_PARCOURS.length}`, `Beginner path · step ${n} of ${ETAPES_PARCOURS.length}`), ok: c.ok, objectif: c.objectif,
         run: () => (c.type === 'problemes' ? this.runParcours(etapeDe(c.id)) : (this.renderSetup(), this.el.querySelector('[data-parcours]')?.scrollIntoView({ block: 'start' }))) };
     }
+    // Premiers pas (nouveau joueur) : le pas en cours.
+    const dm = this.demarrageEtat();
+    if (dm.actif) {
+      const n = PAS_DEMARRAGE.findIndex((x) => x.id === dm.cur.id) + 1;
+      const sousPas = L(`Tes premiers pas · ${n} sur ${PAS_DEMARRAGE.length}`, `Your first steps · ${n} of ${PAS_DEMARRAGE.length}`);
+      if (dm.cur.lecons) {
+        const e = this.premiereLecon();
+        if (e) return { label: `${dm.cur.titre} : ${e.nom}`, titre: e.nom, sous: `${sousPas} · ${dm.cur.titre}`, run: () => this.openLesson(e.id) };
+      } else if (dm.cur.id === 'partie') {
+        const e = this.derniereApprise() || this.premiereLecon();
+        return { label: dm.cur.titre, titre: L('Une partie contre l’ordinateur', 'A game against the computer'), sous: `${sousPas} · ${L(`départ : ${e?.nom || ''}`, `start: ${e?.nom || ''}`)}`, run: () => this.jouerOuverture(e, { premiersPas: true }) };
+      } else if (dm.cur.id === 'memoire') {
+        const ids = this.apprisesOuvertes().slice(0, 3);
+        if (ids.length) return { label: dm.cur.titre, titre: L('Rejoue tes lignes de mémoire', 'Replay your lines from memory'), sous: `${sousPas} · ${L(`${ids.length} ligne(s) apprise(s), sans aide`, `${ids.length} learned line(s), no help`)}`, run: () => this.rejouerMemoire(ids, { premiersPas: true }) };
+      }
+    }
     // Nouveau venu (aucune leçon encore) : la 1re leçon de son ouverture (le test de départ reste dans « Plus »).
     if (!Object.keys(p.cours || {}).length) {
       const e = this.premiereLecon();
@@ -215,7 +232,91 @@ export class TrainingPage {
       const ids = pickFiches({ fiches: board.fiches.filter((f) => actifs.includes(f.rep)) }, { n: 3 });
       if (ids.length) return { label: L('Réviser mes variantes les plus faibles', 'Review my weakest lines'), titre: L('Tes variantes les plus faibles', 'Your weakest lines'), sous: L('Révision', 'Review'), run: () => this.runDrill('lignes', ids, { preset: { complet: '0', lTemps: 0, lRepet: 1 } }) };
     }
+    // Gratuit, leçons gratuites toutes vues : de la pratique gratuite d'abord (Pro proposé à côté, pas à la place).
+    // Un jour sur deux : rejouer de mémoire les lignes apprises ; l'autre : une partie contre l'ordinateur.
+    const apprises = this.apprisesOuvertes();
+    const jourPair = Math.floor(Date.now() / 86400000) % 2 === 0;
+    if (apprises.length && (jourPair || !this.derniereApprise())) {
+      const ids = pickFiches({ fiches: board.fiches.filter((f) => apprises.includes(f.id)) }, { n: 3 });
+      const liste = ids.length ? ids : apprises.slice(0, 3);
+      return { label: L('Rejouer mes lignes de mémoire', 'Replay my lines from memory'), titre: L('Rejoue tes lignes de mémoire', 'Replay your lines from memory'), sous: L('Pratique gratuite · les lignes que tu connais le moins bien', 'Free practice · the lines you know least well'), gratuit: true, run: () => this.rejouerMemoire(liste) };
+    }
+    const e = this.derniereApprise();
+    if (e) return { label: L('Une partie contre l’ordinateur avec mon ouverture', 'A game against the computer with my opening'), titre: L('Une partie contre l’ordinateur', 'A game against the computer'), sous: L(`Pratique gratuite · départ : ${e.nom}`, `Free practice · start: ${e.nom}`), gratuit: true, run: () => this.jouerOuverture(e) };
     return { label: L('Débloquer toutes les variantes avec Pro', 'Unlock every line with Pro'), titre: L('Toutes les variantes', 'Every line'), sous: L('Avec Pro', 'With Pro'), run: () => { this.renderSetup(); openPaywall(); } };
+  }
+
+  // Premiers pas : état (leçons suivies, parties finies contre l'ordinateur, leçon encore à voir).
+  demarrageEtat() {
+    const p = this.progress || loadProgress();
+    const sf = lireSF();
+    const parties = Object.values(sf.niveaux || {}).reduce((a, b) => a + (b.v || 0) + (b.n || 0) + (b.d || 0), 0);
+    return etatDemarrage(lireDemarrage(), { lecons: Object.keys(p.cours || {}).length, parties, leconDispo: !!this.premiereLecon() });
+  }
+
+  // Leçons suivies (ouvertes dans la formule actuelle) des ouvertures choisies, la plus récente d'abord.
+  apprisesOuvertes() {
+    const p = this.progress || loadProgress();
+    const actifs = this.actifs();
+    return this.data.entries.filter((e) => p.cours?.[e.id] && actifs.includes(e.rep) && canOpenFiche(e.id))
+      .sort((a, b) => (p.cours[b.id].vue || 0) - (p.cours[a.id].vue || 0)).map((e) => e.id);
+  }
+
+  derniereApprise() {
+    const id = this.apprisesOuvertes()[0];
+    return id ? this.data.entries.find((e) => e.id === id) : null;
+  }
+
+  // Partie contre l'ordinateur qui commence par la ligne d'une leçon (je joue la couleur du répertoire).
+  jouerOuverture(e, { premiersPas = false } = {}) {
+    if (!e) { this.jouerOrdi(); return; }
+    const niv = Number(this.prefs.sfNiveau) || (lireParcours().propose ? 1 : 3);
+    const niveau = niv > 4 && !isPro() ? 4 : niv;
+    let chess;
+    try { chess = departDepuis(e.san); } catch { chess = departDepuis([]); }
+    this.runStockfish({ niveau, camp: couleurDe(e.rep), depart: { chess, titre: e.nom }, premiersPas });
+  }
+
+  // Rejouer de mémoire (sans aide) des lignes apprises ; premiers pas : écran « Bravo » ensuite.
+  rejouerMemoire(ids, { premiersPas = false } = {}) {
+    this.runDrill('lignes', ids, {
+      preset: { complet: '0', lTemps: 0, lRepet: 1, apercu: false },
+      then: premiersPas ? () => this.renderBravo({
+        titre: L('Lignes rejouées de mémoire', 'Lines replayed from memory'),
+        texte: L('Tu as rejoué tes lignes sans aide : c’est comme ça qu’elles restent en tête. Elles reviendront dans tes révisions.', 'You replayed your lines with no help: that is how they stick. They will come back in your reviews.'),
+      }) : null,
+    });
+  }
+
+  // Écran « Bravo » (fin d'une leçon ou d'un premier pas) : jamais seul, la prochaine étape en gros.
+  renderBravo({ titre, texte, entry = null, etoiles = 0, extra = '' }) {
+    this.drill = null;
+    this.lesson = null;
+    this.view = null;
+    this.progress = loadProgress();
+    const suite = this.prochaineAction();
+    const dm = this.demarrageEtat();
+    window.scrollTo(0, 0);
+    this.el.innerHTML = `<section class="bravo" data-ecran-bravo>
+      <p class="bravo-sur">${L('Bravo !', 'Well done!')}</p>
+      ${etoiles ? `<p class="devine-etoiles bravo-etoiles" aria-label="${L(`${etoiles} étoile(s) sur 3`, `${etoiles} star(s) out of 3`)}">${'★'.repeat(etoiles)}<span class="vide">${'★'.repeat(3 - etoiles)}</span></p>` : ''}
+      <h2 class="bravo-titre">${esc(titre)}</h2>
+      <p class="bravo-texte">${esc(texte)}</p>
+      ${entry ? `<p class="bravo-ligne">${esc(this.coupsTexte(entry))}</p>` : ''}
+      <button type="button" class="m-etape bravo-suite" data-bravo-suite>
+        <span class="m-etape-haut"><span class="m-sur">${L('Ta prochaine étape', 'Your next step')}</span><span class="m-go">${svgIcone('fleche')}</span></span>
+        <span class="m-etape-titre">${esc(suite.titre || suite.label)}</span>
+        <span class="m-etape-sous">${esc(suite.sous || '')}</span>
+      </button>
+      ${dm.pas.length ? premiersPasHtml(dm, { ouvert: true }) : ''}
+      ${extra}
+      <p class="small bravo-liens">${entry ? `<button type="button" class="link-btn" data-bravo-refaire>${L('↺ Refaire la leçon', '↺ Redo the lesson')}</button> · <button type="button" class="link-btn" data-bravo-cours>${L('Toutes les leçons', 'All lessons')}</button> · ` : ''}<a href="#/maison">${L('Revenir à l’Accueil', 'Back to Home')}</a>${suite.gratuit && !isPro() ? ` · <button type="button" class="link-btn" data-bravo-pro>${L('Toutes les leçons avec Pro', 'Every lesson with Pro')}</button>` : ''}</p>
+    </section>`;
+    const q = (sel) => this.el.querySelector(sel);
+    q('[data-bravo-suite]').addEventListener('click', () => { this.arreterEnCours(); suite.run(); });
+    q('[data-bravo-refaire]')?.addEventListener('click', () => this.openLesson(entry.id));
+    q('[data-bravo-cours]')?.addEventListener('click', () => this.renderCourse(entry.rep));
+    q('[data-bravo-pro]')?.addEventListener('click', () => openPaywall());
   }
 
   // Pour l'Accueil : titre et sous-titre de « Ta prochaine étape » (rien n'est lancé).
@@ -223,7 +324,10 @@ export class TrainingPage {
     if (!(await this.charger()) || !this.actifs().length) return null;
     this.progress = loadProgress();
     const a = this.prochaineAction();
-    return { titre: a.titre || a.label, sous: a.sous || '' };
+    const pc = this.parcoursEtat();
+    const dm = this.demarrageEtat();
+    // Liste des premiers pas sous la carte (pas pendant le parcours débutant, qui a sa propre liste).
+    return { titre: a.titre || a.label, sous: a.sous || '', premiersPas: dm.actif && !(pc.d.propose && pc.cur) ? premiersPasHtml(dm) : '' };
   }
 
   // 1re leçon pas encore vue (ouverte en gratuit) des ouvertures choisies, dans l'ordre du choix.
@@ -591,11 +695,16 @@ export class TrainingPage {
           const p = loadProgress();
           recordLesson(p, fid);
           saveProgress(p);
-          this.renderCourse(entry.rep);
           const e2 = this.data.entries.find((e) => e.id === fid);
           const drill = trashDrill(e2, this.data.repertoires[e2.rep].couleur);
-          this.el.querySelector('.course').insertAdjacentHTML('afterbegin', `<div class="hub-result">${L(`Leçon « ${esc(e2.nom)} » terminée ✔ Elle reviendra dans tes révisions (module S’entraîner).`, `Lesson “${esc(e2.nom)}” completed ✔ It will come back in your reviews (Practise module).`)}
-            ${drill ? `<button type="button" class="small-btn" data-after-drill="${fid}">${L('⏱ Tester la punition', '⏱ Test the punishment')}</button>` : ''}</div>`);
+          // Écran « Bravo » : ce que je sais maintenant, puis la prochaine étape en gros (plus de retour seul à la liste).
+          this.renderBravo({
+            titre: L('Leçon terminée !', 'Lesson completed!'),
+            texte: L(`Tu sais maintenant jouer « ${e2.nom} ». Elle reviendra dans tes révisions pour bien la retenir.`, `You can now play “${e2.nom}”. It will come back in your reviews so you remember it.`),
+            entry: e2,
+            etoiles: (p.etoiles || {})[fid] || 0,
+            extra: drill ? `<p class="small"><button type="button" class="small-btn" data-after-drill="${fid}">${L('⏱ Tester la punition', '⏱ Test the punishment')}</button></p>` : '',
+          });
           this.el.querySelector('[data-after-drill]')?.addEventListener('click', () => (isPro() ? this.runDrill('trash', [fid], { timeLimit: 20 }) : openPaywall({ reason: L('Le drill de punition', 'The punishment drill') })));
         },
       }),
@@ -679,6 +788,7 @@ export class TrainingPage {
       gradePos: (rep, k, ok) => this.gradePos(rep, k, ok),
       onDone: (r) => {
         this.drill = null;
+        if (kind === 'lignes' && !guided && r.total) marquerDemarrage('memoire');
         if (then && r.total) { then(); return; }
         this.lastResult = r;
         this.view = null;
@@ -1135,11 +1245,16 @@ export class TrainingPage {
     this.runStockfish({ niveau, camp: this.prefs.sfCamp === 'b' ? 'b' : 'w', depart: { chess: departDepuis([]), titre: '' } });
   }
 
-  runStockfish({ niveau, camp, depart }) {
+  runStockfish({ niveau, camp, depart, premiersPas = false }) {
     this.s = null;
     window.scrollTo(0, 0);
     this.drill = new StockfishGameRunner({
       el: this.el, engine: this.engine, niveau, camp, depart,
+      // Premiers pas : partie finie → écran « Bravo » et prochaine étape.
+      suite: premiersPas ? { label: L('Étape suivante ▶', 'Next step ▶'), run: () => this.renderBravo({
+        titre: L('Partie jouée !', 'Game played!'),
+        texte: L('Tu as joué ton ouverture contre l’ordinateur, puis la suite seul : c’est le meilleur entraînement. Tu peux analyser tes parties dans « Mes parties ».', 'You played your opening against the computer, then carried on alone: that is the best practice. You can analyse your games in “My games”.'),
+      }) } : null,
       onDone: () => { this.drill = null; this.view = null; this.renderSetup(); },
       onAnalyse: this.openSan ? (san, color, label) => this.openSan(san, color, label) : null,
     });

@@ -13,7 +13,9 @@ const ISSUE = { v: L('🏆 Victoire', '🏆 Win'), n: L('🤝 Nulle', '🤝 Draw
 
 export class StockfishGameRunner {
   // depart : { chess (position de départ), titre } ; onAnalyse(san, camp, label) ouvre la partie sur la page Moteur.
-  constructor({ el, engine, niveau, camp, depart, onDone, onAnalyse }) {
+  // suite (premiers pas) : { label, run } → bouton « étape suivante » à la fin de la partie.
+  constructor({ el, engine, niveau, camp, depart, onDone, onAnalyse, suite = null }) {
+    this.suite = suite;
     this.el = el;
     this.engine = engine;
     this.niv = niveauSF(niveau);
@@ -137,8 +139,9 @@ export class StockfishGameRunner {
     this.status(`${ISSUE[issue]} (${esc(fin.resultat)}, ${esc(fin.raison)})`, issue === 'v' ? 'ok' : issue === 'd' ? 'err' : '');
     this.pgn = pgnPartie(this.chess, { camp: this.camp, niveau: this.niv.n });
     this.$('[data-feedback]').innerHTML = `<p>${L(`Ton bilan au niveau ${this.niv.n} : ${b.v} victoire(s), ${b.n} nulle(s), ${b.d} défaite(s).${conseil ? ` Bon bilan : essaie le niveau ${conseil} !` : ''}`, `Your record at level ${this.niv.n}: ${b.v} win(s), ${b.n} draw(s), ${b.d} loss(es).${conseil ? ` Good record: try level ${conseil}!` : ''}`)}</p>
-      <div class="actions"><button type="button" class="primary" data-rejouer>↺ ${L('Rejouer', 'Play again')}</button>${this.onAnalyse ? `<button type="button" data-analyser>🔍 ${L('Analyser la partie (page Moteur)', 'Analyse the game (Engine page)')}</button>` : ''}</div>`;
+      <div class="actions">${this.suite ? `<button type="button" class="primary" data-suite>${esc(this.suite.label)}</button>` : ''}<button type="button" class="${this.suite ? '' : 'primary'}" data-rejouer>↺ ${L('Rejouer', 'Play again')}</button>${this.onAnalyse ? `<button type="button" data-analyser>🔍 ${L('Analyser la partie (page Moteur)', 'Analyse the game (Engine page)')}</button>` : ''}</div>`;
     this.$('[data-rejouer]').addEventListener('click', () => this.demarrer());
+    this.$('[data-suite]')?.addEventListener('click', () => { const run = this.suite.run; this.finir(); run(); });
     this.$('[data-analyser]')?.addEventListener('click', () => { const san = this.chess.history(); this.finir(); this.onAnalyse(san, this.camp, L(`ta partie contre Stockfish (niveau ${this.niv.n})`, `your game against Stockfish (level ${this.niv.n})`)); });
   }
 

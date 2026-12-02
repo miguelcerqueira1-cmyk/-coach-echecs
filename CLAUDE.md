@@ -100,6 +100,7 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/decouvrir.js / decouvrir-core.js  Explorateur « Je découvre » (#/decouvrir) : coups expliqués (Pourquoi) + noms ECO
   js/icones.js                Icônes au trait (SVG) : remplace à l'affichage les émojis des textes (émoji gardé, masqué)
   fonts/                      Fraunces (titres) + Instrument Sans (interface) + JetBrains Mono (coups, chiffres), woff2 locaux, OFL
+  js/demarrage-core.js        « Tes premiers pas » (5 pas des nouveaux joueurs) ; écran « Bravo » de fin de leçon dans training.js
   js/conseiller-core.js       Conseiller « Je ne sais pas quoi jouer » (3 réponses → 1 ouverture par situation)
   js/parcours-core.js         Parcours débutant 0 → 1200 (9 étapes, déblocage, gratuit) ; affiché par training.js
   js/objectif-core.js, js/rappels-core.js / rappels.js  Objectif de cote et rappel quotidien (Ma progression ; sw.js : periodicsync)
@@ -168,7 +169,7 @@ site/data/repertoires/en/<id>.js  Textes anglais des fiches (mêmes ids)
 
 `partie:v1`, `partie-precedente:v1`, `reglages:v1` (dont theme/board/accent, eliteCamp), `entrainement`,
 `revision-v1`, `progression-v1`, `mes-parties`, `analyses-v1`, `videos-perso`, `lichess-cache-v1`,
-`youtube-v1`, `rush-v1`, `xp-v1`, `depart-v1`, `pro` (formule, propre à l'appareil), `installation-v1` (propre à l'appareil), `problemes-v1`, `stockfish-v1`, `langue`, `sync-v1` (propre à l'appareil), `mon-repertoire` (ouvertures choisies), `parcours-v1` (parcours débutant), `objectif-v1` (objectif de cote), `rappels-v1` (rappel quotidien, propre à l'appareil) ; **secrets** (jamais exportés) : `jeton-lichess`, `code-acces`, `cle-youtube`, `sync-cle`.
+`youtube-v1`, `rush-v1`, `xp-v1`, `depart-v1`, `pro` (formule, propre à l'appareil), `installation-v1` (propre à l'appareil), `problemes-v1`, `stockfish-v1`, `langue`, `sync-v1` (propre à l'appareil), `mon-repertoire` (ouvertures choisies), `parcours-v1` (parcours débutant), `objectif-v1` (objectif de cote), `rappels-v1` (rappel quotidien, propre à l'appareil) ; `demarrage-v1` (« Tes premiers pas » des nouveaux joueurs) ; **secrets** (jamais exportés) : `jeton-lichess`, `code-acces`, `cle-youtube`, `sync-cle`.
 Ajouter ici toute nouvelle clé ; un secret n'est jamais exporté par « Mes données ».
 
 ## Commandes utiles

@@ -40,6 +40,15 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
   3. **Accueil « Ta prochaine étape »** : ouvertures choisies → le bouton principal devient une carte avec le titre de la
      prochaine action (`TrainingPage.prochaineEtape()`, même logique que « Continuer »). Nouveau venu : « Ta première
      leçon » (le test de départ n'est plus proposé d'office ; il reste dans S'entraîner → Plus). Débutant : parcours débutant.
+  4. **Jamais seul après une leçon** (même jour, choix de l'utilisatrice) : écran « **Bravo** » à la fin de chaque leçon
+     (`renderBravo` : étoiles, « Tu sais maintenant jouer… », la ligne, gros bouton « Ta prochaine étape », liens Refaire /
+     Toutes les leçons / Accueil) ; aussi après la partie et la révision de mémoire des premiers pas.
+  5. **« Tes premiers pas »** (`demarrage-core.js`, clé `demarrage-v1`, commencé au 1er choix d'ouvertures seulement) :
+     1re leçon · 2e leçon · partie contre l'ordinateur qui démarre par la ligne apprise · 3e leçon · rejouer ses lignes de
+     mémoire. Liste repliée sous la carte de l'Accueil (cachée pendant le parcours débutant), ouverte sur l'écran Bravo ;
+     « Ta prochaine étape » suit le pas en cours.
+  6. **Gratuit, 3 leçons gratuites vues** : « Ta prochaine étape » propose de la pratique gratuite (un jour sur deux :
+     rejouer de mémoire les lignes les plus faibles / partie contre l'ordinateur avec son ouverture) ; Pro en petit lien.
 - **Principes rappelés par l'utilisatrice** : garder la structure de base de l'appli (questionnaire des nouveaux
   joueurs via « Commencer », mêmes écrans et parcours) ; maquettes AVANT tout changement de design ; tout en
   français ET en anglais ; une seule mise en ligne par chantier, après tous les tests.

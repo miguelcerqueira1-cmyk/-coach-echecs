@@ -1509,3 +1509,34 @@ body[data-page="maison"] .foot { display: none; } /* mentions et liens légaux :
 :root:is([data-theme="foret"], [data-theme="nuit"]) :is(.lesson-under > .card, .train-layout.drill > section:not(:first-child), .train-layout.drill > section:first-child .card, .train-layout.drill > section:first-child .train-status) { border-left: 0; border-radius: 16px; }
 :root:is([data-theme="foret"], [data-theme="nuit"]) body :is(.lesson-pourquoi, .routine-rule, .lesson-newname, .lesson-claim, .report-note) { border-radius: 0; }
 :root:is([data-theme="foret"], [data-theme="nuit"]) .lesson .train-layout > section:last-child { border-left: 0; }
+
+/* ---------- Écran « Bravo » (fin de leçon / d'un premier pas) et « Tes premiers pas » ---------- */
+.bravo { max-width: 560px; margin: 0 auto; padding: 8px 0 24px; display: flex; flex-direction: column; gap: 14px; }
+.bravo-sur { margin: 0; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.bravo-titre { margin: 0; font-family: var(--font-title); font-size: 1.9rem; line-height: 1.1; }
+.bravo-etoiles { margin: 0; font-size: 2rem; }
+.bravo-texte { margin: 0; color: var(--text); }
+.bravo-ligne { margin: 0; padding: 10px 14px; border-radius: 4px 14px 14px 4px; background: var(--surface); border-left: 4px solid var(--accent); font-family: var(--font-mono); font-size: .88rem; overflow-wrap: anywhere; }
+.bravo-suite { margin-top: 4px; padding: 18px 20px; border: 0; border-radius: 18px; cursor: pointer; }
+.bravo-suite .m-sur { color: inherit; margin-bottom: 0; }
+.bravo-suite .m-sur::after { display: none; }
+.bravo-suite .m-etape-titre { font-size: 1.35rem; overflow-wrap: anywhere; }
+.bravo-liens { margin: 4px 0 0; color: var(--muted); }
+.premiers-pas { border-radius: 16px; background: var(--surface); color: var(--text); padding: 0 16px; }
+.premiers-pas > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; list-style: none; font-weight: 600; }
+.premiers-pas > summary::-webkit-details-marker { display: none; }
+.pas-compte { font-family: var(--font-mono); font-size: .85rem; color: var(--muted); font-weight: 500; }
+.pas-points { display: inline-flex; gap: 5px; margin-left: auto; }
+.pas-point { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+.pas-point.fait { background: var(--accent); }
+.pas-point.cur { background: transparent; box-shadow: inset 0 0 0 2px var(--accent); }
+.pas-liste { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pas-liste li { display: flex; align-items: center; gap: 10px; font-size: .95rem; }
+.pas-liste li.fait { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border); }
+.pas-liste li.cur { font-weight: 700; }
+.pas-case { flex: none; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: .8rem; background: var(--surface-2, var(--bg)); box-shadow: inset 0 0 0 1.5px var(--border); }
+.pas-liste li.fait .pas-case { background: var(--accent); color: var(--accent-contrast); box-shadow: none; }
+.pas-liste li.cur .pas-case { box-shadow: inset 0 0 0 2px var(--accent); }
+.pas-maintenant { margin-left: auto; font-family: var(--font-mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 500; }
+.premiers-pas > p { margin: 0 0 12px; }
+.premiers-pas .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

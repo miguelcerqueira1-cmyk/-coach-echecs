@@ -8,6 +8,7 @@ import { localiserData } from './donnees-langue.js';
 import { Chess } from '../vendor/chess.js';
 import { GROUPES, REPERTOIRES, parGroupe, choisis, aChoisi, enregistrer } from './mon-repertoire.js';
 import { marquer as marquerVisite } from './tour.js';
+import { commencer as commencerPremiersPas } from './demarrage-core.js';
 import { langue } from './i18n.js';
 import { conseiller } from './conseiller-core.js';
 import { loadSettings, saveSettings } from './storage.js';
@@ -293,7 +294,7 @@ export class ChoixPage {
           // Débutant (moins de 1000 ou « je ne sais pas ») : le parcours débutant est proposé d'office.
           if (pourDebutant(this.profil.cote)) { ecrireParcours({ ...lireParcours(), propose: true }); this.debutant = true; saveSettings({ ...loadSettings(), level: 'debutant' }); }
         }
-        if (premierChoix) marquerVisite('a-faire'); // nouvel utilisateur : visite guidée au rechargement
+        if (premierChoix) { marquerVisite('a-faire'); commencerPremiersPas(); } // nouvel utilisateur : visite guidée au rechargement, puis « Tes premiers pas »
       } catch (e) {
         this.error = e.message;
         this.render();

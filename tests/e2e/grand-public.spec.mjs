@@ -106,7 +106,8 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   // Accueil : « Ta prochaine étape » montre la leçon à faire.
   await page.goto('./#/maison');
   await expect(page.locator('[data-m-suite]')).toContainText('Ta prochaine étape');
-  await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Ta première leçon');
+  await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Ta 1re leçon');
+  await expect(page.locator('#page-maison [data-premiers-pas]')).toContainText('0 / 5');
   expect(await page.evaluate(() => localStorage.getItem('coach-echecs:visite'))).toBe('faite');
   await page.goto('./#/repertoire');
   await page.reload();
@@ -263,7 +264,7 @@ test('jouer contre l’ordinateur depuis l’accueil, et « Je ne joue pas encor
   // « Passer » la visite : retour à l'Accueil (carte « Ta prochaine étape »).
   await page.click('.tour-bulle [data-tour-passer]');
   await expect(page).toHaveURL(/#\/maison$/);
-  await expect(page.locator('[data-m-suite]')).toContainText('Ta première leçon');
+  await expect(page.locator('[data-m-suite]')).toContainText('Ta 1re leçon');
   await page.click('.tabs a[href="#/entrainement"]');
   const routine = page.locator('[data-routine]');
   await expect(routine).toContainText('1 partie contre l’ordinateur');
