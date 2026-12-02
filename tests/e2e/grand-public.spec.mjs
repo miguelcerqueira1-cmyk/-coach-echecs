@@ -89,14 +89,19 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   // Nouvel utilisateur : visite guidée (6 étapes, une seule fois), la page suit chaque étape.
   const tour = page.locator('.tour-bulle');
   await expect(tour).toContainText('1 / 6');
-  await expect(tour).toContainText('Ta routine du jour');
-  await expect(page).toHaveURL(/#\/entrainement$/);
+  // Textes pour débutants, en commençant par l'Accueil (« Ta prochaine étape »), sans l'écran d'analyse.
+  await expect(tour).toContainText('Ta prochaine étape');
+  await expect(page).toHaveURL(/#\/maison$/);
   await expect(page.locator('.tour-cible')).toHaveCount(1);
-  for (let i = 2; i <= 6; i++) {
+  await tour.locator('[data-tour-suivant]').click();
+  await expect(tour).toContainText('Tes premiers pas');
+  await expect(page.locator('#page-maison [data-premiers-pas].tour-cible')).toHaveCount(1);
+  for (let i = 3; i <= 6; i++) {
     await tour.locator('[data-tour-suivant]').click();
     await expect(tour).toContainText(`${i} / 6`);
   }
-  await expect(page).toHaveURL(/#\/moteur$/);
+  await expect(page).toHaveURL(/#\/progression$/);
+  await expect(tour).not.toContainText('+0,');
   // Dernière bulle : la 1re leçon de l'ouverture choisie (Système de Londres), pas l'échiquier libre.
   await expect(tour.locator('[data-tour-suivant]')).toContainText('Commencer ma première leçon');
   await tour.locator('[data-tour-suivant]').click();
@@ -108,6 +113,12 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await expect(page.locator('[data-m-suite]')).toContainText('Ta prochaine étape');
   await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Ta 1re leçon');
   await expect(page.locator('#page-maison [data-premiers-pas]')).toContainText('0 / 5');
+  // Leçon 1 du Londres suivie : la 2e leçon passe à l'ouverture des Noirs (alternance), une variante « théorie ».
+  await page.evaluate(() => localStorage.setItem('coach-echecs:progression-v1', JSON.stringify({ lignes: {}, drills: {}, jours: [], sorties: [], cours: { 'lon-classique': { vue: Date.now(), n: 1 } } })));
+  await page.reload();
+  await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Ta 2e leçon');
+  await expect(page.locator('[data-m-suite] [data-m-titre]')).toContainText('Taimanov');
+  await page.evaluate(() => localStorage.removeItem('coach-echecs:progression-v1'));
   expect(await page.evaluate(() => localStorage.getItem('coach-echecs:visite'))).toBe('faite');
   await page.goto('./#/repertoire');
   await page.reload();
@@ -211,7 +222,7 @@ test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation
   await expect(page.locator('.train-hub > [data-parcours]')).toContainText('Parcours débutant (0 → 1200)');
   await expect(page.locator('[data-parcours-cours="en-prise"]')).toBeVisible();
   await expect(page.locator('.tour-bulle')).toContainText('Ton parcours débutant');
-  await expect(page.locator('.tour-bulle')).toContainText('1 / 7');
+  await expect(page.locator('.tour-bulle')).toContainText('1 / 6');
   await expect(page.locator('[data-routine]')).not.toHaveAttribute('open', ''); // routine repliée, en complément
   await expect(page.locator('[data-routine-debutant]')).toContainText('Commence par l’étape en cours');
   await expect(page.locator('[data-continuer]')).toContainText('Pièce en prise');

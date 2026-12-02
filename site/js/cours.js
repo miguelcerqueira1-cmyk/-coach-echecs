@@ -212,16 +212,20 @@ export class LessonView {
       <div class="actions"><button type="button" class="primary small-btn" data-drill="${kind}">${L('♟ La jouer coup par coup', '♟ Play it move by move')}</button>
       <button type="button" class="small-btn" data-show="${kind}">${L('Voir défiler', 'Watch it play')}</button></div></div>` : '');
     const liens = (e.video?.liens || []).slice().sort((a, b) => (a.langue === 'fr' ? -1 : 0) - (b.langue === 'fr' ? -1 : 0));
-    panel.innerHTML = `<h2>${L('À retenir', 'Key points')}</h2>
-      <dl class="lesson-keys">
+    // Une idée à la fois : le piège et la punition d'abord ; cases clés, échanges et vidéos derrière « En savoir plus ».
+    const claims = claim(e.piege, 'piege') + claim(e.punition, 'punition');
+    const plus = `<dl class="lesson-keys">
         <dt>${L('Cases et pièces clés', 'Key squares and pieces')}</dt><dd>${esc(e.cases)}</dd>
         <dt>${L('À échanger', 'To exchange')}</dt><dd>${esc(e.echanger)}</dd>
         <dt>${L('À conserver', 'To keep')}</dt><dd>${esc(e.conserver)}</dd>
       </dl>
-      ${claim(e.piege, 'piege')}${claim(e.punition, 'punition')}
       ${liens.length ? `<h3>${L('🎬 Pour aller plus loin', '🎬 Going further')}</h3><ul>${liens.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.titre)}</a> <span class="muted small">(${l.chaine ? `${esc(l.chaine)}, ` : ''}${esc(String(l.langue).toUpperCase())})</span>
-        ${l.chapitre ? `<br><span class="badge tiny video-chap">${L(`▶ s’ouvre à ${esc(l.chapitre)}`, `▶ opens at ${esc(l.chapitre)}`)}</span>` : L('<br><span class="muted tiny">Début de la vidéo (l’auteur n’a pas publié de chapitres)</span>', '<br><span class="muted tiny">Start of the video (the author has not published chapters)</span>')}</li>`).join('')}</ul>` : ''}
+        ${l.chapitre ? `<br><span class="badge tiny video-chap">${L(`▶ s’ouvre à ${esc(l.chapitre)}`, `▶ opens at ${esc(l.chapitre)}`)}</span>` : L('<br><span class="muted tiny">Début de la vidéo (l’auteur n’a pas publié de chapitres)</span>', '<br><span class="muted tiny">Start of the video (the author has not published chapters)</span>')}</li>`).join('')}</ul>` : ''}`;
+    panel.innerHTML = `<h2>${L('À retenir', 'Key points')}</h2>
+      ${claims}
+      ${claims ? `<details class="en-savoir-plus lesson-plus" data-lesson-plus ${this.plusOuvert ? 'open' : ''}><summary>${L('En savoir plus : cases clés, échanges, vidéos', 'Learn more: key squares, exchanges, videos')}</summary>${plus}</details>` : plus}
       <div class="actions"><button type="button" class="primary" data-next>${L('À toi de jouer la ligne →', 'Your turn to play the line →')}</button></div>`;
+    panel.querySelector('[data-lesson-plus]')?.addEventListener('toggle', (ev) => { this.plusOuvert = ev.currentTarget.open; });
     panel.querySelector('[data-next]').addEventListener('click', () => this.go(3));
     panel.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => { this.drill = null; this.el.querySelector('[data-under]').innerHTML = ''; this.showClaim(e[b.dataset.show]); }));
     panel.querySelectorAll('[data-drill]').forEach((b) => b.addEventListener('click', () => this.startDrill(b.dataset.drill)));

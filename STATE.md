@@ -49,6 +49,19 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
      « Ta prochaine étape » suit le pas en cours.
   6. **Gratuit, 3 leçons gratuites vues** : « Ta prochaine étape » propose de la pratique gratuite (un jour sur deux :
      rejouer de mémoire les lignes les plus faibles / partie contre l'ordinateur avec son ouverture) ; Pro en petit lien.
+- **2026-12-02 (soir) — « tour en nouveau client » fait par Claude** : 10 propositions ; l'utilisatrice a validé les points
+  1 à 4, faits et en ligne :
+  1. Leçons gratuites : variantes « théorie » d'abord (la 2e leçon du Londres était le piège …Db6) — `ordreCours`.
+  2. Alternance entre les ouvertures choisies (`premiereLecon` : celle qui a le moins de leçons suivies, puis l'ordre du
+     choix) : Londres 1 → Caro-Kann 1 → …
+  3. Visite guidée réécrite pour débutants (6 bulles) : Accueil « Ta prochaine étape » → « Tes premiers pas » → Apprendre
+     → S'entraîner → Mes parties → Profil et réglages ; plus de bulle sur l'écran d'analyse. Débutant (parcours) : la
+     bulle « parcours débutant » d'abord, à la place des premiers pas.
+  4. « À retenir » : seulement le piège et la punition ; cases clés, échanges et vidéos derrière « En savoir plus ».
+  **Points 5 à 10 en attente** (à proposer ensuite) : 5. « Résoudre ce problème » tiré des ouvertures choisies ;
+  6. « Jouer contre l'ordinateur » : Facile / Moyen / Difficile, détail Stockfish au clic ; 7. nom anglais des leçons au
+  clic ; 8. Mes parties : un seul pseudo + « Charger », réglages repliés ; 9. « Tactique anti-tunnel » → « Problèmes du
+  jour » ; 10. badge « Conseillé pour débuter » dans le questionnaire.
 - **Principes rappelés par l'utilisatrice** : garder la structure de base de l'appli (questionnaire des nouveaux
   joueurs via « Commencer », mêmes écrans et parcours) ; maquettes AVANT tout changement de design ; tout en
   français ET en anglais ; une seule mise en ligne par chantier, après tous les tests.

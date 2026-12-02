@@ -96,7 +96,7 @@ export const EMOJIS = {
   '🔥': 'flamme', '🌋': 'flamme', '🧪': 'fiole', '🌱': 'pousse', '🔄': 'recommencer', '🔁': 'recommencer',
   '⏸': 'pause', '🎬': 'video', '📺': 'video', '⏩': 'avance', '⏮': 'debut', '⏭': 'fin', '🤝': 'poignee',
   '📥': 'telecharger', '🌐': 'globe', '🧠': 'cerveau', '❓': 'aide', '🤷': 'aide', '🤔': 'aide', 'ℹ': 'info',
-  '🗑': 'corbeille', '🔔': 'cloche', '🔍': 'loupe', '🔎': 'loupe', '💾': 'disquette', '👋': 'main', '🙋': 'main',
+  '🗑': 'corbeille', '🔔': 'cloche', '🔍': 'loupe', '🔎': 'loupe', '💾': 'disquette', '👋': 'main', '🙋': 'main', '👤': 'profil',
   '👉': 'fleche', '📝': 'crayon', '✏': 'crayon', '👏': 'pouce', '👍': 'pouce', '📛': 'etiquette', '🏷': 'etiquette',
   '⚔': 'epees', '🎁': 'cadeau', '🏳': 'drapeau', '🏁': 'drapeau', '🐞': 'bogue', '🔊': 'son', '📳': 'vibreur',
   '🔑': 'cle', '🔴': 'point', '📒': 'fichier', '📄': 'fichier', '📤': 'partager', '🔗': 'lien', '🎉': 'fete',

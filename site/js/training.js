@@ -224,9 +224,9 @@ export class TrainingPage {
       return { label: L(`Réviser ${n} position(s) à revoir`, `Review ${n} position(s) due`),
         titre: L('Révision du jour', 'Today’s review'), sous: L(`${n} position(s) à revoir`, `${n} position(s) due`), run: () => this.runDrill('lignes', ids, { preset: { complet: '0', lTemps: 0, lRepet: 1 } }) };
     }
-    for (const rep of actifs) {
-      const e = this.ordreCours(rep).list.find((x) => !p.cours?.[x.id] && canOpenFiche(x.id));
-      if (e) return { label: L(`Apprendre : ${e.nom}`, `Learn: ${e.nom}`), titre: e.nom, sous: L(`Leçon · ${REPERTOIRES[rep]?.titre || ''}`, `Lesson · ${REPERTOIRES[rep]?.titre || ''}`), run: () => this.openLesson(e.id) };
+    {
+      const e = this.premiereLecon();
+      if (e) return { label: L(`Apprendre : ${e.nom}`, `Learn: ${e.nom}`), titre: e.nom, sous: L(`Leçon · ${REPERTOIRES[e.rep]?.titre || ''}`, `Lesson · ${REPERTOIRES[e.rep]?.titre || ''}`), run: () => this.openLesson(e.id) };
     }
     if (pro) {
       const ids = pickFiches({ fiches: board.fiches.filter((f) => actifs.includes(f.rep)) }, { n: 3 });
@@ -330,10 +330,13 @@ export class TrainingPage {
     return { titre: a.titre || a.label, sous: a.sous || '', premiersPas: dm.actif && !(pc.d.propose && pc.cur) ? premiersPasHtml(dm) : '' };
   }
 
-  // 1re leçon pas encore vue (ouverte en gratuit) des ouvertures choisies, dans l'ordre du choix.
+  // Prochaine leçon à voir (ouverte dans la formule actuelle) : on alterne entre les ouvertures choisies
+  // (celle qui a le moins de leçons suivies d'abord ; à égalité, l'ordre du choix : Blancs, puis Noirs).
   premiereLecon() {
     const p = this.progress || loadProgress();
-    for (const rep of this.actifs()) {
+    const vues = (rep) => this.data.entries.filter((e) => e.rep === rep && p.cours?.[e.id]).length;
+    const reps = this.actifs().map((rep, i) => ({ rep, i, n: vues(rep) })).sort((a, b) => a.n - b.n || a.i - b.i);
+    for (const { rep } of reps) {
       const e = this.ordreCours(rep).list.find((x) => !p.cours?.[x.id] && canOpenFiche(x.id));
       if (e) return e;
     }
@@ -595,7 +598,9 @@ export class TrainingPage {
     const o = this.ordreCoursBrut(rep);
     if (isPro()) return o;
     const g = REPERTOIRES[rep]?.gratuites || [];
-    const libres = o.list.filter((e) => g.includes(e.id)).sort((a, b) => g.indexOf(a.id) - g.indexOf(b.id));
+    // Leçons gratuites : les variantes « théorie » d'abord (un piège en 2e leçon perd les débutants), puis l'ordre de la liste.
+    const rang = (e) => (e.badge === 'theorie' ? 0 : 1);
+    const libres = o.list.filter((e) => g.includes(e.id)).sort((a, b) => rang(a) - rang(b) || g.indexOf(a.id) - g.indexOf(b.id));
     return { ...o, list: [...libres, ...o.list.filter((e) => !g.includes(e.id))] };
   }
 
