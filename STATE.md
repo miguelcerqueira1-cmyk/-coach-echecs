@@ -3,29 +3,54 @@
 Lu au début de chaque session (voir CLAUDE.md). Mis à jour à chaque fonctionnalité, étape ou projet
 terminé. Les règles stables (stack, architecture, conventions, commandes) sont dans CLAUDE.md.
 
-## En bref (mis à jour le 2026-12-01)
+## En bref (mis à jour le 2026-12-02)
 
-- **Chantier TERMINÉ (2026-11-28)** : fiches complétées + « 💡 Pourquoi ce coup ? » pour les **29 / 29** ouvertures, en ligne :
-  Caro-Kann, Gambit Dame, Sicilienne, Londres, Nimzo / Indienne de la Dame, Najdorf, Italienne, Espagnole, 1…e5,
-  Française, GD refusé / Slave, Contre 1.Cf3, Indienne du Roi, Anglaise, Catalane, Scandinave, Pirc, Contre
-  l'Anglaise, Contre le Londres, Bogo-indienne, Écossaise, Philidor, Viennoise, Alekhine, Dragon, Benoni / Benko, Hollandaise, Smith-Morra, Grünfeld.
-  Puis (2026-11-28) vidéos (342 → 21 fiches sans vidéo) et plan en 3 chantiers TERMINÉ : ouverture reconnue en direct,
-  « qui prend l'avantage » dans le bilan, accueil unique du premier lancement (détails plus bas).
-  **Chantier en cours : plan « vu par un débutant » en 6 étapes (détail ci-dessous) ; plan TERMINÉ (étapes 1, 2, 4, 5, 6 en ligne ; étape 3
-  retirée en attendant le nouveau domaine).** Suite : à décider avec l'utilisatrice (voir « Pistes » en bas de l'étape 6). Autres pistes : variantes perso, partie B du plan après la micro-entreprise). Méthode et outils : § « Session des 27–28/11 » ci-dessous.
-- **CHANTIER EN COURS (2026-12-01) : refonte du design, puis désencombrement** — détail dans « Plan après les retours
-  des testeurs » ci-dessous. **Refonte appliquée à toute l'appli et mise en ligne** (voir « Refonte : avancement ») ;
-  suite : retours de l'utilisatrice, puis chantier 2 (désencombrer).
-- L'utilisatrice autorise à enchaîner liste → fiches → Pourquoi → tests → publication sans attendre sa validation
-  (résumé simple ensuite) ; elle donne son « continue » entre deux ouvertures (parfois « les 2 / 3 suivantes »,
-  ou une heure précise via une tâche programmée).
-- **Publication** : tout est sur `main` et en ligne. Dernière mise en ligne vérifiée : corrections de la revue « avant sortie » (commit 3f2335f, deploy.yml réussi le 2026-12-01 vers 11 h 12, heure française, tests iPhone compris).
-- **Compteurs** : **574 fiches** vérifiées par Stockfish (profondeur 18), toutes traduites ; « Pourquoi » complets
-  pour les 29 répertoires (FR + EN, contrôlés par verifie-pourquoi en CI).
+- **État actuel** : tout est sur `main` et en ligne. Dernière mise en ligne : commit 1720605 (direction « Carnet
+  tactique »), le 2026-12-01 vers 21 h 45 (heure française) : vérification, e2e (Chromium + iPhone), Worker et
+  publication Pages réussis ; seul le contrôle du site publié échoue sur « @online import Chess.com réel »
+  (« Chess.com injoignable (réseau) » depuis GitHub, à chaque déploiement depuis le 2026-12-01 14 h UTC ;
+  **l'import Chess.com marche chez l'utilisatrice**, vérifié le 2026-12-01 : problème de réseau GitHub ↔ Chess.com).
+  Tests locaux : 200 unitaires + 117 e2e au vert.
+- **Ce qui a été fait les 1er et 2 décembre** (tout en ligne, détail dans « Plan après les retours des testeurs ») :
+  1. **Refonte du design** d'après la maquette validée : thèmes Forêt (clair, défaut) et Vert nuit (sombre), anciens
+     thèmes gardés, icônes au trait à la place des émojis, barre d'onglets en bas sur téléphone.
+  2. **Désencombrer** : S'entraîner (carte « Continuer », routine en liste courte, XP / badges déplacés dans Profil),
+     Moteur et bilan des parties avec des « Voir plus » sur téléphone.
+  3. **Explorateur « Je découvre »** (`#/decouvrir`) : coup par coup, coups expliqués (« Pourquoi ce coup ? »
+     vérifiés) et nom officiel de l'ouverture ; Blancs ou Noirs.
+  4. **Retours de l'utilisatrice** : textes « Blitz et Rapide » (pas seulement Blitz) ; « Tu connais les règles ? »
+     au 1er lancement (non → leçons gratuites de Lichess, sans bloquer).
+  5. **Accueil unique** (`#/maison`, l'ancienne présentation `#/accueil` y renvoie) : fond vert, logo + slogan +
+     panier (boutique = fenêtre Pro), 4 boutons Commencer · Jouer contre l'ordinateur · Résoudre ce problème ·
+     Parcourir les ouvertures ; animation « échiquier » sur « Commencer » (variante B choisie parmi 3).
+  6. **Leçons ludiques** : « À ton avis, quel coup ici ? » à chacun de mes coups (3 choix ou l'échiquier), sons,
+     « Bien vu ! », 1 à 3 étoiles, une idée par écran (« En savoir plus »).
+  7. **Style « grande feuille + boutons en relief »** : bande verte + feuille crème sur les écrans principaux,
+     boutons d'action en relief, plus de bordures grises.
+  8. **Direction « Carnet tactique »** (dernier état) : polices Fraunces (titres) + Instrument Sans (interface) +
+     JetBrains Mono (coups, chiffres, chronos) ; blocs en fiches de carnet (repère à gauche, angles asymétriques) ;
+     **bloc « Mes ouvertures » retiré de l'Accueil** (les débutants n'en ont pas encore).
+- **Principes rappelés par l'utilisatrice** : garder la structure de base de l'appli (questionnaire des nouveaux
+  joueurs via « Commencer », mêmes écrans et parcours) ; maquettes AVANT tout changement de design ; tout en
+  français ET en anglais ; une seule mise en ligne par chantier, après tous les tests.
+- **Prochaines étapes possibles** (à décider avec elle) :
+  - ses retours sur le style « Carnet tactique » sur téléphone (écrans encore trop « bureautiques » ?) ;
+  - retour de la personne qui testera le parcours débutant (si trop dur : 3 problèmes au lieu de 5, exemple résolu
+    avant chaque étape, indice dès la 1re erreur) ;
+  - petits défis courts (côté ludique) ; « Les règles en 10 minutes » (plus tard) ;
+  - si l'échec Chess.com du contrôle publié dure : le passer en simple avertissement (proposé, pas encore demandé).
+- **Commandes / modules** : `/frontend-design` existe dans le catalogue Anthropic (carte d'installation proposée le
+  2026-12-01, à activer par l'utilisatrice) ; `/ui-ux-pro-max` introuvable dans le catalogue.
+- **Historique** : fiches + « Pourquoi » des **29 / 29** ouvertures terminés le 2026-11-28 (574 fiches vérifiées par
+  Stockfish, profondeur 18, toutes traduites) ; plan « vu par un débutant » terminé (étape 3, pages publiques,
+  retirée en attendant le nouveau domaine) ; revue « avant sortie » faite (2026-12-01).
 - **Décision prise (2026-11-28)** : la fiche Smith-Morra sm-siberien (6…Dc7 7.De2) reste telle quelle (choix de
   l'utilisatrice) ; ne plus la signaler comme défaut.
-- **En attente de l'utilisatrice** : retours de ses testeurs (une personne qui ne sait pas jouer, une qui sait jouer ; 2026-12-01) ; micro-entreprise demandée (SIRET → pages légales) ; passage du site chez
-  Cloudflare avec un nouveau nom de domaine BlitzRefute (en cours de création ; puis remettre les pages publiques) ; réponse de Lichess sur l'usage commercial.
+- **En attente de l'utilisatrice** : micro-entreprise demandée (SIRET → pages légales) ; passage du site chez
+  Cloudflare avec un nouveau nom de domaine BlitzRefute (puis remettre les pages publiques) ; réponse de Lichess sur
+  l'usage commercial.
+- L'utilisatrice autorise à enchaîner liste → fiches → Pourquoi → tests → publication sans attendre sa validation
+  pour le contenu des ouvertures (résumé simple ensuite).
 - Pseudos de l'utilisatrice : Lichess **LeugiMC**, Chess.com **QG_Miguel**.
 
 ### Plan après les retours des testeurs (2026-12-01, validé par l'utilisatrice)
@@ -206,11 +231,8 @@ couleurs d'un échiquier de club.
   4 / 20 px), notes (« Pourquoi ce coup ? », « Tu entres dans », règle de la routine) en trait de marge ; boutons d'action
   à angle bas gauche resserré ; Accueil : « Que veux-tu faire ? » en petites capitales mono, flèches à droite des boutons.
   Les mêmes règles s'appliquent partout (thèmes Forêt et Vert nuit) ; dans les grandes feuilles, pas de repère.
-- **Prochaines étapes du design** : retours de l'utilisatrice sur l'appli refaite, retouches ; puis chantier 2
-  (désencombrer). Règles de design stables : CLAUDE.md.
-- Réseau : Pinterest autorisé dans l'environnement (pin.it, api.pinterest.com, pinterest.com, www/fr.pinterest.com,
-  i.pinimg.com) le 2026-12-01 à la demande de l'utilisatrice. Les modèles : pins 1086282372658872297,
-  286260120063416269, 1136947868464691758 (images i.pinimg.com en 736x).
+- **Prochaines étapes du design** : voir « En bref » en tête de ce fichier (retours de l'utilisatrice sur le style
+  « Carnet tactique », puis retouches). Règles de design stables : CLAUDE.md.
 
 ### Plan « vu par un débutant » (2026-11-28, validé : « on fait tout », un par un)
 
