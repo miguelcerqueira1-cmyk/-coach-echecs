@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { jour, blocsDuJour, cocher, noter, historique, serie, THEMES, profilDe, normaliserProfil, PROFIL_HISTORIQUE } from '../../site/js/routine-core.js';
+import { jour, blocsDuJour, cocher, noter, historique, serie, THEMES, profilDe, normaliserProfil, tempsValide, PROFIL_HISTORIQUE } from '../../site/js/routine-core.js';
 
 test('routine : 6 blocs en semaine, théorie seule le dimanche, thème de problèmes en alternance', () => {
   const lundi = blocsDuJour('2026-11-16');
@@ -66,6 +66,34 @@ test('profil de routine : questions au premier lancement, routine d’origine ga
   assert.equal(m.blocs.find((b) => b.id === 'blitz').titre, 'Bullet (récompense)');
   // Dimanche : théorie seule, quel que soit le profil.
   assert.deepEqual(blocsDuJour('2026-11-22', p20).blocs.map((b) => b.id), ['theorie']);
-  // Valeurs inconnues ignorées.
-  assert.deepEqual(normaliserProfil({ temps: 7, sites: ['x'], cadences: [] }), { temps: 45, sites: ['lichess'], cadences: ['blitz'] });
+  // Valeurs inconnues ignorées ; temps hors de 5 à 240 min → 45 min.
+  assert.deepEqual(normaliserProfil({ temps: 3, sites: ['x'], cadences: [] }), { temps: 45, sites: ['lichess'], cadences: ['blitz'] });
+  assert.equal(normaliserProfil({ temps: 500 }).temps, 45);
+  assert.equal(normaliserProfil({ temps: 'abc' }).temps, 45);
+});
+
+test('temps par jour libre : 5 à 240 min, routine répartie selon le temps', () => {
+  assert.equal(tempsValide('25'), 25);
+  assert.equal(tempsValide(7.4), 7);
+  assert.equal(tempsValide(''), null);
+  assert.equal(tempsValide(4), null);
+  assert.equal(tempsValide(241), null);
+  const prof = (t) => normaliserProfil({ temps: t, sites: ['lichess'], cadences: ['blitz', 'rapide'] });
+  assert.deepEqual(profilDe({ jours: {}, profil: prof(25) }).temps, 25);
+  const total = (b) => b.blocs.reduce((a, x) => a + x.min, 0);
+  // Moins de 45 min : problèmes + théorie, la somme fait le temps choisi.
+  for (const t of [5, 10, 15, 20, 25, 30, 40]) {
+    const b = blocsDuJour('2026-11-16', prof(t));
+    assert.deepEqual(b.blocs.map((x) => x.id), ['tactique', 'theorie'], `${t} min`);
+    assert.ok(Math.abs(total(b) - t) <= 1, `${t} min : ${total(b)}`);
+  }
+  assert.equal(blocsDuJour('2026-11-16', prof(10)).blocs[0].n, 3);
+  assert.equal(blocsDuJour('2026-11-16', prof(40)).blocs[0].n, 10);
+  // 20, 45 et 90 min : mêmes durées qu'avant.
+  assert.deepEqual(blocsDuJour('2026-11-16', prof(20)).blocs.map((x) => x.min), [8, 12]);
+  assert.equal(blocsDuJour('2026-11-16', prof(45)).blocs.find((x) => x.id === 'theorie').min, 10);
+  assert.equal(blocsDuJour('2026-11-16', prof(90)).blocs.find((x) => x.id === 'theorie').min, 10);
+  // Au-delà de 90 min : plus de théorie (30 min de plus au maximum).
+  assert.equal(blocsDuJour('2026-11-16', prof(120)).blocs.find((x) => x.id === 'theorie').min, 40);
+  assert.equal(blocsDuJour('2026-11-16', prof(240)).blocs.find((x) => x.id === 'theorie').min, 40);
 });

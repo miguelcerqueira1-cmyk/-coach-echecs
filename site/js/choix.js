@@ -12,7 +12,7 @@ import { langue } from './i18n.js';
 import { conseiller } from './conseiller-core.js';
 import { loadSettings, saveSettings } from './storage.js';
 import { pourDebutant, lire as lireParcours, ecrire as ecrireParcours } from './parcours-core.js';
-import { charger as chargerRoutine, enregistrer as enregistrerRoutine, profilDe, normaliserProfil, TEMPS, SITES, CADENCES } from './routine-core.js';
+import { charger as chargerRoutine, enregistrer as enregistrerRoutine, profilDe, normaliserProfil, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES } from './routine-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -111,10 +111,11 @@ export class ChoixPage {
     const recap = [...this.sel].map((r) => REPERTOIRES[r]?.titre).filter(Boolean);
     return `<h2 data-choix-q>${L('Combien de temps par jour, et quel est ton niveau ?', 'How much time per day, and what is your level?')}</h2>
       <h3 class="small">${L('⏱ Temps par jour', '⏱ Time per day')}</h3>
-      <div class="choix-grid choix-grid-mini">${TEMPS.map((t) => puce('temps', t, `${t} min`, Number(p.temps) === t)).join('')}</div>
+      <div class="choix-grid choix-grid-mini choix-temps">${TEMPS.map((t) => puce('temps', t, `${t} min`, Number(p.temps) === t)).join('')}</div>
+      <label class="choix-temps-libre small">${L('Ou tape ton temps :', 'Or type your time:')} <input type="number" inputmode="numeric" min="${TEMPS_MIN}" max="${TEMPS_MAX}" step="1" data-temps-libre value="${esc(this.tempsTape ?? (TEMPS.includes(Number(p.temps)) ? '' : p.temps))}" placeholder="${L('ex. 25', 'e.g. 25')}" aria-label="${L('Minutes par jour', 'Minutes per day')}"> ${L('min par jour', 'min a day')}</label>
       <h3 class="small">${L('📈 Ta cote environ (pour régler la difficulté des problèmes)', '📈 Your rating, roughly (to set the puzzle difficulty)')}</h3>
       <div class="choix-grid choix-grid-mini">${COTES.map((c) => puce('cote', c.id, c.nom, p.cote === c.id)).join('')}</div>
-      <p class="small choix-recap">${L('Ta routine sera bâtie sur :', 'Your routine will be built on:')} <strong>${recap.map(esc).join(' · ')}</strong> · ${esc(L(`${p.temps} min par jour`, `${p.temps} min a day`))} · ${p.horsLigne ? esc(L('parties contre l’ordinateur', 'games against the computer')) : `${esc(p.sites.map((x) => SITES[x]).join(' + '))} · ${esc(p.cadences.map((x) => CADENCES[x]).join(', '))}`}.
+      <p class="small choix-recap">${L('Ta routine sera bâtie sur :', 'Your routine will be built on:')} <strong>${recap.map(esc).join(' · ')}</strong> · <span data-recap-temps>${esc(L(`${p.temps} min par jour`, `${p.temps} min a day`))}</span> · ${p.horsLigne ? esc(L('parties contre l’ordinateur', 'games against the computer')) : `${esc(p.sites.map((x) => SITES[x]).join(' + '))} · ${esc(p.cadences.map((x) => CADENCES[x]).join(', '))}`}.
       <span class="muted">${L('Tout reste sur ton appareil ; modifiable ensuite (Entraînement → Ma routine → ⚙ Modifier).', 'Everything stays on your device; you can change it later (Training → My routine → ⚙ Edit).')}</span></p>`;
   }
 
@@ -243,12 +244,31 @@ export class ChoixPage {
       const p = this.profil;
       if (rt === 'horsligne') { p.horsLigne = !p.horsLigne; if (p.horsLigne) { p.sites = []; p.cadences = []; } }
       else if (rt === 'sites' || rt === 'cadences') { p.horsLigne = false; p[rt] = p[rt].includes(val) ? p[rt].filter((x) => x !== val) : [...p[rt], val]; }
-      else if (rt === 'temps') p.temps = Number(val);
+      else if (rt === 'temps') { p.temps = Number(val); this.erreurTemps = false; this.tempsTape = ''; }
       else if (rt === 'cote') p.cote = val;
       else p[rt] = p[rt].includes(val) ? p[rt].filter((x) => x !== val) : [...p[rt], val];
       this.error = '';
       this.render();
     }));
+    // Temps tapé : pris en compte pendant la frappe sans recréer la case (iPhone), boutons mis à jour.
+    const libre = this.el.querySelector('[data-temps-libre]');
+    libre?.addEventListener('input', () => {
+      const t = tempsValide(libre.value);
+      this.tempsTape = libre.value;
+      if (libre.value === '') { this.erreurTemps = false; return; }
+      if (t == null) { this.erreurTemps = true; return; }
+      this.erreurTemps = false;
+      this.profil.temps = t;
+      this.el.querySelectorAll('[data-rt="temps"]').forEach((b) => {
+        const on = Number(b.dataset.val) === t;
+        b.setAttribute('aria-pressed', on);
+        b.querySelector('.choix-check').textContent = on ? '✔' : '';
+      });
+      const r = this.el.querySelector('[data-recap-temps]');
+      if (r) r.textContent = L(`${t} min par jour`, `${t} min a day`);
+      const err = this.el.querySelector('[data-choix-err]');
+      if (err) err.textContent = '';
+    });
     this.el.querySelector('[data-conseil-ouvrir]')?.addEventListener('click', () => {
       this.conseil = { style: null, theorie: null, niveau: null };
       this.error = '';
@@ -260,6 +280,7 @@ export class ChoixPage {
     this.el.querySelector('[data-choix-next]').addEventListener('click', () => {
       if (derniereOuverture && !this.sel.size) { this.error = L('Choisis au moins une ouverture.', 'Choose at least one opening.'); this.render(); return; }
       if (etape === 'jeu' && !this.profil.horsLigne && (!this.profil.sites.length || !this.profil.cadences.length)) { this.error = L('Choisis au moins un site et une cadence.', 'Choose at least one site and one time control.'); this.render(); return; }
+      if (etape === 'temps' && this.erreurTemps) { this.error = L(`Tape un temps entre ${TEMPS_MIN} et ${TEMPS_MAX} minutes.`, `Type a time between ${TEMPS_MIN} and ${TEMPS_MAX} minutes.`); this.render(); return; }
       if (!last) { this.step++; this.error = ''; this.render(); window.scrollTo(0, 0); return; }
       try {
         const premierChoix = !aChoisi();

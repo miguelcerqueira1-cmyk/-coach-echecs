@@ -204,7 +204,7 @@ async function init() {
       }
       if (page === 'entrainement') ensureTrainingPage().show();
       if (page === 'decouvrir') { decouvrirPage ??= new DecouvrirPage({ el: $('page-decouvrir') }); decouvrirPage.show(); }
-      if (page === 'maison') { maisonPage ??= new MaisonPage({ el: $('page-maison') }); maisonPage.show(); }
+      if (page === 'maison') { maisonPage ??= new MaisonPage({ el: $('page-maison'), prochaine: () => ensureTrainingPage().prochaineEtape() }); maisonPage.show(); }
       if (page === 'parties') ensureGamesPage().show();
       if (page === 'legal') { legalPage ??= new LegalPage({ el: $('page-legal') }); legalPage.show(); }
       if (page === 'defi') { defiPage ??= new DefiPage({ el: $('page-defi'), onVoirFiche: (id) => ouvrirFicheRepertoire(id) }); defiPage.show(); }
@@ -222,7 +222,14 @@ async function init() {
     },
   });
   // Premier lancement, ouvertures choisies : visite guidée (une fois).
-  if (visiteAFaire()) setTimeout(() => lancerVisite(), 900);
+  // Dernière bulle : « Commencer ma première leçon » → la 1re leçon de l'ouverture choisie.
+  if (visiteAFaire()) {
+    setTimeout(() => lancerVisite({ fin: {
+      bouton: L('Commencer ma première leçon ▶', 'Start my first lesson ▶'),
+      texte: L('Et maintenant ? Ta première leçon, sur l’ouverture que tu as choisie : tu joues ses vrais coups. Ensuite, l’Accueil te montre toujours ta prochaine étape.', 'What now? Your first lesson, on the opening you chose: you play its real moves. After that, the Home screen always shows your next step.'),
+      action: () => demanderEntrainement({ type: 'lecon' }),
+    } }), 900);
+  }
   // Guide d'installation et rappels de sauvegarde (jamais pendant la visite guidée).
   demarrerInstallation();
   // Synchronisation entre appareils (si activée) : section des réglages, envoi / réception automatiques.

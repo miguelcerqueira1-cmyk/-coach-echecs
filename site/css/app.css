@@ -1493,6 +1493,16 @@ body[data-page="maison"] .foot { display: none; } /* mentions et liens légaux :
 :root:is([data-theme="foret"], [data-theme="nuit"]) .m-bouton::after { content: "→"; font-family: var(--font-mono); font-weight: 500; color: var(--muted); }
 :root:is([data-theme="foret"], [data-theme="nuit"]) .m-principal { font-family: var(--font-title); font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; }
 :root:is([data-theme="foret"], [data-theme="nuit"]) .m-principal::after { color: var(--accent-soft); font-size: 1.1rem; }
+/* « Ta prochaine étape » : le bouton principal de l'Accueil montre la prochaine action (titre + ligne d'explication). */
+.m-suite { padding-top: 14px; padding-bottom: 14px; gap: 12px; }
+.m-suite-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; text-align: left; }
+.m-suite-sur { font-family: var(--font-mono, ui-monospace, monospace); font-size: .7rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+.m-suite-titre { overflow-wrap: anywhere; line-height: 1.15; font-size: 1.3rem; }
+.m-suite-sous { font-family: var(--font); font-size: .88rem; font-weight: 500; letter-spacing: 0; opacity: .85; overflow-wrap: anywhere; }
+.m-suite-sous:empty { display: none; }
+/* Questionnaire : case « Ou tape ton temps ». */
+.choix-temps-libre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 4px; }
+.choix-temps-libre input { width: 6.5em; min-height: 44px; font-size: 1rem; }
 @media (min-width: 721px) { .maison .m-sur { color: #CFDCCB; } .maison .m-sur::after { background: rgba(245, 241, 232, .25); } }
 :root:is([data-theme="foret"], [data-theme="nuit"]) .m-slogan { white-space: normal; letter-spacing: .1em; line-height: 1.35; }
 /* Dans la grande feuille, le contenu n'est plus une fiche : pas de repère. */

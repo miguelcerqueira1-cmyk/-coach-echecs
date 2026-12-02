@@ -39,7 +39,9 @@ export function marquer(etat, storage = localStorage) {
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-export function lancerVisite({ etapes = etapesVisite() } = {}) {
+// fin (premier lancement) : { bouton, texte, action } → le dernier bouton lance la suite (1re leçon) ;
+// « Passer » ramène alors à l'Accueil, où la carte « Ta prochaine étape » montre par où commencer.
+export function lancerVisite({ etapes = etapesVisite(), fin: suite = null } = {}) {
   document.querySelector('.tour-bulle')?.remove();
   let i = 0;
   let cible = null;
@@ -51,6 +53,7 @@ export function lancerVisite({ etapes = etapesVisite() } = {}) {
 
   const nettoyer = () => { cible?.classList.remove('tour-cible'); cible = null; };
   const fin = () => { nettoyer(); bulle.remove(); marquer('faite'); };
+  const derniere = () => i === etapes.length - 1;
 
   const attendre = (sel, ms = 3000) => new Promise((res) => {
     const t0 = performance.now();
@@ -67,11 +70,12 @@ export function lancerVisite({ etapes = etapesVisite() } = {}) {
     const e = etapes[i];
     nettoyer();
     if (e.page && location.hash !== e.page) location.hash = e.page;
-    bulle.innerHTML = `<p class="tour-num">${i + 1} / ${etapes.length}</p><h3>${esc(e.titre)}</h3><p>${esc(e.texte)}</p>
-      <div class="tour-actions"><button type="button" data-tour-passer>${L('Passer', 'Skip')}</button><button type="button" class="primary" data-tour-suivant>${i === etapes.length - 1 ? L('C’est parti !', 'Let’s go!') : L('Suivant →', 'Next →')}</button></div>`;
-    bulle.querySelector('[data-tour-passer]').addEventListener('click', fin);
+    const texteFin = derniere() && suite?.texte ? `<p class="tour-suite" data-tour-suite>${esc(suite.texte)}</p>` : '';
+    bulle.innerHTML = `<p class="tour-num">${i + 1} / ${etapes.length}</p><h3>${esc(e.titre)}</h3><p>${esc(e.texte)}</p>${texteFin}
+      <div class="tour-actions"><button type="button" data-tour-passer>${L('Passer', 'Skip')}</button><button type="button" class="primary" data-tour-suivant>${derniere() ? (suite?.bouton || L('C’est parti !', 'Let’s go!')) : L('Suivant →', 'Next →')}</button></div>`;
+    bulle.querySelector('[data-tour-passer]').addEventListener('click', () => { fin(); if (suite) location.hash = '#/maison'; });
     bulle.querySelector('[data-tour-suivant]').addEventListener('click', () => {
-      if (i >= etapes.length - 1) { fin(); return; }
+      if (derniere()) { fin(); suite?.action(); return; }
       i++;
       montrer();
     });

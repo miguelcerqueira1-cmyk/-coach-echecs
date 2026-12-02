@@ -576,10 +576,10 @@ test('1 clic : état et « Apprendre » depuis le Répertoire, bouton « Continu
   await page.reload();
   const suite = page.locator('.continuer');
   await expect(suite).toContainText('Prochaine étape');
-  // Nouveau venu (aucune leçon terminée) : « Continuer » propose d'abord le test de départ.
-  await expect(suite).toContainText('Test de départ');
+  // Nouveau venu (aucune leçon terminée) : « Continuer » propose la 1re leçon de son ouverture.
+  await expect(suite).toContainText('Ta première leçon');
   await suite.locator('[data-continuer]').click();
-  await expect(page.locator('#page-entrainement [data-drill="examen"]')).toBeVisible();
+  await expect(page.locator('#page-entrainement .lesson')).toBeVisible();
 });
 
 test('Rush réfutations : 3 vies, score, fin de partie et record', async ({ page }) => {
@@ -620,9 +620,10 @@ test('Rush réfutations : 3 vies, score, fin de partie et record', async ({ page
 test('Test de départ : 5 positions, un essai chacune, bilan avec les variantes à apprendre ; points et niveau', async ({ page }) => {
   await setup(page, { prefs: { rep: 'gd', source: 'fiches' } });
   await page.goto('./#/entrainement');
-  const suite = page.locator('.continuer');
-  await expect(suite).toContainText('Test de départ');
-  await suite.locator('[data-continuer]').click();
+  // Le test de départ est dans la section « Plus » (« Continuer » propose la 1re leçon).
+  await expect(page.locator('.continuer')).not.toContainText('Test de départ');
+  await page.click('[data-tuile="plus"]');
+  await page.click('[data-depart-go]');
   await expect(page.locator('#page-entrainement [data-drill="examen"]')).toBeVisible();
   const sq = (s) => page.locator(`#page-entrainement [data-sq="${s}"]`);
   for (let i = 0; i < 5; i++) {

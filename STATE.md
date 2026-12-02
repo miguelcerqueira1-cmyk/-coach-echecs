@@ -3,7 +3,7 @@
 Lu au début de chaque session (voir CLAUDE.md). Mis à jour à chaque fonctionnalité, étape ou projet
 terminé. Les règles stables (stack, architecture, conventions, commandes) sont dans CLAUDE.md.
 
-## En bref (mis à jour le 2026-12-02)
+## En bref (mis à jour le 2026-12-02, après-midi)
 
 - **État actuel** : tout est sur `main` et en ligne. Dernière mise en ligne : commit 1720605 (direction « Carnet
   tactique »), le 2026-12-01 vers 21 h 45 (heure française) : vérification, e2e (Chromium + iPhone), Worker et
@@ -30,6 +30,16 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
   8. **Direction « Carnet tactique »** (dernier état) : polices Fraunces (titres) + Instrument Sans (interface) +
      JetBrains Mono (coups, chiffres, chronos) ; blocs en fiches de carnet (repère à gauche, angles asymétriques) ;
      **bloc « Mes ouvertures » retiré de l'Accueil** (les débutants n'en ont pas encore).
+- **2026-12-02 — premier lancement plus clair** (retours de l'utilisatrice, choix faits avec elle) :
+  1. **Temps par jour** : boutons 10 · 15 · 20 · 30 · 45 · 60 · 90 · 120 min + case « Ou tape ton temps » (5 à 240 min),
+     aussi dans « Ma routine → ⚙ Modifier ». Routine répartie selon le temps (`routine-core.js`, `tempsValide`) : moins de
+     45 min = problèmes (≈ 40 %) + théorie ; 20, 45 et 90 min inchangés ; au-delà de 90 min, +30 min de théorie au maximum.
+  2. **Fin de la visite guidée** (6 bulles gardées, choix de l'utilisatrice) : la dernière bulle propose « Commencer ma
+     première leçon ▶ » → 1re leçon de l'ouverture choisie (demande `{ type: 'lecon' }`) au lieu de l'échiquier libre du
+     Moteur ; « Passer » ramène à l'Accueil. Relancée depuis ⚙, la visite reste comme avant.
+  3. **Accueil « Ta prochaine étape »** : ouvertures choisies → le bouton principal devient une carte avec le titre de la
+     prochaine action (`TrainingPage.prochaineEtape()`, même logique que « Continuer »). Nouveau venu : « Ta première
+     leçon » (le test de départ n'est plus proposé d'office ; il reste dans S'entraîner → Plus). Débutant : parcours débutant.
 - **Principes rappelés par l'utilisatrice** : garder la structure de base de l'appli (questionnaire des nouveaux
   joueurs via « Commencer », mêmes écrans et parcours) ; maquettes AVANT tout changement de design ; tout en
   français ET en anglais ; une seule mise en ligne par chantier, après tous les tests.

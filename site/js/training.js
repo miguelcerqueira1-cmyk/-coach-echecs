@@ -37,7 +37,7 @@ import { courseOrder, courseOrderFreq } from './lesson-core.js';
 import { filtrerData, REPERTOIRES, aChoisi } from './mon-repertoire.js';
 import { ETAPES as ETAPES_PARCOURS, FINALES_PARCOURS, OBJECTIF as OBJECTIF_PARCOURS, etat as etatParcours, enCours as etapeEnCours, etapeDe, lire as lireParcours, ecrire as ecrireParcours, noter as noterParcours } from './parcours-core.js';
 import { couleurDe } from '../data/repertoires/meta.js';
-import { jour, blocsDuJour, charger, enregistrer, cocher, noter, historique, serie, SUIVI, NIVEAUX, niveauProblemes, CHRONOS, chronoProblemes, profilDe, normaliserProfil, TEMPS, SITES, CADENCES } from './routine-core.js';
+import { jour, blocsDuJour, charger, enregistrer, cocher, noter, historique, serie, SUIVI, NIVEAUX, niveauProblemes, CHRONOS, chronoProblemes, profilDe, normaliserProfil, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES } from './routine-core.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PREFS = 'coach-echecs:entrainement';
@@ -157,6 +157,10 @@ export class TrainingPage {
       this.runReelles({ gameId: d.gameId });
     } else if (d.type === 'continuer') {
       this.prochaineAction().run();
+    } else if (d.type === 'lecon') {
+      // Fin de la visite guidée : la 1re leçon pas encore vue de l'ouverture choisie.
+      const e = this.premiereLecon();
+      if (e) this.openLesson(e.id); else this.prochaineAction().run();
     } else if (d.type === 'jouer') {
       this.jouerOrdi();
     } else if (d.type === 'rush') {
@@ -187,10 +191,10 @@ export class TrainingPage {
         titre: c.titre, sous: L(`Parcours débutant · étape ${n} sur ${ETAPES_PARCOURS.length}`, `Beginner path · step ${n} of ${ETAPES_PARCOURS.length}`), ok: c.ok, objectif: c.objectif,
         run: () => (c.type === 'problemes' ? this.runParcours(etapeDe(c.id)) : (this.renderSetup(), this.el.querySelector('[data-parcours]')?.scrollIntoView({ block: 'start' }))) };
     }
-    // Nouveau venu (aucune leçon, test jamais fait) : le test de départ d'abord.
-    if (!chargerDepart() && !Object.keys(p.cours || {}).length && positionsDepart(this.data.entries, actifs).length) {
-      return { label: L('Test de départ (2 min) : ce que tu sais déjà de tes ouvertures', 'Starting test (2 min): what you already know about your openings'),
-        titre: L('Test de départ', 'Starting test'), sous: L('2 min : ce que tu sais déjà de tes ouvertures', '2 min: what you already know about your openings'), run: () => this.lancerDepart() };
+    // Nouveau venu (aucune leçon encore) : la 1re leçon de son ouverture (le test de départ reste dans « Plus »).
+    if (!Object.keys(p.cours || {}).length) {
+      const e = this.premiereLecon();
+      if (e) return { label: L(`Ta première leçon : ${e.nom}`, `Your first lesson: ${e.nom}`), titre: e.nom, sous: L(`Ta première leçon · ${REPERTOIRES[e.rep]?.titre || ''}`, `Your first lesson · ${REPERTOIRES[e.rep]?.titre || ''}`), run: () => this.openLesson(e.id) };
     }
     if (pro && reelles.length) {
       return { label: L(`Corriger ${reelles.length} position(s) de mes parties`, `Fix ${reelles.length} position(s) from my games`),
@@ -212,6 +216,24 @@ export class TrainingPage {
       if (ids.length) return { label: L('Réviser mes variantes les plus faibles', 'Review my weakest lines'), titre: L('Tes variantes les plus faibles', 'Your weakest lines'), sous: L('Révision', 'Review'), run: () => this.runDrill('lignes', ids, { preset: { complet: '0', lTemps: 0, lRepet: 1 } }) };
     }
     return { label: L('Débloquer toutes les variantes avec Pro', 'Unlock every line with Pro'), titre: L('Toutes les variantes', 'Every line'), sous: L('Avec Pro', 'With Pro'), run: () => { this.renderSetup(); openPaywall(); } };
+  }
+
+  // Pour l'Accueil : titre et sous-titre de « Ta prochaine étape » (rien n'est lancé).
+  async prochaineEtape() {
+    if (!(await this.charger()) || !this.actifs().length) return null;
+    this.progress = loadProgress();
+    const a = this.prochaineAction();
+    return { titre: a.titre || a.label, sous: a.sous || '' };
+  }
+
+  // 1re leçon pas encore vue (ouverte en gratuit) des ouvertures choisies, dans l'ordre du choix.
+  premiereLecon() {
+    const p = this.progress || loadProgress();
+    for (const rep of this.actifs()) {
+      const e = this.ordreCours(rep).list.find((x) => !p.cours?.[x.id] && canOpenFiche(x.id));
+      if (e) return e;
+    }
+    return null;
   }
 
   // ---------- Écran de départ ----------
@@ -731,7 +753,8 @@ export class TrainingPage {
     return `<section class="card routine routine-setup" data-routine data-routine-profil>
       <h2>${L('📅 Construisons ta routine', '📅 Let’s build your routine')}</h2>
       <p class="small">${L('Trois questions, et l’appli te prépare chaque jour un programme adapté. Tu pourras les changer quand tu veux.', 'Three questions, and the app prepares a tailored programme for you every day. You can change them whenever you like.')}</p>
-      <fieldset><legend>${L('⏱ Combien de temps par jour ?', '⏱ How much time per day?')}</legend>${TEMPS.map((t) => chk('temps', t, `${t} min`, Number(p.temps) === t)).join('')}</fieldset>
+      <fieldset><legend>${L('⏱ Combien de temps par jour ?', '⏱ How much time per day?')}</legend>${TEMPS.map((t) => chk('temps', t, `${t} min`, Number(p.temps) === t)).join('')}
+        <label class="chip-check">${L('Autre :', 'Other:')} <input type="number" inputmode="numeric" min="${TEMPS_MIN}" max="${TEMPS_MAX}" step="1" name="rp-temps-libre" value="${TEMPS.includes(Number(p.temps)) ? '' : esc(p.temps)}" placeholder="${L('ex. 25', 'e.g. 25')}" aria-label="${L('Minutes par jour', 'Minutes per day')}"> min</label></fieldset>
       <fieldset><legend>${L('🌐 Où joues-tu ?', '🌐 Where do you play?')}</legend>${Object.entries(SITES).map(([k, l]) => chk('sites', k, l, !p.horsLigne && p.sites.includes(k))).join('')}${chk('horsligne', '1', L('🙋 Je ne joue pas encore en ligne', '🙋 I don’t play online yet'), !!p.horsLigne)}</fieldset>
       <fieldset><legend>${L('⚡ Quelles cadences joues-tu ?', '⚡ Which time controls do you play?')}</legend>${Object.entries(CADENCES).map(([k, l]) => chk('cadences', k, l, p.cadences.includes(k))).join('')}</fieldset>
       <p class="error-text small" data-profil-err></p>
@@ -743,14 +766,23 @@ export class TrainingPage {
     const el = this.el.querySelector('[data-routine-profil]');
     if (!el) return false;
     const val = (name) => [...el.querySelectorAll(`input[name="rp-${name}"]:checked`)].map((i) => i.value);
+    // « Autre » tapé : les boutons de temps se décochent ; un bouton choisi vide la case.
+    const libreEl = el.querySelector('input[name="rp-temps-libre"]');
+    libreEl.addEventListener('input', () => { if (libreEl.value) el.querySelectorAll('input[name="rp-temps"]').forEach((r) => { r.checked = false; }); });
+    el.querySelectorAll('input[name="rp-temps"]').forEach((r) => r.addEventListener('change', () => { libreEl.value = ''; }));
     el.querySelector('[data-profil-ok]').addEventListener('click', () => {
       const horsLigne = val('horsligne').length > 0;
+      const libre = el.querySelector('input[name="rp-temps-libre"]').value.trim();
+      if (libre && tempsValide(libre) == null) {
+        el.querySelector('[data-profil-err]').textContent = L(`Tape un temps entre ${TEMPS_MIN} et ${TEMPS_MAX} minutes.`, `Type a time between ${TEMPS_MIN} and ${TEMPS_MAX} minutes.`);
+        return;
+      }
       if (!horsLigne && (!val('sites').length || !val('cadences').length)) {
         el.querySelector('[data-profil-err]').textContent = L('Choisis au moins un site et une cadence.', 'Choose at least one site and one time control.');
         return;
       }
       const d = charger();
-      d.profil = normaliserProfil({ temps: val('temps')[0], sites: val('sites'), cadences: val('cadences'), horsLigne });
+      d.profil = normaliserProfil({ temps: libre ? tempsValide(libre) : val('temps')[0], sites: val('sites'), cadences: val('cadences'), horsLigne });
       enregistrer(d);
       this.editRoutine = false;
       this.renderSetup();

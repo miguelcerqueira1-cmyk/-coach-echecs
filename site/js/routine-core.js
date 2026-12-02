@@ -35,7 +35,15 @@ const numJour = (date) => Math.floor(Date.parse(`${date}T12:00:00Z`) / 86400000)
 // Profil de routine (3 questions au premier lancement) : temps par jour, sites, cadences.
 // Profil « historique » : la routine d'origine (6 blocs, ~80 min, Lichess + Chess.com, Blitz +
 // Rapide), gardée telle quelle pour les utilisateurs qui avaient déjà commencé.
-export const TEMPS = [20, 45, 90];
+// Boutons proposés ; on peut aussi taper son propre temps (TEMPS_MIN à TEMPS_MAX minutes).
+export const TEMPS = [10, 15, 20, 30, 45, 60, 90, 120];
+export const TEMPS_MIN = 5;
+export const TEMPS_MAX = 240;
+// Temps tapé ou choisi → nombre entier de minutes entre TEMPS_MIN et TEMPS_MAX, sinon null.
+export function tempsValide(t) {
+  const n = Math.round(Number(t));
+  return t !== '' && t != null && Number.isFinite(n) && n >= TEMPS_MIN && n <= TEMPS_MAX ? n : null;
+}
 export const SITES = { lichess: 'Lichess', chesscom: 'Chess.com' };
 export const CADENCES = { bullet: 'Bullet', blitz: 'Blitz', rapide: L('Rapide', 'Rapid') };
 export const PROFIL_HISTORIQUE = { temps: 90, sites: ['lichess', 'chesscom'], cadences: ['blitz', 'rapide'] };
@@ -43,13 +51,13 @@ export const PROFIL_HISTORIQUE = { temps: 90, sites: ['lichess', 'chesscom'], ca
 // Profil enregistré, sinon historique si la routine a déjà servi, sinon null (questions à poser).
 export function profilDe(data) {
   const p = data?.profil;
-  if (p && TEMPS.includes(Number(p.temps)) && Array.isArray(p.sites) && Array.isArray(p.cadences)) return p;
+  if (p && tempsValide(p.temps) != null && Array.isArray(p.sites) && Array.isArray(p.cadences)) return p;
   return data && Object.keys(data.jours || {}).length ? PROFIL_HISTORIQUE : null;
 }
 
 // horsLigne : « je ne joue pas encore en ligne » → la partie du jour se joue contre l'ordinateur, dans l'appli.
 export function normaliserProfil({ temps, sites = [], cadences = [], horsLigne = false } = {}) {
-  const t = TEMPS.includes(Number(temps)) ? Number(temps) : 45;
+  const t = tempsValide(temps) ?? 45;
   if (horsLigne) return { temps: t, sites: ['lichess'], cadences: ['rapide'], horsLigne: true };
   const si = sites.filter((x) => SITES[x]);
   const ca = cadences.filter((x) => CADENCES[x]);
@@ -75,14 +83,21 @@ export function blocsDuJour(date = jour(), profil = PROFIL_HISTORIQUE) {
   const rapide = p.cadences.includes('rapide');
   const court = p.cadences.filter((c) => c !== 'rapide');
   const nomCourt = court.map((c) => CADENCES[c]).join(' / ');
+  // Moins de 45 min : problèmes + théorie, partagés selon le temps (20 min → 8 + 12, 5 problèmes).
+  // 45 min et plus : la routine complète ; au-delà de 90 min, le surplus va à la théorie (30 min de plus au maximum).
+  const T = p.temps;
+  const bref = T < 45;
+  const minTactique = bref ? Math.max(2, Math.round(T * 0.4)) : 15;
+  const nProblemes = bref ? Math.min(10, Math.max(3, Math.round(T / 4))) : 10;
+  const minTheorie = bref ? Math.max(3, T - minTactique) : 10 + Math.min(30, Math.max(0, T - 90));
   const tous = [
-    { id: 'tactique', titre: L('Tactique anti-tunnel', 'Anti-tunnel tactics'), min: p.temps === 20 ? 8 : 15, texte: L(`${p.temps === 20 ? 5 : 10} problèmes, thème « ${theme.nom} », ici dans l’appli (chrono au choix). Avant de jouer : qu’a changé le dernier coup adverse ?`, `${p.temps === 20 ? 5 : 10} puzzles, theme “${theme.nom}”, here in the app (optional timer). Before moving: what did the opponent’s last move change?`), action: 'problemes', n: p.temps === 20 ? 5 : 10, theme, lien: { url: theme.url, label: L('ou sur Lichess', 'or on Lichess') } },
-    p.temps >= 45 && { id: 'vitesse', titre: L('Vitesse', 'Speed'), min: 5, ...vit },
-    { id: 'theorie', titre: L('Théorie', 'Theory'), min: p.temps === 20 ? 12 : 10, texte: L('Apprendre 1 nouvelle variante, puis réviser celles déjà apprises, sans chrono. Le rythme Blitz (5 s par coup) ne vient que sur les variantes maîtrisées.', 'Learn 1 new line, then review the ones already learned, without a timer. Blitz pace (5 s per move) only comes on mastered lines.'), action: 'theorie' },
-    p.temps >= 45 && p.horsLigne && { id: 'rapide', titre: L('1 partie contre l’ordinateur', '1 game against the computer'), min: 25, texte: L('Une partie ici dans l’appli, contre l’ordinateur à ton niveau. À CHAQUE coup : « son coup d’abord ».', 'One game here in the app, against the computer at your level. On EVERY move: “their move first”.'), lien: ORDI },
-    p.temps >= 45 && rapide && !p.horsLigne && { id: 'rapide', titre: L('1 partie rapide', '1 rapid game'), min: 25, texte: L('Une partie en 10 minutes. À CHAQUE coup : « son coup d’abord ».', 'One 10-minute game. On EVERY move: “their move first”.'), lien: historique ? JOUER.chesscom : JOUER[site] },
-    p.temps >= 45 && rapide && !p.horsLigne && { id: 'analyse', titre: L('Analyse', 'Analysis'), min: 10, texte: L('Rejoue ta partie rapide moteur coupé : compte les menaces adverses ratées. Ensuite seulement, l’analyse du moteur (Mes parties).', 'Replay your rapid game with the engine off: count the opponent threats you missed. Only then, the engine analysis (My games).'), lien: { url: '#/parties', label: L('Mes parties', 'My games'), interne: true } },
-    p.temps >= 45 && court.length && !p.horsLigne && { id: 'blitz', titre: L(`${nomCourt} (récompense)`, `${nomCourt} (reward)`), min: p.temps >= 90 ? 15 : 10, texte: L(`${p.temps >= 90 ? 5 : 3} parties maximum. 2 défaites d’affilée = stop pour aujourd’hui.`, `${p.temps >= 90 ? 5 : 3} games maximum. 2 losses in a row = stop for today.`), lien: historique ? JOUER.lichess : JOUER[site] },
+    { id: 'tactique', titre: L('Tactique anti-tunnel', 'Anti-tunnel tactics'), min: minTactique, texte: L(`${nProblemes} problèmes, thème « ${theme.nom} », ici dans l’appli (chrono au choix). Avant de jouer : qu’a changé le dernier coup adverse ?`, `${nProblemes} puzzles, theme “${theme.nom}”, here in the app (optional timer). Before moving: what did the opponent’s last move change?`), action: 'problemes', n: nProblemes, theme, lien: { url: theme.url, label: L('ou sur Lichess', 'or on Lichess') } },
+    !bref && { id: 'vitesse', titre: L('Vitesse', 'Speed'), min: 5, ...vit },
+    { id: 'theorie', titre: L('Théorie', 'Theory'), min: minTheorie, texte: L('Apprendre 1 nouvelle variante, puis réviser celles déjà apprises, sans chrono. Le rythme Blitz (5 s par coup) ne vient que sur les variantes maîtrisées.', 'Learn 1 new line, then review the ones already learned, without a timer. Blitz pace (5 s per move) only comes on mastered lines.'), action: 'theorie' },
+    !bref && p.horsLigne && { id: 'rapide', titre: L('1 partie contre l’ordinateur', '1 game against the computer'), min: 25, texte: L('Une partie ici dans l’appli, contre l’ordinateur à ton niveau. À CHAQUE coup : « son coup d’abord ».', 'One game here in the app, against the computer at your level. On EVERY move: “their move first”.'), lien: ORDI },
+    !bref && rapide && !p.horsLigne && { id: 'rapide', titre: L('1 partie rapide', '1 rapid game'), min: 25, texte: L('Une partie en 10 minutes. À CHAQUE coup : « son coup d’abord ».', 'One 10-minute game. On EVERY move: “their move first”.'), lien: historique ? JOUER.chesscom : JOUER[site] },
+    !bref && rapide && !p.horsLigne && { id: 'analyse', titre: L('Analyse', 'Analysis'), min: 10, texte: L('Rejoue ta partie rapide moteur coupé : compte les menaces adverses ratées. Ensuite seulement, l’analyse du moteur (Mes parties).', 'Replay your rapid game with the engine off: count the opponent threats you missed. Only then, the engine analysis (My games).'), lien: { url: '#/parties', label: L('Mes parties', 'My games'), interne: true } },
+    !bref && court.length && !p.horsLigne && { id: 'blitz', titre: L(`${nomCourt} (récompense)`, `${nomCourt} (reward)`), min: p.temps >= 90 ? 15 : 10, texte: L(`${p.temps >= 90 ? 5 : 3} parties maximum. 2 défaites d’affilée = stop pour aujourd’hui.`, `${p.temps >= 90 ? 5 : 3} games maximum. 2 losses in a row = stop for today.`), lien: historique ? JOUER.lichess : JOUER[site] },
   ].filter(Boolean);
   return dimanche ? { dimanche, blocs: tous.filter((b) => b.id === 'theorie') } : { dimanche, blocs: tous };
 }
