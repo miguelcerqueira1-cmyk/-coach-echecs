@@ -552,6 +552,10 @@ test('Partie contre Stockfish : niveau 1, Stockfish répond, reprise du coup, ab
   await card.locator('[data-sf-start]').click();
   const st = page.locator('#page-entrainement [data-status]');
   await expect(st).toContainText('À toi de jouer');
+  // Noms simples : « Contre l'ordinateur — Facile », détail Stockfish replié.
+  await expect(page.locator('#page-entrainement [data-partie-sf] h2')).toContainText('Contre l’ordinateur — Facile');
+  await expect(page.locator('#page-entrainement [data-sf-simple="1"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#page-entrainement .sf-detail')).not.toHaveAttribute('open', '');
   await move(page, 'e2e4');
   await expect(st).toContainText('Stockfish a joué', { timeout: 20000 });
   await page.click('#page-entrainement [data-reprendre]');

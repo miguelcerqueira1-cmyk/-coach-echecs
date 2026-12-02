@@ -30,13 +30,14 @@ const LOC = langue() === 'en' ? 'en-GB' : 'fr-FR';
 const FINALES = FINALES_FR.map((f) => (langue() === 'en' && f.en ? { ...f, ...f.en } : f));
 import { THEMES_PROBLEMES, themeDe, lire as lireProblemes, ecrire as ecrireProblemes, difficultePour, noterProbleme, themesFaibles, signe } from './problemes-core.js';
 import { StockfishGameRunner } from './partie-stockfish.js';
-import { NIVEAUX_SF, lire as lireSF, departDepuis } from './partie-stockfish-core.js';
+import { NIVEAUX_SF, nomSimple, lire as lireSF, departDepuis } from './partie-stockfish-core.js';
 import { loadProgress, saveProgress, dashboard, pickFiches, planTheorie, recordLesson, vraiesErreurs, markCorrige, bilanFiches } from './progress.js';
 import { LessonView } from './cours.js';
 import { courseOrder, courseOrderFreq } from './lesson-core.js';
 import { filtrerData, REPERTOIRES, aChoisi } from './mon-repertoire.js';
 import { ETAPES as ETAPES_PARCOURS, FINALES_PARCOURS, OBJECTIF as OBJECTIF_PARCOURS, etat as etatParcours, enCours as etapeEnCours, etapeDe, lire as lireParcours, ecrire as ecrireParcours, noter as noterParcours } from './parcours-core.js';
 import { couleurDe } from '../data/repertoires/meta.js';
+import { defiDe } from './defi-core.js';
 import { lire as lireDemarrage, etat as etatDemarrage, marquer as marquerDemarrage, listeHtml as premiersPasHtml, PAS as PAS_DEMARRAGE } from './demarrage-core.js';
 import { jour, blocsDuJour, charger, enregistrer, cocher, noter, historique, serie, SUIVI, NIVEAUX, niveauProblemes, CHRONOS, chronoProblemes, profilDe, normaliserProfil, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES } from './routine-core.js';
 
@@ -327,7 +328,19 @@ export class TrainingPage {
     const pc = this.parcoursEtat();
     const dm = this.demarrageEtat();
     // Liste des premiers pas sous la carte (pas pendant le parcours débutant, qui a sa propre liste).
-    return { titre: a.titre || a.label, sous: a.sous || '', premiersPas: dm.actif && !(pc.d.propose && pc.cur) ? premiersPasHtml(dm) : '' };
+    return { titre: a.titre || a.label, sous: a.sous || '', probleme: this.problemeDuJour(), premiersPas: dm.actif && !(pc.d.propose && pc.cur) ? premiersPasHtml(dm) : '' };
+  }
+
+  // « Résoudre ce problème » (Accueil) : une punition vérifiée d'une des ouvertures choisies, qui change chaque
+  // jour ; fiches gratuites d'abord. Lien de défi (#/defi/<fiche>/p), ou null si aucune ne convient.
+  problemeDuJour(now = Date.now()) {
+    const actifs = this.actifs();
+    const ok = this.data.entries.filter((e) => actifs.includes(e.rep) && defiDe(e, 'p'));
+    const libres = ok.filter((e) => canOpenFiche(e.id));
+    const liste = libres.length ? libres : ok;
+    if (!liste.length) return null;
+    const e = liste[Math.floor(now / 86400000) % liste.length];
+    return `#/defi/${e.id}/p`;
   }
 
   // Prochaine leçon à voir (ouverte dans la formule actuelle) : on alterne entre les ouvertures choisies
@@ -1199,7 +1212,7 @@ export class TrainingPage {
       <h2>${L('🤖 Jouer contre Stockfish', '🤖 Play against Stockfish')}</h2>
       <p class="small">${L('Une vraie partie contre le moteur, du niveau 1 (il fait exprès des erreurs) au niveau 10 (pleine force). Tu peux partir de la fin d’une de tes fiches pour t’entraîner à jouer la suite.', 'A real game against the engine, from level 1 (it makes mistakes on purpose) to level 10 (full strength). You can start from the end of one of your lines to practise playing on.')}</p>
       <label class="row">${L('Niveau', 'Level')}
-        <select data-sf-niveau>${NIVEAUX_SF.map((x) => `<option value="${x.n}" ${x.n === niv ? 'selected' : ''}>${esc(x.nom)}</option>`).join('')}</select>
+        <select data-sf-niveau>${NIVEAUX_SF.map((x) => `<option value="${x.n}" ${x.n === niv ? 'selected' : ''}>${esc(L(`Niveau ${x.n} — ${nomSimple(x.n)}`, `Level ${x.n} — ${nomSimple(x.n)}`))}</option>`).join('')}</select>
       </label>
       <label class="row">${L('Ma couleur', 'My colour')}
         <select data-sf-camp>
@@ -1255,6 +1268,7 @@ export class TrainingPage {
     window.scrollTo(0, 0);
     this.drill = new StockfishGameRunner({
       el: this.el, engine: this.engine, niveau, camp, depart,
+      onNiveau: (n) => { this.prefs.sfNiveau = n; try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ } },
       // Premiers pas : partie finie → écran « Bravo » et prochaine étape.
       suite: premiersPas ? { label: L('Étape suivante ▶', 'Next step ▶'), run: () => this.renderBravo({
         titre: L('Partie jouée !', 'Game played!'),

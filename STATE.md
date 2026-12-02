@@ -58,10 +58,18 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
      → S'entraîner → Mes parties → Profil et réglages ; plus de bulle sur l'écran d'analyse. Débutant (parcours) : la
      bulle « parcours débutant » d'abord, à la place des premiers pas.
   4. « À retenir » : seulement le piège et la punition ; cases clés, échanges et vidéos derrière « En savoir plus ».
-  **Points 5 à 10 en attente** (à proposer ensuite) : 5. « Résoudre ce problème » tiré des ouvertures choisies ;
-  6. « Jouer contre l'ordinateur » : Facile / Moyen / Difficile, détail Stockfish au clic ; 7. nom anglais des leçons au
-  clic ; 8. Mes parties : un seul pseudo + « Charger », réglages repliés ; 9. « Tactique anti-tunnel » → « Problèmes du
-  jour » ; 10. badge « Conseillé pour débuter » dans le questionnaire.
+  **Points 5 à 10 faits aussi (même soir, demandés par l'utilisatrice)** :
+  5. Accueil « Résoudre ce problème » : punition vérifiée d'une des ouvertures choisies, qui change chaque jour (fiches
+     gratuites d'abord ; `problemeDuJour`), sinon la Partie viennoise pour un nouveau visiteur.
+  6. Partie contre l'ordinateur : « Contre l'ordinateur — Facile / Moyen / Difficile » (niveaux 1 / 3 / 4, boutons qui
+     relancent la partie et gardent le choix) ; détail Stockfish replié ; menu « Niveau n — nom simple » (`nomSimple`).
+  7. Leçons : plus de nom anglais en tête (français) ; « Nom en anglais » repliable dans la Présentation.
+  8. Mes parties : connexion Lichess + pseudo Chess.com + « Charger » ; pseudo Lichess, nombre, cadence, analyse dans
+     « Réglages » replié.
+  9. « Tactique anti-tunnel » → « Problèmes du jour ».
+  10. Questionnaire : badge « Conseillé pour débuter » (`conseillesDebut` : règles du conseiller, niveau 0 et le moins de
+     théorie) → Londres, Scandinave, GDR / Contre-Londres, Contre-Anglaise / Contre-Réti.
+  Suite possible : refaire un tour « nouveau client » après ses retours.
 - **Principes rappelés par l'utilisatrice** : garder la structure de base de l'appli (questionnaire des nouveaux
   joueurs via « Commencer », mêmes écrans et parcours) ; maquettes AVANT tout changement de design ; tout en
   français ET en anglais ; une seule mise en ligne par chantier, après tous les tests.

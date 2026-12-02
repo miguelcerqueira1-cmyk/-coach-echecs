@@ -40,3 +40,15 @@ test('premiers pas : liste repliable, pas en cours repéré', () => {
   assert.match(h, /data-pas="lecon2"[^>]*>|class="cur" data-pas="lecon2"/);
   assert.match(listeHtml(etat({ debut: 1, memoire: 2 }, { lecons: 3, parties: 1 })), /Premiers pas terminés/);
 });
+
+test('conseillé pour débuter : règles du conseiller (niveau 0, le moins de théorie) ; niveaux simples de l’ordinateur', async () => {
+  const { conseillesDebut } = await import('../../site/js/conseiller-core.js');
+  const c = conseillesDebut();
+  assert.ok(c.has('londres'));
+  assert.ok(c.has('scandinave'));
+  assert.ok(!c.has('espagnole'));
+  assert.ok(!c.has('sicilienne'));
+  const { nomSimple, NIVEAUX_SIMPLES } = await import('../../site/js/partie-stockfish-core.js');
+  assert.deepEqual(NIVEAUX_SIMPLES.map(nomSimple), ['Facile', 'Moyen', 'Difficile']);
+  assert.equal(nomSimple(10), 'Pleine force');
+});

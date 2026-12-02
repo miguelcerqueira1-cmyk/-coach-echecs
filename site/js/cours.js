@@ -133,7 +133,8 @@ export class LessonView {
     this.board.setArrows(arrow && s ? [{ from: s.uci.slice(0, 2), to: s.uci.slice(2, 4), kind: s.ours ? 'best' : 'reply' }] : []);
     const n = this.nameAt(ply);
     this.el.querySelector('[data-name]').innerHTML = n
-      ? `<span class="lesson-eco">${esc(n.eco)}</span> <strong>${esc(n.fr)}</strong><span class="muted tiny">${L(' · nom officiel : ', ' · official name: ')}${esc(n.name)}</span>`
+      // Le nom en français suffit ; le nom officiel anglais est dans la Présentation (« Nom en anglais »).
+      ? `<span class="lesson-eco">${esc(n.eco)}</span> <strong>${esc(n.fr)}</strong>${langue() === 'en' && n.fr !== n.name ? `<span class="muted tiny"> · official name: ${esc(n.name)}</span>` : ''}`
       : `<span class="muted">${L('Position de départ', 'Starting position')}</span>`;
   }
 
@@ -152,6 +153,7 @@ export class LessonView {
       panel.innerHTML = `<p class="muted small">${esc(e.famille)} · <span class="badge eco">${esc(e.eco)}</span> <span class="badge">${esc(BADGE()[e.badge] || e.badge)}</span> · ${L(`tu as les ${me}`, `you have ${this.color === 'w' ? 'White' : 'Black'}`)}</p>
         <h2>${esc(e.nom)}</h2>
         <p class="lesson-official">${L('Nom officiel : ', 'Official name: ')}<strong>${esc(finalName)}</strong><br><span class="muted tiny">${langue() === 'en' ? `${esc(e.ecoNom)} ` : ''}(${L('code', 'code')} ${esc(e.eco)})</span></p>
+        ${langue() === 'en' || !e.ecoNom ? '' : `<details class="en-savoir-plus lesson-nom-en"><summary>Nom en anglais</summary><p class="small">${esc(e.ecoNom)} <span class="muted tiny">(c’est sous ce nom qu’on la trouve sur Lichess, Chess.com et dans les vidéos)</span></p></details>`}
         <h3>${L('L’idée', 'The idea')}</h3><p>${esc(e.plan)}</p>
         <details class="en-savoir-plus"><summary>${L('En savoir plus', 'Learn more')}</summary>
         <h3>${L('La structure', 'The structure')}</h3><p>${esc(e.structure)}</p>

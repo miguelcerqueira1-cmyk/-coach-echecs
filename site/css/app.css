@@ -1540,3 +1540,8 @@ body[data-page="maison"] .foot { display: none; } /* mentions et liens légaux :
 .pas-maintenant { margin-left: auto; font-family: var(--font-mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 500; }
 .premiers-pas > p { margin: 0 0 12px; }
 .premiers-pas .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Questionnaire : « Conseillé pour débuter » (règles du conseiller) ; partie contre l'ordinateur : niveaux simples. */
+.conseil-debut { align-self: flex-start; margin-top: 4px; background: var(--sage, #E3EADF); color: var(--accent); font-weight: 600; }
+.sf-niveaux { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.sf-niveaux .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-contrast); }
+.games-intro { margin-top: 0; }

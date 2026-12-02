@@ -26,6 +26,7 @@ export class MaisonPage {
   }
 
   show() {
+    this.probleme = null;
     this.el.innerHTML = `<div class="maison">
       <header class="m-entete">
         <a class="m-marque" href="#/maison" aria-label="BlitzRefute">
@@ -62,11 +63,13 @@ export class MaisonPage {
         q('[data-m-sous]').textContent = a.sous || '';
         // Nouveau joueur : « Tes premiers pas » (repliés) juste sous la carte.
         if (a.premiersPas) commencer.insertAdjacentHTML('afterend', a.premiersPas);
+        // Problème tiré des ouvertures choisies (sinon celui de la Partie viennoise).
+        if (a.probleme) this.probleme = a.probleme;
         commencer.setAttribute('aria-label', `${L('Ta prochaine étape', 'Your next step')} : ${a.titre}`);
       }).catch(() => { /* titre générique gardé */ });
     }
     q('[data-m-jouer]').addEventListener('click', () => { location.hash = '#/entrainement/jouer'; });
-    q('[data-m-probleme]').addEventListener('click', () => { location.hash = PROBLEME; });
+    q('[data-m-probleme]').addEventListener('click', () => { location.hash = this.probleme || PROBLEME; });
     q('[data-m-decouvrir]').addEventListener('click', () => { location.hash = '#/decouvrir'; });
   }
 }

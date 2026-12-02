@@ -4,7 +4,7 @@
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
 import { sanFr } from './analysis.js';
-import { niveauSF, finDePartie, pourMoi, lire, ecrire, noterPartie, niveauConseille, pgnPartie } from './partie-stockfish-core.js';
+import { niveauSF, nomSimple, NIVEAUX_SIMPLES, finDePartie, pourMoi, lire, ecrire, noterPartie, niveauConseille, pgnPartie } from './partie-stockfish-core.js';
 import { langue } from './i18n.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
@@ -14,8 +14,10 @@ const ISSUE = { v: L('🏆 Victoire', '🏆 Win'), n: L('🤝 Nulle', '🤝 Draw
 export class StockfishGameRunner {
   // depart : { chess (position de départ), titre } ; onAnalyse(san, camp, label) ouvre la partie sur la page Moteur.
   // suite (premiers pas) : { label, run } → bouton « étape suivante » à la fin de la partie.
-  constructor({ el, engine, niveau, camp, depart, onDone, onAnalyse, suite = null }) {
+  // onNiveau(n) : niveau changé par les boutons Facile / Moyen / Difficile (gardé dans les préférences).
+  constructor({ el, engine, niveau, camp, depart, onDone, onAnalyse, suite = null, onNiveau = null }) {
     this.suite = suite;
+    this.onNiveau = onNiveau;
     this.el = el;
     this.engine = engine;
     this.niv = niveauSF(niveau);
@@ -43,16 +45,30 @@ export class StockfishGameRunner {
         </div>
       </section>
       <section class="card train-panel">
-        <h2>🤖 ${L('Contre Stockfish', 'Against Stockfish')} — ${esc(this.niv.nom)}</h2>
+        <h2>🤖 ${L('Contre l’ordinateur', 'Against the computer')} — ${esc(nomSimple(this.niv.n))}</h2>
+        <div class="sf-niveaux" role="group" aria-label="${L('Niveau', 'Level')}">${NIVEAUX_SIMPLES.map((n) => `<button type="button" class="chip" data-sf-simple="${n}" aria-pressed="${this.niv.n === n}">${esc(nomSimple(n))}</button>`).join('')}</div>
         <p class="small">${L('Tu joues les', 'You play')} <strong>${this.camp === 'w' ? L('Blancs', 'White') : L('Noirs', 'Black')}</strong>${this.depart.titre ? ` · ${L('départ :', 'start:')} ${esc(this.depart.titre)}` : ''}.</p>
         <p class="small" data-coups></p>
         <div data-feedback class="small"></div>
-        <p class="muted tiny">${L('Niveaux 1 à 6 : option « Skill Level » de Stockfish ; 7 à 9 : Elo de l’échelle officielle de Stockfish (pas celle de Lichess ou Chess.com) ; 10 : pleine force.', 'Levels 1 to 6: Stockfish “Skill Level” option; 7 to 9: Elo on Stockfish’s official scale (not that of Lichess or Chess.com); 10: full strength.')}</p>
+        <details class="en-savoir-plus sf-detail"><summary>${L('Comment sont réglés les niveaux ?', 'How are the levels set?')}</summary>
+        <p class="muted tiny">${L(`L’ordinateur, c’est Stockfish. Ici : ${esc(this.niv.nom)}.`, `The computer is Stockfish. Here: ${esc(this.niv.nom)}.`)} ${L('Niveaux 1 à 6 : option « Skill Level » de Stockfish ; 7 à 9 : Elo de l’échelle officielle de Stockfish (pas celle de Lichess ou Chess.com) ; 10 : pleine force.', 'Levels 1 to 6: Stockfish “Skill Level” option; 7 to 9: Elo on Stockfish’s official scale (not that of Lichess or Chess.com); 10: full strength.')}</p></details>
       </section>
     </div>`;
     this.board = new Board(this.$('[data-board]'), { piecesUrl: './pieces/', onMove: (mv) => this.onMove(mv) });
     this.board.setOrientation(this.camp);
     this.$('[data-quit]').addEventListener('click', () => this.finir());
+    // Changer de niveau : nouvelle partie (après confirmation si des coups ont été joués).
+    this.el.querySelectorAll('[data-sf-simple]').forEach((b) => b.addEventListener('click', () => {
+      const n = Number(b.dataset.sfSimple);
+      if (n === this.niv.n) return;
+      const joue = this.chess && this.chess.history().length > this.debut && !this.fini;
+      if (joue && !window.confirm(L('Recommencer une partie à ce niveau ?', 'Start a new game at this level?'))) return;
+      this.niv = niveauSF(n);
+      this.onNiveau?.(n);
+      this.jeton = (this.jeton || 0) + 1;
+      this.layout();
+      this.demarrer();
+    }));
     this.$('[data-reprendre]').addEventListener('click', () => this.reprendre());
     this.$('[data-abandon]').addEventListener('click', () => { if (!this.fini && window.confirm(L('Abandonner cette partie ?', 'Resign this game?'))) this.terminer({ resultat: this.camp === 'w' ? '0-1' : '1-0', raison: L('abandon', 'resignation') }); });
   }

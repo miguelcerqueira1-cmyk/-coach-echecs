@@ -311,18 +311,24 @@ export class GamesPage {
     this.el.innerHTML = `
       <div class="card games-form">
         <h2>${L('Mes parties', 'My games')}</h2>
+        <p class="small games-intro">${L('Tu joues en ligne ? Charge tes parties : l’appli te montre où tu sors de tes ouvertures et ce qu’il fallait jouer.', 'Do you play online? Load your games: the app shows you where you leave your openings and what you should have played.')}</p>
         ${this.lichessHtml()}
+        <div class="games-inputs games-inputs-simple">
+          <label>${L('Pseudo Chess.com', 'Chess.com username')} <input type="text" data-p="chesscom" value="${esc(p.chesscom)}" autocapitalize="off" spellcheck="false" placeholder="${L('ex. MonPseudo', 'e.g. MyUsername')}"></label>
+        </div>
+        <div class="actions"><button type="button" class="primary" data-import>${L('Charger mes parties', 'Load my games')}</button></div>
+        <ul class="games-status">${st('Lichess')}${st('Chess.com')}${this.status.general ? `<li class="error-text">${esc(this.status.general)}</li>` : ''}</ul>
+        <!-- Réglages repliés : pseudo Lichess (rempli par la connexion), nombre de parties, cadence, précision de l'analyse. -->
+        <details class="en-savoir-plus games-reglages" data-games-reglages ${this.reglagesOuverts ? 'open' : ''}><summary>${L('Réglages', 'Settings')} <span class="muted tiny">${esc(L(`${p.max} parties · ${{ blitz: 'Blitz', rapide: 'Rapide', bullet: 'Bullet', toutes: 'toutes cadences' }[p.speed] || p.speed}`, `${p.max} games · ${{ blitz: 'Blitz', rapide: 'Rapid', bullet: 'Bullet', toutes: 'all time controls' }[p.speed] || p.speed}`))}</span></summary>
         <div class="games-inputs">
           <label>${L('Pseudo Lichess', 'Lichess username')} <input type="text" data-p="lichess" value="${esc(p.lichess)}" autocapitalize="off" spellcheck="false" placeholder="${L('ex. MonPseudo', 'e.g. MyUsername')}"></label>
-          <label>${L('Pseudo Chess.com', 'Chess.com username')} <input type="text" data-p="chesscom" value="${esc(p.chesscom)}" autocapitalize="off" spellcheck="false" placeholder="${L('ex. MonPseudo', 'e.g. MyUsername')}"></label>
           <label>${L('Parties par site', 'Games per site')} <select data-p="max">${[10, 20, 40].map((n) => `<option ${Number(p.max) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
           <label>${L('Cadence', 'Time control')} <select data-p="speed">${[['blitz', 'Blitz'], ['rapide', L('Rapide', 'Rapid')], ['bullet', 'Bullet'], ['toutes', L('Toutes', 'All')]].map(([v, l]) => `<option value="${v}" ${p.speed === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
           <label>${L('Analyse', 'Analysis')} <select data-p="precision"><option value="300" ${Number(p.precision) === 300 ? 'selected' : ''}>${L('Rapide (0,3 s par position)', 'Fast (0.3 s per position)')}</option><option value="800" ${Number(p.precision) === 800 ? 'selected' : ''}>${L('Précise (0,8 s par position)', 'Accurate (0.8 s per position)')}</option></select></label>
         </div>
-        <div class="actions"><button type="button" class="primary" data-import>${L('Charger mes parties', 'Load my games')}</button></div>
-        <p class="small"><a href="#/progression">${L('📈 Voir ma progression', '📈 See my progress')}</a> ${L('(classements, routine, entraînement)', '(ratings, routine, training)')}</p>
-        <ul class="games-status">${st('Lichess')}${st('Chess.com')}${this.status.general ? `<li class="error-text">${esc(this.status.general)}</li>` : ''}</ul>
         <p class="muted small">${L('Lichess : tes parties sont chargées grâce à la connexion (ou au jeton de ⚙). Chess.com : API publique, sans compte. Rien n’est envoyé ailleurs ; l’analyse est faite par Stockfish sur ton appareil.', 'Lichess: your games are loaded through the login (or the ⚙ token). Chess.com: public API, no account needed. Nothing is sent anywhere else; the analysis is done by Stockfish on your device.')}</p>
+        </details>
+        <p class="small"><a href="#/progression">${L('📈 Voir ma progression', '📈 See my progress')}</a> ${L('(classements, routine, entraînement)', '(ratings, routine, training)')}</p>
       </div>
       ${this.pgnHtml()}
       ${this.summaryHtml()}
@@ -693,11 +699,12 @@ export class GamesPage {
       const qui = this.prefs.lichessConnecte || this.prefs.lichess;
       return `<div class="lichess-auth ok" data-lichess-auth>${L('✔ Lichess connecté', '✔ Lichess connected')}${qui ? `${L(' : ', ': ')}<strong>${esc(qui)}</strong>` : ''} <button type="button" class="link-btn" data-lichess-logout>${L('Se déconnecter', 'Log out')}</button>${msg}</div>`;
     }
-    return `<div class="lichess-auth" data-lichess-auth><button type="button" class="primary" data-lichess-login>${L('♞ Se connecter avec Lichess', '♞ Log in with Lichess')}</button>
+    return `<div class="lichess-auth" data-lichess-auth><button type="button" data-lichess-login>${L('♞ Se connecter avec Lichess', '♞ Log in with Lichess')}</button>
       <p class="muted small">${L('Nécessaire pour charger tes parties Lichess. Connexion officielle sur lichess.org : ton mot de passe n’est jamais vu par l’appli.', 'Required to load your Lichess games. Official login on lichess.org: your password is never seen by the app.')}</p>${msg}</div>`;
   }
 
   bind() {
+    this.el.querySelector('[data-games-reglages]')?.addEventListener('toggle', (ev) => { this.reglagesOuverts = ev.currentTarget.open; });
     this.el.querySelector('[data-lichess-login]')?.addEventListener('click', () => connecterLichess('#/parties'));
     this.el.querySelector('[data-lichess-logout]')?.addEventListener('click', async () => {
       await deconnecterLichess(this.getToken());

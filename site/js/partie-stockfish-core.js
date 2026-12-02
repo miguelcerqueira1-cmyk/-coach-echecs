@@ -22,6 +22,18 @@ export const NIVEAUX_SF = [
   { n: 10, force: null, movetime: 1500, nom: L('Niveau 10 — pleine force', 'Level 10 — full strength') },
 ];
 export const niveauSF = (n) => NIVEAUX_SF.find((x) => x.n === Number(n)) || NIVEAUX_SF[2];
+// Nom simple d'un niveau, pour les débutants (le détail Stockfish reste dans NIVEAUX_SF).
+export function nomSimple(n) {
+  const k = Number(n);
+  if (k <= 2) return L('Facile', 'Easy');
+  if (k === 3) return L('Moyen', 'Medium');
+  if (k === 4) return L('Difficile', 'Hard');
+  if (k <= 6) return L('Très difficile', 'Very hard');
+  if (k <= 9) return L('Expert', 'Expert');
+  return L('Pleine force', 'Full strength');
+}
+// Trois boutons de la partie (niveaux ouverts en gratuit).
+export const NIVEAUX_SIMPLES = [1, 3, 4];
 
 // Fin de partie selon chess.js (règles FIDE : mat, pat, matériel insuffisant, répétition, 50 coups).
 // Renvoie null si la partie continue, sinon { resultat: '1-0' | '0-1' | '½-½', raison }.

@@ -84,3 +84,17 @@ export function conseiller(reponses, groupes = groupesPour(reponses)) {
   }
   return out;
 }
+
+// « Conseillé pour débuter » (questionnaire) : dans chaque situation, les propositions ouvertes dès le
+// niveau 0 qui demandent le moins de théorie. Mêmes règles que le conseiller, aucune donnée en plus.
+export function conseillesDebut() {
+  const rang = { peu: 0, moyen: 1, beaucoup: 2 };
+  const out = new Set();
+  for (const props of Object.values(PROPOSITIONS)) {
+    const debut = props.filter((p) => p.niveau === 0);
+    if (!debut.length) continue;
+    const min = Math.min(...debut.map((p) => rang[p.theorie]));
+    for (const p of debut.filter((x) => rang[x.theorie] === min)) p.reps.forEach((r) => out.add(r));
+  }
+  return out;
+}

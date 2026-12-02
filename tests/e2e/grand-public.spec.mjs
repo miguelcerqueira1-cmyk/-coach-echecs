@@ -45,6 +45,9 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await passerRegles(page);
   const ch = page.locator('#page-ouvertures');
   await expect(ch.locator('[data-choix-q]')).toHaveText('Avec les Blancs, je joue…');
+  // « Conseillé pour débuter » (règles du conseiller) : le Système de Londres, pas l'Espagnole.
+  await expect(ch.locator('[data-rep="londres"] [data-conseille]')).toBeVisible();
+  await expect(ch.locator('[data-rep="espagnole"] [data-conseille]')).toHaveCount(0);
   await expect(ch.locator('[data-rep="gd"]')).toContainText('31 fiches');
   // 2 étapes d'ouvertures (Blancs, Noirs), puis où je joue et mon temps.
   await expect(ch.locator('.choix-steps li')).toHaveText(['1. Avec les Blancs', '2. Avec les Noirs', '3. Où je joue', '4. Mon temps']);
@@ -119,6 +122,11 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Ta 2e leçon');
   await expect(page.locator('[data-m-suite] [data-m-titre]')).toContainText('Taimanov');
   await page.evaluate(() => localStorage.removeItem('coach-echecs:progression-v1'));
+  // « Résoudre ce problème » : une punition tirée des ouvertures choisies (plus la Partie viennoise).
+  await page.reload();
+  await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Ta 1re leçon');
+  await page.click('#page-maison [data-m-probleme]');
+  await expect(page).toHaveURL(/#\/defi\/(lon|sic|kid)-[a-z0-9-]+\/p$/);
   expect(await page.evaluate(() => localStorage.getItem('coach-echecs:visite'))).toBe('faite');
   await page.goto('./#/repertoire');
   await page.reload();

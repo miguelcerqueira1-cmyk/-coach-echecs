@@ -10,7 +10,8 @@ import { GROUPES, REPERTOIRES, parGroupe, choisis, aChoisi, enregistrer } from '
 import { marquer as marquerVisite } from './tour.js';
 import { commencer as commencerPremiersPas } from './demarrage-core.js';
 import { langue } from './i18n.js';
-import { conseiller } from './conseiller-core.js';
+import { conseiller, conseillesDebut } from './conseiller-core.js';
+const CONSEILLES = conseillesDebut();
 import { loadSettings, saveSettings } from './storage.js';
 import { pourDebutant, lire as lireParcours, ecrire as ecrireParcours } from './parcours-core.js';
 import { charger as chargerRoutine, enregistrer as enregistrerRoutine, profilDe, normaliserProfil, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES } from './routine-core.js';
@@ -206,6 +207,7 @@ export class ChoixPage {
       return `<button type="button" class="choix-card" data-rep="${esc(r.id)}" aria-pressed="${on}">
         <span class="choix-top"><strong>${r.couleur === 'w' ? '♙' : '♟'} ${esc(r.titre)}</strong>${this.counts ? (n ? `<span class="badge ok">${n} ${L('fiches', 'lines')}</span>` : `<span class="badge soon-badge">${L('bientôt', 'soon')}</span>`) : ''}</span>
         <span class="small muted">${esc(r.sousTitre)}</span>
+        ${CONSEILLES.has(r.id) ? `<span class="badge conseil-debut" data-conseille>${L('Conseillé pour débuter', 'Recommended for beginners')}</span>` : ''}
         <span class="choix-check" aria-hidden="true">${on ? '✔' : ''}</span>
       </button>`;
     };
