@@ -52,6 +52,7 @@ async function typeMove(page, text) {
 }
 
 async function newGame(page, { color = 'w', source = 'initial', text = '' } = {}) {
+  if (source !== 'initial') await outils(page);
   await page.click(source === 'initial' ? '#btn-new' : '#btn-import');
   await page.check(`#form-new input[name=color][value=${color}]`);
   await page.check(`#form-new input[name=source][value=${source}]`);
@@ -346,10 +347,10 @@ test('téléphone @mobile : jouer un coup ne fait pas défiler la page loin de l
     await page.waitForTimeout(150);
     expect(await page.evaluate(() => window.scrollY)).toBe(before);
   }
-  // « Confirmer » est sous l'échiquier : après le coup, l'échiquier revient à l'écran.
+  // « Je joue … » est sous l'échiquier : après le coup, l'échiquier revient à l'écran.
   await waitAdvice(page);
-  await page.locator('#btn-play-best').scrollIntoViewIfNeeded();
-  await page.locator('#btn-play-best').tap();
+  await page.locator('[data-mini-jouer]').scrollIntoViewIfNeeded();
+  await page.locator('[data-mini-jouer]').tap();
   await expect.poll(async () => (await page.locator('#turn-banner').boundingBox()).y, { timeout: 5000 }).toBeLessThan(200);
   await expect.poll(async () => (await page.locator('#turn-banner').boundingBox()).y).toBeGreaterThanOrEqual(0);
 });
