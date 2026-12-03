@@ -1,6 +1,8 @@
 // Recherche de vidéos YouTube par fiche et par langue (API YouTube Data v3, clé personnelle).
 // L'application trouve et classe des vidéos ; elle ne les « regarde » pas et n'en tire
 // aucune donnée échiquéenne. Sans clé : liens de recherche YouTube par langue.
+import { langue } from './i18n.js';
+const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 export const LANGS = {
   fr: { label: 'Français', mot: 'échecs' },
@@ -59,7 +61,7 @@ export class YouTubeClient {
     if (!r.ok) {
       const reason = data?.error?.errors?.[0]?.reason || data?.error?.status || r.status;
       if (reason === 'quotaExceeded') throw new Error('Quota YouTube du jour épuisé (environ 100 recherches par jour) : réessaie demain.');
-      if (reason === 'keyInvalid' || r.status === 400) throw new Error('Clé API YouTube refusée.');
+      if (reason === 'keyInvalid' || r.status === 400) throw new Error(L('ta clé YouTube personnelle est refusée : vérifie-la ou retire-la dans ⚙ Réglages → Avancé', 'your personal YouTube key is refused: check it or remove it in ⚙ Settings → Advanced'));
       if (r.status === 403) throw new Error('Clé API YouTube non autorisée pour ce site (vérifie les restrictions de la clé).');
       throw new Error(`YouTube : erreur ${reason}`);
     }

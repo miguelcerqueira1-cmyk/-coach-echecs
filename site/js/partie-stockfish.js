@@ -6,6 +6,7 @@ import { Board } from './board.js';
 import { sanFr } from './analysis.js';
 import { niveauSF, nomSimple, NIVEAUX_SIMPLES, finDePartie, pourMoi, lire, ecrire, noterPartie, niveauConseille, pgnPartie } from './partie-stockfish-core.js';
 import { langue } from './i18n.js';
+import { noter as noterSuivi } from './progres-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -147,6 +148,8 @@ export class StockfishGameRunner {
     this.jeton++;
     const issue = pourMoi(fin.resultat, this.camp);
     let data = noterPartie(lire(), this.niv.n, issue);
+    noterSuivi('part');
+    if (issue === 'v') noterSuivi('gag');
     data = { ...data, dernier: { niveau: this.niv.n, camp: this.camp } };
     ecrire(data);
     this.dessiner();

@@ -103,6 +103,29 @@ export function formatScore(wScore) {
   return txt;
 }
 
+// Barre d'avantage sous l'échiquier (2026-12-03, maquette https://claude.ai/artifact/Ce6oA9Tn4maWu1MB4QmPeB) :
+// part des Blancs (0–100 %), phrase simple et chiffre, à partir du score Stockfish (point de vue des Blancs).
+export function barreAvantage(wScore) {
+  if (!wScore) return null;
+  const B = en() ? 'White' : 'les Blancs', N = en() ? 'Black' : 'les Noirs';
+  const maj = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  if (wScore.type === 'mate') {
+    const blancs = wScore.value > 0;
+    const camp = blancs ? B : N;
+    if (wScore.value === 0) return { pct: 50, phrase: en() ? 'Checkmate' : 'Mat', num: '', camp: null };
+    return { pct: blancs ? 100 : 0, phrase: en() ? `${camp} mates in ${Math.abs(wScore.value)}` : `${maj(camp)} matent en ${Math.abs(wScore.value)}`, num: '', camp: blancs ? 'w' : 'b' };
+  }
+  const v = wScore.value / 100;
+  const a = Math.abs(v);
+  const camp = v > 0 ? B : N;
+  const phrase = a < 0.3 ? (en() ? 'Equal position' : 'Égalité')
+    : a < 1 ? (en() ? `Slight edge for ${camp}` : `Léger avantage pour ${camp}`)
+    : a < 3 ? (en() ? `${camp} is better` : `${maj(camp)} ont l’avantage`)
+    : (en() ? `${camp} is winning` : `${maj(camp)} sont gagnants`);
+  const pct = Math.round(50 + 50 * (2 / (1 + Math.exp(-0.45 * v)) - 1));
+  return { pct: Math.max(3, Math.min(97, pct)), phrase, num: formatScore(wScore), camp: a < 0.3 ? null : v > 0 ? 'w' : 'b' };
+}
+
 export function scoreVerdict(wScore) {
   if (!wScore) return '';
   if (en()) {

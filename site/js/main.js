@@ -18,8 +18,7 @@ import { Chess, DEFAULT_POSITION } from '../vendor/chess.js';
 import { Engine } from './engine.js';
 import { Board } from './board.js';
 import {
-  BUDGETS, DEEPER_MOVETIME, COLOR_NAMES, buildAdvice, buildThreat, nullMoveFen, sanFr, formatScore, formatGap,
-} from './analysis.js';
+  BUDGETS, DEEPER_MOVETIME, COLOR_NAMES, buildAdvice, buildThreat, nullMoveFen, sanFr, formatScore, formatGap, barreAvantage } from './analysis.js';
 import { Coach, CoachError, LEVELS, buildCoachPayload, allowedMoveSet, renderCoachText } from './coach.js';
 import * as store from './storage.js';
 import { LichessClient } from './lichess.js';
@@ -181,6 +180,8 @@ async function init() {
     $(btn).setAttribute('aria-expanded', String(on));
   });
   bascule('btn-outils', 'outils-ouverts');
+  bascule('btn-pourquoi', 'pourquoi-ouvert');
+  bascule('btn-coups', 'coups-ouverts');
   bascule('btn-stats', 'stats-ouvertes');
   window.addEventListener('pro-change', () => {
     renderPlan();
@@ -501,13 +502,18 @@ async function explain({ auto = false } = {}) {
 
 // Au départ d'une partie vide : le Moteur est un outil d'analyse (on joue les deux camps) ; pour une vraie partie
 // contre l'ordinateur, un lien vers l'Entraînement.
+const AIDE_MOTEUR = 'coach-echecs:aide-moteur-v1';
 function renderMoteurAide() {
   const el = $('moteur-aide');
   if (!el) return;
+  let fermee = false;
+  try { fermee = localStorage.getItem(AIDE_MOTEUR) === '1'; } catch { /* stockage bloqué */ }
   const vide = !state.game.moves?.length;
-  el.classList.toggle('hidden', !vide);
+  el.classList.toggle('hidden', !vide || fermee);
   if (vide && !el.dataset.rempli) {
-    el.innerHTML = L('🔍 Ici, tu <strong>analyses</strong> : joue les coups d’une partie (les tiens <em>et</em> ceux de l’adversaire), Stockfish te conseille à chaque coup. <a href="#/entrainement/jouer">♟ Jouer une partie contre l’ordinateur →</a>', '🔍 Here you <strong>analyse</strong>: play the moves of a game (yours <em>and</em> your opponent’s), Stockfish advises you at every move. <a href="#/entrainement/jouer">♟ Play a game against the computer →</a>');
+    // Une ligne (2026-12-03, maquette https://claude.ai/artifact/Ce6oA9Tn4maWu1MB4QmPeB), refermable d'un ✕.
+    el.innerHTML = `<span>${L('Joue les coups d’une partie : Stockfish te conseille à chaque coup. <a href="#/entrainement/jouer">Contre l’ordinateur →</a>', 'Play the moves of a game: Stockfish advises you at every move. <a href="#/entrainement/jouer">Against the computer →</a>')}</span><button type="button" class="moteur-aide-x" data-aide-x aria-label="${L('Fermer', 'Close')}">✕</button>`;
+    el.querySelector('[data-aide-x]').addEventListener('click', () => { try { localStorage.setItem(AIDE_MOTEUR, '1'); } catch { /* rien */ } el.classList.add('hidden'); });
     el.dataset.rempli = '1';
   }
 }
@@ -679,7 +685,8 @@ function renderMoves() {
     }
     html += '</li>';
   }
-  ol.innerHTML = html || '<li class="muted small" style="grid-column:1/-1">' + L('Aucun coup joué.', 'No moves played.') + '</li>';
+  ol.innerHTML = html || '<li class="muted small moves-vide">' + L('Aucun coup joué.', 'No moves played.') + '</li>';
+  $('btn-coups').textContent = g.ply ? L(`Coups joués (${g.ply}) ▾`, `Moves played (${g.ply}) ▾`) : L('Coups joués ▾', 'Moves played ▾');
   const curBtn = ol.querySelector('.current');
   // Fait défiler la liste des coups elle-même, jamais la page (sinon, sur téléphone,
   // chaque coup ferait descendre l'écran loin de l'échiquier).
@@ -759,10 +766,36 @@ function deviationNote() {
   return `<p class="note">${L(`Tu as joué <strong>${esc(sanFr(d.played))}</strong> (le moteur proposait ${esc(sanFr(d.expected))}) : l’analyse repart de ton coup.`, `You played <strong>${esc(sanFr(d.played))}</strong> (the engine suggested ${esc(sanFr(d.expected))}): the analysis restarts from your move.`)}</p>`;
 }
 
+// Barre d'avantage sous l'échiquier : la position affichée (brouillon, position consultée ou actuelle) ;
+// pendant un calcul, la dernière valeur reste (pas de clignotement) ; masquée en fin de partie.
+function renderEval(adv) {
+  const box = $('eval-bar');
+  if (!box) return;
+  const a = state.analysis;
+  let score = null;
+  if (state.variante) score = state.vueVariante?.status === 'ready' && state.vueVariante.id === state.variante.id ? state.vueVariante.advice.scoreWhite : undefined;
+  else if (state.viewPly !== null) score = state.view?.status === 'ready' ? state.view.advice.scoreWhite : undefined;
+  else score = adv ? adv.scoreWhite : undefined;
+  if (a.status === 'over' || a.status === 'engine-error') { box.classList.add('hidden'); return; }
+  if (score === undefined) { box.classList.add('calcul'); return; }
+  const b = barreAvantage(score);
+  if (!b) return;
+  box.classList.remove('hidden', 'calcul');
+  box.dataset.camp = b.camp || '';
+  $('eval-blancs').style.width = `${b.pct}%`;
+  $('eval-phrase').textContent = b.phrase;
+  $('eval-num').textContent = b.num;
+  box.title = L('Calcul de Stockfish sur cet appareil (point de vue des Blancs).', 'Stockfish calculation on this device (from White’s point of view).');
+}
+
 function renderMini() {
   const el = $('advice-mini');
   const a = state.analysis;
   const adv = a.advice && state.game.isCurrent(a.advice.token) ? a.advice : null;
+  renderEval(adv);
+  // Téléphone : conseil prêt → une seule ligne « Conseil : X · Je joue X » ; la carte détaillée passe dans
+  // « Détail du calcul et statistiques ».
+  $('page-moteur').classList.toggle('conseil-pret', !!(adv && adv.isPlayerTurn && !moveHidden() && state.viewPly === null && !state.variante && a.status !== 'over'));
   if (a.status === 'over') el.textContent = '';
   else if (a.status === 'engine-error') el.innerHTML = `<span class="error-text">${L('Moteur indisponible : aucun conseil.', 'Engine unavailable: no advice.')}</span>`;
   else if (state.variante) {
@@ -777,7 +810,10 @@ function renderMini() {
       ? `${L('Position consultée — meilleur coup : ', 'Viewed position — best move: ')}<strong class="best">${esc(sanFr(v.advice.best.san))}</strong> <span class="muted">(${esc(v.advice.scoreText)})</span>`
       : `<span class="muted">${L('Position consultée — Stockfish analyse…', 'Viewed position — Stockfish is analysing…')}</span>`;
   } else if (adv.isPlayerTurn && moveHidden()) el.innerHTML = `<span class="muted">${L('Mode indice : à toi de trouver le coup.', 'Hint mode: find the move yourself.')}</span>`;
-  else if (adv.isPlayerTurn) el.innerHTML = `${L('Conseil : ', 'Advice: ')}<strong class="best">${esc(sanFr(adv.best.san))}</strong> — ${esc(adv.bestDescription)} <span class="muted">(${esc(adv.scoreText)})</span>`;
+  else if (adv.isPlayerTurn) {
+    el.innerHTML = `<span class="mini-txt">${L('Conseil : ', 'Advice: ')}<strong class="best">${esc(sanFr(adv.best.san))}</strong> <span class="mini-desc">— ${esc(adv.bestDescription)}</span></span><button type="button" class="primary small-btn mini-jouer" data-mini-jouer>${L(`Je joue ${esc(sanFr(adv.best.san))}`, `I play ${esc(sanFr(adv.best.san))}`)}</button>`;
+    el.querySelector('[data-mini-jouer]').onclick = () => playMove(adv.best.lan, 'confirm');
+  }
   else el.innerHTML = `${L('Meilleure réponse adverse calculée : ', 'Best calculated reply for your opponent: ')}<strong class="reply">${esc(sanFr(adv.best.san))}</strong> <span class="muted">${L('— saisis le coup réel', '— enter the actual move')}</span>`;
 }
 

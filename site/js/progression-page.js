@@ -13,6 +13,7 @@ import { lire as lireObjectif, ecrire as ecrireObjectif, creer as creerObjectif,
 import { lire as lireRappels, ecrire as ecrireRappels, capacite, heureValide } from './rappels-core.js';
 import { environnement, activerNotifications, synchroniser as synchroniserRappels } from './rappels.js';
 import { langue } from './i18n.js';
+import { progresHtml } from './progres.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -263,20 +264,42 @@ export class ProgressionPage {
     return !initXp(p).total && !Object.keys(p.cours || {}).length && !ps.lichess && !ps.chesscom && !jours.some((j) => j?.faits?.length);
   }
 
+  // Série de cote en ligne pour l'onglet « Parties » : Lichess (historique public), sinon Chess.com (parties chargées).
+  enLigne() {
+    const l = this.lichess?.etat === 'ok' ? this.lichess.series?.[0] : null;
+    if (l?.points?.length >= 2) return { nom: `Lichess ${l.nom}`, points: l.points };
+    const c = seriesParties(chargerClassements(), 'Chess.com')[0];
+    return c?.points?.length >= 2 ? { nom: `Chess.com ${c.nom}`, points: c.points } : null;
+  }
+
+  progresHtml() { return progresHtml({ onglet: this.ongletProgres, enLigne: this.enLigne() }); }
+
+  bindProgres() {
+    this.el.querySelectorAll('[data-pg-onglet]').forEach((b) => b.addEventListener('click', () => {
+      this.ongletProgres = b.dataset.pgOnglet;
+      const sec = this.el.querySelector('[data-progres]');
+      const tmp = document.createElement('div');
+      tmp.innerHTML = this.progresHtml();
+      sec.replaceWith(tmp.firstElementChild);
+      this.bindProgres();
+    }));
+  }
+
   render() {
     if (this.nouveau()) {
       this.el.innerHTML = `<div class="progression" data-prog-nouveau>
-        <section class="card prog-vide"><span class="prog-vide-ico" aria-hidden="true">★</span><h2>${L('Tes progrès apparaîtront ici', 'Your progress will show here')}</h2>
-          <p class="small muted">${L('Après ta première leçon : tes points, tes badges, ta série de jours et ta maîtrise de chaque ouverture.', 'After your first lesson: your points, badges, day streak and mastery of each opening.')}</p></section>
+        ${this.progresHtml()}
         <section class="card"><h3>${L('Tu joues en ligne ?', 'Do you play online?')}</h3><p class="small">${L('Mets ton pseudo dans <a href="#/parties">Mes parties</a> : ta vraie cote et ta courbe s’afficheront ici.', 'Enter your username in <a href="#/parties">My games</a>: your real rating and curve will show here.')}</p></section>
         <section class="card" data-prog-rappels>${this.rappelsHtml()}</section>
         <section class="card prog-aide"><p class="small"><strong>${L('Une question ?', 'A question?')}</strong></p><button type="button" class="small-btn" data-prog-aide>${L('? Aide', '? Help')}</button></section>
       </div>`;
       this.el.querySelector('[data-prog-aide]')?.addEventListener('click', () => window.dispatchEvent(new CustomEvent('ouvrir-aide')));
       this.bindRappels();
+      this.bindProgres();
       return;
     }
     this.el.innerHTML = `<div class="progression">
+      ${this.progresHtml()}
       <section class="card" data-prog-points>${this.pointsHtml()}</section>
       <section class="card prog-aide"><p class="small">${L('Une question sur l’appli ? Où trouver tes leçons, les problèmes, tes parties…', 'A question about the app? Where to find your lessons, puzzles, games…')}</p><button type="button" class="small-btn" data-prog-aide>${L('? Aide', '? Help')}</button></section>
       <section class="card"><h2>📈 ${L('Ma progression', 'My progress')}</h2>
@@ -300,5 +323,6 @@ export class ProgressionPage {
     });
     this.bindObjectif();
     this.bindRappels();
+    this.bindProgres();
   }
 }

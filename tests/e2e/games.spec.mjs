@@ -2,6 +2,10 @@
 // analyse avec le vrai Stockfish, bilan, ouverture d'une partie sur l'échiquier.
 import { test, expect } from '@playwright/test';
 
+// Écran d'analyse allégé : outils secondaires derrière « Outils ▾ ».
+async function outils(page) { if ((await page.locator('#btn-outils').getAttribute('aria-expanded')) !== 'true') await page.click('#btn-outils'); }
+
+
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
 
 const lichessGames = [
@@ -207,6 +211,7 @@ test('Bilan de la partie de l’échiquier : analyse Stockfish et pistes sur la 
     await page.press('#notation-input', 'Enter');
     await expect.poll(() => page.evaluate(() => window.__coach.state.game.moves.at(-1)?.san)).toBe(m);
   }
+  await outils(page);
   await page.click('#btn-bilan');
   await expect(page.locator('#page-parties')).toBeVisible();
   const box = page.locator('#page-parties [data-analysis]');
@@ -232,6 +237,7 @@ test('rapport détaillé : erreur expliquée avec la suite du moteur, bon coup, 
     await page.press('#notation-input', 'Enter');
     await expect.poll(() => page.evaluate(() => window.__coach.state.game.moves.at(-1)?.san)).toBe(m);
   }
+  await outils(page);
   await page.click('#btn-bilan');
   const rep = page.locator('#page-parties [data-report]');
   await expect(rep).toContainText('Rapport détaillé', { timeout: 60000 });
@@ -313,6 +319,7 @@ test('bilan : moment clé « avantage donné » avec l’évaluation, puis « Re
     await page.press('#notation-input', 'Enter');
     await expect.poll(() => page.evaluate(() => window.__coach.state.game.moves.at(-1)?.san)).toBe(m);
   }
+  await outils(page);
   await page.click('#btn-bilan');
   const box = page.locator('#page-parties [data-analysis]');
   const moment = box.locator('.moments li.moment-donne').first();

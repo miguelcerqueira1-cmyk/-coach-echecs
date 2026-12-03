@@ -886,7 +886,10 @@ export class RepertoirePage {
           <button type="button" class="link-btn tiny" data-vkeep="${esc(it.id)}">⏱ ${L('Garder ce passage', 'Keep this moment')}</button></div></li>`).join('')}</ul>`
         : `<p class="muted">${L(`Aucune vidéo trouvée en ${esc(LANGS[lang].label)}.`, `No video found in ${esc(LANGS[lang].label)}.`)} <a href="${esc(searchLink(e, lang))}" target="_blank" rel="noopener">${L('Recherche YouTube', 'YouTube search')}</a></p>`);
     } catch (err) {
-      render(`<p class="errbox">${esc(err.message)}</p><p><a href="${esc(searchLink(e, lang))}" target="_blank" rel="noopener">${L('Rechercher directement sur YouTube', 'Search directly on YouTube')}</a></p>`);
+      // Clé personnelle refusée ou quota épuisé : pas un message rouge technique, la recherche YouTube directe
+      // reste proposée et la raison est dite simplement.
+      render(`<p><a class="primary-link" href="${esc(searchLink(e, lang))}" target="_blank" rel="noopener">▶ ${L(`Rechercher « ${esc(e.nom)} » sur YouTube`, `Search “${esc(e.nom)}” on YouTube`)}</a></p>
+        <p class="muted small" data-yt-erreur>${L('La liste des vidéos ne peut pas s’afficher ici pour l’instant', 'The list of videos can’t be shown here right now')} (${esc(err.message)}). ${L('La sélection vérifiée et la recherche YouTube marchent quand même.', 'The verified selection and the YouTube search still work.')}</p>`);
     }
   }
 

@@ -69,3 +69,16 @@ test('moteur : option MultiPV envoyée seulement quand elle change, lignes rendu
   e.current = null;
   for (const t of [e.current, e.pending]) if (t) clearTimeout(t.watchdog);
 });
+
+test('barre d’avantage : part des Blancs, phrase simple, chiffre Stockfish', async () => {
+  const { barreAvantage } = await import('../../site/js/analysis.js');
+  assert.equal(barreAvantage(null), null);
+  const e = barreAvantage({ type: 'cp', value: 10 });
+  assert.equal(e.phrase, 'Égalité'); assert.equal(e.num, '+0,10'); assert.equal(e.camp, null); assert.ok(Math.abs(e.pct - 50) <= 1);
+  const b = barreAvantage({ type: 'cp', value: 110 });
+  assert.ok(b.pct > 55 && b.pct < 70);
+  assert.equal(b.phrase, 'Les Blancs ont l’avantage');
+  assert.equal(barreAvantage({ type: 'cp', value: -60 }).phrase, 'Léger avantage pour les Noirs');
+  assert.equal(barreAvantage({ type: 'cp', value: 900 }).pct, 97);
+  assert.deepEqual(barreAvantage({ type: 'mate', value: -2 }), { pct: 0, phrase: 'Les Noirs matent en 2', num: '', camp: 'b' });
+});

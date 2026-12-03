@@ -4,6 +4,10 @@
 import { test, expect } from '@playwright/test';
 import { Chess } from '../../site/vendor/chess.js';
 
+// Écran d'analyse allégé : outils secondaires derrière « Outils ▾ ».
+async function outils(page) { if ((await page.locator('#btn-outils').getAttribute('aria-expanded')) !== 'true') await page.click('#btn-outils'); }
+
+
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
 
@@ -236,6 +240,7 @@ test('Tester cette ligne : la partie continue seule jusqu’à la fin (Stockfish
   await expect(page.locator('#btn-auto')).toContainText('Arrêter', { timeout: 30000 });
   await expect.poll(() => page.evaluate(() => window.__coach.state.game.ply), { timeout: 60000 }).toBeGreaterThan(len + 1);
   await expect(page.locator('#auto-text')).toContainText('Stockfish');
+  await outils(page);
   await page.click('#btn-auto');
   await expect(page.locator('#btn-auto')).toContainText('Jouer la suite');
   const n = await page.evaluate(() => window.__coach.state.game.ply);
@@ -404,6 +409,7 @@ test('Expliquer sans API Claude : explication gratuite sous l’échiquier', asy
   await setup(page);
   await page.goto('./#/moteur');
   await waitEngine(page);
+  await outils(page);
   await page.click('#btn-explain');
   const coach = page.locator('.board-col #coach');
   await expect(coach).toContainText('Pourquoi ce coup', { timeout: 15000 });

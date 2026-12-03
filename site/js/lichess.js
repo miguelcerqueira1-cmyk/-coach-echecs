@@ -57,7 +57,7 @@ export class RequestQueue {
       try {
         res = await this.fetchImpl(url, init);
       } catch {
-        throw new LichessError('Lichess injoignable (réseau ou CORS).', 'network');
+        throw new LichessError('Statistiques en ligne indisponibles pour l’instant.', 'network');
       }
       if (res.status === 429) {
         this.pausedUntil = Date.now() + this.pauseOn429Ms;

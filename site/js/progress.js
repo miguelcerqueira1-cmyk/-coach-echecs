@@ -7,6 +7,7 @@
 // réussite aux exercices de cette fiche (30 %) ; sans exercice, seules les positions comptent.
 import { key } from './training-core.js';
 import { gagner, GAINS } from './succes-core.js';
+import { lire as lireSuivi, ecrire as ecrireSuivi, ajouter as ajouterSuivi, noterOuvertures } from './progres-core.js';
 
 export const PROGRESS_KEY = 'coach-echecs:progression-v1';
 const DAY = 86400000;
@@ -28,6 +29,8 @@ export function recordEtoiles(p, id, n) {
 export function recordLesson(p, id, now = Date.now()) {
   if (!(p.cours || {})[id]) gagner(GAINS.lecon, { now });
   p.cours = { ...(p.cours || {}), [id]: { vue: now, n: ((p.cours || {})[id]?.n || 0) + 1 } };
+  // « Mes progrès » : leçon du jour et nombre de variantes apprises.
+  try { ecrireSuivi(noterOuvertures(ajouterSuivi(lireSuivi(), 'lec', 1, new Date(now)), Object.keys(p.cours).length, new Date(now))); } catch { /* rien */ }
   return touchDay(p, now);
 }
 

@@ -78,6 +78,10 @@
       <p id="game-info" class="game-info small hidden"></p>
       <div id="turn-banner" class="turn-banner" aria-live="polite"></div>
       <div id="board" class="board-wrap"></div>
+      <div id="eval-bar" class="eval-bar hidden" aria-live="polite">
+        <div class="eval-barre" aria-hidden="true"><i id="eval-blancs"></i></div>
+        <div class="eval-txt"><strong id="eval-phrase"></strong><span id="eval-num" class="eval-num"></span></div>
+      </div>
       <div class="board-nav" aria-label="Navigation dans les coups">
         <button type="button" data-nav="start" aria-label="Début de la partie">⏮</button>
         <button type="button" data-nav="prev" aria-label="Coup précédent">◀</button>
@@ -86,18 +90,18 @@
         <button type="button" data-nav="end" aria-label="Position actuelle">⏭</button>
       </div>
       <p id="opening-line" class="opening-line" aria-live="polite"></p>
-      <p id="advice-mini" class="advice-mini" aria-hidden="true"></p>
+      <div id="advice-mini" class="advice-mini"></div>
       <div id="view-banner" class="view-banner hidden">
         <span id="view-text"></span>
         <button id="btn-quitter-brouillon" type="button" class="hidden">Quitter le brouillon</button>
         <button id="btn-live" type="button">Revenir à la position actuelle</button>
       </div>
-      <div class="auto-bar">
+      <div class="auto-bar outil-bloc">
         <button id="btn-auto" type="button">⏩ Jouer la suite jusqu’à la fin</button>
         <span id="auto-text" class="small muted" aria-live="polite"></span>
       </div>
       <nav class="toolbar" aria-label="Actions">
-        <button id="btn-new" type="button">Nouvelle partie</button>
+        <button id="btn-new" type="button">Nouvelle<span class="cache-tel"> partie</span></button>
         <button id="btn-undo" type="button">Annuler</button>
         <button id="btn-flip" type="button">Retourner</button>
         <button id="btn-brouillon" type="button" class="outil-plus" title="Essayer des coups sans modifier la partie">🧪 Brouillon</button>
@@ -106,21 +110,23 @@
         <button id="btn-bilan" type="button" class="outil-plus">📋 Bilan de la partie</button>
         <button id="btn-import" type="button" class="outil-plus">Importer</button>
         <button id="btn-export" type="button" class="outil-plus">Exporter</button>
-        <button id="btn-outils" type="button" class="outils-toggle" aria-expanded="false">Plus d’outils ▾</button>
+        <button id="btn-outils" type="button" class="outils-toggle" aria-expanded="false">Outils ▾</button>
       </nav>
-      <form id="notation-form" class="notation" autocomplete="off">
+      <form id="notation-form" class="notation outil-bloc-tel" autocomplete="off">
         <label for="notation-input">Saisir un coup</label>
         <input id="notation-input" type="text" inputmode="text" placeholder="ex. Cf3, Nf3, e2e4, O-O, e8=D" spellcheck="false" autocapitalize="off">
         <button type="submit">Jouer</button>
       </form>
       <p id="notation-msg" class="notation-msg" role="status"></p>
+      <button id="btn-pourquoi" type="button" class="pli-toggle" aria-expanded="false">Pourquoi ce coup ? ▾</button>
       <article id="coach" class="card coach" aria-live="polite"></article>
     </section>
 
     <section class="side-col">
       <article id="advice" class="card advice" aria-live="polite"></article>
       <article id="optimal" class="card optimal" aria-live="polite"></article>
-      <button id="btn-stats" type="button" class="stats-toggle" aria-expanded="false">Voir les statistiques (Lichess, maîtres, élite) ▾</button>
+      <button id="btn-stats" type="button" class="stats-toggle" aria-expanded="false">Détail du calcul et statistiques ▾</button>
+      <button id="btn-coups" type="button" class="pli-toggle" aria-expanded="false">Coups joués ▾</button>
       <article class="card moves-card">
         <div class="moves-head">
           <h2>Coups joués</h2>
@@ -231,9 +237,6 @@
           <option value="indice">Indice d’abord (Indice → Explication → Montrer le coup)</option>
         </select>
       </label>
-      <h3>Lichess (mes parties, Opening Explorer)</h3>
-      <div class="dlg-actions left"><button type="button" class="primary" id="connect-lichess">♞ Se connecter avec Lichess</button></div>
-      <p class="muted small">Pour importer tes parties : connexion officielle sur lichess.org, ton mot de passe n’est jamais vu par l’appli.</p>
       <h3>Apparence</h3>
       <label class="row">Thème
         <select id="set-theme"></select>
@@ -249,6 +252,9 @@
       <p class="muted small">Aperçu immédiat ; « Fermer sans enregistrer » rétablit l’apparence précédente.</p>
       <label class="check"><input type="checkbox" id="set-sons"> 🔊 Sons (coups, réussites, erreurs)</label>
       <label class="check"><input type="checkbox" id="set-vibrations"> 📳 Vibration sur erreur (Android)</label>
+      <h3>Lichess (mes parties, Opening Explorer)</h3>
+      <div class="dlg-actions left"><button type="button" class="primary" id="connect-lichess">♞ Se connecter avec Lichess</button></div>
+      <p class="muted small">Pour importer tes parties : connexion officielle sur lichess.org, ton mot de passe n’est jamais vu par l’appli.</p>
       <h3 id="data-titre">Mes données (sauvegarde, changer d’appareil)</h3>
       <p class="muted small">Exporte ta progression, tes révisions, tes réglages et tes analyses dans un fichier, puis importe-le sur ton autre appareil (téléphone ↔ ordinateur). Le jeton Lichess, le code d’accès et la clé YouTube ne sont jamais exportés : ressaisis-les dans « Avancé ».</p>
       <div class="dlg-actions left">

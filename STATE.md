@@ -59,12 +59,18 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   = problèmes, Puzzle Rush, partie rapide sur Chess.com, Blitz sur Lichess) ; la cote du questionnaire règle aussi le
   parcours et les problèmes par thème (`problemes-core` `partirDe`) ; animations douces (`router.js` `animerEntree`,
   CSS « Animations douces » en fin d'app.css, bandeau « Bravo » de routine finie), coupées si moins d'animations demandé.
-- **3 déc. — UX nouveau joueur, écran d'analyse** (plan en 3 étapes, maquette étape 1
-  https://claude.ai/artifact/Nn1eCbNy9UKMjDBhcAGfPK) : **étape 1 faite** = un seul repère en haut (« Préparation… x % » +
-  fin trait, puis « Prêt » / « Prêt · IA », panne « Analyse indisponible · Relancer » ; téléphone : rien sauf panne ;
-  badge « Gratuit » masqué). **Étape 2 à faire** (maquette d'abord) : barre d'avantage sous l'échiquier, 3 boutons
-  + « Outils », phrase d'accueil, « Avancé » rangé, messages techniques (CORS) simplifiés, « Aucun coup joué » sur
-  3 lignes. **Étape 3** : ouverture reconnue + « qui prend l'avantage » sur un coup manqué, lisibles et légers.
+- **3 déc. — UX nouveau joueur, écran d'analyse** (maquettes https://claude.ai/artifact/Nn1eCbNy9UKMjDBhcAGfPK et
+  https://claude.ai/artifact/Ce6oA9Tn4maWu1MB4QmPeB) : un seul repère en haut (Préparation / Prêt / Prêt · IA / Analyse
+  indisponible · Relancer) ; **barre d'avantage** sous l'échiquier (`analysis.js` `barreAvantage`) ; conseil sur une
+  ligne + « Je joue X » ; 4 boutons (Nouvelle, Annuler, Retourner, Outils) ; téléphone : saisie au clavier dans Outils,
+  « Pourquoi ce coup ? » et « Coups joués » repliés, carte détaillée dans « Détail du calcul et statistiques » ;
+  phrase d'accueil d'une ligne refermable (`aide-moteur-v1`) ; messages techniques simplifiés ; Apparence remontée
+  dans les réglages. **Reste (étape 3)** : ouverture reconnue + « qui prend l'avantage » sur un coup manqué.
+- **3 déc. — Mes progrès** (Profil, maquette https://claude.ai/artifact/KDebM7WBQcb3bbChLFRKJ9) : « Ta semaine » + onglets
+  Problèmes / Ouvertures / Parties / Vitesse / Régularité (courbe, record, palier, badges) ; `progres-core.js` /
+  `progres.js`, journal `suivi-v1` (problèmes, leçons, parties, victoires) ; tous les problèmes (routine comprise)
+  font bouger le classement de problèmes. Bugs corrigés : puce choisie invisible sur le thème vert (vidéos…),
+  message rouge « Clé API YouTube refusée » remplacé par la recherche YouTube + explication simple.
 - **3 déc. — STATE.md allégé** (ce fichier) ; ancien contenu dans `docs/STATE-historique.md`.
 
 ## Décisions et principes encore valables

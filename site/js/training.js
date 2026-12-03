@@ -1124,6 +1124,13 @@ export class TrainingPage {
     window.scrollTo(0, 0);
     this.drill = new PuzzleRunner({
       el: this.el, queue: this.client.queue, theme: bloc.theme, n: bloc.n || 10, difficulty: niveauProblemes(charger()), chrono: chronoProblemes(charger()),
+      // Tous les problèmes comptent pour la courbe « Problèmes » de Mes progrès (même calcul que par thème).
+      onResultat: (p, reussi) => {
+        if (!Number.isFinite(Number(p.rating))) return null;
+        const r = noterProbleme(lireProblemes(), { id: p.id, theme: bloc.theme?.id, difficulte: Number(p.rating), reussi });
+        ecrireProblemes(r.data);
+        return L(`Classement problèmes : ${r.apres} (${signe(r.delta)})`, `Puzzle rating: ${r.apres} (${signe(r.delta)})`);
+      },
       onDone: (r) => {
         this.drill = null;
         this.view = null;

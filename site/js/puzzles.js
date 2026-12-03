@@ -3,6 +3,7 @@
 // d'abord ») ; coup faux : la pièce ne bouge pas, bulle d'explication ; « Voir la solution » rejoue
 // la suite de Lichess. Problème réussi = résolu sans erreur ni solution affichée.
 import { sons } from './sons.js';
+import { noter as noterSuivi } from './progres-core.js';
 import { gagner, GAINS } from './succes-core.js';
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
@@ -245,6 +246,7 @@ export class PuzzleRunner {
 
   // Résultat d'un problème transmis à l'appelant (classement des problèmes par thème).
   annoncer(reussi) {
+    noterSuivi('pb'); // « Mes progrès » : un problème de plus aujourd'hui
     const t = this.onResultat?.(this.p, reussi);
     if (t) this.$('[data-feedback]').insertAdjacentHTML('beforeend', `<p class="puz-classement">${esc(t)}</p>`);
   }

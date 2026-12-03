@@ -2,6 +2,10 @@
 // Seule l'API Claude est simulée (interception réseau), pour ne rien dépenser.
 import { test, expect } from '@playwright/test';
 
+// Écran d'analyse allégé : outils secondaires derrière « Outils ▾ ».
+async function outils(page) { if ((await page.locator('#btn-outils').getAttribute('aria-expanded')) !== 'true') await page.click('#btn-outils'); }
+
+
 const FAST = { budget: 'rapide', autoExplain: false, level: 'intermediaire', showOpponentArrow: true, apiUrl: '' };
 
 async function setup(page, settings = {}, code = '') {
@@ -191,6 +195,7 @@ test('import PGN puis export PGN identique', async ({ page }) => {
   const s = await waitAdvice(page);
   expect(s.ply).toBe(8);
   await expect(page.locator('#turn-banner')).toContainText('Saisis le coup réellement joué');
+  await outils(page);
   await page.click('#btn-export');
   const out = await page.inputValue('#export-pgn');
   expect(out).toContain('1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6');
@@ -271,6 +276,7 @@ test('Claude (API simulée) : explication affichée, coup non calculé signalé,
   await expect(page.locator('#coach-pill')).toHaveText('Claude : prêt');
   await expect(page.locator('#engine-pill')).toHaveText('Prêt · IA', { timeout: 60000 }); // un seul repère : « Prêt · IA » quand Claude répond
   await waitAdvice(page);
+  await outils(page);
   await page.click('#btn-explain');
   await expect(page.locator('#coach .text')).toContainText('est le coup calculé');
   await expect(page.locator('#coach .mv.ok')).toHaveCount(1);
@@ -282,6 +288,7 @@ test('Claude (API simulée) : explication affichée, coup non calculé signalé,
 
   // Réponse lente : on joue un coup avant qu'elle n'arrive ; elle doit être ignorée.
   delay = 2500;
+  await outils(page);
   await page.click('#btn-explain');
   await expect(page.locator('#coach')).toContainText('Claude rédige');
   await page.click('#btn-play-best');
@@ -307,13 +314,21 @@ test('téléphone @mobile : Moteur allégé (détail du conseil, statistiques et
   await setup(page);
   await page.goto('./#/moteur');
   await waitAdvice(page);
+  // Conseil sur une ligne + barre d'avantage ; la carte détaillée et les statistiques sont repliées.
+  await expect(page.locator('#advice-mini [data-mini-jouer]')).toBeVisible();
+  await expect(page.locator('#eval-bar')).toBeVisible();
+  await expect(page.locator('#eval-phrase')).not.toBeEmpty();
+  await expect(page.locator('#advice')).toBeHidden();
+  await expect(page.locator('#optimal')).toBeHidden();
+  await expect(page.locator('#coach')).toBeHidden();
+  await page.click('#btn-stats');
+  await expect(page.locator('#optimal')).toBeVisible();
   const vp = page.locator('#advice [data-voir-plus]').first();
   await expect(vp).not.toHaveAttribute('open', '');
   await vp.locator('> summary').click();
   await expect(vp.locator('dl').first()).toBeVisible();
-  await expect(page.locator('#optimal')).toBeHidden();
-  await page.click('#btn-stats');
-  await expect(page.locator('#optimal')).toBeVisible();
+  await page.click('#btn-pourquoi');
+  await expect(page.locator('#coach')).toBeVisible();
   await expect(page.locator('#btn-explain')).toBeHidden();
   await page.click('#btn-outils');
   await expect(page.locator('#btn-explain')).toBeVisible();
@@ -435,6 +450,7 @@ test('brouillon : essayer des coups depuis une position passée sans modifier la
   s = await waitAdvice(page);
   expect(s.moves).toEqual(['e4', 'e5', 'Nf3', 'Nc6']);
   // Depuis la position actuelle, le bouton « 🧪 Brouillon » ouvre un brouillon sans jouer de coup.
+  await outils(page);
   await page.click('#btn-brouillon');
   await clickMove(page, 'f1', 'b5');
   await expect(banner).toContainText('Fb5');
