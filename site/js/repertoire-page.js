@@ -120,12 +120,25 @@ export class RepertoirePage {
     el.addEventListener('click', (ev) => {
       const b = ev.target.closest('[data-unlock]');
       if (b) openPaywall({ reason: b.dataset.unlock });
+      // Téléphone : toucher le nom d'une fiche repliée l'ouvre (comme « Plan, piège… »).
+      const nom = ev.target.closest('tr.replie .rep-name');
+      if (nom) nom.closest('tr').querySelector('[data-deplier]')?.click();
       const dep = ev.target.closest('[data-deplier]');
       if (dep) {
         const tr = dep.closest('tr');
         const ouvert = tr.classList.toggle('replie') === false;
         dep.setAttribute('aria-expanded', String(ouvert));
         dep.textContent = ouvert ? L('▴ Replier', '▴ Collapse') : L('▾ Plan, piège, punition, vidéos…', '▾ Plan, trap, punishment, videos…');
+      }
+      const g = ev.target.closest('[data-groupe-btn]');
+      if (g) {
+        const ouvert = g.getAttribute('aria-expanded') !== 'true';
+        const set = this.ouverts();
+        if (ouvert) set.add(g.dataset.famille); else set.delete(g.dataset.famille);
+        g.setAttribute('aria-expanded', String(ouvert));
+        g.querySelector('.rep-groupe-fl').textContent = ouvert ? '▴' : '▾';
+        this.el.querySelectorAll(`tr[data-g="${g.dataset.groupeBtn}"]`).forEach((tr) => tr.classList.toggle('g-cache', !ouvert));
+        this.observe();
       }
       const t = ev.target.closest('[data-entrainer]');
       if (t) demanderEntrainement({ type: 'fiche', id: t.dataset.entrainer });
@@ -184,6 +197,7 @@ export class RepertoirePage {
     const e = this.data?.entries.find((x) => x.id === id);
     if (!e) return false;
     this.view = e.rep; this.badge = ''; this.query = ''; this.sort = '';
+    this.ouverts().add(e.famille);
     this.render();
     const tr = this.el.querySelector(`tr[data-id="${CSS.escape(id)}"]`);
     if (!tr) return false;
@@ -395,6 +409,34 @@ export class RepertoirePage {
     </section>`;
   }
 
+  // Groupes de variantes (2026-12-03, maquette validée https://claude.ai/artifact/Dp19xwa7M9dvriTnzQCQmd) :
+  // sans recherche, filtre ni tri, les fiches sont rangées par famille (Gambit Dame refusé, accepté, Slave…),
+  // groupes repliés sauf le premier ; le groupe s'ouvre au toucher (sans recréer la page).
+  groupes() { return !this.query && !this.badge && !this.sort; }
+  ouverts() {
+    this._ouverts ??= new Map();
+    if (!this._ouverts.has(this.view)) {
+      const premier = this.data.entries.find((e) => e.rep === this.view)?.famille;
+      this._ouverts.set(this.view, new Set(premier ? [premier] : []));
+    }
+    return this._ouverts.get(this.view);
+  }
+
+  groupesHtml(list) {
+    const ordre = [];
+    const par = new Map();
+    for (const e of list) { if (!par.has(e.famille)) { par.set(e.famille, []); ordre.push(e.famille); } par.get(e.famille).push(e); }
+    const ouverts = this.ouverts();
+    return ordre.map((f, gi) => {
+      const fiches = par.get(f);
+      const open = ouverts.has(f);
+      const vues = fiches.filter((e) => this.etat(e).cours).length;
+      return `<tr class="rep-groupe" data-groupe="${gi}"><td colspan="9"><button type="button" class="rep-groupe-btn" data-groupe-btn="${gi}" data-famille="${esc(f)}" aria-expanded="${open}">
+          <span><strong>${esc(f)}</strong><span class="small muted">${L(`${fiches.length} variante(s)`, `${fiches.length} line(s)`)}${vues ? L(` · ${vues} apprise(s)`, ` · ${vues} learned`) : ''}</span></span><span class="rep-groupe-fl" aria-hidden="true">${open ? '▴' : '▾'}</span></button></td></tr>
+        ${fiches.map((e) => this.row(e, { groupe: gi, cache: !open })).join('')}`;
+    }).join('');
+  }
+
   tableHtml(list) {
     return `<div class="rep-table-wrap">
       <table class="rep-table">
@@ -402,7 +444,7 @@ export class RepertoirePage {
           <th>${L('ECO · Nom', 'ECO · Name')}</th><th>${L('Séquence', 'Sequence')}</th><th>${L('Évaluation', 'Evaluation')}</th><th>${L('Statistiques', 'Statistics')}</th><th>${L('Plan & structure', 'Plan & structure')}</th>
           <th>${L('Punition tactique', 'Tactical punishment')}</th><th>${L('Piège à éviter', 'Trap to avoid')}</th><th>${L('Cases & pièces', 'Squares & pieces')}</th><th>${L('Vidéo', 'Video')}</th>
         </tr></thead>
-        <tbody>${list.map((e) => this.row(e)).join('') || `<tr><td colspan="9" class="muted">${L('Aucune fiche pour ce filtre.', 'No line for this filter.')}</td></tr>`}</tbody>
+        <tbody>${(this.groupes() ? this.groupesHtml(list) : list.map((e) => this.row(e)).join('')) || `<tr><td colspan="9" class="muted">${L('Aucune fiche pour ce filtre.', 'No line for this filter.')}</td></tr>`}</tbody>
       </table>
     </div>`;
   }
@@ -420,8 +462,8 @@ export class RepertoirePage {
     return `<div class="locked-teaser">${t.map((x) => `<span class="badge">${esc(x)}</span>`).join('')}</div>`;
   }
 
-  lockedRow(e) {
-    return `<tr data-id="${e.id}" data-locked class="locked-card">
+  lockedRow(e, { groupe = null, cache = false } = {}) {
+    return `<tr data-id="${e.id}" data-locked class="locked-card${cache ? ' g-cache' : ''}"${groupe != null ? ` data-g="${groupe}"` : ''}>
       <td data-label="ECO · Nom" data-l="${L('ECO · Nom', 'ECO · Name')}">
         <span class="badge eco">${esc(e.eco)}</span> <span class="lock-badge">🔒 Pro</span>
         <div class="rep-name">${esc(e.nom)}</div>
@@ -435,12 +477,12 @@ export class RepertoirePage {
     </tr>`;
   }
 
-  row(e) {
-    if (!canOpenFiche(e.id)) return this.lockedRow(e);
+  row(e, { groupe = null, cache = false } = {}) {
+    if (!canOpenFiche(e.id)) return this.lockedRow(e, { groupe, cache });
     const v = e.verification;
     const live = this.live.get(e.id) || {};
     const color = this.data.repertoires[e.rep].couleur;
-    return `<tr data-id="${e.id}" class="replie">
+    return `<tr data-id="${e.id}" class="replie${cache ? ' g-cache' : ''}"${groupe != null ? ` data-g="${groupe}"` : ''}>
       <td data-label="ECO · Nom" data-l="${L('ECO · Nom', 'ECO · Name')}">
         <span class="badge eco">${esc(e.eco)}</span> <button type="button" class="badge badge-btn ${BADGE_CLASS[e.badge]}" data-badge-filter="${e.badge}" title="${L('Afficher toutes les fiches de ce type', 'Show all lines of this type')}">${esc(BADGE_LABEL[e.badge])}</button>
         <div class="rep-name">${esc(e.nom)}</div>
@@ -583,7 +625,7 @@ export class RepertoirePage {
 
   observe() {
     this.io?.disconnect();
-    const rows = this.el.querySelectorAll('tr[data-id]:not([data-locked])');
+    const rows = this.el.querySelectorAll('tr[data-id]:not([data-locked]):not(.g-cache)');
     if (!rows.length) return;
     if (!('IntersectionObserver' in window)) {
       this.entries().forEach((e) => this.load(e));

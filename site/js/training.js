@@ -124,11 +124,15 @@ export class TrainingPage {
     if (!this.s && !this.drill && !this.lesson) this.renderSetup();
   }
 
-  montrerZone(z) {
+  montrerZone(z, { basculer = false } = {}) {
     const hub = this.el.querySelector('.train-hub');
     if (!hub) return;
+    // Toucher la tuile déjà ouverte la referme.
+    if (basculer && hub.dataset.zoneActif === z) z = '';
+    this.zoneOuverte = z;
     hub.dataset.zoneActif = z;
     hub.querySelectorAll('[data-tuile]').forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.tuile === z)));
+    if (z) hub.querySelector(`[data-zone="${z}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     this.prefs.zone = z;
     try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ }
   }
@@ -414,7 +418,8 @@ export class TrainingPage {
       const b = BADGES.find(([id]) => id === nouveaux[0]);
       setTimeout(() => { sons.reussite(); toast(L(`🏅 Nouveau badge : ${b[1]} ${b[2][0]}${nouveaux.length > 1 ? ` (+${nouveaux.length - 1})` : ''}`, `🏅 New badge: ${b[1]} ${b[2][1]}${nouveaux.length > 1 ? ` (+${nouveaux.length - 1})` : ''}`)); }, 300);
     }
-    const zone = ['apprendre', 'entrainer', 'reflexes', 'plus'].includes(p.zone) ? p.zone : 'apprendre';
+    // Tuiles : aucune section ouverte en arrivant (page allégée) ; une tuile touchée reste ouverte pendant la visite.
+    const zone = ['apprendre', 'entrainer', 'reflexes', 'plus'].includes(this.zoneOuverte) ? this.zoneOuverte : '';
     const tuile = (id, ico, t, sous) => `<button type="button" class="tuile" data-tuile="${id}" aria-pressed="${zone === id}"><span class="tuile-ico" aria-hidden="true">${ico}</span><strong>${t}</strong><span class="small muted">${sous}</span></button>`;
     const parcours = this.parcoursEtat();
     const parcoursEnHaut = parcours.d.propose && !parcours.fini;
@@ -422,14 +427,14 @@ export class TrainingPage {
     this.el.innerHTML = `<div class="train-hub" data-zone-actif="${zone}">
       ${parcoursEnHaut ? this.parcoursHtml(parcours) : ''}
       ${this.routineHtml(board, next, seen)}
-      <section class="continuer">
+      ${this.routineAContinuer ? '' : `<section class="continuer">
         <button type="button" class="m-etape" data-continuer>
           <span class="m-etape-haut"><span class="m-sur">${L('▶ Continuer', '▶ Continue')}</span><span class="m-go">${svgIcone('fleche')}</span></span>
           <span class="m-etape-titre">${esc(suite.titre || suite.label)}</span>
           <span class="m-etape-sous">${L('Prochaine étape :', 'Next step:')} ${esc(suite.sous || suite.label)}</span>
         </button>
         <p class="small"><button type="button" class="link-btn" data-jouer-ordi>${L('♟ Ou joue une partie contre l’ordinateur', '♟ Or play a game against the computer')}</button> · <a href="#/progression" data-lien-progression>${L('Mes points et badges', 'My points and badges')}</a></p>
-      </section>
+      </section>`}
       <div class="hub-head" data-resultats></div>
       <nav class="tuiles" aria-label="${L('Sections de l’entraînement', 'Training sections')}">
         ${tuile('apprendre', '📖', L('Apprendre', 'Learn'), L('leçons pas à pas', 'step-by-step lessons'))}
@@ -551,7 +556,7 @@ export class TrainingPage {
     this.el.querySelector('[data-rush]')?.addEventListener('click', () => this.lancerRush());
     this.el.querySelector('[data-depart-go]')?.addEventListener('click', () => this.lancerDepart());
     // Tuiles : une seule section affichée à la fois (choix mémorisé).
-    this.el.querySelectorAll('[data-tuile]').forEach((b) => b.addEventListener('click', () => this.montrerZone(b.dataset.tuile)));
+    this.el.querySelectorAll('[data-tuile]').forEach((b) => b.addEventListener('click', () => this.montrerZone(b.dataset.tuile, { basculer: true })));
     this.el.querySelector('[data-continuer]')?.addEventListener('click', () => this.executerDemande({ type: 'continuer' }));
     this.el.querySelector('[data-jouer-ordi]')?.addEventListener('click', () => this.jouerOrdi());
     this.el.querySelector('[data-start]').addEventListener('click', need(L('Ce mode d’entraînement', 'This training mode'), () => this.start()));
@@ -980,12 +985,12 @@ export class TrainingPage {
     const date = jour();
     const lecon = this.prochaineLecon(next, seen);
     const plan = planTheorie(board, this.progress.cours, { peut: canOpenFiche });
-    const theorieLecon = lecon ? `<button type="button" class="small-btn primary" data-routine-lecon="${esc(lecon.id)}">${L(`📖 Apprendre : ${esc(lecon.nom)}`, `📖 Learn: ${esc(lecon.nom)}`)}</button>` : '';
     const theorieRevision = plan.ids.length
       ? `<button type="button" class="small-btn${lecon ? '' : ' primary'}" data-routine-theorie>${plan.rapide ? L('⚡ Réviser en rythme Blitz (5 s par coup)', '⚡ Review at Blitz pace (5 s per move)') : L(`🔁 Réviser ${plan.ids.length} variante(s) apprise(s) : relire puis jouer`, `🔁 Review ${plan.ids.length} learned line(s): read through, then play`)}</button>`
       : L('<span class="muted tiny">La révision s’ouvre après ta première leçon.</span>', '<span class="muted tiny">Review opens after your first lesson.</span>');
     const data = charger();
     const profil = profilDe(data);
+    this.routineAContinuer = false;
     if (!profil || this.editRoutine) return this.profilHtml(profil);
     const j = data.jours[date] || { faits: [] };
     const { dimanche, blocs } = blocsDuJour(date, profil);
@@ -995,36 +1000,44 @@ export class TrainingPage {
     const hist = historique(data, date, 7);
     const v = (x) => (x == null ? '—' : x);
     const debutant = this.parcoursEnHaut;
+    // Allégée (2026-12-03, maquette https://claude.ai/artifact/Dp19xwa7M9dvriTnzQCQmd) : une ligne par bloc (case,
+    // titre, durée, bouton ›), UN « Continuer » ; le pourquoi, la règle, les réglages et les détails derrière
+    // « Pourquoi ces exercices ? ».
+    const suivant = blocs.find((x) => !j.faits.includes(x.id));
+    const titreBloc = (b) => (b.action === 'theorie' && lecon ? L(`${b.titre} : ${lecon.nom}`, `${b.titre}: ${lecon.nom}`) : b.titre);
+    this.routineAContinuer = !!suivant && !debutant;
+    const total = blocs.reduce((a, b) => a + b.min, 0);
     return `<details class="card routine" data-routine ${this.routineFermee ?? debutant ? '' : 'open'}>
       <summary><h2>${L('📅 Ma routine du jour', '📅 My daily routine')}</h2> <span class="routine-prog">${faits} / ${blocs.length}</span>${s ? ` <span class="badge ok">🔥 ${L(`${s} jour(s) complet(s)`, `${s} full day(s)`)}</span>` : ''}</summary>
       ${debutant ? `<p class="small routine-debutant" data-routine-debutant>${L('🌱 Commence par l’étape en cours du <strong>parcours débutant</strong> (en haut) ; la routine vient en plus, quand tu as le temps.', '🌱 Start with the current step of the <strong>beginner path</strong> (above); the routine comes on top, when you have time.')}</p>` : ''}
-      <p class="routine-rule">${L('<strong>Son coup d’abord :</strong> avant chaque coup, un coup d’œil à la pièce qu’il vient de bouger (que menace-t-elle ?), puis mon coup est-il sûr ?', '<strong>Their move first:</strong> before every move, glance at the piece they just moved (what does it threaten?), then: is my move safe?')}</p>
-      ${pourquoiRoutine(profil) ? `<p class="small routine-pourquoi" data-routine-pourquoi>${esc(pourquoiRoutine(profil))}. <button type="button" class="link-btn" data-routine-edit>${L('Modifier', 'Edit')}</button></p>` : `<p class="small muted routine-profil">${L('Ma routine :', 'My routine:')} ${esc(this.profilTexte(profil))} · <button type="button" class="link-btn" data-routine-edit>${L('⚙ Modifier', '⚙ Edit')}</button></p>`}
       ${dimanche ? L('<p class="small muted">Dimanche : jour off. Seulement la théorie, le reste se repose.</p>', '<p class="small muted">Sunday: day off. Theory only, everything else rests.</p>') : ''}
-      <ol class="routine-list">${blocs.map((b, i) => {
+      <ol class="routine-list">${blocs.map((b) => {
         const ok = j.faits.includes(b.id);
-        const bloque = b.id === 'blitz' && !blocs.filter((x) => x.id !== 'blitz').every((x) => j.faits.includes(x.id));
-        // Une ligne par bloc : case, titre, durée et l'action principale ; le reste au toucher (« Détails »).
         const principal = b.action === 'problemes'
-          ? `<button type="button" class="small-btn primary" data-routine-problemes>${L(`🧩 Faire les ${b.n || 10} problèmes ici`, `🧩 Do the ${b.n || 10} puzzles here`)}</button>`
-          : b.action === 'theorie' ? (lecon ? theorieLecon : theorieRevision)
-          : b.action === 'piege' ? `<button type="button" class="small-btn primary" data-routine-piege>${L('Rejouer un piège', 'Replay a trap')}</button>`
-          : b.action === 'finale' ? `<button type="button" class="small-btn primary" data-routine-finale>${L('Jouer le mat', 'Play the mate')}</button>`
-          : b.lien ? lien(b.lien) : '';
-        const reglages = b.action === 'problemes' ? `<label class="small routine-niveau">${L('Niveau', 'Level')} <select data-routine-niveau>${NIVEAUX.map((n) => `<option value="${n.id}" ${n.id === niveauProblemes(data) ? 'selected' : ''}>${esc(n.nom)}</option>`).join('')}</select></label><label class="small routine-niveau">${L('Chrono', 'Timer')} <select data-routine-chrono>${CHRONOS.map((t) => `<option value="${t}" ${t === chronoProblemes(data) ? 'selected' : ''}>${t ? L(`${t} s par problème`, `${t} s per puzzle`) : L('Sans chrono', 'No timer')}</option>`).join('')}</select></label>` : '';
-        const second = b.action === 'theorie' && lecon ? theorieRevision : b.action !== 'theorie' && b.action && b.lien ? lien(b.lien) : '';
+          ? `<button type="button" class="routine-go" data-routine-problemes aria-label="${L(`Faire les ${b.n || 10} problèmes ici`, `Do the ${b.n || 10} puzzles here`)}"><span class="sr-only">${L(`🧩 Faire les ${b.n || 10} problèmes ici`, `🧩 Do the ${b.n || 10} puzzles here`)}</span>›</button>`
+          : b.action === 'theorie' ? (lecon ? `<button type="button" class="routine-go" data-routine-lecon="${esc(lecon.id)}" aria-label="${L(`Apprendre : ${esc(lecon.nom)}`, `Learn: ${esc(lecon.nom)}`)}">›</button>` : plan.ids.length ? `<button type="button" class="routine-go" data-routine-theorie aria-label="${L('Réviser', 'Review')}"><span class="sr-only">${plan.rapide ? L('⚡ Réviser en rythme Blitz (5 s par coup)', '⚡ Review at Blitz pace (5 s per move)') : L(`🔁 Réviser ${plan.ids.length} variante(s) apprise(s) : relire puis jouer`, `🔁 Review ${plan.ids.length} learned line(s): read through, then play`)}</span>›</button>` : '')
+          : b.action === 'piege' ? `<button type="button" class="routine-go" data-routine-piege aria-label="${L('Rejouer un piège', 'Replay a trap')}">›</button>`
+          : b.action === 'finale' ? `<button type="button" class="routine-go" data-routine-finale aria-label="${L('Jouer le mat', 'Play the mate')}">›</button>`
+          : b.lien ? (b.lien.interne ? `<a class="routine-go" href="${esc(b.lien.url)}" aria-label="${esc(b.lien.label)}">›</a>` : `<a class="routine-go" href="${esc(b.lien.url)}" target="_blank" rel="noopener" aria-label="${esc(b.lien.label)}">↗</a>`) : '';
         return `<li class="routine-item ${ok ? 'done' : ''}" data-routine-item="${b.id}">
-          <div class="routine-ligne">
-            <label class="routine-check"><input type="checkbox" data-bloc="${b.id}" ${ok ? 'checked' : ''}> <span><strong>${i + 1}. ${esc(b.titre)}</strong> <span class="muted small">· ${b.min} min</span>${b.besoin ? ` <span class="routine-besoin" data-routine-besoin>${L('ton besoin', 'your need')}</span>` : ''}</span></label>
-            ${principal ? `<div class="routine-actions">${principal}</div>` : ''}
-          </div>
-          <details class="routine-detail" data-routine-detail="${b.id}"><summary class="small">${L('Détails', 'Details')}</summary>
-            <p class="small">${esc(b.texte)}${bloque ? L(' <span class="muted">(après les blocs 1 à 5)</span>', ' <span class="muted">(after blocks 1 to 5)</span>') : ''}</p>
-            ${reglages || second ? `<div class="routine-actions">${reglages}${second}</div>` : ''}${b.action === 'theorie' ? this.apprisesHtml(board) : ''}
-          </details>
+          <label class="routine-check"><input type="checkbox" data-bloc="${b.id}" ${ok ? 'checked' : ''}> <span><strong>${esc(titreBloc(b))}</strong><span class="routine-min">${b.min} min${b.besoin ? ` · <span class="routine-besoin" data-routine-besoin>${L('ton besoin', 'your need')}</span>` : ''}</span></span></label>
+          ${principal}
         </li>`;
       }).join('')}</ol>
-      ${(() => { const b = blocs.find((x) => !j.faits.includes(x.id)); return b && pourquoiRoutine(profil) ? `<button type="button" class="m-etape routine-continuer" data-routine-continuer="${b.id}"><span class="m-etape-haut"><span class="m-sur">${L('▶ Continuer', '▶ Continue')}</span><span class="m-go">${svgIcone('fleche')}</span></span><span class="m-etape-titre">${esc(b.titre)}</span></button>` : ''; })()}
+      ${suivant ? `<button type="button" class="m-etape routine-continuer" data-routine-continuer="${suivant.id}"><span class="m-etape-haut"><span class="m-sur">${L('▶ Continuer', '▶ Continue')}</span><span class="m-go">${svgIcone('fleche')}</span></span><span class="m-etape-titre">${esc(titreBloc(suivant))}</span></button>` : ''}
+      <details class="routine-infos" data-routine-infos><summary class="small">${L(`${total} min · Pourquoi ces exercices ? Réglages`, `${total} min · Why these exercises? Settings`)}</summary>
+        ${pourquoiRoutine(profil) ? `<p class="small routine-pourquoi" data-routine-pourquoi>${esc(pourquoiRoutine(profil))}. <button type="button" class="link-btn" data-routine-edit>${L('Modifier', 'Edit')}</button></p>` : `<p class="small muted routine-profil">${L('Ma routine :', 'My routine:')} ${esc(this.profilTexte(profil))} · <button type="button" class="link-btn" data-routine-edit>${L('⚙ Modifier', '⚙ Edit')}</button></p>`}
+        <p class="routine-rule">${L('<strong>Son coup d’abord :</strong> avant chaque coup, un coup d’œil à la pièce qu’il vient de bouger (que menace-t-elle ?), puis mon coup est-il sûr ?', '<strong>Their move first:</strong> before every move, glance at the piece they just moved (what does it threaten?), then: is my move safe?')}</p>
+        ${blocs.map((b, i) => {
+          const bloque = b.id === 'blitz' && !blocs.filter((x) => x.id !== 'blitz').every((x) => j.faits.includes(x.id));
+          const reglages = b.action === 'problemes' ? `<label class="small routine-niveau">${L('Niveau', 'Level')} <select data-routine-niveau>${NIVEAUX.map((n) => `<option value="${n.id}" ${n.id === niveauProblemes(data) ? 'selected' : ''}>${esc(n.nom)}</option>`).join('')}</select></label><label class="small routine-niveau">${L('Chrono', 'Timer')} <select data-routine-chrono>${CHRONOS.map((t) => `<option value="${t}" ${t === chronoProblemes(data) ? 'selected' : ''}>${t ? L(`${t} s par problème`, `${t} s per puzzle`) : L('Sans chrono', 'No timer')}</option>`).join('')}</select></label>` : '';
+          const second = b.action === 'theorie' && lecon ? theorieRevision : b.action && b.action !== 'theorie' && b.lien ? lien(b.lien) : '';
+          return `<details class="routine-detail" data-routine-detail="${b.id}"><summary class="small">${i + 1}. ${esc(b.titre)}</summary>
+            <p class="small">${esc(b.texte)}${bloque ? L(' <span class="muted">(après les autres blocs)</span>', ' <span class="muted">(after the other blocks)</span>') : ''}</p>
+            ${reglages || second ? `<div class="routine-actions">${reglages}${second}</div>` : ''}${b.action === 'theorie' ? this.apprisesHtml(board) : ''}
+          </details>`;
+        }).join('')}
+      </details>
       <details class="routine-soir" data-routine-soir><summary class="small"><strong>${L('Le soir : mes 3 chiffres', 'In the evening: my 3 numbers')}</strong></summary>
       <div class="routine-suivi">${Object.entries(SUIVI).map(([k, d]) => `<label>${esc(d.label)} <input type="number" inputmode="numeric" min="${d.min}" max="${d.max}" data-suivi="${k}" value="${j[k] ?? ''}"></label>`).join('')}</div>
       <details class="routine-hist"><summary class="small">${L('Mes 7 derniers jours', 'My last 7 days')}</summary>
@@ -1044,8 +1057,8 @@ export class TrainingPage {
     const date = jour();
     el.addEventListener('toggle', (ev) => { if (ev.target === el) this.routineFermee = !el.open; });
     this.detailsOuverts ??= new Set();
-    el.querySelectorAll('[data-routine-detail], [data-routine-soir]').forEach((d) => {
-      const k = d.dataset.routineDetail || 'soir';
+    el.querySelectorAll('[data-routine-detail], [data-routine-soir], [data-routine-infos]').forEach((d) => {
+      const k = d.dataset.routineDetail || (d.matches('[data-routine-infos]') ? 'infos' : 'soir');
       d.open = this.detailsOuverts.has(k);
       d.addEventListener('toggle', (ev) => { ev.stopPropagation(); if (d.open) this.detailsOuverts.add(k); else this.detailsOuverts.delete(k); });
     });
@@ -1063,7 +1076,8 @@ export class TrainingPage {
     el.querySelector('[data-routine-finale]')?.addEventListener('click', () => this.lancerFinale());
     // « Continuer » : l'action principale du premier bloc pas encore fait.
     el.querySelector('[data-routine-continuer]')?.addEventListener('click', (ev) => {
-      el.querySelector(`[data-routine-item="${ev.currentTarget.dataset.routineContinuer}"] .routine-ligne .routine-actions :is(button, a)`)?.click();
+      const go = el.querySelector(`[data-routine-item="${ev.currentTarget.dataset.routineContinuer}"] .routine-go`);
+      if (go) go.click(); else this.prochaineAction().run();
     });
     const appris = el.querySelector('[data-appris]');
     if (appris) {

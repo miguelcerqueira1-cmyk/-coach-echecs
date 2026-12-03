@@ -49,20 +49,24 @@ export class LeconSimple {
       <div class="ls-bande">
         <div class="ls-haut">
           <button type="button" class="ls-retour" data-close aria-label="${L('Retour', 'Back')}">←</button>
-          <div class="ls-titre"><strong>${esc(this.e.nom)}</strong><span>${this.numero ? L(`Leçon ${this.numero} · `, `Lesson ${this.numero} · `) : ''}${L(`tu as ${camp}`, `you have ${camp}`)}</span></div>
+          <strong class="ls-titre">${esc(this.e.nom)}</strong>
+          <span class="ls-compte" data-compte></span>
         </div>
         <div class="ls-barre" aria-hidden="true"><span data-barre></span></div>
-        <p class="ls-compte" data-compte></p>
       </div>
       <div class="ls-feuille">
         <div class="board-wrap" data-board></div>
-        <div class="ls-bulles" data-bulles></div>
         <p class="ls-question" data-question hidden>${L('À toi : quel coup ?', 'Your turn: which move?')}</p>
         <div class="ls-choix" data-choix></div>
         <p class="ls-msg" data-msg role="status" aria-live="polite"></p>
+        <div class="ls-bulles" data-bulles></div>
         <p class="ls-detail"><button type="button" class="link-btn small" data-detail>${L('Voir la leçon détaillée', 'See the detailed lesson')}</button></p>
       </div>
     </div>`;
+    this.sousTitre = `${this.numero ? L(`Leçon ${this.numero} · `, `Lesson ${this.numero} · `) : ''}${L(`tu as ${camp}`, `you have ${camp}`)}`;
+    // Ouverte depuis une liste (en bas de page) : l'écran remonte tout de suite sur la leçon.
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() => { if (this.alive) this.el.querySelector('.lecon-simple')?.scrollIntoView({ block: 'start' }); });
     this.board = new Board(this.$('[data-board]'), { piecesUrl: './pieces/', onMove: (mv) => this.repondre(`${mv.from}${mv.to}${mv.promotion || ''}`, true) });
     this.board.setOrientation(this.color);
     this.$('[data-close]').addEventListener('click', () => this.fermer(() => this.onClose?.()));
@@ -84,7 +88,7 @@ export class LeconSimple {
     this.fini = false;
     this.board.setPosition(this.chess, {});
     this.board.setArrows([]);
-    this.$('[data-bulles]').innerHTML = `<div class="ls-coup ls-mission"><span class="ls-qui">${L('Ta mission', 'Your mission')}</span><p>${L('Joue cette ligne. À chacun de tes coups, choisis le bon parmi 3 (ou joue-le sur l’échiquier) : l’appli joue l’adversaire.', 'Play this line. At each of your moves, pick the right one from 3 (or play it on the board): the app plays your opponent.')}</p></div>`;
+    this.$('[data-bulles]').innerHTML = `<div class="ls-coup ls-mission"><span class="ls-qui">${L('Ta mission', 'Your mission')} · ${esc(this.sousTitre)}</span><p>${L('Joue cette ligne. À chacun de tes coups, choisis le bon parmi 3 (ou joue-le sur l’échiquier) : l’appli joue l’adversaire.', 'Play this line. At each of your moves, pick the right one from 3 (or play it on the board): the app plays your opponent.')}</p></div>`;
     this.barre();
     this.suite(this.steps[0] && !this.steps[0].ours ? this.pause : 0);
   }

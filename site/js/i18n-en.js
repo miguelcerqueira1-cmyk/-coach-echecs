@@ -250,6 +250,7 @@ export const EXACT = {
   "Minimum de parties par coup": "Minimum games per move",
   "Classements Lichess uniquement (Chess.com ne publie pas de statistiques d’ouvertures par niveau). À niveau égal, les classements Lichess sont en général plus élevés que ceux de Chess.com : un « 1000 Chess.com » correspond plutôt à une tranche Lichess supérieure.": "Lichess ratings only (Chess.com does not publish opening statistics by level). At equal strength, Lichess ratings are usually higher than Chess.com ones: a “1000 Chess.com” corresponds to a higher Lichess bracket.",
   "Coups joués": "Moves played",
+  "À propos et sources": "About and sources",
   "Aucun coup joué.": "No moves yet.",
   "Pour l’entraînement, l’analyse et les parties où l’assistance est autorisée. Moteur : Stockfish (GPLv3) via stockfish.js · Règles : chess.js · Pièces : « Celtic » de Maurizio Monge (": "For training, analysis and games where assistance is allowed. Engine: Stockfish (GPLv3) via stockfish.js · Rules: chess.js · Pieces: “Celtic” by Maurizio Monge (",
   "Données : Lichess (problèmes, statistiques d’ouvertures, évaluations, parties) et Chess.com (parties publiques), via leurs services publics. BlitzRefute est une application indépendante, ni affiliée ni approuvée par Lichess ou Chess.com.": "Data: Lichess (puzzles, opening statistics, evaluations, games) and Chess.com (public games), through their public services. BlitzRefute is an independent app, neither affiliated with nor endorsed by Lichess or Chess.com.",

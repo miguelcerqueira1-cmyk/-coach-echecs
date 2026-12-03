@@ -254,7 +254,28 @@ export class ProgressionPage {
       </details>`;
   }
 
+  // Nouveau joueur (rien fait, aucun pseudo) : pas de cartes à 0, une phrase « tes progrès apparaîtront ici »
+  // (2026-12-03, maquette https://claude.ai/artifact/Dp19xwa7M9dvriTnzQCQmd).
+  nouveau() {
+    const p = loadProgress();
+    const ps = this.pseudos();
+    const jours = Object.values(chargerRoutine().jours || {});
+    return !initXp(p).total && !Object.keys(p.cours || {}).length && !ps.lichess && !ps.chesscom && !jours.some((j) => j?.faits?.length);
+  }
+
   render() {
+    if (this.nouveau()) {
+      this.el.innerHTML = `<div class="progression" data-prog-nouveau>
+        <section class="card prog-vide"><span class="prog-vide-ico" aria-hidden="true">★</span><h2>${L('Tes progrès apparaîtront ici', 'Your progress will show here')}</h2>
+          <p class="small muted">${L('Après ta première leçon : tes points, tes badges, ta série de jours et ta maîtrise de chaque ouverture.', 'After your first lesson: your points, badges, day streak and mastery of each opening.')}</p></section>
+        <section class="card"><h3>${L('Tu joues en ligne ?', 'Do you play online?')}</h3><p class="small">${L('Mets ton pseudo dans <a href="#/parties">Mes parties</a> : ta vraie cote et ta courbe s’afficheront ici.', 'Enter your username in <a href="#/parties">My games</a>: your real rating and curve will show here.')}</p></section>
+        <section class="card" data-prog-rappels>${this.rappelsHtml()}</section>
+        <section class="card prog-aide"><p class="small"><strong>${L('Une question ?', 'A question?')}</strong></p><button type="button" class="small-btn" data-prog-aide>${L('? Aide', '? Help')}</button></section>
+      </div>`;
+      this.el.querySelector('[data-prog-aide]')?.addEventListener('click', () => window.dispatchEvent(new CustomEvent('ouvrir-aide')));
+      this.bindRappels();
+      return;
+    }
     this.el.innerHTML = `<div class="progression">
       <section class="card" data-prog-points>${this.pointsHtml()}</section>
       <section class="card prog-aide"><p class="small">${L('Une question sur l’appli ? Où trouver tes leçons, les problèmes, tes parties…', 'A question about the app? Where to find your lessons, puzzles, games…')}</p><button type="button" class="small-btn" data-prog-aide>${L('? Aide', '? Help')}</button></section>
