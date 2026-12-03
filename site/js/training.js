@@ -42,6 +42,7 @@ import { ETAPES as ETAPES_PARCOURS, FINALES_PARCOURS, FINALES_BONUS, OBJECTIF as
 import { couleurDe } from '../data/repertoires/meta.js';
 import { defiDe } from './defi-core.js';
 import { lire as lireDemarrage, etat as etatDemarrage, marquer as marquerDemarrage, listeHtml as premiersPasHtml, PAS as PAS_DEMARRAGE } from './demarrage-core.js';
+import { animerEntree } from './router.js';
 import { jour, blocsDuJour, charger, enregistrer, cocher, noter, historique, serie, SUIVI, NIVEAUX, niveauProblemes, CHRONOS, chronoProblemes, profilDe, normaliserProfil, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES, OBJECTIFS, BESOINS, pourquoiRoutine } from './routine-core.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -79,6 +80,18 @@ const campDansTitre = (t) => /\((Noirs|Blancs|Black|White)\)\s*$/.test(t || '');
 const repLabel = (id, { camp = true } = {}) => `${couleurDe(id) === 'w' ? '♙' : '♟'} ${REPERTOIRES[id]?.titre || id}${camp && !campDansTitre(REPERTOIRES[id]?.titre) ? ` <span class="muted small">(${couleurDe(id) === 'w' ? L('Blancs', 'White') : L('Noirs', 'Black')})</span>` : ''}`;
 const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const dateFr = (t) => new Date(t).toLocaleString(LOC, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+
+// Routine du jour terminée : petit bandeau « Bravo » qui monte puis s'en va.
+function bravoRoutine() {
+  document.querySelector('.toast-bravo')?.remove();
+  const t = document.createElement('div');
+  t.className = 'toast-bravo';
+  t.setAttribute('role', 'status');
+  t.dataset.bravoRoutine = '';
+  t.textContent = L('Bravo, routine du jour terminée !', 'Well done, today’s routine is complete!');
+  document.body.append(t);
+  setTimeout(() => t.remove(), 3200);
+}
 
 export class TrainingPage {
   constructor({ el, engine, client, getFilter, filterLabel, openSan = null }) {
@@ -132,7 +145,7 @@ export class TrainingPage {
     this.zoneOuverte = z;
     hub.dataset.zoneActif = z;
     hub.querySelectorAll('[data-tuile]').forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.tuile === z)));
-    if (z) hub.querySelector(`[data-zone="${z}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (z) { const zo = hub.querySelector(`[data-zone="${z}"]`); animerEntree(zo, 'zone-entre'); zo?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
     this.prefs.zone = z;
     try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ }
   }
@@ -1007,6 +1020,8 @@ export class TrainingPage {
     const titreBloc = (b) => (b.action === 'theorie' && lecon ? L(`${b.titre} : ${lecon.nom}`, `${b.titre}: ${lecon.nom}`) : b.titre);
     this.routineAContinuer = !!suivant && !debutant;
     const total = blocs.reduce((a, b) => a + b.min, 0);
+    const pop = this.routinePop;
+    this.routinePop = null;
     return `<details class="card routine" data-routine ${this.routineFermee ?? debutant ? '' : 'open'}>
       <summary><h2>${L('📅 Ma routine du jour', '📅 My daily routine')}</h2> <span class="routine-prog">${faits} / ${blocs.length}</span>${s ? ` <span class="badge ok">🔥 ${L(`${s} jour(s) complet(s)`, `${s} full day(s)`)}</span>` : ''}</summary>
       ${debutant ? `<p class="small routine-debutant" data-routine-debutant>${L('🌱 Commence par l’étape en cours du <strong>parcours débutant</strong> (en haut) ; la routine vient en plus, quand tu as le temps.', '🌱 Start with the current step of the <strong>beginner path</strong> (above); the routine comes on top, when you have time.')}</p>` : ''}
@@ -1019,9 +1034,10 @@ export class TrainingPage {
           : b.action === 'piege' ? `<button type="button" class="routine-go" data-routine-piege aria-label="${L('Rejouer un piège', 'Replay a trap')}">›</button>`
           : b.action === 'finale' ? `<button type="button" class="routine-go" data-routine-finale aria-label="${L('Jouer le mat', 'Play the mate')}">›</button>`
           : b.lien ? (b.lien.interne ? `<a class="routine-go" href="${esc(b.lien.url)}" aria-label="${esc(b.lien.label)}">›</a>` : `<a class="routine-go" href="${esc(b.lien.url)}" target="_blank" rel="noopener" aria-label="${esc(b.lien.label)}">↗</a>`) : '';
-        return `<li class="routine-item ${ok ? 'done' : ''}" data-routine-item="${b.id}">
+        return `<li class="routine-item ${ok ? 'done' : ''}${pop === b.id ? ' pop' : ''}" data-routine-item="${b.id}">
           <label class="routine-check"><input type="checkbox" data-bloc="${b.id}" ${ok ? 'checked' : ''}> <span><strong>${esc(titreBloc(b))}</strong><span class="routine-min">${b.min} min${b.besoin ? ` · <span class="routine-besoin" data-routine-besoin>${L('ton besoin', 'your need')}</span>` : ''}</span></span></label>
           ${principal}
+          ${b.liens?.length ? `<div class="routine-liens" data-routine-liens="${b.id}">${b.liens.map((l) => `<a class="routine-lien" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>` : ''}
         </li>`;
       }).join('')}</ol>
       ${suivant ? `<button type="button" class="m-etape routine-continuer" data-routine-continuer="${suivant.id}"><span class="m-etape-haut"><span class="m-sur">${L('▶ Continuer', '▶ Continue')}</span><span class="m-go">${svgIcone('fleche')}</span></span><span class="m-etape-titre">${esc(titreBloc(suivant))}</span></button>` : ''}
@@ -1063,8 +1079,12 @@ export class TrainingPage {
       d.addEventListener('toggle', (ev) => { ev.stopPropagation(); if (d.open) this.detailsOuverts.add(k); else this.detailsOuverts.delete(k); });
     });
     el.querySelectorAll('[data-bloc]').forEach((c) => c.addEventListener('change', () => {
-      enregistrer(cocher(charger(), date, c.dataset.bloc, c.checked));
+      const d = cocher(charger(), date, c.dataset.bloc, c.checked);
+      enregistrer(d);
+      this.routinePop = c.checked ? c.dataset.bloc : null;
+      const tous = blocsDuJour(date, profilDe(d)).blocs.every((b) => (d.jours[date]?.faits || []).includes(b.id));
       this.renderSetup();
+      if (c.checked && tous) bravoRoutine();
     }));
     el.querySelectorAll('[data-suivi]').forEach((inp) => inp.addEventListener('change', () => {
       enregistrer(noter(charger(), date, inp.dataset.suivi, inp.value));

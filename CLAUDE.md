@@ -91,7 +91,7 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/transfer.js              Export/import des données (sans secrets)
   js/pwa.js                   Service worker, bandeau de mise à jour
   js/installation.js / installation-core.js  Guide d'installation, rappels de sauvegarde, stockage persistant
-  js/router.js                Navigation par hash
+  js/router.js                Navigation par hash ; animerEntree (animation d'arrivée des pages et zones)
   js/croix.js                 Croix ✕ ajoutée à toutes les fenêtres (dialog), même ouvertes plus tard
   data/repertoires/meta.js    Les 29 répertoires (id, titre, couleur, groupe, racine SAN, gratuites, elite)
   data/repertoires/<id>.js    **Fiches d'un répertoire** (à éditer : `export default [ …fiches ]`)

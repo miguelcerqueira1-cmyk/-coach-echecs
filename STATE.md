@@ -54,6 +54,11 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   compacte (cases à cocher, 1 seul « Continuer », détails et réglages repliés dans « Pourquoi ces exercices ? ») + 4
   tuiles fermées par défaut ; Apprendre = variantes par groupe (famille) repliable, 1 ligne par variante ; croix ✕ sur
   toutes les fenêtres (`croix.js`) ; Profil vide → carte « Tes progrès apparaîtront ici » ; pied de page sur 1 ligne.
+- **3 déc. — liens, niveau, animations** (maquette https://claude.ai/artifact/HXzuLNeA6wPEDT2mU7wZYb) : liens visibles
+  sous chaque exercice de la routine (`routine-core` `liensDe` : sites cochés, les deux si les deux ; routine d'origine
+  = problèmes, Puzzle Rush, partie rapide sur Chess.com, Blitz sur Lichess) ; la cote du questionnaire règle aussi le
+  parcours et les problèmes par thème (`problemes-core` `partirDe`) ; animations douces (`router.js` `animerEntree`,
+  CSS « Animations douces » en fin d'app.css, bandeau « Bravo » de routine finie), coupées si moins d'animations demandé.
 - **3 déc. — STATE.md allégé** (ce fichier) ; ancien contenu dans `docs/STATE-historique.md`.
 
 ## Décisions et principes encore valables

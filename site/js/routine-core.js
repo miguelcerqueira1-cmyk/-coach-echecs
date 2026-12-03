@@ -163,7 +163,34 @@ const VITESSE = {
   lichess: { texte: L('Un seul Puzzle Storm de 3 minutes : échauffement des réflexes.', 'A single 3-minute Puzzle Storm: reflex warm-up.'), lien: { url: 'https://lichess.org/storm', label: L('Lichess : Puzzle Storm', 'Lichess: Puzzle Storm') } },
 };
 
-export function blocsDuJour(date = jour(), profil = PROFIL_HISTORIQUE) {
+// Liens vers les sites où jouer, visibles sous chaque exercice (2026-12-03, maquette
+// https://claude.ai/artifact/HXzuLNeA6wPEDT2mU7wZYb) : les sites cochés au questionnaire (les deux si les deux) ;
+// routine d'origine (sans objectif ni besoins, Lichess + Chess.com) : problèmes, vitesse et partie rapide sur
+// Chess.com, Blitz sur Lichess, comme avant.
+const PROBLEMES_CC = { url: 'https://www.chess.com/puzzles', label: L('Chess.com : problèmes', 'Chess.com: puzzles') };
+const ORIGINE = { tactique: 'chesscom', vitesse: 'chesscom', rapide: 'chesscom', blitz: 'lichess' };
+export function liensDe(b, p) {
+  if (!p || p.horsLigne) return [];
+  const sites = (p.sites || []).filter((x) => x in JOUER);
+  const origine = !surMesure(p) && sites.includes('lichess') && sites.includes('chesscom');
+  const par = {
+    tactique: (x) => (x === 'chesscom' ? PROBLEMES_CC : { url: b.theme?.url || 'https://lichess.org/training', label: L('Lichess : problèmes', 'Lichess: puzzles') }),
+    vitesse: (x) => VITESSE[x].lien,
+    rapide: (x) => JOUER[x],
+    blitz: (x) => JOUER[x],
+  }[b.id];
+  if (!par || (b.id === 'rapide' && b.lien?.interne)) return [];
+  return (origine ? [ORIGINE[b.id]] : sites).map(par);
+}
+
+const avecLiens = (r, p) => ({ ...r, blocs: r.blocs.map((b) => ({ ...b, liens: liensDe(b, p) })) });
+
+export function blocsDuJour(date, profil) {
+  const p = profil || PROFIL_HISTORIQUE;
+  return avecLiens(blocsDuJourSansLiens(date, p), p);
+}
+
+function blocsDuJourSansLiens(date = jour(), profil = PROFIL_HISTORIQUE) {
   const p = profil || PROFIL_HISTORIQUE;
   const dimanche = new Date(`${date}T12:00:00Z`).getUTCDay() === 0;
   if (surMesure(p)) {

@@ -120,3 +120,17 @@ test('routine sur mesure : objectif et besoins → blocs marqués, durée totale
   assert.equal(pourquoiRoutine(vieux), null);
   assert.deepEqual(blocsDuJour('2026-12-02', vieux).blocs.map((b) => b.id), ['tactique', 'theorie']);
 });
+
+test('liens visibles : routine d’origine comme avant ; sinon les sites cochés', () => {
+  const lundi = '2026-11-30';
+  const urls = (p, id) => (blocsDuJour(lundi, p).blocs.find((b) => b.id === id)?.liens || []).map((l) => l.url);
+  assert.deepEqual(urls(PROFIL_HISTORIQUE, 'tactique'), ['https://www.chess.com/puzzles']);
+  assert.deepEqual(urls(PROFIL_HISTORIQUE, 'vitesse'), ['https://www.chess.com/puzzles/rush']);
+  assert.deepEqual(urls(PROFIL_HISTORIQUE, 'rapide'), ['https://www.chess.com/play/online']);
+  assert.deepEqual(urls(PROFIL_HISTORIQUE, 'blitz'), ['https://lichess.org/']);
+  const deux = { temps: 60, sites: ['lichess', 'chesscom'], cadences: ['blitz'], objectif: 'points', besoins: ['temps'] };
+  assert.deepEqual(urls(deux, 'rapide'), ['https://lichess.org/', 'https://www.chess.com/play/online']);
+  assert.deepEqual(urls(deux, 'vitesse'), ['https://lichess.org/storm', 'https://www.chess.com/puzzles/rush']);
+  assert.equal(urls({ ...deux, sites: ['chesscom'] }, 'tactique').length, 1);
+  assert.deepEqual(urls({ ...deux, horsLigne: true, sites: [] }, 'rapide'), []);
+});

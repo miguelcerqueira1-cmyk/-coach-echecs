@@ -8,9 +8,22 @@ export function currentPage() {
   return PAGES.includes(p) ? p : 'maison'; // adresse sans page : l'écran Accueil de l'appli
 }
 
+// Animation douce à l'arrivée sur une page (2026-12-03, maquette https://claude.ai/artifact/HXzuLNeA6wPEDT2mU7wZYb).
+export function animerEntree(el, cls = 'page-entre', ms = 450) {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth; // relance l'animation
+  el.classList.add(cls);
+  clearTimeout(el._animT);
+  el._animT = setTimeout(() => el.classList.remove(cls), ms);
+}
+
 export function initRouter({ onShow }) {
+  let avant = null;
   const show = () => {
     const page = currentPage();
+    if (avant && avant !== page) animerEntree(document.getElementById(`page-${page}`));
+    avant = page;
     for (const p of PAGES) {
       document.getElementById(`page-${p}`).classList.toggle('hidden', p !== page);
       document.querySelector(`.tabs [data-page="${p}"]`)?.setAttribute('aria-current', p === page ? 'page' : 'false');

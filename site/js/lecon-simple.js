@@ -141,6 +141,8 @@ export class LeconSimple {
       sons.reussite?.();
       const msg = this.$('[data-msg]');
       msg.textContent = this.essais ? L('C’est ça !', 'That’s it!') : L('Bien vu !', 'Well spotted!');
+      msg.className = 'ls-msg';
+      void msg.offsetWidth;
       msg.className = 'ls-msg ok';
       this.attente = null;
       this.$('[data-question]').hidden = true;
