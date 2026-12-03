@@ -41,3 +41,12 @@ test('ordre du cours : théorie d’abord, toutes les fiches présentes', () => 
     assert.ok(o.slice(firstNonTheory).every((e) => e.badge !== 'theorie'));
   }
 });
+
+test('premierePhrase : « À retenir » de l’écran de fin, sans couper les coups', async () => {
+  const { premierePhrase } = await import('../../site/js/lesson-core.js');
+  assert.equal(premierePhrase('Après …c4, la Dame b3 est attaquée par un pion : prendre en b7 par réflexe la perd simplement (…Fxb7). Il fallait retirer la Dame (Dc2, Dd1).'),
+    'Après …c4, la Dame b3 est attaquée par un pion : prendre en b7 par réflexe la perd simplement (…Fxb7).');
+  assert.equal(premierePhrase('Le pion g5 tombe gratuitement. Après 6.Cb5, la menace Cc7+ gagne. Fin.'), 'Le pion g5 tombe gratuitement. Après 6.Cb5, la menace Cc7+ gagne.');
+  assert.equal(premierePhrase('Une seule phrase avec 1.d4 dedans.'), 'Une seule phrase avec 1.d4 dedans.');
+  assert.equal(premierePhrase(''), '');
+});

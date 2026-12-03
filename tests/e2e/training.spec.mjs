@@ -29,13 +29,19 @@ async function move(page, uci) {
 }
 
 
-// Leçon : « Suivant », en répondant juste aux devinettes « À ton avis, quel coup ici ? » (mes coups).
+// Leçon détaillée : « Suivant » (la ligne est montrée coup par coup, sans devinette).
 async function avancer(page) {
-  if (await page.locator('[data-devinette]').count()) {
-    const u = await page.evaluate(() => { const l = window.__coach.training.lesson; return l.steps[l.ply].uci; });
-    await page.click(`[data-devine="${u}"]`);
-  }
   await page.click('[data-step]');
+}
+
+// Leçon simple : répond juste à chacun de mes coups (l'appli joue l'adversaire) jusqu'à l'écran « Bravo ».
+async function finirLecon(page) {
+  for (let i = 0; i < 60 && !(await page.locator('[data-ecran-bravo]').count()); i++) {
+    const u = await page.evaluate(() => window.__coach.training.lesson?.attente?.uci || null);
+    if (u && await page.locator(`[data-ls-choix="${u}"]`).count()) await page.click(`[data-ls-choix="${u}"]`);
+    else await page.waitForTimeout(300);
+  }
+  await expect(page.locator('[data-ecran-bravo]')).toBeVisible({ timeout: 15000 });
 }
 
 test('Entraînement (fiches) : coup du répertoire validé, erreur détectée par Stockfish, réessai', async ({ page }) => {
@@ -240,34 +246,72 @@ test('Accueil Entraînement sur téléphone @mobile : modules et progression lis
   await expect(page.locator('.dash-row').first()).toContainText(/B1\d/);
 });
 
-test('Cours : leçon pas à pas (nom officiel à chaque étape), à retenir, puis pratique guidée avec indice', async ({ page }) => {
+test('Leçon simple : on joue la ligne tout de suite (3 choix, l’appli joue l’adversaire), 2 erreurs → coup montré, écran Bravo', async ({ page }) => {
   await setup(page, { prefs: { rep: 'gd', source: 'fiches' } });
   await page.goto('./#/entrainement');
   await page.click('[data-course="gd"]');
   await expect(page.locator('.course-item.next')).toContainText('Variante orthodoxe');
   await page.click('[data-lesson="gd-orthodoxe"]');
-  // 1. Présentation
+  const ls = page.locator('[data-lecon-simple="gd-orthodoxe"]');
+  await expect(ls).toContainText('Leçon 1');
+  await expect(ls).toContainText('Ta mission');
+  await expect(ls.locator('[data-compte]')).toContainText('Coup 1 / 9');
+  // Pas de présentation ni d'étapes : directement « À toi : quel coup ? » avec 3 choix.
+  await expect(ls.locator('[data-ls-choix]')).toHaveCount(3);
+  const faux = await ls.locator('[data-ls-choix]').evaluateAll((bs) => bs.map((b) => b.dataset.lsChoix).filter((u) => u !== 'd2d4'));
+  await ls.locator(`[data-ls-choix="${faux[0]}"]`).click();
+  await expect(ls.locator('[data-msg]')).toContainText('Pas celui de ta ligne');
+  await expect(ls.locator(`[data-ls-choix="${faux[0]}"]`)).toBeDisabled();
+  await ls.locator(`[data-ls-choix="${faux[1]}"]`).click();
+  // 2 erreurs : la bonne réponse est montrée (bouton entouré, flèche verte), à jouer sur l'échiquier.
+  await expect(ls.locator('[data-ls-choix="d2d4"]')).toHaveClass(/aide/);
+  await expect(ls.locator('.board-arrows line.arrow-best')).toHaveCount(1);
+  await move(page, 'd2d4');
+  await expect(ls.locator('[data-ls-coup="0"]')).toContainText('Ton coup');
+  // L'adversaire répond tout seul, avec sa phrase.
+  await expect(ls.locator('[data-ls-coup="1"]')).toContainText('Il répond', { timeout: 5000 });
+  await expect(ls.locator('[data-compte]')).toContainText('Coup 2 / 9');
+  await finirLecon(page);
+  const fin = page.locator('[data-ecran-bravo]');
+  await expect(fin).toContainText('Leçon terminée !');
+  await expect(fin).toContainText('Tu sais maintenant jouer « Variante orthodoxe');
+  await expect(fin).toContainText('8 coup(s) sur 9 du premier coup');
+  await expect(fin.locator('[data-bravo-retenir]')).toContainText('Le piège à éviter');
+  await expect(fin.locator('[data-bravo-suite]')).toContainText('Ta prochaine étape');
+  const prog = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:progression-v1')));
+  expect(prog.cours['gd-orthodoxe'].n).toBe(1);
+  expect(prog.etoiles['gd-orthodoxe']).toBe(3);
+  await fin.locator('[data-bravo-cours]').click();
+  await expect(page.locator('.course-item', { hasText: 'Variante orthodoxe' })).toContainText('Leçon suivie');
+  await expect(page.locator('[data-etoiles-lecon="gd-orthodoxe"]')).toHaveAttribute('aria-label', '3 étoile(s) sur 3');
+});
+
+test('Leçon détaillée (« En savoir plus ») : nom officiel à chaque étape, à retenir, piège joué coup par coup, puis rejouer la leçon', async ({ page }) => {
+  await setup(page, { prefs: { rep: 'gd', source: 'fiches' } });
+  await page.goto('./#/entrainement');
+  await page.click('[data-course="gd"]');
+  await page.click('[data-lesson="gd-orthodoxe"]');
+  await page.click('[data-lecon-simple] [data-detail]');
+  // 1. Présentation (3 étapes seulement : plus de « À toi » à part)
+  await expect(page.locator('.lesson-stages [data-stage]')).toHaveCount(3);
   await expect(page.locator('[data-panel]')).toContainText('Nom officiel');
   await expect(page.locator('[data-panel]')).toContainText('Défense orthodoxe');
-  // 1re fois : d'abord REGARDER la ligne (sans devinette), puis la rejouer.
-  await expect(page.locator('[data-panel] [data-lesson-mode="regarder"]')).toContainText('regarde');
+  await expect(page.locator('[data-panel] [data-lesson-mode="detail"]')).toContainText('Regarde la ligne');
   await page.click('[data-panel] [data-next]');
-  // 2. Les coups : 2.c4 = « Gambit Dame », 4.Fg5 cloue le Cavalier.
-  for (let i = 0; i < 2; i++) await avancer(page);
-  await page.click('[data-step]');
-  // 2.c4 est mon coup : montré et expliqué tout de suite (passage « regarder »).
+  // 2. Les coups : 2.c4 = « Gambit Dame », 4.Fg5 cloue le Cavalier ; aucune devinette.
+  for (let i = 0; i < 3; i++) await avancer(page);
   await expect(page.locator('[data-devinette]')).toHaveCount(0);
   await expect(page.locator('[data-under]')).toContainText('2. c4');
   await expect(page.locator('[data-name]')).toContainText('Gambit Dame');
   for (let i = 0; i < 4; i++) await avancer(page);
-  if (await page.locator('[data-devinette]').count()) await page.click('[data-devine="c1g5"]');
   await page.locator('[data-under] .en-savoir-plus > summary').click();
   await expect(page.locator('[data-under]')).toContainText('Cloue le Cavalier en f6 sur la Dame en d8');
   await page.click('[data-panel] [data-ply="17"]');
   await page.click('[data-under] [data-next]');
   // 3. À retenir
-  await expect(page.locator('[data-panel]')).toContainText('Cases et pièces clés');
   await expect(page.locator('[data-panel]')).toContainText('Le piège à éviter');
+  await page.locator('[data-panel] [data-lesson-plus] > summary').click();
+  await expect(page.locator('[data-panel]')).toContainText('Cases et pièces clés');
   // Vidéos : horodatage seulement depuis un chapitre publié par l'auteur, affiché.
   await expect(page.locator('[data-panel] a[href*="TSTnJNs9wdw&t=560s"]')).toHaveCount(1);
   await expect(page.locator('[data-panel] .video-chap')).toContainText('s’ouvre à 9:20');
@@ -291,27 +335,10 @@ test('Cours : leçon pas à pas (nom officiel à chaque étape), à retenir, pui
   await expect(card).toContainText('coup 18 / 18');
   await card.locator('[data-drill-quit]').click();
   await expect(card).toHaveCount(0);
+  // Dernier bouton : rejouer la leçon (la leçon simple).
+  await expect(page.locator('[data-panel] [data-next]')).toContainText('Rejouer la leçon');
   await page.click('[data-panel] [data-next]');
-  // 4. Pratique guidée : erreur → indice (case entourée), puis le bon coup.
-  await ours(page, 'd2d4');
-  await ours(page, 'a2a3');
-  await expect(page.locator('#page-entrainement [data-feedback]')).toContainText('Indice');
-  await expect(page.locator('#page-entrainement .sq.hint')).toHaveCount(1);
-  await ours(page, 'c2c4');
-  const line = 'd2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8 g1f3 b8d7 a1c1 c7c6 f1d3 d5c4 d3c4 f6d5'.split(' ');
-  for (let i = 4; i < line.length; i += 2) await ours(page, line[i]);
-  // Une erreur pendant la pratique : bilan, puis fin de la leçon.
-  await expect(page.locator('#page-entrainement [data-recap]')).toContainText('✘ 1 ratée', { timeout: 15000 });
-  await page.click('#page-entrainement [data-recap] [data-end]');
-  // Écran « Bravo » : ce que je sais maintenant, la ligne, et la prochaine étape en gros (jamais seul).
-  const fin = page.locator('[data-ecran-bravo]');
-  await expect(fin).toContainText('Leçon terminée !', { timeout: 15000 });
-  await expect(fin).toContainText('Tu sais maintenant jouer « Variante orthodoxe');
-  await expect(fin.locator('[data-bravo-suite]')).toContainText('Ta prochaine étape');
-  await fin.locator('[data-bravo-cours]').click();
-  await expect(page.locator('.course-item', { hasText: 'Variante orthodoxe' })).toContainText('Leçon suivie');
-  const prog = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:progression-v1')));
-  expect(prog.cours['gd-orthodoxe'].n).toBe(1);
+  await expect(page.locator('[data-lecon-simple="gd-orthodoxe"]')).toBeVisible();
 });
 
 test('Ligne complète (suite Stockfish jusqu’au 15e coup) et rythme Blitz : trop lent = raté, bilan des temps', async ({ page }) => {
@@ -320,6 +347,7 @@ test('Ligne complète (suite Stockfish jusqu’au 15e coup) et rythme Blitz : tr
   // Cours : même longueur que les exercices de la leçon (ligne de la fiche, sans suite Stockfish).
   await page.click('[data-course="gd"]');
   await page.click('[data-lesson="gd-orthodoxe"]');
+  await page.click('[data-lecon-simple] [data-detail]');
   await page.click('[data-panel] [data-next]');
   await expect(page.locator('[data-panel] .m').first()).toBeVisible();
   await expect(page.locator('[data-panel] .m.moteur')).toHaveCount(0);
@@ -403,7 +431,7 @@ test('Ma routine du jour : blocs à cocher (gardés), suivi du soir, théorie pr
   await expect(page.locator('[data-routine-theorie]')).toHaveCount(0);
   await expect(r).toContainText('La révision s’ouvre après ta première leçon');
   await page.click('[data-routine-lecon]');
-  await expect(page.locator('#page-entrainement .lesson, #page-entrainement [data-lesson-view]').first()).toBeVisible();
+  await expect(page.locator('#page-entrainement [data-lecon-simple]')).toBeVisible();
   // Une leçon suivie (non maîtrisée) : révision de cette variante, sans chrono.
   await page.evaluate(() => {
     const p = JSON.parse(localStorage.getItem('coach-echecs:progression-v1') || '{}');
@@ -590,7 +618,7 @@ test('1 clic : état et « Apprendre » depuis le Répertoire, bouton « Continu
   await expect(row.locator('.etat-fiche')).toContainText('Nouvelle');
   await row.locator('[data-entrainer]').click();
   await expect(page).toHaveURL(/#\/entrainement/);
-  await expect(page.locator('[data-panel]')).toContainText('Nom officiel');
+  await expect(page.locator('[data-lecon-simple]')).toContainText('Ta mission');
   // Accueil de l'Entraînement : « Continuer » indique et lance la prochaine étape.
   await page.goto('./#/repertoire');
   await page.goto('./#/entrainement');
@@ -600,7 +628,7 @@ test('1 clic : état et « Apprendre » depuis le Répertoire, bouton « Continu
   // Nouveau venu (aucune leçon terminée) : « Continuer » propose la 1re leçon de son ouverture.
   await expect(suite).toContainText('Ta première leçon');
   await suite.locator('[data-continuer]').click();
-  await expect(page.locator('#page-entrainement .lesson')).toBeVisible();
+  await expect(page.locator('#page-entrainement [data-lecon-simple]')).toBeVisible();
 });
 
 test('Rush réfutations : 3 vies, score, fin de partie et record', async ({ page }) => {
@@ -676,17 +704,19 @@ test('Test de départ : 5 positions, un essai chacune, bilan avec les variantes 
   await expect(page.locator('[data-xp-objectif]')).toContainText(`${d.ok * 5} / 50 XP`);
 });
 
-test('Leçon Caro-Kann : « 💡 Pourquoi ce coup ? » sous l’échiquier, coup par coup', async ({ page }) => {
+test('Leçon Caro-Kann (Noirs) : l’adversaire commence tout seul ; « Pourquoi ce coup ? » sous l’échiquier, coup par coup', async ({ page }) => {
   await setup(page, { prefs: { rep: 'ck', source: 'fiches' } });
   await page.goto('./#/entrainement');
   await page.click('[data-course="ck"]');
   await page.click('[data-lesson="ck-classique"]');
-  await page.click('[data-panel] [data-next]');
-  await page.click('[data-step]'); // 1.e4 (coup adverse : montré tout de suite)
-  await expect(page.locator('[data-pourquoi]')).toContainText('Pourquoi ce coup');
-  await page.click('[data-step]'); // 1…c6 : mon coup, montré et expliqué (1re leçon : on regarde d'abord)
-  await expect(page.locator('[data-devine]')).toHaveCount(0);
-  await expect(page.locator('[data-pourquoi]')).toContainText('prépare …d5');
+  const ls = page.locator('[data-lecon-simple="ck-classique"]');
+  await expect(ls).toContainText('tu as les Noirs');
+  // 1.e4 : joué par l'appli, avec sa phrase ; puis 1…c6, mon coup, expliqué.
+  await expect(ls.locator('[data-ls-coup="0"]')).toContainText('Il répond', { timeout: 5000 });
+  await expect(ls.locator('[data-ls-coup="0"] p')).not.toBeEmpty();
+  await ls.locator('[data-ls-choix="c7c6"]').click();
+  await expect(ls.locator('[data-ls-coup="1"]')).toContainText('prépare …d5');
+  await expect(ls.locator('[data-msg]')).toContainText('Bien vu');
 });
 
 test('Parcours débutant : proposé en haut, étape 1 « Pièce en prise » (5 problèmes réussis), étapes suivantes verrouillées', async ({ page }) => {
@@ -783,38 +813,21 @@ test('Lichess injoignable : pas d’échiquier vide, message clair, réessayer e
   await expect(page.locator('[data-puz-indispo]')).toContainText('ne répond pas'); // toujours bloqué : message à nouveau
 });
 
-test('Leçon ludique : 2 erreurs → le coup est montré ; étoiles en fin de ligne, gardées dans la liste des leçons', async ({ page }) => {
+test('Aide : « ? » de l’Accueil → « Bien démarrer », « Y aller » ouvre le bon écran ; aussi depuis Profil', async ({ page }) => {
   await setup(page, { prefs: { rep: 'gd', source: 'fiches' } });
-  await page.goto('./#/entrainement');
-  await page.click('[data-course="gd"]');
-  await page.click('[data-lesson="gd-orthodoxe"]');
-  await page.click('[data-panel] [data-next]');
-  // Passage « regarder » jusqu'au bout, puis « À toi de rejouer la ligne ».
-  const fin = await page.evaluate(() => window.__coach.training.lesson.steps.length - 1);
-  await page.click(`[data-panel] [data-ply="${fin}"]`);
-  await expect(page.locator('[data-fin-regarder]')).toContainText('Tu as vu toute la ligne');
-  await page.click('[data-rejouer]');
-  await expect(page.locator('[data-rejouer-debut]')).toContainText('À toi de rejouer la ligne');
-  await page.click('[data-step]'); // 1.d4 : à deviner
-  const faux = await page.locator('[data-devine]').evaluateAll((bs) => bs.map((b) => b.dataset.devine).filter((u) => u !== 'd2d4'));
-  await page.click(`[data-devine="${faux[0]}"]`);
-  await expect(page.locator('[data-devine-msg]')).toContainText('Pas tout à fait');
-  await expect(page.locator(`[data-devine="${faux[0]}"]`)).toBeDisabled();
-  await page.click(`[data-devine="${faux[1]}"]`);
-  // 2 erreurs : le coup est montré avec son explication.
-  await expect(page.locator('[data-devinette]')).toHaveCount(0);
-  await expect(page.locator('[data-under]')).toContainText('1. d4');
-  // Le reste juste, jusqu'au bout de la ligne : étoiles.
-  for (let i = 0; i < 40 && !(await page.locator('[data-etoiles]').count()); i++) {
-    if (await page.locator('[data-devinette]').count()) {
-      const u = await page.evaluate(() => { const l = window.__coach.training.lesson; return l.steps[l.ply].uci; });
-      await page.click(`[data-devine="${u}"]`);
-    } else await page.click('[data-step]');
-  }
-  const n = Number(await page.locator('[data-etoiles]').getAttribute('data-etoiles'));
-  expect(n).toBeGreaterThanOrEqual(2);
-  await expect(page.locator('.devine-fin')).toContainText('du premier coup');
-  expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:progression-v1'))).etoiles['gd-orthodoxe']).toBe(n);
-  await page.click('[data-close]');
-  await expect(page.locator('[data-etoiles-lecon="gd-orthodoxe"]')).toHaveAttribute('aria-label', `${n} étoile(s) sur 3`);
+  await page.goto('./#/maison');
+  await page.click('#page-maison [data-m-aide]');
+  const dlg = page.locator('#dlg-aide');
+  await expect(dlg).toBeVisible();
+  await expect(dlg).toContainText('Bien démarrer');
+  await expect(dlg).toContainText('Par où je commence ?');
+  await expect(dlg).toContainText('Autres questions');
+  await dlg.locator('summary', { hasText: 'Comment jouer contre l’ordinateur ?' }).click();
+  await dlg.locator('[data-aide-aller="2"]').click();
+  await expect(dlg).toBeHidden();
+  await expect(page).toHaveURL(/#\/entrainement/);
+  await page.goto('./#/progression');
+  await page.click('#page-progression [data-prog-aide]');
+  await expect(dlg).toContainText('Bien démarrer');
 });
+

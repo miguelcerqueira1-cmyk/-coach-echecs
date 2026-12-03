@@ -1,0 +1,173 @@
+// Leçon simple (2026-12-03, maquette validée par l'utilisatrice : https://claude.ai/artifact/8hdGHpcx4B1iEKVhfuNkSY) :
+// un seul écran, on joue la ligne tout de suite. À chacun de MES coups : 3 choix (ou l'échiquier) ;
+// l'adversaire est joué tout seul par l'appli. Sous l'échiquier, une phrase par coup (« Pourquoi ce coup ? »
+// vérifiés, sinon le commentaire factuel de chess.js). 2 erreurs → la bonne réponse est montrée (flèche verte).
+// Barre de progression ; à la fin, onFini({ entry, bons, total }) → écran « Bravo » (training.js).
+// La leçon détaillée (présentation, à retenir, séquences jouables, vidéos) reste accessible : onDetail.
+import { chargerPourquoi, pourquoi } from './pourquoi.js';
+import { Chess } from '../vendor/chess.js';
+import { Board } from './board.js';
+import { lessonSteps, choixDevinette } from './lesson-core.js';
+import { sons } from './sons.js';
+import { langue } from './i18n.js';
+
+const L = (fr, en) => (langue() === 'en' ? en : fr);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PAUSE = 900; // ms avant la réponse de l'adversaire
+
+export class LeconSimple {
+  // numero : rang de la leçon dans l'ouverture (affiché « Leçon 2 »), ou null.
+  constructor({ el, data, entry, numero = null, onFini, onClose, onDetail = null, pause = PAUSE }) {
+    this.el = el;
+    this.e = entry;
+    this.color = data.repertoires[entry.rep].couleur;
+    this.steps = lessonSteps(entry, this.color, { complet: false });
+    this.total = this.steps.filter((s) => s.ours).length;
+    this.numero = numero;
+    this.onFini = onFini;
+    this.onClose = onClose;
+    this.onDetail = onDetail;
+    this.pause = pause;
+    this.alive = true;
+    this.pq = null;
+    this.layout();
+    // Explications chargées d'abord (au plus 1,5 s d'attente : sinon les commentaires factuels).
+    Promise.race([chargerPourquoi(entry.rep), new Promise((r) => setTimeout(r, 1500))]).then((t) => {
+      if (!this.alive) return;
+      if (t) this.pq = t;
+      this.demarrer();
+    });
+  }
+
+  $(s) { return this.el.querySelector(s); }
+  later(fn, ms) { setTimeout(() => { if (this.alive) fn(); }, ms); }
+
+  layout() {
+    const camp = this.color === 'w' ? L('les Blancs', 'White') : L('les Noirs', 'Black');
+    this.el.innerHTML = `<div class="lecon-simple" data-lecon-simple="${esc(this.e.id)}">
+      <div class="ls-bande">
+        <div class="ls-haut">
+          <button type="button" class="ls-retour" data-close aria-label="${L('Retour', 'Back')}">←</button>
+          <div class="ls-titre"><strong>${esc(this.e.nom)}</strong><span>${this.numero ? L(`Leçon ${this.numero} · `, `Lesson ${this.numero} · `) : ''}${L(`tu as ${camp}`, `you have ${camp}`)}</span></div>
+        </div>
+        <div class="ls-barre" aria-hidden="true"><span data-barre></span></div>
+        <p class="ls-compte" data-compte></p>
+      </div>
+      <div class="ls-feuille">
+        <div class="board-wrap" data-board></div>
+        <div class="ls-bulles" data-bulles></div>
+        <p class="ls-question" data-question hidden>${L('À toi : quel coup ?', 'Your turn: which move?')}</p>
+        <div class="ls-choix" data-choix></div>
+        <p class="ls-msg" data-msg role="status" aria-live="polite"></p>
+        <p class="ls-detail"><button type="button" class="link-btn small" data-detail>${L('Voir la leçon détaillée', 'See the detailed lesson')}</button></p>
+      </div>
+    </div>`;
+    this.board = new Board(this.$('[data-board]'), { piecesUrl: './pieces/', onMove: (mv) => this.repondre(`${mv.from}${mv.to}${mv.promotion || ''}`, true) });
+    this.board.setOrientation(this.color);
+    this.$('[data-close]').addEventListener('click', () => this.fermer(() => this.onClose?.()));
+    const det = this.$('[data-detail]');
+    if (this.onDetail) det.addEventListener('click', () => this.fermer(() => this.onDetail(this.e.id)));
+    else det.parentElement.hidden = true;
+  }
+
+  fermer(fn) {
+    this.alive = false;
+    fn?.();
+  }
+
+  demarrer() {
+    this.chess = new Chess();
+    this.ply = 0;
+    this.bons = 0;
+    this.essais = 0;
+    this.fini = false;
+    this.board.setPosition(this.chess, {});
+    this.board.setArrows([]);
+    this.$('[data-bulles]').innerHTML = `<div class="ls-coup ls-mission"><span class="ls-qui">${L('Ta mission', 'Your mission')}</span><p>${L('Joue cette ligne. À chacun de tes coups, choisis le bon parmi 3 (ou joue-le sur l’échiquier) : l’appli joue l’adversaire.', 'Play this line. At each of your moves, pick the right one from 3 (or play it on the board): the app plays your opponent.')}</p></div>`;
+    this.barre();
+    this.suite(this.steps[0] && !this.steps[0].ours ? this.pause : 0);
+  }
+
+  barre() {
+    const faits = this.steps.slice(0, this.ply).filter((s) => s.ours).length;
+    this.$('[data-barre]').style.width = `${this.total ? (faits / this.total) * 100 : 0}%`;
+    this.$('[data-compte]').textContent = L(`Coup ${Math.min(faits + 1, this.total)} / ${this.total}`, `Move ${Math.min(faits + 1, this.total)} / ${this.total}`);
+  }
+
+  // Coup suivant : le mien → les 3 choix ; celui de l'adversaire → joué tout seul après une courte pause.
+  suite(delai = this.pause) {
+    if (this.ply >= this.steps.length) { this.terminer(); return; }
+    const s = this.steps[this.ply];
+    if (s.ours) { this.proposer(s); return; }
+    this.later(() => { this.jouer(s); this.suite(); }, delai);
+  }
+
+  texte(s) { return pourquoi(this.pq, s.fen, s.uci, langue()) || s.notes[0] || ''; }
+
+  // Joue le coup de la ligne et ajoute sa phrase (mon coup : nouvelle bulle ; sa réponse : à la suite).
+  jouer(s) {
+    const mv = this.chess.move(s.san);
+    this.ply++;
+    this.board.setPosition(this.chess, { lastMove: mv, interactive: false });
+    this.board.setArrows([]);
+    const t = this.texte(s);
+    const bulle = `<div class="ls-coup ${s.ours ? '' : 'lui'}" data-ls-coup="${s.ply}"><span class="ls-qui">${s.ours ? L('Ton coup', 'Your move') : L('Il répond', 'They reply')}</span><b>${esc(s.label)}</b>${s.nom ? `<span class="ls-nom">${L('Tu entres dans : ', 'You are entering: ')}<strong>${esc(s.nom.fr)}</strong></span>` : ''}${t ? `<p>${esc(t)}</p>` : ''}</div>`;
+    const b = this.$('[data-bulles]');
+    if (s.ours) b.innerHTML = bulle; else b.insertAdjacentHTML('beforeend', bulle);
+    this.barre();
+  }
+
+  proposer(s) {
+    this.essais = 0;
+    this.attente = s;
+    const autres = this.pq ? Object.keys(this.pq).filter((k) => k.startsWith(`${s.fen.split(' ').slice(0, 4).join(' ')}|`)).map((k) => k.split('|')[1]) : [];
+    const choix = choixDevinette(s.fen, s.uci, autres);
+    this.$('[data-question]').hidden = false;
+    this.$('[data-choix]').innerHTML = choix.map((x) => `<button type="button" class="devine-btn ls-btn" data-ls-choix="${x.uci}">${esc(x.sanFr)}</button>`).join('');
+    this.$('[data-choix]').querySelectorAll('[data-ls-choix]').forEach((b) => b.addEventListener('click', () => this.repondre(b.dataset.lsChoix, false)));
+    this.board.setPosition(this.chess, { lastMove: this.chess.history({ verbose: true }).at(-1) || null, interactive: true });
+  }
+
+  repondre(uci, surEchiquier) {
+    const s = this.attente;
+    if (!s || this.fini || !this.alive) return;
+    if (uci === s.uci || (uci.slice(0, 4) === s.uci.slice(0, 4) && !s.uci[4])) {
+      if (!this.essais) this.bons++;
+      sons.reussite?.();
+      const msg = this.$('[data-msg]');
+      msg.textContent = this.essais ? L('C’est ça !', 'That’s it!') : L('Bien vu !', 'Well spotted!');
+      msg.className = 'ls-msg ok';
+      this.attente = null;
+      this.$('[data-question]').hidden = true;
+      this.$('[data-choix]').innerHTML = '';
+      this.jouer(s);
+      this.suite();
+      return;
+    }
+    sons.erreur?.();
+    this.essais++;
+    const btn = this.$(`[data-ls-choix="${uci}"]`);
+    if (btn) { btn.disabled = true; btn.classList.add('non'); }
+    if (surEchiquier) this.board.setPosition(this.chess, { lastMove: this.chess.history({ verbose: true }).at(-1) || null, interactive: true });
+    const msg = this.$('[data-msg]');
+    msg.className = 'ls-msg';
+    if (this.essais >= 2) {
+      this.$(`[data-ls-choix="${s.uci}"]`)?.classList.add('aide');
+      this.board.setArrows([{ from: s.uci.slice(0, 2), to: s.uci.slice(2, 4), kind: 'best' }]);
+      msg.textContent = L('C’est celui-ci : la flèche verte le montre sur l’échiquier. Joue-le !', 'It’s this one: the green arrow shows it on the board. Play it!');
+    } else {
+      msg.textContent = L('Pas celui de ta ligne. Encore un essai !', 'Not the one in your line. Try again!');
+      if (surEchiquier && !btn) this.board.flashError(uci.slice(2, 4), L('Pas ce coup-là', 'Not that one'));
+    }
+  }
+
+  terminer() {
+    if (this.fini) return;
+    this.fini = true;
+    this.$('[data-question]').hidden = true;
+    this.$('[data-choix]').innerHTML = '';
+    this.$('[data-barre]').style.width = '100%';
+    this.later(() => { this.alive = false; this.onFini?.({ entry: this.e, bons: this.bons, total: this.total }); }, this.pause);
+  }
+}
+

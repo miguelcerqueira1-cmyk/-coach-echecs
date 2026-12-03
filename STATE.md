@@ -39,6 +39,11 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   `niveaux-v1` (`js/niveaux-core.js`) ; **mat Roi + Tour en bonus** (plus obligatoire, `FINALES_BONUS`).
 - **3 déc. — parcours sans blocage** : une étape « problèmes » passe après 5 problèmes **terminés**, même avec erreur ou
   solution affichée (`parcours-core` compte `n` ; `ok` = du premier coup, pour info) ; messages adaptés (`parcours: true`).
+- **3 déc. — leçons courtes + aide** (retour : « partie 4 pas claire, leçons trop longues ») : leçon simple sur un seul
+  écran (`js/lecon-simple.js`, maquette https://claude.ai/artifact/8hdGHpcx4B1iEKVhfuNkSY) : on joue la ligne tout de
+  suite, 3 choix par coup, l'appli joue l'adversaire, 1 phrase par coup, 2 erreurs → coup montré ; « Bravo » avec le
+  piège à retenir ; la leçon détaillée (`cours.js`, 3 étapes) reste via « En savoir plus ». Aide « Bien démarrer »
+  (7 questions + « Y aller », `aide.js`), bouton « ? » sur l'Accueil et dans Profil.
 - **3 déc. — STATE.md allégé** (ce fichier) ; ancien contenu dans `docs/STATE-historique.md`.
 
 ## Décisions et principes encore valables

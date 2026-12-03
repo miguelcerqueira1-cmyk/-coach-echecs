@@ -1367,6 +1367,7 @@ function bindUi() {
   });
   $('set-aide-btn').addEventListener('click', () => { $('dlg-settings').close(); aide(); });
   $('foot-avis')?.addEventListener('click', () => aide('aide-avis'));
+  window.addEventListener('ouvrir-aide', () => aide()); // bouton « ? » de l'Accueil et de Profil
   $('btn-live').onclick = () => viewAt(state.game.ply);
   $('btn-vues').onclick = async () => {
     const out = $('vues-resultat');

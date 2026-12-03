@@ -1549,3 +1549,41 @@ body[data-page="maison"] .foot { display: none; } /* mentions et liens légaux :
 /* Leçon « regarder, puis rejouer » (2026-12-03) */
 .lesson-rejouer { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--sage, #E3EADF); }
 .lesson-rejouer p { margin: 0 0 8px; }
+
+/* ---------- Leçon simple (lecon-simple.js, 2026-12-03) : bande verte + feuille, un seul écran ---------- */
+.lecon-simple { max-width: 560px; margin: 0 auto; border-radius: 26px; overflow: hidden; background: var(--bande); }
+.ls-bande { color: var(--bande-txt); padding: 14px 16px 18px; display: grid; gap: 10px; }
+.ls-haut { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ls-retour { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(245, 241, 232, .14); color: var(--bande-txt); font-size: 1.15rem; cursor: pointer; }
+.ls-titre { display: grid; min-width: 0; }
+.ls-titre strong { font-family: var(--font-title); font-size: 1.1rem; line-height: 1.2; }
+.ls-titre span { font-size: .8rem; opacity: .8; }
+.ls-barre { height: 8px; border-radius: 99px; background: rgba(245, 241, 232, .2); overflow: hidden; }
+.ls-barre span { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--bande-txt); transition: width .35s; }
+.ls-compte { margin: 0; font-family: var(--font-mono); font-size: .78rem; opacity: .85; font-variant-numeric: tabular-nums; }
+.ls-feuille { background: var(--feuille); color: var(--text); border-radius: 24px 24px 0 0; padding: 16px; display: grid; gap: 12px; }
+.ls-bulles { display: grid; gap: 8px; }
+.ls-coup { display: grid; gap: 3px; padding: 11px 14px; border-radius: 4px 16px 16px 4px; background: var(--sage); border-left: 4px solid var(--accent); }
+.ls-coup.lui { background: transparent; border-left-color: var(--muted); padding-block: 4px; }
+.ls-coup b { font-family: var(--font-mono); font-size: .95rem; }
+.ls-coup p { margin: 0; font-size: .95rem; }
+.ls-qui { font-size: .74rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.ls-nom { font-size: .85rem; }
+.ls-question { margin: 2px 0 0; font-family: var(--font-title); font-size: 1.15rem; font-weight: 700; }
+.ls-choix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ls-choix:empty { display: none; }
+.ls-btn.non { text-decoration: line-through; opacity: .55; }
+.ls-btn.aide { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ls-msg { margin: 0; min-height: 1.3em; font-size: .92rem; color: var(--muted); }
+.ls-msg.ok { color: var(--accent); font-weight: 600; }
+.ls-detail { margin: 0; text-align: center; }
+@media (max-width: 720px) { .lecon-simple { margin: 0 -16px; border-radius: 0; } }
+@media (prefers-reduced-motion: reduce) { .ls-barre span { transition: none; } }
+.bravo-retenir { padding: 12px 14px; border-radius: 4px 16px 16px 4px; background: var(--sage); border-left: 4px solid var(--repere-or, var(--accent)); }
+.bravo-retenir h3 { margin: 0 0 4px; font-size: 1rem; }
+.bravo-retenir p { margin: 0; }
+.m-entete-btns { display: flex; gap: 8px; flex: none; }
+.m-aide { font-family: var(--font-title); font-size: 1.3rem; font-weight: 700; }
+.prog-aide { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.prog-aide p { margin: 0; flex: 1 1 200px; }
+.aide-demarrer .faq .small-btn { margin: 4px 0 6px; }

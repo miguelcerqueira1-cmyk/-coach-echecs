@@ -82,7 +82,8 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/training.js             Page Entraînement : accueil, cours, modules, tableau de progression, anciens modes
   js/training-core.js         Arbre du répertoire, tirage pondéré, verdicts, révision espacée (SM-2 simplifié)
   js/drills.js / drills-core.js  Modules Lignes (+ mode guidé) et Anti-trash ; seuilAutreCoup
-  js/cours.js / lesson-core.js   Leçons : étapes, nomFr (traduction des noms ECO), commentaires factuels, ordre du cours
+  js/lecon-simple.js          Leçon simple (par défaut) : la ligne jouée tout de suite, 3 choix par coup, 1 phrase par coup
+  js/cours.js / lesson-core.js   Leçon détaillée (« En savoir plus ») : étapes, nomFr (noms ECO), commentaires factuels, ordre du cours
   js/progress.js              Progression (lignes, drills, jours, sorties, cours), maîtrise, tableau de bord
   js/games.js / games-core.js Mes parties : formats, sortie de répertoire, analyse, bilan, rapport détaillé
   js/storage.js               localStorage (partie, réglages, secrets locaux)
@@ -106,7 +107,7 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/conseiller-core.js       Conseiller « Je ne sais pas quoi jouer » (3 réponses → 1 ouverture par situation)
   js/parcours-core.js         Parcours débutant 0 → 1200 (9 étapes, déblocage, gratuit) ; affiché par training.js
   js/objectif-core.js, js/rappels-core.js / rappels.js  Objectif de cote et rappel quotidien (Ma progression ; sw.js : periodicsync)
-  js/defi.js / defi-core.js, js/partage.js  Défi partagé par lien (#/defi/<fiche>/<p|g>), partage ; avis dans aide.js
+  js/defi.js / defi-core.js, js/partage.js  Défi partagé par lien (#/defi/<fiche>/<p|g>), partage ; aide.js : « Bien démarrer » (événement `ouvrir-aide`), FAQ, avis
   pieces/                     SVG « Celtic » (Maurizio Monge, MIT, LICENSE.txt) ; vendor/ et engine/ GÉNÉRÉS (postinstall)
 worker/src/                   Cloudflare Worker (API Claude, relais explorer) : index.js, prompt.js
 scripts/                      vendor, build (→ dist/), pages-publiques (débranché, voir STATE.md), serve, icons, repertoire (ECO + noms par coup → JSON),

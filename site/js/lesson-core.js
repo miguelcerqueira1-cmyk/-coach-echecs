@@ -376,3 +376,16 @@ export function courseOrder(entries, rep) {
     .sort((a, b) => (rank[a.e.badge] ?? 3) - (rank[b.e.badge] ?? 3) || fams.indexOf(a.e.famille) - fams.indexOf(b.e.famille) || a.i - b.i)
     .map((x) => x.e);
 }
+
+// Première phrase d'un texte (piège / punition, « À retenir » de l'écran de fin de leçon) : coupe après
+// « . », « ! » ou « ? » suivi d'une majuscule, sans couper « 1.d4 » ni « …Fxb7) ». Phrase trop courte pour se
+// comprendre seule (moins de 60 caractères) : les deux premières.
+export function premierePhrase(t) {
+  const txt = String(t || '');
+  const coupe = (x) => x.match(/^(.+?[.!?])\s+(?=[A-ZÀ-ÖØ-Þ])/)?.[1] || null;
+  const p1 = coupe(txt);
+  if (!p1) return txt;
+  if (p1.length >= 60) return p1;
+  const reste = txt.slice(p1.length).trim();
+  return `${p1} ${coupe(reste) || reste}`;
+}

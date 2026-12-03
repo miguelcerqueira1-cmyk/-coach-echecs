@@ -10,6 +10,9 @@
 // l'ouverture ; à la PREMIÈRE leçon d'une fiche, la ligne est d'abord montrée coup par coup avec ses
 // explications (aucune devinette), puis « À toi de rejouer la ligne » : les devinettes et les étoiles.
 // Leçon déjà suivie : directement les devinettes.
+// Leçon simple (2026-12-03) : la leçon de tous les jours est lecon-simple.js (un seul écran). Cette vue devient
+// la « leçon détaillée » (« En savoir plus », comparaison avec mes parties) : passe 'detail' (la ligne montrée
+// coup par coup, sans devinette), 3 étapes ; le dernier bouton relance la leçon simple (onRejouer).
 import { chargerPourquoi, pourquoi } from './pourquoi.js';
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
@@ -25,12 +28,13 @@ const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const toObj = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
-const STAGES = () => [L('Présentation', 'Overview'), L('Les coups', 'The moves'), L('À retenir', 'Key points'), L('À toi', 'Your turn')];
+const STAGES = () => [L('Présentation', 'Overview'), L('Les coups', 'The moves'), L('À retenir', 'Key points')];
 const BADGE = () => ({ theorie: L('Théorie', 'Theory'), piege: L('Piège Blitz', 'Blitz trap'), loufoque: L('Coup loufoque', 'Offbeat move') });
 
 export class LessonView {
   // mesParties : mes vraies parties dans cette variante (coups gardés), pour la comparaison.
-  constructor({ el, data, entry, onPractice, onClose, complet = false, mesParties = [], cmpGameId = null }) {
+  constructor({ el, data, entry, onPractice = null, onRejouer = null, onClose, complet = false, mesParties = [], cmpGameId = null }) {
+    this.onRejouer = onRejouer;
     this.mesParties = mesParties;
     this.cmp = null; // { idx, vue: 'theorie' | 'partie' } : comparaison avec une de mes parties
     this.cmpGameId = cmpGameId; // ouverture directe sur la comparaison avec cette partie
@@ -52,7 +56,7 @@ export class LessonView {
     this.bons = 0; // trouvés du premier coup
     this.bravo = null; // ply qui vient d'être trouvé (petite animation « Bien vu ! »)
     // 'regarder' (1re fois : la ligne montrée, sans devinette) puis 'rejouer' (devinettes, étoiles).
-    this.passe = loadProgress().cours?.[entry.id] ? 'rejouer' : 'regarder';
+    this.passe = 'detail';
     chargerPourquoi(entry.rep).then((t) => { if (t && this.alive) { this.pq = t; if (this.stage === 1) this.render(); } });
     this.layout();
     // Ouverture directe depuis « Mes parties dans cette variante » : étape « Les coups », sur l'écart.
@@ -165,10 +169,12 @@ export class LessonView {
         <h3>${L('La structure', 'The structure')}</h3><p>${esc(e.structure)}</p>
         <p class="muted small">${L(`La position finale de la ligne est affichée. Étape suivante : la ligne coup par coup (${this.steps.length} coups, Blancs et Noirs), avec le nom de l’ouverture qui se précise à chaque coup${this.steps.length > this.nFiche ? ` (les ${this.nFiche} de la fiche, puis la suite conseillée par Stockfish jusqu’au ${Math.ceil(this.steps.length / 2)}e coup)` : ''}.`, `The final position of the line is shown. Next step: the ${this.steps.length} half-moves, one by one, with the opening name getting more precise at each move${this.steps.length > this.nFiche ? ` (the ${this.nFiche} of the line, then the continuation recommended by Stockfish up to move ${Math.ceil(this.steps.length / 2)})` : ''}.`)}</p>
         </details>
-        <p class="small" data-lesson-mode="${this.passe}">${this.passe === 'regarder'
+        <p class="small" data-lesson-mode="${this.passe}">${this.passe === 'detail'
+          ? L('Regarde la ligne coup par coup, avec l’explication de chaque coup, puis ce qu’il faut retenir.', 'Watch the line move by move, with each move explained, then the key points.')
+          : this.passe === 'regarder'
           ? L('D’abord, <strong>regarde</strong> la ligne coup par coup, avec l’explication de chaque coup. Ensuite, <strong>à toi de la rejouer</strong> : à chacun de tes coups, tu choisiras parmi 3 coups.', 'First, <strong>watch</strong> the line move by move, with each move explained. Then <strong>replay it yourself</strong>: at each of your moves, you will pick from 3 moves.')
           : L(`À chacun de tes coups, tu devineras d’abord : « À ton avis, quel coup ici ? » (${this.nbDevinettes()} coups).`, `At each of your moves, you will guess first: “What would you play here?” (${this.nbDevinettes()} moves).`)}</p>
-        <div class="actions"><button type="button" class="primary" data-next>${this.passe === 'regarder' ? L('Regarder la ligne →', 'Watch the line →') : L('Commencer la ligne →', 'Start the line →')}</button></div>`;
+        <div class="actions"><button type="button" class="primary" data-next>${this.passe !== 'rejouer' ? L('Regarder la ligne →', 'Watch the line →') : L('Commencer la ligne →', 'Start the line →')}</button></div>`;
       panel.querySelector('[data-next]').addEventListener('click', () => { this.ply = -1; this.go(1); });
       return;
     }
@@ -239,9 +245,9 @@ export class LessonView {
     panel.innerHTML = `<h2>${L('À retenir', 'Key points')}</h2>
       ${claims}
       ${claims ? `<details class="en-savoir-plus lesson-plus" data-lesson-plus ${this.plusOuvert ? 'open' : ''}><summary>${L('En savoir plus : cases clés, échanges, vidéos', 'Learn more: key squares, exchanges, videos')}</summary>${plus}</details>` : plus}
-      <div class="actions"><button type="button" class="primary" data-next>${L('À toi de jouer la ligne →', 'Your turn to play the line →')}</button></div>`;
+      <div class="actions"><button type="button" class="primary" data-next>${this.onRejouer ? L('Rejouer la leçon ▶', 'Replay the lesson ▶') : L('À toi de jouer la ligne →', 'Your turn to play the line →')}</button></div>`;
     panel.querySelector('[data-lesson-plus]')?.addEventListener('toggle', (ev) => { this.plusOuvert = ev.currentTarget.open; });
-    panel.querySelector('[data-next]').addEventListener('click', () => this.go(3));
+    panel.querySelector('[data-next]').addEventListener('click', () => { if (this.onRejouer) { this.alive = false; clearInterval(this.timer); this.onRejouer(this.e.id); } else this.go(3); });
     panel.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => { this.drill = null; this.el.querySelector('[data-under]').innerHTML = ''; this.showClaim(e[b.dataset.show]); }));
     panel.querySelectorAll('[data-drill]').forEach((b) => b.addEventListener('click', () => this.startDrill(b.dataset.drill)));
   }

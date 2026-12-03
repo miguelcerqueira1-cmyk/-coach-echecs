@@ -55,7 +55,7 @@ test('formule gratuite : marque, 3 variantes ouvertes, contenu Pro verrouillé, 
   await expect(page.locator('.course-item [data-lesson]').first()).toHaveAttribute('data-lesson', 'gd-orthodoxe');
   await expect(page.locator('[data-lesson="gd-tarrasch"]')).toHaveText('🔒 Pro');
   await page.click('[data-lesson="gd-orthodoxe"]');
-  await expect(page.locator('[data-panel]')).toContainText('Nom officiel');
+  await expect(page.locator('[data-lecon-simple="gd-orthodoxe"]')).toContainText('Ta mission');
 });
 
 test('formule Pro : badge Pro, bouton d’achat masqué, toutes les fiches ouvertes', async ({ page }) => {

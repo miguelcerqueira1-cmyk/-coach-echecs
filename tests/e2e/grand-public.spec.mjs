@@ -112,7 +112,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await tour.locator('[data-tour-suivant]').click();
   await expect(tour).toHaveCount(0);
   await expect(page).toHaveURL(/#\/entrainement$/);
-  await expect(page.locator('#page-entrainement .lesson')).toContainText('Système de Londres');
+  await expect(page.locator('#page-entrainement [data-lecon-simple]')).toContainText('Système de Londres');
   // Accueil : « Ta prochaine étape » montre la leçon à faire.
   await page.goto('./#/maison');
   await expect(page.locator('[data-m-suite]')).toContainText('Ta prochaine étape');
@@ -319,7 +319,8 @@ test('Aide : questions fréquentes, signaler un problème (message préparé, di
   await page.click('#set-aide-btn');
   const dlg = page.locator('#dlg-aide');
   await expect(dlg).toBeVisible();
-  await expect(dlg.locator('.faq')).toHaveCount(13);
+  await expect(dlg.locator('.aide-demarrer .faq')).toHaveCount(7);
+  await expect(dlg.locator('.faq')).toHaveCount(20);
   await expect(dlg).toContainText('application indépendante');
   await dlg.locator('.faq summary', { hasText: 'installer' }).click();
   await expect(dlg).toContainText('Sur l’écran d’accueil');
@@ -580,7 +581,7 @@ test('Je découvre : depuis l’Accueil de l’appli, « Apprendre » ouvre la l
   await d.locator('[data-dec-coup="c7c6"]').click();
   await d.locator('[data-dec-apprendre]').first().click();
   await expect(page).toHaveURL(/#\/entrainement/);
-  await expect(page.locator('#page-entrainement [data-lesson-view], #page-entrainement .lesson').first()).toBeVisible();
+  await expect(page.locator('#page-entrainement [data-lecon-simple]')).toBeVisible();
 });
 
 test('premier lancement : « Tu connais les règles ? », non → leçons gratuites de Lichess, puis continuer', async ({ page }) => {

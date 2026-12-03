@@ -4,7 +4,22 @@
 // personnelle : page, version, navigateur, taille d'écran, état du moteur.
 
 import { langue } from './i18n.js';
+import { demanderEntrainement } from './demande-entrainement.js';
+import { aChoisi } from './mon-repertoire.js';
+import { openPaywall } from './pro.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
+
+// « Bien démarrer » (2026-12-03, maquette validée) : les questions d'un nouveau joueur, réponse en 2 lignes
+// et un bouton « Y aller » qui ouvre le bon écran. [question, réponse, libellé du bouton, action].
+export const DEMARRER = [
+  [L('Par où je commence ?', 'Where do I start?'), L('Sur l’Accueil, touche le gros bouton vert « Ta prochaine étape ». Chaque jour, l’appli te dit quoi faire : une leçon, des problèmes ou une partie.', 'On Home, tap the big green “Your next step” button. Every day, the app tells you what to do: a lesson, puzzles or a game.'), L('Y aller', 'Go'), () => (aChoisi() ? demanderEntrainement({ type: 'continuer' }) : (location.hash = '#/ouvertures'))],
+  [L('Où sont mes leçons ?', 'Where are my lessons?'), L('Onglet « S’entraîner » → « Apprendre » : tes ouvertures, et pour chacune ses leçons dans l’ordre.', '“Practice” tab → “Learn”: your openings, and for each one its lessons in order.'), L('Y aller', 'Go'), () => demanderEntrainement({ type: 'zone', zone: 'apprendre' })],
+  [L('Comment jouer contre l’ordinateur ?', 'How do I play against the computer?'), L('Accueil → « Jouer contre l’ordinateur ». Choisis Facile, Moyen ou Difficile. La partie commence par ton ouverture, puis tu continues comme tu veux.', 'Home → “Play against the computer”. Pick Easy, Medium or Hard. The game starts with your opening, then you carry on as you like.'), L('Y aller', 'Go'), () => { location.hash = '#/entrainement/jouer'; }],
+  [L('Où faire des problèmes ?', 'Where can I solve puzzles?'), L('Onglet « S’entraîner » → « Plus » : problèmes par thème, finales et parcours débutant. Tu règles le niveau, de Très facile à Très difficile.', '“Practice” tab → “More”: puzzles by theme, endgames and the beginner path. You set the level, from Very easy to Very hard.'), L('Y aller', 'Go'), () => demanderEntrainement({ type: 'zone', zone: 'plus' })],
+  [L('Comment voir mes parties Lichess ou Chess.com ?', 'How do I see my Lichess or Chess.com games?'), L('Onglet « Mes parties » : connecte-toi à Lichess ou tape ton pseudo Chess.com, puis « Charger ». L’appli te montre où tu es sorti de ta ligne.', '“My games” tab: sign in to Lichess or type your Chess.com username, then “Load”. The app shows where you left your line.'), L('Y aller', 'Go'), () => { location.hash = '#/parties'; }],
+  [L('Je veux changer d’ouverture', 'I want to change openings'), L('« Modifier mes ouvertures » : tu peux en choisir d’autres à tout moment, ta progression est gardée.', '“Change my openings”: you can pick others at any time, your progress is kept.'), L('Y aller', 'Go'), () => { location.hash = '#/ouvertures'; }],
+  [L('C’est gratuit ?', 'Is it free?'), L('Oui pour commencer : 3 leçons par ouverture, le parcours débutant, des problèmes et l’ordinateur. Pro débloque toutes les leçons, en un seul paiement.', 'Yes to start: 3 lessons per opening, the beginner path, puzzles and the computer. Pro unlocks every lesson, with a single payment.'), L('Voir Pro', 'See Pro'), () => openPaywall({ boutique: true })],
+];
 
 export const FAQ = [
   [L('Comment installer l’appli sur mon téléphone ?', 'How do I install the app on my phone?'), L('iPhone : ouvre le site dans Safari, touche le bouton Partager puis « Sur l’écran d’accueil ». Android : dans Chrome, menu ⋮ puis « Installer l’application ». L’appli s’ouvre ensuite comme les autres, même hors connexion pour l’essentiel. Le guide illustré est dans ⚙ Réglages → « 📲 Comment installer l’appli ».', 'iPhone: open the site in Safari, tap the Share button, then “Add to Home Screen”. Android: in Chrome, menu ⋮ then “Install app”. The app then opens like any other, mostly even offline. The illustrated guide is in ⚙ Settings → “📲 How to install the app”.')],
@@ -46,7 +61,9 @@ export function ouvrirAide({ supportEmail = '', infos = () => ({}), section = ''
     ? `<p>${L('Une question ? Écris-nous :', 'A question? Write to us:')} <a href="mailto:${esc(supportEmail)}">${esc(supportEmail)}</a></p>`
     : `<p class="muted small">${L('L’adresse de contact sera publiée ici très bientôt. En attendant, le formulaire ci-dessous prépare ton message à copier.', 'The contact address will be published here very soon. Meanwhile, the form below prepares your message to copy.')}</p>`;
   dlg.querySelector('[data-aide-corps]').innerHTML = `
-    <h3>${L('Questions fréquentes', 'Frequently asked questions')}</h3>
+    <h3>${L('Bien démarrer', 'Getting started')}</h3>
+    <div class="aide-demarrer">${DEMARRER.map(([q, r, b], i) => `<details class="faq" ${i ? '' : 'open'}><summary>${esc(q)}</summary><p>${esc(r)}</p><button type="button" class="primary small-btn" data-aide-aller="${i}">${esc(b)}</button></details>`).join('')}</div>
+    <h3>${L('Autres questions', 'Other questions')}</h3>
     ${FAQ.map(([q, r]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('')}
     <h3>${L('Contact', 'Contact')}</h3>${contact}
     <h3 id="aide-avis">⭐ ${L('Donne ton avis', 'Give your opinion')}</h3>
@@ -60,6 +77,7 @@ export function ouvrirAide({ supportEmail = '', infos = () => ({}), section = ''
     <p class="muted tiny">${L('Un petit diagnostic est joint (page, version, navigateur, écran) : aucune donnée personnelle, ni tes parties ni ta progression.', 'A short diagnostic is attached (page, version, browser, screen): no personal data, neither your games nor your progress.')}</p>
     <div class="dlg-actions left"><button type="button" class="primary" data-bug-envoyer>${/@/.test(supportEmail) ? L('Envoyer par e-mail', 'Send by e-mail') : L('Copier le message', 'Copy the message')}</button></div>
     <p class="small" data-bug-msg role="status"></p>`;
+  dlg.querySelectorAll('[data-aide-aller]').forEach((b) => b.addEventListener('click', () => { dlg.close(); DEMARRER[Number(b.dataset.aideAller)][3](); }));
   let note = 0;
   dlg.querySelectorAll('[data-avis-note]').forEach((b) => b.addEventListener('click', () => {
     note = Number(b.dataset.avisNote);

@@ -257,6 +257,7 @@ export class ProgressionPage {
   render() {
     this.el.innerHTML = `<div class="progression">
       <section class="card" data-prog-points>${this.pointsHtml()}</section>
+      <section class="card prog-aide"><p class="small">${L('Une question sur l’appli ? Où trouver tes leçons, les problèmes, tes parties…', 'A question about the app? Where to find your lessons, puzzles, games…')}</p><button type="button" class="small-btn" data-prog-aide>${L('? Aide', '? Help')}</button></section>
       <section class="card"><h2>📈 ${L('Ma progression', 'My progress')}</h2>
         <p class="small muted">${L('Tes classements, ta routine et ton entraînement au même endroit. Chiffres tirés de Lichess, de Chess.com et de ce que tu as fait dans l’appli : rien n’est estimé.', 'Your ratings, your routine and your training in one place. Figures taken from Lichess, Chess.com and what you did in the app: nothing is estimated.')}</p>
         <div class="chips" role="group" aria-label="${L('Période des courbes', 'Curve period')}">${PERIODES.map(([k, l]) => `<button type="button" class="chip" data-periode="${k}" aria-pressed="${String(Number(k) === this.periode)}">${l}</button>`).join('')}</div>
@@ -269,6 +270,7 @@ export class ProgressionPage {
       <section class="card" data-prog-entrainement><h3>🎯 ${L('Mon entraînement', 'My training')}</h3>${this.entrainementHtml()}</section>
     </div>`;
     this.el.querySelectorAll('[data-periode]').forEach((b) => b.addEventListener('click', () => { this.periode = Number(b.dataset.periode); this.render(); }));
+    this.el.querySelector('[data-prog-aide]')?.addEventListener('click', () => window.dispatchEvent(new CustomEvent('ouvrir-aide')));
     this.el.querySelector('[data-objectif]')?.addEventListener('change', (ev) => {
       const d = initXp(loadProgress());
       d.objectif = Number(ev.target.value) || 50;

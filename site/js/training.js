@@ -31,9 +31,10 @@ const FINALES = FINALES_FR.map((f) => (langue() === 'en' && f.en ? { ...f, ...f.
 import { THEMES_PROBLEMES, themeDe, lire as lireProblemes, ecrire as ecrireProblemes, difficultePour, noterProbleme, themesFaibles, signe } from './problemes-core.js';
 import { StockfishGameRunner } from './partie-stockfish.js';
 import { NIVEAUX_SF, nomSimple, lire as lireSF, departDepuis } from './partie-stockfish-core.js';
-import { loadProgress, saveProgress, dashboard, pickFiches, planTheorie, recordLesson, vraiesErreurs, markCorrige, bilanFiches } from './progress.js';
+import { loadProgress, saveProgress, dashboard, pickFiches, planTheorie, recordLesson, recordEtoiles, etoilesPour, vraiesErreurs, markCorrige, bilanFiches } from './progress.js';
 import { LessonView } from './cours.js';
-import { courseOrder, courseOrderFreq } from './lesson-core.js';
+import { LeconSimple } from './lecon-simple.js';
+import { courseOrder, courseOrderFreq, premierePhrase } from './lesson-core.js';
 import { filtrerData, REPERTOIRES, aChoisi } from './mon-repertoire.js';
 import { lireNiveaux, ecrireNiveau, NIVEAUX_PROBLEMES, nomNiveau } from './niveaux-core.js';
 import { meilleurNiveau } from './finales-core.js';
@@ -292,7 +293,7 @@ export class TrainingPage {
   }
 
   // Écran « Bravo » (fin d'une leçon ou d'un premier pas) : jamais seul, la prochaine étape en gros.
-  renderBravo({ titre, texte, entry = null, etoiles = 0, extra = '' }) {
+  renderBravo({ titre, texte, entry = null, etoiles = 0, extra = '', avant = '' }) {
     this.drill = null;
     this.lesson = null;
     this.view = null;
@@ -306,6 +307,7 @@ export class TrainingPage {
       <h2 class="bravo-titre">${esc(titre)}</h2>
       <p class="bravo-texte">${esc(texte)}</p>
       ${entry ? `<p class="bravo-ligne">${esc(this.coupsTexte(entry))}</p>` : ''}
+      ${avant}
       <button type="button" class="m-etape bravo-suite" data-bravo-suite>
         <span class="m-etape-haut"><span class="m-sur">${L('Ta prochaine étape', 'Your next step')}</span><span class="m-go">${svgIcone('fleche')}</span></span>
         <span class="m-etape-titre">${esc(suite.titre || suite.label)}</span>
@@ -695,8 +697,28 @@ export class TrainingPage {
     this.el.querySelectorAll('[data-lesson]').forEach((b) => b.addEventListener('click', () => this.openLesson(b.dataset.lesson)));
   }
 
-  // cmpGameId : ouvrir directement la comparaison avec cette partie (étape « Les coups »).
+  // Leçon : la leçon simple (un seul écran, on joue la ligne tout de suite) ; la leçon détaillée
+  // (présentation, à retenir, séquences jouables, vidéos) au clic, ou depuis « Mes parties » (cmpGameId :
+  // comparaison avec cette partie).
   openLesson(id, { cmpGameId = null } = {}) {
+    const entry = this.data.entries.find((e) => e.id === id);
+    if (!entry) return;
+    if (!canOpenFiche(id)) { openPaywall({ reason: L(`La leçon « ${entry.nom} »`, `The lesson “${entry.nom}”`) }); return; }
+    if (cmpGameId) { this.openLessonDetail(id, { cmpGameId }); return; }
+    this.s = null;
+    this.view = 'cours';
+    this.courseRep = entry.rep;
+    window.scrollTo(0, 0);
+    const rang = courseOrder(this.data.entries, entry.rep).findIndex((e) => e.id === id);
+    this.lesson = new LeconSimple({
+      el: this.el, data: this.data, entry, numero: rang >= 0 ? rang + 1 : null,
+      onClose: () => { this.lesson = null; this.renderSetup(); },
+      onDetail: (fid) => this.openLessonDetail(fid),
+      onFini: ({ bons, total }) => this.finLecon(entry, { bons, total }),
+    });
+  }
+
+  openLessonDetail(id, { cmpGameId = null } = {}) {
     const entry = this.data.entries.find((e) => e.id === id);
     if (!entry) return;
     if (!canOpenFiche(id)) { openPaywall({ reason: L(`La leçon « ${entry.nom} »`, `The lesson “${entry.nom}”`) }); return; }
@@ -708,27 +730,31 @@ export class TrainingPage {
       el: this.el, data: this.data, entry, complet: false, cmpGameId, // la leçon enseigne la ligne de la fiche
       mesParties: ((this.progress || loadProgress()).parties || []).filter((x) => x.ficheId === entry.id && x.san?.length).sort((a, b) => String(b.date).localeCompare(String(a.date))),
       onClose: () => { this.lesson = null; this.renderSetup(); },
-      onPractice: (fid) => this.runDrill('lignes', [fid], {
-        guided: true,
-        preset: { complet: '0' }, // même longueur que la leçon
-        then: () => {
-          const p = loadProgress();
-          recordLesson(p, fid);
-          saveProgress(p);
-          const e2 = this.data.entries.find((e) => e.id === fid);
-          const drill = trashDrill(e2, this.data.repertoires[e2.rep].couleur);
-          // Écran « Bravo » : ce que je sais maintenant, puis la prochaine étape en gros (plus de retour seul à la liste).
-          this.renderBravo({
-            titre: L('Leçon terminée !', 'Lesson completed!'),
-            texte: L(`Tu sais maintenant jouer « ${e2.nom} ». Elle reviendra dans tes révisions pour bien la retenir.`, `You can now play “${e2.nom}”. It will come back in your reviews so you remember it.`),
-            entry: e2,
-            etoiles: (p.etoiles || {})[fid] || 0,
-            extra: drill ? `<p class="small"><button type="button" class="small-btn" data-after-drill="${fid}">${L('⏱ Tester la punition', '⏱ Test the punishment')}</button></p>` : '',
-          });
-          this.el.querySelector('[data-after-drill]')?.addEventListener('click', () => (isPro() ? this.runDrill('trash', [fid], { timeLimit: 20 }) : openPaywall({ reason: L('Le drill de punition', 'The punishment drill') })));
-        },
-      }),
+      onRejouer: (fid) => this.openLesson(fid),
     });
+  }
+
+  // Fin de la leçon simple : leçon suivie, étoiles, puis l'écran « Bravo » (le piège ou la punition en une
+  // phrase, la prochaine étape en gros ; le détail derrière « En savoir plus »).
+  finLecon(e2, { bons, total }) {
+    const fid = e2.id;
+    const p = loadProgress();
+    recordLesson(p, fid);
+    recordEtoiles(p, fid, etoilesPour(bons, total));
+    saveProgress(p);
+    const drill = trashDrill(e2, this.data.repertoires[e2.rep].couleur);
+    const c = e2.piege || e2.punition;
+    const retenir = c ? `<div class="bravo-retenir" data-bravo-retenir><h3>${e2.piege ? L('Le piège à éviter', 'The trap to avoid') : L('La punition à connaître', 'The punishment to know')}</h3><p>${esc(premierePhrase(c.texte))}</p></div>` : '';
+    this.renderBravo({
+      titre: L('Leçon terminée !', 'Lesson completed!'),
+      texte: L(`Tu sais maintenant jouer « ${e2.nom} ». Tu as trouvé ${bons} coup(s) sur ${total} du premier coup.`, `You can now play “${e2.nom}”. You found ${bons} move(s) out of ${total} on the first try.`),
+      entry: e2,
+      etoiles: (p.etoiles || {})[fid] || 0,
+      avant: retenir,
+      extra: `<p class="small"><button type="button" class="small-btn" data-bravo-detail>${L('En savoir plus : le plan, le piège coup par coup, les vidéos', 'Learn more: the plan, the trap move by move, videos')}</button>${drill ? ` <button type="button" class="small-btn" data-after-drill="${fid}">${L('⏱ Tester la punition', '⏱ Test the punishment')}</button>` : ''}</p>`,
+    });
+    this.el.querySelector('[data-bravo-detail]')?.addEventListener('click', () => this.openLessonDetail(fid));
+    this.el.querySelector('[data-after-drill]')?.addEventListener('click', () => (isPro() ? this.runDrill('trash', [fid], { timeLimit: 20 }) : openPaywall({ reason: L('Le drill de punition', 'The punishment drill') })));
   }
 
   // ---------- Test de départ ----------
