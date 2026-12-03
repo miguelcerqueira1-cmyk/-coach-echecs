@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { lireProbleme, verdict, bilan, urlProbleme } from '../../site/js/puzzles-core.js';
+import { lireProbleme, verdict, bilan, urlProbleme, lireLocal, choisirLocal } from '../../site/js/puzzles-core.js';
 import { planTheorie } from '../../site/js/progress.js';
 import { niveauProblemes } from '../../site/js/routine-core.js';
 
@@ -55,4 +55,21 @@ test('niveau des problèmes : très facile par défaut, valeur inconnue ignorée
   assert.equal(niveauProblemes({}), 'easiest');
   assert.equal(niveauProblemes({ niveau: 'easier' }), 'easier');
   assert.equal(niveauProblemes({ niveau: 'expert' }), 'easiest');
+});
+
+test('banque locale : entrée de la base Lichess → problème (coup adverse puis solution)', () => {
+  const e = ['00008', 'r6k/pp2r2p/4Rp1Q/3p4/8/1N1P2R1/PqP2bPP/7K b - - 0 24', 'f2g3 e6e7 b2b1 b3c1 b1c1 h6c1', 800];
+  const p = lireLocal(e);
+  assert.ok(p);
+  assert.equal(p.dernier.lan, 'f2g3');
+  assert.deepEqual(p.solution, ['e6e7', 'b2b1', 'b3c1', 'b1c1', 'h6c1']);
+  assert.equal(p.rating, 800);
+  assert.equal(lireLocal(['x', e[1], 'a1a8 b1b2', 800]), null);
+  // Tranche demandée d'abord, puis la plus proche ; déjà vus exclus ; tout vu → null.
+  const banque = [e, ['0000D', '5rk1/1p3ppp/pq3b2/8/8/1P1Q1N2/P4PPP/3R2K1 w - - 2 27', 'd3d6 f8d8 d6d8 f6d8', 1400]];
+  assert.equal(choisirLocal(banque, 'normal').id, '0000D');
+  assert.equal(choisirLocal(banque, 'easiest').id, '00008');
+  assert.equal(choisirLocal(banque, 'easiest', new Set(['00008'])).id, '0000D');
+  assert.equal(choisirLocal(banque, 'easiest', new Set(['00008', '0000D'])), null);
+  assert.equal(choisirLocal([], 'easiest'), null);
 });

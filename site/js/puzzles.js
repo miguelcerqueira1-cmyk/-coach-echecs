@@ -7,11 +7,23 @@ import { gagner, GAINS } from './succes-core.js';
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
 import { sanFr } from './analysis.js';
-import { urlProbleme, lireProbleme, verdict, bilan, N_PROBLEMES } from './puzzles-core.js';
+import { urlProbleme, lireProbleme, verdict, bilan, N_PROBLEMES, choisirLocal } from './puzzles-core.js';
 import { langue } from './i18n.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Banque locale d'un thème (« mix » pour le mélange), lue une fois ; absente → [] (API Lichess seule).
+const banques = new Map();
+export function chargerBanque(theme) {
+  if (!banques.has(theme)) {
+    banques.set(theme, fetch(`./data/problemes/${encodeURIComponent(theme)}.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => (Array.isArray(j?.problemes) ? j.problemes : []))
+      .catch(() => { banques.delete(theme); return []; }));
+  }
+  return banques.get(theme);
+}
+
 const toObj = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
 
 export class PuzzleRunner {
@@ -30,6 +42,7 @@ export class PuzzleRunner {
     this.n = n;
     this.onDone = onDone;
     this.vus = new Set(vus); // problèmes déjà vus (séance, et historique des problèmes par thème)
+    this.seance = new Set(); // problèmes de cette séance seulement
     this.resultats = [];
     this.alive = true;
     this.layout();
@@ -68,16 +81,32 @@ export class PuzzleRunner {
 
   status(t, cls = '') { const s = this.$('[data-status]'); s.className = `train-status ${cls}`; s.innerHTML = `<span>${t}</span>`; }
 
-  // Un problème Lichess pas encore vu dans la séance (3 essais en cas de doublon).
+  // Un problème pas encore vu : banque locale d'abord (site/data/problemes, aucune requête réseau) ;
+  // API Lichess quand toute la banque du thème a été vue ; Lichess injoignable → un problème de la
+  // banque déjà vu autrefois (mais pas dans cette séance) plutôt qu'un écran d'erreur.
   async charger() {
-    for (let essai = 0; essai < 3; essai++) {
-      const diff = typeof this.difficulty === 'function' ? this.difficulty() : this.difficulty;
-      const r = await this.queue.run(urlProbleme(this.theme.id, diff), { headers: { accept: 'application/json' } });
-      if (!r.res.ok) throw new Error(L(`Lichess : erreur ${r.res.status}`, `Lichess: error ${r.res.status}`));
-      const p = lireProbleme(await r.res.json());
-      if (p && !this.vus.has(p.id)) { this.vus.add(p.id); return p; }
+    const diff = () => (typeof this.difficulty === 'function' ? this.difficulty() : this.difficulty);
+    const banque = await chargerBanque(this.theme.id);
+    const local = (exclus) => {
+      const p = choisirLocal(banque, diff(), exclus);
+      if (p) { this.vus.add(p.id); this.seance.add(p.id); }
+      return p;
+    };
+    const p0 = local(this.vus);
+    if (p0) return p0;
+    try {
+      for (let essai = 0; essai < 3; essai++) {
+        const r = await this.queue.run(urlProbleme(this.theme.id, diff()), { headers: { accept: 'application/json' } });
+        if (!r.res.ok) throw new Error(L(`Lichess : erreur ${r.res.status}`, `Lichess: error ${r.res.status}`));
+        const p = lireProbleme(await r.res.json());
+        if (p && !this.vus.has(p.id)) { this.vus.add(p.id); this.seance.add(p.id); return p; }
+      }
+      throw new Error(L('Lichess n’a pas renvoyé de nouveau problème.', 'Lichess did not return a new puzzle.'));
+    } catch (err) {
+      const p = local(this.seance);
+      if (p) return p;
+      throw err;
     }
-    throw new Error(L('Lichess n’a pas renvoyé de nouveau problème.', 'Lichess did not return a new puzzle.'));
   }
 
   async suivant() {
@@ -223,7 +252,7 @@ export class PuzzleRunner {
     const board = this.$('[data-board]');
     board.hidden = true;
     board.insertAdjacentHTML('afterend', `<div class="errbox puz-indispo" data-puz-indispo>
-      <p>${L('Les problèmes viennent de Lichess, qui ne répond pas en ce moment', 'Puzzles come from Lichess, which isn’t responding right now')}${err?.message ? ` (${esc(err.message)})` : ''}. ${L('Vérifie ta connexion Internet, puis réessaie.', 'Check your Internet connection, then try again.')}</p>
+      <p>${L('Les problèmes viennent de Lichess, qui ne répond pas en ce moment', 'Puzzles come from Lichess, which isn’t responding right now')}${err?.message ? ` (${esc(String(err.message).replace(/\.$/, ''))})` : ''}. ${L('Vérifie ta connexion Internet, puis réessaie.', 'Check your Internet connection, then try again.')}</p>
       <div class="actions"><button type="button" class="primary" data-puz-reessayer>${L('↻ Réessayer', '↻ Try again')}</button>
       <a class="btn-like" href="${esc(this.theme.url)}" target="_blank" rel="noopener">${L(`Faire « ${esc(this.theme.nom)} » sur Lichess ↗`, `Do “${esc(this.theme.nom)}” on Lichess ↗`)}</a></div>
     </div>`);

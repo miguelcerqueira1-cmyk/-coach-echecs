@@ -77,6 +77,9 @@ export class ChoixPage {
   async show() {
     // Point de départ : le choix enregistré, sinon rien de coché (première visite).
     this.sel = new Set(aChoisi() ? choisis() : []);
+    // Premier choix (2026-12-03, demande de l'utilisatrice) : UNE ouverture avec les Blancs et UNE avec les
+    // Noirs, pour ne pas disperser un débutant ; les autres s'ajoutent plus tard (« Modifier mes ouvertures »).
+    this.unique = !aChoisi();
     this.step = 0;
     // Premier lancement (aucun choix d'ouvertures encore) et routine pas encore configurée :
     // étapes « jeu » et « temps » en plus. « Modifier mes ouvertures » ensuite : ouvertures seules.
@@ -125,7 +128,7 @@ export class ChoixPage {
     const c = this.conseil;
     const puce = (q, val, label) => `<button type="button" class="choix-card choix-mini" data-cs="${q}" data-val="${esc(val)}" aria-pressed="${c[q] === val}"><strong>${esc(label)}</strong><span class="choix-check" aria-hidden="true">${c[q] === val ? '✔' : ''}</span></button>`;
     const pret = c.style && c.theorie && c.niveau;
-    const res = pret ? conseiller(c) : null;
+    const res = pret ? conseiller(c, this.unique ? ['blancs', 'contre-e4'] : undefined) : null;
     return `<div class="choix">
       <h2 data-choix-q>${L('Je ne sais pas quoi jouer : 3 questions', 'I don’t know what to play: 3 questions')}</h2>
       <p class="small muted">${L('Réponds, et l’appli te propose une ouverture pour chaque situation. Rien n’est définitif : tu pourras en changer quand tu veux.', 'Answer, and the app suggests one opening for each situation. Nothing is final: you can change whenever you like.')}</p>
@@ -140,7 +143,7 @@ export class ChoixPage {
         <ul class="conseil-liste">${Object.entries(res).map(([g, p]) => `<li data-conseil-groupe="${esc(g)}"><span class="small muted">${esc(SITUATIONS[g] || GROUPES[g].titre)}</span>
           <strong>${p.reps.map((r) => `${REPERTOIRES[r].couleur === 'w' ? '♙' : '♟'} ${esc(REPERTOIRES[r].titre)}`).join(' + ')}</strong>
           <span class="small">${esc(L(...p.texte))}</span></li>`).join('')}</ul>
-        ${Object.keys(res).length < Object.keys(GROUPES).length ? `<p class="small">${L('Pour bien démarrer, 3 ouvertures suffisent. Contre 1.c4 ou 1.Cf3 (plus rares à ton niveau), tu pourras en ajouter plus tard.', 'To get started, 3 openings are enough. Against 1.c4 or 1.Nf3 (rarer at your level), you can add some later.')}</p>` : ''}
+        ${this.unique ? `<p class="small">${L('Pour bien démarrer : une ouverture avec les Blancs, une avec les Noirs. Tu pourras en ajouter d’autres plus tard (par exemple contre 1.d4).', 'To get started: one opening with White, one with Black. You can add more later (for example against 1.d4).')}</p>` : Object.keys(res).length < Object.keys(GROUPES).length ? `<p class="small">${L('Pour bien démarrer, 3 ouvertures suffisent. Contre 1.c4 ou 1.Cf3 (plus rares à ton niveau), tu pourras en ajouter plus tard.', 'To get started, 3 openings are enough. Against 1.c4 or 1.Nf3 (rarer at your level), you can add some later.')}</p>` : ''}
         <p class="small muted">${L('Choisies selon tes réponses parmi les ouvertures de l’appli ; chacune a des fiches gratuites pour essayer.', 'Picked from the app’s openings according to your answers; each has free lines to try.')}</p>
       </section>` : ''}
       <p class="error-text small" data-choix-err role="alert">${esc(this.error)}</p>
@@ -159,13 +162,17 @@ export class ChoixPage {
     }));
     this.el.querySelector('[data-conseil-retour]').addEventListener('click', () => { this.conseil = null; this.render(); window.scrollTo(0, 0); });
     this.el.querySelector('[data-conseil-prendre]')?.addEventListener('click', () => {
-      const res = conseiller(this.conseil);
-      this.sel = new Set(Object.values(res).flatMap((p) => p.reps));
+      const res = conseiller(this.conseil, this.unique ? ['blancs', 'contre-e4'] : undefined);
+      this.sel = new Set(this.unique
+        ? [res.blancs?.reps?.[0], res['contre-e4']?.reps?.[0]].filter(Boolean)
+        : Object.values(res).flatMap((p) => p.reps));
       this.profil.cote ??= this.conseil.niveau; // la cote sert aussi à la routine (premier lancement)
       this.conseil = null;
       this.step = 0;
       this.error = '';
-      this.info = L('✔ Les ouvertures conseillées sont cochées. Vérifie chaque étape : tu peux en ajouter ou en retirer.', '✔ The suggested openings are ticked. Check each step: you can add or remove some.');
+      this.info = this.unique
+        ? L('✔ Les ouvertures conseillées sont cochées : une avec les Blancs, une avec les Noirs. Tu peux en choisir une autre à chaque étape.', '✔ The suggested openings are ticked: one with White, one with Black. You can pick another one at each step.')
+        : L('✔ Les ouvertures conseillées sont cochées. Vérifie chaque étape : tu peux en ajouter ou en retirer.', '✔ The suggested openings are ticked. Check each step: you can add or remove some.');
       this.render();
       window.scrollTo(0, 0);
     });
@@ -217,10 +224,10 @@ export class ChoixPage {
       ${g ? `<button type="button" class="choix-aide" data-conseil-ouvrir>${L('🤔 Je ne sais pas quoi jouer : aide-moi à choisir', '🤔 I don’t know what to play: help me choose')}</button>` : ''}
       ${this.info && g ? `<p class="small choix-info" data-choix-info role="status">${esc(this.info)}</p>` : ''}
       ${g === 'blancs' ? `<h2 data-choix-q>${L('Avec les Blancs, je joue…', 'With White, I play…')}</h2>
-      <p class="small muted">${L('Avec les Blancs, c’est toi qui commences : une ouverture suffit. Un ou plusieurs choix, ou aucun : passe l’étape.', 'With White, you move first: one opening is enough. One or more choices, or none: skip the step.')}</p>
+      <p class="small muted">${this.unique ? L('Avec les Blancs, c’est toi qui commences : choisis <strong>une</strong> ouverture (tu pourras en ajouter d’autres plus tard). Ou aucune : passe l’étape.', 'With White, you move first: choose <strong>one</strong> opening (you can add more later). Or none: skip the step.') : L('Avec les Blancs, c’est toi qui commences : une ouverture suffit. Un ou plusieurs choix, ou aucun : passe l’étape.', 'With White, you move first: one opening is enough. One or more choices, or none: skip the step.')}</p>
       <div class="choix-grid">${parGroupe('blancs').map(card).join('')}</div>` : ''}
       ${g === 'noirs' ? `<h2 data-choix-q>${L('Avec les Noirs, je joue…', 'With Black, I play…')}</h2>
-      <p class="small muted">${L('Avec les Noirs, c’est l’adversaire qui commence, et ta défense dépend de son premier coup. <strong>Choisis une défense dans chacun des deux premiers blocs</strong> pour être prêt dans la plupart des parties.', 'With Black, your opponent moves first, and your defence depends on their first move. <strong>Choose a defence in each of the first two blocks</strong> to be ready in most games.')}</p>
+      <p class="small muted">${this.unique ? L('Avec les Noirs, c’est l’adversaire qui commence, et ta défense dépend de son premier coup. Pour démarrer, choisis <strong>une seule défense</strong> (le plus souvent, contre le pion du roi) ; tu pourras en ajouter une contre l’autre début plus tard.', 'With Black, your opponent moves first, and your defence depends on their first move. To start, choose <strong>a single defence</strong> (usually against the king’s pawn); you can add one against the other start later.') : L('Avec les Noirs, c’est l’adversaire qui commence, et ta défense dépend de son premier coup. <strong>Choisis une défense dans chacun des deux premiers blocs</strong> pour être prêt dans la plupart des parties.', 'With Black, your opponent moves first, and your defence depends on their first move. <strong>Choose a defence in each of the first two blocks</strong> to be ready in most games.')}</p>
       ${BLOCS_NOIRS.map((b) => {
         const corps = `<div class="choix-grid">${parGroupe(b.id).map(card).join('')}</div>`;
         const tete = `${b.coup ? miniPlateau(b.coup) : ''}<span><strong>${esc(b.titre)}</strong><br><span class="small muted">${esc(b.sous)}</span></span>`;
@@ -238,7 +245,12 @@ export class ChoixPage {
     </div>`;
     this.el.querySelectorAll('[data-rep]').forEach((b) => b.addEventListener('click', () => {
       const id = b.dataset.rep;
-      if (this.sel.has(id)) this.sel.delete(id); else this.sel.add(id);
+      if (this.sel.has(id)) this.sel.delete(id);
+      else {
+        // Premier choix : une seule ouverture par couleur (la nouvelle remplace l'ancienne).
+        if (this.unique) for (const x of [...this.sel]) if (REPERTOIRES[x]?.couleur === REPERTOIRES[id]?.couleur) this.sel.delete(x);
+        this.sel.add(id);
+      }
       this.error = '';
       this.render();
     }));

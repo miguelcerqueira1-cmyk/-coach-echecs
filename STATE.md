@@ -70,6 +70,18 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
   10. Questionnaire : badge « Conseillé pour débuter » (`conseillesDebut` : règles du conseiller, niveau 0 et le moins de
      théorie) → Londres, Scandinave, GDR / Contre-Londres, Contre-Anglaise / Contre-Réti.
   Suite possible : refaire un tour « nouveau client » après ses retours.
+- **2026-12-03 — retours de l'utilisatrice (test sur téléphone)**, choix faits avec elle :
+  1. **Questionnaire** : au premier lancement, **une seule ouverture avec les Blancs et une seule avec les Noirs**
+     (cocher une autre remplace la précédente de la même couleur) ; le conseiller ne propose alors que Blancs + contre 1.e4.
+     « Modifier mes ouvertures » ensuite : plusieurs choix, comme avant (`choix.js`, `this.unique`).
+  2. **Leçons « regarder, puis rejouer »** : à la 1re leçon d'une fiche, la ligne est d'abord montrée coup par coup avec
+     les explications (aucune devinette), puis « À toi de rejouer la ligne ▶ » : devinettes à 3 choix et étoiles.
+     Leçon déjà suivie : directement les devinettes (`cours.js`, `this.passe`).
+  3. **Problèmes sans panne** (bug « Mat du couloir », Lichess qui refusait au 3e problème) : **banque locale** extraite de
+     la base de problèmes Lichess (CC0) — `site/data/problemes/<thème>.json`, 26 fichiers, ≈ 420 Ko, 180 problèmes par thème
+     du parcours débutant — fabriquée par `.github/workflows/problemes.yml` (`scripts/problemes-locaux.mjs`). Les problèmes
+     viennent d'abord de la banque (aucune requête, marche hors connexion) ; l'API Lichess ne sert qu'une fois toute la
+     banque du thème vue ; Lichess en panne → problème de la banque déjà vu autrefois plutôt qu'un message d'erreur.
 - **Principes rappelés par l'utilisatrice** : garder la structure de base de l'appli (questionnaire des nouveaux
   joueurs via « Commencer », mêmes écrans et parcours) ; maquettes AVANT tout changement de design ; tout en
   français ET en anglais ; une seule mise en ligne par chantier, après tous les tests.

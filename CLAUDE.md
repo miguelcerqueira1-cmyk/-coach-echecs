@@ -118,6 +118,7 @@ tests/e2e/                    Playwright, vrai Stockfish : app, lichess, elite, 
 .github/workflows/deploy.yml  vérification → tests e2e (image Playwright) → Worker → Pages → contrôle du site publié
 .github/workflows/elite.yml   collecte Élite (≈ toutes les heures, complète le lundi) → branche donnees-elite
 site/data/pourquoi/<rep>.json  « 💡 Pourquoi ce coup ? » d'un répertoire ({ cleCoup: [fr, en] })
+site/data/problemes/<thème>.json  Banque locale de problèmes (base Lichess CC0) : problemes.yml + scripts/problemes-locaux.mjs
 site/data/repertoires/en/<id>.js  Textes anglais des fiches (mêmes ids)
 ```
 

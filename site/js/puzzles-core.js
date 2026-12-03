@@ -54,3 +54,55 @@ export function bilan(resultats) {
   const ok = resultats.filter((r) => r.reussi).length;
   return { total, ok };
 }
+
+// ---------- Banque locale (site/data/problemes/<thème>.json, extraite de la base Lichess CC0) ----------
+// Utilisée d'abord (aucune requête réseau, marche hors connexion) ; l'API Lichess ne sert plus que
+// quand tous les problèmes de la tranche ont déjà été vus.
+// Tranches = paramètre `difficulty` de l'API (même découpage que scripts/problemes-locaux.mjs).
+export const TRANCHES = [['easiest', 400, 950], ['easier', 950, 1300], ['normal', 1300, 1650], ['harder', 1650, 1950], ['hardest', 1950, 2400]];
+const trancheDe = (r) => TRANCHES.findIndex(([, a, b]) => r >= a && r < b);
+
+// Entrée [id, fen avant le coup adverse, coups UCI (coup adverse puis solution), difficulté] → problème.
+export function lireLocal(entree) {
+  if (!Array.isArray(entree)) return null;
+  const [id, fenAvant, coups, rating] = entree;
+  const ucis = String(coups || '').split(' ').filter(Boolean);
+  if (!id || !fenAvant || ucis.length < 2) return null;
+  let c;
+  try { c = new Chess(fenAvant); } catch { return null; }
+  const toObj = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+  let last;
+  try { last = c.move(toObj(ucis[0])); } catch { return null; }
+  const fen = c.fen();
+  const v = new Chess(fen);
+  try { for (const u of ucis.slice(1)) v.move(toObj(u)); } catch { return null; }
+  return {
+    id: String(id),
+    rating: Number(rating) || null,
+    themes: [],
+    fenAvant,
+    dernier: { from: last.from, to: last.to, promotion: last.promotion, san: last.san, lan: last.lan },
+    fen,
+    solution: ucis.slice(1),
+    url: `https://lichess.org/training/${encodeURIComponent(id)}`,
+  };
+}
+
+// Un problème de la banque pour cette difficulté, pas dans `exclus` (ids). Tranche demandée d'abord,
+// puis les tranches voisines (la plus proche d'abord). null si tout a été vu.
+export function choisirLocal(problemes, difficulty = 'easiest', exclus = new Set(), rnd = Math.random) {
+  if (!Array.isArray(problemes) || !problemes.length) return null;
+  const cible = Math.max(0, TRANCHES.findIndex(([n]) => n === difficulty));
+  const ordre = TRANCHES.map((_, i) => i).sort((a, b) => Math.abs(a - cible) - Math.abs(b - cible) || a - b);
+  for (const t of ordre) {
+    const libres = problemes.filter((e) => Array.isArray(e) && trancheDe(Number(e[3])) === t && !exclus.has(String(e[0])));
+    if (libres.length) {
+      // Le moins vu d'abord n'a pas de sens ici (tous libres) : tirage au hasard dans la tranche.
+      for (let essai = 0; essai < 5; essai++) {
+        const p = lireLocal(libres[Math.floor(rnd() * libres.length)]);
+        if (p) return p;
+      }
+    }
+  }
+  return null;
+}

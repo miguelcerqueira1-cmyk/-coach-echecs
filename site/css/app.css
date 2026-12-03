@@ -1545,3 +1545,7 @@ body[data-page="maison"] .foot { display: none; } /* mentions et liens légaux :
 .sf-niveaux { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
 .sf-niveaux .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-contrast); }
 .games-intro { margin-top: 0; }
+
+/* Leçon « regarder, puis rejouer » (2026-12-03) */
+.lesson-rejouer { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--sage, #E3EADF); }
+.lesson-rejouer p { margin: 0 0 8px; }

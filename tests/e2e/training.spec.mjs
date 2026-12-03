@@ -249,14 +249,14 @@ test('Cours : leçon pas à pas (nom officiel à chaque étape), à retenir, pui
   // 1. Présentation
   await expect(page.locator('[data-panel]')).toContainText('Nom officiel');
   await expect(page.locator('[data-panel]')).toContainText('Défense orthodoxe');
+  // 1re fois : d'abord REGARDER la ligne (sans devinette), puis la rejouer.
+  await expect(page.locator('[data-panel] [data-lesson-mode="regarder"]')).toContainText('regarde');
   await page.click('[data-panel] [data-next]');
   // 2. Les coups : 2.c4 = « Gambit Dame », 4.Fg5 cloue le Cavalier.
   for (let i = 0; i < 2; i++) await avancer(page);
   await page.click('[data-step]');
-  // 2.c4 est mon coup : d'abord « À ton avis, quel coup ici ? », puis l'explication.
-  await expect(page.locator('[data-devinette]')).toContainText('À ton avis, quel coup ici ?');
-  await page.click('[data-devine="c2c4"]');
-  await expect(page.locator('[data-bravo]')).toContainText('Bien vu !');
+  // 2.c4 est mon coup : montré et expliqué tout de suite (passage « regarder »).
+  await expect(page.locator('[data-devinette]')).toHaveCount(0);
   await expect(page.locator('[data-under]')).toContainText('2. c4');
   await expect(page.locator('[data-name]')).toContainText('Gambit Dame');
   for (let i = 0; i < 4; i++) await avancer(page);
@@ -435,6 +435,7 @@ test('Routine : 10 problèmes Lichess dans l’appli (dernier coup adverse, coup
   await setup(page);
   const fx = JSON.parse(readFileSync(new URL('../fixtures/puzzle-hanging.json', import.meta.url), 'utf8'));
   let k = 0;
+  await page.route(/\/data\/problemes\//, (r) => r.fulfill({ status: 404, body: '' })); // API Lichess seule (banque locale absente)
   await page.route(/https:\/\/lichess\.org\/api\/puzzle\/next/, (r) => {
     k++;
     r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ...fx, puzzle: { ...fx.puzzle, id: `test${k}` } }) });
@@ -509,6 +510,7 @@ test('Problèmes par thème : thème choisi, difficulté selon le classement, cl
   const fx = JSON.parse(readFileSync(new URL('../fixtures/puzzle-hanging.json', import.meta.url), 'utf8'));
   let k = 0;
   const urls = [];
+  await page.route(/\/data\/problemes\//, (r) => r.fulfill({ status: 404, body: '' })); // API Lichess seule (banque locale absente)
   await page.route(/https:\/\/lichess\.org\/api\/puzzle\/next/, (r) => {
     k++;
     urls.push(r.request().url());
@@ -672,9 +674,8 @@ test('Leçon Caro-Kann : « 💡 Pourquoi ce coup ? » sous l’échiquier, coup
   await page.click('[data-panel] [data-next]');
   await page.click('[data-step]'); // 1.e4 (coup adverse : montré tout de suite)
   await expect(page.locator('[data-pourquoi]')).toContainText('Pourquoi ce coup');
-  await page.click('[data-step]'); // 1…c6 : mon coup, à deviner d'abord
-  await expect(page.locator('[data-devine]')).toHaveCount(3);
-  await page.click('[data-devine="c7c6"]');
+  await page.click('[data-step]'); // 1…c6 : mon coup, montré et expliqué (1re leçon : on regarde d'abord)
+  await expect(page.locator('[data-devine]')).toHaveCount(0);
   await expect(page.locator('[data-pourquoi]')).toContainText('prépare …d5');
 });
 
@@ -683,6 +684,7 @@ test('Parcours débutant : proposé en haut, étape 1 « Pièce en prise » (5 p
   const fx = JSON.parse(readFileSync(new URL('../fixtures/puzzle-hanging.json', import.meta.url), 'utf8'));
   let k = 0;
   const urls = [];
+  await page.route(/\/data\/problemes\//, (r) => r.fulfill({ status: 404, body: '' })); // API Lichess seule (banque locale absente)
   await page.route(/https:\/\/lichess\.org\/api\/puzzle\/next/, (r) => {
     k++;
     urls.push(r.request().url());
@@ -720,8 +722,30 @@ test('Parcours débutant : proposé en haut, étape 1 « Pièce en prise » (5 p
   expect(d.themes.hangingPiece).toEqual({ n: 1, ok: 1 });
 });
 
+test('Mat du couloir sans Lichess : 5 problèmes de la banque locale, aucune requête à l’API', async ({ page }) => {
+  await setup(page); // Lichess bloqué
+  const api = [];
+  page.on('request', (r) => { if (r.url().includes('/api/puzzle/')) api.push(r.url()); });
+  await page.goto('./#/entrainement');
+  await page.evaluate(() => localStorage.setItem('coach-echecs:parcours-v1', JSON.stringify({ propose: true, etapes: { 'en-prise': { ok: 5, n: 5 }, 'mat-1': { ok: 5, n: 5 } } })));
+  await page.reload();
+  await page.locator('.train-hub > [data-parcours] [data-parcours-go="couloir"]').click();
+  const P = page.locator('#page-entrainement [data-puzzles]');
+  await expect(P).toContainText('Mat du couloir');
+  for (let i = 1; i <= 5; i++) {
+    await expect(P.locator('[data-head]')).toContainText(`Problème ${i} / 5`, { timeout: 10000 });
+    await expect(P.locator('[data-status]')).toContainText('Il a joué', { timeout: 10000 });
+    await P.locator('[data-solution]').click();
+    await expect(P.locator('[data-next]')).toBeVisible({ timeout: 15000 });
+    await P.locator('[data-next]').click();
+  }
+  await expect(page.locator('[data-puz-indispo]')).toHaveCount(0);
+  expect(api).toEqual([]);
+});
+
 test('Lichess injoignable : pas d’échiquier vide, message clair, réessayer et lien vers Lichess', async ({ page }) => {
   await setup(page); // Lichess bloqué
+  await page.route(/\/data\/problemes\//, (r) => r.fulfill({ status: 404, body: '' })); // et pas de banque locale
   await page.goto('./#/entrainement');
   await page.evaluate(() => localStorage.setItem('coach-echecs:parcours-v1', JSON.stringify({ propose: true, etapes: {} })));
   await page.reload();
@@ -744,6 +768,12 @@ test('Leçon ludique : 2 erreurs → le coup est montré ; étoiles en fin de li
   await page.click('[data-course="gd"]');
   await page.click('[data-lesson="gd-orthodoxe"]');
   await page.click('[data-panel] [data-next]');
+  // Passage « regarder » jusqu'au bout, puis « À toi de rejouer la ligne ».
+  const fin = await page.evaluate(() => window.__coach.training.lesson.steps.length - 1);
+  await page.click(`[data-panel] [data-ply="${fin}"]`);
+  await expect(page.locator('[data-fin-regarder]')).toContainText('Tu as vu toute la ligne');
+  await page.click('[data-rejouer]');
+  await expect(page.locator('[data-rejouer-debut]')).toContainText('À toi de rejouer la ligne');
   await page.click('[data-step]'); // 1.d4 : à deviner
   const faux = await page.locator('[data-devine]').evaluateAll((bs) => bs.map((b) => b.dataset.devine).filter((u) => u !== 'd2d4'));
   await page.click(`[data-devine="${faux[0]}"]`);

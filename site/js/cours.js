@@ -6,6 +6,10 @@
 // Leçons ludiques (2026-12) : à chacun de MES coups de la fiche, « À ton avis, quel coup ici ? » avant
 // l'explication (3 choix ou l'échiquier ; 2 erreurs → le coup est montré) ; étoiles en fin de ligne
 // (trouvés du premier coup, progress.etoiles) ; une idée par écran, le reste dans « En savoir plus ».
+// « Regarder, puis rejouer » (2026-12-03, demande de l'utilisatrice) : un joueur ne connaît pas encore
+// l'ouverture ; à la PREMIÈRE leçon d'une fiche, la ligne est d'abord montrée coup par coup avec ses
+// explications (aucune devinette), puis « À toi de rejouer la ligne » : les devinettes et les étoiles.
+// Leçon déjà suivie : directement les devinettes.
 import { chargerPourquoi, pourquoi } from './pourquoi.js';
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
@@ -47,6 +51,8 @@ export class LessonView {
     this.essais = {}; // ply → nombre d'essais ratés
     this.bons = 0; // trouvés du premier coup
     this.bravo = null; // ply qui vient d'être trouvé (petite animation « Bien vu ! »)
+    // 'regarder' (1re fois : la ligne montrée, sans devinette) puis 'rejouer' (devinettes, étoiles).
+    this.passe = loadProgress().cours?.[entry.id] ? 'rejouer' : 'regarder';
     chargerPourquoi(entry.rep).then((t) => { if (t && this.alive) { this.pq = t; if (this.stage === 1) this.render(); } });
     this.layout();
     // Ouverture directe depuis « Mes parties dans cette variante » : étape « Les coups », sur l'écart.
@@ -159,8 +165,10 @@ export class LessonView {
         <h3>${L('La structure', 'The structure')}</h3><p>${esc(e.structure)}</p>
         <p class="muted small">${L(`La position finale de la ligne est affichée. Étape suivante : la ligne coup par coup (${this.steps.length} coups, Blancs et Noirs), avec le nom de l’ouverture qui se précise à chaque coup${this.steps.length > this.nFiche ? ` (les ${this.nFiche} de la fiche, puis la suite conseillée par Stockfish jusqu’au ${Math.ceil(this.steps.length / 2)}e coup)` : ''}.`, `The final position of the line is shown. Next step: the ${this.steps.length} half-moves, one by one, with the opening name getting more precise at each move${this.steps.length > this.nFiche ? ` (the ${this.nFiche} of the line, then the continuation recommended by Stockfish up to move ${Math.ceil(this.steps.length / 2)})` : ''}.`)}</p>
         </details>
-        <p class="small">${L(`À chacun de tes coups, tu devineras d’abord : « À ton avis, quel coup ici ? » (${this.nbDevinettes()} coups).`, `At each of your moves, you will guess first: “What would you play here?” (${this.nbDevinettes()} moves).`)}</p>
-        <div class="actions"><button type="button" class="primary" data-next>${L('Commencer la ligne →', 'Start the line →')}</button></div>`;
+        <p class="small" data-lesson-mode="${this.passe}">${this.passe === 'regarder'
+          ? L('D’abord, <strong>regarde</strong> la ligne coup par coup, avec l’explication de chaque coup. Ensuite, <strong>à toi de la rejouer</strong> : à chacun de tes coups, tu choisiras parmi 3 coups.', 'First, <strong>watch</strong> the line move by move, with each move explained. Then <strong>replay it yourself</strong>: at each of your moves, you will pick from 3 moves.')
+          : L(`À chacun de tes coups, tu devineras d’abord : « À ton avis, quel coup ici ? » (${this.nbDevinettes()} coups).`, `At each of your moves, you will guess first: “What would you play here?” (${this.nbDevinettes()} moves).`)}</p>
+        <div class="actions"><button type="button" class="primary" data-next>${this.passe === 'regarder' ? L('Regarder la ligne →', 'Watch the line →') : L('Commencer la ligne →', 'Start the line →')}</button></div>`;
       panel.querySelector('[data-next]').addEventListener('click', () => { this.ply = -1; this.go(1); });
       return;
     }
@@ -172,7 +180,7 @@ export class LessonView {
       this.drawAt(this.ply);
       // Explication juste sous l'échiquier (visible sans défiler sur téléphone) ; à côté : tous les coups.
       if (!s) {
-        under.innerHTML = `<div class="card lesson-step"><h2>${L('Position de départ', 'Starting position')}</h2><p>${me === 'Blancs' ? L('Tu as les Blancs : tu joues le premier coup.', 'You have White: you play the first move.') : L('Tu as les Noirs : l’adversaire commence.', 'You have Black: your opponent starts.')}</p><p class="muted small">${L('Touche « Suivant » pour avancer coup par coup. Flèche verte : ton coup ; orange : celui de l’adversaire.', 'Tap “Next” to go move by move. Green arrow: your move; orange: your opponent’s.')}</p></div>`;
+        under.innerHTML = `<div class="card lesson-step"><h2>${L('Position de départ', 'Starting position')}</h2><p>${me === 'Blancs' ? L('Tu as les Blancs : tu joues le premier coup.', 'You have White: you play the first move.') : L('Tu as les Noirs : l’adversaire commence.', 'You have Black: your opponent starts.')}</p>${this.passe === 'rejouer' ? `<p data-rejouer-debut><strong>${L('À toi de rejouer la ligne !', 'Your turn to replay the line!')}</strong> ${L('À chacun de tes coups, choisis le bon parmi 3.', 'At each of your moves, pick the right one from 3.')}</p>` : ''}<p class="muted small">${L('Touche « Suivant » pour avancer coup par coup. Flèche verte : ton coup ; orange : celui de l’adversaire.', 'Tap “Next” to go move by move. Green arrow: your move; orange: your opponent’s.')}</p></div>`;
       } else {
         const bravo = this.bravo === this.ply;
         this.bravo = null;
@@ -183,8 +191,13 @@ export class LessonView {
           ${this.cmpLigneHtml()}
           ${(() => { const q = !s.moteur && pourquoi(this.pq, s.fen, s.uci, langue()); return q ? `<p class="lesson-pourquoi" data-pourquoi><strong>${L('💡 Pourquoi ce coup ?', '💡 Why this move?')}</strong> ${esc(q)}</p>` : ''; })()}
           ${s.notes.length ? `<details class="en-savoir-plus"><summary>${L('En savoir plus', 'Learn more')}</summary><ul class="lesson-notes">${s.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details>` : ''}
-          ${this.ply === total - 1 ? `${this.finHtml()}<div class="actions"><button type="button" class="primary" data-next>${L('À retenir →', 'Key points →')}</button></div>` : ''}</div>`;
+          ${this.ply === total - 1 ? (this.passe === 'regarder'
+            ? `<div class="lesson-rejouer" data-fin-regarder><p><strong>${L('Tu as vu toute la ligne.', 'You have seen the whole line.')}</strong> ${L('Maintenant, à toi de la rejouer : à chacun de tes coups, choisis parmi 3 coups.', 'Now replay it yourself: at each of your moves, pick from 3 moves.')}</p>
+              <div class="actions"><button type="button" class="primary" data-rejouer>${L('À toi de rejouer la ligne ▶', 'Replay the line yourself ▶')}</button>
+              <button type="button" class="link-btn small" data-next>${L('Passer à « À retenir »', 'Skip to “Key points”')}</button></div></div>`
+            : `${this.finHtml()}<div class="actions"><button type="button" class="primary" data-next>${L('À retenir →', 'Key points →')}</button></div>`) : ''}</div>`;
         under.querySelector('[data-next]')?.addEventListener('click', () => this.go(2));
+        under.querySelector('[data-rejouer]')?.addEventListener('click', () => this.rejouer());
       }
       panel.innerHTML = `<h2>${L('Les coups de la ligne', 'The moves of the line')}</h2><p class="small muted">${L('Touche un coup pour y aller. En vert : tes coups.', 'Tap a move to go there. In green: your moves.')}</p>
         <p class="moves-annot">${this.steps.map((x) => `${x.ply === this.nFiche ? L('<span class="suite-sep small muted" title="Au-delà de la fiche : meilleurs coups de Stockfish">🤖 suite Stockfish :</span> ', '<span class="suite-sep small muted" title="Beyond the line: Stockfish’s best moves">🤖 Stockfish continuation:</span> ') : ''}<button type="button" class="m ${x.ours ? 'mine' : ''} ${x.moteur ? 'moteur' : ''} ${x.ply === this.ply ? 'current' : ''}" data-ply="${x.ply}">${esc(x.label)}</button>`).join(' ')}</p>`;
@@ -355,7 +368,22 @@ export class LessonView {
   }
 
   // ---------- « À ton avis, quel coup ici ? » ----------
-  aDeviner(s) { return s.ours && !s.moteur && !this.cmp; }
+  aDeviner(s) { return this.passe === 'rejouer' && s.ours && !s.moteur && !this.cmp; }
+
+  // Fin du passage « regarder » : la même ligne, depuis le début, avec les devinettes.
+  rejouer() {
+    this.stop();
+    this.passe = 'rejouer';
+    this.revele = new Set();
+    this.essais = {};
+    this.rates = {};
+    this.choix = {};
+    this.bons = 0;
+    this.etoilesNotees = false;
+    this.ply = -1;
+    this.render();
+    this.el.querySelector('[data-board]')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }
   nbDevinettes() { return this.steps.filter((s) => s.ours && !s.moteur).length; }
 
   renderDevinette(s, panel, nav, under) {

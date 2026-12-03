@@ -66,8 +66,10 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await expect(ch.locator('[data-bloc="contre-d4"]')).toContainText('pion devant sa dame');
   await expect(ch.locator('[data-bloc="autres"]')).not.toHaveAttribute('open', '');
   await expect(ch.locator('[data-rep="contre-anglaise"]')).toBeHidden();
-  await choisir(page, ['sicilienne', 'indienne-roi']);
-  await expect(ch.locator('.choix-recap')).toContainText('Système de Londres · Défense sicilienne · Défense indienne du Roi');
+  // Premier choix : UNE défense avec les Noirs (la nouvelle remplace l'ancienne).
+  await choisir(page, ['indienne-roi', 'sicilienne']);
+  await expect(ch.locator('[data-rep="indienne-roi"]')).toHaveAttribute('aria-pressed', 'false');
+  await expect(ch.locator('.choix-recap')).toHaveText(/Système de Londres · Défense sicilienne$/);
   await ch.locator('[data-choix-next]').click();
   // Accueil unique : où et à quelle cadence je joue (au moins un site et une cadence), puis temps et niveau.
   await expect(ch.locator('[data-choix-q]')).toHaveText('Où et à quelle cadence joues-tu ?');
@@ -86,7 +88,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await ch.locator('[data-rt="temps"][data-val="20"]').click();
   await expect(ch.locator('[data-temps-libre]')).toHaveValue('');
   await ch.locator('[data-rt="cote"][data-val="1000-1400"]').click();
-  await expect(ch.locator('.choix-recap')).toContainText('Système de Londres · Défense sicilienne · Défense indienne du Roi · 20 min par jour · Lichess · Blitz');
+  await expect(ch.locator('.choix-recap')).toContainText('Système de Londres · Défense sicilienne · 20 min par jour · Lichess · Blitz');
   await expect(ch.locator('[data-choix-next]')).toHaveText('Créer ma routine et commencer');
   await ch.locator('[data-choix-next]').click();
   // Nouvel utilisateur : visite guidée (6 étapes, une seule fois), la page suit chaque étape.
@@ -128,6 +130,8 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await page.click('#page-maison [data-m-probleme]');
   await expect(page).toHaveURL(/#\/defi\/(lon|sic|kid)-[a-z0-9-]+\/p$/);
   expect(await page.evaluate(() => localStorage.getItem('coach-echecs:visite'))).toBe('faite');
+  // Plus tard (« Modifier mes ouvertures »), une 2e défense ajoutée : l'Indienne du Roi.
+  await page.evaluate((k) => { const d = JSON.parse(localStorage.getItem(k)); d.ids.push('indienne-roi'); localStorage.setItem(k, JSON.stringify(d)); }, KEY);
   await page.goto('./#/repertoire');
   await page.reload();
   await expect(page.locator('.tour-bulle')).toHaveCount(0);
@@ -207,16 +211,16 @@ test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation
   const res = ch.locator('[data-conseil-res]');
   await expect(res.locator('[data-conseil-groupe="blancs"]')).toContainText('Système de Londres');
   await expect(res.locator('[data-conseil-groupe="contre-e4"]')).toContainText('Défense scandinave');
-  await expect(res.locator('[data-conseil-groupe="contre-d4"]')).toContainText('Gambit Dame refusé / Slave (Noirs) + ♟ Contre le Système de Londres');
-  await expect(res.locator('li')).toHaveCount(3); // débutant : 3 ouvertures, pas encore 1.c4 / 1.Cf3
-  await expect(res).toContainText('3 ouvertures suffisent');
+  // Premier choix : une ouverture avec les Blancs, une avec les Noirs.
+  await expect(res.locator('li')).toHaveCount(2);
+  await expect(res).toContainText('une ouverture avec les Blancs, une avec les Noirs');
   await ch.locator('[data-conseil-prendre]').click();
   await expect(ch.locator('[data-choix-q]')).toHaveText('Avec les Blancs, je joue…');
   await expect(ch.locator('[data-choix-info]')).toContainText('Les ouvertures conseillées sont cochées');
   await expect(ch.locator('[data-rep="londres"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(ch.locator('[data-rep="gd"]')).toHaveAttribute('aria-pressed', 'false');
   await ch.locator('[data-choix-next]').click();
-  await expect(ch.locator('.choix-recap')).toContainText('Système de Londres · Défense scandinave · Gambit Dame refusé / Slave (Noirs) · Contre le Système de Londres');
+  await expect(ch.locator('.choix-recap')).toHaveText(/Système de Londres · Défense scandinave$/);
   await expect(ch.locator('.choix-recap')).not.toContainText('Réti');
   // La cote donnée au conseiller est reprise dans l'étape « Mon temps » du premier lancement.
   await ch.locator('[data-choix-next]').click();
@@ -238,7 +242,8 @@ test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation
   await expect(page.locator('.hub-head')).toBeHidden(); // rien fait encore : pas de XP, badges ni compteurs à 0
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:reglages:v1'))).level).toBe('debutant');
   await page.click('.tour-bulle [data-tour-passer]');
-  // « (Noirs) » n'est plus écrit deux fois après « Gambit Dame refusé / Slave (Noirs) ».
+  // « (Noirs) » n'est plus écrit deux fois après « Gambit Dame refusé / Slave (Noirs) » (ajouté plus tard).
+  await page.evaluate((k) => { const d = JSON.parse(localStorage.getItem(k)); d.ids.push('gdr-noirs'); localStorage.setItem(k, JSON.stringify(d)); }, KEY);
   await page.goto('./#/repertoire');
   await expect(page.locator('#page-repertoire')).toContainText('Gambit Dame refusé / Slave (Noirs)');
   await expect(page.locator('#page-repertoire')).not.toContainText('(Noirs) (Noirs)');
