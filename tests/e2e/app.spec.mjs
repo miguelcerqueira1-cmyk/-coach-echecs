@@ -66,7 +66,7 @@ async function ouvrirReglages(page) {
 test('parcours complet @smoke : conseil → coup confirmé → réponse adverse réelle différente → rechargement', async ({ page }) => {
   await setup(page);
   await page.goto('./#/moteur');
-  await expect(page.locator('#engine-pill')).toHaveText('Moteur prêt', { timeout: 60000 });
+  await expect(page.locator('#engine-pill')).toHaveText(/^Prêt/u, { timeout: 60000 });
   let s = await waitAdvice(page);
   expect(s.ply).toBe(0);
   expect(s.depth).toBeGreaterThan(5);
@@ -233,7 +233,7 @@ test('panne du moteur affichée, aucun conseil fabriqué', async ({ page }) => {
   await setup(page);
   await page.route('**/engine/stockfish.wasm*', (r) => r.fulfill({ status: 404, body: '' }));
   await page.goto('./#/moteur');
-  await expect(page.locator('#engine-pill')).toHaveText('Moteur en panne');
+  await expect(page.locator('#engine-pill')).toContainText('Analyse indisponible');
   await expect(page.locator('#advice')).toContainText('Moteur indisponible');
   await expect(page.locator('#advice')).not.toContainText('Coup conseillé');
   await expect(page.locator('.board-arrows line')).toHaveCount(0);
@@ -269,6 +269,7 @@ test('Claude (API simulée) : explication affichée, coup non calculé signalé,
   });
   await page.goto('./#/moteur');
   await expect(page.locator('#coach-pill')).toHaveText('Claude : prêt');
+  await expect(page.locator('#engine-pill')).toHaveText('Prêt · IA', { timeout: 60000 }); // un seul repère : « Prêt · IA » quand Claude répond
   await waitAdvice(page);
   await page.click('#btn-explain');
   await expect(page.locator('#coach .text')).toContainText('est le coup calculé');

@@ -985,21 +985,35 @@ async function autoRestartEngine() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { lastAutoRestart = 0; autoRestartEngine(); } });
 
+// État en haut de l'écran (2026-12-03, maquette https://claude.ai/artifact/Nn1eCbNy9UKMjDBhcAGfPK) : un seul repère
+// stable — « Préparation… 42 % » + fin trait de progression, puis « Prêt » (« Prêt · IA » si Claude répond),
+// ou « Analyse indisponible · Relancer ». Sur téléphone, seul l'état de panne s'affiche.
+let coachPret = false;
+function texteEtat(s = engine) {
+  return s.state === 'ready' ? (coachPret ? L('Prêt · IA', 'Ready · AI') : L('Prêt', 'Ready')) : null;
+}
 function renderEnginePill(s) {
   const el = $('engine-pill');
+  const prog = $('engine-prog');
+  const pct = Math.round((s.progress || 0) * 100);
+  if (prog) {
+    prog.hidden = s.state !== 'loading';
+    prog.style.width = s.state === 'loading' ? `${Math.max(8, s.cached ? 70 : pct)}%` : '0';
+  }
   if (s.state === 'loading') {
-    el.className = 'pill warn';
-    el.textContent = s.cached ? L('Moteur : depuis le cache…', 'Engine: from cache…') : L(`Moteur : chargement ${Math.round((s.progress || 0) * 100)} %`, `Engine: loading ${Math.round((s.progress || 0) * 100)}%`);
-    if (s.total) el.title = L(`Téléchargement unique de ${(s.total / 1e6).toFixed(1)} Mo, puis conservé sur l’appareil.`, `One-time download of ${(s.total / 1e6).toFixed(1)} MB, then kept on the device.`);
+    el.className = 'statut warn';
+    el.textContent = s.cached || !pct ? L('Préparation…', 'Getting ready…') : L(`Préparation… ${pct} %`, `Getting ready… ${pct}%`);
+    el.title = s.total ? L(`Téléchargement unique de ${(s.total / 1e6).toFixed(1)} Mo, puis conservé sur l’appareil.`, `One-time download of ${(s.total / 1e6).toFixed(1)} MB, then kept on the device.`) : '';
   } else if (s.state === 'ready') {
-    el.className = 'pill ok';
-    el.textContent = L('Moteur prêt', 'Engine ready');
-    el.title = `${s.name} — ${s.manifest?.engine || ''}`;
+    el.className = 'statut ok';
+    el.textContent = texteEtat(s);
+    el.title = L(`${s.name} sur cet appareil : fonctionne hors connexion.`, `${s.name} on this device: works offline.`);
     $('engine-info').textContent = L(`Moteur : ${s.name} (${s.manifest?.engine}). Réseau NNUE « lite » intégré (${(s.manifest?.wasmBytes / 1e6).toFixed(1)} Mo) : plus léger que le réseau complet, donc un peu moins fort, mais très au-dessus du niveau humain.`, `Engine: ${s.name} (${s.manifest?.engine}). Built-in “lite” NNUE network (${(s.manifest?.wasmBytes / 1e6).toFixed(1)} MB): lighter than the full network, so slightly weaker, but far above human level.`);
   } else if (s.state === 'error') {
-    el.className = 'pill err';
-    el.textContent = L('Moteur en panne', 'Engine down');
+    el.className = 'statut err';
+    el.innerHTML = `<span class="statut-txt">${esc(L('Analyse indisponible', 'Analysis unavailable'))} · </span><button type="button" class="link-btn" data-relancer>${esc(L('Relancer', 'Restart'))}</button>`;
     el.title = s.message;
+    el.querySelector('[data-relancer]').addEventListener('click', () => { lastAutoRestart = 0; engine.restart().then(() => onPositionChanged('restart')).catch(() => renderAdvice()); });
     engine.lastError = s.message;
     setTimeout(autoRestartEngine, 1500);
     optimal.setEngine('error', null);
@@ -1011,6 +1025,7 @@ function renderEnginePill(s) {
 async function refreshCoachPill() {
   const el = $('coach-pill');
   coach.serverOff = false; // revérifié à chaque appel (adresse ou code changés)
+  coachPret = false;
   const missing = coach.missing();
   if (missing) {
     el.className = 'pill hidden'; // badge discret : masqué tant que Claude n'est pas configuré
@@ -1026,8 +1041,10 @@ async function refreshCoachPill() {
     const hadRelay = state.relay;
     state.relay = !!s.explorerProxy;
     if (state.relay !== hadRelay && state.game) optimal.update(state.game);
-    el.className = 'pill ok';
+    el.className = 'pill hidden';
     el.textContent = L('Claude : prêt', 'Claude: ready');
+    coachPret = true;
+    if (engine.state === 'ready') $('engine-pill').textContent = texteEtat();
     el.title = L(`Modèle ${s.model} · ${s.usedToday}/${s.dailyLimit} appels aujourd’hui`, `Model ${s.model} · ${s.usedToday}/${s.dailyLimit} calls today`);
   } catch (e) {
     if (e.kind === 'unconfigured') {

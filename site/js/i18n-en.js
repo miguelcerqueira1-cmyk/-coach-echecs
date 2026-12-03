@@ -166,6 +166,8 @@ export const EXACT = {
   "Entraînement": "Training",
   "Mes parties": "My games",
   "Moteur prêt": "Engine ready",
+  "Préparation…": "Getting ready…",
+  "État de l’analyse": "Analysis status",
   "Claude : indisponible": "Claude: unavailable",
   "⚡ Passer Pro": "⚡ Go Pro",
   "Passer": "Go",

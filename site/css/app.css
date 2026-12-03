@@ -1674,3 +1674,18 @@ dialog > .dlg-x:focus-visible { outline: 2px solid var(--accent); outline-offset
 @media (prefers-reduced-motion: reduce) {
   .page-entre, .page-entre *, .zone-entre, .routine-item.pop, .routine-item.pop *, .ls-msg.ok, [data-ls-choix], .rep-table tr, .tabs .ico-svg, .toast-bravo { animation: none !important; }
 }
+
+/* État en haut de l'écran : un seul repère stable (maquette https://claude.ai/artifact/Nn1eCbNy9UKMjDBhcAGfPK). */
+@media (max-width: 520px) { .top { position: relative; } }
+.statut { display: inline-flex; align-items: center; gap: .4rem; font-size: .78rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.statut::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+.statut.warn::before { background: var(--warn); }
+.statut.err { color: var(--error); }
+.statut.err::before { background: var(--error); }
+.statut .link-btn { color: var(--error); font-size: inherit; font-weight: 700; padding: 0; }
+.pills .pill.plan:not(.pro), #coach-pill.warn, #coach-pill.ok { display: none; }
+.engine-prog { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--accent); border-radius: 0 3px 3px 0; transition: width .4s ease; pointer-events: none; }
+@media (max-width: 720px) {
+  .pills .statut:not(.err) { display: none; }
+  .statut.err .statut-txt { display: none; }
+}

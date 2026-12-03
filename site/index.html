@@ -62,13 +62,14 @@
       <a href="#/progression" data-page="progression"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Profil</span></a>
     </nav>
     <div class="pills">
-      <span id="engine-pill" class="pill" title="État du moteur Stockfish">Moteur…</span>
+      <span id="engine-pill" class="statut warn" title="État de l’analyse" aria-live="polite">Préparation…</span>
       <span id="coach-pill" class="pill" title="État des explications Claude">Claude…</span>
       <span id="plan-pill" class="pill plan" title="Ta formule">Gratuit</span>
     </div>
     <button id="btn-langue" class="lang-btn" type="button" data-no-i18n title="English / Français">EN</button>
     <button id="btn-pro" class="pro-cta" type="button">⚡ <span class="pro-long">Passer </span>Pro</button>
     <button id="btn-settings" class="icon-btn" type="button" aria-label="Réglages" title="Réglages">⚙</button>
+    <span id="engine-prog" class="engine-prog" hidden aria-hidden="true"></span>
   </header>
 
   <main id="page-moteur" class="layout page">

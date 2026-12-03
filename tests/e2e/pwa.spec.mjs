@@ -66,7 +66,7 @@ test('hors connexion : Moteur (Stockfish), Répertoire et Entraînement après u
   page.on('pageerror', (e) => errors.push(e.message));
   await setup(page);
   await page.goto('./#/moteur');
-  await expect(page.locator('#engine-pill')).toHaveText('Moteur prêt', { timeout: 60000 });
+  await expect(page.locator('#engine-pill')).toHaveText(/^Prêt/u, { timeout: 60000 });
   await swReady(page);
   const names = await page.evaluate(() => caches.keys());
   expect(names.some((n) => n.startsWith('coach-echecs-app-'))).toBe(true);
@@ -87,13 +87,13 @@ test('hors connexion : Moteur (Stockfish), Répertoire et Entraînement après u
   const wasm = [];
   context.on('request', (r) => { if (r.url().includes('.wasm')) wasm.push(r.url()); });
   await page.reload();
-  await expect(page.locator('#engine-pill')).toHaveText('Moteur prêt', { timeout: 60000 });
+  await expect(page.locator('#engine-pill')).toHaveText(/^Prêt/u, { timeout: 60000 });
   expect(wasm).toEqual([]);
 
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('h1')).toHaveText('BlitzRefute');
-  await expect(page.locator('#engine-pill')).toHaveText('Moteur prêt', { timeout: 60000 });
+  await expect(page.locator('#engine-pill')).toHaveText(/^Prêt/u, { timeout: 60000 });
   await waitAdvice(page);
   await expect(page.locator('#advice')).toContainText('Coup conseillé par le moteur');
   await expect(page.locator('.board-arrows line.arrow-best')).toHaveCount(1);

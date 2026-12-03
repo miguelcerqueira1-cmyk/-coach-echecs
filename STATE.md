@@ -59,6 +59,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   = problèmes, Puzzle Rush, partie rapide sur Chess.com, Blitz sur Lichess) ; la cote du questionnaire règle aussi le
   parcours et les problèmes par thème (`problemes-core` `partirDe`) ; animations douces (`router.js` `animerEntree`,
   CSS « Animations douces » en fin d'app.css, bandeau « Bravo » de routine finie), coupées si moins d'animations demandé.
+- **3 déc. — UX nouveau joueur, écran d'analyse** (plan en 3 étapes, maquette étape 1
+  https://claude.ai/artifact/Nn1eCbNy9UKMjDBhcAGfPK) : **étape 1 faite** = un seul repère en haut (« Préparation… x % » +
+  fin trait, puis « Prêt » / « Prêt · IA », panne « Analyse indisponible · Relancer » ; téléphone : rien sauf panne ;
+  badge « Gratuit » masqué). **Étape 2 à faire** (maquette d'abord) : barre d'avantage sous l'échiquier, 3 boutons
+  + « Outils », phrase d'accueil, « Avancé » rangé, messages techniques (CORS) simplifiés, « Aucun coup joué » sur
+  3 lignes. **Étape 3** : ouverture reconnue + « qui prend l'avantage » sur un coup manqué, lisibles et légers.
 - **3 déc. — STATE.md allégé** (ce fichier) ; ancien contenu dans `docs/STATE-historique.md`.
 
 ## Décisions et principes encore valables
