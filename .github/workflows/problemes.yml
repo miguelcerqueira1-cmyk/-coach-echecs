@@ -1,0 +1,47 @@
+name: Banque locale de problèmes
+
+# Extrait de la base de problèmes Lichess (licence CC0) une banque de problèmes par thème
+# (site/data/problemes/<thème>.json), lue par l'appli quand l'API Lichess ne répond pas, et pour le
+# parcours débutant. Relancé à la main, ou quand le script d'extraction change sur une branche de
+# travail ; le résultat est committé sur la même branche (puis publié avec elle, après les tests).
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['scripts/problemes-locaux.mjs', '.github/workflows/problemes.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: problemes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  extraction:
+    name: Base Lichess → site/data/problemes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Extraction
+        run: |
+          sudo apt-get install -y -qq zstd >/dev/null
+          set -o pipefail
+          curl -sSfL https://database.lichess.org/lichess_db_puzzle.csv.zst | zstd -dc | node scripts/problemes-locaux.mjs --out site/data/problemes | tee resume.txt
+          echo "::notice::$(tail -n 1 resume.txt)"
+      - name: Commit sur la branche
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add site/data/problemes
+          if git diff --cached --quiet; then echo "Rien de neuf."; exit 0; fi
+          git commit -q -m "Banque locale de problèmes (base Lichess, CC0)"
+          git push origin HEAD:${GITHUB_REF_NAME}
