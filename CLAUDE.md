@@ -10,6 +10,8 @@ bugs connus sont dans `STATE.md`.** Ne pas recopier de code ici.
    la suite.**
 2. **À chaque nouvelle fonctionnalité, étape terminée ou nouveau projet, mettre à jour `STATE.md`**
    (avancement + suite prévue). Ici, ne garder qu'une courte mention vers `STATE.md`, sans détailler.
+   `STATE.md` reste court (≈ 100 lignes) ; l'historique détaillé est dans `docs/STATE-historique.md` (à lire
+   seulement si besoin).
 
 ## Chantier en cours (détail et prochaine étape : `STATE.md`)
 
