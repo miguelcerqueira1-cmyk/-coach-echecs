@@ -1,5 +1,5 @@
-// Parcours débutant : 9 étapes dans l'ordre, déblocage par la précédente, 5 problèmes réussis du
-// premier coup, 3 finales de mat, ouvertures choisies + 1re leçon ; textes FR + EN.
+// Parcours débutant : 9 étapes dans l'ordre, déblocage par la précédente, 5 problèmes terminés
+// (avec ou sans aide), 3 finales de mat, ouvertures choisies + 1re leçon ; textes FR + EN.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ETAPES, OBJECTIF, FINALES_PARCOURS, FINALES_BONUS, etat, enCours, noter, pourDebutant } from '../../site/js/parcours-core.js';
@@ -14,16 +14,18 @@ test('9 étapes : thèmes Lichess connus, finales existantes et gratuites, texte
   for (const e of ETAPES) for (const t of [e.titre, e.explication, e.retenir]) assert.ok(t && !/%/.test(t));
 });
 
-test('déblocage dans l’ordre ; un problème raté ne compte pas', () => {
+test('déblocage dans l’ordre ; un problème terminé avec de l’aide compte aussi (rien ne bloque)', () => {
   let d = { propose: true, etapes: {} };
   let s = etat(d);
   assert.equal(enCours(s).id, 'en-prise');
   assert.deepEqual(s.map((e) => e.ouverte), [true, false, false, false, false, false, false, false, false]);
   d = noter(d, 'en-prise', false);
-  for (let i = 0; i < OBJECTIF - 1; i++) d = noter(d, 'en-prise', true);
+  d = noter(d, 'en-prise', false);
+  for (let i = 0; i < OBJECTIF - 3; i++) d = noter(d, 'en-prise', true);
   assert.equal(etat(d)[0].ok, OBJECTIF - 1);
+  assert.equal(d.etapes['en-prise'].ok, OBJECTIF - 3); // réussis du premier coup : gardés pour info
   assert.equal(enCours(etat(d)).id, 'en-prise');
-  d = noter(d, 'en-prise', true);
+  d = noter(d, 'en-prise', false);
   assert.equal(enCours(etat(d)).id, 'mat-1');
   // Une étape réussie plus loin ne s'ouvre pas tant que les précédentes ne sont pas faites.
   for (let i = 0; i < OBJECTIF; i++) d = noter(d, 'fourchette', true);

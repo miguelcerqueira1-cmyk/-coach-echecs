@@ -1,6 +1,6 @@
 // Parcours débutant 0 → 1200 (logique pure, testée par node:test) : 9 étapes dans l'ordre, chacune
-// débloquée par la précédente. Étapes « problèmes » : 5 problèmes Lichess du thème réussis du premier
-// coup (pas forcément d'affilée) ; « mats de base » : les mats à deux Tours et à la Dame réussis contre
+// débloquée par la précédente. Étapes « problèmes » : 5 problèmes Lichess du thème terminés, avec ou
+// sans aide (erreur, solution affichée : choix de l'utilisatrice le 2026-12-03, rien ne doit bloquer) ; « mats de base » : les mats à deux Tours et à la Dame réussis contre
 // Stockfish (mat Roi + Tour en bonus) ;
 // « tes ouvertures » : ouvertures choisies et une première leçon suivie. Entièrement gratuit.
 // Les explications sont des définitions et des conseils de méthode, sans aucun chiffre ni statistique
@@ -70,7 +70,7 @@ export function ecrire(d, storage = globalThis.localStorage) {
   try { storage.setItem(KEY, JSON.stringify(d)); } catch { /* stockage plein */ }
 }
 
-// Un problème du parcours : compté seulement s'il est réussi du premier coup.
+// Un problème du parcours : n = terminés (comptent pour l'étape), ok = réussis du premier coup (pour info).
 export function noter(d, id, reussi) {
   const e = { ok: 0, n: 0, ...(d.etapes[id] || {}) };
   e.n++;
@@ -85,7 +85,7 @@ export function etat(d, ctx = {}) {
   return ETAPES.map((e) => {
     let ok;
     let objectif;
-    if (e.type === 'problemes') { ok = Math.min(OBJECTIF, d.etapes[e.id]?.ok || 0); objectif = OBJECTIF; }
+    if (e.type === 'problemes') { ok = Math.min(OBJECTIF, d.etapes[e.id]?.n || 0); objectif = OBJECTIF; }
     else if (e.type === 'finales') { ok = FINALES_PARCOURS.filter((f) => ctx.finales?.[f]?.ok).length; objectif = FINALES_PARCOURS.length; }
     else { ok = (ctx.aChoisi ? 1 : 0) + (ctx.lecons > 0 ? 1 : 0); objectif = 2; }
     const fait = ok >= objectif;

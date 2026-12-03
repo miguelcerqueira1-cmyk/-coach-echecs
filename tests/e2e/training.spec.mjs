@@ -703,7 +703,7 @@ test('Parcours débutant : proposé en haut, étape 1 « Pièce en prise » (5 p
   await page.goto('./#/entrainement');
   // Sans « proposé » : le parcours est dans la section « Plus ».
   await expect(page.locator('.train-hub > [data-parcours]')).toHaveCount(0);
-  await page.evaluate(() => localStorage.setItem('coach-echecs:parcours-v1', JSON.stringify({ propose: true, etapes: { 'en-prise': { ok: 4, n: 6 } } })));
+  await page.evaluate(() => localStorage.setItem('coach-echecs:parcours-v1', JSON.stringify({ propose: true, etapes: { 'en-prise': { ok: 2, n: 4 } } })));
   await page.reload();
   const card = page.locator('.train-hub > [data-parcours]');
   await expect(card).toBeVisible();
@@ -755,9 +755,12 @@ test('Mat du couloir sans Lichess : 5 problèmes de la banque locale, aucune req
     await expect(P.locator('[data-status]')).toContainText('Il a joué', { timeout: 10000 });
     await P.locator('[data-solution]').click();
     await expect(P.locator('[data-next]')).toBeVisible({ timeout: 15000 });
+    await expect(P.locator('[data-status]')).toContainText('compte quand même pour ton parcours');
     await P.locator('[data-next]').click();
   }
   await expect(page.locator('[data-puz-indispo]')).toHaveCount(0);
+  // 5 problèmes terminés avec la solution affichée : l'étape est passée quand même (rien ne bloque).
+  await expect(page.locator('.train-hub > [data-parcours] .hub-result')).toContainText('l’étape suivante est ouverte');
   expect(api).toEqual([]);
 });
 

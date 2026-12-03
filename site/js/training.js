@@ -1083,7 +1083,7 @@ export class TrainingPage {
         action = `<p class="small">${L('Niveau des problèmes :', 'Puzzle level:')}</p>
           <div class="sf-niveaux" role="group" aria-label="${L('Niveau des problèmes', 'Puzzle level')}">${NIVEAUX_PROBLEMES.map((n) => `<button type="button" class="chip" data-parcours-niveau="${n.id}" aria-pressed="${n.id === nivPb}">${esc(n.nom)}</button>`).join('')}</div>
           <div class="actions"><button type="button" class="primary" data-parcours-go="${cur.id}">${cur.ok ? L('Continuer les problèmes', 'Continue the puzzles') : L('Commencer les problèmes', 'Start the puzzles')}</button></div>
-          <p class="muted tiny">${L(`Étape réussie à ${OBJECTIF_PARCOURS} problèmes réussis du premier coup (pas forcément d’affilée). Trop facile ou trop dur ? Change le niveau, même pendant les problèmes. Problèmes de la base Lichess (CC0).`, `Step passed after ${OBJECTIF_PARCOURS} puzzles solved on the first try (not necessarily in a row). Too easy or too hard? Change the level, even during the puzzles. Puzzles from the Lichess database (CC0).`)}</p>`;
+          <p class="muted tiny">${L(`Étape passée après ${OBJECTIF_PARCOURS} problèmes terminés, même avec une erreur ou la solution. Trop facile ou trop dur ? Change le niveau, même pendant les problèmes. Problèmes de la base Lichess (CC0).`, `Step passed after ${OBJECTIF_PARCOURS} puzzles finished, even with a mistake or the solution. Too easy or too hard? Change the level, even during the puzzles. Puzzles from the Lichess database (CC0).`)}</p>`;
       } else if (cur.type === 'finales') {
         const p = chargerFinales();
         const btn = (f, bonus) => `<li><button type="button" class="finale-btn" data-finale-id="${f.id}"><span>${p[f.id]?.ok ? '<span class="finale-etat">✔</span> ' : ''}<strong>${esc(f.titre)}</strong>${bonus ? ` <span class="muted tiny">${L('bonus, facultatif', 'bonus, optional')}</span>` : ''}</span></button></li>`;
@@ -1129,20 +1129,21 @@ export class TrainingPage {
       note: L('Parcours débutant : problèmes de la base Lichess (licence CC0), au niveau choisi. Ils comptent aussi pour ton classement problèmes de l’appli (pas sur Lichess).', 'Beginner path: puzzles from the Lichess database (CC0 licence), at the level you chose. They also count for your in-app puzzle rating (not on Lichess).'),
       vus: lireProblemes().vus,
       difficulty: () => lireNiveaux().problemes,
+      parcours: true,
       niveaux: { liste: NIVEAUX_PROBLEMES, valeur: () => lireNiveaux().problemes, onChange: (n) => ecrireNiveau('problemes', n) },
       onResultat: (p, reussi) => {
         ecrireParcours(noterParcours(lireParcours(), etape.id, reussi));
         const r = noterProbleme(lireProblemes(), { id: p.id, theme: etape.theme, difficulte: Number(p.rating), reussi });
         ecrireProblemes(r.data);
-        const ok = Math.min(OBJECTIF_PARCOURS, lireParcours().etapes[etape.id]?.ok || 0);
-        return ok >= OBJECTIF_PARCOURS ? L(`✔ Étape « ${etape.titre} » réussie !`, `✔ Step “${etape.titre}” passed!`) : L(`Parcours : ${ok} / ${OBJECTIF_PARCOURS} réussi(s) du premier coup.`, `Path: ${ok} / ${OBJECTIF_PARCOURS} solved on the first try.`);
+        const faits = Math.min(OBJECTIF_PARCOURS, lireParcours().etapes[etape.id]?.n || 0);
+        return faits >= OBJECTIF_PARCOURS ? L(`✔ Étape « ${etape.titre} » réussie !`, `✔ Step “${etape.titre}” passed!`) : L(`Parcours : ${faits} / ${OBJECTIF_PARCOURS} problème(s) fait(s).`, `Path: ${faits} / ${OBJECTIF_PARCOURS} puzzle(s) done.`);
       },
       onDone: () => {
         this.drill = null;
         this.view = null;
         this.renderSetup();
         const e = etatParcours(lireParcours(), { finales: chargerFinales(), aChoisi: aChoisi(), lecons: Object.keys(loadProgress().cours || {}).length }).find((x) => x.id === etape.id);
-        const msg = e?.fait ? L(`✔ Étape « ${etape.titre} » réussie : l’étape suivante est ouverte.`, `✔ Step “${etape.titre}” passed: the next step is open.`) : L(`${etape.titre} : ${e?.ok || 0} / ${OBJECTIF_PARCOURS} réussi(s) du premier coup. Continue quand tu veux.`, `${etape.titre}: ${e?.ok || 0} / ${OBJECTIF_PARCOURS} solved on the first try. Continue whenever you like.`);
+        const msg = e?.fait ? L(`✔ Étape « ${etape.titre} » réussie : l’étape suivante est ouverte.`, `✔ Step “${etape.titre}” passed: the next step is open.`) : L(`${etape.titre} : ${e?.ok || 0} / ${OBJECTIF_PARCOURS} problème(s) fait(s). Continue quand tu veux.`, `${etape.titre}: ${e?.ok || 0} / ${OBJECTIF_PARCOURS} puzzle(s) done. Continue whenever you like.`);
         this.el.querySelector('[data-parcours]')?.insertAdjacentHTML('afterbegin', `<p class="hub-result">${esc(msg)}</p>`);
         this.el.querySelector('[data-parcours]')?.scrollIntoView({ block: 'start' });
       },
