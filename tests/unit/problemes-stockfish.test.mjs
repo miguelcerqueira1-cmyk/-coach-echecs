@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nouveauClassement, difficultePour, noterProbleme, themesFaibles, THEMES_PROBLEMES, lire, DEPART } from '../../site/js/problemes-core.js';
+import { nouveauClassement, difficultePour, noterProbleme, themesFaibles, THEMES_PROBLEMES, lire, DEPART, partirDe } from '../../site/js/problemes-core.js';
 import { NIVEAUX_SF, niveauSF, finDePartie, pourMoi, noterPartie, niveauConseille, departDepuis } from '../../site/js/partie-stockfish-core.js';
 import { Chess } from '../../site/vendor/chess.js';
 
@@ -48,4 +48,10 @@ test('partie contre Stockfish : niveaux, fins de partie, bilan, conseil', () => 
   assert.deepEqual(d.niveaux[3], { v: 2, n: 1, d: 0 });
   assert.equal(niveauConseille(d, 3), 4);
   assert.equal(niveauConseille(noterPartie({ niveaux: {} }, 3, 'd'), 3), null);
+});
+
+test('cote du questionnaire : classement de départ des problèmes, seulement avant le 1er problème', () => {
+  assert.equal(partirDe({ classement: DEPART, n: 0 }, 800).classement, 800);
+  assert.equal(difficultePour(partirDe({ classement: DEPART, n: 0 }, 1500).classement), 'normal');
+  assert.equal(partirDe({ classement: 1340, n: 12 }, 800).classement, 1340);
 });

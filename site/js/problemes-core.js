@@ -49,6 +49,12 @@ export function lire(storage = globalThis.localStorage) {
   } catch { /* illisible */ }
   return { classement: DEPART, n: 0, histo: [], themes: {}, vus: [] };
 }
+// Cote donnée au questionnaire → classement de départ, tant qu'aucun problème n'a été joué (ensuite le
+// classement suit les résultats).
+export function partirDe(d, classement) {
+  if (!Number.isFinite(classement) || d.n > 0) return d;
+  return { ...d, classement: Math.round(classement) };
+}
 export function ecrire(d, storage = globalThis.localStorage) {
   try { storage.setItem(KEY, JSON.stringify(d)); } catch { /* stockage plein */ }
 }

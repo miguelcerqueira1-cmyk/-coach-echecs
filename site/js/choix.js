@@ -13,6 +13,8 @@ import { langue } from './i18n.js';
 import { conseiller, conseillesDebut } from './conseiller-core.js';
 const CONSEILLES = conseillesDebut();
 import { loadSettings, saveSettings } from './storage.js';
+import { ecrireNiveau } from './niveaux-core.js';
+import { lire as lireProblemes, ecrire as ecrireProblemes, partirDe } from './problemes-core.js';
 import { pourDebutant, lire as lireParcours, ecrire as ecrireParcours } from './parcours-core.js';
 import { charger as chargerRoutine, enregistrer as enregistrerRoutine, profilDe, normaliserProfil, OBJECTIFS, BESOINS, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES } from './routine-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -48,10 +50,10 @@ function miniPlateau(uci) {
 }
 // Niveau approximatif → difficulté des problèmes de la routine (NIVEAUX de routine-core.js).
 export const COTES = [
-  { id: 'moins1000', niveau: 'easiest', nom: L('Moins de 1000', 'Under 1000') },
-  { id: '1000-1400', niveau: 'easier', nom: '1000 – 1400' },
-  { id: 'plus1400', niveau: 'normal', nom: L('Plus de 1400', 'Over 1400') },
-  { id: 'inconnu', niveau: 'easiest', nom: L('Je ne sais pas', 'I don’t know') },
+  { id: 'moins1000', niveau: 'easiest', classement: 800, nom: L('Moins de 1000', 'Under 1000') },
+  { id: '1000-1400', niveau: 'easier', classement: 1200, nom: '1000 – 1400' },
+  { id: 'plus1400', niveau: 'normal', classement: 1500, nom: L('Plus de 1400', 'Over 1400') },
+  { id: 'inconnu', niveau: 'easiest', classement: 800, nom: L('Je ne sais pas', 'I don’t know') },
 ];
 
 // Conseiller (« Je ne sais pas quoi jouer ») : 3 questions → une proposition par situation.
@@ -320,8 +322,12 @@ export class ChoixPage {
         if (this.avecRoutine) {
           const d = chargerRoutine();
           d.profil = normaliserProfil(this.profil);
-          d.niveau = (COTES.find((c) => c.id === this.profil.cote) || COTES[0]).niveau;
+          const cote = COTES.find((c) => c.id === this.profil.cote) || COTES[0];
+          d.niveau = cote.niveau;
           enregistrerRoutine(d);
+          // Le même niveau pour tous les problèmes : parcours débutant et problèmes par thème.
+          ecrireNiveau('problemes', cote.niveau);
+          ecrireProblemes(partirDe(lireProblemes(), cote.classement));
           // Débutant (moins de 1000 ou « je ne sais pas ») : le parcours débutant est proposé d'office.
           if (pourDebutant(this.profil.cote) || this.profil.objectif === 'bases') { ecrireParcours({ ...lireParcours(), propose: true }); this.debutant = true; saveSettings({ ...loadSettings(), level: 'debutant' }); }
         }
