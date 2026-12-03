@@ -182,6 +182,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   expect(JSON.parse(await page.evaluate((k) => localStorage.getItem(k), KEY)).ids).toEqual(['londres', 'sicilienne', 'indienne-roi']);
   // Entraînement : le cours du Londres est proposé ; la routine est déjà prête (pas de questions).
   await page.goto('./#/entrainement');
+  await page.click('[data-tuile="apprendre"]');
   await expect(page.locator('[data-course="londres"]')).toBeVisible();
   await expect(page.locator('[data-routine-profil]')).toHaveCount(0);
   await expect(page.locator('[data-routine]')).toContainText('Faite pour toi');
@@ -218,6 +219,7 @@ test('utilisateur existant : Gambit Dame + Caro-Kann gardés, choix modifié dan
   await expect(rep.locator('[data-view="ck"]')).toHaveCount(0);
   // Entraînement : leçons du Gambit Dame et de la Sicilienne, plus de Caro-Kann.
   await page.goto('./#/entrainement');
+  await page.click('[data-tuile="apprendre"]');
   await expect(page.locator('[data-course="gd"]')).toBeVisible();
   await expect(page.locator('[data-course="sicilienne"]')).toBeVisible();
   await expect(page.locator('[data-course="ck"]')).toHaveCount(0);

@@ -249,6 +249,7 @@ test('Accueil Entraînement sur téléphone @mobile : modules et progression lis
 test('Leçon simple : on joue la ligne tout de suite (3 choix, l’appli joue l’adversaire), 2 erreurs → coup montré, écran Bravo', async ({ page }) => {
   await setup(page, { prefs: { rep: 'gd', source: 'fiches' } });
   await page.goto('./#/entrainement');
+  await page.click('[data-tuile="apprendre"]');
   await page.click('[data-course="gd"]');
   await expect(page.locator('.course-item.next')).toContainText('Variante orthodoxe');
   await page.click('[data-lesson="gd-orthodoxe"]');
@@ -289,6 +290,7 @@ test('Leçon simple : on joue la ligne tout de suite (3 choix, l’appli joue l�
 test('Leçon détaillée (« En savoir plus ») : nom officiel à chaque étape, à retenir, piège joué coup par coup, puis rejouer la leçon', async ({ page }) => {
   await setup(page, { prefs: { rep: 'gd', source: 'fiches' } });
   await page.goto('./#/entrainement');
+  await page.click('[data-tuile="apprendre"]');
   await page.click('[data-course="gd"]');
   await page.click('[data-lesson="gd-orthodoxe"]');
   await page.click('[data-lecon-simple] [data-detail]');
@@ -345,6 +347,7 @@ test('Ligne complète (suite Stockfish jusqu’au 15e coup) et rythme Blitz : tr
   await setup(page, { prefs: { rep: 'gd', source: 'fiches', complet: '1', lTemps: 3 } });
   await page.goto('./#/entrainement');
   // Cours : même longueur que les exercices de la leçon (ligne de la fiche, sans suite Stockfish).
+  await page.click('[data-tuile="apprendre"]');
   await page.click('[data-course="gd"]');
   await page.click('[data-lesson="gd-orthodoxe"]');
   await page.click('[data-lecon-simple] [data-detail]');
@@ -375,6 +378,7 @@ test('Ligne complète (suite Stockfish jusqu’au 15e coup) et rythme Blitz : tr
 test('Cours : variantes classées de la plus jouée à la moins jouée (données Élite), bascule vers l’ordre conseillé', async ({ page }) => {
   await setup(page, { prefs: { rep: 'gd', source: 'fiches', cOrdre: 'freq' } });
   await page.goto('./#/entrainement');
+  await page.click('[data-tuile="apprendre"]');
   await page.click('[data-course="gd"]');
   await expect(page.locator('[data-cordre="freq"]')).toHaveAttribute('aria-pressed', 'true');
   const counts = await page.locator('.course-item .freq').allTextContents();
@@ -406,6 +410,7 @@ test('Ma routine du jour : blocs à cocher (gardés), suivi du soir, théorie pr
   // 20 min : tactique (5 problèmes) + théorie seulement (dimanche : théorie seule).
   expect([1, 2]).toContain(await r.locator('[data-bloc]').count());
   // Modifier : 90 min, Lichess + Chess.com, Blitz + Rapide → la routine complète de 6 blocs.
+  await r.locator('[data-routine-infos] > summary').click();
   await r.locator('[data-routine-edit]').click();
   await q.locator('input[name="rp-temps"][value="90"]').check();
   await q.locator('input[name="rp-sites"][value="chesscom"]').check();
@@ -441,6 +446,7 @@ test('Ma routine du jour : blocs à cocher (gardés), suivi du soir, théorie pr
   await page.reload();
   await expect(page.locator('[data-routine-theorie]')).toContainText('relire puis jouer');
   // Mes variantes apprises : nom, ECO, coups en notation française, revoir la leçon (dans « Détails » du bloc Théorie).
+  if ((await page.locator('[data-routine-infos]').getAttribute('open')) === null) await page.click('[data-routine-infos] > summary');
   await page.click('[data-routine-detail="theorie"] > summary');
   await page.click('[data-appris] summary');
   await expect(page.locator('[data-appris]')).toContainText('Mes variantes apprises (1)');
@@ -472,6 +478,7 @@ test('Routine : 10 problèmes Lichess dans l’appli (dernier coup adverse, coup
   const btn = page.locator('[data-routine-problemes]');
   if (!(await btn.count())) test.skip(true, 'dimanche : pas de bloc tactique');
   // Niveau et chrono : dans « Détails » du bloc (liste courte).
+  await page.click('[data-routine-infos] > summary');
   await page.click('[data-routine-detail="tactique"] > summary');
   await page.selectOption('[data-routine-niveau]', 'easier');
   await page.selectOption('[data-routine-chrono]', '15');
@@ -612,7 +619,7 @@ test('Partie contre Stockfish : niveau 1, Stockfish répond, reprise du coup, ab
 });
 
 test('1 clic : état et « Apprendre » depuis le Répertoire, bouton « Continuer » de l’Entraînement', async ({ page }) => {
-  await setup(page, { prefs: { rep: 'gd', source: 'fiches' } });
+  await setup(page, { prefs: { rep: 'gd', source: 'fiches' }, routine: null }); // sans routine : l'ancien « Continuer »
   await page.goto('./#/repertoire');
   const row = page.locator('tr[data-id="gd-orthodoxe"]');
   await expect(row.locator('.etat-fiche')).toContainText('Nouvelle');
@@ -667,7 +674,7 @@ test('Rush réfutations : 3 vies, score, fin de partie et record', async ({ page
 });
 
 test('Test de départ : 5 positions, un essai chacune, bilan avec les variantes à apprendre ; points et niveau', async ({ page }) => {
-  await setup(page, { prefs: { rep: 'gd', source: 'fiches' } });
+  await setup(page, { prefs: { rep: 'gd', source: 'fiches' }, routine: null });
   await page.goto('./#/entrainement');
   // Le test de départ est dans la section « Plus » (« Continuer » propose la 1re leçon).
   await expect(page.locator('.continuer')).not.toContainText('Test de départ');
@@ -707,6 +714,7 @@ test('Test de départ : 5 positions, un essai chacune, bilan avec les variantes 
 test('Leçon Caro-Kann (Noirs) : l’adversaire commence tout seul ; « Pourquoi ce coup ? » sous l’échiquier, coup par coup', async ({ page }) => {
   await setup(page, { prefs: { rep: 'ck', source: 'fiches' } });
   await page.goto('./#/entrainement');
+  await page.click('[data-tuile="apprendre"]');
   await page.click('[data-course="ck"]');
   await page.click('[data-lesson="ck-classique"]');
   const ls = page.locator('[data-lecon-simple="ck-classique"]');

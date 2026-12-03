@@ -45,7 +45,7 @@ test('1re visite : pas de bandeau ; visite suivante : bandeau puis guide Android
   await dlg.getByRole('button', { name: /Sauvegarder maintenant/ }).click();
   expect((await dl).suggestedFilename()).toMatch(/^blitzrefute-donnees-\d{4}-\d{2}-\d{2}\.json$/);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:installation-v1')).derniereSauvegarde)).toBeTruthy();
-  await dlg.getByRole('button', { name: 'Fermer' }).click();
+  await dlg.getByRole('button', { name: 'Fermer', exact: true }).click();
   await ctx.close();
 });
 
@@ -61,7 +61,7 @@ test('iPhone Safari : étapes Partager → « Sur l’écran d’accueil » ; «
   await expect(dlg.locator('h3').first()).toContainText('Safari');
   await expect(dlg).toContainText('Sur l’écran d’accueil');
   await expect(dlg).toContainText('peut effacer les données');
-  await dlg.getByRole('button', { name: 'Fermer' }).click();
+  await dlg.getByRole('button', { name: 'Fermer', exact: true }).click();
   await page.reload();
   await expect(bandeau).toBeVisible({ timeout: 8000 });
   await bandeau.getByRole('button', { name: 'Plus tard' }).click();

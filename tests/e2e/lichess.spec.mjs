@@ -202,6 +202,10 @@ test('Répertoire : « Tester cette ligne » bascule sur le Moteur et rejoue la 
   await setup(page);
   await page.goto('./#/repertoire');
   await page.click('[data-view=ck]');
+  // Variantes rangées par groupe, une ligne chacune : ouvrir le groupe puis la variante.
+  const row = page.locator('tr[data-id="ck-karpov"]');
+  if (!(await row.isVisible())) await page.locator(`[data-groupe-btn="${await row.getAttribute('data-g')}"]:visible`).click();
+  await row.locator('.rep-name').click();
   // Partie vide : pas de confirmation demandée.
   await page.click('[data-test="ck-karpov"]');
   await expect(page.locator('#page-moteur')).toBeVisible();

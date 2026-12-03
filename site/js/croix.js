@@ -9,7 +9,7 @@ function ajouter(d) {
   b.type = 'button';
   b.className = 'dlg-x';
   b.dataset.dlgX = '';
-  b.setAttribute('aria-label', langue() === 'en' ? 'Close' : 'Fermer');
+  b.setAttribute('aria-label', langue() === 'en' ? 'Close window' : 'Fermer la fenêtre');
   b.textContent = '✕';
   b.addEventListener('click', () => d.close('close'));
   d.prepend(b);

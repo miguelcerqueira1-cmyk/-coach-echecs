@@ -7,7 +7,7 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 
 ## Où on en est (2026-12-03)
 
-- **Tout est sur `main` et en ligne** (dernier commit publié : 81de9e7, 2026-12-03). Tests locaux : ≈ 200 unitaires +
+- **Tout est sur `main` et en ligne** (dernier chantier publié : « appli allégée », 2026-12-03). Tests locaux : ≈ 200 unitaires +
   ≈ 117 e2e au vert. Seul échec connu du déploiement : le contrôle du site publié « @online import Chess.com réel »
   (réseau GitHub ↔ Chess.com, depuis le 2026-12-01) ; **l'import marche chez l'utilisatrice**. Proposé, pas encore
   demandé : le passer en simple avertissement.
@@ -49,6 +49,11 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   « Faite pour toi : … », bouton Continuer, blocs `piege` et `finale`) ; routine en haut de S'entraîner ; anciens profils
   inchangés. Visite guidée automatique remplacée par une bulle à la 1re visite de chaque page (`bulles-pages.js`, clé
   `bulles-v1`). Débutants : mots techniques soulignés + définition au toucher (`lexique.js`, textes vérifiés inchangés).
+- **3 déc. — appli allégée** (maquette https://claude.ai/artifact/Dp19xwa7M9dvriTnzQCQmd) : leçon = bandeau d'une
+  ligne puis échiquier + 3 choix visibles, texte en dessous, retour en haut à l'ouverture ; S'entraîner = routine
+  compacte (cases à cocher, 1 seul « Continuer », détails et réglages repliés dans « Pourquoi ces exercices ? ») + 4
+  tuiles fermées par défaut ; Apprendre = variantes par groupe (famille) repliable, 1 ligne par variante ; croix ✕ sur
+  toutes les fenêtres (`croix.js`) ; Profil vide → carte « Tes progrès apparaîtront ici » ; pied de page sur 1 ligne.
 - **3 déc. — STATE.md allégé** (ce fichier) ; ancien contenu dans `docs/STATE-historique.md`.
 
 ## Décisions et principes encore valables
