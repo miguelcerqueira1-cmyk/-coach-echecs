@@ -55,13 +55,105 @@ export function profilDe(data) {
   return data && Object.keys(data.jours || {}).length ? PROFIL_HISTORIQUE : null;
 }
 
+// Routine sur mesure (2026-12-03, maquette validée https://claude.ai/artifact/58BS8fLD2xnevfrsD5CpQy) :
+// l'objectif (un choix) règle le dosage ; ce qui fait perdre (plusieurs choix) ajoute des blocs.
+export const OBJECTIFS = {
+  bases: { nom: L('Apprendre les bases', 'Learn the basics'), sous: L('Je débute, je veux comprendre', 'I’m starting out, I want to understand'), court: L('apprendre les bases', 'learn the basics') },
+  points: { nom: L('Gagner des points', 'Gain rating points'), sous: L('Monter mon classement en ligne', 'Climb my online rating'), court: L('gagner des points', 'gain rating points') },
+  tournoi: { nom: L('Préparer un tournoi', 'Prepare for a tournament'), sous: L('Connaître mes ouvertures par cœur', 'Know my openings by heart'), court: L('préparer un tournoi', 'prepare for a tournament') },
+  amuser: { nom: L('Juste m’amuser', 'Just have fun'), sous: L('Des pièges, des petits défis', 'Traps, small challenges'), court: L('t’amuser', 'have fun') },
+};
+export const BESOINS = {
+  pieges: { nom: L('Pièges dans l’ouverture', 'Opening traps'), sous: L('Je me fais avoir dès le début', 'I get caught right from the start'), court: L('les pièges d’ouverture', 'opening traps') },
+  pieces: { nom: L('Pièces oubliées', 'Forgotten pieces'), sous: L('Je laisse une pièce se faire prendre', 'I leave a piece to be taken'), court: L('les pièces oubliées', 'forgotten pieces') },
+  finales: { nom: L('La fin de partie', 'The endgame'), sous: L('Je n’arrive pas à faire mat', 'I can’t deliver mate'), court: L('la fin de partie', 'the endgame') },
+  temps: { nom: L('Le temps', 'The clock'), sous: L('Je perds à la pendule', 'I lose on time'), court: L('le temps', 'the clock') },
+  inconnu: { nom: L('Je ne sais pas', 'I don’t know'), sous: L('On équilibre tout', 'We balance everything'), court: '' },
+};
+
 // horsLigne : « je ne joue pas encore en ligne » → la partie du jour se joue contre l'ordinateur, dans l'appli.
-export function normaliserProfil({ temps, sites = [], cadences = [], horsLigne = false } = {}) {
+// objectif / besoins (facultatifs) : routine sur mesure ; sans eux, la routine d'avant (inchangée).
+export function normaliserProfil({ temps, sites = [], cadences = [], horsLigne = false, objectif = null, besoins = null } = {}) {
   const t = tempsValide(temps) ?? 45;
-  if (horsLigne) return { temps: t, sites: ['lichess'], cadences: ['rapide'], horsLigne: true };
+  const sm = {};
+  if (OBJECTIFS[objectif]) sm.objectif = objectif;
+  const be = Array.isArray(besoins) ? [...new Set(besoins.filter((x) => BESOINS[x]))] : [];
+  if (be.length) sm.besoins = be.includes('inconnu') ? ['inconnu'] : be;
+  if (horsLigne) return { temps: t, sites: ['lichess'], cadences: ['rapide'], horsLigne: true, ...sm };
   const si = sites.filter((x) => SITES[x]);
   const ca = cadences.filter((x) => CADENCES[x]);
-  return { temps: t, sites: si.length ? si : ['lichess'], cadences: ca.length ? ca : ['blitz'] };
+  return { temps: t, sites: si.length ? si : ['lichess'], cadences: ca.length ? ca : ['blitz'], ...sm };
+}
+
+export const surMesure = (p) => !!(p && (p.objectif || p.besoins?.length));
+
+// Phrase « Faite pour toi : … » (null pour une routine sans objectif ni besoins).
+export function pourquoiRoutine(p) {
+  if (!surMesure(p)) return null;
+  const b = (p.besoins || []).filter((x) => x !== 'inconnu').map((x) => BESOINS[x].court);
+  const liste = b.length > 1 ? `${b.slice(0, -1).join(', ')} ${L('et', 'and')} ${b.at(-1)}` : b[0];
+  const obj = p.objectif ? L(`tu veux ${OBJECTIFS[p.objectif].court}`, `you want to ${OBJECTIFS[p.objectif].court}`) : '';
+  const perd = liste ? L(`tu perds surtout sur ${liste}`, `you mostly lose to ${liste}`) : p.besoins?.includes('inconnu') ? L('on équilibre tout', 'we balance everything') : '';
+  return L('Faite pour toi : ', 'Made for you: ') + [obj, perd].filter(Boolean).join(L(', et ', ', and '));
+}
+
+// Répartit T minutes entre des blocs pondérés (au moins `min` chacun) ; la somme fait exactement T.
+function repartir(T, parts) {
+  const fixe = parts.filter((x) => x.fixe).reduce((a, x) => a + x.fixe, 0);
+  const reste = Math.max(0, T - fixe);
+  const poids = parts.filter((x) => !x.fixe).reduce((a, x) => a + x.poids, 0) || 1;
+  const out = parts.map((x) => ({ ...x, min: x.fixe || Math.max(3, Math.round((reste * x.poids) / poids)) }));
+  let ecart = T - out.reduce((a, x) => a + x.min, 0);
+  const libres = out.filter((x) => !x.fixe).sort((a, b) => b.min - a.min);
+  for (let i = 0; ecart !== 0 && libres.length && i < 200; i++) {
+    const x = libres[i % libres.length];
+    if (ecart > 0) { x.min++; ecart--; } else if (x.min > 3) { x.min--; ecart++; }
+    else if (libres.every((y) => y.min <= 3)) break;
+  }
+  return out;
+}
+
+// Routine sur mesure : blocs selon l'objectif et les besoins, durée totale = le temps choisi.
+function blocsSurMesure(date, p) {
+  const T = p.temps;
+  const be = new Set(p.besoins?.includes('inconnu') ? ['pieges', 'pieces'] : p.besoins || []);
+  const inconnu = !!p.besoins?.includes('inconnu');
+  const obj = p.objectif || 'points';
+  const besoin = (id) => !inconnu && be.has(id);
+  // Pièces oubliées : « pièce en prise » / « coup défensif » en alternance (même thème du jour que d'habitude).
+  const theme = THEMES[numJour(date) % THEMES.length];
+  const poids = {
+    tactique: obj === 'points' ? 1.5 : obj === 'tournoi' ? 0.8 : 1,
+    theorie: obj === 'tournoi' ? 1.6 : obj === 'amuser' ? 0.6 : 1,
+    piege: obj === 'amuser' ? 1 : 0.7,
+    finale: 0.6,
+  };
+  const parts = [{ id: 'theorie', poids: poids.theorie }];
+  parts.push({ id: 'tactique', poids: poids.tactique, besoin: besoin('pieces') });
+  if (be.has('pieges') || obj === 'amuser') parts.push({ id: 'piege', poids: poids.piege, besoin: besoin('pieges') });
+  if (be.has('finales')) parts.push({ id: 'finale', poids: poids.finale, besoin: true });
+  if (be.has('temps') && !p.horsLigne && T >= 15) parts.push({ id: 'vitesse', fixe: 5, besoin: true });
+  if (T >= 45) parts.push({ id: 'rapide', fixe: 25 });
+  const r = repartir(T, parts);
+  const site = p.sites[0];
+  const vit = VITESSE[p.sites.includes('chesscom') ? 'chesscom' : 'lichess'];
+  const ordre = ['theorie', 'tactique', 'piege', 'finale', 'vitesse', 'rapide'];
+  if (obj === 'points' || besoin('pieces')) ordre.splice(0, 2, 'tactique', 'theorie');
+  const blocs = r.sort((a, b) => ordre.indexOf(a.id) - ordre.indexOf(b.id)).map((x) => {
+    const tag = x.besoin ? { besoin: true } : {};
+    if (x.id === 'tactique') {
+      const n = Math.min(10, Math.max(3, Math.round(x.min / 1.6)));
+      return { id: 'tactique', titre: L(`${n} problèmes « ${theme.nom} »`, `${n} “${theme.nom}” puzzles`), min: x.min, texte: besoin('pieces') ? L('Pour ne plus oublier de pièces. Avant de jouer : qu’a changé le dernier coup adverse ?', 'So you stop forgetting pieces. Before moving: what did the opponent’s last move change?') : L(`${n} problèmes, ici dans l’appli (chrono au choix).`, `${n} puzzles, here in the app (optional timer).`), action: 'problemes', n, theme, lien: { url: theme.url, label: L('ou sur Lichess', 'or on Lichess') }, ...tag };
+    }
+    if (x.id === 'theorie') return { id: 'theorie', titre: L('1 leçon', '1 lesson'), min: x.min, texte: L('Une nouvelle variante de tes ouvertures, puis la révision de celles déjà apprises.', 'A new line from your openings, then a review of the ones already learned.'), action: 'theorie', ...tag };
+    if (x.id === 'piege') return { id: 'piege', titre: L('1 piège à éviter', '1 trap to avoid'), min: x.min, texte: L('Rejoue coup par coup un piège (ou une punition) de tes ouvertures, pour le reconnaître en partie.', 'Replay a trap (or a punishment) from your openings move by move, so you recognise it in a game.'), action: 'piege', ...tag };
+    if (x.id === 'finale') return { id: 'finale', titre: L('1 mat à réussir', '1 mate to deliver'), min: x.min, texte: L('Une finale contre l’ordinateur, au niveau que tu choisis (Facile, Moyen, Difficile).', 'An endgame against the computer, at the level you choose (Easy, Medium, Hard).'), action: 'finale', ...tag };
+    if (x.id === 'vitesse') return { id: 'vitesse', titre: L('Vitesse', 'Speed'), min: 5, ...vit, ...tag };
+    return p.horsLigne
+      ? { id: 'rapide', titre: L('1 partie contre l’ordinateur', '1 game against the computer'), min: x.min, texte: L('Une partie ici dans l’appli. À CHAQUE coup : « son coup d’abord ».', 'One game here in the app. On EVERY move: “their move first”.'), lien: ORDI }
+      : { id: 'rapide', titre: L('1 partie', '1 game'), min: x.min, texte: be.has('temps') ? L('Une partie en 10 minutes. Joue plus vite les coups que tu connais : garde ton temps pour les moments difficiles.', 'One 10-minute game. Play the moves you know faster: keep your time for the hard moments.') : L('Une partie en 10 minutes. À CHAQUE coup : « son coup d’abord ».', 'One 10-minute game. On EVERY move: “their move first”.'), lien: JOUER[site] };
+  });
+  return blocs;
 }
 const ORDI = { url: '#/entrainement/jouer', label: L('♟ Jouer contre l’ordinateur', '♟ Play against the computer'), interne: true };
 
@@ -74,6 +166,10 @@ const VITESSE = {
 export function blocsDuJour(date = jour(), profil = PROFIL_HISTORIQUE) {
   const p = profil || PROFIL_HISTORIQUE;
   const dimanche = new Date(`${date}T12:00:00Z`).getUTCDay() === 0;
+  if (surMesure(p)) {
+    const blocs = blocsSurMesure(date, p);
+    return dimanche ? { dimanche, blocs: blocs.filter((b) => b.id === 'theorie') } : { dimanche, blocs };
+  }
   const theme = THEMES[numJour(date) % THEMES.length];
   const historique = p === PROFIL_HISTORIQUE;
   // Site pour jouer : Chess.com pour la partie longue et Lichess pour le Blitz dans la routine

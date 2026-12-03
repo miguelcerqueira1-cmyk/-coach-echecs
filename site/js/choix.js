@@ -7,14 +7,14 @@
 import { localiserData } from './donnees-langue.js';
 import { Chess } from '../vendor/chess.js';
 import { GROUPES, REPERTOIRES, parGroupe, choisis, aChoisi, enregistrer } from './mon-repertoire.js';
-import { marquer as marquerVisite } from './tour.js';
+import { activer as activerBulles } from './bulles-pages.js';
 import { commencer as commencerPremiersPas } from './demarrage-core.js';
 import { langue } from './i18n.js';
 import { conseiller, conseillesDebut } from './conseiller-core.js';
 const CONSEILLES = conseillesDebut();
 import { loadSettings, saveSettings } from './storage.js';
 import { pourDebutant, lire as lireParcours, ecrire as ecrireParcours } from './parcours-core.js';
-import { charger as chargerRoutine, enregistrer as enregistrerRoutine, profilDe, normaliserProfil, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES } from './routine-core.js';
+import { charger as chargerRoutine, enregistrer as enregistrerRoutine, profilDe, normaliserProfil, OBJECTIFS, BESOINS, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES } from './routine-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -65,7 +65,7 @@ const Q_THEORIE = [
   ['beaucoup', L('📚 J’aime apprendre des variantes', '📚 I like learning lines')],
 ];
 
-const TITRES_ROUTINE = { jeu: L('Où je joue', 'Where I play'), temps: L('Mon temps', 'My time') };
+const TITRES_ROUTINE = { objectif: L('Mon objectif', 'My goal'), besoins: L('Ce qui me fait perdre', 'What makes me lose'), jeu: L('Où je joue', 'Where I play'), temps: L('Mon temps', 'My time') };
 
 export class ChoixPage {
   constructor({ el, onSaved }) {
@@ -84,8 +84,9 @@ export class ChoixPage {
     // Premier lancement (aucun choix d'ouvertures encore) et routine pas encore configurée :
     // étapes « jeu » et « temps » en plus. « Modifier mes ouvertures » ensuite : ouvertures seules.
     this.avecRoutine = !aChoisi() && !profilDe(chargerRoutine());
-    this.etapes = [...ETAPES, ...(this.avecRoutine ? ['jeu', 'temps'] : [])];
-    this.profil ??= { temps: 45, sites: [], cadences: [], cote: null };
+    // Routine sur mesure (2026-12-03) : d'abord l'objectif et ce qui fait perdre, puis les ouvertures.
+    this.etapes = this.avecRoutine ? ['objectif', 'besoins', ...ETAPES, 'jeu', 'temps'] : [...ETAPES];
+    this.profil ??= { temps: 45, sites: [], cadences: [], cote: null, objectif: null, besoins: [] };
     this.error = '';
     this.info = '';
     this.conseil = null; // { style, theorie, niveau } pendant le conseiller
@@ -105,6 +106,17 @@ export class ChoixPage {
   routineHtml(id) {
     const p = this.profil;
     const puce = (groupe, val, label, on) => `<button type="button" class="choix-card choix-mini" data-rt="${groupe}" data-val="${esc(val)}" aria-pressed="${on}"><strong>${esc(label)}</strong><span class="choix-check" aria-hidden="true">${on ? '✔' : ''}</span></button>`;
+    const option = (groupe, val, o, on) => `<button type="button" class="choix-card choix-besoin" data-rt="${groupe}" data-val="${esc(val)}" aria-pressed="${on}"><strong>${esc(o.nom)}</strong><span class="small muted">${esc(o.sous)}</span><span class="choix-check" aria-hidden="true">${on ? '✔' : ''}</span></button>`;
+    if (id === 'objectif') {
+      return `<h2 data-choix-q>${L('Qu’est-ce que tu veux, d’abord ?', 'What do you want, first?')}</h2>
+        <p class="small muted">${L('Un seul choix : il règle le dosage de ta routine.', 'One choice: it sets the balance of your routine.')}</p>
+        <div class="choix-grid choix-grid-besoins">${Object.entries(OBJECTIFS).map(([k, o]) => option('objectif', k, o, p.objectif === k)).join('')}</div>`;
+    }
+    if (id === 'besoins') {
+      return `<h2 data-choix-q>${L('Tu perds surtout à cause de…', 'You mostly lose because of…')}</h2>
+        <p class="small muted">${L('Plusieurs choix possibles : chacun ajoute un exercice à ta routine.', 'Several choices allowed: each one adds an exercise to your routine.')}</p>
+        <div class="choix-grid choix-grid-besoins">${Object.entries(BESOINS).map(([k, o]) => option('besoins', k, o, p.besoins.includes(k))).join('')}</div>`;
+    }
     if (id === 'jeu') {
       return `<h2 data-choix-q>${L('Où et à quelle cadence joues-tu ?', 'Where and at what time control do you play?')}</h2>
         <p class="small muted">${L('Ta routine du jour te proposera des liens et des exercices adaptés (par exemple Puzzle Storm sur Lichess, Puzzle Rush sur Chess.com).', 'Your daily routine will offer matching links and exercises (for example Puzzle Storm on Lichess, Puzzle Rush on Chess.com).')}</p>
@@ -168,7 +180,7 @@ export class ChoixPage {
         : Object.values(res).flatMap((p) => p.reps));
       this.profil.cote ??= this.conseil.niveau; // la cote sert aussi à la routine (premier lancement)
       this.conseil = null;
-      this.step = 0;
+      this.step = this.etapes.indexOf('blancs');
       this.error = '';
       this.info = this.unique
         ? L('✔ Les ouvertures conseillées sont cochées : une avec les Blancs, une avec les Noirs. Tu peux en choisir une autre à chaque étape.', '✔ The suggested openings are ticked: one with White, one with Black. You can pick another one at each step.')
@@ -207,7 +219,7 @@ export class ChoixPage {
     const etape = this.etapes[this.step];
     const g = ETAPES.includes(etape) ? etape : null; // étape d'ouvertures (blancs | noirs)
     const last = this.step === this.etapes.length - 1;
-    const derniereOuverture = this.step === ETAPES.length - 1;
+    const derniereOuverture = etape === 'noirs';
     const card = (r) => {
       const n = this.counts?.[r.id] || 0;
       const on = this.sel.has(r.id);
@@ -261,6 +273,9 @@ export class ChoixPage {
       else if (rt === 'sites' || rt === 'cadences') { p.horsLigne = false; p[rt] = p[rt].includes(val) ? p[rt].filter((x) => x !== val) : [...p[rt], val]; }
       else if (rt === 'temps') { p.temps = Number(val); this.erreurTemps = false; this.tempsTape = ''; }
       else if (rt === 'cote') p.cote = val;
+      else if (rt === 'objectif') p.objectif = val;
+      // « Je ne sais pas » exclut les autres réponses (et inversement).
+      else if (rt === 'besoins') p.besoins = p.besoins.includes(val) ? p.besoins.filter((x) => x !== val) : val === 'inconnu' ? ['inconnu'] : [...p.besoins.filter((x) => x !== 'inconnu'), val];
       else p[rt] = p[rt].includes(val) ? p[rt].filter((x) => x !== val) : [...p[rt], val];
       this.error = '';
       this.render();
@@ -294,6 +309,8 @@ export class ChoixPage {
     this.el.querySelector('[data-choix-prev]')?.addEventListener('click', () => { this.step--; this.error = ''; this.render(); });
     this.el.querySelector('[data-choix-next]').addEventListener('click', () => {
       if (derniereOuverture && !this.sel.size) { this.error = L('Choisis au moins une ouverture.', 'Choose at least one opening.'); this.render(); return; }
+      if (etape === 'objectif' && !this.profil.objectif) { this.error = L('Choisis ce que tu veux, d’abord.', 'Choose what you want first.'); this.render(); return; }
+      if (etape === 'besoins' && !this.profil.besoins.length) { this.error = L('Choisis au moins une réponse (ou « Je ne sais pas »).', 'Choose at least one answer (or “I don’t know”).'); this.render(); return; }
       if (etape === 'jeu' && !this.profil.horsLigne && (!this.profil.sites.length || !this.profil.cadences.length)) { this.error = L('Choisis au moins un site et une cadence.', 'Choose at least one site and one time control.'); this.render(); return; }
       if (etape === 'temps' && this.erreurTemps) { this.error = L(`Tape un temps entre ${TEMPS_MIN} et ${TEMPS_MAX} minutes.`, `Type a time between ${TEMPS_MIN} and ${TEMPS_MAX} minutes.`); this.render(); return; }
       if (!last) { this.step++; this.error = ''; this.render(); window.scrollTo(0, 0); return; }
@@ -306,9 +323,9 @@ export class ChoixPage {
           d.niveau = (COTES.find((c) => c.id === this.profil.cote) || COTES[0]).niveau;
           enregistrerRoutine(d);
           // Débutant (moins de 1000 ou « je ne sais pas ») : le parcours débutant est proposé d'office.
-          if (pourDebutant(this.profil.cote)) { ecrireParcours({ ...lireParcours(), propose: true }); this.debutant = true; saveSettings({ ...loadSettings(), level: 'debutant' }); }
+          if (pourDebutant(this.profil.cote) || this.profil.objectif === 'bases') { ecrireParcours({ ...lireParcours(), propose: true }); this.debutant = true; saveSettings({ ...loadSettings(), level: 'debutant' }); }
         }
-        if (premierChoix) { marquerVisite('a-faire'); commencerPremiersPas(); } // nouvel utilisateur : visite guidée au rechargement, puis « Tes premiers pas »
+        if (premierChoix) { activerBulles(); commencerPremiersPas(); } // nouvel utilisateur : une bulle à la 1re visite de chaque page, puis « Tes premiers pas »
       } catch (e) {
         this.error = e.message;
         this.render();

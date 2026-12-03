@@ -97,3 +97,26 @@ test('temps par jour libre : 5 à 240 min, routine répartie selon le temps', ()
   assert.equal(blocsDuJour('2026-11-16', prof(120)).blocs.find((x) => x.id === 'theorie').min, 40);
   assert.equal(blocsDuJour('2026-11-16', prof(240)).blocs.find((x) => x.id === 'theorie').min, 40);
 });
+
+test('routine sur mesure : objectif et besoins → blocs marqués, durée totale = temps choisi ; sans eux, routine d’avant', async () => {
+  const { normaliserProfil, blocsDuJour, pourquoiRoutine, surMesure } = await import('../../site/js/routine-core.js');
+  const p = normaliserProfil({ temps: 20, sites: ['lichess'], cadences: ['blitz'], objectif: 'points', besoins: ['pieges', 'pieces', 'faux'] });
+  assert.deepEqual(p.besoins, ['pieges', 'pieces']);
+  const { blocs } = blocsDuJour('2026-12-02', p);
+  assert.deepEqual(blocs.map((b) => b.id), ['tactique', 'theorie', 'piege']);
+  assert.equal(blocs.reduce((a, b) => a + b.min, 0), 20);
+  assert.ok(blocs.find((b) => b.id === 'piege').besoin && blocs.find((b) => b.id === 'tactique').besoin);
+  assert.match(pourquoiRoutine(p), /gagner des points.*pièges d’ouverture et les pièces oubliées/);
+  const q = normaliserProfil({ temps: 60, sites: ['chesscom'], cadences: ['rapide'], objectif: 'tournoi', besoins: ['finales', 'temps'] });
+  const b2 = blocsDuJour('2026-12-02', q).blocs;
+  assert.deepEqual(b2.map((b) => b.id), ['theorie', 'tactique', 'finale', 'vitesse', 'rapide']);
+  assert.equal(b2.reduce((a, b) => a + b.min, 0), 60);
+  // « Je ne sais pas » : un peu de tout ; dimanche : la leçon seulement.
+  assert.deepEqual(normaliserProfil({ temps: 30, besoins: ['inconnu', 'pieces'] }).besoins, ['inconnu']);
+  assert.deepEqual(blocsDuJour('2026-12-06', q).blocs.map((b) => b.id), ['theorie']);
+  // Ancien profil (sans objectif ni besoins) : inchangé.
+  const vieux = normaliserProfil({ temps: 20, sites: ['lichess'], cadences: ['blitz'] });
+  assert.equal(surMesure(vieux), false);
+  assert.equal(pourquoiRoutine(vieux), null);
+  assert.deepEqual(blocsDuJour('2026-12-02', vieux).blocs.map((b) => b.id), ['tactique', 'theorie']);
+});

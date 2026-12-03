@@ -50,3 +50,14 @@ test('premierePhrase : « À retenir » de l’écran de fin, sans couper les co
   assert.equal(premierePhrase('Une seule phrase avec 1.d4 dedans.'), 'Une seule phrase avec 1.d4 dedans.');
   assert.equal(premierePhrase(''), '');
 });
+
+test('mots simples : 1re apparition de chaque mot technique soulignée, texte échappé, accents gérés', async () => {
+  const { annoter } = await import('../../site/js/lexique.js');
+  const h = annoter('Cloue le Cavalier <f6> ; cloue encore, puis développe vers le centre.', false);
+  assert.equal((h.match(/data-mot="clouer"/g) || []).length, 1);
+  assert.match(h, /data-mot="developper"[^>]*>développe</);
+  assert.match(h, /data-mot="centre"/);
+  assert.match(h, /&lt;f6&gt;/);
+  assert.doesNotMatch(annoter('Le déclouage', false), /data-mot/); // pas au milieu d'un mot
+  assert.match(annoter('The bishop pins the knight.', true), /data-mot="clouer"[^>]*>pins</);
+});

@@ -4,6 +4,7 @@
 // vérifiés, sinon le commentaire factuel de chess.js). 2 erreurs → la bonne réponse est montrée (flèche verte).
 // Barre de progression ; à la fin, onFini({ entry, bons, total }) → écran « Bravo » (training.js).
 // La leçon détaillée (présentation, à retenir, séquences jouables, vidéos) reste accessible : onDetail.
+import { texteSimple } from './lexique.js';
 import { chargerPourquoi, pourquoi } from './pourquoi.js';
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
@@ -111,7 +112,7 @@ export class LeconSimple {
     this.board.setPosition(this.chess, { lastMove: mv, interactive: false });
     this.board.setArrows([]);
     const t = this.texte(s);
-    const bulle = `<div class="ls-coup ${s.ours ? '' : 'lui'}" data-ls-coup="${s.ply}"><span class="ls-qui">${s.ours ? L('Ton coup', 'Your move') : L('Il répond', 'They reply')}</span><b>${esc(s.label)}</b>${s.nom ? `<span class="ls-nom">${L('Tu entres dans : ', 'You are entering: ')}<strong>${esc(s.nom.fr)}</strong></span>` : ''}${t ? `<p>${esc(t)}</p>` : ''}</div>`;
+    const bulle = `<div class="ls-coup ${s.ours ? '' : 'lui'}" data-ls-coup="${s.ply}"><span class="ls-qui">${s.ours ? L('Ton coup', 'Your move') : L('Il répond', 'They reply')}</span><b>${esc(s.label)}</b>${s.nom ? `<span class="ls-nom">${L('Tu entres dans : ', 'You are entering: ')}<strong>${esc(s.nom.fr)}</strong></span>` : ''}${t ? `<p>${texteSimple(t)}</p>` : ''}</div>`;
     const b = this.$('[data-bulles]');
     if (s.ours) b.innerHTML = bulle; else b.insertAdjacentHTML('beforeend', bulle);
     this.barre();

@@ -44,6 +44,11 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   suite, 3 choix par coup, l'appli joue l'adversaire, 1 phrase par coup, 2 erreurs → coup montré ; « Bravo » avec le
   piège à retenir ; la leçon détaillée (`cours.js`, 3 étapes) reste via « En savoir plus ». Aide « Bien démarrer »
   (7 questions + « Y aller », `aide.js`), bouton « ? » sur l'Accueil et dans Profil.
+- **3 déc. — routine sur mesure** (maquette https://claude.ai/artifact/58BS8fLD2xnevfrsD5CpQy) : 2 questions de plus au
+  1er lancement (objectif ; ce qui fait perdre) → blocs adaptés (`routine-core` `blocsSurMesure`, « ton besoin »,
+  « Faite pour toi : … », bouton Continuer, blocs `piege` et `finale`) ; routine en haut de S'entraîner ; anciens profils
+  inchangés. Visite guidée automatique remplacée par une bulle à la 1re visite de chaque page (`bulles-pages.js`, clé
+  `bulles-v1`). Débutants : mots techniques soulignés + définition au toucher (`lexique.js`, textes vérifiés inchangés).
 - **3 déc. — STATE.md allégé** (ce fichier) ; ancien contenu dans `docs/STATE-historique.md`.
 
 ## Décisions et principes encore valables

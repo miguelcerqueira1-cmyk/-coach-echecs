@@ -1587,3 +1587,15 @@ body[data-page="maison"] .foot { display: none; } /* mentions et liens légaux :
 .prog-aide { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .prog-aide p { margin: 0; flex: 1 1 200px; }
 .aide-demarrer .faq .small-btn { margin: 4px 0 6px; }
+
+/* Routine sur mesure (2026-12-03) : phrase « Faite pour toi », pastille « ton besoin », bouton Continuer */
+.routine-pourquoi { margin: .3rem 0 .5rem; padding: .5rem .7rem; border-radius: 12px; background: var(--surface-2); }
+.routine-besoin { display: inline-block; font-size: .72rem; font-weight: 650; padding: .05rem .45rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); white-space: nowrap; }
+.routine-continuer { width: 100%; margin: .2rem 0 .6rem; }
+.choix-grid-besoins { grid-template-columns: 1fr; }
+.choix-besoin { min-height: 0; gap: .1rem; }
+.routine-continuer .m-etape-titre { font-size: 1.25rem; }
+/* Mots simples (débutants) : mot technique souligné, définition au toucher */
+.mot-simple { all: unset; cursor: pointer; font-weight: 600; border-bottom: 2px dotted var(--accent); }
+.mot-simple:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.mot-def { display: block; margin: .35rem 0; padding: .4rem .6rem; border-radius: 10px; background: var(--surface-2); font-size: .9em; font-weight: 400; }

@@ -28,6 +28,7 @@ import { initRouter } from './router.js';
 import { initIcones } from './icones.js';
 import { terminerConnexion, connecter as connecterLichess } from './lichess-auth.js';
 import { aFaire as visiteAFaire, lancerVisite } from './tour.js';
+import { bullePage } from './bulles-pages.js';
 import { ouvrirAide } from './aide.js';
 import { ProgressionPage } from './progression-page.js';
 import { explicationGratuite, renderExplication, menaceSerieuse } from './explain-free.js';
@@ -190,6 +191,7 @@ async function init() {
   demarrerRappels(); // rappel d'entraînement quotidien (bandeau à l'heure choisie, appli ouverte)
   initRouter({
     onShow: (page) => {
+      setTimeout(() => bullePage(page), 600); // nouveau joueur : bulle à la 1re visite de la page
       if (page === 'repertoire') {
         repertoirePage ??= new RepertoirePage({
           el: $('page-repertoire'),
@@ -211,7 +213,7 @@ async function init() {
       if (page === 'progression') { progressionPage ??= new ProgressionPage({ el: $('page-progression'), client: lichess }); progressionPage.show(); }
       if (page === 'ouvertures') {
         // Choix enregistré : rechargement, pour que toutes les pages suivent les nouvelles ouvertures.
-        choixPage ??= new ChoixPage({ el: $('page-ouvertures'), onSaved: () => { location.hash = '#/maison'; location.reload(); } });
+        choixPage ??= new ChoixPage({ el: $('page-ouvertures'), onSaved: ({ debutant } = {}) => { location.hash = debutant ? '#/entrainement' : '#/maison'; location.reload(); } });
         choixPage.show();
       }
       // Le moteur est partagé : en revenant sur la page Moteur, on relance le calcul si

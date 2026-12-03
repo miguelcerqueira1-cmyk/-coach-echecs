@@ -42,7 +42,7 @@ import { ETAPES as ETAPES_PARCOURS, FINALES_PARCOURS, FINALES_BONUS, OBJECTIF as
 import { couleurDe } from '../data/repertoires/meta.js';
 import { defiDe } from './defi-core.js';
 import { lire as lireDemarrage, etat as etatDemarrage, marquer as marquerDemarrage, listeHtml as premiersPasHtml, PAS as PAS_DEMARRAGE } from './demarrage-core.js';
-import { jour, blocsDuJour, charger, enregistrer, cocher, noter, historique, serie, SUIVI, NIVEAUX, niveauProblemes, CHRONOS, chronoProblemes, profilDe, normaliserProfil, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES } from './routine-core.js';
+import { jour, blocsDuJour, charger, enregistrer, cocher, noter, historique, serie, SUIVI, NIVEAUX, niveauProblemes, CHRONOS, chronoProblemes, profilDe, normaliserProfil, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES, OBJECTIFS, BESOINS, pourquoiRoutine } from './routine-core.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PREFS = 'coach-echecs:entrainement';
@@ -421,6 +421,7 @@ export class TrainingPage {
     this.parcoursEnHaut = parcoursEnHaut;
     this.el.innerHTML = `<div class="train-hub" data-zone-actif="${zone}">
       ${parcoursEnHaut ? this.parcoursHtml(parcours) : ''}
+      ${this.routineHtml(board, next, seen)}
       <section class="continuer">
         <button type="button" class="m-etape" data-continuer>
           <span class="m-etape-haut"><span class="m-sur">${L('▶ Continuer', '▶ Continue')}</span><span class="m-go">${svgIcone('fleche')}</span></span>
@@ -429,7 +430,6 @@ export class TrainingPage {
         </button>
         <p class="small"><button type="button" class="link-btn" data-jouer-ordi>${L('♟ Ou joue une partie contre l’ordinateur', '♟ Or play a game against the computer')}</button> · <a href="#/progression" data-lien-progression>${L('Mes points et badges', 'My points and badges')}</a></p>
       </section>
-      ${this.routineHtml(board, next, seen)}
       <div class="hub-head" data-resultats></div>
       <nav class="tuiles" aria-label="${L('Sections de l’entraînement', 'Training sections')}">
         ${tuile('apprendre', '📖', L('Apprendre', 'Learn'), L('leçons pas à pas', 'step-by-step lessons'))}
@@ -718,7 +718,7 @@ export class TrainingPage {
     });
   }
 
-  openLessonDetail(id, { cmpGameId = null } = {}) {
+  openLessonDetail(id, { cmpGameId = null, drill = null, onDrillFini = null } = {}) {
     const entry = this.data.entries.find((e) => e.id === id);
     if (!entry) return;
     if (!canOpenFiche(id)) { openPaywall({ reason: L(`La leçon « ${entry.nom} »`, `The lesson “${entry.nom}”`) }); return; }
@@ -731,7 +731,34 @@ export class TrainingPage {
       mesParties: ((this.progress || loadProgress()).parties || []).filter((x) => x.ficheId === entry.id && x.san?.length).sort((a, b) => String(b.date).localeCompare(String(a.date))),
       onClose: () => { this.lesson = null; this.renderSetup(); },
       onRejouer: (fid) => this.openLesson(fid),
+      onDrillFini,
     });
+    // Routine « 1 piège à éviter » : directement la séquence à jouer coup par coup.
+    if (drill && entry[drill]) { this.lesson.go(2); this.lesson.startDrill(drill); }
+  }
+
+  // Bloc « 1 piège à éviter » : un piège (ou une punition) de mes ouvertures, d'abord parmi les leçons
+  // suivies, un différent chaque jour ; coché quand la séquence est jouée jusqu'au bout.
+  lancerPiege() {
+    const cours = (this.progress || loadProgress()).cours || {};
+    const ok = this.data.entries.filter((e) => this.actifs().includes(e.rep) && (e.piege || e.punition) && canOpenFiche(e.id));
+    if (!ok.length) { toast(L('Pas encore de piège dans tes ouvertures : fais une leçon.', 'No trap in your openings yet: do a lesson.')); return; }
+    const vues = ok.filter((e) => cours[e.id]);
+    const liste = vues.length ? vues : ok;
+    const n = Math.floor(Date.parse(`${jour()}T12:00:00Z`) / 86400000);
+    const e = liste[n % liste.length];
+    this.openLessonDetail(e.id, { drill: e.piege ? 'piege' : 'punition', onDrillFini: () => enregistrer(cocher(charger(), jour(), 'piege', true)) });
+    this.view = null; // « Retour » ramène à la routine, pas à la liste des leçons
+  }
+
+  // Bloc « 1 mat à réussir » : le premier mat pas encore réussi (sinon un mat différent chaque jour).
+  lancerFinale() {
+    const p = chargerFinales();
+    const mats = FINALES.filter((f) => f.but === 'mat');
+    const liste = mats.length ? mats : FINALES;
+    const n = Math.floor(Date.parse(`${jour()}T12:00:00Z`) / 86400000);
+    const f = liste.find((x) => !p[x.id]?.ok) || liste[n % liste.length];
+    this.runFinale(f, { routine: true });
   }
 
   // Fin de la leçon simple : leçon suivie, étoiles, puis l'écran « Bravo » (le piège ou la punition en une
@@ -909,6 +936,8 @@ export class TrainingPage {
     return `<section class="card routine routine-setup" data-routine data-routine-profil>
       <h2>${L('📅 Construisons ta routine', '📅 Let’s build your routine')}</h2>
       <p class="small">${L('Trois questions, et l’appli te prépare chaque jour un programme adapté. Tu pourras les changer quand tu veux.', 'Three questions, and the app prepares a tailored programme for you every day. You can change them whenever you like.')}</p>
+      <fieldset><legend>${L('Ce que tu veux, d’abord', 'What you want, first')}</legend>${Object.entries(OBJECTIFS).map(([k, o]) => `<label class="chip-check"><input type="radio" name="rp-objectif" value="${k}" ${p.objectif === k ? 'checked' : ''}> ${esc(o.nom)}</label>`).join('')}</fieldset>
+      <fieldset><legend>${L('Tu perds surtout à cause de…', 'You mostly lose because of…')}</legend>${Object.entries(BESOINS).map(([k, o]) => chk('besoins', k, o.nom, (p.besoins || []).includes(k))).join('')}</fieldset>
       <fieldset><legend>${L('⏱ Combien de temps par jour ?', '⏱ How much time per day?')}</legend>${TEMPS.map((t) => chk('temps', t, `${t} min`, Number(p.temps) === t)).join('')}
         <label class="chip-check">${L('Autre :', 'Other:')} <input type="number" inputmode="numeric" min="${TEMPS_MIN}" max="${TEMPS_MAX}" step="1" name="rp-temps-libre" value="${TEMPS.includes(Number(p.temps)) ? '' : esc(p.temps)}" placeholder="${L('ex. 25', 'e.g. 25')}" aria-label="${L('Minutes par jour', 'Minutes per day')}"> min</label></fieldset>
       <fieldset><legend>${L('🌐 Où joues-tu ?', '🌐 Where do you play?')}</legend>${Object.entries(SITES).map(([k, l]) => chk('sites', k, l, !p.horsLigne && p.sites.includes(k))).join('')}${chk('horsligne', '1', L('🙋 Je ne joue pas encore en ligne', '🙋 I don’t play online yet'), !!p.horsLigne)}</fieldset>
@@ -938,7 +967,7 @@ export class TrainingPage {
         return;
       }
       const d = charger();
-      d.profil = normaliserProfil({ temps: libre ? tempsValide(libre) : val('temps')[0], sites: val('sites'), cadences: val('cadences'), horsLigne });
+      d.profil = normaliserProfil({ temps: libre ? tempsValide(libre) : val('temps')[0], sites: val('sites'), cadences: val('cadences'), horsLigne, objectif: val('objectif')[0] || null, besoins: val('besoins') });
       enregistrer(d);
       this.editRoutine = false;
       this.renderSetup();
@@ -970,7 +999,7 @@ export class TrainingPage {
       <summary><h2>${L('📅 Ma routine du jour', '📅 My daily routine')}</h2> <span class="routine-prog">${faits} / ${blocs.length}</span>${s ? ` <span class="badge ok">🔥 ${L(`${s} jour(s) complet(s)`, `${s} full day(s)`)}</span>` : ''}</summary>
       ${debutant ? `<p class="small routine-debutant" data-routine-debutant>${L('🌱 Commence par l’étape en cours du <strong>parcours débutant</strong> (en haut) ; la routine vient en plus, quand tu as le temps.', '🌱 Start with the current step of the <strong>beginner path</strong> (above); the routine comes on top, when you have time.')}</p>` : ''}
       <p class="routine-rule">${L('<strong>Son coup d’abord :</strong> avant chaque coup, un coup d’œil à la pièce qu’il vient de bouger (que menace-t-elle ?), puis mon coup est-il sûr ?', '<strong>Their move first:</strong> before every move, glance at the piece they just moved (what does it threaten?), then: is my move safe?')}</p>
-      <p class="small muted routine-profil">${L('Ma routine :', 'My routine:')} ${esc(this.profilTexte(profil))} · <button type="button" class="link-btn" data-routine-edit>${L('⚙ Modifier', '⚙ Edit')}</button></p>
+      ${pourquoiRoutine(profil) ? `<p class="small routine-pourquoi" data-routine-pourquoi>${esc(pourquoiRoutine(profil))}. <button type="button" class="link-btn" data-routine-edit>${L('Modifier', 'Edit')}</button></p>` : `<p class="small muted routine-profil">${L('Ma routine :', 'My routine:')} ${esc(this.profilTexte(profil))} · <button type="button" class="link-btn" data-routine-edit>${L('⚙ Modifier', '⚙ Edit')}</button></p>`}
       ${dimanche ? L('<p class="small muted">Dimanche : jour off. Seulement la théorie, le reste se repose.</p>', '<p class="small muted">Sunday: day off. Theory only, everything else rests.</p>') : ''}
       <ol class="routine-list">${blocs.map((b, i) => {
         const ok = j.faits.includes(b.id);
@@ -978,12 +1007,15 @@ export class TrainingPage {
         // Une ligne par bloc : case, titre, durée et l'action principale ; le reste au toucher (« Détails »).
         const principal = b.action === 'problemes'
           ? `<button type="button" class="small-btn primary" data-routine-problemes>${L(`🧩 Faire les ${b.n || 10} problèmes ici`, `🧩 Do the ${b.n || 10} puzzles here`)}</button>`
-          : b.action === 'theorie' ? (lecon ? theorieLecon : theorieRevision) : b.lien ? lien(b.lien) : '';
+          : b.action === 'theorie' ? (lecon ? theorieLecon : theorieRevision)
+          : b.action === 'piege' ? `<button type="button" class="small-btn primary" data-routine-piege>${L('Rejouer un piège', 'Replay a trap')}</button>`
+          : b.action === 'finale' ? `<button type="button" class="small-btn primary" data-routine-finale>${L('Jouer le mat', 'Play the mate')}</button>`
+          : b.lien ? lien(b.lien) : '';
         const reglages = b.action === 'problemes' ? `<label class="small routine-niveau">${L('Niveau', 'Level')} <select data-routine-niveau>${NIVEAUX.map((n) => `<option value="${n.id}" ${n.id === niveauProblemes(data) ? 'selected' : ''}>${esc(n.nom)}</option>`).join('')}</select></label><label class="small routine-niveau">${L('Chrono', 'Timer')} <select data-routine-chrono>${CHRONOS.map((t) => `<option value="${t}" ${t === chronoProblemes(data) ? 'selected' : ''}>${t ? L(`${t} s par problème`, `${t} s per puzzle`) : L('Sans chrono', 'No timer')}</option>`).join('')}</select></label>` : '';
         const second = b.action === 'theorie' && lecon ? theorieRevision : b.action !== 'theorie' && b.action && b.lien ? lien(b.lien) : '';
         return `<li class="routine-item ${ok ? 'done' : ''}" data-routine-item="${b.id}">
           <div class="routine-ligne">
-            <label class="routine-check"><input type="checkbox" data-bloc="${b.id}" ${ok ? 'checked' : ''}> <span><strong>${i + 1}. ${esc(b.titre)}</strong> <span class="muted small">· ${b.min} min</span></span></label>
+            <label class="routine-check"><input type="checkbox" data-bloc="${b.id}" ${ok ? 'checked' : ''}> <span><strong>${i + 1}. ${esc(b.titre)}</strong> <span class="muted small">· ${b.min} min</span>${b.besoin ? ` <span class="routine-besoin" data-routine-besoin>${L('ton besoin', 'your need')}</span>` : ''}</span></label>
             ${principal ? `<div class="routine-actions">${principal}</div>` : ''}
           </div>
           <details class="routine-detail" data-routine-detail="${b.id}"><summary class="small">${L('Détails', 'Details')}</summary>
@@ -992,6 +1024,7 @@ export class TrainingPage {
           </details>
         </li>`;
       }).join('')}</ol>
+      ${(() => { const b = blocs.find((x) => !j.faits.includes(x.id)); return b && pourquoiRoutine(profil) ? `<button type="button" class="m-etape routine-continuer" data-routine-continuer="${b.id}"><span class="m-etape-haut"><span class="m-sur">${L('▶ Continuer', '▶ Continue')}</span><span class="m-go">${svgIcone('fleche')}</span></span><span class="m-etape-titre">${esc(b.titre)}</span></button>` : ''; })()}
       <details class="routine-soir" data-routine-soir><summary class="small"><strong>${L('Le soir : mes 3 chiffres', 'In the evening: my 3 numbers')}</strong></summary>
       <div class="routine-suivi">${Object.entries(SUIVI).map(([k, d]) => `<label>${esc(d.label)} <input type="number" inputmode="numeric" min="${d.min}" max="${d.max}" data-suivi="${k}" value="${j[k] ?? ''}"></label>`).join('')}</div>
       <details class="routine-hist"><summary class="small">${L('Mes 7 derniers jours', 'My last 7 days')}</summary>
@@ -1026,6 +1059,12 @@ export class TrainingPage {
     el.querySelector('[data-routine-theorie]')?.addEventListener('click', lancerTheorie);
     el.querySelector('[data-routine-lecon]')?.addEventListener('click', (ev) => this.openLesson(ev.currentTarget.dataset.routineLecon));
     el.querySelector('[data-routine-problemes]')?.addEventListener('click', () => this.runProblemes());
+    el.querySelector('[data-routine-piege]')?.addEventListener('click', () => this.lancerPiege());
+    el.querySelector('[data-routine-finale]')?.addEventListener('click', () => this.lancerFinale());
+    // « Continuer » : l'action principale du premier bloc pas encore fait.
+    el.querySelector('[data-routine-continuer]')?.addEventListener('click', (ev) => {
+      el.querySelector(`[data-routine-item="${ev.currentTarget.dataset.routineContinuer}"] .routine-ligne .routine-actions :is(button, a)`)?.click();
+    });
     const appris = el.querySelector('[data-appris]');
     if (appris) {
       appris.open = !!this.apprisOuvert;
@@ -1321,14 +1360,17 @@ export class TrainingPage {
     });
   }
 
-  runFinale(f) {
+  runFinale(f, { routine = false } = {}) {
     this.s = null;
     window.scrollTo(0, 0);
     this.drill = new FinaleRunner({
       el: this.el, engine: this.engine, finale: f,
       niveau: lireNiveaux().finales,
       onNiveau: (n) => ecrireNiveau('finales', n),
-      onDone: () => { this.drill?.destroy?.(); this.drill = null; this.view = null; this.renderSetup(); },
+      onDone: () => {
+        if (routine && chargerFinales()[f.id]?.ok) enregistrer(cocher(charger(), jour(), 'finale', true));
+        this.drill?.destroy?.(); this.drill = null; this.view = null; this.renderSetup();
+      },
     });
   }
 

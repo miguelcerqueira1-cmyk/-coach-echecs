@@ -9,6 +9,7 @@
 // - « Positions de mes parties » (kind 'reelles') : positions de tes parties Lichess/Chess.com où tu
 //   as quitté les fiches ou manqué une punition ; une position validée sort de la liste.
 // Les coups attendus sont ceux des fiches (lignes vérifiées par Stockfish) ; rien n'est inventé.
+import { texteSimple } from './lexique.js';
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
 import { sanFr } from './analysis.js';
@@ -345,7 +346,7 @@ export class DrillRunner {
     const isTrap = trap?.uci === mv.lan;
     const plan = c.e.plan ? `<p class="small"><strong>${L('Plan de la fiche :', 'Line plan:')}</strong> ${esc(c.e.plan)}</p>` : '';
     const q = !step.moteur && pourquoi(this.pq?.[c.e.rep], this.chess.fen(), step.uci, langue());
-    const pq = q ? `<p class="small lesson-pourquoi"><strong>${L(`💡 Pourquoi ${esc(good)} ?`, `💡 Why ${esc(good)}?`)}</strong> ${esc(q)}</p>` : '';
+    const pq = q ? `<p class="small lesson-pourquoi"><strong>${L(`💡 Pourquoi ${esc(good)} ?`, `💡 Why ${esc(good)}?`)}</strong> ${texteSimple(q)}</p>` : '';
     this.feedback(`<div class="drill-fb ko">
       <p>${L(`✘ <strong>${esc(sanFr(mv.san))}</strong> n’est pas le coup de la ligne. Le bon coup : <strong>${esc(good)}</strong> (flèche verte).`, `✘ <strong>${esc(sanFr(mv.san))}</strong> is not the line’s move. The right move: <strong>${esc(good)}</strong> (green arrow).`)}</p>
       ${isTrap ? `<p class="small">${L('⚠ C’est le piège de la fiche : ', '⚠ This is the line’s trap: ')}${esc(trap.texte)}</p>` : ''}

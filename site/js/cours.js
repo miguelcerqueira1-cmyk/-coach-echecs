@@ -13,6 +13,7 @@
 // Leçon simple (2026-12-03) : la leçon de tous les jours est lecon-simple.js (un seul écran). Cette vue devient
 // la « leçon détaillée » (« En savoir plus », comparaison avec mes parties) : passe 'detail' (la ligne montrée
 // coup par coup, sans devinette), 3 étapes ; le dernier bouton relance la leçon simple (onRejouer).
+import { texteSimple } from './lexique.js';
 import { chargerPourquoi, pourquoi } from './pourquoi.js';
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
@@ -33,7 +34,8 @@ const BADGE = () => ({ theorie: L('Théorie', 'Theory'), piege: L('Piège Blitz'
 
 export class LessonView {
   // mesParties : mes vraies parties dans cette variante (coups gardés), pour la comparaison.
-  constructor({ el, data, entry, onPractice = null, onRejouer = null, onClose, complet = false, mesParties = [], cmpGameId = null }) {
+  constructor({ el, data, entry, onPractice = null, onRejouer = null, onClose, complet = false, mesParties = [], cmpGameId = null, onDrillFini = null }) {
+    this.onDrillFini = onDrillFini; // séquence (piège / punition) jouée jusqu'au bout : routine du jour
     this.onRejouer = onRejouer;
     this.mesParties = mesParties;
     this.cmp = null; // { idx, vue: 'theorie' | 'partie' } : comparaison avec une de mes parties
@@ -195,7 +197,7 @@ export class LessonView {
           <h2 class="lesson-move ${s.ours ? 'ours' : 'theirs'}">${esc(s.label)}</h2>
           ${s.nom ? `<p class="lesson-newname">${L('📛 Tu entres dans : ', '📛 You are entering: ')}<strong>${esc(s.nom.fr)}</strong> <span class="muted tiny">(${esc(s.nom.eco)})</span></p>` : ''}
           ${this.cmpLigneHtml()}
-          ${(() => { const q = !s.moteur && pourquoi(this.pq, s.fen, s.uci, langue()); return q ? `<p class="lesson-pourquoi" data-pourquoi><strong>${L('💡 Pourquoi ce coup ?', '💡 Why this move?')}</strong> ${esc(q)}</p>` : ''; })()}
+          ${(() => { const q = !s.moteur && pourquoi(this.pq, s.fen, s.uci, langue()); return q ? `<p class="lesson-pourquoi" data-pourquoi><strong>${L('💡 Pourquoi ce coup ?', '💡 Why this move?')}</strong> ${texteSimple(q)}</p>` : ''; })()}
           ${s.notes.length ? `<details class="en-savoir-plus"><summary>${L('En savoir plus', 'Learn more')}</summary><ul class="lesson-notes">${s.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details>` : ''}
           ${this.ply === total - 1 ? (this.passe === 'regarder'
             ? `<div class="lesson-rejouer" data-fin-regarder><p><strong>${L('Tu as vu toute la ligne.', 'You have seen the whole line.')}</strong> ${L('Maintenant, à toi de la rejouer : à chacun de tes coups, choisis parmi 3 coups.', 'Now replay it yourself: at each of your moves, pick from 3 moves.')}</p>
@@ -280,6 +282,7 @@ export class LessonView {
     let last = null;
     for (const u of c.uci.slice(0, d.i)) last = chess.move(toObj(u));
     const done = d.i >= total;
+    if (done && !d.fini) { d.fini = true; this.onDrillFini?.(d.kind); }
     this.board.setPosition(chess, { lastMove: last, interactive: !done });
     const arrows = [];
     if (last) arrows.push({ from: last.from, to: last.to, kind: d.i - 1 === c.marked ? 'threat' : (d.i - 1 > c.marked ? 'best' : 'reply') });
