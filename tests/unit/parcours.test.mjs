@@ -2,7 +2,7 @@
 // premier coup, 3 finales de mat, ouvertures choisies + 1re leçon ; textes FR + EN.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ETAPES, OBJECTIF, FINALES_PARCOURS, etat, enCours, noter, pourDebutant } from '../../site/js/parcours-core.js';
+import { ETAPES, OBJECTIF, FINALES_PARCOURS, FINALES_BONUS, etat, enCours, noter, pourDebutant } from '../../site/js/parcours-core.js';
 import { THEMES_PROBLEMES } from '../../site/js/problemes-core.js';
 import FINALES from '../../site/data/finales.js';
 
@@ -10,7 +10,7 @@ test('9 étapes : thèmes Lichess connus, finales existantes et gratuites, texte
   assert.equal(ETAPES.length, 9);
   assert.deepEqual(ETAPES.map((e) => e.id), ['en-prise', 'mat-1', 'couloir', 'fourchette', 'clouage', 'enfilade', 'mats-base', 'mat-2', 'ouvertures']);
   for (const e of ETAPES.filter((x) => x.type === 'problemes')) assert.ok(THEMES_PROBLEMES.some((t) => t.id === e.theme), e.theme);
-  for (const id of FINALES_PARCOURS) assert.ok(FINALES.find((f) => f.id === id)?.gratuit, id);
+  for (const id of [...FINALES_PARCOURS, ...FINALES_BONUS]) assert.ok(FINALES.find((f) => f.id === id)?.gratuit, id);
   for (const e of ETAPES) for (const t of [e.titre, e.explication, e.retenir]) assert.ok(t && !/%/.test(t));
 });
 
@@ -32,13 +32,14 @@ test('déblocage dans l’ordre ; un problème raté ne compte pas', () => {
   assert.equal(s[3].ouverte, false);
 });
 
-test('mats de base (3 finales) et ouvertures (choix + 1re leçon), puis parcours terminé', () => {
+test('mats de base (deux Tours + Dame, mat Roi + Tour en bonus) et ouvertures (choix + 1re leçon), puis parcours terminé', () => {
   let d = { propose: true, etapes: {} };
   for (const e of ETAPES.filter((x) => x.type === 'problemes')) for (let i = 0; i < OBJECTIF; i++) d = noter(d, e.id, true);
   assert.equal(enCours(etat(d)).id, 'mats-base');
+  assert.deepEqual(FINALES_BONUS, ['tour']);
+  assert.equal(etat(d, { finales: { escalier: { ok: true }, tour: { ok: true } } }).find((e) => e.id === 'mats-base').fait, false);
   const finales = { escalier: { ok: true }, dame: { ok: true } };
   assert.equal(etat(d, { finales }).find((e) => e.id === 'mats-base').ok, 2);
-  finales.tour = { ok: true };
   assert.equal(enCours(etat(d, { finales })).id, 'ouvertures');
   assert.equal(enCours(etat(d, { finales, aChoisi: true, lecons: 0 })).id, 'ouvertures');
   assert.equal(enCours(etat(d, { finales, aChoisi: true, lecons: 1 })), null);

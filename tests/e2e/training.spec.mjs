@@ -490,6 +490,14 @@ test('Finales essentielles : jouer contre Stockfish, indice, verdict, progressio
   await card.locator('[data-finale-id="escalier"]').click();
   const F = page.locator('#page-entrainement [data-finale="escalier"]');
   await expect(F).toContainText('La méthode');
+  // Niveau Facile par défaut (roi adverse déjà au bord, astuce) ; Difficile = la position d'origine, gardé.
+  await expect(F.locator('[data-finale-niveau="facile"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(F.locator('[data-astuce]')).toContainText('déjà sur le bord');
+  await expect(F.locator('[data-but]')).toContainText('en 6 coups au plus');
+  await F.locator('[data-finale-niveau="difficile"]').click();
+  await expect(F.locator('[data-astuce]')).toBeHidden();
+  await expect(F.locator('[data-but]')).toContainText('en 15 coups au plus');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:niveaux-v1')).finales)).toBe('difficile');
   await page.click('#page-entrainement [data-indice]');
   await expect(page.locator('#page-entrainement .board-arrows line.arrow-best')).toHaveCount(1, { timeout: 15000 });
   await sq(page, 'h1').click();
@@ -500,9 +508,11 @@ test('Finales essentielles : jouer contre Stockfish, indice, verdict, progressio
   await expect(page.locator('[data-finales]')).toBeVisible();
   // Progression : une réussie notée apparaît avec ✔.
   await page.evaluate(() => localStorage.setItem('coach-echecs:finales-v1', JSON.stringify({ dame: { ok: true, sansIndice: true, essais: 1 } })));
+  await page.evaluate(() => localStorage.setItem('coach-echecs:finales-v1', JSON.stringify({ dame: { ok: true, sansIndice: true, essais: 1, reussis: ['facile'] } })));
   await page.reload();
   await expect(page.locator('[data-finales]')).toContainText('1 / 8 réussie(s)');
   await expect(page.locator('[data-finale-id="dame"]')).toContainText('⭐');
+  await expect(page.locator('[data-finale-id="dame"]')).toContainText('Facile');
 });
 
 test('Problèmes par thème : thème choisi, difficulté selon le classement, classement mis à jour', async ({ page }) => {
@@ -729,9 +739,17 @@ test('Mat du couloir sans Lichess : 5 problèmes de la banque locale, aucune req
   await page.goto('./#/entrainement');
   await page.evaluate(() => localStorage.setItem('coach-echecs:parcours-v1', JSON.stringify({ propose: true, etapes: { 'en-prise': { ok: 5, n: 5 }, 'mat-1': { ok: 5, n: 5 } } })));
   await page.reload();
+  // Niveau réglable : « Difficile » choisi avant de commencer, gardé, et repris dans l'écran des problèmes.
+  await page.locator('[data-parcours-niveau="harder"]').click();
+  await expect(page.locator('[data-parcours-niveau="harder"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('.train-hub > [data-parcours] [data-parcours-go="couloir"]').click();
   const P = page.locator('#page-entrainement [data-puzzles]');
   await expect(P).toContainText('Mat du couloir');
+  await expect(P.locator('[data-pb-niveau="harder"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(P.locator('[data-head]')).toContainText(/difficulté (16[5-9]\d|1[78]\d\d|19[0-4]\d)/, { timeout: 10000 });
+  // Retour au plus facile pendant la séance : le problème suivant suit.
+  await P.locator('[data-pb-niveau="easiest"]').click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:niveaux-v1')).problemes)).toBe('easiest');
   for (let i = 1; i <= 5; i++) {
     await expect(P.locator('[data-head]')).toContainText(`Problème ${i} / 5`, { timeout: 10000 });
     await expect(P.locator('[data-status]')).toContainText('Il a joué', { timeout: 10000 });

@@ -44,9 +44,18 @@ export function apresSonCoup(f, chess) {
   return { etat: 'continue' };
 }
 
-// Progression : { id: { ok, sansIndice, essais, date } }.
-export function noterFinale(p, id, { ok, indices = 0, date = new Date().toISOString() }) {
+// Progression : { id: { ok, sansIndice, essais, date, reussis? } } ; réussie à n'importe quel niveau = ok ;
+// reussis : niveaux réussis (« facile », « moyen », « difficile »), quand le niveau est connu.
+export function noterFinale(p, id, { ok, indices = 0, niveau = null, date = new Date().toISOString() }) {
   const prev = p[id] || { ok: false, sansIndice: false, essais: 0 };
-  p[id] = { ok: prev.ok || ok, sansIndice: prev.sansIndice || (ok && !indices), essais: prev.essais + 1, date };
+  const e = { ...prev, ok: prev.ok || ok, sansIndice: prev.sansIndice || (ok && !indices), essais: prev.essais + 1, date };
+  if (ok && niveau) e.reussis = [...new Set([...(prev.reussis || []), niveau])];
+  p[id] = e;
   return p;
+}
+
+// Niveau le plus haut réussi (null si aucun connu) : sert à l'affichage « ✔ Facile ».
+export function meilleurNiveau(e) {
+  const ordre = ['facile', 'moyen', 'difficile'];
+  return [...ordre].reverse().find((n) => e?.reussis?.includes(n)) || null;
 }

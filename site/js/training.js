@@ -35,7 +35,9 @@ import { loadProgress, saveProgress, dashboard, pickFiches, planTheorie, recordL
 import { LessonView } from './cours.js';
 import { courseOrder, courseOrderFreq } from './lesson-core.js';
 import { filtrerData, REPERTOIRES, aChoisi } from './mon-repertoire.js';
-import { ETAPES as ETAPES_PARCOURS, FINALES_PARCOURS, OBJECTIF as OBJECTIF_PARCOURS, etat as etatParcours, enCours as etapeEnCours, etapeDe, lire as lireParcours, ecrire as ecrireParcours, noter as noterParcours } from './parcours-core.js';
+import { lireNiveaux, ecrireNiveau, NIVEAUX_PROBLEMES, nomNiveau } from './niveaux-core.js';
+import { meilleurNiveau } from './finales-core.js';
+import { ETAPES as ETAPES_PARCOURS, FINALES_PARCOURS, FINALES_BONUS, OBJECTIF as OBJECTIF_PARCOURS, etat as etatParcours, enCours as etapeEnCours, etapeDe, lire as lireParcours, ecrire as ecrireParcours, noter as noterParcours } from './parcours-core.js';
 import { couleurDe } from '../data/repertoires/meta.js';
 import { defiDe } from './defi-core.js';
 import { lire as lireDemarrage, etat as etatDemarrage, marquer as marquerDemarrage, listeHtml as premiersPasHtml, PAS as PAS_DEMARRAGE } from './demarrage-core.js';
@@ -1052,7 +1054,8 @@ export class TrainingPage {
         const r = p[f.id];
         const etat = r?.sansIndice ? '⭐' : r?.ok ? '✔' : '';
         const lock = !f.gratuit && !isPro() ? ' <span class="lock-badge">🔒 Pro</span>' : '';
-        return `<li><button type="button" class="finale-btn" data-finale-id="${f.id}"><span>${etat ? `<span class="finale-etat">${etat}</span> ` : ''}<strong>${esc(f.titre)}</strong>${lock}</span><span class="muted tiny">${L('but :', 'goal:')} ${but[f.but]}</span></button></li>`;
+        const niv = meilleurNiveau(r);
+        return `<li><button type="button" class="finale-btn" data-finale-id="${f.id}"><span>${etat ? `<span class="finale-etat">${etat}</span> ` : ''}<strong>${esc(f.titre)}</strong>${niv ? ` <span class="muted tiny">${esc(nomNiveau(niv))}</span>` : ''}${lock}</span><span class="muted tiny">${L('but :', 'goal:')} ${but[f.but]}</span></button></li>`;
       }).join('')}</ul>
       <p class="muted tiny">${L('✔ réussie · ⭐ réussie sans indice', '✔ solved · ⭐ solved without a hint')}</p>
     </section>`;
@@ -1076,11 +1079,17 @@ export class TrainingPage {
     if (cur) {
       let action;
       if (cur.type === 'problemes') {
-        action = `<div class="actions"><button type="button" class="primary" data-parcours-go="${cur.id}">${cur.ok ? L('Continuer les problèmes', 'Continue the puzzles') : L('Commencer les problèmes', 'Start the puzzles')}</button></div>
-          <p class="muted tiny">${L(`Étape réussie à ${OBJECTIF_PARCOURS} problèmes réussis du premier coup (pas forcément d’affilée). Problèmes de la base Lichess (CC0), niveau débutant.`, `Step passed after ${OBJECTIF_PARCOURS} puzzles solved on the first try (not necessarily in a row). Puzzles from the Lichess database (CC0), beginner level.`)}</p>`;
+        const nivPb = lireNiveaux().problemes;
+        action = `<p class="small">${L('Niveau des problèmes :', 'Puzzle level:')}</p>
+          <div class="sf-niveaux" role="group" aria-label="${L('Niveau des problèmes', 'Puzzle level')}">${NIVEAUX_PROBLEMES.map((n) => `<button type="button" class="chip" data-parcours-niveau="${n.id}" aria-pressed="${n.id === nivPb}">${esc(n.nom)}</button>`).join('')}</div>
+          <div class="actions"><button type="button" class="primary" data-parcours-go="${cur.id}">${cur.ok ? L('Continuer les problèmes', 'Continue the puzzles') : L('Commencer les problèmes', 'Start the puzzles')}</button></div>
+          <p class="muted tiny">${L(`Étape réussie à ${OBJECTIF_PARCOURS} problèmes réussis du premier coup (pas forcément d’affilée). Trop facile ou trop dur ? Change le niveau, même pendant les problèmes. Problèmes de la base Lichess (CC0).`, `Step passed after ${OBJECTIF_PARCOURS} puzzles solved on the first try (not necessarily in a row). Too easy or too hard? Change the level, even during the puzzles. Puzzles from the Lichess database (CC0).`)}</p>`;
       } else if (cur.type === 'finales') {
         const p = chargerFinales();
-        action = `<ul class="finales-list">${FINALES_PARCOURS.map((id) => FINALES.find((f) => f.id === id)).filter(Boolean).map((f) => `<li><button type="button" class="finale-btn" data-finale-id="${f.id}"><span>${p[f.id]?.ok ? '<span class="finale-etat">✔</span> ' : ''}<strong>${esc(f.titre)}</strong></span></button></li>`).join('')}</ul>`;
+        const btn = (f, bonus) => `<li><button type="button" class="finale-btn" data-finale-id="${f.id}"><span>${p[f.id]?.ok ? '<span class="finale-etat">✔</span> ' : ''}<strong>${esc(f.titre)}</strong>${bonus ? ` <span class="muted tiny">${L('bonus, facultatif', 'bonus, optional')}</span>` : ''}</span></button></li>`;
+        const liste = (ids) => ids.map((id) => FINALES.find((f) => f.id === id)).filter(Boolean);
+        action = `<ul class="finales-list">${liste(FINALES_PARCOURS).map((f) => btn(f, false)).join('')}${liste(FINALES_BONUS).map((f) => btn(f, true)).join('')}</ul>
+          <p class="muted tiny">${L('Chaque mat se joue en Facile, Moyen ou Difficile (boutons au-dessus de l’échiquier) : n’importe quel niveau réussi compte.', 'Each mate can be played on Easy, Medium or Hard (buttons above the board): any level passed counts.')}</p>`;
       } else {
         const premier = this.actifs()[0];
         action = `<div class="actions">${aChoisi() ? '' : `<a class="btn-like primary" href="#/ouvertures">${L('Choisir mes ouvertures', 'Choose my openings')}</a>`}${aChoisi() && premier ? `<button type="button" class="primary" data-course="${premier}">${L('Ma première leçon', 'My first lesson')}</button>` : ''}</div>`;
@@ -1102,6 +1111,11 @@ export class TrainingPage {
 
   bindParcours() {
     this.el.querySelector('[data-parcours-go]')?.addEventListener('click', (ev) => this.runParcours(etapeDe(ev.currentTarget.dataset.parcoursGo)));
+    const chips = this.el.querySelectorAll('[data-parcours-niveau]');
+    chips.forEach((b) => b.addEventListener('click', () => {
+      ecrireNiveau('problemes', b.dataset.parcoursNiveau);
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
+    }));
   }
 
   runParcours(etape) {
@@ -1112,9 +1126,10 @@ export class TrainingPage {
     this.drill = new PuzzleRunner({
       el: this.el, queue: this.client.queue, theme, n: OBJECTIF_PARCOURS,
       titre: `🌱 ${etape.titre}`,
-      note: L('Parcours débutant : problèmes de la base Lichess (licence CC0), niveau débutant. Ils comptent aussi pour ton classement problèmes de l’appli (pas sur Lichess).', 'Beginner path: puzzles from the Lichess database (CC0 licence), beginner level. They also count for your in-app puzzle rating (not on Lichess).'),
+      note: L('Parcours débutant : problèmes de la base Lichess (licence CC0), au niveau choisi. Ils comptent aussi pour ton classement problèmes de l’appli (pas sur Lichess).', 'Beginner path: puzzles from the Lichess database (CC0 licence), at the level you chose. They also count for your in-app puzzle rating (not on Lichess).'),
       vus: lireProblemes().vus,
-      difficulty: 'easiest',
+      difficulty: () => lireNiveaux().problemes,
+      niveaux: { liste: NIVEAUX_PROBLEMES, valeur: () => lireNiveaux().problemes, onChange: (n) => ecrireNiveau('problemes', n) },
       onResultat: (p, reussi) => {
         ecrireParcours(noterParcours(lireParcours(), etape.id, reussi));
         const r = noterProbleme(lireProblemes(), { id: p.id, theme: etape.theme, difficulte: Number(p.rating), reussi });
@@ -1284,6 +1299,8 @@ export class TrainingPage {
     window.scrollTo(0, 0);
     this.drill = new FinaleRunner({
       el: this.el, engine: this.engine, finale: f,
+      niveau: lireNiveaux().finales,
+      onNiveau: (n) => ecrireNiveau('finales', n),
       onDone: () => { this.drill?.destroy?.(); this.drill = null; this.view = null; this.renderSetup(); },
     });
   }

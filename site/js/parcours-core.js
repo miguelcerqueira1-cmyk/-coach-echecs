@@ -1,6 +1,7 @@
 // Parcours débutant 0 → 1200 (logique pure, testée par node:test) : 9 étapes dans l'ordre, chacune
 // débloquée par la précédente. Étapes « problèmes » : 5 problèmes Lichess du thème réussis du premier
-// coup (pas forcément d'affilée) ; « mats de base » : les 3 finales de mat réussies contre Stockfish ;
+// coup (pas forcément d'affilée) ; « mats de base » : les mats à deux Tours et à la Dame réussis contre
+// Stockfish (mat Roi + Tour en bonus) ;
 // « tes ouvertures » : ouvertures choisies et une première leçon suivie. Entièrement gratuit.
 // Les explications sont des définitions et des conseils de méthode, sans aucun chiffre ni statistique
 // (seule la valeur conventionnelle des pièces est citée).
@@ -11,7 +12,11 @@ const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 export const KEY = 'coach-echecs:parcours-v1';
 export const OBJECTIF = 5;
-export const FINALES_PARCOURS = ['escalier', 'dame', 'tour'];
+// Mats obligatoires de l'étape « mats de base » ; le mat Roi + Tour est un bonus facultatif (trop dur pour
+// beaucoup de débutants, choix de l'utilisatrice le 2026-12-03). Chaque mat se joue en Facile / Moyen /
+// Difficile : n'importe quel niveau réussi compte.
+export const FINALES_PARCOURS = ['escalier', 'dame'];
+export const FINALES_BONUS = ['tour'];
 
 export const ETAPES = [
   { id: 'en-prise', type: 'problemes', theme: 'hangingPiece', ico: '🎁',
@@ -40,7 +45,7 @@ export const ETAPES = [
     retenir: L('Deux pièces adverses alignées sur une ligne, une colonne ou une diagonale : cherche une enfilade avec une Tour, un Fou ou la Dame.', 'Two enemy pieces lined up on a rank, file or diagonal: look for a skewer with a rook, bishop or queen.') },
   { id: 'mats-base', type: 'finales', ico: '🏁',
     titre: L('Mats de base', 'Basic mates'),
-    explication: L('Avec deux Tours, une Dame ou une Tour (et ton roi), on pousse le roi adverse vers le bord puis on donne mat. Tu joues contre Stockfish, qui défend au mieux.', 'With two rooks, a queen or a rook (and your king), you drive the enemy king to the edge, then mate it. You play against Stockfish, which defends as well as possible.'),
+    explication: L('Avec deux Tours ou une Dame (et ton roi), on pousse le roi adverse vers le bord puis on donne mat. Tu joues contre Stockfish, qui défend au mieux. En bonus : le mat avec une seule Tour, plus difficile.', 'With two rooks or a queen (and your king), you drive the enemy king to the edge, then mate it. You play against Stockfish, which defends as well as possible. Bonus: mate with a single rook, which is harder.'),
     retenir: L('Attention au pat : tant que tu ne donnes pas mat, le roi adverse doit toujours avoir un coup possible.', 'Beware of stalemate: until you give mate, the enemy king must always have a legal move.') },
   { id: 'mat-2', type: 'problemes', theme: 'mateIn2', ico: '♛',
     titre: L('Mat en 2', 'Mate in 2'),

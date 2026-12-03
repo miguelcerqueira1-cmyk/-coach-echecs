@@ -30,7 +30,10 @@ export class PuzzleRunner {
   // theme : { id, nom, url } (routine-core THEMES) ; queue : file Lichess (une requête à la fois).
   // difficulty : valeur ou fonction (problèmes par thème : selon le classement à jour) ;
   // onResultat(p, reussi) → texte affiché (ex. évolution du classement) ; note : texte du panneau.
-  constructor({ el, queue, theme, n = N_PROBLEMES, difficulty = 'easiest', chrono = 0, onDone, onResultat = null, note = null, titre = null, vus = [] }) {
+  // niveaux : { liste: [{ id, nom }], valeur: () => id, onChange(id) } → boutons de niveau dans le panneau
+  // (le problème suivant suit le nouveau niveau).
+  constructor({ el, queue, theme, n = N_PROBLEMES, difficulty = 'easiest', chrono = 0, onDone, onResultat = null, note = null, titre = null, vus = [], niveaux = null }) {
+    this.niveaux = niveaux;
     this.onResultat = onResultat;
     this.note = note;
     this.titre = titre;
@@ -68,6 +71,7 @@ export class PuzzleRunner {
       <section class="card train-panel">
         <h2>${esc(this.titre || L(`🧩 Tactique : ${this.theme.nom}`, `🧩 Tactics: ${this.theme.nom}`))}</h2>
         <p class="small"><strong>${L('Son coup d’abord :', 'Their move first:')}</strong> ${L('regarde le coup qu’il vient de jouer (surligné). Qu’a-t-il changé ? Puis trouve le meilleur coup.', 'look at the move they just played (highlighted). What did it change? Then find the best move.')}</p>
+        ${this.niveaux ? `<div class="sf-niveaux" role="group" aria-label="${L('Niveau', 'Level')}" data-pb-niveaux>${this.niveaux.liste.map((n) => `<button type="button" class="chip" data-pb-niveau="${n.id}" aria-pressed="${n.id === this.niveaux.valeur()}">${esc(n.nom)}</button>`).join('')}</div>` : ''}
         <div data-head class="small"></div>
         <div data-feedback class="small"></div>
         <p class="muted tiny">${esc(this.note || L('Problèmes de la base Lichess (licence CC0). Niveau et chrono réglables dans la routine. Ils ne comptent pas pour ton classement Lichess.', 'Puzzles from the Lichess database (CC0 licence). Level and timer can be set in the routine. They don’t count for your Lichess rating.'))}</p>
@@ -77,6 +81,13 @@ export class PuzzleRunner {
     this.$('[data-quit]').addEventListener('click', () => this.finir());
     this.$('[data-next]').addEventListener('click', () => this.suivant());
     this.$('[data-solution]').addEventListener('click', () => this.montrerSolution());
+    const chips = this.el.querySelectorAll('[data-pb-niveau]');
+    chips.forEach((b) => b.addEventListener('click', () => {
+      this.niveaux.onChange(b.dataset.pbNiveau);
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
+      // Le problème déjà préparé était de l'ancien niveau : on en prépare un autre.
+      if (this.cur && this.resultats.length + 1 < this.n) { this.prochain = this.charger(); this.prochain.catch(() => {}); }
+    }));
   }
 
   status(t, cls = '') { const s = this.$('[data-status]'); s.className = `train-status ${cls}`; s.innerHTML = `<span>${t}</span>`; }

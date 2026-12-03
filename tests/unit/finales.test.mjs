@@ -61,3 +61,46 @@ test('finales : verdict après le coup adverse, score, progression', () => {
   p = noterFinale(p, 'dame', { ok: true, indices: 0 });
   assert.equal(p.dame.sansIndice, true);
 });
+
+test('finales : niveaux Facile / Moyen (positions légales, vérifiées par Stockfish, plus courtes)', async () => {
+  const { versionFinale, niveauxDe } = await import('../../site/js/niveaux-core.js');
+  const verif = JSON.parse(readFileSync(new URL('../../data/finales-verif.json', import.meta.url))).finales;
+  const avecNiveaux = FINALES.filter((f) => f.niveaux);
+  assert.deepEqual(avecNiveaux.map((f) => f.id), ['escalier', 'dame', 'tour']);
+  for (const f of avecNiveaux) {
+    assert.deepEqual(niveauxDe(f), ['facile', 'moyen', 'difficile']);
+    for (const n of ['facile', 'moyen']) {
+      const v = versionFinale(f, n);
+      assert.equal(v.id, f.id);
+      assert.equal(v.niveau, n);
+      const c = new Chess(v.fen);
+      assert.equal(c.turn(), f.camp, `${f.id}:${n}`);
+      assert.ok(!c.isGameOver() && !c.inCheck(), `${f.id}:${n}`);
+      assert.ok(v.limite > 0 && v.limite <= f.limite, `${f.id}:${n}`);
+      assert.equal(verif[`${f.id}:${n}`]?.fen, v.fen, `${f.id}:${n} : à vérifier (node scripts/verify-finales.mjs)`);
+      assert.equal(verif[`${f.id}:${n}`].ok, true);
+    }
+    assert.equal(versionFinale(f, 'difficile').fen, f.fen);
+    assert.equal(versionFinale(f, 'inconnu').fen, f.fen);
+  }
+  assert.deepEqual(niveauxDe(FINALES.find((f) => f.id === 'lucena')), ['difficile']);
+});
+
+test('niveaux : lecture tolérante, écriture validée ; finale notée avec son niveau', async () => {
+  const { lireNiveaux, ecrireNiveau } = await import('../../site/js/niveaux-core.js');
+  const { meilleurNiveau } = await import('../../site/js/finales-core.js');
+  const m = new Map();
+  const st = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
+  assert.deepEqual(lireNiveaux(st), { problemes: 'easiest', finales: 'facile' });
+  ecrireNiveau('problemes', 'harder', st);
+  ecrireNiveau('finales', 'n-importe', st);
+  assert.deepEqual(lireNiveaux(st), { problemes: 'harder', finales: 'facile' });
+  m.set('coach-echecs:niveaux-v1', '{oups');
+  assert.deepEqual(lireNiveaux(st), { problemes: 'easiest', finales: 'facile' });
+  let p = noterFinale({}, 'tour', { ok: true, niveau: 'facile' });
+  p = noterFinale(p, 'tour', { ok: false, niveau: 'difficile' });
+  p = noterFinale(p, 'tour', { ok: true, niveau: 'moyen' });
+  assert.deepEqual(p.tour.reussis, ['facile', 'moyen']);
+  assert.equal(meilleurNiveau(p.tour), 'moyen');
+  assert.equal(meilleurNiveau({ ok: true }), null);
+});

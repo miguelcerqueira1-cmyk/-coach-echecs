@@ -33,6 +33,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 - **3 déc. — retours du test sur téléphone** : 1er choix = 1 ouverture Blancs + 1 Noirs (`choix.js`, `this.unique`) ;
   leçons « regarder, puis rejouer » à la 1re fois (`cours.js`, `this.passe`) ; **banque locale de problèmes**
   (`site/data/problemes/<thème>.json`, base Lichess CC0, workflow `problemes.yml`) : plus de panne Lichess.
+- **3 déc. — niveaux réglables** (retour : « des exos super simples, d'autres super durs ») : problèmes du parcours
+  débutant en 5 niveaux (Très facile → Très difficile, réglables avant et pendant la séance) ; mats en Facile / Moyen /
+  Difficile (autres positions de départ, vérifiées par Stockfish, `verify-finales.mjs` clés `id:niveau`) ; clé
+  `niveaux-v1` (`js/niveaux-core.js`) ; **mat Roi + Tour en bonus** (plus obligatoire, `FINALES_BONUS`).
 - **3 déc. — STATE.md allégé** (ce fichier) ; ancien contenu dans `docs/STATE-historique.md`.
 
 ## Décisions et principes encore valables
@@ -54,7 +58,7 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 
 - Micro-entreprise (SIRET → pages légales) ; nouveau nom de domaine BlitzRefute chez Cloudflare (puis remettre les
   pages publiques, débranchées) ; réponse de Lichess sur l'usage commercial.
-- Ses retours sur les changements du 3 décembre et sur le style « Carnet tactique » au téléphone.
+- Ses retours sur les niveaux réglables et sur les changements du 3 décembre et sur le style « Carnet tactique » au téléphone.
 - Retour de la personne qui teste le parcours débutant (si trop dur : 3 problèmes au lieu de 5, exemple résolu avant
   chaque étape, indice dès la 1re erreur).
 

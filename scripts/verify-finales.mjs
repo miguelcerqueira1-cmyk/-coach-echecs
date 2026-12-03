@@ -1,16 +1,24 @@
 // Vérifie chaque finale de site/data/finales.js avec Stockfish : gain pour 'mat' / 'promotion',
 // nulle pour 'nulle', du point de vue du camp de l'utilisateur. Résultat dans
-// data/finales-verif.json (par id et FEN). Une finale non conforme fait échouer le script.
+// data/finales-verif.json (par id et FEN ; niveaux plus simples : « id:niveau »). Une finale non conforme fait échouer le script.
 //   node scripts/verify-finales.mjs          → vérifie et écrit le fichier
 //   node scripts/verify-finales.mjs --check  → contrôle que le fichier couvre toutes les finales
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import FINALES from '../site/data/finales.js';
+import FINALES_BASE from '../site/data/finales.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = join(root, 'data/finales-verif.json');
 export const PROFONDEUR = 20;
+
+// Toutes les positions à vérifier : la position principale (clé = id) et celles des niveaux plus
+// simples (clé = id:niveau), avec le même camp et le même but.
+export const versions = (liste = FINALES_BASE) => liste.flatMap((f) => [
+  { ...f },
+  ...Object.entries(f.niveaux || {}).map(([n, v]) => ({ ...f, id: `${f.id}:${n}`, fen: v.fen })),
+]);
+const FINALES = versions();
 
 // Score UCI (camp au trait) → centipions du point de vue de `camp` (mat = ±10000).
 export function pourCamp(score, trait, camp) {

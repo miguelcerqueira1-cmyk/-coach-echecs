@@ -1,12 +1,14 @@
 // Finales essentielles jouées contre Stockfish (page Entraînement). L'utilisateur joue son camp,
 // Stockfish répond ; après chaque coup, l'évaluation dit si le but tient toujours (finales-core).
 // Indice : flèche du meilleur coup (compté). Échec : explication et coup conseillé.
+// Mats : niveau Facile / Moyen / Difficile (autre position de départ, js/niveaux-core.js), réglable en jeu.
 import { sons } from './sons.js';
 import { gagner, GAINS } from './succes-core.js';
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
 import { sanFr } from './analysis.js';
 import { cpPour, apresMonCoup, apresSonCoup, noterFinale } from './finales-core.js';
+import { NIVEAUX_FINALE, niveauxDe, versionFinale } from './niveaux-core.js';
 import { langue } from './i18n.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
@@ -21,10 +23,13 @@ export function chargerFinales(storage = globalThis.localStorage) {
 function enregistrerFinales(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* stockage plein */ } }
 
 export class FinaleRunner {
-  constructor({ el, engine, finale, onDone }) {
+  // niveau : 'facile' | 'moyen' | 'difficile' ; onNiveau(n) : niveau changé par les boutons (gardé).
+  constructor({ el, engine, finale, niveau = 'difficile', onNiveau = null, onDone }) {
     this.el = el;
     this.engine = engine;
-    this.f = finale;
+    this.base = finale;
+    this.f = versionFinale(finale, niveau);
+    this.onNiveau = onNiveau;
     this.onDone = onDone;
     this.alive = true;
     this.layout();
@@ -48,7 +53,9 @@ export class FinaleRunner {
       </section>
       <section class="card train-panel">
         <h2>${esc(f.titre)}</h2>
-        <p><strong>${BUT[f.but]}</strong> · ${L('tu joues les', 'you play')} ${f.camp === 'w' ? L('Blancs', 'White') : L('Noirs', 'Black')}${f.but === 'nulle' ? L(` · tiens ${f.limite} coups`, ` · hold for ${f.limite} moves`) : L(` · en ${f.limite} coups au plus`, ` · in ${f.limite} moves at most`)}</p>
+        ${niveauxDe(this.base).length > 1 ? `<div class="sf-niveaux" role="group" aria-label="${L('Niveau', 'Level')}" data-finale-niveaux>${NIVEAUX_FINALE.map((n) => `<button type="button" class="chip" data-finale-niveau="${n.id}" aria-pressed="${f.niveau === n.id}">${esc(n.nom)}</button>`).join('')}</div>` : ''}
+        <p data-but></p>
+        <p class="small" data-astuce hidden></p>
         <p class="small"><strong>${L('La méthode :', 'The method:')}</strong> ${esc(f.methode)}</p>
         <p class="small" data-compte></p>
         <div data-feedback class="small"></div>
@@ -60,11 +67,29 @@ export class FinaleRunner {
     this.$('[data-quit]').addEventListener('click', () => this.finir());
     this.$('[data-recommencer]').addEventListener('click', () => this.demarrer());
     this.$('[data-indice]').addEventListener('click', () => this.indice());
+    this.el.querySelectorAll('[data-finale-niveau]').forEach((b) => b.addEventListener('click', () => this.changerNiveau(b.dataset.finaleNiveau)));
+  }
+
+  // Autre niveau : autre position de départ, la partie recommence.
+  changerNiveau(n) {
+    this.f = versionFinale(this.base, n);
+    this.el.querySelectorAll('[data-finale-niveau]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.finaleNiveau === this.f.niveau)));
+    this.onNiveau?.(this.f.niveau);
+    this.demarrer();
+  }
+
+  textes() {
+    const f = this.f;
+    this.$('[data-but]').innerHTML = `<strong>${BUT[f.but]}</strong> · ${L('tu joues les', 'you play')} ${f.camp === 'w' ? L('Blancs', 'White') : L('Noirs', 'Black')}${f.but === 'nulle' ? L(` · tiens ${f.limite} coups`, ` · hold for ${f.limite} moves`) : L(` · en ${f.limite} coups au plus`, ` · in ${f.limite} moves at most`)}`;
+    const a = this.$('[data-astuce]');
+    a.hidden = !f.astuce;
+    a.innerHTML = f.astuce ? `<strong>${L('Astuce :', 'Tip:')}</strong> ${esc(f.astuce)}` : '';
   }
 
   demarrer() {
     this.jeton = (this.jeton || 0) + 1;
     this.chess = new Chess(this.f.fen);
+    this.textes();
     this.n = 0;
     this.indices = 0;
     this.fini = false;
@@ -150,7 +175,7 @@ export class FinaleRunner {
     this.dessiner(false);
     this.$('[data-indice]').hidden = true;
     const ok = v.etat === 'reussi';
-    const p = noterFinale(chargerFinales(), this.f.id, { ok, indices: this.indices });
+    const p = noterFinale(chargerFinales(), this.f.id, { ok, indices: this.indices, niveau: niveauxDe(this.base).length > 1 ? this.f.niveau : null });
     enregistrerFinales(p);
     this.status(ok ? `✔ ${esc(v.raison)}` : `✘ ${esc(v.raison)}`, ok ? 'ok' : 'err');
     let conseil = '';

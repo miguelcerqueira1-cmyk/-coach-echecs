@@ -172,7 +172,7 @@ site/data/repertoires/en/<id>.js  Textes anglais des fiches (mêmes ids)
 
 `partie:v1`, `partie-precedente:v1`, `reglages:v1` (dont theme/board/accent, eliteCamp), `entrainement`,
 `revision-v1`, `progression-v1`, `mes-parties`, `analyses-v1`, `videos-perso`, `lichess-cache-v1`,
-`youtube-v1`, `rush-v1`, `xp-v1`, `depart-v1`, `pro` (formule, propre à l'appareil), `installation-v1` (propre à l'appareil), `problemes-v1`, `stockfish-v1`, `langue`, `sync-v1` (propre à l'appareil), `mon-repertoire` (ouvertures choisies), `parcours-v1` (parcours débutant), `objectif-v1` (objectif de cote), `rappels-v1` (rappel quotidien, propre à l'appareil) ; `demarrage-v1` (« Tes premiers pas » des nouveaux joueurs) ; **secrets** (jamais exportés) : `jeton-lichess`, `code-acces`, `cle-youtube`, `sync-cle`.
+`youtube-v1`, `rush-v1`, `xp-v1`, `depart-v1`, `pro` (formule, propre à l'appareil), `installation-v1` (propre à l'appareil), `problemes-v1`, `stockfish-v1`, `langue`, `sync-v1` (propre à l'appareil), `mon-repertoire` (ouvertures choisies), `parcours-v1` (parcours débutant), `objectif-v1` (objectif de cote), `rappels-v1` (rappel quotidien, propre à l'appareil) ; `demarrage-v1` (« Tes premiers pas » des nouveaux joueurs) ; `niveaux-v1` (niveau choisi des problèmes du parcours et des mats, `js/niveaux-core.js`) ; **secrets** (jamais exportés) : `jeton-lichess`, `code-acces`, `cle-youtube`, `sync-cle`.
 Ajouter ici toute nouvelle clé ; un secret n'est jamais exporté par « Mes données ».
 
 ## Commandes utiles
