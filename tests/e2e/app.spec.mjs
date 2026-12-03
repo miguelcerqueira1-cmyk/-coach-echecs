@@ -1,6 +1,7 @@
 // Tests de bout en bout avec le vrai moteur Stockfish (WASM) dans le navigateur.
 // Seule l'API Claude est simulée (interception réseau), pour ne rien dépenser.
 import { test, expect } from '@playwright/test';
+async function notation(page) { if (!(await page.locator('#notation-input').isVisible())) await page.click('#btn-outils'); }
 
 // Écran d'analyse allégé : outils secondaires derrière « Outils ▾ ».
 async function outils(page) { if ((await page.locator('#btn-outils').getAttribute('aria-expanded')) !== 'true') await page.click('#btn-outils'); }
@@ -47,7 +48,7 @@ async function clickMove(page, from, to) {
 }
 
 async function typeMove(page, text) {
-  await page.fill('#notation-input', text);
+  await notation(page); await page.fill('#notation-input', text);
   await page.press('#notation-input', 'Enter');
 }
 
@@ -81,7 +82,8 @@ test('parcours complet @smoke : conseil → coup confirmé → réponse adverse 
   // La recommandation n'est pas jouée tant qu'elle n'est pas confirmée.
   expect((await snap(page)).ply).toBe(0);
   const best = s.best;
-  await page.click('#btn-play-best');
+  // Sur téléphone, le détail du conseil est replié : on joue avec « Je joue … » sous l'échiquier.
+  await page.click((await page.locator('#btn-play-best').isVisible()) ? '#btn-play-best' : '[data-mini-jouer]');
   s = await snap(page);
   expect(s.ply).toBe(1);
   expect(s.moves.length).toBe(1);
@@ -382,7 +384,7 @@ test('mode « Indice d’abord » : coup caché jusqu’à « Montrer le coup »
   // Coup suivant : le masquage reprend à zéro.
   await page.click('#btn-play-best');
   await waitAdvice(page);
-  await page.fill('#notation-input', (await page.evaluate(() => window.__coach.state.analysis.advice.best.lan)));
+  await notation(page); await page.fill('#notation-input', (await page.evaluate(() => window.__coach.state.analysis.advice.best.lan)));
   await page.press('#notation-input', 'Enter');
   await waitAdvice(page);
   await expect(advice).toContainText('À toi de trouver le meilleur coup');
@@ -464,6 +466,7 @@ test('position passée : meilleur coup Stockfish calculé pour la position consu
   await setup(page);
   await page.goto('./#/moteur');
   await waitAdvice(page);
+  await notation(page);
   for (const m of ['e4', 'e5', 'Cf3', 'Cc6', 'Fc4']) await page.fill('#notation-input', m).then(() => page.press('#notation-input', 'Enter'));
   await waitAdvice(page);
   // On remonte deux demi-coups : position après 2.Cf3, trait aux Noirs (l'adversaire).

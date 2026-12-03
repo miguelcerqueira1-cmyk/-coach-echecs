@@ -1,6 +1,7 @@
 // Page « Mes parties » : import simulé (formats réels Lichess NDJSON et Chess.com),
 // analyse avec le vrai Stockfish, bilan, ouverture d'une partie sur l'échiquier.
 import { test, expect } from '@playwright/test';
+async function notation(page) { if (!(await page.locator('#notation-input').isVisible())) await page.click('#btn-outils'); }
 
 // Écran d'analyse allégé : outils secondaires derrière « Outils ▾ ».
 async function outils(page) { if ((await page.locator('#btn-outils').getAttribute('aria-expanded')) !== 'true') await page.click('#btn-outils'); }
@@ -207,7 +208,7 @@ test('Bilan de la partie de l’échiquier : analyse Stockfish et pistes sur la 
   await page.goto('./#/moteur');
   await page.waitForFunction(() => window.__coach?.engine.state === 'ready', null, { timeout: 60000 });
   for (const m of ['d4', 'd5', 'c4', 'e6', 'Nc3', 'Nf6', 'Bg5', 'Be7']) {
-    await page.fill('#notation-input', m);
+    await notation(page); await page.fill('#notation-input', m);
     await page.press('#notation-input', 'Enter');
     await expect.poll(() => page.evaluate(() => window.__coach.state.game.moves.at(-1)?.san)).toBe(m);
   }
@@ -233,7 +234,7 @@ test('rapport détaillé : erreur expliquée avec la suite du moteur, bon coup, 
   await page.goto('./#/moteur');
   await page.waitForFunction(() => window.__coach?.engine.state === 'ready', null, { timeout: 60000 });
   for (const m of ['f3', 'e5', 'g4', 'Qh4#']) {
-    await page.fill('#notation-input', m);
+    await notation(page); await page.fill('#notation-input', m);
     await page.press('#notation-input', 'Enter');
     await expect.poll(() => page.evaluate(() => window.__coach.state.game.moves.at(-1)?.san)).toBe(m);
   }
@@ -315,7 +316,7 @@ test('bilan : moment clé « avantage donné » avec l’évaluation, puis « Re
   await page.goto('./#/moteur');
   await page.waitForFunction(() => window.__coach?.engine.state === 'ready', null, { timeout: 60000 });
   for (const m of ['e4', 'e5', 'Qh5', 'Nc6', 'Qxe5+', 'Nxe5']) {
-    await page.fill('#notation-input', m);
+    await notation(page); await page.fill('#notation-input', m);
     await page.press('#notation-input', 'Enter');
     await expect.poll(() => page.evaluate(() => window.__coach.state.game.moves.at(-1)?.san)).toBe(m);
   }

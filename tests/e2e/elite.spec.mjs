@@ -11,6 +11,7 @@ import { Chess } from '../../site/vendor/chess.js';
 import { lookupElite, splitText, recentInfo, ELITE_LIVE_URL, eliteHeaders } from '../../site/js/elite.js';
 import { JOUEURS_LIVE_URL, searchPlayers, playerGames } from '../../site/js/joueurs.js';
 import { sanFr } from '../../site/js/analysis.js';
+async function notation(page) { if (!(await page.locator('#notation-input').isVisible())) await page.click('#btn-outils'); }
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
 const root = new URL('../..', import.meta.url).pathname;
@@ -56,7 +57,7 @@ async function setup(page, { elite = 'ok', live = null, calls = [], index = 'liv
 
 const play = async (page, moves) => {
   for (const m of moves) {
-    await page.fill('#notation-input', m);
+    await notation(page); await page.fill('#notation-input', m);
     await page.press('#notation-input', 'Enter');
   }
 };

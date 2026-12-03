@@ -3,6 +3,7 @@
 // sauf les tests @online qui interrogent le vrai Lichess (lancés en CI sur le site publié).
 import { test, expect } from '@playwright/test';
 import { Chess } from '../../site/vendor/chess.js';
+async function notation(page) { if (!(await page.locator('#notation-input').isVisible())) await page.click('#btn-outils'); }
 
 // Écran d'analyse allégé : outils secondaires derrière « Outils ▾ ».
 async function outils(page) { if ((await page.locator('#btn-outils').getAttribute('aria-expanded')) !== 'true') await page.click('#btn-outils'); }
@@ -89,7 +90,7 @@ test('Coup optimal : Stockfish local, Cloud Eval et meilleur % de victoire avec 
   await panel.locator('[data-f=preset]').selectOption('fort');
   await expect.poll(() => calls.some((c) => c.url.includes('ratings=2200%2C2500'))).toBe(true);
   // Après un coup, les statistiques suivent la nouvelle position (play=...).
-  await page.fill('#notation-input', 'd4');
+  await notation(page); await page.fill('#notation-input', 'd4');
   await page.press('#notation-input', 'Enter');
   await expect.poll(() => calls.some((c) => c.url.includes('play=d2d4'))).toBe(true);
 });
@@ -112,7 +113,7 @@ test('navigation entre les pages @smoke : la partie et l’analyse sont conserv�
   await setup(page);
   await page.goto('./#/moteur');
   await waitEngine(page);
-  await page.fill('#notation-input', 'e4');
+  await notation(page); await page.fill('#notation-input', 'e4');
   await page.press('#notation-input', 'Enter');
   await page.click('.tabs a[data-page=repertoire]');
   await expect(page.locator('#page-repertoire')).toBeVisible();
@@ -417,7 +418,7 @@ test('Expliquer sans API Claude : explication gratuite sous l’échiquier', asy
   await expect(coach).toContainText('Suite calculée');
   await expect(coach).not.toContainText('undefined');
   // La navigation ⏮ ◀ ▶ ⏭ est sous l'échiquier et indique la position affichée.
-  await page.fill('#notation-input', 'e4');
+  await notation(page); await page.fill('#notation-input', 'e4');
   await page.press('#notation-input', 'Enter');
   await expect(page.locator('#nav-label')).toContainText('1. e4');
   await page.click('.board-nav [data-nav=prev]');
