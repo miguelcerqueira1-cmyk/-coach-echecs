@@ -1773,6 +1773,7 @@ dialog > .dlg-x:focus-visible { outline: 2px solid var(--accent); outline-offset
 /* Verdict du dernier coup (étape 3 UX) : fiche de carnet, repère de couleur à gauche. */
 .coup-verdict { margin: .5rem 0 0; background: var(--surface, var(--card, #fff)); border-radius: 4px 14px 14px 4px; border-left: 4px solid var(--best); padding: .5rem .75rem; font-size: .9rem; }
 .coup-verdict p { margin: 0; }
+.coup-verdict.cv-attente { visibility: hidden; }
 .coup-verdict .cv-t b { color: var(--best); }
 .coup-verdict .cv-coup { font-family: "JetBrains Mono", monospace; font-weight: 500; font-variant-numeric: tabular-nums; }
 .coup-verdict .cv-p { font-weight: 600; margin-top: .2rem; }

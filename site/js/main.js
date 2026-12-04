@@ -804,6 +804,9 @@ function renderVerdict(adv) {
     else if (adv) apres = adv.scoreWhite;
   }
   const v = apres && verdictCoup({ avant: cj.avant, apres, joueur: cj.joueur, joue: cj.lan, meilleur: cj.meilleurLan, lang: langue() });
+  // Pendant le calcul du coup suivant, l'encadré garde sa place (invisible) : la page ne saute pas.
+  const enCalcul = !v && cj && !state.variante && state.viewPly === null && cj.gameId === g.id && cj.ply === g.ply && a.status === 'computing';
+  if (enCalcul && box.innerHTML && !box.classList.contains('hidden')) { box.classList.add('cv-attente'); return; }
   if (!v) { box.classList.add('hidden'); box.innerHTML = ''; return; }
   const no = numero(cj.ply, g.startFen);
   box.className = `coup-verdict cv-${v.id}`;
