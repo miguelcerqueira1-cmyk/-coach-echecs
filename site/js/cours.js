@@ -255,8 +255,9 @@ export class LessonView {
   }
 
   // ---------- Séquence jouable (piège ou punition) ----------
-  // Tu joues toi-même chaque coup de la ligne (les deux camps), le coup fautif compris :
-  // seul le coup suivant de la séquence est accepté ; « Indice » montre la pièce à jouer.
+  // Tu joues les coups de TON camp (couleur du répertoire) ; ceux de l'adversaire se jouent tout seuls après une
+  // courte pause (retour de l'utilisatrice, 2026-12-04 : jouer les deux camps était trop compliqué).
+  // Seul le coup suivant de la séquence est accepté ; « Indice » montre la pièce à jouer.
 
   startDrill(kind) {
     const c = this.e[kind];
@@ -283,12 +284,13 @@ export class LessonView {
     for (const u of c.uci.slice(0, d.i)) last = chess.move(toObj(u));
     const done = d.i >= total;
     if (done && !d.fini) { d.fini = true; this.onDrillFini?.(d.kind); }
-    this.board.setPosition(chess, { lastMove: last, interactive: !done });
+    const aMoi = chess.turn() === this.color;
+    this.board.setPosition(chess, { lastMove: last, interactive: !done && aMoi });
     const arrows = [];
     if (last) arrows.push({ from: last.from, to: last.to, kind: d.i - 1 === c.marked ? 'threat' : (d.i - 1 > c.marked ? 'best' : 'reply') });
-    if (d.hint && !done) arrows.push({ from: c.uci[d.i].slice(0, 2), to: c.uci[d.i].slice(2, 4), kind: 'stat' });
+    if (d.hint && !done && aMoi) arrows.push({ from: c.uci[d.i].slice(0, 2), to: c.uci[d.i].slice(2, 4), kind: 'stat' });
     this.board.setArrows(arrows);
-    this.board.setHint?.(d.hint && !done ? c.uci[d.i].slice(0, 2) : null);
+    this.board.setHint?.(d.hint && !done && aMoi ? c.uci[d.i].slice(0, 2) : null);
     const piege = d.kind === 'piege';
     const side = chess.turn() === 'w' ? 'aux Blancs' : 'aux Noirs';
     const moves = c.san.map((_, i) => `<span class="m ${i === c.marked ? 'fault' : ''} ${i < d.i ? 'played' : ''} ${i === d.i ? 'current' : ''}">${esc(this.drillLabel(i))}</span>`).join(' ');
@@ -296,6 +298,12 @@ export class LessonView {
     if (done) {
       body = `<p class="drill-done">${L('✔ Séquence jouée jusqu’au bout.', '✔ Sequence played to the end.')}</p><p>${esc(c.texte)}</p>
         <p class="muted small">${piege ? L('Retiens le coup marqué « ? » : c’est le réflexe à ne pas avoir.', 'Remember the move marked “?”: it’s the reflex to avoid.') : L('Retiens la suite après le coup fautif « ? » : c’est elle qui le punit.', 'Remember the continuation after the faulty move “?”: it’s what punishes it.')}</p>`;
+    } else if (!aMoi) {
+      // Coup de l'adversaire : joué tout seul dans un instant.
+      const nextAdv = d.i === c.marked
+        ? L(`Ton adversaire joue <strong>${esc(this.drillLabel(d.i))}</strong> : c’est l’erreur.`, `Your opponent plays <strong>${esc(this.drillLabel(d.i))}</strong>: that’s the mistake.`)
+        : L(`Ton adversaire joue <strong>${esc(this.drillLabel(d.i))}</strong>…`, `Your opponent plays <strong>${esc(this.drillLabel(d.i))}</strong>…`);
+      body = `<p>${nextAdv}</p>${d.msg ? `<p class="drill-msg" role="status">${esc(d.msg)}</p>` : ''}`;
     } else {
       const next = d.i === c.marked
         ? (piege ? L(`C’est le coup fautif : joue <strong>${esc(this.drillLabel(d.i))}</strong> pour voir pourquoi il perd.`, `This is the faulty move: play <strong>${esc(this.drillLabel(d.i))}</strong> to see why it loses.`) : L(`L’adversaire commet l’erreur : joue <strong>${esc(this.drillLabel(d.i))}</strong> pour lui.`, `Your opponent makes the mistake: play <strong>${esc(this.drillLabel(d.i))}</strong> for them.`))
@@ -310,7 +318,7 @@ export class LessonView {
       ${body}
       <p class="moves-annot small">${moves}</p>
       <div class="actions">
-        ${done ? '' : `<button type="button" class="small-btn" data-drill-hint>${L('💡 Indice', '💡 Hint')}</button>`}
+        ${done || !aMoi ? '' : `<button type="button" class="small-btn" data-drill-hint>${L('💡 Indice', '💡 Hint')}</button>`}
         ${!done && d.i < c.marked ? `<button type="button" class="small-btn" data-drill-skip>${L('⏩ Aller à l’erreur', '⏩ Go to the mistake')}</button>` : ''}
         <button type="button" class="small-btn" data-drill-back ${d.i ? '' : 'disabled'}>${L('◀ Annuler un coup', '◀ Undo a move')}</button>
         <button type="button" class="small-btn" data-drill-restart>${L('↺ Recommencer', '↺ Restart')}</button>
@@ -318,9 +326,33 @@ export class LessonView {
       </div></div>`;
     under.querySelector('[data-drill-hint]')?.addEventListener('click', () => { d.hint = true; this.renderDrill(); });
     under.querySelector('[data-drill-skip]')?.addEventListener('click', () => { d.i = c.marked; d.msg = null; d.hint = false; this.renderDrill(); });
-    under.querySelector('[data-drill-back]').addEventListener('click', () => { d.i = Math.max(0, d.i - 1); d.msg = null; d.hint = false; this.renderDrill(); });
+    under.querySelector('[data-drill-back]').addEventListener('click', () => {
+      // Revient à TON dernier coup (les coups adverses sont rejoués tout seuls).
+      d.i = Math.max(0, d.i - 1);
+      while (d.i > 0 && this.campDuCoup(d.i) !== this.color) d.i--;
+      d.msg = null; d.hint = false; this.renderDrill();
+    });
     under.querySelector('[data-drill-restart]').addEventListener('click', () => { d.i = 0; d.msg = null; d.hint = false; this.renderDrill(); });
+    // Coup adverse : joué automatiquement après une courte pause (annulé si la séquence a changé entre-temps).
+    if (!done && !aMoi) {
+      const jeton = d.jeton = (d.jeton || 0) + 1;
+      setTimeout(() => { if (this.drill === d && d.jeton === jeton && d.i < total) this.avancerDrill(); }, 650);
+    }
     under.querySelector('[data-drill-quit]').addEventListener('click', () => { this.drill = null; under.innerHTML = ''; this.drawAt(this.steps.length - 1, { arrow: false }); this.board.setHint?.(null); });
+  }
+
+  // Camp qui joue le demi-coup i de la séquence (les séquences partent de la position initiale).
+  campDuCoup(i) { return i % 2 === 0 ? 'w' : 'b'; }
+
+  // Joue le coup suivant de la séquence (le mien, réussi, ou celui de l'adversaire, automatique).
+  avancerDrill() {
+    const d = this.drill;
+    if (!d) return;
+    const fault = d.i === d.c.marked;
+    d.i++;
+    d.hint = false;
+    d.msg = fault ? (d.kind === 'piege' ? L('Voilà l’erreur. Regarde maintenant la sanction.', 'There’s the mistake. Now watch the sanction.') : L('Voilà l’erreur adverse. À toi de la punir.', 'There’s your opponent’s mistake. Your turn to punish it.')) : null;
+    this.renderDrill();
   }
 
   // Coup joué sur l'échiquier : seul le coup suivant de la séquence est accepté.
@@ -330,11 +362,10 @@ export class LessonView {
     if (!d || this.stage !== 2 || d.i >= d.c.uci.length) return;
     const want = d.c.uci[d.i];
     const played = `${mv.from}${mv.to}${mv.promotion || ''}`;
+    if (this.campDuCoup(d.i) !== this.color) return; // coup adverse : il se joue tout seul
     if (played === want || (played.slice(0, 4) === want.slice(0, 4) && !want[4])) {
-      const fault = d.i === d.c.marked;
-      d.i++;
-      d.hint = false;
-      d.msg = fault ? (d.kind === 'piege' ? L('Voilà l’erreur. Regarde maintenant la sanction.', 'There’s the mistake. Now watch the sanction.') : L('Voilà l’erreur adverse. À toi de la punir.', 'There’s your opponent’s mistake. Your turn to punish it.')) : null;
+      this.board.hideBubble();
+      this.avancerDrill();
     } else {
       d.msg = L(`Ce n’est pas le coup de la séquence : ici, on joue ${this.drillLabel(d.i)}.`, `That’s not the sequence’s move: here, the move is ${this.drillLabel(d.i)}.`);
       const chess = new Chess();
@@ -342,10 +373,7 @@ export class LessonView {
       const why = raisonErreur({ fen: chess.fen(), uci: played, expectedSan: d.c.san[d.i] });
       this.renderDrill();
       this.board.flashError(mv.to, why || d.msg);
-      return;
     }
-    this.board.hideBubble();
-    this.renderDrill();
   }
 
   // Panneau « Comparer avec ma partie » : choix de la partie, vue théorie / ma partie, 2 lignes de coups.

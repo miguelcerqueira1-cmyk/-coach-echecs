@@ -9,6 +9,7 @@ import { nomFr } from './lesson-core.js';
 import { chargerPourquoi } from './pourquoi.js';
 import { chargerOuvertures, numero } from './ouverture.js';
 import { indexer, coupsExpliques, nomPosition, ouverturesDuSite, fichesPar } from './decouvrir-core.js';
+import { cle } from './ouverture-core.js';
 import { REPERTOIRES, aChoisi, choisis, enregistrer } from './mon-repertoire.js';
 import { demanderEntrainement } from './demande-entrainement.js';
 import { svgIcone } from './icones.js';
@@ -23,6 +24,11 @@ export class DecouvrirPage {
     this.couleur = null;
     this.coups = []; // SAN anglais
     this.tous = false;
+    // L'ordinateur joue pour l'adversaire (retour de l'utilisatrice, 2026-12-04 : jouer les deux camps était trop
+    // compliqué pour un nouveau joueur) ; il suit d'abord les lignes des ouvertures choisies.
+    this.auto = true;
+    this.adv = null; // dernier coup joué automatiquement : { san, texte }
+    this.jeton = 0;
   }
 
   async charger() {
@@ -55,7 +61,59 @@ export class DecouvrirPage {
     const mv = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || 'q' });
     this.coups.push(mv.san);
     this.tous = false;
+    this.adv = null;
     this.render();
+    this.planifierAdversaire();
+  }
+
+  // Coup de l'adversaire choisi par l'ordinateur : parmi les coups expliqués, d'abord celui qui reste dans les
+  // fiches de MES ouvertures (de ma couleur), puis le plus courant (même ordre que la liste).
+  coupAdverse(fen, cands) {
+    return [...cands].sort((a, b) => this.dansMes(fen, b.uci) - this.dansMes(fen, a.uci))[0] || null;
+  }
+
+  // Nombre de fiches de MES ouvertures (de ma couleur) qui passent par la position après ce coup.
+  dansMes(fen, uci) {
+    const mes = choisis();
+    if (!mes.length) return 0;
+    const x = new Chess(fen);
+    x.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || 'q' });
+    const ids = this.ouv?.pos?.[cle(x.fen())] || [];
+    return ids.filter((i) => { const f = this.ouv.fiches?.[i]; return f && f[3] === this.couleur && mes.includes(f[1]); }).length;
+  }
+
+  // Après mon coup (ou au départ avec les Noirs) : l'adversaire joue tout seul après une courte pause.
+  planifierAdversaire() {
+    if (!this.auto || !this.couleur) return;
+    const c = this.partie();
+    if (c.turn() === this.couleur) return;
+    const fen = c.fen();
+    const cands = coupsExpliques(this.idx, fen, langue());
+    const k = this.coupAdverse(fen, cands);
+    if (!k) return;
+    const jeton = ++this.jeton;
+    setTimeout(() => {
+      if (jeton !== this.jeton || this.partie().fen() !== fen || !this.el.isConnected) return;
+      const x = new Chess(fen);
+      const mv = x.move({ from: k.uci.slice(0, 2), to: k.uci.slice(2, 4), promotion: k.uci[4] || 'q' });
+      this.coups.push(mv.san);
+      this.tous = false;
+      this.adv = { san: mv.san, texte: k.texte, ply: this.coups.length };
+      this.render();
+    }, 700);
+  }
+
+  // « Revenir d'un coup » : avec l'adversaire automatique, on revient à MON coup précédent.
+  retour() {
+    this.jeton++;
+    this.coups.pop();
+    if (this.auto) {
+      const c = this.partie();
+      if (c.turn() !== this.couleur && this.coups.length) this.coups.pop();
+    }
+    this.adv = null;
+    this.render();
+    this.planifierAdversaire();
   }
 
   render() {
@@ -65,7 +123,12 @@ export class DecouvrirPage {
     const trait = c.turn();
     const aMoi = trait === this.couleur;
     const poids = (uci) => { const x = new Chess(fen); x.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || 'q' }); return fichesPar(this.ouv, x.fen()); };
-    const cands = coupsExpliques(this.idx, fen, langue(), poids);
+    let cands = coupsExpliques(this.idx, fen, langue(), poids);
+    // À mon tour : les coups de MES ouvertures d'abord, marqués « Ton ouverture ».
+    if (aMoi) {
+      const n = new Map(cands.map((k) => [k.uci, this.dansMes(fen, k.uci)]));
+      cands = [...cands].sort((a, b) => (n.get(b.uci) > 0) - (n.get(a.uci) > 0)).map((k) => ({ ...k, mien: n.get(k.uci) > 0 }));
+    }
     const nom = nomPosition(this.ouv, fen);
     const ply = this.coups.length;
     const carte = (k) => {
@@ -74,12 +137,13 @@ export class DecouvrirPage {
       const apres = nomPosition(this.ouv, x.fen());
       const nouveau = apres && apres.name !== nom?.name ? apres : null;
       return `<button type="button" class="dec-coup" data-dec-coup="${k.uci}">
-        <span class="dec-coup-tete"><strong>${esc(numero(ply + 1))} ${esc(sanFr(mv.san))}</strong> <span class="muted small">${esc(describeMove(mv))}</span></span>
+        <span class="dec-coup-tete"><strong>${esc(numero(ply + 1))} ${esc(sanFr(mv.san))}</strong> <span class="muted small">${esc(describeMove(mv))}</span>${k.mien ? ` <span class="badge ok dec-mien">${L('Ton ouverture', 'Your opening')}</span>` : ''}</span>
         <span class="dec-coup-texte">${esc(k.texte)}</span>
         ${nouveau ? `<span class="dec-coup-nom">${svgIcone('fleche')} ${esc(nomFr(nouveau.name))}</span>` : ''}
       </button>`;
     };
     const montres = this.tous ? cands : cands.slice(0, PREMIERS);
+    const attente = !aMoi && this.auto && cands.length > 0;
     const question = !cands.length
       ? L('Les explications s’arrêtent ici pour cette ligne. Reviens d’un coup ou recommence pour explorer une autre idée.', 'The explanations stop here for this line. Go back one move or start again to explore another idea.')
       : aMoi
@@ -94,14 +158,18 @@ export class DecouvrirPage {
       </header>
       <div class="board-wrap dec-board" data-dec-board></div>
       <div class="dec-feuille">
+      ${this.adv && this.adv.ply === ply ? `<p class="dec-adv" data-dec-adv>${L(`Ton adversaire a joué <strong>${esc(numero(ply))} ${esc(sanFr(this.adv.san))}</strong>`, `Your opponent played <strong>${esc(numero(ply))} ${esc(sanFr(this.adv.san))}</strong>`)}${this.adv.texte ? ` : ${esc(this.adv.texte.charAt(0).toLowerCase() + this.adv.texte.slice(1))}` : '.'}</p>` : ''}
       ${nom ? this.nomHtml(nom, fen) : ''}
-      <p class="dec-question"><strong>${question}</strong></p>
-      <div class="dec-coups">${montres.map(carte).join('')}</div>
-      ${!this.tous && cands.length > PREMIERS ? `<button type="button" class="link-btn dec-autres" data-dec-tous>${L(`Voir les autres coups (${cands.length - PREMIERS})`, `See the other moves (${cands.length - PREMIERS})`)}</button>` : ''}
+      ${attente
+    ? `<p class="dec-question" data-dec-attente><span class="spinner"></span> <strong>${L('Ton adversaire joue…', 'Your opponent is playing…')}</strong></p>`
+    : `<p class="dec-question"><strong>${question}</strong></p>
+      <div class="dec-coups">${montres.map(carte).join('')}</div>`}
+      ${!attente && !this.tous && cands.length > PREMIERS ? `<button type="button" class="link-btn dec-autres" data-dec-tous>${L(`Voir les autres coups (${cands.length - PREMIERS})`, `See the other moves (${cands.length - PREMIERS})`)}</button>` : ''}
       <div class="dec-nav">
-        <button type="button" data-dec-retour ${ply ? '' : 'disabled'}>${L('◀ Revenir d’un coup', '◀ Back one move')}</button>
+        <button type="button" data-dec-retour ${ply > (this.auto && this.couleur === 'b' ? 1 : 0) ? '' : 'disabled'}>${L('◀ Revenir d’un coup', '◀ Back one move')}</button>
         <button type="button" data-dec-zero ${ply ? '' : 'disabled'}>${L('Recommencer', 'Start again')}</button>
       </div>
+      <label class="small dec-auto"><input type="checkbox" data-dec-auto ${this.auto ? 'checked' : ''}> ${L('L’ordinateur joue les coups de ton adversaire', 'The computer plays your opponent’s moves')}</label>
       <p class="muted tiny dec-source">${L('Explications rédigées pour les fiches de BlitzRefute et vérifiées sur la position ; noms officiels de la base des ouvertures (ECO). Ce sont des idées, pas une évaluation.', 'Explanations written for BlitzRefute’s lines and checked on the position; official names from the openings database (ECO). These are ideas, not an evaluation.')}</p>
       </div>
     </div>`;
@@ -117,14 +185,15 @@ export class DecouvrirPage {
     });
     board.setOrientation(this.couleur);
     const last = c.history({ verbose: true }).at(-1);
-    board.setPosition(c, { lastMove: last, interactive: cands.length > 0 });
+    board.setPosition(c, { lastMove: last, interactive: cands.length > 0 && !attente });
     board.setArrows(last ? [{ from: last.from, to: last.to, kind: last.color === this.couleur ? 'best' : 'reply' }] : []);
 
     this.el.querySelectorAll('[data-dec-coup]').forEach((b) => b.addEventListener('click', () => { this.jouer(b.dataset.decCoup); window.scrollTo({ top: 0 }); }));
     this.el.querySelector('[data-dec-tous]')?.addEventListener('click', () => { this.tous = true; this.render(); });
-    this.el.querySelector('[data-dec-retour]').addEventListener('click', () => { this.coups.pop(); this.render(); });
-    this.el.querySelector('[data-dec-zero]').addEventListener('click', () => { this.coups = []; this.render(); });
-    this.el.querySelector('[data-dec-changer]').addEventListener('click', () => { this.couleur = null; this.coups = []; this.render(); });
+    this.el.querySelector('[data-dec-retour]').addEventListener('click', () => this.retour());
+    this.el.querySelector('[data-dec-zero]').addEventListener('click', () => { this.jeton++; this.coups = []; this.adv = null; this.render(); this.planifierAdversaire(); });
+    this.el.querySelector('[data-dec-changer]').addEventListener('click', () => { this.jeton++; this.couleur = null; this.coups = []; this.adv = null; this.render(); });
+    this.el.querySelector('[data-dec-auto]').addEventListener('change', (ev) => { this.auto = ev.target.checked; this.jeton++; this.render(); this.planifierAdversaire(); });
     this.el.querySelectorAll('[data-dec-apprendre]').forEach((b) => b.addEventListener('click', () => demanderEntrainement({ type: 'fiche', id: b.dataset.decApprendre })));
     this.el.querySelectorAll('[data-dec-ajouter]').forEach((b) => b.addEventListener('click', () => {
       enregistrer([...choisis(), b.dataset.decAjouter]);
@@ -161,9 +230,9 @@ export class DecouvrirPage {
       <p class="dec-question"><strong>${L('Avec quelle couleur veux-tu jouer ?', 'Which colour do you want to play?')}</strong></p>
       <div class="dec-couleurs">
         <button type="button" class="dec-couleur" data-dec-couleur="w"><img src="pieces/wN.svg" alt="" width="56" height="56"><strong>${L('Les Blancs', 'White')}</strong><span class="small muted">${L('Tu joues le premier coup', 'You play the first move')}</span></button>
-        <button type="button" class="dec-couleur" data-dec-couleur="b"><img src="pieces/bN.svg" alt="" width="56" height="56"><strong>${L('Les Noirs', 'Black')}</strong><span class="small muted">${L('Tu choisis le coup de l’adversaire, puis ta réponse', 'You pick your opponent’s move, then your reply')}</span></button>
+        <button type="button" class="dec-couleur" data-dec-couleur="b"><img src="pieces/bN.svg" alt="" width="56" height="56"><strong>${L('Les Noirs', 'Black')}</strong><span class="small muted">${L('L’ordinateur commence, tu réponds', 'The computer starts, you reply')}</span></button>
       </div>
     </div>`;
-    this.el.querySelectorAll('[data-dec-couleur]').forEach((b) => b.addEventListener('click', () => { this.couleur = b.dataset.decCouleur; this.coups = []; this.render(); }));
+    this.el.querySelectorAll('[data-dec-couleur]').forEach((b) => b.addEventListener('click', () => { this.couleur = b.dataset.decCouleur; this.coups = []; this.adv = null; this.render(); this.planifierAdversaire(); }));
   }
 }

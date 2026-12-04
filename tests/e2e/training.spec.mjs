@@ -325,16 +325,21 @@ test('Leçon détaillée (« En savoir plus ») : nom officiel à chaque étape,
   await expect(card.locator('.drill-msg')).toContainText('1. d4');
   await expect(page.locator('#page-entrainement .board-bubble')).toContainText('Ici, on joue d4');
   await move(page, 'd2d4');
-  await expect(card).toContainText('coup 2 / 18');
+  // Les coups de l'adversaire (Noirs) se jouent tout seuls : on revient à mon coup.
+  await expect(card).toContainText('coup 3 / 18');
   await card.locator('[data-drill-skip]').click();
   await expect(card).toContainText('C’est le coup fautif');
   await expect(card).toContainText('7. Fd3?');
   await move(page, 'f1d3');
   await expect(card.locator('.drill-msg')).toContainText('Voilà l’erreur');
-  for (const u of 'f6e4 d1c2 e4g5 f3g5 d5c4'.split(' ')) await move(page, u);
+  // Je ne joue que les Blancs : 8. Dc2, 9. Cxg5 ; les réponses noires arrivent seules.
+  for (const [u, n] of [['d1c2', 'coup 15 / 18'], ['f3g5', 'coup 17 / 18']]) {
+    await expect(card).toContainText(n);
+    await move(page, u);
+  }
   await expect(card.locator('.drill-done')).toContainText('Séquence jouée');
   await card.locator('[data-drill-back]').click();
-  await expect(card).toContainText('coup 18 / 18');
+  await expect(card).toContainText('coup 17 / 18');
   await card.locator('[data-drill-quit]').click();
   await expect(card).toHaveCount(0);
   // Dernier bouton : rejouer la leçon (la leçon simple).

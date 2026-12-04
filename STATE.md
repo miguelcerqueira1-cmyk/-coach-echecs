@@ -77,6 +77,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   « Parcourir les ouvertures » en 2e bouton avec « Joue un coup : l'appli te dit son nom ».
   Puis (retour) une SEULE entrée vers la 1re leçon : le parcours ; pas de « Continuer » quand le parcours est en
   haut ; pendant l'étape « Tes ouvertures », le bloc Théorie de la routine envoie vers « Je découvre ».
+- **4 déc. — plus simple pour les nouveaux** : « Je découvre » → l'ordinateur joue les coups de l'adversaire (en
+  suivant d'abord mes ouvertures ; case pour les choisir soi-même), mes coups d'ouverture en premier (« Ton
+  ouverture ») ; séquences piège / punition (cours.js) : je ne joue que mon camp, l'adversaire joue seul ; leçon
+  simple : encadré « Tu ne connais pas encore cette ouverture ? Regarde d'abord la leçon détaillée ».
 - **3 déc. — Mes progrès** (Profil, maquette https://claude.ai/artifact/KDebM7WBQcb3bbChLFRKJ9) : « Ta semaine » + onglets
   Problèmes / Ouvertures / Parties / Vitesse / Régularité (courbe, record, palier, badges) ; `progres-core.js` /
   `progres.js`, journal `suivi-v1` (problèmes, leçons, parties, victoires) ; tous les problèmes (routine comprise)

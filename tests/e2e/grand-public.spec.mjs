@@ -600,6 +600,12 @@ test('Je découvre : depuis la présentation, coup par coup jusqu’au nom de l�
   await expect(page).toHaveURL(/#\/decouvrir$/);
   const d = page.locator('#page-decouvrir');
   await d.locator('[data-dec-couleur="b"]').click();
+  // Par défaut, l'ordinateur joue le coup de l'adversaire tout seul.
+  await expect(d.locator('[data-dec-adv]')).toContainText('Ton adversaire a joué');
+  await expect(d).toContainText('À toi');
+  // On peut aussi choisir soi-même les coups de l'adversaire.
+  await d.locator('[data-dec-auto]').uncheck();
+  await d.locator('[data-dec-zero]').click();
   await expect(d).toContainText('Ton adversaire commence');
   await d.locator('[data-dec-coup="e2e4"]').click();
   await expect(d.locator('[data-dec-nom]')).toContainText('Partie du pion Roi');
@@ -620,9 +626,12 @@ test('Je découvre : depuis l’Accueil de l’appli, « Apprendre » ouvre la l
   await page.click('#page-maison [data-m-decouvrir]');
   const d = page.locator('#page-decouvrir');
   await d.locator('[data-dec-couleur="b"]').click();
-  await d.locator('[data-dec-coup="e2e4"]').click();
+  // L'ordinateur joue 1.e4 : il suit les lignes de mes ouvertures (Caro-Kann avec les Noirs).
+  await expect(d.locator('[data-dec-adv]')).toContainText('1. e4');
   if (!(await d.locator('[data-dec-coup="c7c6"]').count())) await d.locator('[data-dec-tous]').click();
   await d.locator('[data-dec-coup="c7c6"]').click();
+  // Puis il répond tout seul, et « Revenir d'un coup » ramène à mon coup.
+  await expect(d.locator('[data-dec-adv]')).toContainText('2.');
   await d.locator('[data-dec-apprendre]').first().click();
   await expect(page).toHaveURL(/#\/entrainement/);
   await expect(page.locator('#page-entrainement [data-lecon-simple]')).toBeVisible();

@@ -60,7 +60,10 @@ export class LeconSimple {
         <div class="ls-choix" data-choix></div>
         <p class="ls-msg" data-msg role="status" aria-live="polite"></p>
         <div class="ls-bulles" data-bulles></div>
-        <p class="ls-detail"><button type="button" class="link-btn small" data-detail>${L('Voir la leçon détaillée', 'See the detailed lesson')}</button></p>
+        <div class="ls-detail" data-ls-detail>
+          <p><strong>${L('Tu ne connais pas encore cette ouverture ?', 'Don’t know this opening yet?')}</strong> ${L('Regarde d’abord la leçon détaillée : les coups un par un, expliqués. Reviens ensuite ici pour la rejouer.', 'Watch the detailed lesson first: the moves one by one, explained. Then come back here to replay it.')}</p>
+          <button type="button" class="small-btn" data-detail>${L('Voir la leçon détaillée', 'See the detailed lesson')}</button>
+        </div>
       </div>
     </div>`;
     this.sousTitre = `${this.numero ? L(`Leçon ${this.numero} · `, `Lesson ${this.numero} · `) : ''}${L(`tu as ${camp}`, `you have ${camp}`)}`;
