@@ -69,7 +69,7 @@ export function ligneOuvertureHtml(etat, { startFen, boutons = true, camp = null
   if (!etat) return '';
   const morceaux = [];
   if (etat.nom) {
-    morceaux.push(`<span class="ouv-nom" title="${esc(etat.nom.name)}">📖 ${esc(nomFr(etat.nom.name))} <span class="muted">(${esc(etat.nom.eco)})</span></span>`);
+    morceaux.push(`<span class="ouv-nom" title="${esc(etat.nom.name)}">📖 <b>${esc(nomFr(etat.nom.name))}</b> <span class="muted">(${esc(etat.nom.eco)})</span></span>`);
   } else if (!etat.sortie && !etat.erreur) {
     return '';
   }

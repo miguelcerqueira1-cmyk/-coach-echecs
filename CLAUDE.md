@@ -85,6 +85,7 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/lecon-simple.js          Leçon simple (par défaut) : la ligne jouée tout de suite, 3 choix par coup, 1 phrase par coup
   js/cours.js / lesson-core.js   Leçon détaillée (« En savoir plus ») : étapes, nomFr (noms ECO), commentaires factuels, ordre du cours
   js/progress.js              Progression (lignes, drills, jours, sorties, cours), maîtrise, tableau de bord
+  js/verdict-core.js          Verdict du dernier coup (Moteur) : bon coup / imprécision / erreur, qui prend l'avantage
   js/progres-core.js / progres.js  « Mes progrès » du Profil : bilan de la semaine, courbes par catégorie, paliers, badges
   js/games.js / games-core.js Mes parties : formats, sortie de répertoire, analyse, bilan, rapport détaillé
   js/storage.js               localStorage (partie, réglages, secrets locaux)

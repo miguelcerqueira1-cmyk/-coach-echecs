@@ -34,7 +34,8 @@ import { ProgressionPage } from './progression-page.js';
 import { explicationGratuite, renderExplication, menaceSerieuse } from './explain-free.js';
 import { indicesNiveau1, indiceNiveau2 } from './hints.js';
 import { RepertoirePage } from './repertoire-page.js';
-import { chargerOuvertures, etatOuverture, ligneOuvertureHtml } from './ouverture.js';
+import { chargerOuvertures, etatOuverture, ligneOuvertureHtml, numero } from './ouverture.js';
+import { verdictCoup } from './verdict-core.js';
 import { demanderEntrainement } from './demande-entrainement.js';
 import { YouTubeClient } from './youtube.js';
 import { THEMES, BOARDS, applyAppearance } from './theme.js';
@@ -405,6 +406,8 @@ function playMove(input, source) {
     return false;
   }
   notationMsg(source === 'notation' ? L(`Coup joué : ${sanFr(mv.san)}`, `Move played: ${sanFr(mv.san)}`) : '');
+  // Verdict du coup (bon coup / imprécision / erreur) : évaluation avant gardée, comparée au calcul suivant.
+  state.coupJoue = advice ? { gameId: g.id, ply: g.ply, fen: g.fen(g.ply), avant: advice.scoreWhite, joueur: mv.color, san: mv.san, lan: mv.lan, meilleurLan: advice.best.lan, meilleurSan: advice.best.san } : null;
   // Comparaison avec ce que le moteur avait calculé pour cette position précise.
   state.deviation = null;
   if (before.wasPlayer) {
@@ -788,11 +791,33 @@ function renderEval(adv) {
   box.title = L('Calcul de Stockfish sur cet appareil (point de vue des Blancs).', 'Stockfish calculation on this device (from White’s point of view).');
 }
 
+// Encadré sous l'échiquier : verdict du dernier coup joué et qui prend l'avantage (Stockfish avant / après).
+function renderVerdict(adv) {
+  const box = $('coup-verdict');
+  if (!box) return;
+  const g = state.game;
+  const cj = state.coupJoue;
+  const a = state.analysis;
+  let apres = null;
+  if (cj && !state.variante && state.viewPly === null && cj.gameId === g.id && cj.ply === g.ply && g.fen(g.ply) === cj.fen) {
+    if (a.status === 'over') apres = g.status().reason === 'mat' ? { type: 'mate', value: 0 } : { type: 'cp', value: 0 };
+    else if (adv) apres = adv.scoreWhite;
+  }
+  const v = apres && verdictCoup({ avant: cj.avant, apres, joueur: cj.joueur, joue: cj.lan, meilleur: cj.meilleurLan, lang: langue() });
+  if (!v) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  const no = numero(cj.ply, g.startFen);
+  box.className = `coup-verdict cv-${v.id}`;
+  box.innerHTML = `<p class="cv-t"><b>${esc(v.label)}</b> <span class="cv-coup">${esc(no + sanFr(cj.san))}${v.mark || ''}</span></p>`
+    + (v.phrase ? `<p class="cv-p">${esc(v.phrase)}</p>` : '')
+    + (v.id !== 'bon' ? `<p class="cv-m">${L('Mieux : ', 'Better: ')}<span class="cv-coup">${esc(no + sanFr(cj.meilleurSan))}</span></p>` : '');
+}
+
 function renderMini() {
   const el = $('advice-mini');
   const a = state.analysis;
   const adv = a.advice && state.game.isCurrent(a.advice.token) ? a.advice : null;
   renderEval(adv);
+  renderVerdict(adv);
   // Téléphone : conseil prêt → une seule ligne « Conseil : X · Je joue X » ; la carte détaillée passe dans
   // « Détail du calcul et statistiques ».
   $('page-moteur').classList.toggle('conseil-pret', !!(adv && adv.isPlayerTurn && !moveHidden() && state.viewPly === null && !state.variante && a.status !== 'over'));
@@ -1409,6 +1434,7 @@ function bindUi() {
     if (f) ouvrirFicheRepertoire(f.dataset.ouvFiche);
     const t = ev.target.closest('[data-ouv-entrainer]');
     if (t) demanderEntrainement({ type: 'fiche', id: t.dataset.ouvEntrainer });
+    ev.target.closest('.ouv-nom')?.classList.toggle('plein');
   });
   chargerOuvertures().then(() => renderOpening());
   window.addEventListener('ouvrir-fiche', (ev) => ouvrirFicheRepertoire(ev.detail));

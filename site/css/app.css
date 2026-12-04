@@ -1769,3 +1769,20 @@ dialog > .dlg-x:focus-visible { outline: 2px solid var(--accent); outline-offset
 .pg-onglet:not([aria-selected="true"]), .pg-badge.ok { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .pg-aire, .pg-barre, .pg-palier-barre { fill: color-mix(in srgb, var(--accent) 12%, transparent); }
 .pg-palier-barre { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+
+/* Verdict du dernier coup (étape 3 UX) : fiche de carnet, repère de couleur à gauche. */
+.coup-verdict { margin: .5rem 0 0; background: var(--surface, var(--card, #fff)); border-radius: 4px 14px 14px 4px; border-left: 4px solid var(--best); padding: .5rem .75rem; font-size: .9rem; }
+.coup-verdict p { margin: 0; }
+.coup-verdict .cv-t b { color: var(--best); }
+.coup-verdict .cv-coup { font-family: "JetBrains Mono", monospace; font-weight: 500; font-variant-numeric: tabular-nums; }
+.coup-verdict .cv-p { font-weight: 600; margin-top: .2rem; }
+.coup-verdict .cv-m { color: var(--muted); font-size: .85rem; margin-top: .1rem; }
+.coup-verdict.cv-bon { padding-block: .35rem; }
+.coup-verdict.cv-imprecision { border-left-color: var(--reply); }
+.coup-verdict.cv-imprecision .cv-t b { color: var(--reply); }
+.coup-verdict:is(.cv-erreur, .cv-gaffe) { border-left-color: var(--error); }
+.coup-verdict:is(.cv-erreur, .cv-gaffe) .cv-t b { color: var(--error); }
+/* Ouverture reconnue : nom sur une ligne (coupé proprement), nom complet au toucher. */
+#opening-line .ouv-nom { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+#opening-line .ouv-nom.plein { white-space: normal; }
+#opening-line .ouv-nom b { font-weight: 600; }

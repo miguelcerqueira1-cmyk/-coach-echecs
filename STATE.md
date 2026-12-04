@@ -65,7 +65,11 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   ligne + « Je joue X » ; 4 boutons (Nouvelle, Annuler, Retourner, Outils) ; téléphone : saisie au clavier dans Outils,
   « Pourquoi ce coup ? » et « Coups joués » repliés, carte détaillée dans « Détail du calcul et statistiques » ;
   phrase d'accueil d'une ligne refermable (`aide-moteur-v1`) ; messages techniques simplifiés ; Apparence remontée
-  dans les réglages. **Reste (étape 3)** : ouverture reconnue + « qui prend l'avantage » sur un coup manqué.
+  dans les réglages.
+- **4 déc. — UX étape 3, verdict du coup** (maquette https://claude.ai/artifact/NuAVDj9YdkxSrHiraqvzTM) : sous l'ouverture,
+  encadré « Bon coup / Imprécision / Erreur / Gaffe » + une phrase « qui prend l'avantage » + « Mieux : X »
+  (`verdict-core.js`, seuils du bilan, évaluations Stockfish avant / après ; `state.coupJoue` dans main.js) ;
+  nom d'ouverture sur une ligne (coupé, complet au toucher).
 - **3 déc. — Mes progrès** (Profil, maquette https://claude.ai/artifact/KDebM7WBQcb3bbChLFRKJ9) : « Ta semaine » + onglets
   Problèmes / Ouvertures / Parties / Vitesse / Régularité (courbe, record, palier, badges) ; `progres-core.js` /
   `progres.js`, journal `suivi-v1` (problèmes, leçons, parties, victoires) ; tous les problèmes (routine comprise)
