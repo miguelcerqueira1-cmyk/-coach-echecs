@@ -100,6 +100,9 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   de la routine = `premiereLecon`. Après le questionnaire, tout le monde arrive sur l'Accueil ; « apprendre les
   bases » + plus de 1400 → pas de parcours débutant. Audit du 4 déc. entièrement traité. Profil : elle l'adore, ne
   rien changer.
+- **4 déc. — retour à l'Accueil** : exercice lancé par « Ta prochaine étape » de l'Accueil (problèmes, parcours, mats,
+  Rush, partie, drills) → à la fin, retour à l'Accueil + petit message (`TrainingPage.retourAccueil`, drapeau
+  `depuisAccueil` posé par `executerDemande({ type: 'continuer' })`, pas par le « Continuer » de S'entraîner).
 - **3 déc. — Mes progrès** (Profil, maquette https://claude.ai/artifact/KDebM7WBQcb3bbChLFRKJ9) : « Ta semaine » + onglets
   Problèmes / Ouvertures / Parties / Vitesse / Régularité (courbe, record, palier, badges) ; `progres-core.js` /
   `progres.js`, journal `suivi-v1` (problèmes, leçons, parties, victoires) ; tous les problèmes (routine comprise)

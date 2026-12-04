@@ -135,7 +135,7 @@ export class TrainingPage {
     if (location.hash.startsWith('#/entrainement/jouer')) { history.replaceState(null, '', '#/entrainement'); this.arreterEnCours(); this.jouerOrdi(); return; }
     const d = prendreDemande();
     if (d) { this.executerDemande(d); return; }
-    if (!this.s && !this.drill && !this.lesson) this.renderSetup();
+    if (!this.s && !this.drill && !this.lesson) { this.depuisAccueil = false; this.renderSetup(); }
   }
 
   montrerZone(z, { basculer = false } = {}) {
@@ -167,6 +167,8 @@ export class TrainingPage {
   executerDemande(d) {
     if (!d) return;
     this.arreterEnCours();
+    // Lancé par « Ta prochaine étape » (Accueil) : à la fin de l'exercice, retour à l'Accueil (retourAccueil).
+    this.depuisAccueil = d.type === 'continuer' && !d.hub;
     this.progress = loadProgress();
     if (d.type === 'fiche') {
       const e = this.data.entries.find((x) => x.id === d.id);
@@ -591,7 +593,7 @@ export class TrainingPage {
     this.el.querySelector('[data-depart-go]')?.addEventListener('click', () => this.lancerDepart());
     // Tuiles : une seule section affichée à la fois (choix mémorisé).
     this.el.querySelectorAll('[data-tuile]').forEach((b) => b.addEventListener('click', () => this.montrerZone(b.dataset.tuile, { basculer: true })));
-    this.el.querySelector('[data-continuer]')?.addEventListener('click', () => this.executerDemande({ type: 'continuer' }));
+    this.el.querySelector('[data-continuer]')?.addEventListener('click', () => this.executerDemande({ type: 'continuer', hub: true }));
     this.el.querySelector('[data-jouer-ordi]')?.addEventListener('click', () => this.jouerOrdi());
     this.bindJournee();
     this.el.querySelector('[data-start]').addEventListener('click', need(L('Ce mode d’entraînement', 'This training mode'), () => this.start()));
@@ -873,6 +875,7 @@ export class TrainingPage {
     const r = enregistrerRush(score);
     // Bloc « Vitesse : 1 Rush » de la routine (joueur hors ligne) : coché à la fin de la partie.
     if (this.rushRoutine) { this.rushRoutine = false; enregistrer(cocher(charger(), jour(), 'vitesse', true)); }
+    if (this.retourAccueil(L(`⚡ Rush : ${score}.`, `⚡ Rush: ${score}.`))) return;
     this.renderSetup();
     const reste = this.rushRestants();
     const plus = isPro() ? '' : (reste ? L(` Encore ${reste} partie(s) gratuite(s) aujourd’hui.`, ` ${reste} free game(s) left today.`) : L(` C’était ta dernière partie gratuite du jour (${RUSH_GRATUITS} par jour) : reviens demain, ou passe Pro pour jouer sans limite.`, ` That was your last free game today (${RUSH_GRATUITS} a day): come back tomorrow, or go Pro to play without limits.`));
@@ -912,6 +915,7 @@ export class TrainingPage {
         this.lastResult = r;
         this.view = null;
         if (r.rush) { this.finRush(r.rush.score); return; }
+        if (this.retourAccueil()) return;
         this.renderSetup();
         const msg = r.kind === 'trash'
           ? L(`Drill terminé : ${r.ok} / ${r.total} punition(s) réussie(s)${r.best ? `, meilleur temps ${(r.best / 1000).toFixed(1).replace('.', ',')} s` : ''}.`, `Drill finished: ${r.ok} / ${r.total} punishment(s) found${r.best ? `, best time ${(r.best / 1000).toFixed(1)} s` : ''}.`)
@@ -1181,6 +1185,7 @@ export class TrainingPage {
           d = cocher(d, date, 'tactique', true);
           enregistrer(d);
         }
+        if (this.retourAccueil(r.total ? L(`Problèmes : ${r.ok} / ${r.total} réussi(s) du premier coup.`, `Puzzles: ${r.ok} / ${r.total} solved on the first try.`) : '')) return;
         this.renderSetup();
         const msg = (r.total ? L(`Problèmes : ${r.ok} / ${r.total} réussi(s) du premier coup${r.total >= n && n === 10 ? ' (noté dans ton suivi du soir)' : ''}.`, `Puzzles: ${r.ok} / ${r.total} solved on the first try${r.total >= n && n === 10 ? ' (recorded in your evening log)' : ''}.`) : L('Problèmes interrompus.', 'Puzzles interrupted.')) + this.resteTexte('problemes');
         this.el.querySelector('.hub-head')?.insertAdjacentHTML('afterbegin', `<p class="hub-result">${esc(msg)}</p>`);
@@ -1288,6 +1293,7 @@ export class TrainingPage {
       onDone: () => {
         this.drill = null;
         this.view = null;
+        if (this.retourAccueil(L(`${etape.titre} : séance terminée.`, `${etape.titre}: session finished.`))) return;
         this.renderSetup();
         const e = etatParcours(lireParcours(), { finales: chargerFinales(), aChoisi: aChoisi(), lecons: Object.keys(loadProgress().cours || {}).length }).find((x) => x.id === etape.id);
         const msg = e?.fait ? L(`✔ Étape « ${etape.titre} » réussie : l’étape suivante est ouverte.`, `✔ Step “${etape.titre}” passed: the next step is open.`) : L(`${etape.titre} : ${e?.ok || 0} / ${OBJECTIF_PARCOURS} problème(s) fait(s). Continue quand tu veux.`, `${etape.titre}: ${e?.ok || 0} / ${OBJECTIF_PARCOURS} puzzle(s) done. Continue whenever you like.`);
@@ -1441,9 +1447,21 @@ export class TrainingPage {
         titre: L('Partie jouée !', 'Game played!'),
         texte: L('Tu as joué ton ouverture contre l’ordinateur, puis la suite seul : c’est le meilleur entraînement. Tu peux analyser tes parties dans « Mes parties ».', 'You played your opening against the computer, then carried on alone: that is the best practice. You can analyse your games in “My games”.'),
       }) } : null,
-      onDone: () => { this.drill = null; this.view = null; this.renderSetup(); },
+      onDone: () => { this.drill = null; this.view = null; if (this.retourAccueil()) return; this.renderSetup(); },
       onAnalyse: this.openSan ? (san, color, label) => this.openSan(san, color, label) : null,
     });
+  }
+
+  // Fin d'un exercice lancé depuis « Ta prochaine étape » : retour à l'Accueil, qui montre déjà l'étape suivante ;
+  // le résultat s'affiche en petit message. Renvoie true si on est reparti à l'Accueil.
+  retourAccueil(msg = '') {
+    if (!this.depuisAccueil) return false;
+    this.depuisAccueil = false;
+    this.drill = null;
+    this.view = null;
+    if (msg) toast(msg);
+    location.hash = '#/maison';
+    return true;
   }
 
   // Prochain exercice de la routine du jour (null sans routine, ou si tout est fait).
@@ -1562,7 +1580,9 @@ export class TrainingPage {
       onNiveau: (n) => ecrireNiveau('finales', n),
       onDone: () => {
         if (routine && chargerFinales()[f.id]?.ok) enregistrer(cocher(charger(), jour(), 'finale', true));
-        this.drill?.destroy?.(); this.drill = null; this.view = null; this.renderSetup();
+        this.drill?.destroy?.(); this.drill = null; this.view = null;
+        if (this.retourAccueil()) return;
+        this.renderSetup();
       },
     });
   }

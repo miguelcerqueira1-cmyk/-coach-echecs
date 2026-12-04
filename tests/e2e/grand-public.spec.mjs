@@ -702,3 +702,28 @@ test('« apprendre les bases » au-dessus de 1400 : pas de parcours débutant ; 
   await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Ma routine du jour');
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:parcours-v1')) || '{}').propose).not.toBe(true);
 });
+
+test('« Ta prochaine étape » : à la fin de l’exercice lancé depuis l’Accueil, retour à l’Accueil', async ({ page }) => {
+  await setup(page, { existant: true });
+  await page.goto('./#/maison');
+  await page.evaluate(async () => {
+    localStorage.setItem('coach-echecs:mon-repertoire', JSON.stringify(['londres', 'ck']));
+    const m = await import('./js/routine-core.js');
+    m.enregistrer({ jours: {}, profil: m.normaliserProfil({ temps: 20, objectif: 'points', besoins: ['pieces'], sites: ['lichess'], cadences: ['blitz'] }) });
+  });
+  await page.reload();
+  const carte = page.locator('[data-m-suite]');
+  const dimanche = new Date().getDay() === 0; // dimanche : la leçon seule
+  await expect(carte.locator('[data-m-titre]')).toContainText(dimanche ? '1 leçon' : 'problème');
+  test.skip(dimanche, 'routine du dimanche : leçon seule (écran Bravo)');
+  await carte.click();
+  await expect(page).toHaveURL(/#\/entrainement$/);
+  await page.locator('#page-entrainement [data-quit]').click();
+  await expect(page).toHaveURL(/#\/maison$/);
+  await expect(page.locator('#page-maison [data-m-suite]')).toBeVisible();
+  // Lancé depuis l'onglet S'entraîner, on y reste.
+  await page.click('.tabs [data-page="entrainement"]');
+  await page.locator('[data-routine-problemes]').click();
+  await page.locator('#page-entrainement [data-quit]').click();
+  await expect(page).toHaveURL(/#\/entrainement$/);
+});
