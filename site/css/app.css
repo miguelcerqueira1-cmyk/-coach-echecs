@@ -1797,3 +1797,18 @@ dialog > .dlg-x:focus-visible { outline: 2px solid var(--accent); outline-offset
 /* Je découvre : coup joué par l'ordinateur pour l'adversaire, et l'option pour le choisir soi-même. */
 .dec-adv { margin: 0 0 .6rem; padding: .5rem .75rem; background: var(--surface); border-radius: 4px 14px 14px 4px; border-left: 4px solid var(--reply); font-size: .92rem; }
 .dec-auto { display: flex; align-items: center; gap: .5rem; margin: .8rem 0 .2rem; }
+
+/* « Ta journée est faite » (training.js journeeHtml) : à la place de « Continuer » quand la routine est finie */
+.journee { width: 100%; background: var(--accent); color: var(--accent-contrast); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.journee-sur { margin: 0; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.journee-titre { margin: 0; font-family: var(--font-title); font-size: 1.45rem; line-height: 1.2; color: inherit; }
+.journee-idees { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 640px) { .journee-idees { grid-template-columns: 1fr 1fr; } }
+.journee-idee { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--surface); color: var(--text);
+  border: 0; border-radius: 16px; padding: 12px 14px; font: inherit; cursor: pointer; min-height: 56px; }
+.journee-idee strong { display: block; }
+.journee-idee .small { display: block; }
+.journee-ico { width: 36px; height: 36px; border-radius: 18px; background: var(--surface-2); display: grid; place-items: center; flex: none; }
+.journee-bas { margin: 0; }
+.journee-bas, .journee-bas .muted { color: inherit; opacity: .9; }
+.journee .link-btn { color: inherit; text-decoration: underline; }

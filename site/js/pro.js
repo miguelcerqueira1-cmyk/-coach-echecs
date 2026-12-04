@@ -9,6 +9,8 @@
 
 import { FICHES_GRATUITES, REPERTOIRES } from '../data/repertoires/meta.js';
 import { THEMES_PROBLEMES } from './problemes-core.js';
+import { LIMITES } from './quota-core.js';
+import FINALES_DATA from '../data/finales.js';
 import { LEGAL } from '../data/legal.js';
 import { choisis } from './mon-repertoire.js';
 import { langue } from './i18n.js';
@@ -34,20 +36,21 @@ export const PRO_FEATURES = [
 // Comparatif Gratuit / Pro (accueil et fenêtre Pro) : reflète exactement les verrous de l'appli
 // (FREE_FICHES, finales.gratuit, problemes-core gratuit, niveaux Stockfish 1–4, modules `need`).
 export function comparatif() {
-  const nTh = THEMES_PROBLEMES.filter((t) => t.gratuit).length;
+  const nTh = THEMES_PROBLEMES.length; // tous les thèmes en gratuit (limite par jour, quota-core.js)
+  const nFi = FINALES_DATA.length;
   return [
     [L('Moteur d’analyse Stockfish', 'Stockfish analysis engine'), '✔', '✔'],
     [L('Mes parties : import, analyse, rapport', 'My games: import, analysis, report'), '✔', '✔'],
     [L('🌱 Parcours débutant (9 étapes)', '🌱 Beginner path (9 steps)'), '✔', '✔'],
     [L('Variantes de mes ouvertures (fiches)', 'Lines of my openings'), L('3 par ouverture', '3 per opening'), L('Toutes, et les nouvelles', 'All, and new ones')],
-    [L('Leçons pas à pas', 'Step-by-step lessons'), L('3 par ouverture', '3 per opening'), L('Toutes', 'All')],
+    [L('Leçons pas à pas', 'Step-by-step lessons'), L('3 par ouverture, sans limite', '3 per opening, unlimited'), L('Toutes', 'All')],
     [L('S’entraîner (répétition espacée)', 'Practice (spaced repetition)'), L('fiches gratuites', 'free lines'), L('toutes mes fiches', 'all my lines')],
-    [L('Réflexes anti-trash chronométrés', 'Timed anti-trash reflexes'), L('fiches gratuites', 'free lines'), L('toutes mes fiches', 'all my lines')],
+    [L('Réflexes anti-trash chronométrés', 'Timed anti-trash reflexes'), L(`fiches gratuites, ${LIMITES.reflexes} séries par jour`, `free lines, ${LIMITES.reflexes} sets a day`), L('toutes mes fiches, sans limite', 'all my lines, unlimited')],
     [L('⚡ Rush réfutations', '⚡ Refutation rush'), L(`${RUSH_GRATUITS} parties par jour`, `${RUSH_GRATUITS} games a day`), L('illimité', 'unlimited')],
     [L('Positions ratées de mes parties', 'Missed positions from my games'), '—', '✔'],
-    [L('Problèmes par thème', 'Puzzles by theme'), L(`${nTh} thèmes`, `${nTh} themes`), L(`${THEMES_PROBLEMES.length} thèmes`, `${THEMES_PROBLEMES.length} themes`)],
-    [L('Finales essentielles', 'Essential endgames'), '3', '8'],
-    [L('Partie contre Stockfish', 'Game against Stockfish'), L('niveaux 1 à 4', 'levels 1 to 4'), L('10 niveaux', '10 levels')],
+    [L('Problèmes par thème', 'Puzzles by theme'), L(`${nTh} thèmes, ${LIMITES.problemes} par jour`, `${nTh} themes, ${LIMITES.problemes} a day`), L('sans limite', 'unlimited')],
+    [L('Finales essentielles', 'Essential endgames'), L(`${nFi}, ${LIMITES.finales} par jour`, `${nFi}, ${LIMITES.finales} a day`), L('sans limite', 'unlimited')],
+    [L('Partie contre Stockfish', 'Game against Stockfish'), L('niveaux 1 à 4, sans limite', 'levels 1 to 4, unlimited'), L('10 niveaux', '10 levels')],
   ];
 }
 
@@ -139,11 +142,13 @@ function corpsHtml() {
 }
 
 // boutique : ouverte depuis le panier de l'Accueil → tableau des forfaits déplié d'office.
-export function openPaywall({ reason = '', paymentUrl = PAYMENT_URL, boutique = false } = {}) {
+// message : texte affiché à la place de « X fait partie de Pro » (limite du jour atteinte, formule gratuite).
+export function openPaywall({ reason = '', message = '', paymentUrl = PAYMENT_URL, boutique = false } = {}) {
   const dlg = document.getElementById('dlg-pro');
   if (!dlg) return;
-  dlg.querySelector('[data-pro-reason]').innerHTML = reason
-    ? `<span class="pro-lock">🔒</span> <strong>${esc(reason)}</strong> ${L('fait partie de BlitzRefute Pro.', 'is part of BlitzRefute Pro.')}` : '';
+  dlg.querySelector('[data-pro-reason]').innerHTML = message
+    ? `<span data-pro-dose>${esc(message)}</span>`
+    : reason ? `<span class="pro-lock">🔒</span> <strong>${esc(reason)}</strong> ${L('fait partie de BlitzRefute Pro.', 'is part of BlitzRefute Pro.')}` : '';
   const remplir = () => { dlg.querySelector('[data-pro-corps]').innerHTML = corpsHtml(); };
   remplir();
   if (!comptes) chargerComptes().then(() => { if (dlg.open) remplir(); });

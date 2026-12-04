@@ -62,6 +62,8 @@ export class MaisonPage {
       this.prochaine().then((a) => {
         if (!a || jeton !== this.jeton || !commencer.isConnected) return;
         q('[data-m-titre]').textContent = a.titre;
+        // Journée faite (« Ta journée est faite ✔ ») ou pratique à refaire (« ↺ Rejouer ») : autre sur-titre.
+        if (a.sur) q('.m-suite-sur').textContent = a.sur;
         q('[data-m-sous]').textContent = a.sous || '';
         // Nouveau joueur : « Tes premiers pas » (repliés) juste sous la carte.
         if (a.premiersPas) commencer.insertAdjacentHTML('afterend', a.premiersPas);

@@ -12,6 +12,7 @@ import {
 import { DrillRunner } from './drills.js';
 import { trashDrill } from './drills-core.js';
 import { isPro, canOpenFiche, openPaywall, RUSH_GRATUITS } from './pro.js';
+import { LIMITES, restant as resteQuota, compter as compterQuota } from './quota-core.js';
 import { prendreDemande } from './demande-entrainement.js';
 import { charger as chargerRush, enregistrer as enregistrerRush, partiesDuJour } from './rush-core.js';
 import { svgIcone } from './icones.js';
@@ -198,7 +199,8 @@ export class TrainingPage {
 
   // « Continuer » : la chose la plus utile du moment, dans cet ordre : positions ratées de mes
   // parties, positions dues en révision espacée, prochaine leçon, révision des variantes faibles.
-  prochaineAction() {
+  // sansJournee : l'action qu'on proposerait sans l'écran « journée faite » (bouton « Rejouer » de cet écran).
+  prochaineAction({ sansJournee = false } = {}) {
     const p = this.progress || loadProgress();
     const board = dashboard(this.data, this.revision, p);
     const actifs = this.actifs();
@@ -217,6 +219,14 @@ export class TrainingPage {
           if (c.type === 'ouvertures' && aChoisi() && this.actifs()[0]) { this.view = 'cours'; this.courseRep = this.actifs()[0]; this.renderSetup(); window.scrollTo(0, 0); return; }
           this.renderSetup(); this.el.querySelector('[data-parcours]')?.scrollIntoView({ block: 'start' });
         } };
+    }
+    // Routine du jour toute faite : plus de « Continuer » qui refait la même chose ; bravo, puis on explore l'appli.
+    if (!sansJournee && this.journeeFaite()) {
+      return { journee: true, sur: L('Ta journée est faite ✔', 'Your day is done ✔'),
+        label: L('Bravo, ta journée est faite ! Explore l’appli', 'Well done, your day is done! Explore the app'),
+        titre: L('Bravo ! Explore l’appli', 'Well done! Explore the app'),
+        sous: L('Je découvre, problèmes, Rush, partie contre l’ordinateur…', 'Discover, puzzles, rush, game against the computer…'),
+        run: () => { this.view = null; this.renderSetup(); this.el.querySelector('[data-journee]')?.scrollIntoView({ block: 'start' }); } };
     }
     // Premiers pas (nouveau joueur) : le pas en cours.
     const dm = this.demarrageEtat();
@@ -265,10 +275,10 @@ export class TrainingPage {
     if (apprises.length && (jourPair || !this.derniereApprise())) {
       const ids = pickFiches({ fiches: board.fiches.filter((f) => apprises.includes(f.id)) }, { n: 3 });
       const liste = ids.length ? ids : apprises.slice(0, 3);
-      return { label: L('Rejouer mes lignes de mémoire', 'Replay my lines from memory'), titre: L('Rejoue tes lignes de mémoire', 'Replay your lines from memory'), sous: L('Pratique gratuite · les lignes que tu connais le moins bien', 'Free practice · the lines you know least well'), gratuit: true, run: () => this.rejouerMemoire(liste) };
+      return { sur: L('↺ Rejouer', '↺ Replay'), label: L('Rejouer mes lignes de mémoire', 'Replay my lines from memory'), titre: L('Rejoue tes lignes de mémoire', 'Replay your lines from memory'), sous: L('Pratique gratuite · les lignes que tu connais le moins bien', 'Free practice · the lines you know least well'), gratuit: true, run: () => this.rejouerMemoire(liste) };
     }
     const e = this.derniereApprise();
-    if (e) return { label: L('Une partie contre l’ordinateur avec mon ouverture', 'A game against the computer with my opening'), titre: L('Une partie contre l’ordinateur', 'A game against the computer'), sous: L(`Pratique gratuite · départ : ${e.nom}`, `Free practice · start: ${e.nom}`), gratuit: true, run: () => this.jouerOuverture(e) };
+    if (e) return { sur: L('↺ Rejouer', '↺ Replay'), label: L('Une partie contre l’ordinateur avec mon ouverture', 'A game against the computer with my opening'), titre: L('Une partie contre l’ordinateur', 'A game against the computer'), sous: L(`Pratique gratuite · départ : ${e.nom}`, `Free practice · start: ${e.nom}`), gratuit: true, run: () => this.jouerOuverture(e) };
     return { label: L('Débloquer toutes les variantes avec Pro', 'Unlock every line with Pro'), titre: L('Toutes les variantes', 'Every line'), sous: L('Avec Pro', 'With Pro'), run: () => { this.renderSetup(); openPaywall(); } };
   }
 
@@ -331,7 +341,7 @@ export class TrainingPage {
       ${entry ? `<p class="bravo-ligne">${esc(this.coupsTexte(entry))}</p>` : ''}
       ${avant}
       <button type="button" class="m-etape bravo-suite" data-bravo-suite>
-        <span class="m-etape-haut"><span class="m-sur">${L('Ta prochaine étape', 'Your next step')}</span><span class="m-go">${svgIcone('fleche')}</span></span>
+        <span class="m-etape-haut"><span class="m-sur">${esc(suite.sur || L('Ta prochaine étape', 'Your next step'))}</span><span class="m-go">${svgIcone('fleche')}</span></span>
         <span class="m-etape-titre">${esc(suite.titre || suite.label)}</span>
         <span class="m-etape-sous">${esc(suite.sous || '')}</span>
       </button>
@@ -354,7 +364,7 @@ export class TrainingPage {
     const pc = this.parcoursEtat();
     const dm = this.demarrageEtat();
     // Liste des premiers pas sous la carte (pas pendant le parcours débutant, qui a sa propre liste).
-    return { titre: a.titre || a.label, sous: a.sous || '', probleme: this.problemeDuJour(), premiersPas: dm.actif && !(pc.d.propose && pc.cur) ? premiersPasHtml(dm) : '' };
+    return { sur: a.sur || '', titre: a.titre || a.label, sous: a.sous || '', probleme: this.problemeDuJour(), premiersPas: dm.actif && !(pc.d.propose && pc.cur) ? premiersPasHtml(dm) : '' };
   }
 
   // « Résoudre ce problème » (Accueil) : une punition vérifiée d'une des ouvertures choisies, qui change chaque
@@ -446,8 +456,8 @@ export class TrainingPage {
       ${this.routineHtml(board, next, seen)}
       ${parcoursEnHaut ? this.parcoursHtml(parcours) : ''}
       ${this.routineAContinuer ? '' : `<section class="continuer${parcoursEnHaut ? ' continuer-liens' : ''}">
-        ${parcoursEnHaut ? '' : `<button type="button" class="m-etape" data-continuer>
-          <span class="m-etape-haut"><span class="m-sur">${L('▶ Continuer', '▶ Continue')}</span><span class="m-go">${svgIcone('fleche')}</span></span>
+        ${parcoursEnHaut ? '' : suite.journee ? this.journeeHtml() : `<button type="button" class="m-etape" data-continuer>
+          <span class="m-etape-haut"><span class="m-sur">${esc(suite.sur || L('▶ Continuer', '▶ Continue'))}</span><span class="m-go">${svgIcone('fleche')}</span></span>
           <span class="m-etape-titre">${esc(suite.titre || suite.label)}</span>
           <span class="m-etape-sous">${L('Prochaine étape :', 'Next step:')} ${esc(suite.sous || suite.label)}</span>
         </button>`}
@@ -463,7 +473,7 @@ export class TrainingPage {
       <div class="hub-grid">
         <section class="card hub-card hub-learn" data-zone="apprendre">
           <h2>${L('📖 Apprendre', '📖 Learn')}</h2>
-          ${isPro() ? '' : L('<p class="small"><strong>Gratuit :</strong> une leçon de base par ouverture. Les autres leçons sont dans BlitzRefute Pro.</p>', '<p class="small"><strong>Free:</strong> one basic lesson per opening. The other lessons are in BlitzRefute Pro.</p>')}
+          ${isPro() ? '' : L('<p class="small"><strong>Gratuit :</strong> 3 leçons par ouverture, sans limite. Les autres leçons sont dans BlitzRefute Pro.</p>', '<p class="small"><strong>Free:</strong> 3 lessons per opening, unlimited. The other lessons are in BlitzRefute Pro.</p>')}
           <p class="small">${L('Des leçons pas à pas : le nom de chaque variante, les coups expliqués un par un, ce qu’il faut retenir, puis tu rejoues la ligne avec des indices.', 'Step-by-step lessons: the name of each line, the moves explained one by one, what to remember, then you replay the line with hints.')}</p>
           <div class="hub-courses">
             ${actifs.map((rep) => {
@@ -499,7 +509,7 @@ export class TrainingPage {
         </section>
         <section class="card hub-card" data-zone="reflexes">
           <h2>${L('⏱ Réflexes anti-trash', '⏱ Anti-trash reflexes')}</h2>
-          ${isPro() ? '' : `<p class="small gratuit-note">${L('Gratuit : sur les fiches gratuites. Pro : toutes tes fiches.', 'Free: on the free lines. Pro: all your lines.')}</p>`}
+          ${isPro() ? '' : `<p class="small gratuit-note">${L(`Gratuit : sur les fiches gratuites, ${LIMITES.reflexes} séries par jour (encore ${resteQuota('reflexes')} aujourd’hui). Pro : toutes tes fiches, sans limite.`, `Free: on the free lines, ${LIMITES.reflexes} sets a day (${resteQuota('reflexes')} left today). Pro: all your lines, unlimited.`)}</p>`}
           <p class="small">${L(`Un coup douteux de blitz est joué : enchaîne la punition avant la fin du chrono. ${nTrash} exercices.`, `A dubious blitz move is played: find the punishment before the clock runs out. ${nTrash} exercises.`)}</p>
           <div class="actions"><button type="button" class="primary" data-trash>${L('Commencer', 'Start')}</button></div>
           <details class="hub-reglages"><summary class="small">${L(`⚙ Réglages : ${p.tN} exercices · ${p.tTime} s`, `⚙ Settings: ${p.tN} exercises · ${p.tTime} s`)}</summary>
@@ -577,12 +587,12 @@ export class TrainingPage {
     this.el.querySelectorAll('[data-tuile]').forEach((b) => b.addEventListener('click', () => this.montrerZone(b.dataset.tuile, { basculer: true })));
     this.el.querySelector('[data-continuer]')?.addEventListener('click', () => this.executerDemande({ type: 'continuer' }));
     this.el.querySelector('[data-jouer-ordi]')?.addEventListener('click', () => this.jouerOrdi());
+    this.bindJournee();
     this.el.querySelector('[data-start]').addEventListener('click', need(L('Ce mode d’entraînement', 'This training mode'), () => this.start()));
     this.el.querySelectorAll('[data-finale-id]').forEach((b) => b.addEventListener('click', () => {
       const f = FINALES.find((x) => x.id === b.dataset.finaleId);
       if (!f) return;
-      if (!f.gratuit && !isPro()) { openPaywall({ reason: L(`La finale « ${f.titre} »`, `The endgame “${f.titre}”`) }); return; }
-      this.runFinale(f);
+      this.runFinale(f, { parcours: b.hasAttribute('data-finale-parcours') });
     }));
     this.bindProblemes();
     this.bindParcours();
@@ -870,6 +880,11 @@ export class TrainingPage {
   // preset : réglages imposés pour cette séance seulement (ex. routine du jour).
   runDrill(kind, ids, { timeLimit = 10, then = null, guided = false, preset = null, rush = false } = {}) {
     if (!ids.length) { this.renderSetup(); return; }
+    // Formule gratuite : séries de Réflexes anti-trash limitées par jour (quota-core.js) ; le Rush a son compteur.
+    if (kind === 'trash' && !rush) {
+      if (!resteQuota('reflexes', { pro: isPro() })) { this.doseFinie('reflexes'); return; }
+      compterQuota('reflexes', { pro: isPro() });
+    }
     this.s = null;
     window.scrollTo(0, 0); // sur téléphone, l'exercice s'ouvre sur l'échiquier, pas en bas de page
     const tree = Object.fromEntries(this.actifs().map((r) => [r, buildTree(this.data.entries, r)]));
@@ -1130,12 +1145,17 @@ export class TrainingPage {
     const date = jour();
     const bloc = blocsDuJour(date, profilDe(charger())).blocs.find((b) => b.id === 'tactique');
     if (!bloc) return;
+    // Formule gratuite : problèmes limités par jour (quota-core.js) ; la série s'arrête à la limite.
+    const reste = resteQuota('problemes', { pro: isPro() });
+    if (!reste) { this.doseFinie('problemes'); return; }
+    const n = Math.min(bloc.n || 10, reste);
     this.s = null;
     window.scrollTo(0, 0);
     this.drill = new PuzzleRunner({
-      el: this.el, queue: this.client.queue, theme: bloc.theme, n: bloc.n || 10, difficulty: niveauProblemes(charger()), chrono: chronoProblemes(charger()),
+      el: this.el, queue: this.client.queue, theme: bloc.theme, n, difficulty: niveauProblemes(charger()), chrono: chronoProblemes(charger()),
       // Tous les problèmes comptent pour la courbe « Problèmes » de Mes progrès (même calcul que par thème).
       onResultat: (p, reussi) => {
+        compterQuota('problemes', { pro: isPro() });
         if (!Number.isFinite(Number(p.rating))) return null;
         const r = noterProbleme(lireProblemes(), { id: p.id, theme: bloc.theme?.id, difficulte: Number(p.rating), reussi });
         ecrireProblemes(r.data);
@@ -1144,7 +1164,6 @@ export class TrainingPage {
       onDone: (r) => {
         this.drill = null;
         this.view = null;
-        const n = bloc.n || 10;
         if (r.total >= n) {
           // Le suivi du soir compte sur 10 : noté seulement pour une série de 10.
           let d = n === 10 ? noter(charger(), date, 'problemes', r.ok) : charger();
@@ -1152,7 +1171,7 @@ export class TrainingPage {
           enregistrer(d);
         }
         this.renderSetup();
-        const msg = r.total ? L(`Problèmes : ${r.ok} / ${r.total} réussi(s) du premier coup${r.total >= n && n === 10 ? ' (noté dans ton suivi du soir)' : ''}.`, `Puzzles: ${r.ok} / ${r.total} solved on the first try${r.total >= n && n === 10 ? ' (recorded in your evening log)' : ''}.`) : L('Problèmes interrompus.', 'Puzzles interrupted.');
+        const msg = (r.total ? L(`Problèmes : ${r.ok} / ${r.total} réussi(s) du premier coup${r.total >= n && n === 10 ? ' (noté dans ton suivi du soir)' : ''}.`, `Puzzles: ${r.ok} / ${r.total} solved on the first try${r.total >= n && n === 10 ? ' (recorded in your evening log)' : ''}.`) : L('Problèmes interrompus.', 'Puzzles interrupted.')) + this.resteTexte('problemes');
         this.el.querySelector('.hub-head')?.insertAdjacentHTML('afterbegin', `<p class="hub-result">${esc(msg)}</p>`);
       },
     });
@@ -1169,10 +1188,11 @@ export class TrainingPage {
       <ul class="finales-list">${FINALES.map((f) => {
         const r = p[f.id];
         const etat = r?.sansIndice ? '⭐' : r?.ok ? '✔' : '';
-        const lock = !f.gratuit && !isPro() ? ' <span class="lock-badge">🔒 Pro</span>' : '';
+        const lock = '';
         const niv = meilleurNiveau(r);
         return `<li><button type="button" class="finale-btn" data-finale-id="${f.id}"><span>${etat ? `<span class="finale-etat">${etat}</span> ` : ''}<strong>${esc(f.titre)}</strong>${niv ? ` <span class="muted tiny">${esc(nomNiveau(niv))}</span>` : ''}${lock}</span><span class="muted tiny">${L('but :', 'goal:')} ${but[f.but]}</span></button></li>`;
       }).join('')}</ul>
+      ${this.quotaNote('finales')}
       <p class="muted tiny">${L('✔ réussie · ⭐ réussie sans indice', '✔ solved · ⭐ solved without a hint')}</p>
     </section>`;
   }
@@ -1202,7 +1222,7 @@ export class TrainingPage {
           <p class="muted tiny">${L(`Étape passée après ${OBJECTIF_PARCOURS} problèmes terminés, même avec une erreur ou la solution. Trop facile ou trop dur ? Change le niveau, même pendant les problèmes. Problèmes de la base Lichess (CC0).`, `Step passed after ${OBJECTIF_PARCOURS} puzzles finished, even with a mistake or the solution. Too easy or too hard? Change the level, even during the puzzles. Puzzles from the Lichess database (CC0).`)}</p>`;
       } else if (cur.type === 'finales') {
         const p = chargerFinales();
-        const btn = (f, bonus) => `<li><button type="button" class="finale-btn" data-finale-id="${f.id}"><span>${p[f.id]?.ok ? '<span class="finale-etat">✔</span> ' : ''}<strong>${esc(f.titre)}</strong>${bonus ? ` <span class="muted tiny">${L('bonus, facultatif', 'bonus, optional')}</span>` : ''}</span></button></li>`;
+        const btn = (f, bonus) => `<li><button type="button" class="finale-btn" data-finale-id="${f.id}" data-finale-parcours><span>${p[f.id]?.ok ? '<span class="finale-etat">✔</span> ' : ''}<strong>${esc(f.titre)}</strong>${bonus ? ` <span class="muted tiny">${L('bonus, facultatif', 'bonus, optional')}</span>` : ''}</span></button></li>`;
         const liste = (ids) => ids.map((id) => FINALES.find((f) => f.id === id)).filter(Boolean);
         action = `<ul class="finales-list">${liste(FINALES_PARCOURS).map((f) => btn(f, false)).join('')}${liste(FINALES_BONUS).map((f) => btn(f, true)).join('')}</ul>
           <p class="muted tiny">${L('Chaque mat se joue en Facile, Moyen ou Difficile (boutons au-dessus de l’échiquier) : n’importe quel niveau réussi compte.', 'Each mate can be played on Easy, Medium or Hard (buttons above the board): any level passed counts.')}</p>`;
@@ -1279,12 +1299,13 @@ export class TrainingPage {
       <h2>${L('🧩 Problèmes par thème', '🧩 Puzzles by theme')}</h2>
       <p class="hub-big-line"><span class="hub-big">${d.classement}</span> <span class="muted small">${L('mon classement problèmes', 'my puzzle rating')}${d.n < 20 ? L(' (provisoire)', ' (provisional)') : ''} · ${L(`${d.n} problème(s)`, `${d.n} puzzle(s)`)}${evol !== null ? L(` · ${signe(evol)} sur 30 jours`, ` · ${signe(evol)} over 30 days`) : ''}</span></p>
       <label class="row">${L('Thème', 'Theme')}
-        <select data-pb-theme>${groupes.map((g) => `<optgroup label="${esc(g)}">${THEMES_PROBLEMES.filter((t) => t.groupe === g).map((t) => `<option value="${t.id}" ${t.id === choix ? 'selected' : ''}>${esc(t.nom)}${!t.gratuit && !isPro() ? ' 🔒' : ''}${d.themes[t.id] ? ` — ${d.themes[t.id].ok}/${d.themes[t.id].n}` : ''}</option>`).join('')}</optgroup>`).join('')}</select>
+        <select data-pb-theme>${groupes.map((g) => `<optgroup label="${esc(g)}">${THEMES_PROBLEMES.filter((t) => t.groupe === g).map((t) => `<option value="${t.id}" ${t.id === choix ? 'selected' : ''}>${esc(t.nom)}${d.themes[t.id] ? ` — ${d.themes[t.id].ok}/${d.themes[t.id].n}` : ''}</option>`).join('')}</optgroup>`).join('')}</select>
       </label>
       <label class="row">${L('Nombre', 'Number')}
         <select data-pb-n>${[5, 10, 20].map((n) => `<option value="${n}" ${Number(this.prefs.pbN || 10) === n ? 'selected' : ''}>${n}</option>`).join('')}</select>
       </label>
       ${faibles.length ? `<p class="small">${L('Mes thèmes les plus faibles :', 'My weakest themes:')} ${faibles.map((f) => `<button type="button" class="link-btn" data-pb-go="${f.id}">${esc(f.nom)} (${f.pct} %)</button>`).join(' · ')}</p>` : ''}
+      ${this.quotaNote('problemes')}
       <div class="actions"><button type="button" class="primary" data-pb-start>${L('Commencer', 'Start')}</button></div>
       <p class="muted tiny">${L('Problèmes de la base Lichess (CC0), choisis selon ton classement. Ce classement est calculé dans l’appli (formule Elo, à partir de la difficulté publiée par Lichess) : il ne compte pas sur Lichess.', 'Puzzles from the Lichess database (CC0), chosen according to your rating. This rating is computed in the app (Elo formula, from the difficulty published by Lichess): it does not count on Lichess.')}</p>
     </section>`;
@@ -1299,14 +1320,16 @@ export class TrainingPage {
     nSel.addEventListener('change', save);
     const go = (id) => {
       const t = themeDe(id);
-      if (!t.gratuit && !isPro()) { openPaywall({ reason: L(`Les problèmes « ${t.nom} »`, `The “${t.nom}” puzzles`) }); return; }
       this.runProblemesTheme(t, Number(nSel.value) || 10);
     };
     this.el.querySelector('[data-pb-start]').addEventListener('click', () => { save(); go(sel.value); });
     this.el.querySelectorAll('[data-pb-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.pbGo)));
   }
 
-  runProblemesTheme(theme, n) {
+  runProblemesTheme(theme, demande) {
+    const reste = resteQuota('problemes', { pro: isPro() });
+    if (!reste) { this.doseFinie('problemes'); return; }
+    const n = Math.min(demande, reste);
     this.s = null;
     window.scrollTo(0, 0);
     const avant = lireProblemes().classement;
@@ -1317,6 +1340,7 @@ export class TrainingPage {
       vus: lireProblemes().vus,
       difficulty: () => difficultePour(lireProblemes().classement),
       onResultat: (p, reussi) => {
+        compterQuota('problemes', { pro: isPro() });
         const r = noterProbleme(lireProblemes(), { id: p.id, theme: theme.id, difficulte: Number(p.rating), reussi });
         ecrireProblemes(r.data);
         return L(`Classement problèmes : ${r.apres} (${signe(r.delta)})`, `Puzzle rating: ${r.apres} (${signe(r.delta)})`);
@@ -1326,7 +1350,7 @@ export class TrainingPage {
         this.view = null;
         this.renderSetup();
         const apres = lireProblemes().classement;
-        const msg = b.total ? L(`${theme.nom} : ${b.ok} / ${b.total} réussi(s) du premier coup. Classement problèmes : ${apres} (${signe(apres - avant)}).`, `${theme.nom}: ${b.ok} / ${b.total} solved on the first try. Puzzle rating: ${apres} (${signe(apres - avant)}).`) : L('Problèmes interrompus.', 'Puzzles interrupted.');
+        const msg = (b.total ? L(`${theme.nom} : ${b.ok} / ${b.total} réussi(s) du premier coup. Classement problèmes : ${apres} (${signe(apres - avant)}).`, `${theme.nom}: ${b.ok} / ${b.total} solved on the first try. Puzzle rating: ${apres} (${signe(apres - avant)}).`) : L('Problèmes interrompus.', 'Puzzles interrupted.')) + this.resteTexte('problemes');
         this.el.querySelector('.hub-head')?.insertAdjacentHTML('afterbegin', `<p class="hub-result">${esc(msg)}</p>`);
       },
     });
@@ -1411,7 +1435,88 @@ export class TrainingPage {
     });
   }
 
-  runFinale(f, { routine = false } = {}) {
+  // Routine du jour : tous les blocs cochés aujourd'hui.
+  journeeFaite() {
+    const data = charger();
+    const profil = profilDe(data);
+    if (!profil) return false;
+    const date = jour();
+    const { blocs } = blocsDuJour(date, profil);
+    const faits = data.jours?.[date]?.faits || [];
+    return blocs.length > 0 && blocs.every((b) => faits.includes(b.id));
+  }
+
+  // Écran « Ta journée est faite » (à la place de « Continuer ») : bravo, des idées pour explorer l'appli
+  // (avec ce qu'il reste aujourd'hui en gratuit), « Rejouer » en petit, et rendez-vous demain.
+  journeeHtml() {
+    const a = this.prochaineAction({ sansJournee: true });
+    const pro = isPro();
+    const rush = this.rushRestants(), pb = resteQuota('problemes', { pro });
+    const reste = (r) => (pro ? L('sans limite', 'unlimited') : L(`encore ${r} aujourd’hui`, `${r} left today`));
+    const idee = (attr, ico, t, sous) => `<button type="button" class="journee-idee" ${attr}><span class="journee-ico" aria-hidden="true">${ico}</span><span><strong>${t}</strong><span class="small muted">${sous}</span></span></button>`;
+    const idees = [
+      idee('data-journee="decouvrir"', '🔍', L('Je découvre', 'Discover'), L('joue des coups, l’appli te dit leur nom', 'play moves, the app tells you their name')),
+      pb ? idee('data-journee="problemes"', '🧩', L('Problèmes par thème', 'Puzzles by theme'), reste(pb)) : '',
+      rush && this.idsRush().length ? idee('data-journee="rush"', '⚡', L('Rush réfutations', 'Refutation rush'), reste(rush)) : '',
+      idee('data-journee="ordi"', '♟', L('Une partie contre l’ordinateur', 'A game against the computer'), L('sans limite', 'unlimited')),
+    ].filter(Boolean).slice(0, 4);
+    const rejouer = a.journee ? '' : `<button type="button" class="link-btn" data-journee-rejouer>${esc(a.gratuit ? L(`↺ Rejouer : ${a.titre || a.label}`, `↺ Replay: ${a.titre || a.label}`) : L(`Encore : ${a.titre || a.label}`, `More: ${a.titre || a.label}`))}</button>`;
+    return `<div class="journee" data-journee>
+      <p class="journee-sur">${L('Ta journée est faite ✔', 'Your day is done ✔')}</p>
+      <h2 class="journee-titre">${L('Bravo ! Envie de plus ? Explore l’appli', 'Well done! Want more? Explore the app')}</h2>
+      <div class="journee-idees">${idees.join('')}</div>
+      <p class="small journee-bas">${rejouer}${rejouer ? ' · ' : ''}<span class="muted">${L('Demain, une nouvelle routine t’attend.', 'Tomorrow, a new routine is waiting for you.')}</span></p>
+    </div>`;
+  }
+
+  bindJournee() {
+    const box = this.el.querySelector('[data-journee]');
+    if (!box) return;
+    const aller = {
+      decouvrir: () => { location.hash = '#/decouvrir'; },
+      problemes: () => { this.montrerZone('plus'); this.el.querySelector('[data-problemes]')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
+      rush: () => this.lancerRush(),
+      ordi: () => this.jouerOrdi(),
+    };
+    box.querySelectorAll('[data-journee]').forEach((b) => b.addEventListener('click', () => aller[b.dataset.journee]?.()));
+    box.querySelector('[data-journee-rejouer]')?.addEventListener('click', () => this.prochaineAction({ sansJournee: true }).run());
+  }
+
+  // Ligne « Gratuit : N par jour (encore M aujourd'hui) » d'une section (rien en Pro).
+  quotaNote(type) {
+    if (isPro()) return '';
+    const n = LIMITES[type], r = resteQuota(type);
+    const t = {
+      problemes: L(`Gratuit : ${n} problèmes par jour (encore ${r} aujourd’hui). Pro : sans limite.`, `Free: ${n} puzzles a day (${r} left today). Pro: unlimited.`),
+      finales: L(`Gratuit : ${n} finales par jour (encore ${r} aujourd’hui). Pro : sans limite.`, `Free: ${n} endgames a day (${r} left today). Pro: unlimited.`),
+    }[type];
+    return `<p class="small muted" data-quota="${type}">${t}</p>`;
+  }
+
+  // Limite du jour atteinte (formule gratuite) : message gentil, ce qui reste ouvert, Pro proposé à côté.
+  doseFinie(type) {
+    const quoi = {
+      problemes: L(`tes ${LIMITES.problemes} problèmes du jour`, `your ${LIMITES.problemes} puzzles for today`),
+      finales: L(`tes ${LIMITES.finales} finales du jour`, `your ${LIMITES.finales} endgames for today`),
+      reflexes: L(`tes ${LIMITES.reflexes} séries de Réflexes du jour`, `your ${LIMITES.reflexes} reflex sets for today`),
+    }[type];
+    openPaywall({ message: L(`Bravo, tu as fait ${quoi} ! Reviens demain : tu en auras de nouveau. Tes leçons et la partie contre l’ordinateur restent sans limite. Avec Pro, tu continues tout de suite.`, `Well done, you’ve done ${quoi}! Come back tomorrow for more. Your lessons and games against the computer stay unlimited. With Pro, you can keep going right now.`) });
+  }
+
+  // « Encore N aujourd'hui » (formule gratuite), ajouté aux messages de fin de série.
+  resteTexte(type) {
+    if (isPro()) return '';
+    const r = resteQuota(type);
+    const nom = { problemes: L('problème(s)', 'puzzle(s)'), finales: L('finale(s)', 'endgame(s)'), reflexes: L('série(s)', 'set(s)') }[type];
+    return r ? L(` Encore ${r} ${nom} gratuit(s) aujourd’hui.`, ` ${r} free ${nom} left today.`) : L(' C’était ta dose gratuite du jour : reviens demain !', ' That was your free share for today: come back tomorrow!');
+  }
+
+  // Formule gratuite : finales limitées par jour (quota-core.js), sauf dans le parcours débutant (gratuit).
+  runFinale(f, { routine = false, parcours = false } = {}) {
+    if (!parcours) {
+      if (!resteQuota('finales', { pro: isPro() })) { this.doseFinie('finales'); return; }
+      compterQuota('finales', { pro: isPro() });
+    }
     this.s = null;
     window.scrollTo(0, 0);
     this.drill = new FinaleRunner({

@@ -135,3 +135,57 @@ test('formule gratuite : de quoi essayer (S’entraîner sur les fiches gratuite
   await expect(dlg.locator('[data-pro-comparatif]')).not.toHaveAttribute('open', '');
   expect(await dlg.evaluate((d) => d.scrollTop)).toBe(0);
 });
+
+test('formule gratuite : limites par jour (problèmes, finales, Réflexes) ; Pro sans limite ; journée faite → explorer l’appli', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/entrainement');
+  await page.click('[data-tuile="plus"]');
+  // Tous les thèmes de problèmes ouverts (plus de 🔒), 15 par jour.
+  await expect(page.locator('[data-pb-theme] option', { hasText: '🔒' })).toHaveCount(0);
+  await expect(page.locator('[data-quota="problemes"]')).toContainText('15 problèmes par jour (encore 15 aujourd’hui)');
+  await expect(page.locator('[data-quota="finales"]')).toContainText('3 finales par jour (encore 3 aujourd’hui)');
+  await expect(page.locator('[data-finales] .lock-badge')).toHaveCount(0);
+  // Limites atteintes aujourd'hui : message « reviens demain », rien ne se lance.
+  await page.evaluate(() => {
+    const d = new Date();
+    const jour = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    localStorage.setItem('coach-echecs:quota-v1', JSON.stringify({ jour, problemes: 15, finales: 3, reflexes: 3 }));
+  });
+  await page.reload();
+  await page.click('[data-tuile="plus"]');
+  await expect(page.locator('[data-quota="problemes"]')).toContainText('encore 0 aujourd’hui');
+  const dlg = page.locator('#dlg-pro');
+  await page.click('[data-pb-start]');
+  await expect(dlg.locator('[data-pro-dose]')).toContainText('tes 15 problèmes du jour');
+  await expect(dlg.locator('[data-pro-dose]')).toContainText('Reviens demain');
+  await dlg.locator('button[aria-label="Fermer la fenêtre"]').first().click();
+  await page.click('[data-finales] [data-finale-id]');
+  await expect(dlg.locator('[data-pro-dose]')).toContainText('tes 3 finales du jour');
+  await dlg.locator('button[aria-label="Fermer la fenêtre"]').first().click();
+  await page.click('[data-tuile="reflexes"]');
+  await page.click('[data-trash]');
+  await expect(dlg.locator('[data-pro-dose]')).toContainText('tes 3 séries de Réflexes du jour');
+  await dlg.locator('button[aria-label="Fermer la fenêtre"]').first().click();
+  // Routine du jour toute cochée : « Ta journée est faite », des idées pour explorer, pas de « Continuer ».
+  await page.evaluate(async () => {
+    const m = await import('./js/routine-core.js');
+    let d = m.charger();
+    if (!m.profilDe(d)) d = { ...d, profil: m.normaliserProfil({ temps: 20, sites: ['lichess'], cadences: ['blitz'] }) };
+    const date = m.jour();
+    for (const b of m.blocsDuJour(date, m.profilDe(d)).blocs) d = m.cocher(d, date, b.id, true);
+    m.enregistrer(d);
+  });
+  await page.reload();
+  const j = page.locator('[data-journee]').first();
+  await expect(j).toContainText('Ta journée est faite');
+  await expect(j.locator('[data-journee="decouvrir"]')).toBeVisible();
+  await expect(j.locator('[data-journee="problemes"]')).toHaveCount(0); // plus de problèmes gratuits aujourd'hui
+  await expect(j.locator('[data-journee="ordi"]')).toContainText('sans limite');
+  await expect(page.locator('[data-continuer]')).toHaveCount(0);
+  // Accueil : la carte verte annonce la journée faite.
+  await page.goto('./#/maison');
+  await expect(page.locator('.m-suite-sur')).toHaveText('Ta journée est faite ✔');
+  await page.goto('./#/entrainement');
+  await page.locator('[data-journee="decouvrir"]').click();
+  await expect(page).toHaveURL(/#\/decouvrir$/);
+});

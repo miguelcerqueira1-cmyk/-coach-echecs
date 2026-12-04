@@ -5,7 +5,7 @@ mémoire de conversation : ne garder ici que l'état actuel, les décisions enco
 Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va dans `docs/STATE-historique.md`
 (historique complet jusqu'au 2026-12-03, à lire seulement pour retrouver une date, une raison ou un détail technique).
 
-## Où on en est (2026-12-03)
+## Où on en est (2026-12-04)
 
 - **Tout est sur `main` et en ligne** (dernier chantier publié : « appli allégée », 2026-12-03). Tests locaux : ≈ 200 unitaires +
   ≈ 117 e2e au vert. Seul échec connu du déploiement : le contrôle du site publié « @online import Chess.com réel »
@@ -81,6 +81,18 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   suivant d'abord mes ouvertures ; case pour les choisir soi-même), mes coups d'ouverture en premier (« Ton
   ouverture ») ; séquences piège / punition (cours.js) : je ne joue que mon camp, l'adversaire joue seul ; leçon
   simple : encadré « Tu ne connais pas encore cette ouverture ? Regarde d'abord la leçon détaillée ».
+- **4 déc. — audit + formule gratuite « par jour » + journée faite** : tour complet du questionnaire (7 profils FR/EN,
+  2 560 routines calculées). Gratuit = limites PAR JOUR (`js/quota-core.js`, clé `quota-v1`) : 15 problèmes (tous les
+  thèmes ouverts), 3 finales (les 8 ouvertes ; parcours débutant non compté), 3 séries de Réflexes anti-trash, Rush 3 ;
+  sans limite : leçons des 3 variantes, rejouer de mémoire, partie contre l'ordinateur (niveaux 1–4). Message « tu as
+  fait ta dose, reviens demain » (`openPaywall({ message })`). Routine du jour finie → carte « Ta journée est faite ✔ »
+  (S'entraîner `journeeHtml`, Accueil) : Je découvre / problèmes / Rush / partie + « Rejouer » en petit ; pratique
+  gratuite de secours étiquetée « ↺ Rejouer » au lieu de « Continuer ».
+  **Chantiers restants de l'audit (à lancer par elle)** : B. routine qui respecte le temps choisi (5 min → 6 à 12 min
+  aujourd'hui ; 120–240 min → blocs absurdes « 1 leçon : 41 min » ; partie toujours 25 min ; « je perds au temps »
+  sans bloc vitesse si hors ligne ou < 15 min) ; C. un seul « quoi faire maintenant » (Ta prochaine étape / Premiers
+  pas / Continuer / routine) ; E. « bases » + > 1400 → parcours débutant proposé ; arrivée après le questionnaire
+  différente (débutant → S'entraîner, autres → Accueil). Profil : elle l'adore, ne rien changer.
 - **3 déc. — Mes progrès** (Profil, maquette https://claude.ai/artifact/KDebM7WBQcb3bbChLFRKJ9) : « Ta semaine » + onglets
   Problèmes / Ouvertures / Parties / Vitesse / Régularité (courbe, record, palier, badges) ; `progres-core.js` /
   `progres.js`, journal `suivi-v1` (problèmes, leçons, parties, victoires) ; tous les problèmes (routine comprise)
