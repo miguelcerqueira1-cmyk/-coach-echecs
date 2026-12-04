@@ -445,12 +445,12 @@ export class TrainingPage {
     this.el.innerHTML = `<div class="train-hub" data-zone-actif="${zone}">
       ${this.routineHtml(board, next, seen)}
       ${parcoursEnHaut ? this.parcoursHtml(parcours) : ''}
-      ${this.routineAContinuer ? '' : `<section class="continuer">
-        <button type="button" class="m-etape" data-continuer>
+      ${this.routineAContinuer ? '' : `<section class="continuer${parcoursEnHaut ? ' continuer-liens' : ''}">
+        ${parcoursEnHaut ? '' : `<button type="button" class="m-etape" data-continuer>
           <span class="m-etape-haut"><span class="m-sur">${L('▶ Continuer', '▶ Continue')}</span><span class="m-go">${svgIcone('fleche')}</span></span>
           <span class="m-etape-titre">${esc(suite.titre || suite.label)}</span>
           <span class="m-etape-sous">${L('Prochaine étape :', 'Next step:')} ${esc(suite.sous || suite.label)}</span>
-        </button>
+        </button>`}
         <p class="small"><button type="button" class="link-btn" data-jouer-ordi>${L('♟ Ou joue une partie contre l’ordinateur', '♟ Or play a game against the computer')}</button> · <a href="#/progression" data-lien-progression>${L('Mes points et badges', 'My points and badges')}</a></p>
       </section>`}
       <div class="hub-head" data-resultats></div>
@@ -1001,7 +1001,10 @@ export class TrainingPage {
 
   routineHtml(board, next, seen) {
     const date = jour();
-    const lecon = this.prochaineLecon(next, seen);
+    // Parcours débutant à l'étape « Tes ouvertures » : la 1re leçon n'est proposée QUE dans le parcours ; le bloc
+    // « Théorie » de la routine envoie alors vers « Je découvre » (les noms des ouvertures en jouant).
+    const etape1 = this.parcoursEnHaut && this.parcoursEtat().cur?.id === 'ouvertures';
+    const lecon = etape1 ? null : this.prochaineLecon(next, seen);
     const plan = planTheorie(board, this.progress.cours, { peut: canOpenFiche });
     const theorieRevision = plan.ids.length
       ? `<button type="button" class="small-btn${lecon ? '' : ' primary'}" data-routine-theorie>${plan.rapide ? L('⚡ Réviser en rythme Blitz (5 s par coup)', '⚡ Review at Blitz pace (5 s per move)') : L(`🔁 Réviser ${plan.ids.length} variante(s) apprise(s) : relire puis jouer`, `🔁 Review ${plan.ids.length} learned line(s): read through, then play`)}</button>`
@@ -1022,7 +1025,8 @@ export class TrainingPage {
     // titre, durée, bouton ›), UN « Continuer » ; le pourquoi, la règle, les réglages et les détails derrière
     // « Pourquoi ces exercices ? ».
     const suivant = blocs.find((x) => !j.faits.includes(x.id));
-    const titreBloc = (b) => (b.action === 'theorie' && lecon ? L(`${b.titre} : ${lecon.nom}`, `${b.titre}: ${lecon.nom}`) : b.titre);
+    const titreBloc = (b) => (b.action === 'theorie' && etape1 ? L('Théorie : joue tes premiers coups dans « Je découvre »', 'Theory: play your first moves in “Discover”')
+      : b.action === 'theorie' && lecon ? L(`${b.titre} : ${lecon.nom}`, `${b.titre}: ${lecon.nom}`) : b.titre);
     this.routineAContinuer = !!suivant && !debutant;
     const total = blocs.reduce((a, b) => a + b.min, 0);
     const pop = this.routinePop;
@@ -1035,6 +1039,7 @@ export class TrainingPage {
         const ok = j.faits.includes(b.id);
         const principal = b.action === 'problemes'
           ? `<button type="button" class="routine-go" data-routine-problemes aria-label="${L(`Faire les ${b.n || 10} problèmes ici`, `Do the ${b.n || 10} puzzles here`)}"><span class="sr-only">${L(`🧩 Faire les ${b.n || 10} problèmes ici`, `🧩 Do the ${b.n || 10} puzzles here`)}</span>›</button>`
+          : b.action === 'theorie' && etape1 ? `<a class="routine-go" href="#/decouvrir" data-routine-decouvrir aria-label="${L('Ouvrir « Je découvre »', 'Open “Discover”')}">›</a>`
           : b.action === 'theorie' ? (lecon ? `<button type="button" class="routine-go" data-routine-lecon="${esc(lecon.id)}" aria-label="${L(`Apprendre : ${esc(lecon.nom)}`, `Learn: ${esc(lecon.nom)}`)}">›</button>` : plan.ids.length ? `<button type="button" class="routine-go" data-routine-theorie aria-label="${L('Réviser', 'Review')}"><span class="sr-only">${plan.rapide ? L('⚡ Réviser en rythme Blitz (5 s par coup)', '⚡ Review at Blitz pace (5 s per move)') : L(`🔁 Réviser ${plan.ids.length} variante(s) apprise(s) : relire puis jouer`, `🔁 Review ${plan.ids.length} learned line(s): read through, then play`)}</span>›</button>` : '')
           : b.action === 'piege' ? `<button type="button" class="routine-go" data-routine-piege aria-label="${L('Rejouer un piège', 'Replay a trap')}">›</button>`
           : b.action === 'finale' ? `<button type="button" class="routine-go" data-routine-finale aria-label="${L('Jouer le mat', 'Play the mate')}">›</button>`

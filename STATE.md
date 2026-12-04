@@ -75,6 +75,8 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   base, Pièce en prise, Couloir, Fourchette, Clouage, Enfilade, Mat en 2 (une étape déjà commencée reste ouverte) ;
   barre d'avantage aussi contre l'ordinateur (calcul court à pleine force quand c'est ton tour) ; Accueil :
   « Parcourir les ouvertures » en 2e bouton avec « Joue un coup : l'appli te dit son nom ».
+  Puis (retour) une SEULE entrée vers la 1re leçon : le parcours ; pas de « Continuer » quand le parcours est en
+  haut ; pendant l'étape « Tes ouvertures », le bloc Théorie de la routine envoie vers « Je découvre ».
 - **3 déc. — Mes progrès** (Profil, maquette https://claude.ai/artifact/KDebM7WBQcb3bbChLFRKJ9) : « Ta semaine » + onglets
   Problèmes / Ouvertures / Parties / Vitesse / Régularité (courbe, record, palier, badges) ; `progres-core.js` /
   `progres.js`, journal `suivi-v1` (problèmes, leçons, parties, victoires) ; tous les problèmes (routine comprise)

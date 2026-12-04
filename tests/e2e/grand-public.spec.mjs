@@ -274,8 +274,12 @@ test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation
   await expect(page.locator('.tour-bulle[data-bulle-page="entrainement"]')).toContainText('Ton parcours débutant');
   await expect(page.locator('[data-routine]')).not.toHaveAttribute('open', ''); // routine repliée, en complément
   await expect(page.locator('[data-routine-debutant]')).toContainText('Commence par l’étape en cours');
-  await expect(page.locator('[data-continuer]')).toContainText('Tes ouvertures');
-  await expect(page.locator('[data-continuer]')).toContainText('Parcours débutant · étape 1 sur 9');
+  // Une seule entrée vers la 1re leçon : le parcours. Pas de « Continuer » en double ; le bloc Théorie de la
+  // routine propose « Je découvre » à la place.
+  await expect(page.locator('[data-continuer]')).toHaveCount(0);
+  await expect(page.locator('.train-hub [data-course]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-routine-item="theorie"]')).toContainText('Je découvre');
+  await expect(page.locator('[data-routine-item="theorie"] a[href="#/decouvrir"]')).toHaveCount(1);
   await expect(page.locator('.hub-head')).toBeHidden(); // rien fait encore : pas de XP, badges ni compteurs à 0
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:reglages:v1'))).level).toBe('debutant');
   await page.click('.tour-bulle [data-bulle-off]'); // plus aucune bulle
