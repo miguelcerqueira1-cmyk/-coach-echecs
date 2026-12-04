@@ -605,6 +605,10 @@ test('Partie contre Stockfish : niveau 1, Stockfish répond, reprise du coup, ab
   await expect(page.locator('#page-entrainement .sf-detail')).not.toHaveAttribute('open', '');
   await move(page, 'e2e4');
   await expect(st).toContainText('Stockfish a joué', { timeout: 20000 });
+  // Barre d'avantage sous l'échiquier (calcul à pleine force, point de vue des Blancs).
+  const evalBar = page.locator('#page-entrainement [data-sf-eval]');
+  await expect(evalBar).not.toHaveClass(/calcul/, { timeout: 15000 });
+  await expect(evalBar.locator('[data-sf-eval-phrase]')).toHaveText(/Égalité|avantage|gagnants/u);
   await page.click('#page-entrainement [data-reprendre]');
   await expect(st).toContainText('Coup repris');
   await expect(page.locator('#page-entrainement [data-sq="e2"] .piece')).toHaveCount(1);
@@ -727,7 +731,15 @@ test('Leçon Caro-Kann (Noirs) : l’adversaire commence tout seul ; « Pourquoi
   await expect(ls.locator('[data-msg]')).toContainText('Bien vu');
 });
 
-test('Parcours débutant : proposé en haut, étape 1 « Pièce en prise » (5 problèmes réussis), étapes suivantes verrouillées', async ({ page }) => {
+// Étapes 1 à 3 faites (tes ouvertures + 1re leçon, mat en 1, mats de base) : la tactique commence par « Pièce en prise ».
+const AVANT_EN_PRISE = (etapes = {}) => {
+  localStorage.setItem('coach-echecs:parcours-v1', JSON.stringify({ propose: true, etapes: { 'mat-1': { ok: 5, n: 5 }, ...etapes } }));
+  localStorage.setItem('coach-echecs:finales-v1', JSON.stringify({ escalier: { ok: true }, dame: { ok: true } }));
+  const p = JSON.parse(localStorage.getItem('coach-echecs:progression-v1') || '{}');
+  localStorage.setItem('coach-echecs:progression-v1', JSON.stringify({ ...p, cours: { ...(p.cours || {}), 'test-lecon': { date: Date.now() } } }));
+};
+
+test('Parcours débutant : proposé en haut, étape « Pièce en prise » (5 problèmes réussis), étapes suivantes verrouillées', async ({ page }) => {
   await setup(page);
   const fx = JSON.parse(readFileSync(new URL('../fixtures/puzzle-hanging.json', import.meta.url), 'utf8'));
   let k = 0;
@@ -741,13 +753,13 @@ test('Parcours débutant : proposé en haut, étape 1 « Pièce en prise » (5 p
   await page.goto('./#/entrainement');
   // Sans « proposé » : le parcours est dans la section « Plus ».
   await expect(page.locator('.train-hub > [data-parcours]')).toHaveCount(0);
-  await page.evaluate(() => localStorage.setItem('coach-echecs:parcours-v1', JSON.stringify({ propose: true, etapes: { 'en-prise': { ok: 2, n: 4 } } })));
+  await page.evaluate(`(${AVANT_EN_PRISE})({ 'en-prise': { ok: 2, n: 4 } })`);
   await page.reload();
   const card = page.locator('.train-hub > [data-parcours]');
   await expect(card).toBeVisible();
-  await expect(card).toContainText('0 / 9 faite(s)');
+  await expect(card).toContainText('3 / 9 faite(s)');
   await expect(card.locator('[data-parcours-etape="en-prise"]')).toContainText('4 / 5');
-  await expect(card.locator('[data-parcours-etape="mat-1"]')).toHaveClass(/ferme/);
+  await expect(card.locator('[data-parcours-etape="couloir"]')).toHaveClass(/ferme/);
   await expect(card.locator('[data-parcours-cours="en-prise"]')).toContainText('Valeur des pièces');
   await card.locator('[data-parcours-go="en-prise"]').click();
   await expect.poll(() => urls[0] || '').toContain('angle=hangingPiece');
@@ -763,8 +775,8 @@ test('Parcours débutant : proposé en haut, étape 1 « Pièce en prise » (5 p
   await page.click('#page-entrainement [data-quit]');
   const apres = page.locator('.train-hub > [data-parcours]');
   await expect(apres.locator('.hub-result')).toContainText('l’étape suivante est ouverte');
-  await expect(apres).toContainText('1 / 9 faite(s)');
-  await expect(apres.locator('[data-parcours-cours="mat-1"]')).toContainText('Mat en 1');
+  await expect(apres).toContainText('4 / 9 faite(s)');
+  await expect(apres.locator('[data-parcours-cours="couloir"]')).toContainText('Mat du couloir');
   // Le problème compte aussi pour le classement des problèmes par thème.
   const d = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:problemes-v1')));
   expect(d.themes.hangingPiece).toEqual({ n: 1, ok: 1 });
@@ -775,7 +787,7 @@ test('Mat du couloir sans Lichess : 5 problèmes de la banque locale, aucune req
   const api = [];
   page.on('request', (r) => { if (r.url().includes('/api/puzzle/')) api.push(r.url()); });
   await page.goto('./#/entrainement');
-  await page.evaluate(() => localStorage.setItem('coach-echecs:parcours-v1', JSON.stringify({ propose: true, etapes: { 'en-prise': { ok: 5, n: 5 }, 'mat-1': { ok: 5, n: 5 } } })));
+  await page.evaluate(`(${AVANT_EN_PRISE})({ 'en-prise': { ok: 5, n: 5 } })`);
   await page.reload();
   // Niveau réglable : « Difficile » choisi avant de commencer, gardé, et repris dans l'écran des problèmes.
   await page.locator('[data-parcours-niveau="harder"]').click();
@@ -806,11 +818,11 @@ test('Lichess injoignable : pas d’échiquier vide, message clair, réessayer e
   await setup(page); // Lichess bloqué
   await page.route(/\/data\/problemes\//, (r) => r.fulfill({ status: 404, body: '' })); // et pas de banque locale
   await page.goto('./#/entrainement');
-  await page.evaluate(() => localStorage.setItem('coach-echecs:parcours-v1', JSON.stringify({ propose: true, etapes: {} })));
+  await page.evaluate(`(${AVANT_EN_PRISE})()`);
   await page.reload();
   // L'étape en cours et son bouton passent avant la liste des étapes (repliée).
   const card = page.locator('.train-hub > [data-parcours]');
-  await expect(card.locator('[data-parcours-cours="en-prise"]')).toContainText('Étape 1 / 9');
+  await expect(card.locator('[data-parcours-cours="en-prise"]')).toContainText('Étape 4 / 9');
   await expect(card.locator('[data-parcours-tout]')).not.toHaveAttribute('open', '');
   await card.locator('[data-parcours-go="en-prise"]').click();
   const indispo = page.locator('[data-puz-indispo]');

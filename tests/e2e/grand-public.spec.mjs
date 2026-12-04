@@ -183,7 +183,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   // Entraînement : le cours du Londres est proposé ; la routine est déjà prête (pas de questions).
   await page.goto('./#/entrainement');
   await page.click('[data-tuile="apprendre"]');
-  await expect(page.locator('[data-course="londres"]')).toBeVisible();
+  await expect(page.locator('.hub-learn [data-course="londres"]')).toBeVisible();
   await expect(page.locator('[data-routine-profil]')).toHaveCount(0);
   await expect(page.locator('[data-routine]')).toContainText('Faite pour toi');
   await expect(page.locator('.train-hub > [data-parcours]')).toHaveCount(0); // 1000–1400 : parcours dans « Plus » seulement
@@ -220,9 +220,9 @@ test('utilisateur existant : Gambit Dame + Caro-Kann gardés, choix modifié dan
   // Entraînement : leçons du Gambit Dame et de la Sicilienne, plus de Caro-Kann.
   await page.goto('./#/entrainement');
   await page.click('[data-tuile="apprendre"]');
-  await expect(page.locator('[data-course="gd"]')).toBeVisible();
-  await expect(page.locator('[data-course="sicilienne"]')).toBeVisible();
-  await expect(page.locator('[data-course="ck"]')).toHaveCount(0);
+  await expect(page.locator('.hub-learn [data-course="gd"]')).toBeVisible();
+  await expect(page.locator('.hub-learn [data-course="sicilienne"]')).toBeVisible();
+  await expect(page.locator('.hub-learn [data-course="ck"]')).toHaveCount(0);
   // Le choix fait partie de « Mes données ».
   const keys = await page.evaluate(async () => {
     const { exportData } = await import('./js/transfer.js');
@@ -267,11 +267,14 @@ test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation
   await ch.locator('[data-choix-next]').click();
   await expect(page).toHaveURL(/#\/entrainement$/);
   await expect(page.locator('.train-hub > [data-parcours]')).toContainText('Parcours débutant (0 → 1200)');
-  await expect(page.locator('[data-parcours-cours="en-prise"]')).toBeVisible();
+  await expect(page.locator('[data-parcours-cours="ouvertures"]')).toBeVisible(); // 1re étape : tes ouvertures
+  // La routine passe en premier, le parcours juste en dessous.
+  const ordre = await page.locator('.train-hub > :is([data-routine], [data-parcours])').evaluateAll((els) => els.map((e) => (e.matches('[data-parcours]') ? 'parcours' : 'routine')));
+  expect(ordre).toEqual(['routine', 'parcours']);
   await expect(page.locator('.tour-bulle[data-bulle-page="entrainement"]')).toContainText('Ton parcours débutant');
   await expect(page.locator('[data-routine]')).not.toHaveAttribute('open', ''); // routine repliée, en complément
   await expect(page.locator('[data-routine-debutant]')).toContainText('Commence par l’étape en cours');
-  await expect(page.locator('[data-continuer]')).toContainText('Pièce en prise');
+  await expect(page.locator('[data-continuer]')).toContainText('Tes ouvertures');
   await expect(page.locator('[data-continuer]')).toContainText('Parcours débutant · étape 1 sur 9');
   await expect(page.locator('.hub-head')).toBeHidden(); // rien fait encore : pas de XP, badges ni compteurs à 0
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:reglages:v1'))).level).toBe('debutant');
@@ -522,7 +525,7 @@ test('Accueil : en-tête, encadré « Mes ouvertures », 4 boutons crème et leu
   const m = page.locator('#page-maison');
   await expect(m.locator('.m-nom')).toHaveText('BlitzRefute');
   await expect(m.locator('.m-slogan')).toHaveText('Ouvertures & pièges · Blitz et Rapide');
-  await expect(m.locator('.m-bouton')).toHaveText(['Commencer', 'Jouer contre l’ordinateur', 'Résoudre ce problème', 'Parcourir les ouvertures']);
+  await expect(m.locator('.m-bouton')).toHaveText(['Commencer', 'Parcourir les ouverturesJoue un coup : l’appli te dit son nom', 'Jouer contre l’ordinateur', 'Résoudre ce problème']);
   await expect(m.locator('[data-m-ouvertures]')).toHaveCount(0);
   // Panier : la boutique (fenêtre Pro) avec le tableau des forfaits déplié et le tarif.
   await m.locator('[data-m-panier]').click();
@@ -570,7 +573,7 @@ test('refonte : Accueil sur téléphone, tout visible sans défiler, barre d’o
   const nav = await page.locator('.tabs').boundingBox();
   expect(Math.round(nav.y + nav.height)).toBeGreaterThanOrEqual(vp.height - 2);
   // Les 4 boutons au-dessus de la barre du bas, sans défilement.
-  const dernier = await m.locator('[data-m-decouvrir]').boundingBox();
+  const dernier = await m.locator('[data-m-probleme]').boundingBox();
   expect(dernier.y + dernier.height).toBeLessThanOrEqual(nav.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width);
   await expect(page.locator('.tabs a')).toHaveCount(5);

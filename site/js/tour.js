@@ -20,7 +20,7 @@ export const ETAPES = [
 
 // Débutant (parcours proposé au premier lancement) : la visite commence par le parcours débutant
 // (les premiers pas, cachés tant qu'il dure, ne sont pas présentés).
-const ETAPE_PARCOURS = { page: '#/entrainement', cible: '[data-parcours]', titre: L('🌱 Ton parcours débutant', '🌱 Your beginner path'), texte: L('Commence ici : une étape à la fois (pièce en prise, mats, fourchette…), avec une courte explication puis des problèmes. L’étape suivante s’ouvre quand tu réussis.', 'Start here: one step at a time (hanging pieces, mates, forks…), with a short explanation, then puzzles. The next step opens when you succeed.') };
+const ETAPE_PARCOURS = { page: '#/entrainement', cible: '[data-parcours]', titre: L('🌱 Ton parcours débutant', '🌱 Your beginner path'), texte: L('Commence ici : une étape à la fois (tes ouvertures, puis les mats, la pièce en prise, la fourchette…), avec une courte explication puis des exercices. L’étape suivante s’ouvre quand tu réussis.', 'Start here: one step at a time (your openings, then mates, hanging pieces, forks…), with a short explanation, then exercises. The next step opens when you succeed.') };
 export function etapesVisite(storage = globalThis.localStorage) {
   const d = lireParcours(storage);
   if (!d.propose) return ETAPES;

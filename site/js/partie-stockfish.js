@@ -3,7 +3,7 @@
 // proposer… rien n'est inventé : la fin de partie vient de chess.js, les coups de Stockfish.
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
-import { sanFr } from './analysis.js';
+import { sanFr, barreAvantage, whitePovScore } from './analysis.js';
 import { niveauSF, nomSimple, NIVEAUX_SIMPLES, finDePartie, pourMoi, lire, ecrire, noterPartie, niveauConseille, pgnPartie } from './partie-stockfish-core.js';
 import { langue } from './i18n.js';
 import { noter as noterSuivi } from './progres-core.js';
@@ -39,6 +39,10 @@ export class StockfishGameRunner {
       <section>
         <div class="train-status" data-status></div>
         <div class="board-wrap" data-board></div>
+        <div class="eval-bar calcul" data-sf-eval aria-live="polite" title="${L('Calcul de Stockfish à pleine force sur cet appareil (point de vue des Blancs).', 'Full-strength Stockfish calculation on this device (from White’s point of view).')}">
+          <div class="eval-barre" aria-hidden="true"><i data-sf-eval-blancs></i></div>
+          <div class="eval-txt"><strong data-sf-eval-phrase>${L('Égalité', 'Equal position')}</strong><span class="eval-num" data-sf-eval-num></span></div>
+        </div>
         <div class="actions">
           <button type="button" data-reprendre>↶ ${L('Reprendre mon coup', 'Take back my move')}</button>
           <button type="button" data-abandon>🏳 ${L('Abandonner', 'Resign')}</button>
@@ -85,7 +89,33 @@ export class StockfishGameRunner {
     this.$('[data-feedback]').innerHTML = '';
     this.dessiner();
     if (this.chess.turn() !== this.camp) this.repondre();
-    else this.status(L('À toi de jouer.', 'Your move.'), 'player');
+    else { this.status(L('À toi de jouer.', 'Your move.'), 'player'); this.evaluer(); }
+  }
+
+  // Barre d'avantage sous l'échiquier : un court calcul à PLEINE force (pas le niveau de l'adversaire),
+  // lancé quand c'est mon tour ; annulé d'office si je joue avant la fin (le moteur ne fait qu'une tâche).
+  async evaluer() {
+    const jeton = this.jeton;
+    const fen = this.chess.fen();
+    const box = this.$('[data-sf-eval]');
+    if (!box || this.engine?.state !== 'ready') return;
+    box.classList.add('calcul');
+    let r = null;
+    try {
+      r = await this.engine.analyze({ position: `position fen ${fen}`, movetime: 400, token: { gameId: 'partie-sf-eval', branchId: String(jeton), revision: this.chess.history().length, ply: this.chess.history().length } });
+    } catch { r = null; }
+    if (!this.alive || jeton !== this.jeton || this.chess.fen() !== fen || !r || r.cancelled) return;
+    this.afficherEval(barreAvantage(whitePovScore(r.info?.score, fen.split(' ')[1])));
+  }
+
+  afficherEval(b) {
+    const box = this.$('[data-sf-eval]');
+    if (!box || !b) return;
+    box.classList.remove('calcul');
+    box.dataset.camp = b.camp || '';
+    this.$('[data-sf-eval-blancs]').style.width = `${b.pct}%`;
+    this.$('[data-sf-eval-phrase]').textContent = b.phrase;
+    this.$('[data-sf-eval-num]').textContent = b.num;
   }
 
   dessiner() {
@@ -128,6 +158,7 @@ export class StockfishGameRunner {
     const fin = finDePartie(this.chess);
     if (fin) { this.terminer(fin); return; }
     this.status(L(`Stockfish a joué <strong>${esc(sanFr(m.san))}</strong>. À toi.`, `Stockfish played <strong>${esc(sanFr(m.san))}</strong>. Your move.`), 'player');
+    this.evaluer();
   }
 
   reprendre() {
@@ -140,6 +171,7 @@ export class StockfishGameRunner {
     this.jeton++;
     this.dessiner();
     this.status(L('Coup repris. À toi de jouer.', 'Move taken back. Your move.'), 'player');
+    this.evaluer();
   }
 
   terminer(fin) {
@@ -153,6 +185,10 @@ export class StockfishGameRunner {
     data = { ...data, dernier: { niveau: this.niv.n, camp: this.camp } };
     ecrire(data);
     this.dessiner();
+    if (this.chess.isCheckmate()) {
+      const gagnant = this.chess.turn() === 'w' ? 'b' : 'w';
+      this.afficherEval({ pct: gagnant === 'w' ? 100 : 0, phrase: L('Échec et mat', 'Checkmate'), num: '', camp: gagnant });
+    } else if (fin.resultat === '1/2-1/2') this.afficherEval({ pct: 50, phrase: L('Nulle', 'Draw'), num: '', camp: null });
     const b = data.niveaux[this.niv.n];
     const conseil = niveauConseille(data, this.niv.n);
     this.status(`${ISSUE[issue]} (${esc(fin.resultat)}, ${esc(fin.raison)})`, issue === 'v' ? 'ok' : issue === 'd' ? 'err' : '');

@@ -2,7 +2,7 @@
 // en-tête (logo, nom, slogan ; panier → boutique = fenêtre Pro avec le tableau des forfaits), puis 4 boutons
 // (« Mes ouvertures » retiré le 2026-12-01 : les débutants n'en ont pas encore ; ⚙ Réglages et Répertoire) : Commencer (questionnaire pour un nouveau
 // visiteur ; sinon il devient la carte « Ta prochaine étape » avec son titre), Jouer contre l'ordinateur, Résoudre ce problème (défi du piège
-// de la Partie viennoise), Parcourir les ouvertures (« Je découvre »). Animation de « Commencer » : transitions.js.
+// de la Partie viennoise), Parcourir les ouvertures (« Je découvre », 2e bouton, mis en avant le 2026-12-04). Animation de « Commencer » : transitions.js.
 import { langue } from './i18n.js';
 import { aChoisi } from './mon-repertoire.js';
 import { demanderEntrainement } from './demande-entrainement.js';
@@ -41,9 +41,9 @@ export class MaisonPage {
     // Ouvertures déjà choisies : le bouton principal devient « Ta prochaine étape » (une seule action, qui change toute seule).
     ? `<button type="button" class="m-bouton m-principal m-suite" data-m-commencer data-m-suite><span class="m-suite-txt"><span class="m-suite-sur">${L('Ta prochaine étape', 'Your next step')}</span><span class="m-suite-titre" data-m-titre>${L('Continuer', 'Continue')}</span><span class="m-suite-sous" data-m-sous></span></span></button>`
     : `<button type="button" class="m-bouton m-principal" data-m-commencer>${L('Commencer', 'Start')}</button>`}
+        <button type="button" class="m-bouton m-decouvrir" data-m-decouvrir><span class="m-dec-txt"><span class="m-dec-titre">${L('Parcourir les ouvertures', 'Browse the openings')}</span><span class="m-dec-sous">${L('Joue un coup : l’appli te dit son nom', 'Play a move: the app tells you its name')}</span></span></button>
         <button type="button" class="m-bouton" data-m-jouer>${L('Jouer contre l’ordinateur', 'Play against the computer')}</button>
         <button type="button" class="m-bouton" data-m-probleme>${L('Résoudre ce problème', 'Solve this puzzle')}</button>
-        <button type="button" class="m-bouton" data-m-decouvrir>${L('Parcourir les ouvertures', 'Browse the openings')}</button>
       </nav></div>
     </div>`;
     const q = (s) => this.el.querySelector(s);

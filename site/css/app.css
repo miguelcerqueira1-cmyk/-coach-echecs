@@ -1787,3 +1787,9 @@ dialog > .dlg-x:focus-visible { outline: 2px solid var(--accent); outline-offset
 #opening-line .ouv-nom { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 #opening-line .ouv-nom.plein { white-space: normal; }
 #opening-line .ouv-nom b { font-weight: 600; }
+
+/* Accueil : « Parcourir les ouvertures » mis en avant (2e bouton, phrase qui dit ce qu'on y fait). */
+.m-decouvrir { min-height: 64px; padding-block: 8px; }
+.m-decouvrir .m-dec-txt { display: flex; flex-direction: column; gap: 2px; }
+.m-decouvrir .m-dec-titre { color: #1B4332; }
+.m-decouvrir .m-dec-sous { font-size: .8rem; font-weight: 500; color: var(--creme-txt); opacity: .8; }

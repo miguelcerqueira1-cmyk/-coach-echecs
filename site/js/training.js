@@ -211,7 +211,12 @@ export class TrainingPage {
       const n = ETAPES_PARCOURS.findIndex((x) => x.id === c.id) + 1;
       return { label: L(`Parcours débutant : étape ${n} / ${ETAPES_PARCOURS.length}, ${c.titre}`, `Beginner path: step ${n} / ${ETAPES_PARCOURS.length}, ${c.titre}`),
         titre: c.titre, sous: L(`Parcours débutant · étape ${n} sur ${ETAPES_PARCOURS.length}`, `Beginner path · step ${n} of ${ETAPES_PARCOURS.length}`), ok: c.ok, objectif: c.objectif,
-        run: () => (c.type === 'problemes' ? this.runParcours(etapeDe(c.id)) : (this.renderSetup(), this.el.querySelector('[data-parcours]')?.scrollIntoView({ block: 'start' }))) };
+        run: () => {
+          if (c.type === 'problemes') return this.runParcours(etapeDe(c.id));
+          // 1re étape « Tes ouvertures » : la première leçon s'ouvre tout de suite.
+          if (c.type === 'ouvertures' && aChoisi() && this.actifs()[0]) { this.view = 'cours'; this.courseRep = this.actifs()[0]; this.renderSetup(); window.scrollTo(0, 0); return; }
+          this.renderSetup(); this.el.querySelector('[data-parcours]')?.scrollIntoView({ block: 'start' });
+        } };
     }
     // Premiers pas (nouveau joueur) : le pas en cours.
     const dm = this.demarrageEtat();
@@ -438,8 +443,8 @@ export class TrainingPage {
     const parcoursEnHaut = parcours.d.propose && !parcours.fini;
     this.parcoursEnHaut = parcoursEnHaut;
     this.el.innerHTML = `<div class="train-hub" data-zone-actif="${zone}">
-      ${parcoursEnHaut ? this.parcoursHtml(parcours) : ''}
       ${this.routineHtml(board, next, seen)}
+      ${parcoursEnHaut ? this.parcoursHtml(parcours) : ''}
       ${this.routineAContinuer ? '' : `<section class="continuer">
         <button type="button" class="m-etape" data-continuer>
           <span class="m-etape-haut"><span class="m-sur">${L('▶ Continuer', '▶ Continue')}</span><span class="m-go">${svgIcone('fleche')}</span></span>
@@ -1024,7 +1029,7 @@ export class TrainingPage {
     this.routinePop = null;
     return `<details class="card routine" data-routine ${this.routineFermee ?? debutant ? '' : 'open'}>
       <summary><h2>${L('📅 Ma routine du jour', '📅 My daily routine')}</h2> <span class="routine-prog">${faits} / ${blocs.length}</span>${s ? ` <span class="badge ok">🔥 ${L(`${s} jour(s) complet(s)`, `${s} full day(s)`)}</span>` : ''}</summary>
-      ${debutant ? `<p class="small routine-debutant" data-routine-debutant>${L('🌱 Commence par l’étape en cours du <strong>parcours débutant</strong> (en haut) ; la routine vient en plus, quand tu as le temps.', '🌱 Start with the current step of the <strong>beginner path</strong> (above); the routine comes on top, when you have time.')}</p>` : ''}
+      ${debutant ? `<p class="small routine-debutant" data-routine-debutant>${L('🌱 Commence par l’étape en cours du <strong>parcours débutant</strong> (juste en dessous) ; la routine vient en plus, quand tu as le temps.', '🌱 Start with the current step of the <strong>beginner path</strong> (just below); the routine comes on top, when you have time.')}</p>` : ''}
       ${dimanche ? L('<p class="small muted">Dimanche : jour off. Seulement la théorie, le reste se repose.</p>', '<p class="small muted">Sunday: day off. Theory only, everything else rests.</p>') : ''}
       <ol class="routine-list">${blocs.map((b) => {
         const ok = j.faits.includes(b.id);
