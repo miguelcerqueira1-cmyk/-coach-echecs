@@ -649,3 +649,26 @@ test('premier lancement : « Tu connais les règles ? », non → leçons gratui
   await ch.locator('[data-regles-oui]').click();
   await expect(ch.locator('[data-choix-q]')).toHaveText('Qu’est-ce que tu veux, d’abord ?');
 });
+
+test('routine juste : hors ligne + « je perds au temps » → Rush dans l’appli ; 4 h → blocs réalistes et temps libre affiché', async ({ page }) => {
+  await setup(page, { existant: true });
+  await page.goto('./#/maison');
+  const profil = async (p) => page.evaluate(async (pr) => {
+    const m = await import('./js/routine-core.js');
+    localStorage.setItem('coach-echecs:mon-repertoire', JSON.stringify(['londres', 'ck']));
+    m.enregistrer({ jours: {}, profil: m.normaliserProfil(pr) });
+  }, p);
+  await profil({ temps: 10, objectif: 'points', besoins: ['temps'], horsLigne: true });
+  await page.goto('./#/entrainement');
+  await page.reload();
+  const r = page.locator('[data-routine]');
+  await r.evaluate((d) => { d.open = true; });
+  await expect(r.locator('[data-routine-item="vitesse"]')).toContainText('Vitesse : 1 Rush');
+  await expect(r.locator('[data-routine-rush]')).toBeVisible();
+  await expect(r.locator('[data-routine-libre]')).toHaveCount(0);
+  await profil({ temps: 240, objectif: 'tournoi', besoins: ['pieges'], sites: ['lichess'], cadences: ['blitz'] });
+  await page.reload();
+  await r.evaluate((d) => { d.open = true; });
+  await expect(r.locator('[data-routine-item="rapide"]')).toContainText('5 parties de Blitz');
+  await expect(r.locator('[data-routine-libre]')).toContainText('temps libre');
+});

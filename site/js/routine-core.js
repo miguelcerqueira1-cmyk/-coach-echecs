@@ -97,23 +97,31 @@ export function pourquoiRoutine(p) {
   return L('Faite pour toi : ', 'Made for you: ') + [obj, perd].filter(Boolean).join(L(', et ', ', and '));
 }
 
-// Répartit T minutes entre des blocs pondérés (au moins `min` chacun) ; la somme fait exactement T.
-function repartir(T, parts) {
-  const fixe = parts.filter((x) => x.fixe).reduce((a, x) => a + x.fixe, 0);
-  const reste = Math.max(0, T - fixe);
-  const poids = parts.filter((x) => !x.fixe).reduce((a, x) => a + x.poids, 0) || 1;
-  const out = parts.map((x) => ({ ...x, min: x.fixe || Math.max(3, Math.round((reste * x.poids) / poids)) }));
-  let ecart = T - out.reduce((a, x) => a + x.min, 0);
-  const libres = out.filter((x) => !x.fixe).sort((a, b) => b.min - a.min);
-  for (let i = 0; ecart !== 0 && libres.length && i < 200; i++) {
-    const x = libres[i % libres.length];
-    if (ecart > 0) { x.min++; ecart--; } else if (x.min > 3) { x.min--; ecart++; }
-    else if (libres.every((y) => y.min <= 3)) break;
-  }
-  return out;
+// Routine sur mesure (refaite le 2026-12-04, audit : « 5 min donnait 12 min, 240 min donnait 1 leçon de 1 h 30 ») :
+// - la durée totale ne dépasse JAMAIS le temps choisi ; quand le temps manque, les blocs les moins utiles sautent ;
+// - chaque bloc a une durée réaliste (plafond) ; le temps en plus va aux parties (plusieurs si besoin), puis à
+//   l'analyse ; au-delà, le reste est laissé libre (affiché par training.js) ;
+// - « je perds au temps » donne TOUJOURS un bloc vitesse (Rush dans l'appli si on ne joue pas en ligne) ;
+// - la partie suit la cadence choisie (Rapide ≈ 25 min, Blitz ≈ 10 min, Bullet ≈ 5 min, ordinateur ≈ 15 min).
+export const DUREES = {
+  tactique: { min: 2, max: 15 }, // ≈ 1,5 min par problème, 10 problèmes au plus
+  theorie: { min: 3, max: 20 }, // une leçon puis la révision ; 30 min au plus pour « préparer un tournoi »
+  piege: { min: 3, max: 8 },
+  finale: { min: 3, max: 10 },
+};
+export const PARTIE = { rapide: 25, blitz: 10, bullet: 5, ordi: 15 };
+const PARTIES_MAX = { rapide: 3, blitz: 5, bullet: 5, ordi: 3 };
+
+// Cadence de la partie du jour : Rapide seulement si on a le temps (45 min), sinon Blitz / Bullet si cochés.
+function cadencePartie(p, T) {
+  if (p.horsLigne) return T >= 30 ? 'ordi' : null;
+  const c = p.cadences || [];
+  if (c.includes('rapide') && T >= 45) return 'rapide';
+  if (c.includes('blitz') && T >= 30) return 'blitz';
+  if (c.includes('bullet') && T >= 25) return 'bullet';
+  return null;
 }
 
-// Routine sur mesure : blocs selon l'objectif et les besoins, durée totale = le temps choisi.
 function blocsSurMesure(date, p) {
   const T = p.temps;
   const be = new Set(p.besoins?.includes('inconnu') ? ['pieges', 'pieces'] : p.besoins || []);
@@ -128,32 +136,83 @@ function blocsSurMesure(date, p) {
     piege: obj === 'amuser' ? 1 : 0.7,
     finale: 0.6,
   };
-  const parts = [{ id: 'theorie', poids: poids.theorie }];
-  parts.push({ id: 'tactique', poids: poids.tactique, besoin: besoin('pieces') });
-  if (be.has('pieges') || obj === 'amuser') parts.push({ id: 'piege', poids: poids.piege, besoin: besoin('pieges') });
-  if (be.has('finales')) parts.push({ id: 'finale', poids: poids.finale, besoin: true });
-  if (be.has('temps') && !p.horsLigne && T >= 15) parts.push({ id: 'vitesse', fixe: 5, besoin: true });
-  if (T >= 45) parts.push({ id: 'rapide', fixe: 25 });
-  const r = repartir(T, parts);
+  const max = { ...Object.fromEntries(Object.entries(DUREES).map(([k, v]) => [k, v.max])), ...(obj === 'tournoi' ? { theorie: 30 } : {}) };
+  // Blocs candidats, du plus utile au moins utile : besoins d'abord, puis l'objectif, puis la partie.
+  const cad = cadencePartie(p, T);
+  const cands = [];
+  if (be.has('temps')) cands.push({ id: 'vitesse', fixe: T >= 15 ? 5 : 3, besoin: true });
+  if (besoin('pieces')) cands.push({ id: 'tactique', besoin: true });
+  if (besoin('pieges')) cands.push({ id: 'piege', besoin: true });
+  if (be.has('finales')) cands.push({ id: 'finale', besoin: true });
+  const parObjectif = obj === 'amuser' ? ['piege', 'tactique', 'theorie'] : obj === 'points' ? ['tactique', 'theorie'] : ['theorie', 'tactique'];
+  for (const id of parObjectif) if (!cands.some((x) => x.id === id)) cands.push({ id, besoin: id === 'tactique' && besoin('pieces') });
+  if (inconnu && !cands.some((x) => x.id === 'piege')) cands.push({ id: 'piege' });
+  if (cad) cands.push({ id: 'rapide', fixe: PARTIE[cad] });
+  // On garde les blocs tant que leurs durées minimales tiennent dans le temps choisi.
+  const parts = [];
+  let pris = 0;
+  for (const c of cands) {
+    const m = c.fixe || DUREES[c.id].min;
+    if (pris + m > T) continue;
+    parts.push({ ...c, min: m });
+    pris += m;
+  }
+  // Temps restant : aux blocs souples selon les poids, sans dépasser leur plafond.
+  let reste = T - pris;
+  const souples = parts.filter((x) => !x.fixe);
+  for (let tour = 0; reste > 0 && tour < 50; tour++) {
+    const ouverts = souples.filter((x) => x.min < max[x.id]);
+    if (!ouverts.length) break;
+    const somme = ouverts.reduce((a, x) => a + poids[x.id], 0);
+    let donne = 0;
+    for (const x of ouverts) {
+      const part = Math.min(max[x.id] - x.min, Math.floor((reste * poids[x.id]) / somme));
+      x.min += part;
+      donne += part;
+    }
+    if (!donne) { // reliquat d'arrondi : une minute à la fois, au plus gros poids
+      const x = ouverts.sort((a, b) => poids[b.id] - poids[a.id])[0];
+      x.min++;
+      donne = 1;
+    }
+    reste -= donne;
+  }
+  // Encore du temps : l'analyse de la partie (en ligne, à partir de 75 min), puis d'autres parties.
+  const partie = parts.find((x) => x.id === 'rapide');
+  let nParties = partie ? 1 : 0;
+  if (partie && cad !== 'ordi' && T >= 75 && reste >= 10) { parts.push({ id: 'analyse', fixe: 10, min: 10 }); reste -= 10; }
+  while (partie && nParties < PARTIES_MAX[cad] && reste >= PARTIE[cad]) { nParties++; partie.min += PARTIE[cad]; reste -= PARTIE[cad]; }
+  // Reliquat de moins de 15 min : à la leçon (révision des variantes apprises) ; au-delà, temps libre affiché.
+  const lecon = parts.find((x) => x.id === 'theorie') || souples[0];
+  if (lecon && reste > 0 && reste < 15) { lecon.min += reste; reste = 0; }
+
   const site = p.sites[0];
   const vit = VITESSE[p.sites.includes('chesscom') ? 'chesscom' : 'lichess'];
-  const ordre = ['theorie', 'tactique', 'piege', 'finale', 'vitesse', 'rapide'];
+  const ordre = ['theorie', 'tactique', 'piege', 'finale', 'vitesse', 'rapide', 'analyse'];
   if (obj === 'points' || besoin('pieces')) ordre.splice(0, 2, 'tactique', 'theorie');
-  const blocs = r.sort((a, b) => ordre.indexOf(a.id) - ordre.indexOf(b.id)).map((x) => {
+  return parts.sort((a, b) => ordre.indexOf(a.id) - ordre.indexOf(b.id)).map((x) => {
     const tag = x.besoin ? { besoin: true } : {};
     if (x.id === 'tactique') {
-      const n = Math.min(10, Math.max(3, Math.round(x.min / 1.6)));
-      return { id: 'tactique', titre: L(`${n} problèmes « ${theme.nom} »`, `${n} “${theme.nom}” puzzles`), min: x.min, texte: besoin('pieces') ? L('Pour ne plus oublier de pièces. Avant de jouer : qu’a changé le dernier coup adverse ?', 'So you stop forgetting pieces. Before moving: what did the opponent’s last move change?') : L(`${n} problèmes, ici dans l’appli (chrono au choix).`, `${n} puzzles, here in the app (optional timer).`), action: 'problemes', n, theme, lien: { url: theme.url, label: L('ou sur Lichess', 'or on Lichess') }, ...tag };
+      const n = Math.min(10, Math.max(1, Math.round(x.min / 1.5)));
+      return { id: 'tactique', titre: L(`${n} problème${n > 1 ? 's' : ''} « ${theme.nom} »`, `${n} “${theme.nom}” puzzle${n > 1 ? 's' : ''}`), min: x.min, texte: besoin('pieces') ? L('Pour ne plus oublier de pièces. Avant de jouer : qu’a changé le dernier coup adverse ?', 'So you stop forgetting pieces. Before moving: what did the opponent’s last move change?') : L(`${n} problème(s), ici dans l’appli (chrono au choix).`, `${n} puzzle(s), here in the app (optional timer).`), action: 'problemes', n, theme, lien: { url: theme.url, label: L('ou sur Lichess', 'or on Lichess') }, ...tag };
     }
-    if (x.id === 'theorie') return { id: 'theorie', titre: L('1 leçon', '1 lesson'), min: x.min, texte: L('Une nouvelle variante de tes ouvertures, puis la révision de celles déjà apprises.', 'A new line from your openings, then a review of the ones already learned.'), action: 'theorie', ...tag };
+    if (x.id === 'theorie') return { id: 'theorie', titre: L('1 leçon', '1 lesson'), min: x.min, texte: x.min >= 10 ? L('Une nouvelle variante de tes ouvertures, puis la révision de celles déjà apprises.', 'A new line from your openings, then a review of the ones already learned.') : L('Une nouvelle variante de tes ouvertures (ou la révision d’une variante déjà apprise).', 'A new line from your openings (or a review of one already learned).'), action: 'theorie', ...tag };
     if (x.id === 'piege') return { id: 'piege', titre: L('1 piège à éviter', '1 trap to avoid'), min: x.min, texte: L('Rejoue coup par coup un piège (ou une punition) de tes ouvertures, pour le reconnaître en partie.', 'Replay a trap (or a punishment) from your openings move by move, so you recognise it in a game.'), action: 'piege', ...tag };
     if (x.id === 'finale') return { id: 'finale', titre: L('1 mat à réussir', '1 mate to deliver'), min: x.min, texte: L('Une finale contre l’ordinateur, au niveau que tu choisis (Facile, Moyen, Difficile).', 'An endgame against the computer, at the level you choose (Easy, Medium, Hard).'), action: 'finale', ...tag };
-    if (x.id === 'vitesse') return { id: 'vitesse', titre: L('Vitesse', 'Speed'), min: 5, ...vit, ...tag };
-    return p.horsLigne
-      ? { id: 'rapide', titre: L('1 partie contre l’ordinateur', '1 game against the computer'), min: x.min, texte: L('Une partie ici dans l’appli. À CHAQUE coup : « son coup d’abord ».', 'One game here in the app. On EVERY move: “their move first”.'), lien: ORDI }
-      : { id: 'rapide', titre: L('1 partie', '1 game'), min: x.min, texte: be.has('temps') ? L('Une partie en 10 minutes. Joue plus vite les coups que tu connais : garde ton temps pour les moments difficiles.', 'One 10-minute game. Play the moves you know faster: keep your time for the hard moments.') : L('Une partie en 10 minutes. À CHAQUE coup : « son coup d’abord ».', 'One 10-minute game. On EVERY move: “their move first”.'), lien: JOUER[site] };
+    if (x.id === 'vitesse') {
+      // Pas de jeu en ligne : le Rush réfutations de l'appli (chrono qui raccourcit), sinon Puzzle Storm / Rush.
+      return p.horsLigne
+        ? { id: 'vitesse', titre: L('Vitesse : 1 Rush', 'Speed: 1 rush'), min: x.min, texte: L('Un Rush réfutations ici dans l’appli : punis les coups douteux de tes ouvertures avant la fin du chrono.', 'A refutation rush here in the app: punish the dubious moves of your openings before the clock runs out.'), action: 'rush', ...tag }
+        : { id: 'vitesse', titre: L('Vitesse', 'Speed'), min: x.min, ...vit, ...tag };
+    }
+    if (x.id === 'analyse') return { id: 'analyse', titre: L('Analyse', 'Analysis'), min: x.min, texte: L('Rejoue ta partie moteur coupé : compte les menaces adverses ratées. Ensuite seulement, l’analyse du moteur (Mes parties).', 'Replay your game with the engine off: count the opponent threats you missed. Only then, the engine analysis (My games).'), lien: { url: '#/parties', label: L('Mes parties', 'My games'), interne: true } };
+    const g = nParties;
+    const conseil = be.has('temps') ? L('Joue plus vite les coups que tu connais : garde ton temps pour les moments difficiles.', 'Play the moves you know faster: keep your time for the hard moments.') : L('À CHAQUE coup : « son coup d’abord ».', 'On EVERY move: “their move first”.');
+    if (cad === 'ordi') return { id: 'rapide', titre: g > 1 ? L(`${g} parties contre l’ordinateur`, `${g} games against the computer`) : L('1 partie contre l’ordinateur', '1 game against the computer'), min: x.min, texte: L(`Ici dans l’appli. ${conseil}`, `Here in the app. ${conseil}`), lien: ORDI };
+    const nom = { rapide: L('en 10 minutes', '10-minute'), blitz: L('de Blitz (3 ou 5 min)', 'Blitz (3 or 5 min)'), bullet: L('de Bullet (1 ou 2 min)', 'Bullet (1 or 2 min)') }[cad];
+    const titre = L(`${g} partie${g > 1 ? 's' : ''} ${nom}`, cad === 'rapide' ? `${g} ${nom} game${g > 1 ? 's' : ''}` : `${g} ${nom} game${g > 1 ? 's' : ''}`);
+    return { id: 'rapide', titre, min: x.min, texte: conseil, lien: JOUER[site], cadence: cad };
   });
-  return blocs;
 }
 const ORDI = { url: '#/entrainement/jouer', label: L('♟ Jouer contre l’ordinateur', '♟ Play against the computer'), interne: true };
 

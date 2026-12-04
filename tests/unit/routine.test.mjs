@@ -134,3 +134,34 @@ test('liens visibles : routine d’origine comme avant ; sinon les sites cochés
   assert.equal(urls({ ...deux, sites: ['chesscom'] }, 'tactique').length, 1);
   assert.deepEqual(urls({ ...deux, horsLigne: true, sites: [] }, 'rapide'), []);
 });
+
+test('routine sur mesure : jamais plus que le temps choisi, blocs réalistes, vitesse si « je perds au temps »', async () => {
+  const { normaliserProfil, blocsDuJour, DUREES, PARTIE } = await import('../../site/js/routine-core.js');
+  const lundi = '2026-11-30';
+  const objectifs = ['bases', 'points', 'tournoi', 'amuser'];
+  const listes = [['inconnu'], ['pieces'], ['pieges'], ['finales'], ['temps'], ['pieces', 'temps'], ['pieges', 'pieces', 'finales', 'temps']];
+  const jeux = [{ horsLigne: true }, { sites: ['lichess'], cadences: ['bullet'] }, { sites: ['lichess'], cadences: ['blitz'] }, { sites: ['chesscom'], cadences: ['rapide'] }, { sites: ['lichess', 'chesscom'], cadences: ['bullet', 'blitz', 'rapide'] }];
+  for (const objectif of objectifs) for (const besoins of listes) for (const jeu of jeux) for (const temps of [5, 7, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240]) {
+    const p = normaliserProfil({ temps, objectif, besoins, ...jeu });
+    const { blocs } = blocsDuJour(lundi, p);
+    const quoi = `${objectif} ${besoins} ${JSON.stringify(jeu)} ${temps} min`;
+    const total = blocs.reduce((a, b) => a + b.min, 0);
+    assert.ok(total <= temps, `${quoi} : ${total} min`);
+    assert.ok(blocs.length >= 1, quoi);
+    // Jusqu'à 60 min, la routine remplit exactement le temps choisi.
+    if (temps <= 60) assert.equal(total, temps, quoi);
+    for (const b of blocs) {
+      if (DUREES[b.id]) assert.ok(b.min <= (b.id === 'theorie' ? (objectif === 'tournoi' ? 30 : DUREES.theorie.max) + 14 : DUREES[b.id].max), `${quoi} : ${b.id} ${b.min} min`);
+      if (b.id === 'tactique') assert.ok(b.n >= 1 && b.n <= 10, quoi);
+      if (b.id === 'rapide') assert.equal(b.min % PARTIE[jeu.horsLigne ? 'ordi' : b.cadence], 0, quoi);
+    }
+    if (besoins.includes('temps')) assert.ok(blocs.some((b) => b.id === 'vitesse'), `${quoi} : vitesse`);
+  }
+  // Hors ligne : la vitesse se fait avec le Rush de l'appli.
+  const hors = blocsDuJour(lundi, normaliserProfil({ temps: 10, objectif: 'points', besoins: ['temps'], horsLigne: true })).blocs;
+  assert.equal(hors.find((b) => b.id === 'vitesse').action, 'rush');
+  // Blitz seulement : la partie dure ≈ 10 min ; beaucoup de temps → plusieurs parties, pas une leçon de 1 h.
+  const long = blocsDuJour(lundi, normaliserProfil({ temps: 240, objectif: 'tournoi', besoins: ['pieges'], sites: ['lichess'], cadences: ['blitz'] })).blocs;
+  assert.equal(long.find((b) => b.id === 'theorie').min, 30);
+  assert.match(long.find((b) => b.id === 'rapide').titre, /^5 parties de Blitz/);
+});

@@ -865,6 +865,8 @@ export class TrainingPage {
 
   finRush(score) {
     const r = enregistrerRush(score);
+    // Bloc « Vitesse : 1 Rush » de la routine (joueur hors ligne) : coché à la fin de la partie.
+    if (this.rushRoutine) { this.rushRoutine = false; enregistrer(cocher(charger(), jour(), 'vitesse', true)); }
     this.renderSetup();
     const reste = this.rushRestants();
     const plus = isPro() ? '' : (reste ? L(` Encore ${reste} partie(s) gratuite(s) aujourd’hui.`, ` ${reste} free game(s) left today.`) : L(` C’était ta dernière partie gratuite du jour (${RUSH_GRATUITS} par jour) : reviens demain, ou passe Pro pour jouer sans limite.`, ` That was your last free game today (${RUSH_GRATUITS} a day): come back tomorrow, or go Pro to play without limits.`));
@@ -1058,6 +1060,7 @@ export class TrainingPage {
           : b.action === 'theorie' ? (lecon ? `<button type="button" class="routine-go" data-routine-lecon="${esc(lecon.id)}" aria-label="${L(`Apprendre : ${esc(lecon.nom)}`, `Learn: ${esc(lecon.nom)}`)}">›</button>` : plan.ids.length ? `<button type="button" class="routine-go" data-routine-theorie aria-label="${L('Réviser', 'Review')}"><span class="sr-only">${plan.rapide ? L('⚡ Réviser en rythme Blitz (5 s par coup)', '⚡ Review at Blitz pace (5 s per move)') : L(`🔁 Réviser ${plan.ids.length} variante(s) apprise(s) : relire puis jouer`, `🔁 Review ${plan.ids.length} learned line(s): read through, then play`)}</span>›</button>` : '')
           : b.action === 'piege' ? `<button type="button" class="routine-go" data-routine-piege aria-label="${L('Rejouer un piège', 'Replay a trap')}">›</button>`
           : b.action === 'finale' ? `<button type="button" class="routine-go" data-routine-finale aria-label="${L('Jouer le mat', 'Play the mate')}">›</button>`
+          : b.action === 'rush' && this.idsRush().length ? `<button type="button" class="routine-go" data-routine-rush aria-label="${L('Jouer un Rush', 'Play a rush')}">›</button>`
           : b.lien ? (b.lien.interne ? `<a class="routine-go" href="${esc(b.lien.url)}" aria-label="${esc(b.lien.label)}">›</a>` : `<a class="routine-go" href="${esc(b.lien.url)}" target="_blank" rel="noopener" aria-label="${esc(b.lien.label)}">↗</a>`) : '';
         return `<li class="routine-item ${ok ? 'done' : ''}${pop === b.id ? ' pop' : ''}" data-routine-item="${b.id}">
           <label class="routine-check"><input type="checkbox" data-bloc="${b.id}" ${ok ? 'checked' : ''}> <span><strong>${esc(titreBloc(b))}</strong><span class="routine-min">${b.min} min${b.besoin ? ` · <span class="routine-besoin" data-routine-besoin>${L('ton besoin', 'your need')}</span>` : ''}</span></span></label>
@@ -1065,6 +1068,7 @@ export class TrainingPage {
           ${b.liens?.length ? `<div class="routine-liens" data-routine-liens="${b.id}">${b.liens.map((l) => `<a class="routine-lien" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>` : ''}
         </li>`;
       }).join('')}</ol>
+      ${!dimanche && profil.temps - total >= 5 ? `<p class="small muted routine-libre" data-routine-libre>${L(`Le reste de tes ${profil.temps} min (${profil.temps - total} min) : temps libre, joue des parties pour le plaisir.`, `The rest of your ${profil.temps} min (${profil.temps - total} min): free time, play games for fun.`)}</p>` : ''}
       ${suivant ? `<button type="button" class="m-etape routine-continuer" data-routine-continuer="${suivant.id}"><span class="m-etape-haut"><span class="m-sur">${L('▶ Continuer', '▶ Continue')}</span><span class="m-go">${svgIcone('fleche')}</span></span><span class="m-etape-titre">${esc(titreBloc(suivant))}</span></button>` : ''}
       <details class="routine-infos" data-routine-infos><summary class="small">${L(`${total} min · Pourquoi ces exercices ? Réglages`, `${total} min · Why these exercises? Settings`)}</summary>
         ${pourquoiRoutine(profil) ? `<p class="small routine-pourquoi" data-routine-pourquoi>${esc(pourquoiRoutine(profil))}. <button type="button" class="link-btn" data-routine-edit>${L('Modifier', 'Edit')}</button></p>` : `<p class="small muted routine-profil">${L('Ma routine :', 'My routine:')} ${esc(this.profilTexte(profil))} · <button type="button" class="link-btn" data-routine-edit>${L('⚙ Modifier', '⚙ Edit')}</button></p>`}
@@ -1119,6 +1123,7 @@ export class TrainingPage {
     el.querySelector('[data-routine-problemes]')?.addEventListener('click', () => this.runProblemes());
     el.querySelector('[data-routine-piege]')?.addEventListener('click', () => this.lancerPiege());
     el.querySelector('[data-routine-finale]')?.addEventListener('click', () => this.lancerFinale());
+    el.querySelector('[data-routine-rush]')?.addEventListener('click', () => { this.rushRoutine = this.rushRestants() > 0; this.lancerRush(); });
     // « Continuer » : l'action principale du premier bloc pas encore fait.
     el.querySelector('[data-routine-continuer]')?.addEventListener('click', (ev) => {
       const go = el.querySelector(`[data-routine-item="${ev.currentTarget.dataset.routineContinuer}"] .routine-go`);

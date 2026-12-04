@@ -88,9 +88,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   fait ta dose, reviens demain » (`openPaywall({ message })`). Routine du jour finie → carte « Ta journée est faite ✔ »
   (S'entraîner `journeeHtml`, Accueil) : Je découvre / problèmes / Rush / partie + « Rejouer » en petit ; pratique
   gratuite de secours étiquetée « ↺ Rejouer » au lieu de « Continuer ».
-  **Chantiers restants de l'audit (à lancer par elle)** : B. routine qui respecte le temps choisi (5 min → 6 à 12 min
-  aujourd'hui ; 120–240 min → blocs absurdes « 1 leçon : 41 min » ; partie toujours 25 min ; « je perds au temps »
-  sans bloc vitesse si hors ligne ou < 15 min) ; C. un seul « quoi faire maintenant » (Ta prochaine étape / Premiers
+- **4 déc. — routine juste (chantier B)** : `routine-core` `blocsSurMesure` refait : total ≤ temps choisi (exact
+  jusqu'à 60 min ; blocs sautés par ordre d'utilité si le temps manque), plafonds `DUREES` (problèmes 15, leçon 20 / 30
+  tournoi, piège 8, mat 10), partie selon la cadence (`PARTIE` : Rapide 25, Blitz 10, Bullet 5, ordinateur 15 ;
+  plusieurs parties + Analyse si beaucoup de temps), reliquat < 15 min à la leçon, sinon « temps libre » affiché ;
+  « je perds au temps » → toujours un bloc Vitesse (hors ligne : Rush dans l'appli, coché à la fin).
+  **Chantiers restants de l'audit (à lancer par elle)** : C. un seul « quoi faire maintenant » (Ta prochaine étape / Premiers
   pas / Continuer / routine) ; E. « bases » + > 1400 → parcours débutant proposé ; arrivée après le questionnaire
   différente (débutant → S'entraîner, autres → Accueil). Profil : elle l'adore, ne rien changer.
 - **3 déc. — Mes progrès** (Profil, maquette https://claude.ai/artifact/KDebM7WBQcb3bbChLFRKJ9) : « Ta semaine » + onglets
