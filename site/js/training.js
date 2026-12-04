@@ -42,7 +42,7 @@ import { meilleurNiveau } from './finales-core.js';
 import { ETAPES as ETAPES_PARCOURS, FINALES_PARCOURS, FINALES_BONUS, OBJECTIF as OBJECTIF_PARCOURS, etat as etatParcours, enCours as etapeEnCours, etapeDe, lire as lireParcours, ecrire as ecrireParcours, noter as noterParcours } from './parcours-core.js';
 import { couleurDe } from '../data/repertoires/meta.js';
 import { defiDe } from './defi-core.js';
-import { lire as lireDemarrage, etat as etatDemarrage, marquer as marquerDemarrage, listeHtml as premiersPasHtml, PAS as PAS_DEMARRAGE } from './demarrage-core.js';
+import { lire as lireDemarrage, etat as etatDemarrage, marquer as marquerDemarrage, PAS as PAS_DEMARRAGE } from './demarrage-core.js';
 import { animerEntree } from './router.js';
 import { jour, blocsDuJour, charger, enregistrer, cocher, noter, historique, serie, SUIVI, NIVEAUX, niveauProblemes, CHRONOS, chronoProblemes, profilDe, normaliserProfil, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES, OBJECTIFS, BESOINS, pourquoiRoutine } from './routine-core.js';
 
@@ -228,7 +228,16 @@ export class TrainingPage {
         sous: L('Je découvre, problèmes, Rush, partie contre l’ordinateur…', 'Discover, puzzles, rush, game against the computer…'),
         run: () => { this.view = null; this.renderSetup(); this.el.querySelector('[data-journee]')?.scrollIntoView({ block: 'start' }); } };
     }
-    // Premiers pas (nouveau joueur) : le pas en cours.
+    // Routine du jour en cours : le prochain exercice de la routine (le même que son bouton « Continuer »).
+    // Une seule « prochaine étape » partout : Accueil, S'entraîner, écran « Bravo ».
+    const rs = this.routineSuivante();
+    if (rs) {
+      const b = rs.bloc;
+      const e = b.action === 'theorie' ? this.premiereLecon() : null;
+      const titre = e ? L(`${b.titre} : ${e.nom}`, `${b.titre}: ${e.nom}`) : b.titre;
+      return { routine: b.id, label: titre, titre, sous: L(`Ma routine du jour · ${rs.n} sur ${rs.total} · ${b.min} min`, `My daily routine · ${rs.n} of ${rs.total} · ${b.min} min`), run: () => this.lancerBlocRoutine(b.id) };
+    }
+    // Premiers pas (nouveau joueur, sans routine) : le pas en cours.
     const dm = this.demarrageEtat();
     if (dm.actif) {
       const n = PAS_DEMARRAGE.findIndex((x) => x.id === dm.cur.id) + 1;
@@ -331,7 +340,6 @@ export class TrainingPage {
     this.view = null;
     this.progress = loadProgress();
     const suite = this.prochaineAction();
-    const dm = this.demarrageEtat();
     window.scrollTo(0, 0);
     this.el.innerHTML = `<section class="bravo" data-ecran-bravo>
       <p class="bravo-sur">${L('Bravo !', 'Well done!')}</p>
@@ -345,7 +353,7 @@ export class TrainingPage {
         <span class="m-etape-titre">${esc(suite.titre || suite.label)}</span>
         <span class="m-etape-sous">${esc(suite.sous || '')}</span>
       </button>
-      ${dm.pas.length ? premiersPasHtml(dm, { ouvert: true }) : ''}
+
       ${extra}
       <p class="small bravo-liens">${entry ? `<button type="button" class="link-btn" data-bravo-refaire>${L('↺ Refaire la leçon', '↺ Redo the lesson')}</button> · <button type="button" class="link-btn" data-bravo-cours>${L('Toutes les leçons', 'All lessons')}</button> · ` : ''}<a href="#/maison">${L('Revenir à l’Accueil', 'Back to Home')}</a>${suite.gratuit && !isPro() ? ` · <button type="button" class="link-btn" data-bravo-pro>${L('Toutes les leçons avec Pro', 'Every lesson with Pro')}</button>` : ''}</p>
     </section>`;
@@ -361,10 +369,8 @@ export class TrainingPage {
     if (!(await this.charger()) || !this.actifs().length) return null;
     this.progress = loadProgress();
     const a = this.prochaineAction();
-    const pc = this.parcoursEtat();
-    const dm = this.demarrageEtat();
-    // Liste des premiers pas sous la carte (pas pendant le parcours débutant, qui a sa propre liste).
-    return { sur: a.sur || '', titre: a.titre || a.label, sous: a.sous || '', probleme: this.problemeDuJour(), premiersPas: dm.actif && !(pc.d.propose && pc.cur) ? premiersPasHtml(dm) : '' };
+    // Une seule « prochaine étape » (2026-12-04) : plus de liste « Tes premiers pas » sous la carte.
+    return { sur: a.sur || '', titre: a.titre || a.label, sous: a.sous || '', probleme: this.problemeDuJour(), premiersPas: '' };
   }
 
   // « Résoudre ce problème » (Accueil) : une punition vérifiée d'une des ouvertures choisies, qui change chaque
@@ -1021,7 +1027,7 @@ export class TrainingPage {
     // Parcours débutant à l'étape « Tes ouvertures » : la 1re leçon n'est proposée QUE dans le parcours ; le bloc
     // « Théorie » de la routine envoie alors vers « Je découvre » (les noms des ouvertures en jouant).
     const etape1 = this.parcoursEnHaut && this.parcoursEtat().cur?.id === 'ouvertures';
-    const lecon = etape1 ? null : this.prochaineLecon(next, seen);
+    const lecon = etape1 ? null : this.premiereLecon(); // la même leçon que « Ta prochaine étape »
     const plan = planTheorie(board, this.progress.cours, { peut: canOpenFiche });
     const theorieRevision = plan.ids.length
       ? `<button type="button" class="small-btn${lecon ? '' : ' primary'}" data-routine-theorie>${plan.rapide ? L('⚡ Réviser en rythme Blitz (5 s par coup)', '⚡ Review at Blitz pace (5 s per move)') : L(`🔁 Réviser ${plan.ids.length} variante(s) apprise(s) : relire puis jouer`, `🔁 Review ${plan.ids.length} learned line(s): read through, then play`)}</button>`
@@ -1438,6 +1444,32 @@ export class TrainingPage {
       onDone: () => { this.drill = null; this.view = null; this.renderSetup(); },
       onAnalyse: this.openSan ? (san, color, label) => this.openSan(san, color, label) : null,
     });
+  }
+
+  // Prochain exercice de la routine du jour (null sans routine, ou si tout est fait).
+  routineSuivante() {
+    const data = charger();
+    const profil = profilDe(data);
+    if (!profil) return null;
+    const date = jour();
+    const { blocs } = blocsDuJour(date, profil);
+    const faits = data.jours?.[date]?.faits || [];
+    const i = blocs.findIndex((b) => !faits.includes(b.id));
+    return i < 0 ? null : { bloc: blocs[i], n: blocs.filter((b) => faits.includes(b.id)).length + 1, total: blocs.length };
+  }
+
+  // Lance un exercice de la routine comme son bouton › ; un lien vers un autre site n'est pas ouvert tout seul :
+  // la routine s'affiche, l'exercice en vue.
+  lancerBlocRoutine(id) {
+    this.view = null;
+    this.drill = null;
+    this.routineFermee = false;
+    this.renderSetup();
+    const item = this.el.querySelector(`[data-routine-item="${id}"]`);
+    const go = item?.querySelector('.routine-go');
+    if (go && (go.tagName === 'BUTTON' || !go.getAttribute('target'))) { go.click(); return; }
+    item?.scrollIntoView({ block: 'center' });
+    item?.classList.add('pop');
   }
 
   // Routine du jour : tous les blocs cochés aujourd'hui.

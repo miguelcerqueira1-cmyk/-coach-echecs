@@ -328,8 +328,9 @@ export class ChoixPage {
           // Le même niveau pour tous les problèmes : parcours débutant et problèmes par thème.
           ecrireNiveau('problemes', cote.niveau);
           ecrireProblemes(partirDe(lireProblemes(), cote.classement));
-          // Débutant (moins de 1000 ou « je ne sais pas ») : le parcours débutant est proposé d'office.
-          if (pourDebutant(this.profil.cote) || this.profil.objectif === 'bases') { ecrireParcours({ ...lireParcours(), propose: true }); this.debutant = true; saveSettings({ ...loadSettings(), level: 'debutant' }); }
+          // Débutant (moins de 1000 ou « je ne sais pas », ou « apprendre les bases » sauf au-dessus de 1400) : le parcours
+          // débutant est proposé d'office.
+          if (pourDebutant(this.profil.cote) || (this.profil.objectif === 'bases' && this.profil.cote !== 'plus1400')) { ecrireParcours({ ...lireParcours(), propose: true }); this.debutant = true; saveSettings({ ...loadSettings(), level: 'debutant' }); }
         }
         if (premierChoix) { activerBulles(); commencerPremiersPas(); } // nouvel utilisateur : une bulle à la 1re visite de chaque page, puis « Tes premiers pas »
       } catch (e) {
