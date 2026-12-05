@@ -45,7 +45,7 @@ export function comparatif() {
     [L('Variantes de mes ouvertures (fiches)', 'Lines of my openings'), L('3 par ouverture', '3 per opening'), L('Toutes, et les nouvelles', 'All, and new ones')],
     [L('Leçons pas à pas', 'Step-by-step lessons'), L('3 par ouverture, sans limite', '3 per opening, unlimited'), L('Toutes', 'All')],
     [L('S’entraîner (répétition espacée)', 'Practice (spaced repetition)'), L('fiches gratuites', 'free lines'), L('toutes mes fiches', 'all my lines')],
-    [L('Réflexes anti-trash chronométrés', 'Timed anti-trash reflexes'), L(`fiches gratuites, ${LIMITES.reflexes} séries par jour`, `free lines, ${LIMITES.reflexes} sets a day`), L('toutes mes fiches, sans limite', 'all my lines, unlimited')],
+    [L('Réflexes anti-trash chronométrés', 'Timed anti-trash reflexes'), L(`toutes mes ouvertures, ${LIMITES.reflexes} séries par jour`, `all my openings, ${LIMITES.reflexes} sets a day`), L('sans limite', 'unlimited')],
     [L('⚡ Rush réfutations', '⚡ Refutation rush'), L(`${RUSH_GRATUITS} parties par jour`, `${RUSH_GRATUITS} games a day`), L('illimité', 'unlimited')],
     [L('Positions ratées de mes parties', 'Missed positions from my games'), '—', '✔'],
     [L('Problèmes par thème', 'Puzzles by theme'), L(`${nTh} thèmes, ${LIMITES.problemes} par jour`, `${nTh} themes, ${LIMITES.problemes} a day`), L('sans limite', 'unlimited')],

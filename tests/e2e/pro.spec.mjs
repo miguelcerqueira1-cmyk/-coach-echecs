@@ -189,3 +189,26 @@ test('formule gratuite : limites par jour (problèmes, finales, Réflexes) ; Pro
   await page.locator('[data-journee="decouvrir"]').click();
   await expect(page).toHaveURL(/#\/decouvrir$/);
 });
+
+test('Réflexes anti-trash : 3 séries par jour, chacune différente (toutes mes ouvertures, même en gratuit)', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/entrainement');
+  const series = [];
+  for (let i = 0; i < 3; i++) {
+    await page.click('[data-tuile="reflexes"]');
+    if (!(await page.locator('[data-trash]').isVisible())) await page.click('[data-tuile="reflexes"]');
+    await page.click('[data-trash]');
+    await expect(page.locator('#page-entrainement [data-quit]')).toBeVisible();
+    series.push(await page.evaluate(() => (window.__coach.training.drill?.entries || []).map((e) => e.id)));
+    await page.click('#page-entrainement [data-quit]');
+  }
+  const pool = await page.evaluate(() => window.__coach.training.idsRush().length);
+  expect(pool).toBeGreaterThan(5);
+  expect(series[0].length).toBeGreaterThan(0);
+  // Pas deux fois les mêmes exercices tant qu'il en reste de nouveaux.
+  for (let i = 1; i < 3; i++) {
+    const avant = new Set(series.slice(0, i).flat());
+    const neufs = series[i].filter((id) => !avant.has(id)).length;
+    expect(neufs).toBe(Math.min(series[i].length, Math.max(0, pool - avant.size)));
+  }
+});

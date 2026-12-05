@@ -517,7 +517,7 @@ export class TrainingPage {
         </section>
         <section class="card hub-card" data-zone="reflexes">
           <h2>${L('⏱ Réflexes anti-trash', '⏱ Anti-trash reflexes')}</h2>
-          ${isPro() ? '' : `<p class="small gratuit-note">${L(`Gratuit : sur les fiches gratuites, ${LIMITES.reflexes} séries par jour (encore ${resteQuota('reflexes')} aujourd’hui). Pro : toutes tes fiches, sans limite.`, `Free: on the free lines, ${LIMITES.reflexes} sets a day (${resteQuota('reflexes')} left today). Pro: all your lines, unlimited.`)}</p>`}
+          ${isPro() ? '' : `<p class="small gratuit-note">${L(`Gratuit : ${LIMITES.reflexes} séries par jour, chacune différente (encore ${resteQuota('reflexes')} aujourd’hui). Pro : sans limite.`, `Free: ${LIMITES.reflexes} sets a day, each one different (${resteQuota('reflexes')} left today). Pro: unlimited.`)}</p>`}
           <p class="small">${L(`Un coup douteux de blitz est joué : enchaîne la punition avant la fin du chrono. ${nTrash} exercices.`, `A dubious blitz move is played: find the punishment before the clock runs out. ${nTrash} exercises.`)}</p>
           <div class="actions"><button type="button" class="primary" data-trash>${L('Commencer', 'Start')}</button></div>
           <details class="hub-reglages"><summary class="small">${L(`⚙ Réglages : ${p.tN} exercices · ${p.tTime} s`, `⚙ Settings: ${p.tN} exercises · ${p.tTime} s`)}</summary>
@@ -614,10 +614,17 @@ export class TrainingPage {
       if (!ids.length) { openPaywall({ reason: L('L’entraînement sur toutes tes fiches', 'Practice on all your lines') }); return; }
       this.runDrill('lignes', ids);
     });
-    const trashIds = (rep) => pickFiches(ouvertes, { rep, n: 999, needPunition: true })
-      .filter((id) => { const e = this.data.entries.find((x) => x.id === id); return trashDrill(e, this.data.repertoires[e.rep].couleur); });
+    // Réflexes anti-trash : punitions de TOUTES les fiches de mes ouvertures (formule gratuite : 3 séries par jour,
+    // quota-core.js) ; les exercices pas encore faits d'abord, pour que chaque série soit différente (prefs.tVus).
+    const trashIds = (rep) => this.idsRush().filter((id) => !rep || this.data.entries.find((x) => x.id === id)?.rep === rep);
     this.el.querySelector('[data-trash]').addEventListener('click', () => {
-      const ids = shuffle(trashIds(this.prefs.tRep || null)).slice(0, Number(this.prefs.tN) || 5);
+      const vus = this.prefs.tVus || [];
+      const tous = shuffle(trashIds(this.prefs.tRep || null));
+      const ids = [...tous.filter((id) => !vus.includes(id)), ...tous.filter((id) => vus.includes(id)).sort((a, b) => vus.indexOf(a) - vus.indexOf(b))].slice(0, Number(this.prefs.tN) || 5);
+      if (ids.length) {
+        this.prefs.tVus = [...vus.filter((id) => !ids.includes(id)), ...ids].slice(-200);
+        try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ }
+      }
       if (!ids.length) { openPaywall({ reason: L('Les Réflexes anti-trash sur toutes tes fiches', 'Anti-trash reflexes on all your lines') }); return; }
       this.runDrill('trash', ids, { timeLimit: Number(this.prefs.tTime) || 10 });
     });
@@ -810,6 +817,9 @@ export class TrainingPage {
     recordLesson(p, fid);
     recordEtoiles(p, fid, etoilesPour(bons, total));
     saveProgress(p);
+    // Une leçon par jour dans la routine : le bloc « 1 leçon » est coché, la prochaine étape passe à la suite
+    // (pas de variante sur variante) ; les autres variantes restent dans « Apprendre ».
+    this.cocherTheorie();
     const drill = trashDrill(e2, this.data.repertoires[e2.rep].couleur);
     const c = e2.piege || e2.punition;
     const retenir = c ? `<div class="bravo-retenir" data-bravo-retenir><h3>${e2.piege ? L('Le piège à éviter', 'The trap to avoid') : L('La punition à connaître', 'The punishment to know')}</h3><p>${esc(premierePhrase(c.texte))}</p></div>` : '';
@@ -819,9 +829,10 @@ export class TrainingPage {
       entry: e2,
       etoiles: (p.etoiles || {})[fid] || 0,
       avant: retenir,
-      extra: `<p class="small"><button type="button" class="small-btn" data-bravo-detail>${L('En savoir plus : le plan, le piège coup par coup, les vidéos', 'Learn more: the plan, the trap move by move, videos')}</button>${drill ? ` <button type="button" class="small-btn" data-after-drill="${fid}">${L('⏱ Tester la punition', '⏱ Test the punishment')}</button>` : ''}</p>`,
+      extra: `<p class="small bravo-apprendre" data-bravo-apprendre>${L('Envie d’une autre variante ? Toutes tes ouvertures et leurs variantes sont dans', 'Want another line? All your openings and their lines are in')} <button type="button" class="link-btn" data-bravo-zone-apprendre>${L('« Apprendre »', '“Learn”')}</button>.</p><p class="small"><button type="button" class="small-btn" data-bravo-detail>${L('En savoir plus : le plan, le piège coup par coup, les vidéos', 'Learn more: the plan, the trap move by move, videos')}</button>${drill ? ` <button type="button" class="small-btn" data-after-drill="${fid}">${L('⏱ Tester la punition', '⏱ Test the punishment')}</button>` : ''}</p>`,
     });
     this.el.querySelector('[data-bravo-detail]')?.addEventListener('click', () => this.openLessonDetail(fid));
+    this.el.querySelector('[data-bravo-zone-apprendre]')?.addEventListener('click', () => { this.view = null; this.renderSetup(); this.montrerZone('apprendre'); });
     this.el.querySelector('[data-after-drill]')?.addEventListener('click', () => (isPro() ? this.runDrill('trash', [fid], { timeLimit: 20 }) : openPaywall({ reason: L('Le drill de punition', 'The punishment drill') })));
   }
 
@@ -1168,6 +1179,7 @@ export class TrainingPage {
     window.scrollTo(0, 0);
     this.drill = new PuzzleRunner({
       el: this.el, queue: this.client.queue, theme: bloc.theme, n, difficulty: niveauProblemes(charger()), chrono: chronoProblemes(charger()),
+      vus: lireProblemes().vus, // pas les problèmes déjà faits (parcours débutant, autres jours)
       // Tous les problèmes comptent pour la courbe « Problèmes » de Mes progrès (même calcul que par thème).
       onResultat: (p, reussi) => {
         compterQuota('problemes', { pro: isPro() });
@@ -1462,6 +1474,14 @@ export class TrainingPage {
     if (msg) toast(msg);
     location.hash = '#/maison';
     return true;
+  }
+
+  // Bloc « 1 leçon » de la routine du jour coché (s'il existe aujourd'hui).
+  cocherTheorie() {
+    const data = charger();
+    const profil = profilDe(data);
+    if (!profil || !blocsDuJour(jour(), profil).blocs.some((b) => b.id === 'theorie')) return;
+    enregistrer(cocher(data, jour(), 'theorie', true));
   }
 
   // Prochain exercice de la routine du jour (null sans routine, ou si tout est fait).

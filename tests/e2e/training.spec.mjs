@@ -282,6 +282,12 @@ test('Leçon simple : on joue la ligne tout de suite (3 choix, l’appli joue l�
   const prog = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:progression-v1')));
   expect(prog.cours['gd-orthodoxe'].n).toBe(1);
   expect(prog.etoiles['gd-orthodoxe']).toBe(3);
+  // Une leçon par jour dans la routine : bloc « Théorie » coché, la prochaine étape n'est pas une autre leçon ;
+  // les autres variantes sont indiquées dans « Apprendre ».
+  await expect(fin.locator('[data-bravo-apprendre]')).toContainText('« Apprendre »');
+  const faits = await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('coach-echecs:routine-v1')); const t = new Date(); const j = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; return d.jours[j]?.faits || []; });
+  expect(faits).toContain('theorie');
+  await expect(fin.locator('[data-bravo-suite]')).not.toContainText('Apprendre :');
   await fin.locator('[data-bravo-cours]').click();
   await expect(page.locator('.course-item', { hasText: 'Variante orthodoxe' })).toContainText('Leçon suivie');
   await expect(page.locator('[data-etoiles-lecon="gd-orthodoxe"]')).toHaveAttribute('aria-label', '3 étoile(s) sur 3');
