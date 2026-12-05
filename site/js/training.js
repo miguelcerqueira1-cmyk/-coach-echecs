@@ -48,6 +48,9 @@ import { jour, blocsDuJour, charger, enregistrer, cocher, noter, historique, ser
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PREFS = 'coach-echecs:entrainement';
+// Nom d'une leçon pour l'Accueil et la routine : beaucoup de fiches ont pour nom une suite de coups (« 4.Fg2 Fe7… ») ;
+// on ajoute alors le nom de la famille (« Catalane fermée (4.Fg2 Fe7…) ») pour que la leçon ait un vrai nom.
+const nomLecon = (e) => (e && /^[0-9…]/.test(String(e.nom || '')) && e.famille ? `${e.famille} (${e.nom})` : e?.nom || '');
 const REVISION = 'coach-echecs:revision-v1'; // { <répertoire> : { cléPosition: état } }
 const pct = (x) => x.toFixed(0) + ' %';
 const toObj = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
@@ -236,7 +239,7 @@ export class TrainingPage {
     if (rs) {
       const b = rs.bloc;
       const e = b.action === 'theorie' ? this.premiereLecon() : null;
-      const titre = e ? L(`${b.titre} : ${e.nom}`, `${b.titre}: ${e.nom}`) : b.titre;
+      const titre = e ? L(`${b.titre} : ${nomLecon(e)}`, `${b.titre}: ${nomLecon(e)}`) : b.titre;
       return { routine: b.id, label: titre, titre, sous: L(`Ma routine du jour · ${rs.n} sur ${rs.total} · ${b.min} min`, `My daily routine · ${rs.n} of ${rs.total} · ${b.min} min`), run: () => this.lancerBlocRoutine(b.id) };
     }
     // Premiers pas (nouveau joueur, sans routine) : le pas en cours.
@@ -246,7 +249,7 @@ export class TrainingPage {
       const sousPas = L(`Tes premiers pas · ${n} sur ${PAS_DEMARRAGE.length}`, `Your first steps · ${n} of ${PAS_DEMARRAGE.length}`);
       if (dm.cur.lecons) {
         const e = this.premiereLecon();
-        if (e) return { label: `${dm.cur.titre} : ${e.nom}`, titre: e.nom, sous: `${sousPas} · ${dm.cur.titre}`, run: () => this.openLesson(e.id) };
+        if (e) return { label: `${dm.cur.titre} : ${nomLecon(e)}`, titre: nomLecon(e), sous: `${sousPas} · ${dm.cur.titre}`, run: () => this.openLesson(e.id) };
       } else if (dm.cur.id === 'partie') {
         const e = this.derniereApprise() || this.premiereLecon();
         return { label: dm.cur.titre, titre: L('Une partie contre l’ordinateur', 'A game against the computer'), sous: `${sousPas} · ${L(`départ : ${e?.nom || ''}`, `start: ${e?.nom || ''}`)}`, run: () => this.jouerOuverture(e, { premiersPas: true }) };
@@ -258,7 +261,7 @@ export class TrainingPage {
     // Nouveau venu (aucune leçon encore) : la 1re leçon de son ouverture (le test de départ reste dans « Plus »).
     if (!Object.keys(p.cours || {}).length) {
       const e = this.premiereLecon();
-      if (e) return { label: L(`Ta première leçon : ${e.nom}`, `Your first lesson: ${e.nom}`), titre: e.nom, sous: L(`Ta première leçon · ${REPERTOIRES[e.rep]?.titre || ''}`, `Your first lesson · ${REPERTOIRES[e.rep]?.titre || ''}`), run: () => this.openLesson(e.id) };
+      if (e) return { label: L(`Ta première leçon : ${nomLecon(e)}`, `Your first lesson: ${nomLecon(e)}`), titre: nomLecon(e), sous: L(`Ta première leçon · ${REPERTOIRES[e.rep]?.titre || ''}`, `Your first lesson · ${REPERTOIRES[e.rep]?.titre || ''}`), run: () => this.openLesson(e.id) };
     }
     if (pro && reelles.length) {
       return { label: L(`Corriger ${reelles.length} position(s) de mes parties`, `Fix ${reelles.length} position(s) from my games`),
@@ -273,7 +276,7 @@ export class TrainingPage {
     }
     {
       const e = this.premiereLecon();
-      if (e) return { label: L(`Apprendre : ${e.nom}`, `Learn: ${e.nom}`), titre: e.nom, sous: L(`Leçon · ${REPERTOIRES[e.rep]?.titre || ''}`, `Lesson · ${REPERTOIRES[e.rep]?.titre || ''}`), run: () => this.openLesson(e.id) };
+      if (e) return { label: L(`Apprendre : ${nomLecon(e)}`, `Learn: ${nomLecon(e)}`), titre: nomLecon(e), sous: L(`Leçon · ${REPERTOIRES[e.rep]?.titre || ''}`, `Lesson · ${REPERTOIRES[e.rep]?.titre || ''}`), run: () => this.openLesson(e.id) };
     }
     if (pro) {
       const ids = pickFiches({ fiches: board.fiches.filter((f) => actifs.includes(f.rep)) }, { n: 3 });
@@ -1064,7 +1067,7 @@ export class TrainingPage {
     // « Pourquoi ces exercices ? ».
     const suivant = blocs.find((x) => !j.faits.includes(x.id));
     const titreBloc = (b) => (b.action === 'theorie' && etape1 ? L('Théorie : joue tes premiers coups dans « Je découvre »', 'Theory: play your first moves in “Discover”')
-      : b.action === 'theorie' && lecon ? L(`${b.titre} : ${lecon.nom}`, `${b.titre}: ${lecon.nom}`) : b.titre);
+      : b.action === 'theorie' && lecon ? L(`${b.titre} : ${nomLecon(lecon)}`, `${b.titre}: ${nomLecon(lecon)}`) : b.titre);
     this.routineAContinuer = !!suivant && !debutant;
     const total = blocs.reduce((a, b) => a + b.min, 0);
     const pop = this.routinePop;
@@ -1076,9 +1079,9 @@ export class TrainingPage {
       <ol class="routine-list">${blocs.map((b) => {
         const ok = j.faits.includes(b.id);
         const principal = b.action === 'problemes'
-          ? `<button type="button" class="routine-go" data-routine-problemes aria-label="${L(`Faire les ${b.n || 10} problèmes ici`, `Do the ${b.n || 10} puzzles here`)}"><span class="sr-only">${L(`🧩 Faire les ${b.n || 10} problèmes ici`, `🧩 Do the ${b.n || 10} puzzles here`)}</span>›</button>`
+          ? `<button type="button" class="routine-go" data-routine-problemes aria-label="${b.n === 1 ? L('Faire le problème ici', 'Do the puzzle here') : L(`Faire les ${b.n || 10} problèmes ici`, `Do the ${b.n || 10} puzzles here`)}"><span class="sr-only">${b.n === 1 ? L('🧩 Faire le problème ici', '🧩 Do the puzzle here') : L(`🧩 Faire les ${b.n || 10} problèmes ici`, `🧩 Do the ${b.n || 10} puzzles here`)}</span>›</button>`
           : b.action === 'theorie' && etape1 ? `<a class="routine-go" href="#/decouvrir" data-routine-decouvrir aria-label="${L('Ouvrir « Je découvre »', 'Open “Discover”')}">›</a>`
-          : b.action === 'theorie' ? (lecon ? `<button type="button" class="routine-go" data-routine-lecon="${esc(lecon.id)}" aria-label="${L(`Apprendre : ${esc(lecon.nom)}`, `Learn: ${esc(lecon.nom)}`)}">›</button>` : plan.ids.length ? `<button type="button" class="routine-go" data-routine-theorie aria-label="${L('Réviser', 'Review')}"><span class="sr-only">${plan.rapide ? L('⚡ Réviser en rythme Blitz (5 s par coup)', '⚡ Review at Blitz pace (5 s per move)') : L(`🔁 Réviser ${plan.ids.length} variante(s) apprise(s) : relire puis jouer`, `🔁 Review ${plan.ids.length} learned line(s): read through, then play`)}</span>›</button>` : '')
+          : b.action === 'theorie' ? (lecon ? `<button type="button" class="routine-go" data-routine-lecon="${esc(lecon.id)}" aria-label="${L(`Apprendre : ${esc(nomLecon(lecon))}`, `Learn: ${esc(nomLecon(lecon))}`)}">›</button>` : plan.ids.length ? `<button type="button" class="routine-go" data-routine-theorie aria-label="${L('Réviser', 'Review')}"><span class="sr-only">${plan.rapide ? L('⚡ Réviser en rythme Blitz (5 s par coup)', '⚡ Review at Blitz pace (5 s per move)') : L(`🔁 Réviser ${plan.ids.length} variante(s) apprise(s) : relire puis jouer`, `🔁 Review ${plan.ids.length} learned line(s): read through, then play`)}</span>›</button>` : '')
           : b.action === 'piege' ? `<button type="button" class="routine-go" data-routine-piege aria-label="${L('Rejouer un piège', 'Replay a trap')}">›</button>`
           : b.action === 'finale' ? `<button type="button" class="routine-go" data-routine-finale aria-label="${L('Jouer le mat', 'Play the mate')}">›</button>`
           : b.action === 'rush' && this.idsRush().length ? `<button type="button" class="routine-go" data-routine-rush aria-label="${L('Jouer un Rush', 'Play a rush')}">›</button>`

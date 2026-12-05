@@ -72,4 +72,7 @@ test('banque locale : entrée de la base Lichess → problème (coup adverse pui
   assert.equal(choisirLocal(banque, 'easiest', new Set(['00008'])).id, '0000D');
   assert.equal(choisirLocal(banque, 'easiest', new Set(['00008', '0000D'])), null);
   assert.equal(choisirLocal([], 'easiest'), null);
+  // Sans les tranches voisines (niveau tenu dans la durée) : tranche épuisée → null (l'appli passe alors par Lichess).
+  assert.equal(choisirLocal(banque, 'easiest', new Set(['00008']), Math.random, false), null);
+  assert.equal(choisirLocal(banque, 'normal', new Set(), Math.random, false).id, '0000D');
 });

@@ -89,11 +89,13 @@ export function lireLocal(entree) {
 }
 
 // Un problème de la banque pour cette difficulté, pas dans `exclus` (ids). Tranche demandée d'abord,
-// puis les tranches voisines (la plus proche d'abord). null si tout a été vu.
-export function choisirLocal(problemes, difficulty = 'easiest', exclus = new Set(), rnd = Math.random) {
+// puis (si `voisines`) les tranches voisines, la plus proche d'abord. null si tout a été vu.
+// Audit du 2026-12-05 : servir les tranches voisines dès le 2e jour faisait dériver le niveau (un débutant
+// recevait des problèmes à 1800 au bout de 20 jours) ; PuzzleRunner.charger n'y recourt plus qu'en dernier.
+export function choisirLocal(problemes, difficulty = 'easiest', exclus = new Set(), rnd = Math.random, voisines = true) {
   if (!Array.isArray(problemes) || !problemes.length) return null;
   const cible = Math.max(0, TRANCHES.findIndex(([n]) => n === difficulty));
-  const ordre = TRANCHES.map((_, i) => i).sort((a, b) => Math.abs(a - cible) - Math.abs(b - cible) || a - b);
+  const ordre = voisines ? TRANCHES.map((_, i) => i).sort((a, b) => Math.abs(a - cible) - Math.abs(b - cible) || a - b) : [cible];
   for (const t of ordre) {
     const libres = problemes.filter((e) => Array.isArray(e) && trancheDe(Number(e[3])) === t && !exclus.has(String(e[0])));
     if (libres.length) {

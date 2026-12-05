@@ -701,6 +701,10 @@ test('« apprendre les bases » au-dessus de 1400 : pas de parcours débutant ; 
   await expect(page).toHaveURL(/#\/maison$/);
   await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Ma routine du jour');
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:parcours-v1')) || '{}').propose).not.toBe(true);
+  // La cote règle aussi l'ordinateur (Difficile = niveau 4) et les mats (Difficile).
+  const st = await page.evaluate(() => ({ e: JSON.parse(localStorage.getItem('coach-echecs:entrainement') || '{}'), n: JSON.parse(localStorage.getItem('coach-echecs:niveaux-v1') || '{}') }));
+  expect(st.e.sfNiveau).toBe('4');
+  expect(st.n.finales).toBe('difficile');
 });
 
 test('« Ta prochaine étape » : à la fin de l’exercice lancé depuis l’Accueil, retour à l’Accueil', async ({ page }) => {

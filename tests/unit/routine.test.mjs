@@ -165,3 +165,11 @@ test('routine sur mesure : jamais plus que le temps choisi, blocs réalistes, vi
   assert.equal(long.find((b) => b.id === 'theorie').min, 30);
   assert.match(long.find((b) => b.id === 'rapide').titre, /^5 parties de Blitz/);
 });
+
+test('routine : 5 niveaux de problèmes (comme le parcours), et 2 problèmes au moins même avec 10 min', async () => {
+  const { NIVEAUX, blocsDuJour, normaliserProfil } = await import('../../site/js/routine-core.js');
+  assert.deepEqual(NIVEAUX.map((n) => n.id), ['easiest', 'easier', 'normal', 'harder', 'hardest']);
+  const r = blocsDuJour('2026-12-05', normaliserProfil({ objectif: 'amuser', besoins: ['pieges'], horsLigne: true, temps: 10 }));
+  const t = r.blocs.find((b) => b.id === 'tactique');
+  assert.ok(t && t.n >= 2, JSON.stringify(r.blocs.map((b) => b.titre)));
+});

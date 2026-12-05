@@ -95,14 +95,16 @@ export class PuzzleRunner {
 
   status(t, cls = '') { const s = this.$('[data-status]'); s.className = `train-status ${cls}`; s.innerHTML = `<span>${t}</span>`; }
 
-  // Un problème pas encore vu : banque locale d'abord (site/data/problemes, aucune requête réseau) ;
-  // API Lichess quand toute la banque du thème a été vue ; Lichess injoignable → un problème de la
-  // banque déjà vu autrefois (mais pas dans cette séance) plutôt qu'un écran d'erreur.
+  // Un problème pas encore vu, TOUJOURS au niveau demandé (audit du 2026-12-05) :
+  // 1. banque locale, niveau demandé, jamais vu (aucune requête réseau) ;
+  // 2. API Lichess au même niveau (paramètre `difficulty`) ;
+  // 3. Lichess injoignable → banque locale, même niveau, déjà vu autrefois (pas dans cette séance) ;
+  // 4. en dernier recours seulement, un niveau voisin (jamais vu, puis pas dans cette séance).
   async charger() {
     const diff = () => (typeof this.difficulty === 'function' ? this.difficulty() : this.difficulty);
     const banque = await chargerBanque(this.theme.id);
-    const local = (exclus) => {
-      const p = choisirLocal(banque, diff(), exclus);
+    const local = (exclus, voisines = false) => {
+      const p = choisirLocal(banque, diff(), exclus, Math.random, voisines);
       if (p) { this.vus.add(p.id); this.seance.add(p.id); }
       return p;
     };
@@ -117,7 +119,7 @@ export class PuzzleRunner {
       }
       throw new Error(L('Lichess n’a pas renvoyé de nouveau problème.', 'Lichess did not return a new puzzle.'));
     } catch (err) {
-      const p = local(this.seance);
+      const p = local(this.seance) || local(this.vus, true) || local(this.seance, true);
       if (p) return p;
       throw err;
     }
@@ -136,18 +138,30 @@ export class PuzzleRunner {
     if (!this.alive) return;
     if (this.resultats.length + 1 < this.n) { this.prochain = this.charger(); this.prochain.catch(() => {}); }
     this.p = p;
-    this.cur = { i: 0, erreurs: 0, vu: false, fini: false };
+    // pret : le coup adverse a été rejoué (avant, « Voir la solution » jouait la solution sur la mauvaise
+    // position et cassait le problème : audit du 2026-12-05).
+    const c = { i: 0, erreurs: 0, vu: false, fini: false, pret: false };
+    this.cur = c;
+    this.$('[data-solution]').disabled = true;
     this.chess = new Chess(p.fenAvant);
     this.board.setOrientation(new Chess(p.fen).turn());
     this.$('[data-head]').innerHTML = `<p><strong>${L('Problème', 'Puzzle')} ${this.resultats.length + 1} / ${this.n}</strong>${p.rating ? ` · ${L('difficulté', 'difficulty')} ${esc(p.rating)}` : ''} · <a href="${esc(p.url)}" target="_blank" rel="noopener">${L('voir sur Lichess ↗', 'view on Lichess ↗')}</a></p>`;
     this.board.setPosition(this.chess, {});
     this.status(L('Regarde son coup…', 'Watch their move…'));
-    this.later(() => {
-      this.chess.move(p.dernier);
-      this.dessiner(true);
-      this.status(L(`Il a joué <strong>${esc(sanFr(p.dernier.san))}</strong>. À toi : trouve le meilleur coup.`, `They played <strong>${esc(sanFr(p.dernier.san))}</strong>. Your turn: find the best move.`), 'player');
-      this.lancerChrono();
-    }, 700);
+    this.later(() => this.jouerSonCoup(c), 700);
+  }
+
+  // Le coup adverse du problème, rejoué une seule fois (après 700 ms, ou tout de suite si on demande la solution).
+  jouerSonCoup(c) {
+    if (c !== this.cur || c.pret) return;
+    c.pret = true;
+    const p = this.p;
+    this.$('[data-solution]').disabled = false;
+    this.chess.move(p.dernier);
+    if (c.fini) return;
+    this.dessiner(true);
+    this.status(L(`Il a joué <strong>${esc(sanFr(p.dernier.san))}</strong>. À toi : trouve le meilleur coup.`, `They played <strong>${esc(sanFr(p.dernier.san))}</strong>. Your turn: find the best move.`), 'player');
+    this.lancerChrono();
   }
 
   // ---------- Chrono (option de la routine) ----------
@@ -225,6 +239,7 @@ export class PuzzleRunner {
     if (!c || c.fini) return;
     c.vu = true;
     c.fini = true;
+    if (!c.pret) this.jouerSonCoup(c);
     this.arreterChrono();
     this.$('[data-solution]').hidden = true;
     const sans = [];

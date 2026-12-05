@@ -24,8 +24,9 @@ export const THEMES = ['hangingPiece', 'mateIn1', 'mateIn2', 'mateIn3', 'backRan
 const PARCOURS = new Set(['hangingPiece', 'mateIn1', 'backRankMate', 'fork', 'pin', 'skewer', 'mateIn2']);
 // Tranches de difficulté = paramètre `difficulty` de l'API Lichess (sans compte : relatif à 1500).
 export const TRANCHES = [['easiest', 400, 950], ['easier', 950, 1300], ['normal', 1300, 1650], ['harder', 1650, 1950], ['hardest', 1950, 2400]];
-const PAR_TRANCHE = 25;
-const PAR_TRANCHE_PARCOURS = 80;
+// 2026-12-05 : 25 → 100 par tranche (avec 25, la tranche était épuisée en 2 ou 3 jours de routine).
+const PAR_TRANCHE = 100;
+const PAR_TRANCHE_PARCOURS = 200;
 
 const quota = (t, tranche) => (tranche === 'easiest' && PARCOURS.has(t) ? PAR_TRANCHE_PARCOURS : PAR_TRANCHE);
 const tranche = (r) => TRANCHES.find(([, a, b]) => r >= a && r < b)?.[0] || null;

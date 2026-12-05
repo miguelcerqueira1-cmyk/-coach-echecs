@@ -19,6 +19,9 @@ export const NIVEAUX = [
   { id: 'easiest', nom: L('Très facile (≈ 700–850)', 'Very easy (≈ 700–850)') },
   { id: 'easier', nom: L('Facile (≈ 950–1250)', 'Easy (≈ 950–1250)') },
   { id: 'normal', nom: L('Moyen (≈ 1500)', 'Medium (≈ 1500)') },
+  // 2026-12-05 : les joueurs au-dessus de 1400 peuvent monter (mêmes 5 niveaux que le parcours).
+  { id: 'harder', nom: L('Difficile (≈ 1650–1950)', 'Hard (≈ 1650–1950)') },
+  { id: 'hardest', nom: L('Très difficile (≈ 1950 et plus)', 'Very hard (≈ 1950 and up)') },
 ];
 // Chrono par problème (secondes, 0 = sans chrono) : s'entraîner à trouver vite, sans tout calculer.
 export const CHRONOS = [0, 30, 15];
@@ -104,7 +107,7 @@ export function pourquoiRoutine(p) {
 // - « je perds au temps » donne TOUJOURS un bloc vitesse (Rush dans l'appli si on ne joue pas en ligne) ;
 // - la partie suit la cadence choisie (Rapide ≈ 25 min, Blitz ≈ 10 min, Bullet ≈ 5 min, ordinateur ≈ 15 min).
 export const DUREES = {
-  tactique: { min: 2, max: 15 }, // ≈ 1,5 min par problème, 10 problèmes au plus
+  tactique: { min: 3, max: 15 }, // ≈ 1,5 min par problème : 2 au moins (audit du 2026-12-05), 10 au plus
   theorie: { min: 3, max: 20 }, // une leçon puis la révision ; 30 min au plus pour « préparer un tournoi »
   piege: { min: 3, max: 8 },
   finale: { min: 3, max: 10 },
@@ -152,7 +155,8 @@ function blocsSurMesure(date, p) {
   const parts = [];
   let pris = 0;
   for (const c of cands) {
-    const m = c.fixe || DUREES[c.id].min;
+    // Très peu de temps (moins de 10 min) : 2 min de problèmes suffisent pour garder le bloc.
+    const m = c.fixe || (c.id === 'tactique' && T < 10 ? 2 : DUREES[c.id].min);
     if (pris + m > T) continue;
     parts.push({ ...c, min: m });
     pris += m;
@@ -193,7 +197,7 @@ function blocsSurMesure(date, p) {
   return parts.sort((a, b) => ordre.indexOf(a.id) - ordre.indexOf(b.id)).map((x) => {
     const tag = x.besoin ? { besoin: true } : {};
     if (x.id === 'tactique') {
-      const n = Math.min(10, Math.max(1, Math.round(x.min / 1.5)));
+      const n = Math.min(10, Math.max(2, Math.round(x.min / 1.5)));
       return { id: 'tactique', titre: L(`${n} problème${n > 1 ? 's' : ''} « ${theme.nom} »`, `${n} “${theme.nom}” puzzle${n > 1 ? 's' : ''}`), min: x.min, texte: besoin('pieces') ? L('Pour ne plus oublier de pièces. Avant de jouer : qu’a changé le dernier coup adverse ?', 'So you stop forgetting pieces. Before moving: what did the opponent’s last move change?') : L(`${n} problème(s), ici dans l’appli (chrono au choix).`, `${n} puzzle(s), here in the app (optional timer).`), action: 'problemes', n, theme, lien: { url: theme.url, label: L('ou sur Lichess', 'or on Lichess') }, ...tag };
     }
     if (x.id === 'theorie') return { id: 'theorie', titre: L('1 leçon', '1 lesson'), min: x.min, texte: x.min >= 10 ? L('Une nouvelle variante de tes ouvertures, puis la révision de celles déjà apprises.', 'A new line from your openings, then a review of the ones already learned.') : L('Une nouvelle variante de tes ouvertures (ou la révision d’une variante déjà apprise).', 'A new line from your openings (or a review of one already learned).'), action: 'theorie', ...tag };

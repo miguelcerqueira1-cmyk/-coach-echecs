@@ -50,10 +50,11 @@ function miniPlateau(uci) {
 }
 // Niveau approximatif → difficulté des problèmes de la routine (NIVEAUX de routine-core.js).
 export const COTES = [
-  { id: 'moins1000', niveau: 'easiest', classement: 800, nom: L('Moins de 1000', 'Under 1000') },
-  { id: '1000-1400', niveau: 'easier', classement: 1200, nom: '1000 – 1400' },
-  { id: 'plus1400', niveau: 'normal', classement: 1500, nom: L('Plus de 1400', 'Over 1400') },
-  { id: 'inconnu', niveau: 'easiest', classement: 800, nom: L('Je ne sais pas', 'I don’t know') },
+// finale : niveau de départ des mats (niveaux-core) ; ordi : niveau de l'ordinateur (Facile 1 / Moyen 3 / Difficile 4).
+  { id: 'moins1000', niveau: 'easiest', classement: 800, finale: 'facile', ordi: 1, nom: L('Moins de 1000', 'Under 1000') },
+  { id: '1000-1400', niveau: 'easier', classement: 1200, finale: 'moyen', ordi: 3, nom: '1000 – 1400' },
+  { id: 'plus1400', niveau: 'normal', classement: 1500, finale: 'difficile', ordi: 4, nom: L('Plus de 1400', 'Over 1400') },
+  { id: 'inconnu', niveau: 'easiest', classement: 800, finale: 'facile', ordi: 1, nom: L('Je ne sais pas', 'I don’t know') },
 ];
 
 // Conseiller (« Je ne sais pas quoi jouer ») : 3 questions → une proposition par situation.
@@ -328,6 +329,13 @@ export class ChoixPage {
           // Le même niveau pour tous les problèmes : parcours débutant et problèmes par thème.
           ecrireNiveau('problemes', cote.niveau);
           ecrireProblemes(partirDe(lireProblemes(), cote.classement));
+          // … et le même point de départ pour les mats et la partie contre l'ordinateur (audit du 2026-12-05).
+          ecrireNiveau('finales', cote.finale);
+          try {
+            const k = 'coach-echecs:entrainement';
+            const pr = JSON.parse(localStorage.getItem(k) || '{}') || {};
+            localStorage.setItem(k, JSON.stringify({ ...pr, sfNiveau: String(cote.ordi) }));
+          } catch { /* stockage bloqué : niveaux par défaut */ }
           // Débutant (moins de 1000 ou « je ne sais pas », ou « apprendre les bases » sauf au-dessus de 1400) : le parcours
           // débutant est proposé d'office.
           if (pourDebutant(this.profil.cote) || (this.profil.objectif === 'bases' && this.profil.cote !== 'plus1400')) { ecrireParcours({ ...lireParcours(), propose: true }); this.debutant = true; saveSettings({ ...loadSettings(), level: 'debutant' }); }
