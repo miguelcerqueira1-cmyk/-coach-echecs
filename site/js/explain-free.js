@@ -58,7 +58,7 @@ function cpFor(scoreWhite, color) {
   return color === 'w' ? v : -v;
 }
 
-function raisonsDuCoup(fenAvant, m) {
+export function raisonsDuCoup(fenAvant, m) {
   const r = [];
   const after = new Chess(fenAvant);
   after.move(m.san);

@@ -117,6 +117,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   pas encore rejoué d'abord (`lancerPiege`, `prefs.pVus`) ; partie contre l'ordinateur finie → bloc de la routine coché
   tout seul (`partieFinie`, `onFin` de `StockfishGameRunner`) ; routine finie → écran « Bravo ! Envie de plus ? » au
   bout de 2,5 s (on peut rejouer de là) ; sinon bouton « Étape suivante ▶ ».
+- **5 déc. — partie contre l'ordinateur ludique** : après chacun de mes coups, bulle « Meilleur coup ★ / Bon coup ✔ /
+  Imprécision ?! / Erreur ✘ / Gaffe ✘✘ » + pourquoi + « Mieux : X » (`js/coup-partie-core.js` : calculs Stockfish
+  pleine force avant / après, `verdict-core`, meilleure réponse adverse décrite par chess.js ; raison d'un bon coup =
+  `explain-free` `raisonsDuCoup`) ; fin de partie : bilan des coups + « Revoir mes erreurs ».
 - **3 déc. — Mes progrès** (Profil, maquette https://claude.ai/artifact/KDebM7WBQcb3bbChLFRKJ9) : « Ta semaine » + onglets
   Problèmes / Ouvertures / Parties / Vitesse / Régularité (courbe, record, palier, badges) ; `progres-core.js` /
   `progres.js`, journal `suivi-v1` (problèmes, leçons, parties, victoires) ; tous les problèmes (routine comprise)

@@ -7,6 +7,7 @@ import { sanFr, barreAvantage, whitePovScore } from './analysis.js';
 import { niveauSF, nomSimple, NIVEAUX_SIMPLES, finDePartie, pourMoi, lire, ecrire, noterPartie, niveauConseille, pgnPartie } from './partie-stockfish-core.js';
 import { langue } from './i18n.js';
 import { noter as noterSuivi } from './progres-core.js';
+import { expliquerCoup, bilanCoups } from './coup-partie-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -45,6 +46,7 @@ export class StockfishGameRunner {
           <div class="eval-barre" aria-hidden="true"><i data-sf-eval-blancs></i></div>
           <div class="eval-txt"><strong data-sf-eval-phrase>${L('Égalité', 'Equal position')}</strong><span class="eval-num" data-sf-eval-num></span></div>
         </div>
+        <div class="coup-verdict sf-coup hidden" data-sf-coup aria-live="polite"></div>
         <div class="actions">
           <button type="button" data-reprendre>↶ ${L('Reprendre mon coup', 'Take back my move')}</button>
           <button type="button" data-abandon>🏳 ${L('Abandonner', 'Resign')}</button>
@@ -88,6 +90,9 @@ export class StockfishGameRunner {
     this.fini = false;
     this.attente = false;
     this.reprises = 0;
+    this.notes = []; // verdict de chacun de mes coups (bilan de fin)
+    this.evalAvant = null;
+    this.montrerCoup(null);
     this.$('[data-feedback]').innerHTML = '';
     this.dessiner();
     if (this.chess.turn() !== this.camp) this.repondre();
@@ -107,7 +112,48 @@ export class StockfishGameRunner {
       r = await this.engine.analyze({ position: `position fen ${fen}`, movetime: 400, token: { gameId: 'partie-sf-eval', branchId: String(jeton), revision: this.chess.history().length, ply: this.chess.history().length } });
     } catch { r = null; }
     if (!this.alive || jeton !== this.jeton || this.chess.fen() !== fen || !r || r.cancelled) return;
-    this.afficherEval(barreAvantage(whitePovScore(r.info?.score, fen.split(' ')[1])));
+    const score = whitePovScore(r.info?.score, fen.split(' ')[1]);
+    // Gardé pour juger mon prochain coup (verdict : avant / après).
+    this.evalAvant = score ? { fen, score, best: r.bestmove || null } : null;
+    this.afficherEval(barreAvantage(score));
+  }
+
+  // Bulle « Bon coup ✔ / Erreur ✘… » sous l'échiquier, avec le pourquoi et le meilleur coup.
+  montrerCoup(v) {
+    const box = this.$('[data-sf-coup]');
+    if (!box) return;
+    box.className = `coup-verdict sf-coup${v ? ` cv-${v.id === 'meilleur' ? 'bon' : v.id} cv-${v.id}` : ' hidden'}`;
+    if (!v) { box.innerHTML = ''; return; }
+    box.innerHTML = `<p class="cv-t"><b>${esc(v.label)}</b> <span class="cv-coup">${esc(v.san)}${esc(v.mark || '')}</span></p>`
+      + (v.pourquoi ? `<p class="cv-p">${esc(v.pourquoi)}</p>` : '')
+      + (v.mieux ? `<p class="cv-m">${L('Mieux : ', 'Better: ')}<span class="cv-coup">${esc(v.mieux)}</span></p>` : '');
+    box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
+  }
+
+  // Après mon coup : un court calcul à pleine force de la nouvelle position → verdict (avant que l'ordinateur réponde).
+  async jugerCoup(ev, uci, jeton, fenAvant) {
+    if (this.engine?.state !== 'ready') { this.montrerCoup(null); return; }
+    const fen = this.chess.fen();
+    let r = null;
+    // Position d'avant pas encore calculée (coup joué très vite, ou moteur prêt après le début) : on la calcule d'abord.
+    if (!ev && fenAvant) {
+      try {
+        const r0 = await this.engine.analyze({ position: `position fen ${fenAvant}`, movetime: 300, token: { gameId: 'partie-sf-avant', branchId: String(jeton), revision: this.chess.history().length, ply: this.chess.history().length } });
+        const sc = r0 && !r0.cancelled ? whitePovScore(r0.info?.score, fenAvant.split(' ')[1]) : null;
+        if (sc) ev = { fen: fenAvant, score: sc, best: r0.bestmove || null };
+      } catch { ev = null; }
+      if (!this.alive || jeton !== this.jeton || this.chess.fen() !== fen) return;
+      if (!ev) { this.montrerCoup(null); return; }
+    }
+    try {
+      r = await this.engine.analyze({ position: `position fen ${fen}`, movetime: 300, token: { gameId: 'partie-sf-coup', branchId: String(jeton), revision: this.chess.history().length, ply: this.chess.history().length } });
+    } catch { r = null; }
+    if (!this.alive || jeton !== this.jeton || this.chess.fen() !== fen || !r || r.cancelled) return;
+    const apres = whitePovScore(r.info?.score, fen.split(' ')[1]);
+    const v = apres ? expliquerCoup({ fenAvant: ev.fen, uci, avant: ev.score, apres, meilleur: ev.best, reponse: r.bestmove }) : null;
+    if (v) this.notes.push({ ...v, ply: this.chess.history().length - 1, n: Math.floor((this.chess.history().length - 1) / 2) + 1 });
+    this.montrerCoup(v);
+    if (apres) this.afficherEval(barreAvantage(apres));
   }
 
   afficherEval(b) {
@@ -130,16 +176,29 @@ export class StockfishGameRunner {
 
   onMove(mv) {
     if (this.fini || this.attente || !this.alive || this.chess.turn() !== this.camp) return;
-    try { this.chess.move({ from: mv.from, to: mv.to, promotion: mv.promotion }); } catch { this.dessiner(); return; }
+    const fenAvant = this.chess.fen();
+    const ev = this.evalAvant?.fen === fenAvant ? this.evalAvant : null;
+    let m;
+    try { m = this.chess.move({ from: mv.from, to: mv.to, promotion: mv.promotion }); } catch { this.dessiner(); return; }
+    const uci = `${m.from}${m.to}${m.promotion || ''}`;
     const fin = finDePartie(this.chess);
-    if (fin) { this.terminer(fin); return; }
-    this.repondre();
+    if (fin) {
+      if (this.chess.isCheckmate()) { const v = expliquerCoup({ fenAvant, uci, avant: { type: 'mate', value: this.camp === 'w' ? 1 : -1 }, apres: { type: 'mate', value: 0 }, meilleur: uci }); if (v) { this.notes.push({ ...v, ply: this.chess.history().length - 1, n: Math.floor((this.chess.history().length - 1) / 2) + 1 }); this.montrerCoup(v); } }
+      this.terminer(fin);
+      return;
+    }
+    this.repondre({ ev, uci, fenAvant });
   }
 
-  async repondre() {
+  async repondre(juger = null) {
     const jeton = this.jeton;
     this.attente = true;
     this.dessiner();
+    if (juger) {
+      this.status(`<span class="spinner"></span> ${L('Stockfish regarde ton coup…', 'Stockfish is looking at your move…')}`, 'opponent');
+      await this.jugerCoup(juger.ev, juger.uci, jeton, juger.fenAvant);
+      if (!this.alive || jeton !== this.jeton) return;
+    }
     this.status(`<span class="spinner"></span> ${L('Stockfish réfléchit…', 'Stockfish is thinking…')}`, 'opponent');
     let r = null;
     if (this.engine?.state === 'ready') {
@@ -169,6 +228,8 @@ export class StockfishGameRunner {
     let n = 0;
     while (this.chess.history().length > this.debut && (n === 0 || this.chess.turn() !== this.camp)) { this.chess.undo(); n++; if (this.chess.turn() === this.camp) break; }
     if (!n) return;
+    this.notes = (this.notes || []).filter((x) => x.ply == null || x.ply < this.chess.history().length);
+    this.montrerCoup(null);
     this.reprises++;
     this.jeton++;
     this.dessiner();
@@ -197,11 +258,31 @@ export class StockfishGameRunner {
     const conseil = niveauConseille(data, this.niv.n);
     this.status(`${ISSUE[issue]} (${esc(fin.resultat)}, ${esc(fin.raison)})`, issue === 'v' ? 'ok' : issue === 'd' ? 'err' : '');
     this.pgn = pgnPartie(this.chess, { camp: this.camp, niveau: this.niv.n });
-    this.$('[data-feedback]').innerHTML = `<p>${L(`Ton bilan au niveau ${this.niv.n} : ${b.v} victoire(s), ${b.n} nulle(s), ${b.d} défaite(s).${conseil ? ` Bon bilan : essaie le niveau ${conseil} !` : ''}`, `Your record at level ${this.niv.n}: ${b.v} win(s), ${b.n} draw(s), ${b.d} loss(es).${conseil ? ` Good record: try level ${conseil}!` : ''}`)}</p>
+    this.$('[data-feedback]').innerHTML = `${this.bilanHtml()}<p>${L(`Ton bilan au niveau ${this.niv.n} : ${b.v} victoire(s), ${b.n} nulle(s), ${b.d} défaite(s).${conseil ? ` Bon bilan : essaie le niveau ${conseil} !` : ''}`, `Your record at level ${this.niv.n}: ${b.v} win(s), ${b.n} draw(s), ${b.d} loss(es).${conseil ? ` Good record: try level ${conseil}!` : ''}`)}</p>
       <div class="actions">${this.suite ? `<button type="button" class="primary" data-suite>${esc(this.suite.label)}</button>` : ''}<button type="button" class="${this.suite ? '' : 'primary'}" data-rejouer>↺ ${L('Rejouer', 'Play again')}</button>${this.onAnalyse ? `<button type="button" data-analyser>🔍 ${L('Analyser la partie (page Moteur)', 'Analyse the game (Engine page)')}</button>` : ''}</div>`;
     this.$('[data-rejouer]').addEventListener('click', () => this.demarrer());
     this.$('[data-suite]')?.addEventListener('click', () => { const run = this.suite.run; this.finir(); run(); });
     this.$('[data-analyser]')?.addEventListener('click', () => { const san = this.chess.history(); this.finir(); this.onAnalyse(san, this.camp, L(`ta partie contre Stockfish (niveau ${this.niv.n})`, `your game against Stockfish (level ${this.niv.n})`)); });
+  }
+
+  // Bilan de mes coups (fin de partie) : les catégories, puis mes erreurs à revoir (pourquoi + meilleur coup).
+  bilanHtml() {
+    const notes = this.notes || [];
+    if (!notes.length) return '';
+    const b = bilanCoups(notes);
+    const part = [
+      b.meilleur && L(`★ ${b.meilleur} meilleur${b.meilleur > 1 ? 's' : ''} coup${b.meilleur > 1 ? 's' : ''}`, `★ ${b.meilleur} best move${b.meilleur > 1 ? 's' : ''}`),
+      b.bon && L(`✔ ${b.bon} bon${b.bon > 1 ? 's' : ''} coup${b.bon > 1 ? 's' : ''}`, `✔ ${b.bon} good move${b.bon > 1 ? 's' : ''}`),
+      b.imprecision && L(`?! ${b.imprecision} imprécision${b.imprecision > 1 ? 's' : ''}`, `?! ${b.imprecision} inaccurac${b.imprecision > 1 ? 'ies' : 'y'}`),
+      b.erreur && L(`✘ ${b.erreur} erreur${b.erreur > 1 ? 's' : ''}`, `✘ ${b.erreur} mistake${b.erreur > 1 ? 's' : ''}`),
+      b.gaffe && L(`✘✘ ${b.gaffe} gaffe${b.gaffe > 1 ? 's' : ''}`, `✘✘ ${b.gaffe} blunder${b.gaffe > 1 ? 's' : ''}`),
+    ].filter(Boolean);
+    const fautes = notes.filter((x) => !['meilleur', 'bon'].includes(x.id));
+    const liste = fautes.map((x) => `<li><span class="cv-coup">${esc(x.n)}. ${esc(x.san)}</span> — <b>${esc(x.label)}</b>${x.pourquoi ? ` ${esc(x.pourquoi)}` : ''}${x.mieux ? ` ${L('Mieux :', 'Better:')} <span class="cv-coup">${esc(x.mieux)}</span>` : ''}</li>`).join('');
+    return `<div class="sf-bilan" data-sf-bilan>
+      <p><strong>${L('Tes coups :', 'Your moves:')}</strong> ${part.map(esc).join(' · ')}</p>
+      ${fautes.length ? `<details class="en-savoir-plus"><summary>${L(`Revoir mes erreurs (${fautes.length})`, `Review my mistakes (${fautes.length})`)}</summary><ol class="sf-fautes">${liste}</ol></details>` : `<p>${L('Partie propre : aucune erreur, bravo !', 'Clean game: no mistakes, well done!')}</p>`}
+    </div>`;
   }
 
   finir() {

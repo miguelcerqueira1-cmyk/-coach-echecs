@@ -1812,3 +1812,16 @@ dialog > .dlg-x:focus-visible { outline: 2px solid var(--accent); outline-offset
 .journee-bas { margin: 0; }
 .journee-bas, .journee-bas .muted { color: inherit; opacity: .9; }
 .journee .link-btn { color: inherit; text-decoration: underline; }
+
+/* Partie contre l'ordinateur : verdict de mon coup (bulle sous l'échiquier) et bilan de fin (2026-12-05). */
+.sf-coup { margin: .5rem 0; color: var(--text); background: var(--surface, #fff); }
+.sf-coup .cv-coup, .sf-coup .cv-p { color: var(--text); }
+.sf-coup .cv-m { color: var(--muted); }
+.sf-coup.hidden { display: none; }
+.sf-coup.cv-meilleur { border-left-color: var(--best); background: color-mix(in srgb, var(--best) 10%, var(--surface, var(--card, #fff))); }
+.sf-coup.pop { animation: sf-coup-pop .35s ease-out; }
+@keyframes sf-coup-pop { from { transform: scale(.96); opacity: .4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sf-coup.pop { animation: none; } }
+.sf-bilan { margin: 0 0 .6rem; }
+.sf-fautes { margin: .4rem 0 0; padding-left: 1.1rem; display: grid; gap: .35rem; }
+.sf-fautes .cv-coup { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }

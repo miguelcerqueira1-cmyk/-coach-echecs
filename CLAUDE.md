@@ -87,6 +87,7 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/progress.js              Progression (lignes, drills, jours, sorties, cours), maîtrise, tableau de bord
   js/quota-core.js            Formule gratuite : limites PAR JOUR (15 problèmes, 3 finales, 3 séries de Réflexes) ; écran « journée faite » dans training.js
   js/verdict-core.js          Verdict du dernier coup (Moteur) : bon coup / imprécision / erreur, qui prend l'avantage
+  js/coup-partie-core.js      Partie contre l'ordinateur : verdict + pourquoi de chacun de mes coups, bilan de fin
   js/progres-core.js / progres.js  « Mes progrès » du Profil : bilan de la semaine, courbes par catégorie, paliers, badges
   js/games.js / games-core.js Mes parties : formats, sortie de répertoire, analyse, bilan, rapport détaillé
   js/storage.js               localStorage (partie, réglages, secrets locaux)

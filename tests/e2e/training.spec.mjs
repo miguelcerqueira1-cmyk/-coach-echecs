@@ -614,14 +614,21 @@ test('Partie contre Stockfish : niveau 1, Stockfish répond, reprise du coup, ab
   await expect(page.locator('#page-entrainement [data-partie-sf] h2')).toContainText('Contre l’ordinateur — Facile');
   await expect(page.locator('#page-entrainement [data-sf-simple="1"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#page-entrainement .sf-detail')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#page-entrainement [data-sf-eval]')).not.toHaveClass(/calcul/, { timeout: 15000 });
   await move(page, 'e2e4');
   await expect(st).toContainText('Stockfish a joué', { timeout: 20000 });
+  // Mon coup est jugé (calcul Stockfish avant / après) : bulle sous l'échiquier.
+  const coup = page.locator('#page-entrainement [data-sf-coup]');
+  await expect(coup).toBeVisible();
+  await expect(coup.locator('.cv-t')).toContainText(/Meilleur coup|Bon coup|Imprécision|Erreur|Gaffe/u);
+  await expect(coup.locator('.cv-coup')).toHaveText('e4');
   // Barre d'avantage sous l'échiquier (calcul à pleine force, point de vue des Blancs).
   const evalBar = page.locator('#page-entrainement [data-sf-eval]');
   await expect(evalBar).not.toHaveClass(/calcul/, { timeout: 15000 });
   await expect(evalBar.locator('[data-sf-eval-phrase]')).toHaveText(/Égalité|avantage|gagnants/u);
   await page.click('#page-entrainement [data-reprendre]');
   await expect(st).toContainText('Coup repris');
+  await expect(page.locator('#page-entrainement [data-sf-coup]')).toBeHidden();
   await expect(page.locator('#page-entrainement [data-sq="e2"] .piece')).toHaveCount(1);
   await expect(page.locator('#page-entrainement [data-sq="e4"] .piece')).toHaveCount(0);
   page.once('dialog', (d) => d.accept());

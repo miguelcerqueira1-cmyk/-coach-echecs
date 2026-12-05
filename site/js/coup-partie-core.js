@@ -1,0 +1,68 @@
+// Partie contre l'ordinateur (retour du 2026-12-05) : après chacun de mes coups, « bon / pas bon, et pourquoi », pour
+// rendre la partie ludique ; bilan à la fin. Logique pure (testée par node:test). Rien n'est inventé :
+// - le verdict vient de deux calculs de Stockfish à pleine force (avant / après mon coup, verdict-core.js) ;
+// - le « pourquoi » d'un coup faible = la meilleure réponse adverse calculée par Stockfish, décrite par chess.js
+//   (prise, échec, mat) ; le « pourquoi » d'un bon coup = un fait chess.js sur le coup (explain-free raisonsDuCoup).
+import { Chess } from '../vendor/chess.js';
+import { verdictCoup } from './verdict-core.js';
+import { raisonsDuCoup } from './explain-free.js';
+import { sanFr } from './analysis.js';
+import { langue } from './i18n.js';
+const L = (fr, en) => (langue() === 'en' ? en : fr);
+
+const ART = () => L({ p: 'ton pion', n: 'ton Cavalier', b: 'ton Fou', r: 'ta Tour', q: 'ta Dame', k: 'ton Roi' }, { p: 'your pawn', n: 'your knight', b: 'your bishop', r: 'your rook', q: 'your queen', k: 'your king' });
+const sansBalises = (s) => String(s || '').replace(/<[^>]*>/g, '');
+const maj = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+function jouerUci(fen, uci) {
+  if (!uci || uci === '(none)') return null;
+  try { return new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch { return null; }
+}
+
+/**
+ * @param {{ fenAvant: string, uci: string, avant: object, apres: object, meilleur?: string|null, reponse?: string|null }} p
+ * avant / apres : scores Stockfish (point de vue des Blancs) avant et après mon coup ;
+ * meilleur : meilleur coup calculé avant (UCI) ; reponse : meilleure réponse adverse calculée après (UCI).
+ * @returns {{ id: 'meilleur'|'bon'|'imprecision'|'erreur'|'gaffe', label, mark, san, pourquoi, mieux } | null}
+ */
+export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, reponse = null }) {
+  const m = jouerUci(fenAvant, uci);
+  if (!m) return null;
+  const best = jouerUci(fenAvant, meilleur);
+  const v = verdictCoup({ avant, apres, joueur: m.color, joue: m.san, meilleur: best?.san || null, lang: langue() === 'en' ? 'en' : 'fr' });
+  if (!v) return null;
+  const san = sanFr(m.san);
+  if (v.id === 'bon') {
+    const r = raisonsDuCoup(fenAvant, m).map(sansBalises).filter((x) => !x.startsWith('('));
+    const estMeilleur = !best || best.san === m.san;
+    return {
+      id: estMeilleur ? 'meilleur' : 'bon',
+      label: estMeilleur ? L('Meilleur coup ★', 'Best move ★') : L('Bon coup ✔', 'Good move ✔'),
+      mark: '', san,
+      pourquoi: r.length ? L(`Ton coup ${r[0]}.`, `Your move ${r[0]}.`) : '',
+      mieux: null,
+    };
+  }
+  // Coup faible : ce que l'adversaire peut faire maintenant (sa meilleure réponse selon Stockfish).
+  const fenApres = new Chess(fenAvant);
+  fenApres.move(m.san);
+  const rep = jouerUci(fenApres.fen(), reponse);
+  let pourquoi = '';
+  if (rep) {
+    const x = sanFr(rep.san);
+    if (rep.san.endsWith('#')) pourquoi = L(`Il peut faire échec et mat : ${x}.`, `They can checkmate: ${x}.`);
+    else if (rep.captured) pourquoi = L(`Il peut répondre ${x} et prendre ${ART()[rep.captured]} en ${rep.to}.`, `They can answer ${x} and take ${ART()[rep.captured]} on ${rep.to}.`);
+    else if (rep.san.endsWith('+')) pourquoi = L(`Il peut répondre ${x}, avec échec.`, `They can answer ${x}, with check.`);
+    else pourquoi = L(`Sa meilleure réponse : ${x}.`, `Their best answer: ${x}.`);
+  }
+  pourquoi = [pourquoi, v.phrase].filter(Boolean).join(' ');
+  const icone = { imprecision: '?!', erreur: '✘', gaffe: '✘✘' }[v.id];
+  return { id: v.id, label: `${maj(v.label)} ${icone}`, mark: v.mark, san, pourquoi, mieux: best ? sanFr(best.san) : null };
+}
+
+// Bilan de la partie : nombre de coups par catégorie (meilleur, bon, imprécision, erreur, gaffe).
+export function bilanCoups(notes) {
+  const b = { meilleur: 0, bon: 0, imprecision: 0, erreur: 0, gaffe: 0 };
+  for (const n of notes || []) if (n && b[n.id] != null) b[n.id]++;
+  return b;
+}
