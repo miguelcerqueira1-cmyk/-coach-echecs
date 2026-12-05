@@ -107,6 +107,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   variante ; écran Bravo : « Envie d'une autre variante ? … dans « Apprendre » » ; problèmes de la routine sans ceux
   déjà faits (`vus`, comme le parcours) ; Réflexes anti-trash sur toutes les punitions de mes ouvertures (gratuit :
   3 séries/jour), exercices pas encore faits d'abord (`prefs.tVus`) → 3 séries différentes.
+- **5 déc. — audit des niveaux (6 profils) + chantiers G à J** : problèmes toujours au niveau demandé
+  (`PuzzleRunner.charger` : banque du niveau → API Lichess au même niveau → déjà vus du même niveau → voisins en dernier ;
+  `choisirLocal(..., voisines)`), banque portée à 100 par niveau (200 très faciles du parcours, `problemes.yml`) ;
+  « Voir la solution » attend le coup adverse (`jouerSonCoup`) ; routine en 5 niveaux ; la cote du questionnaire règle
+  aussi l'ordinateur (1 / 3 / 4) et les mats (facile / moyen / difficile) (`choix.js` `COTES`) ; routine courte :
+  2 problèmes au moins ; nom de leçon = famille + coups si le nom n'est qu'une suite de coups (`nomLecon`).
 - **3 déc. — Mes progrès** (Profil, maquette https://claude.ai/artifact/KDebM7WBQcb3bbChLFRKJ9) : « Ta semaine » + onglets
   Problèmes / Ouvertures / Parties / Vitesse / Régularité (courbe, record, palier, badges) ; `progres-core.js` /
   `progres.js`, journal `suivi-v1` (problèmes, leçons, parties, victoires) ; tous les problèmes (routine comprise)
