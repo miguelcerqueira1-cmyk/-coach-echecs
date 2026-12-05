@@ -788,16 +788,26 @@ export class TrainingPage {
     if (drill && entry[drill]) { this.lesson.go(2); this.lesson.startDrill(drill); }
   }
 
-  // Bloc « 1 piège à éviter » : un piège (ou une punition) de mes ouvertures, d'abord parmi les leçons
-  // suivies, un différent chaque jour ; coché quand la séquence est jouée jusqu'au bout.
+  // Bloc « 1 piège à éviter » : un piège (ou une punition) de mes ouvertures, JAMAIS celui d'une leçon faite
+  // aujourd'hui (retour du 2026-12-05 : c'était le même piège que dans le cours) ; d'abord ceux pas encore rejoués
+  // dans la routine (`prefs.pVus`), parmi les leçons déjà suivies de préférence ; coché quand la séquence est jouée.
   lancerPiege() {
     const cours = (this.progress || loadProgress()).cours || {};
     const ok = this.data.entries.filter((e) => this.actifs().includes(e.rep) && (e.piege || e.punition) && canOpenFiche(e.id));
     if (!ok.length) { toast(L('Pas encore de piège dans tes ouvertures : fais une leçon.', 'No trap in your openings yet: do a lesson.')); return; }
-    const vues = ok.filter((e) => cours[e.id]);
-    const liste = vues.length ? vues : ok;
-    const n = Math.floor(Date.parse(`${jour()}T12:00:00Z`) / 86400000);
+    const aujourdhui = jour();
+    const vuAujourdhui = (e) => cours[e.id]?.vue && jour(new Date(cours[e.id].vue)) === aujourdhui;
+    const autres = ok.filter((e) => !vuAujourdhui(e));
+    const pool = autres.length ? autres : ok;
+    const pVus = Array.isArray(this.prefs.pVus) ? this.prefs.pVus : [];
+    const neufs = pool.filter((e) => !pVus.includes(e.id));
+    const groupe = neufs.length ? neufs : pool;
+    const etudies = groupe.filter((e) => cours[e.id]);
+    const liste = etudies.length ? etudies : groupe;
+    const n = Math.floor(Date.parse(`${aujourdhui}T12:00:00Z`) / 86400000);
     const e = liste[n % liste.length];
+    this.prefs.pVus = [...(neufs.length ? pVus : []), e.id].slice(-200);
+    try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ }
     this.openLessonDetail(e.id, { drill: e.piege ? 'piege' : 'punition', onDrillFini: () => enregistrer(cocher(charger(), jour(), 'piege', true)) });
     this.view = null; // « Retour » ramène à la routine, pas à la liste des leçons
   }
@@ -1464,7 +1474,33 @@ export class TrainingPage {
       }) } : null,
       onDone: () => { this.drill = null; this.view = null; if (this.retourAccueil()) return; this.renderSetup(); },
       onAnalyse: this.openSan ? (san, color, label) => this.openSan(san, color, label) : null,
+      onFin: (issue) => this.partieFinie(issue),
     });
+  }
+
+  // Partie contre l'ordinateur terminée (retour du 2026-12-05) : le bloc « partie contre l'ordinateur » de la routine
+  // du jour est coché tout seul. Routine finie → après un court instant, écran « Bravo ! Envie de plus ? » (Accueil ou
+  // S'entraîner), où l'on peut rejouer ; sinon un bouton « Étape suivante » mène au prochain exercice.
+  partieFinie(issue) {
+    const data = charger();
+    const profil = profilDe(data);
+    const date = jour();
+    const bloc = profil && blocsDuJour(date, profil).blocs.find((b) => b.id === 'rapide' && b.lien?.url === '#/entrainement/jouer');
+    if (!bloc || (data.jours?.[date]?.faits || []).includes('rapide')) return null;
+    enregistrer(cocher(data, date, 'rapide', true));
+    if (this.journeeFaite()) {
+      const runner = this.drill;
+      const msg = { v: L('Victoire !', 'You won!'), n: L('Nulle.', 'Draw.'), d: L('Partie perdue, mais jouée !', 'Lost, but played!') }[issue] || '';
+      setTimeout(() => {
+        if (this.drill !== runner || !runner?.alive) return;
+        toast(L(`${msg} Ta routine du jour est faite ✔`, `${msg} Your daily routine is done ✔`));
+        runner.finir();
+        window.scrollTo(0, 0);
+      }, 2500);
+      return null;
+    }
+    const a = this.prochaineAction({ sansJournee: true });
+    return a?.run ? { suite: { label: L('Étape suivante ▶', 'Next step ▶'), run: () => a.run() } } : null;
   }
 
   // Fin d'un exercice lancé depuis « Ta prochaine étape » : retour à l'Accueil, qui montre déjà l'étape suivante ;

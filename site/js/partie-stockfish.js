@@ -16,8 +16,10 @@ export class StockfishGameRunner {
   // depart : { chess (position de départ), titre } ; onAnalyse(san, camp, label) ouvre la partie sur la page Moteur.
   // suite (premiers pas) : { label, run } → bouton « étape suivante » à la fin de la partie.
   // onNiveau(n) : niveau changé par les boutons Facile / Moyen / Difficile (gardé dans les préférences).
-  constructor({ el, engine, niveau, camp, depart, onDone, onAnalyse, suite = null, onNiveau = null }) {
+  // onFin(issue) : partie terminée (routine du jour) → { suite } éventuelle pour le bouton de fin.
+  constructor({ el, engine, niveau, camp, depart, onDone, onAnalyse, suite = null, onNiveau = null, onFin = null }) {
     this.suite = suite;
+    this.onFin = onFin;
     this.onNiveau = onNiveau;
     this.el = el;
     this.engine = engine;
@@ -184,6 +186,8 @@ export class StockfishGameRunner {
     if (issue === 'v') noterSuivi('gag');
     data = { ...data, dernier: { niveau: this.niv.n, camp: this.camp } };
     ecrire(data);
+    const fin2 = this.onFin?.(issue);
+    if (fin2?.suite) this.suite = fin2.suite;
     this.dessiner();
     if (this.chess.isCheckmate()) {
       const gagnant = this.chess.turn() === 'w' ? 'b' : 'w';

@@ -633,6 +633,34 @@ test('Partie contre Stockfish : niveau 1, Stockfish répond, reprise du coup, ab
   await expect(page.locator('[data-stockfish]')).toContainText('niv. 1 : 0-0-1');
 });
 
+test('Routine : la partie contre l’ordinateur se coche toute seule, puis « Bravo ! Envie de plus ? »', async ({ page }) => {
+  await setup(page, { routine: { temps: 30, horsLigne: true, sites: [], cadences: [], objectif: 'points', besoins: ['pieces'] } });
+  await page.goto('./#/entrainement');
+  await engineReady(page);
+  const dimanche = new Date().getDay() === 0; // dimanche : la leçon seule, pas de partie
+  test.skip(dimanche, 'routine du dimanche : leçon seule');
+  // Tout est fait sauf la partie.
+  await page.evaluate(async () => {
+    const m = await import('./js/routine-core.js');
+    let d = m.charger();
+    const date = m.jour();
+    for (const b of m.blocsDuJour(date, m.profilDe(d)).blocs) if (b.id !== 'rapide') d = m.cocher(d, date, b.id, true);
+    m.enregistrer(d);
+  });
+  await page.goto('./#/entrainement/jouer');
+  const st = page.locator('#page-entrainement [data-status]');
+  await expect(st).toContainText('À toi de jouer', { timeout: 20000 });
+  page.once('dialog', (d) => d.accept());
+  await page.click('#page-entrainement [data-abandon]');
+  await expect(st).toContainText('Défaite');
+  // Après un court instant : la page « Bravo ! Envie de plus ? », d'où l'on peut rejouer.
+  const j = page.locator('#page-entrainement [data-journee]').first();
+  await expect(j).toContainText('Envie de plus', { timeout: 8000 });
+  await expect(j.locator('[data-journee="ordi"]')).toBeVisible();
+  const faits = await page.evaluate(async () => { const m = await import('./js/routine-core.js'); return m.charger().jours[m.jour()].faits; });
+  expect(faits).toContain('rapide');
+});
+
 test('1 clic : état et « Apprendre » depuis le Répertoire, bouton « Continuer » de l’Entraînement', async ({ page }) => {
   await setup(page, { prefs: { rep: 'gd', source: 'fiches' }, routine: null }); // sans routine : l'ancien « Continuer »
   await page.goto('./#/repertoire');

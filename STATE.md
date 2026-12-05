@@ -113,6 +113,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   « Voir la solution » attend le coup adverse (`jouerSonCoup`) ; routine en 5 niveaux ; la cote du questionnaire règle
   aussi l'ordinateur (1 / 3 / 4) et les mats (facile / moyen / difficile) (`choix.js` `COTES`) ; routine courte :
   2 problèmes au moins ; nom de leçon = famille + coups si le nom n'est qu'une suite de coups (`nomLecon`).
+- **5 déc. — retours (suite)** : « 1 piège à éviter » de la routine jamais celui d'une leçon faite aujourd'hui, et
+  pas encore rejoué d'abord (`lancerPiege`, `prefs.pVus`) ; partie contre l'ordinateur finie → bloc de la routine coché
+  tout seul (`partieFinie`, `onFin` de `StockfishGameRunner`) ; routine finie → écran « Bravo ! Envie de plus ? » au
+  bout de 2,5 s (on peut rejouer de là) ; sinon bouton « Étape suivante ▶ ».
 - **3 déc. — Mes progrès** (Profil, maquette https://claude.ai/artifact/KDebM7WBQcb3bbChLFRKJ9) : « Ta semaine » + onglets
   Problèmes / Ouvertures / Parties / Vitesse / Régularité (courbe, record, palier, badges) ; `progres-core.js` /
   `progres.js`, journal `suivi-v1` (problèmes, leçons, parties, victoires) ; tous les problèmes (routine comprise)
