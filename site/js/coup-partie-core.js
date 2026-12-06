@@ -5,7 +5,7 @@
 //   (prise, échec, mat) ; le « pourquoi » d'un bon coup = un fait chess.js sur le coup (explain-free raisonsDuCoup).
 import { Chess } from '../vendor/chess.js';
 import { verdictCoup } from './verdict-core.js';
-import { raisonsDuCoup } from './explain-free.js';
+import { raisonsDuCoup, cibles, piecesEnDanger } from './explain-free.js';
 import { sanFr } from './analysis.js';
 import { langue } from './i18n.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -50,11 +50,24 @@ export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, re
   const rep = jouerUci(fenApres.fen(), reponse);
   let pourquoi = '';
   if (rep) {
+    // Ce que la réponse fait concrètement (faits chess.js sur la position après la réponse).
     const x = sanFr(rep.san);
-    if (rep.san.endsWith('#')) pourquoi = L(`Il peut faire échec et mat : ${x}.`, `They can checkmate: ${x}.`);
-    else if (rep.captured) pourquoi = L(`Il peut répondre ${x} et prendre ${ART()[rep.captured]} en ${rep.to}.`, `They can answer ${x} and take ${ART()[rep.captured]} on ${rep.to}.`);
-    else if (rep.san.endsWith('+')) pourquoi = L(`Il peut répondre ${x}, avec échec.`, `They can answer ${x}, with check.`);
-    else pourquoi = L(`Sa meilleure réponse : ${x}.`, `Their best answer: ${x}.`);
+    const apresRep = new Chess(fenApres.fen());
+    apresRep.move(rep.san);
+    const fenRep = apresRep.fen();
+    const ou = (p) => `${ART()[p.type]} ${L('en', 'on')} ${p.square}`;
+    const visees = cibles(fenRep, rep.to).filter((p) => p.type !== 'k');
+    const enPrise = piecesEnDanger(fenRep, m.color);
+    if (rep.san.endsWith('#')) pourquoi = L(`L’ordinateur peut faire échec et mat : ${x}.`, `The computer can checkmate: ${x}.`);
+    else if (rep.captured) {
+      const reprise = apresRep.attackers(rep.to, m.color).length > 0;
+      pourquoi = reprise
+        ? L(`L’ordinateur peut répondre ${x} et prendre ${ART()[rep.captured]} en ${rep.to}.`, `The computer can answer ${x} and take ${ART()[rep.captured]} on ${rep.to}.`)
+        : L(`L’ordinateur peut répondre ${x} et prendre ${ART()[rep.captured]} en ${rep.to}, sans que tu puisses reprendre.`, `The computer can answer ${x} and take ${ART()[rep.captured]} on ${rep.to}, and you cannot take back.`);
+    } else if (rep.san.endsWith('+')) pourquoi = L(`L’ordinateur peut répondre ${x}, avec échec.`, `The computer can answer ${x}, with check.`);
+    else if (visees.length) pourquoi = L(`L’ordinateur peut répondre ${x}, qui attaque ${ou(visees[0])}.`, `The computer can answer ${x}, attacking ${ou(visees[0])}.`);
+    else if (enPrise.length) pourquoi = L(`Après sa réponse ${x}, ${ou(enPrise[0])} est ${'rq'.includes(enPrise[0].type) ? 'attaquée et mal protégée' : 'attaqué et mal protégé'}.`, `After its answer ${x}, ${ou(enPrise[0])} is attacked and poorly protected.`);
+    else pourquoi = L(`La meilleure réponse de l’ordinateur : ${x}.`, `The computer’s best answer: ${x}.`);
   }
   pourquoi = [pourquoi, v.phrase].filter(Boolean).join(' ');
   const icone = { imprecision: '?!', erreur: '✘', gaffe: '✘✘' }[v.id];

@@ -24,7 +24,7 @@ export function indicesNiveau1(advice, threat, color) {
   else if (m.san.startsWith('O-O')) out.push(L('Pense à la <strong>sécurité de ton Roi</strong>.', 'Think about your <strong>king’s safety</strong>.'));
   else if (threat && menaceSerieuse(advice, threat, color) && threat.move.to === m.from) {
     out.push(L('Une de tes pièces est <strong>menacée</strong> : occupe-toi-en.', 'One of your pieces is <strong>threatened</strong>: deal with it.'));
-  } else if (m.promotion) out.push(L('Un pion peut aller à <strong>promotion</strong>.', 'A pawn can <strong>promote</strong>.'));
+  } else if (m.promotion) out.push(L('Un pion peut aller sur la dernière rangée et être <strong>promu</strong>.', 'A pawn can reach the last rank and <strong>promote</strong>.'));
   else {
     const danger = piecesEnDanger(advice.fen, color === 'w' ? 'b' : 'w');
     if (danger.length) out.push(L('Une pièce adverse est <strong>mal protégée</strong>.', 'An enemy piece is <strong>poorly protected</strong>.'));

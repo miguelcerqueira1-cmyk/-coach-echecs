@@ -41,7 +41,7 @@ export function piecesEnDanger(fen, color) {
 }
 
 // Pièces adverses (hors pions) attaquées par la pièce arrivée en `square`.
-function cibles(fen, square) {
+export function cibles(fen, square) {
   const c = new Chess(fen);
   const me = c.get(square);
   if (!me) return [];
@@ -69,10 +69,10 @@ export function raisonsDuCoup(fenAvant, m) {
     const repris = after.attackers(m.to, other(m.color)).length > 0;
     const gain = VALUE[m.captured] - (repris ? VALUE[m.piece] : 0);
     r.push(`${L('prend', 'takes')} ${ART[m.captured]}${EN_}${m.to}${repris
-      ? (gain > 0 ? L(', même si la pièce peut être reprise (bilan matériel favorable)', ', even if the piece can be taken back (favourable material balance)') : L(', avec reprise possible : c’est un échange', ', it can be taken back: it is a trade'))
-      : L(', <strong>sans reprise possible</strong>', ', <strong>with no recapture possible</strong>')}`);
+      ? (gain > 0 ? L(', et gagne du matériel même si la pièce est reprise', ', and wins material even if the piece is taken back') : L(' : la pièce peut être reprise, c’est un échange', ': the piece can be taken back, it is a trade'))
+      : L(', et la pièce <strong>ne peut pas être reprise</strong>', ', and the piece <strong>cannot be taken back</strong>')}`);
   }
-  if (m.san.endsWith('+')) r.push(L('donne échec : l’adversaire doit d’abord parer', 'gives check: the opponent must deal with it first'));
+  if (m.san.endsWith('+')) r.push(L('donne échec : l’adversaire doit d’abord protéger son Roi', 'gives check: the opponent must first protect their king'));
   if (m.promotion) r.push(L(`promeut le pion en ${NAME[m.promotion]}`, `promotes the pawn to a ${NAME[m.promotion]}`));
   const home = m.color === 'w' ? '1' : '8';
   if ('nb'.includes(m.piece) && m.from[1] === home) r.push(L('développe une pièce mineure', 'develops a minor piece'));
@@ -81,7 +81,7 @@ export function raisonsDuCoup(fenAvant, m) {
   if (t.length) r.push(`${L('attaque', 'attacks')} ${plural(t, pieceAt)}`);
   // Sécurité de la pièce jouée.
   const danger = piecesEnDanger(fenApres, m.color).find((p) => p.square === m.to);
-  if (danger && !m.captured) r.push(L(`(la pièce en ${m.to} peut être attaquée : le moteur a jugé ce risque acceptable)`, `(the piece on ${m.to} can be attacked: the engine judged this risk acceptable)`));
+  if (danger && !m.captured) r.push(L(`(la pièce en ${m.to} reste attaquée, mais le calcul du moteur montre que ce n’est pas un problème)`, `(the piece on ${m.to} is still attacked, but the engine’s calculation shows it is not a problem)`));
   return r;
 }
 
@@ -145,7 +145,7 @@ export function explicationGratuite({ game, advice, threat, deviation, masquer =
       const cur = cpFor(advice.scoreWhite, color);
       const thr = cpFor(threat.scoreWhite, color);
       const swing = cur != null && thr != null ? cur - thr : null;
-      let t = L(`Si l’adversaire pouvait rejouer maintenant, le moteur jouerait ${mv(threat.san)} (${esc(threat.description)})`, `If the opponent could move again now, the engine would play ${mv(threat.san)} (${esc(threat.description)})`);
+      let t = L(`Si c’était encore à l’adversaire de jouer, il jouerait ${mv(threat.san)} (${esc(threat.description)})`, `If it were the opponent’s turn again, they would play ${mv(threat.san)} (${esc(threat.description)})`);
       if (threat.move.captured) t += L(`, qui prendrait ${ART[threat.move.captured]} en ${threat.move.to}`, `, which would take ${ART[threat.move.captured]} on ${threat.move.to}`);
       if (swing != null && swing >= 100) t += L(` : <strong>menace sérieuse</strong> (environ ${VIRG((swing / 100).toFixed(1))} pion${swing >= 200 ? 's' : ''} d’écart)`, `: <strong>serious threat</strong> (about ${VIRG((swing / 100).toFixed(1))} pawn${swing >= 200 ? 's' : ''} difference)`);
       else if (swing != null) t += L(' : pas de menace immédiate importante', ': no important immediate threat');
@@ -154,8 +154,8 @@ export function explicationGratuite({ game, advice, threat, deviation, masquer =
       m.push(L('Tu es en échec : il faut d’abord le parer.', 'You are in check: deal with it first.'));
     }
     const danger = piecesEnDanger(fen, color);
-    if (danger.length) m.push(L(`Pièces actuellement attaquées et insuffisamment protégées : ${plural(danger, pieceAt)}.`, `Pieces currently attacked and not sufficiently protected: ${plural(danger, pieceAt)}.`));
-    if (!m.length) m.push(L('Aucune pièce en prise et pas de menace détectée.', 'No hanging piece and no threat detected.'));
+    if (danger.length) m.push(L(`Tes pièces attaquées et mal protégées : ${plural(danger, pieceAt)}.`, `Your pieces that are attacked and poorly protected: ${plural(danger, pieceAt)}.`));
+    if (!m.length) m.push(L('Aucune de tes pièces n’est en prise et aucune menace n’est détectée.', 'None of your pieces is hanging and no threat is detected.'));
     sections.push({ titre: L('Menace à surveiller', 'Threat to watch'), html: m.join(' ') });
 
     // 4. Plan (faits vérifiables + suite calculée)
@@ -175,7 +175,7 @@ export function explicationGratuite({ game, advice, threat, deviation, masquer =
     sections.push({
       titre: L('À surveiller', 'To watch'),
       html: danger.length
-        ? L(`Tes pièces attaquées et insuffisamment protégées : ${plural(danger, pieceAt)}.`, `Your pieces attacked and not sufficiently protected: ${plural(danger, pieceAt)}.`)
+        ? L(`Tes pièces attaquées et mal protégées : ${plural(danger, pieceAt)}.`, `Your pieces that are attacked and poorly protected: ${plural(danger, pieceAt)}.`)
         : L('Aucune de tes pièces n’est en prise pour l’instant.', 'None of your pieces is hanging for now.'),
     });
   }
