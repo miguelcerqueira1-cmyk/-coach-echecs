@@ -77,9 +77,13 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 
 ## Prochaines étapes possibles (à décider avec elle)
 
-- **Demandés le 6 déc.** : (1) revue du design avec les skills `design-direction` et `ux-mobile-chess` (maquette
-  d'abord) ; (2) relecture de tous les textes d'explication avec `chess-pedagogy` (clairs pour débutants et
-  intermédiaires) ; explication sous l'échiquier sur téléphone : elle n'est pas gênée, proposition à faire.
+- **En cours (6 déc.)** : retouches design, maquette https://claude.ai/artifact/QDZmUegibd7U6faPdVwUqQ
+  (`docs/maquettes/design-retouches.html` : 1 même en-tête partout, 2 routine sans cadres empilés, 3 « Ta semaine »
+  à plat, 4 coordonnées de l'échiquier lisibles, 5 boutons courts) → attendre son choix des numéros. Ensuite :
+  relecture de tous les textes avec `chess-pedagogy` (ordre : interface, puis fiches répertoire par répertoire en
+  commençant par ses ouvertures).
+- Fait le 6 déc. (après les corrections) : leçon simple, la phrase du coup juste sous l'échiquier après « Bien vu ! » ;
+  Accueil « Le problème du jour » (page titrée « Problème du jour », lien `#/defi/<id>/p/jour`, suivants `/suite`).
 
 - Petits défis courts (côté ludique) ; refaire un « tour en nouveau client » après ses retours (audit des niveaux
   fait le 5 déc. ; l'appel à Lichess quand la banque d'un niveau est épuisée reste à vérifier sur le site en ligne).
