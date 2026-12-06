@@ -29,7 +29,7 @@ export default [
   {
     id: 'sic-taimanov-anglaise', rep: 'sicilienne', famille: 'Sicilienne ouverte (Taimanov)', nom: 'Attaque anglaise 6.Fe3 a6 7.Dd2', badge: 'theorie',
     ligne: '1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nc6 5. Nc3 Qc7 6. Be3 a6 7. Qd2 Nf6 8. O-O-O Bb4 9. f3 Ne5 10. Nb3 b5',
-    plan: 'Les Blancs roquent du grand côté et poussent g4-g5 : contre-attaquer vite sur l’aile dame avec …b5, …Fb7, …Cc4 et la colonne c. Le Fou b4 cloue le Cavalier c3 et ralentit e4.',
+    plan: 'Les Blancs roquent du grand côté et poussent g4-g5 : contre-attaquer vite sur l’aile dame avec …b5, …Fb7, …Cc4 et la colonne c. Le Fou b4 cloue le Cavalier c3, qui défend e4 : le pion e4 devient plus fragile.',
     structure: 'Roques opposés : course à l’attaque ; chaque temps compte.',
     punition: null,
     piege: {

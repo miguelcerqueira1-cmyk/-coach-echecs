@@ -166,9 +166,9 @@ export class LessonView {
         <h2>${esc(e.nom)}</h2>
         <p class="lesson-official">${L('Nom officiel : ', 'Official name: ')}<strong>${esc(finalName)}</strong><br><span class="muted tiny">${langue() === 'en' ? `${esc(e.ecoNom)} ` : ''}(${L('code', 'code')} ${esc(e.eco)})</span></p>
         ${langue() === 'en' || !e.ecoNom ? '' : `<details class="en-savoir-plus lesson-nom-en"><summary>Nom en anglais</summary><p class="small">${esc(e.ecoNom)} <span class="muted tiny">(c’est sous ce nom qu’on la trouve sur Lichess, Chess.com et dans les vidéos)</span></p></details>`}
-        <h3>${L('L’idée', 'The idea')}</h3><p>${esc(e.plan)}</p>
+        <h3>${L('L’idée', 'The idea')}</h3><p>${texteSimple(e.plan)}</p>
         <details class="en-savoir-plus"><summary>${L('En savoir plus', 'Learn more')}</summary>
-        <h3>${L('La structure', 'The structure')}</h3><p>${esc(e.structure)}</p>
+        <h3>${L('La structure', 'The structure')}</h3><p>${texteSimple(e.structure)}</p>
         <p class="muted small">${L(`La position finale de la ligne est affichée. Étape suivante : la ligne coup par coup (${this.steps.length} coups, Blancs et Noirs), avec le nom de l’ouverture qui se précise à chaque coup${this.steps.length > this.nFiche ? ` (les ${this.nFiche} de la fiche, puis la suite conseillée par Stockfish jusqu’au ${Math.ceil(this.steps.length / 2)}e coup)` : ''}.`, `The final position of the line is shown. Next step: the ${this.steps.length} half-moves, one by one, with the opening name getting more precise at each move${this.steps.length > this.nFiche ? ` (the ${this.nFiche} of the line, then the continuation recommended by Stockfish up to move ${Math.ceil(this.steps.length / 2)})` : ''}.`)}</p>
         </details>
         <p class="small" data-lesson-mode="${this.passe}">${this.passe === 'detail'

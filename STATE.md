@@ -85,7 +85,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   « Leçon détaillée », « Activer le rappel », « Ma progression »).
 - **En cours : relecture des textes** (`chess-pedagogy`). Fait (6 déc.) : partie contre l'ordinateur, la réponse
   adverse est décrite (ce qu'elle prend / attaque, reprise possible ou non : faits chess.js) ; tournures simplifiées
-  d'explain-free et hints. Suite : fiches répertoire par répertoire (demander ses ouvertures choisies).
+  d'explain-free et hints ; lexique « mots simples » +15 mots (aile Dame, rupture, paire de Fous, pion isolé…), appliqué
+  aussi au plan / à la structure des fiches. Fiches relues et corrigées (FR + EN) : italienne, londres, ck, sicilienne,
+  francaise, scandinave. Suite : les 23 autres répertoires (vérifier chaque affirmation sur la position, chess.js /
+  probe-line).
 - Fait le 6 déc. (après les corrections) : leçon simple, la phrase du coup juste sous l'échiquier après « Bien vu ! » ;
   Accueil « Le problème du jour » (page titrée « Problème du jour », lien `#/defi/<id>/p/jour`, suivants `/suite`).
 

@@ -24,6 +24,7 @@ import { couleurDe } from '../data/repertoires/meta.js';
 import { partager, lienDuDefi, texteDuDefi, afficherResultat } from './partage.js';
 import { langue, pl } from './i18n.js';
 import { nomFr } from './lesson-core.js';
+import { texteSimple } from './lexique.js';
 
 // Phrases en français ou en anglais selon la langue de l'interface.
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -498,7 +499,7 @@ export class RepertoirePage {
       <td data-label="Séquence" data-l="${L('Séquence', 'Moves')}" class="line">${esc(sanLine(e.san))}</td>
       <td data-label="Évaluation" data-l="${L('Évaluation', 'Evaluation')}">${this.evalCell(e, live)}</td>
       <td data-label="Statistiques" data-l="${L('Statistiques', 'Statistics')}">${this.statsCell(live, e)}</td>
-      <td data-label="Plan & structure" data-l="${L('Plan & structure', 'Plan & structure')}"><p class="small">${esc(e.plan)}</p><p class="small"><strong>${L('Structure :', 'Structure:')}</strong> ${esc(e.structure)}</p></td>
+      <td data-label="Plan & structure" data-l="${L('Plan & structure', 'Plan & structure')}"><p class="small">${texteSimple(e.plan)}</p><p class="small"><strong>${L('Structure :', 'Structure:')}</strong> ${texteSimple(e.structure)}</p></td>
       <td data-label="Punition tactique" data-l="${L('Punition tactique', 'Tactical punishment')}">${this.claimCell(e, 'punition', v?.punition, color)}</td>
       <td data-label="Piège à éviter" data-l="${L('Piège à éviter', 'Trap to avoid')}">${this.claimCell(e, 'piege', v?.piege, color)}</td>
       <td data-label="Cases & pièces" data-l="${L('Cases & pièces', 'Squares & pieces')}" class="small"><p><strong>${L('Cases clés :', 'Key squares:')}</strong> ${esc(e.cases)}</p><p><strong>${L('À échanger :', 'To trade:')}</strong> ${esc(e.echanger)}</p><p><strong>${L('À conserver :', 'To keep:')}</strong> ${esc(e.conserver)}</p></td>

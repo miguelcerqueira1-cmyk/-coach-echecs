@@ -64,7 +64,7 @@ export default [
       minCp: 80,
     },
     piege: null,
-    cases: 'f7 (cible), d5 (Cavalier cloué), e5 (avant-poste du Cavalier blanc)',
+    cases: 'f7 (cible au 4e coup), e5 (case centrale du Cavalier blanc), a5 (Cavalier noir loin du centre)',
     echanger: 'Rien : garder le pion de plus et finir le développement',
     conserver: 'Le pion d5/c6 gagné, le Cavalier actif en e5',
     video: { recherche: 'Two Knights Defense 4.Ng5 Polerio defense Na5', url: null,
@@ -81,7 +81,7 @@ export default [
     punition: null,
     piege: null,
     cases: 'e-colonne (clouage), e6, d4 (pion à récupérer)',
-    echanger: 'Le Fou c4 contre la Dame/le pion d5 dans la ligne forcée',
+    echanger: 'Le Fou c4 contre le pion d5 (7.Fxd5) : la Dame noire qui reprend devient une cible pour Cc3',
     conserver: 'Tour e1 sur la colonne ouverte',
     video: { recherche: 'Two Knights Defense 4.d4 Modern attack', url: null,
       liens: [
@@ -235,7 +235,7 @@ export default [
       texte: 'Le pion e5 est défendu par le pion d6 : Cxe5 ? perd le Cavalier contre un pion.',
     },
     cases: 'd4, f7, b7',
-    echanger: 'Le Cavalier d4 contre un Cavalier qui vient en d4',
+    echanger: 'Rien de forcé : développer vite et garder le centre',
     conserver: 'Le pion e4',
     video: { recherche: 'Philidor Defense for White 3.d4', url: null,
       liens: [
@@ -269,7 +269,7 @@ export default [
     id: 'ita-letton', rep: 'italienne', famille: 'Sans 2…Cc6', nom: 'Gambit letton 2…f5 3.Cxe5', badge: 'loufoque',
     ligne: '1. e4 e5 2. Nf3 f5 3. Nxe5 Qf6 4. Nc4 fxe4 5. Nc3 Qg6 6. d3',
     plan: 'Contre le gambit letton, prendre en e5 : le Roi noir est déjà affaibli. Après …Df6, le Cavalier recule en c4, puis Cc3 et d3 attaquent le pion e4.',
-    structure: 'Diagonale e8-h5 ouverte devant le Roi noir ; pion e4 noir isolé et attaqué.',
+    structure: 'Diagonale e8-h5 ouverte devant le Roi noir ; pion e4 noir avancé, attaqué par Cc3 et d3.',
     punition: {
       ligne: '1. e4 e5 2. Nf3 f5 3. Nxe5 fxe4? 4. Qh5+ g6 5. Nxg6',
       texte: 'Prendre en e4 ouvre le Roi : Dh5+ puis Cxg6 attaque la Tour h8 et les Blancs gagnent du matériel.',
@@ -327,7 +327,7 @@ export default [
     id: 'ita-pianissimo-a5', rep: 'italienne', famille: 'Giuoco Piano', nom: 'Pianissimo …a5', badge: 'theorie',
     ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d3 Nf6 5. O-O d6 6. c3 a5 7. Re1 O-O 8. h3 h6 9. Nbd2 Be6',
     plan: 'Contre …a5, qui empêche b4, garder le plan : Te1, h3 (contre …Fg4), Cbd2-f1-g3. Si …Fe6, l’échange Fxe6 fxe6 ouvre la colonne f pour les Noirs : souvent Fb5 ou a4 d’abord.',
-    structure: 'Centre fermé ; pions a5 et a2 face à face, case b5 pour le Fou blanc.',
+    structure: 'Centre fermé ; avec …a5, le pion a noir ne contrôle plus b5 : bonne case pour le Fou blanc.',
     punition: {
       ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d3 Nf6 5. O-O d6 6. c3 a5 7. Re1 O-O 8. h3 Bxh3? 9. gxh3',
       texte: 'Le pion h3 est défendu par le pion g2 : le sacrifice …Fxh3 ? ne donne pas d’attaque, les Noirs ont perdu une pièce.',
@@ -344,7 +344,7 @@ export default [
   {
     id: 'ita-dc-cg5-fd7', rep: 'italienne', famille: 'Défense des deux Cavaliers', nom: '4.Cg5 d5 5.exd5 Ca5 6.Fb5+ Fd7', badge: 'theorie',
     ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ Bd7 7. Qe2 Be7 8. Nc3 O-O',
-    plan: 'Contre 6…Fd7 (au lieu de …c6), De2 attaque e5 et cloue le Fou d7 de loin ; Cc3 puis O-O : les Blancs gardent le pion d5 de plus.',
+    plan: 'Contre 6…Fd7 (au lieu de …c6), De2 attaque e5 et protège le Fou b5, qui cloue le Fou d7 ; Cc3 puis O-O : les Blancs gardent le pion d5 de plus.',
     structure: 'Pion blanc en d5 ; les Noirs cherchent à le récupérer avec …Fxb5 et …Cxd5.',
     punition: {
       ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Qxd5? 6. Bxd5',

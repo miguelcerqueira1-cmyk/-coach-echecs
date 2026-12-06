@@ -33,7 +33,7 @@ export default [
     punition: null,
     piege: {
       ligne: '1. e4 c6 2. d4 d5 3. e5 Bf5 4. h4 e6? 5. g4 Bg6 6. h5 Be4 7. f3 Bxf3 8. Nxf3',
-      texte: 'Sans …h5 (ou …h6), g4 puis h5 chassent le Fou : en e4, après f3, il n’a plus aucune case de retraite (h7 est occupée par son propre pion) et se perd contre un pion.',
+      texte: 'Sans …h5 (ou …h6), g4 puis h5 chassent le Fou : en e4, après f3, il n’a plus aucune case sûre et se perd contre un pion.',
     },
     cases: 'g4, g5, h5 (aile roi), d4 (base de la chaîne)',
     echanger: 'Fou f5 contre le Fou d3 blanc',
@@ -118,7 +118,7 @@ export default [
     id: 'ck-classique', rep: 'ck', famille: 'Variante classique', nom: 'Classique (4…Ff5)', badge: 'theorie',
     ligne: '1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. h4 h6 7. Nf3 Nd7 8. h5 Bh7 9. Bd3 Bxd3 10. Qxd3 e6 11. Bd2 Ngf6 12. O-O-O Be7',
     plan: 'Développer le Fou à l’extérieur de la chaîne, échanger les Fous de cases blanches, puis …e6, …Cgf6, …Fe7 et roque (souvent petit) ; rupture …c5 au bon moment.',
-    structure: 'Pions noirs c6/e6 solides contre d4 isolé de son voisin e ; aile roi blanche avancée (h5).',
+    structure: 'Pions noirs c6/e6 solides contre le pion d4 blanc, qui n’a plus de pion e à côté de lui ; aile roi blanche avancée (h5).',
     punition: {
       ligne: '1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. Nf3 Nd7 7. Bc4 e6 8. Bxe6? fxe6',
       texte: 'Le sacrifice Fxe6 ?! est fréquent en blitz mais ne fonctionne pas ici : les Noirs reprennent et gardent une pièce de plus ; il suffit de mettre le roi à l’abri.',
@@ -320,7 +320,7 @@ export default [
     id: 'ck-avance-c5', rep: 'ck', famille: 'Variante d’avance', nom: 'Avance avec 3…c5 (Botvinnik-Carls)', badge: 'theorie',
     ligne: '1. e4 c6 2. d4 d5 3. e5 c5 4. dxc5 Nc6 5. Bb5 e6 6. Be3 Nge7',
     plan: 'Frapper tout de suite la chaîne par …c5 (deux temps pour le pion c, mais ouverture immédiate). Récupérer c5, puis développer …Cf5 et viser e5.',
-    structure: 'Centre ouvert ; pion e5 blanc isolé de son soutien d4.',
+    structure: 'Centre ouvert ; pion e5 blanc privé de son soutien d4.',
     punition: null, piege: null,
     cases: 'e5 (cible), f5, c5',
     echanger: 'Fou b5 contre Cc6 si nécessaire',
@@ -417,7 +417,7 @@ export default [
     punition: null,
     piege: {
       ligne: '1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 5. Ng5 Ngf6 6. Bd3 h6? 7. Ne6',
-      texte: 'Chasser le Cavalier avec …h6 avant …e6 permet Ce6 ! : le Cavalier ne peut pas être pris (fxe6 ?? Dh5+ ou Fg6+) et la position noire se disloque.',
+      texte: 'Chasser le Cavalier avec …h6 avant …e6 permet Ce6 ! : le Cavalier ne peut pas être pris (…fxe6 ?? Fg6 est mat) et les Noirs doivent se défendre avec précision.',
       minCp: 70,
     },
     cases: 'e6, f7, g6',

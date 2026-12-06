@@ -16,7 +16,7 @@ export default [
       texte: 'Après …c4, la Dame b3 est attaquée par un pion : prendre en b7 par réflexe la perd simplement (…Fxb7). Il fallait retirer la Dame (Dc2, Dd1).',
     },
     cases: 'e5 (avant-poste du Cavalier), b2 (point faible quand la Dame quitte d1), c7 (case de fourchette)',
-    echanger: 'Fou g3 contre le Fou d6 seulement si cela ouvre la colonne h pour toi ; Cavaliers sur e5 si les Noirs échangent',
+    echanger: 'Si les Noirs prennent le Fou g3 avec …Fxg3, reprendre hxg3 : la colonne h s’ouvre pour ta Tour ; échanger un Cavalier noir qui conteste e5',
     conserver: 'Fou de cases noires (le « Fou du Londres »), structure c3-d4-e3',
     video: { recherche: 'London System against 1...d5 main plan', url: null,
       liens: [
@@ -66,7 +66,7 @@ export default [
     piege: null,
     cases: 'e5 et c5 (leviers noirs), h2 (retraite du Fou), b7 (cible de Db3)',
     echanger: 'Fou f4 contre un Cavalier noir arrivé en h5 seulement si la structure reste saine',
-    conserver: 'Pion c3 (ferme la diagonale du Fou g7)',
+    conserver: 'Pion c3 (il soutient d4, qui bloque la diagonale du Fou g7)',
     video: { recherche: 'London System against King\'s Indian setup', url: null,
       liens: [
         { url: 'https://www.youtube.com/watch?v=8riYW7EC1lQ', titre: 'London System against the King’s Indian setup', chaine: 'Hanging Pawns', langue: 'en', verifie: true, source: 'vidéothèque Lichess' },
@@ -90,7 +90,7 @@ export default [
   {
     id: 'lon-slave-db6', rep: 'londres', famille: 'Contre 1…d5', nom: 'Contre …c6 et …Db6 : 4.Dc1', badge: 'theorie',
     ligne: '1. d4 d5 2. Bf4 c6 3. e3 Qb6 4. Qc1 Bf5 5. c4 e6 6. Nf3',
-    plan: 'Quand …c6 ferme la diagonale b6-b2 sans menace tactique immédiate, Dc1 défend b2 simplement. Puis c4 pour contester d5 et développement normal (Cf3, Cc3, Fe2).',
+    plan: 'Avec …c6, le pion noir contrôle b5 : l’idée Cc3 puis Cb5 ne marche plus. Dc1 défend donc b2 simplement. Puis c4 pour contester d5 et développement normal (Cf3, Cc3, Fe2).',
     structure: 'Structure Slave contre le Londres ; tension c4/d5.',
     punition: null,
     piege: null,
@@ -144,7 +144,7 @@ export default [
     id: 'lon-gambit-e5', rep: 'londres', famille: 'Coups loufoques', nom: '1…d5 2.Ff4 e5 ?! : le gambit à prendre', badge: 'loufoque',
     ligne: '1. d4 d5 2. Bf4 e5 3. Bxe5 Nc6 4. Bg3',
     plan: 'Prendre le pion avec le Fou puis le reculer en g3 : la poussée …h5-h4 est le seul vrai jeu noir, à contrer par h3 (et Fh2). Garder ensuite le pion de plus avec e3, c3 et Cf3.',
-    structure: 'Pion de plus pour les Blancs ; les Noirs ont un pion d5 isolé et cherchent l’activité.',
+    structure: 'Pion de plus pour les Blancs ; le pion d5 noir est un peu faible et les Noirs cherchent l’activité.',
     punition: null,
     piege: null,
     cases: 'h4 (avance noire), h2 (retraite du Fou), d5',
@@ -245,7 +245,7 @@ export default [
   {
     id: 'lon-d6', rep: 'londres', famille: 'Contre 1…d6', nom: '1…d6 2.Ff4 : contre …Cf6 et …g6', badge: 'theorie',
     ligne: '1. d4 d6 2. Bf4 Nf6 3. e3 g6 4. Nf3 Bg7 5. h3 O-O 6. Be2 c5 7. c3 Nc6 8. O-O',
-    plan: 'Le Fou f4 empêche …e5 tant que le pion d6 le bloque. Mêmes coups que contre l’Indienne du Roi : e3, Cf3, h3, Fe2, c3 et O-O, puis Cbd2 et e4 au bon moment.',
+    plan: 'Le Fou f4 surveille e5 : …e5 tout de suite perd un pion (voir la punition). Mêmes coups que contre l’Indienne du Roi : e3, Cf3, h3, Fe2, c3 et O-O, puis Cbd2 et e4 au bon moment.',
     structure: 'Centre blanc d4 soutenu par c3 et e3 ; les Noirs visent …e5 ou …c5.',
     punition: {
       ligne: '1. d4 d6 2. Bf4 e5? 3. dxe5 dxe5 4. Qxd8+ Kxd8 5. Bxe5',

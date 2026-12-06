@@ -15,7 +15,7 @@ export default {
   'sic-taimanov-anglaise': {
     famille: 'Open Sicilian (Taimanov)',
     nom: 'English Attack 6.Be3 a6 7.Qd2',
-    plan: 'White castles queenside and pushes g4-g5: counter-attack quickly on the queenside with …b5, …Bb7, …Nc4 and the c-file. The b4 bishop pins the c3 knight and slows down e4.',
+    plan: 'White castles queenside and pushes g4-g5: counter-attack quickly on the queenside with …b5, …Bb7, …Nc4 and the c-file. The b4 bishop pins the c3 knight, which defends e4: the e4 pawn becomes weaker.',
     structure: 'Opposite-side castling: a race to attack; every tempo counts.',
     cases: 'b5 (to deny with …a6), c4 (square for Black’s knight), g5',
     echanger: 'The b4 bishop for the c3 knight if it weakens e4',
