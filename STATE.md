@@ -83,8 +83,9 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   ≤ 460 px slogan masqué, ≤ 400 px logo masqué) ; routine à plat (filets, seul « À faire maintenant » a un fond) ;
   « Ta semaine » à plat ; coordonnées d'échiquier plus grandes et grasses ; boutons courts (« C’est parti »,
   « Leçon détaillée », « Activer le rappel », « Ma progression »).
-- **Prochain chantier** : relecture de tous les textes avec `chess-pedagogy` (ordre : interface, puis fiches
-  répertoire par répertoire en commençant par ses ouvertures).
+- **En cours : relecture des textes** (`chess-pedagogy`). Fait (6 déc.) : partie contre l'ordinateur, la réponse
+  adverse est décrite (ce qu'elle prend / attaque, reprise possible ou non : faits chess.js) ; tournures simplifiées
+  d'explain-free et hints. Suite : fiches répertoire par répertoire (demander ses ouvertures choisies).
 - Fait le 6 déc. (après les corrections) : leçon simple, la phrase du coup juste sous l'échiquier après « Bien vu ! » ;
   Accueil « Le problème du jour » (page titrée « Problème du jour », lien `#/defi/<id>/p/jour`, suivants `/suite`).
 
