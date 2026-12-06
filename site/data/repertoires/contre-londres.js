@@ -60,7 +60,7 @@ export default [
     punition: null,
     piege: {
       ligne: '1. d4 d5 2. Bf4 c5 3. e3 Qb6 4. Nc3 Qxb2? 5. Nxd5',
-      texte: 'Prendre b2 avec la Dame est un réflexe perdant : Cxd5 ! reprend le pion avec une double menace, la fourchette Cc7+ (roi et Tour) et Tb1 qui enferme la Dame noire.',
+      texte: 'Prendre b2 avec la Dame est un réflexe perdant : Cxd5 ! prend le pion d5 avec une double menace, la fourchette Cc7+ (roi et Tour) et Tb1 qui enferme la Dame noire.',
     },
     cases: 'c7 (fourchette Cc7+), b2 (empoisonné), b5',
     echanger: 'Dames en b3 si les Blancs proposent l’échange : …c4 garde l’initiative',
@@ -122,7 +122,7 @@ export default [
   {
     id: 'cl-g6', rep: 'contre-londres', famille: 'Londres 2.Ff4 Cf6', nom: '2…Cf6 3.e3 g6 (fianchetto)', badge: 'theorie',
     ligne: '1. d4 d5 2. Bf4 Nf6 3. e3 g6 4. Nf3 Bg7 5. Be2 O-O 6. O-O c5 7. c3 Nc6',
-    plan: 'Fianchetto contre le Londres : …g6, …Fg7, roque puis …c5 et …Cc6 : le Fou g7 presse d4 et la rupture …Ch5 (contre le Fou f4) ou …Cd7-e5 est disponible.',
+    plan: 'Fianchetto contre le Londres : …g6, …Fg7, roque puis …c5 et …Cc6 : le Fou g7 presse d4 et les manœuvres …Ch5 (contre le Fou f4) ou …Cd7-e5 sont possibles.',
     structure: 'Fou g7 sur la grande diagonale, pression sur d4.',
     punition: null,
     piege: null,
@@ -173,7 +173,7 @@ export default [
   {
     id: 'cl-cbd2-db6', rep: 'contre-londres', famille: 'Londres 2.Ff4 Cf6', nom: '4.Cf3 Cc6 5.Cbd2 Db6 6.Tb1', badge: 'theorie',
     ligne: '1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. Nf3 Nc6 5. Nbd2 Qb6 6. Rb1 cxd4 7. exd4 Bf5 8. Bd3 Bxd3 9. cxd3 e6',
-    plan: 'Contre 5.Cbd2, …Db6 attaque b2 et oblige Tb1. Puis …cxd4 et …Ff5 : le Fou attaque la Tour b1 par la diagonale ; après l’échange des Fous, …e6 et développement.',
+    plan: 'Contre 5.Cbd2, …Db6 attaque b2 et oblige Tb1. Puis …cxd4 et …Ff5 : le Fou vise la Tour b1, cachée derrière le pion c2 ; après l’échange des Fous, …e6 et développement.',
     structure: 'Pions blancs doublés d3-d4 après les échanges ; colonne c ouverte.',
     punition: {
       ligne: '1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. Nf3 Nc6 5. Nbd2 Qb6 6. Rb1 cxd4 7. exd4 Bf5 8. c3? Bxb1 9. Qxb1',
@@ -229,7 +229,7 @@ export default [
     id: 'cl-4dxc5', rep: 'contre-londres', famille: 'Londres 2.Ff4 Cf6', nom: '3.e3 c5 4.dxc5 e6', badge: 'theorie',
     ligne: '1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. dxc5 e6 5. Nf3 Bxc5 6. Bd3 Nc6 7. O-O O-O',
     plan: 'Contre 4.dxc5, …e6 ouvre la diagonale du Fou f8, qui reprend en c5 avec un bon développement. Puis …Cc6 et roque : les Noirs ont le centre.',
-    structure: 'Pion noir d5 au centre, Fou actif en c5 ; plus de pions c.',
+    structure: 'Pion noir d5 au centre, Fou actif en c5 ; le pion d blanc et le pion c noir ont disparu.',
     punition: {
       ligne: '1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. dxc5 e6 5. Nf3 Bxc5 6. Bd3 Nc6 7. Bxh7? Nxh7',
       texte: 'Le sacrifice en h7 ne marche pas ici : le Cavalier f6 reprend et les Blancs n’ont aucune attaque.',

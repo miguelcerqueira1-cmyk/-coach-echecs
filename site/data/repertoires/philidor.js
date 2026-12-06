@@ -28,7 +28,7 @@ export default [
     id: 'phi-exd4', rep: 'philidor', famille: 'Variante d’échange', nom: '3.d4 exd4 4.Cxd4 Cf6', badge: 'theorie',
     ligne: '1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. Bf4 O-O 7. Qd2 a6 8. O-O-O',
     plan: 'Céder le centre pour un jeu actif : …Cf6, …Fe7, roque, puis …Te8, …Ff8 et la rupture …d5 ou …b5 contre le grand roque blanc.',
-    structure: 'Pion d6 noir contre e4 blanc : structure de Sicilienne Scheveningen sans pion c.',
+    structure: 'Pion d6 noir contre e4 blanc ; colonne e semi-ouverte pour les Noirs.',
     punition: null,
     piege: null,
     cases: 'e4 (cible), d5 (rupture), b5',
@@ -62,7 +62,7 @@ export default [
   {
     id: 'phi-dxe5', rep: 'philidor', famille: 'Déviations', nom: '3.d4 Cf6 4.dxe5 Cxe4 5.Dd5', badge: 'theorie',
     ligne: '1. e4 e5 2. Nf3 d6 3. d4 Nf6 4. dxe5 Nxe4 5. Qd5 Nc5 6. Bg5 Be7 7. exd6 Qxd6 8. Nc3',
-    plan: 'Si les Blancs prennent tout de suite en e5, …Cxe4 récupère le pion ; contre Dd5 (menace f7), …Cc5 défend, puis …Fe7 et …Dxd6. Les Blancs gardent une petite avance de développement : jouer simplement.',
+    plan: 'Si les Blancs prennent tout de suite en e5, …Cxe4 récupère le pion ; contre Dd5, qui attaque le Cavalier e4, il recule en c5 (protégé par le pion d6), puis …Fe7 et …Dxd6. Les Blancs gardent une petite avance de développement : jouer simplement.',
     structure: 'Centre ouvert ; Dames souvent échangées tôt.',
     punition: null,
     piege: null,
@@ -94,8 +94,8 @@ export default [
   {
     id: 'phi-7a4', rep: 'philidor', famille: 'Variante Hanham', nom: 'Hanham 7.a4 c6', badge: 'theorie',
     ligne: '1. e4 e5 2. Nf3 d6 3. d4 Nf6 4. Nc3 Nbd7 5. Bc4 Be7 6. O-O O-O 7. a4 c6 8. Re1 b6',
-    plan: 'Le schéma Hanham : …Cf6, …Cbd7, …Fe7, roque et …c6 tiennent e5 sans le lâcher. Ensuite …b6 et …Fb7 ou …a5, puis …Te8 et …Ff8.',
-    structure: 'Pion noir e5 tenu par d6, Cd7 et c6 ; position solide mais un peu passive.',
+    plan: 'Le schéma Hanham : …Cf6, …Cbd7, …Fe7, roque et …c6, en gardant le pion e5. Ensuite …b6 et …Fb7 ou …a5, puis …Te8 et …Ff8.',
+    structure: 'Pion noir e5 tenu par le pion d6 et le Cavalier d7 ; position solide mais un peu passive.',
     punition: {
       ligne: '1. e4 e5 2. Nf3 d6 3. d4 Nf6 4. Nc3 Nbd7 5. Bc4 Be7 6. O-O O-O 7. a4 c6 8. Nxe5? dxe5',
       texte: 'Le pion e5 est défendu par le pion d6 : Cxe5 ? perd le Cavalier pour un pion.',
@@ -129,8 +129,8 @@ export default [
   {
     id: 'phi-h3', rep: 'philidor', famille: 'Variante Hanham', nom: 'Hanham 5.h3 Fe7', badge: 'theorie',
     ligne: '1. e4 e5 2. Nf3 d6 3. d4 Nf6 4. Nc3 Nbd7 5. h3 Be7 6. Bc4 O-O 7. O-O c6',
-    plan: 'Le schéma Hanham : …Cf6, …Cbd7, …Fe7, roque et …c6 tiennent e5 sans le lâcher. Ensuite …b6 et …Fb7 ou …a5, puis …Te8 et …Ff8.',
-    structure: 'Pion noir e5 tenu par d6, Cd7 et c6 ; position solide mais un peu passive.',
+    plan: 'Le schéma Hanham : …Cf6, …Cbd7, …Fe7, roque et …c6, en gardant le pion e5. Ensuite …b6 et …Fb7 ou …a5, puis …Te8 et …Ff8.',
+    structure: 'Pion noir e5 tenu par le pion d6 et le Cavalier d7 ; position solide mais un peu passive.',
     punition: null,
     piege: null,
     cases: 'e5 (à tenir), b5, g6',
@@ -151,7 +151,7 @@ export default [
     piege: null,
     cases: 'd5 (fourchette), f6, e4',
     echanger: 'Le Cavalier f6 contre le pion e4',
-    conserver: 'La paire de Fous',
+    conserver: 'Le Fou f6 sur la grande diagonale',
     video: { recherche: 'Philidor Exchange 6.Bc4 O-O 7.O-O Nxe4 fork trick', url: null,
       liens: [
         { url: 'https://www.youtube.com/watch?v=tlNZ9Eurb3k', titre: 'La défense Philidor (échecs débutant)', chaine: 'imineo Echecs', langue: 'fr', verifie: true, source: 'recherche web' },
@@ -161,8 +161,8 @@ export default [
   {
     id: 'phi-6a4', rep: 'philidor', famille: 'Variante Hanham', nom: 'Hanham 6.a4 O-O', badge: 'theorie',
     ligne: '1. e4 e5 2. Nf3 d6 3. d4 Nf6 4. Nc3 Nbd7 5. Bc4 Be7 6. a4 O-O 7. O-O c6',
-    plan: 'Le schéma Hanham : …Cf6, …Cbd7, …Fe7, roque et …c6 tiennent e5 sans le lâcher. Ensuite …b6 et …Fb7 ou …a5, puis …Te8 et …Ff8.',
-    structure: 'Pion noir e5 tenu par d6, Cd7 et c6 ; position solide mais un peu passive.',
+    plan: 'Le schéma Hanham : …Cf6, …Cbd7, …Fe7, roque et …c6, en gardant le pion e5. Ensuite …b6 et …Fb7 ou …a5, puis …Te8 et …Ff8.',
+    structure: 'Pion noir e5 tenu par le pion d6 et le Cavalier d7 ; position solide mais un peu passive.',
     punition: null,
     piege: null,
     cases: 'e5 (à tenir), b5, a5',
@@ -249,7 +249,7 @@ export default [
     id: 'phi-gambit-roi', rep: 'philidor', famille: 'Gambit du Roi', nom: 'Gambit du Roi accepté 3…d5', badge: 'theorie',
     ligne: '1. e4 e5 2. f4 exf4 3. Nf3 d5 4. exd5 Nf6 5. Bb5+ c6 6. dxc6 bxc6 7. Bc4 Nd5',
     plan: 'Accepter le pion f4 puis rendre la monnaie au centre avec …d5 : développement rapide, Cavalier en d5 qui protège f4, et le roi blanc reste exposé.',
-    structure: 'Pion f4 noir de plus, colonne f ouverte pour les Blancs ; centre noir actif.',
+    structure: 'Matériel égal ; pion noir avancé en f4, colonne f ouverte pour les Blancs ; centre noir actif.',
     punition: null,
     piege: null,
     cases: 'f4 (pion à garder), d5, e3',

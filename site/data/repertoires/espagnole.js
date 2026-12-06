@@ -120,7 +120,7 @@ export default [
     id: 'esp-bird', rep: 'espagnole', famille: 'Défense Bird', nom: 'Défense Bird (3…Cd4)', badge: 'theorie',
     ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 Nd4 4. Nxd4 exd4 5. O-O c6 6. Ba4 Nf6 7. Re1 d6 8. c3',
     plan: 'Échanger en d4, roquer, puis c3 pour attaquer le pion d4 avancé. Les Noirs ont perdu du temps : développer vite et ouvrir le centre.',
-    structure: 'Pion noir isolé et avancé en d4 après l’échange.',
+    structure: 'Pion noir avancé en d4 après l’échange, facile à attaquer par c3.',
     punition: null,
     piege: null,
     cases: 'd4 (pion à attaquer), c3 (levier), colonne e',
@@ -246,7 +246,7 @@ export default [
       texte: 'Le pion e5 est défendu par le pion d6 : Cxe5 ? perd le Cavalier contre un pion.',
     },
     cases: 'd4, f7, b7',
-    echanger: 'Le Cavalier d4 contre un Cavalier qui vient en d4',
+    echanger: 'Rien de forcé : développer vite et garder le centre',
     conserver: 'Le pion e4',
     video: { recherche: 'Philidor Defense for White 3.d4', url: null,
       liens: [
@@ -280,7 +280,7 @@ export default [
     id: 'esp-letton', rep: 'espagnole', famille: 'Sans 2…Cc6', nom: 'Gambit letton 2…f5 3.Cxe5', badge: 'loufoque',
     ligne: '1. e4 e5 2. Nf3 f5 3. Nxe5 Qf6 4. Nc4 fxe4 5. Nc3 Qg6 6. d3',
     plan: 'Contre le gambit letton, prendre en e5 : le Roi noir est déjà affaibli. Après …Df6, le Cavalier recule en c4, puis Cc3 et d3 attaquent le pion e4.',
-    structure: 'Diagonale e8-h5 ouverte devant le Roi noir ; pion e4 noir isolé et attaqué.',
+    structure: 'Diagonale e8-h5 ouverte devant le Roi noir ; pion e4 noir avancé, attaqué par Cc3 et d3.',
     punition: {
       ligne: '1. e4 e5 2. Nf3 f5 3. Nxe5 fxe4? 4. Qh5+ g6 5. Nxg6',
       texte: 'Prendre en e4 ouvre le Roi : Dh5+ puis Cxg6 attaque la Tour h8 et les Blancs gagnent du matériel.',
@@ -439,7 +439,7 @@ export default [
     structure: 'Centre blanc c3-d4-e4 face au Fou g7.',
     punition: {
       ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 g6 4. c3 a6 5. Ba4 d6 6. d4 Bd7 7. O-O Nxd4? 8. cxd4',
-      texte: 'Le pion d4 est défendu par le pion c3 et le Cavalier f3 : après …Cxd4 ? cxd4, les Noirs ont perdu un Cavalier pour des pions.',
+      texte: 'Le pion d4 est défendu par le pion c3 et le Cavalier f3 : après …Cxd4 ? cxd4, les Noirs ont perdu un Cavalier pour un pion.',
     },
     piege: null,
     cases: 'd4, d5, grande diagonale',

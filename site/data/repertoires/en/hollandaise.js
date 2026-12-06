@@ -52,7 +52,7 @@ export default {
     famille: 'Leningrad',
     nom: '7…Qe8 8.d5 a5',
     plan: 'Against d5, …a5 controls b4 and stops the b4 advance; the knight goes via a6 to c5. After e4 fxe4 and the trades on e4, …Nc5 settles in and attacks the e4 bishop.',
-    structure: 'An advanced White d5 pawn; a solid Black knight on c5 backed by …a5.',
+    structure: 'An advanced White d5 pawn; a solid Black knight on c5; …a5 stops b4 from kicking it.',
     cases: 'c5, b4, e5',
     echanger: 'The f6 knight for the e4 knight',
     conserver: 'The c5 knight',
@@ -128,7 +128,7 @@ export default {
   'hol-cf3-fg5': {
     famille: 'Sidelines',
     nom: '2.Nf3 Nf6 3.Bg5 e6',
-    plan: 'Against Bg5, the classical Dutch: …e6 and …Be7 break the pin on the f6 knight, then castle and …d6, which prepares …e5.',
+    plan: 'Against Bg5, the classical Dutch: …e6 and …Be7 neutralise the g5 bishop, then castle and …d6, which prepares …e5.',
     structure: 'Black pawns d6/e6/f5 against d4/e3: a flexible centre.',
     cases: 'e5, e4, g5',
     echanger: 'The e7 bishop for the g5 bishop',

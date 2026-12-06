@@ -78,7 +78,7 @@ export default [
   {
     id: 'grun-fg5', rep: 'grunfeld', famille: 'Déviations', nom: '4.Fg5 Ce4', badge: 'piege',
     ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Bg5 Ne4 5. Bh4 Nxc3 6. bxc3 dxc4 7. e3 Be6',
-    plan: 'Contre le Fou en g5, sauter en e4 pour échanger le Cavalier c3 : les Blancs gardent des pions doublés, et …dxc4 / …Fe6 tient le pion de plus quelques temps.',
+    plan: 'Contre le Fou en g5, sauter en e4 pour échanger le Cavalier c3 : les Blancs gardent des pions doublés, et …dxc4 / …Fe6 tient le pion de plus quelque temps.',
     structure: 'Pions blancs doublés en c ; pion c4 noir à défendre ou à rendre au bon moment.',
     punition: null,
     piege: {
@@ -97,11 +97,11 @@ export default [
   {
     id: 'grun-e3', rep: 'grunfeld', famille: 'Déviations', nom: '4.e3 Fg7 5.Cf3 O-O', badge: 'theorie',
     ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. e3 Bg7 5. Nf3 O-O 6. Be2 c5 7. O-O cxd4 8. exd4 Nc6',
-    plan: 'Contre le système tranquille, roquer puis …c5 : après l’échange en d4, le pion d4 isolé devient la cible du Cavalier c6, du Fou g7 et de …Fg4.',
-    structure: 'Pion dame isolé blanc (d4) : bloquer d5 et attaquer d4.',
+    plan: 'Contre le système tranquille, roquer puis …c5 : après l’échange en d4, le pion d4 devient la cible du Cavalier c6, du Fou g7 et de …Fg4.',
+    structure: 'Pions blancs c4/d4 : après …dxc4 Fxc4, le pion d4 devient isolé : bloquer d5 et attaquer d4.',
     punition: null,
     piege: null,
-    cases: 'd4 (pion isolé), d5 (blocage), g4',
+    cases: 'd4 (cible), d5 (blocage), g4',
     echanger: 'Les pièces mineures : un pion isolé est plus faible en finale',
     conserver: 'Fou g7',
     video: { recherche: 'Grunfeld 4.e3 quiet system c5', url: null,
@@ -114,7 +114,7 @@ export default [
     id: 'grun-f3', rep: 'grunfeld', famille: 'Déviations', nom: '3.f3 d5 4.cxd5 Cxd5 5.e4 Cb6', badge: 'theorie',
     ligne: '1. d4 Nf6 2. c4 g6 3. f3 d5 4. cxd5 Nxd5 5. e4 Nb6 6. Nc3 Bg7 7. Be3 O-O 8. Qd2 Nc6',
     plan: 'Contre 3.f3 (qui empêche …Ce4), jouer quand même …d5 : après le grand centre, le Cavalier va en b6, puis …Fg7, roque et …Cc6 ; la rupture …e5 ou …f5 attaque le centre.',
-    structure: 'Centre blanc d4/e4/f3, Cavaliers noirs b6 et c6 qui visent d4.',
+    structure: 'Centre blanc d4/e4/f3, Cavalier noir c6 qui vise d4, Cavalier b6 qui vise c4.',
     punition: null,
     piege: null,
     cases: 'd4, e5, c4',
@@ -199,7 +199,7 @@ export default [
   {
     id: 'grun-cf3-fg5', rep: 'grunfeld', famille: 'Déviations', nom: '4.Cf3 Fg7 5.Fg5 Ce4', badge: 'theorie',
     ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 5. Bg5 Ne4 6. cxd5 Nxg5 7. Nxg5 e6 8. Nf3 exd5',
-    plan: 'Contre Fg5, …Ce4 attaque le Fou et le Cavalier c3. Après cxd5 Cxg5 Cxg5, …e6 chasse le Cavalier et récupère le pion d5 : les Noirs ont la paire de Fous.',
+    plan: 'Contre Fg5, …Ce4 attaque le Fou et le Cavalier c3. Après cxd5 Cxg5 Cxg5, …e6 attaque le pion d5 et ouvre la diagonale de la Dame vers le Cavalier g5 ; les Noirs récupèrent le pion : les Noirs ont la paire de Fous.',
     structure: 'Pion noir d5 contre d4 ; paire de Fous noire.',
     punition: {
       ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 5. Bg5 Ne4 6. Nxe4? dxe4 7. Nd2 Qxd4',

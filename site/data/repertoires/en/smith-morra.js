@@ -14,7 +14,7 @@ export default {
   'sm-siberien': {
     famille: 'Gambit Accepted',
     nom: '5…e6 6.Bc4 Qc7 (Siberian Trap)',
-    plan: 'Against …e6 and …Qc7, develop with Qe2 and castle. If …Ng4 threatens h2, do NOT play h3 right away: Nb5 first chases the queen off the b8-h2 diagonal.',
+    plan: 'Against …e6 and …Qc7, develop with Qe2 and castle. If …Ng4 threatens h2, do NOT play h3 right away: Nb5 first chases the queen and covers d4: after that h3 no longer falls into the trap.',
     structure: 'Black queen on the b8-h2 diagonal: h2 is the square to watch.',
     cases: 'h2, b5, d4',
     echanger: 'Nothing before chasing the c7 queen away',
@@ -24,7 +24,7 @@ export default {
   'sm-e6-a6': {
     famille: 'Gambit Accepted',
     nom: '5…e6 6.Bc4 a6 7.O-O Nge7',
-    plan: 'Against the …e6, …a6 and …Nge7 setup, Bg5 bothers the e7 knight and the queen; Qe2, Rad1 and Rfd1 aim at d7 and the d-file.',
+    plan: 'Against the …e6, …a6 and …Nge7 setup, Bg5 pins the e7 knight to the queen; Qe2, Rad1 and Rfd1 aim at d7 and the d-file.',
     structure: 'Black pawns on a6/e6; weak d6 square and open d-file.',
     cases: 'd6, e7, d-file',
     echanger: 'The g5 bishop for the e7 knight',
@@ -108,7 +108,7 @@ export default {
   'sm-e5': {
     famille: 'Gambit Declined',
     nom: '3…e5 4.Nf3 Nc6 5.Bc4',
-    plan: 'Against 3…e5, develop while aiming at f7: Nf3 attacks e5, Bc4, then Ng5 attacks f7 twice. After …d5 exd5 …Na5, Qa4+ gives check and attacks the a5 knight.',
+    plan: 'Against 3…e5, develop while aiming at f7: Nf3 attacks e5, Bc4, then Ng5: f7 is attacked twice (bishop and knight). After …d5 exd5 …Na5, Qa4+ gives check and attacks the a5 knight.',
     structure: 'An advanced Black d4 pawn, an open game around f7.',
     cases: 'f7, a5, d5',
     echanger: 'Not the c4 bishop for the a5 knight without compensation',
@@ -148,7 +148,7 @@ export default {
   'sm-2e6': {
     famille: 'Without 2…cxd4',
     nom: '2…e6 3.Nf3 cxd4 4.Nxd4',
-    plan: 'Against 2…e6, Nf3 and Nxd4 give an Open Sicilian. Ndb5 threatens Nd6+; after …d6, Bf4 hits d6 and forces …e5; Bg5 pins the f6 knight, and the a3 knight will head for c4 or d5 via c2.',
+    plan: 'Against 2…e6, Nf3 and Nxd4 give an Open Sicilian. Ndb5 threatens Nd6+; after …d6, Bf4 hits d6 and forces …e5; Bg5 pins the f6 knight, and the a3 knight will head for c4, or for d5 via c2 and e3.',
     structure: 'A Sveshnikov structure: Black pawns d6/e5, a weakened d5 square.',
     cases: 'd5 (target), d6, c4',
     echanger: 'The g5 bishop for the f6 knight, defender of d5',

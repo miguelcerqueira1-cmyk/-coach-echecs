@@ -89,7 +89,7 @@ export default [
     id: 'benko-refuse', rep: 'benoni', famille: 'Gambit Benko', nom: '4.cxb5 a6 5.e3 (pion rendu)', badge: 'theorie',
     ligne: '1. d4 Nf6 2. c4 c5 3. d5 b5 4. cxb5 a6 5. e3 g6 6. Nc3 Bg7 7. a4 O-O',
     plan: 'Si les Blancs ne prennent pas en a6, fianchetto et roque, puis …axb5 et …Fa6 : les Noirs récupèrent le pion ou gardent l’initiative à l’aile dame.',
-    structure: 'Pion blanc b5 isolé de ses voisins ; Fou g7 actif.',
+    structure: 'Pion blanc avancé en b5 ; Fou g7 actif sur la grande diagonale.',
     punition: null,
     piege: null,
     cases: 'b5, a6, d5',
@@ -293,7 +293,7 @@ export default [
     structure: 'Pion blanc d4 sans pion e : colonne c semi-ouverte pour les Noirs, colonne e pour les Blancs.',
     punition: {
       ligne: '1. d4 Nf6 2. Bf4 c5 3. e3 Qb6 4. Nc3 cxd4 5. Bxb8? dxc3',
-      texte: 'Fxb8 ? ignore la menace sur le Cavalier c3 : …dxc3 gagne une pièce, et le pion menace encore b2.',
+      texte: 'Fxb8 ? ignore la menace sur le Cavalier c3 : …dxc3 reprend la pièce avec un pion de plus, et ce pion menace encore b2.',
     },
     piege: null,
     cases: 'd4 (cible), b2, d5',

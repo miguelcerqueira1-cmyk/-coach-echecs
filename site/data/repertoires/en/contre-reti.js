@@ -50,7 +50,7 @@ export default {
   'cr-b3': {
     famille: 'Sidelines',
     nom: '2.b3 Bg4 (Nimzo-Larsen)',
-    plan: 'Against the queenside fianchetto, the g4 bishop pins the f3 knight; …Nbd7, …Ngf6 and …e6: solid centre, then …c6 and …Bd6.',
+    plan: 'Against the queenside fianchetto, the g4 bishop puts pressure on the f3 knight; …Nbd7, …Ngf6 and …e6: solid centre, then …c6 and …Bd6.',
     structure: 'Black d5 pawn, White b2 bishop aiming at e5: Black watches e5 with …Nd7.',
     cases: 'e5, e4, h5',
     echanger: 'The h5 bishop for the f3 knight if useful',
@@ -124,7 +124,7 @@ export default {
     famille: 'Systems without c4',
     nom: '2.d4 Nf6 3.c3 Bf5',
     plan: 'Against 3.c3, develop the c8 bishop to f5 before …e6. Against Bf4, …Bd6 offers the bishop trade: the queen recaptures on d6, well placed.',
-    structure: 'Symmetrical positions: d5-e6 pawns against d4-e3, active light-squared bishops.',
+    structure: 'Symmetrical pawns: d5-e6 against d4-e3; Black’s light-squared bishop is active on f5.',
     cases: 'f5 (bishop), e4, d6',
     echanger: 'The d6 bishop for the f4 bishop',
     conserver: 'The f5 bishop',
@@ -159,7 +159,7 @@ export default {
   'cr-reti-g3': {
     famille: 'Réti 2.c4',
     nom: '2.c4 c6 3.g3 Nf6 4.Bg2 Bg4',
-    plan: 'Against the Réti with g3, …Bg4 brings out the c8 bishop and pins the f3 knight. Then …Nbd7, …e6, …Be7 and castle: a solid position, with …e5 later.',
+    plan: 'Against the Réti with g3, …Bg4 brings out the c8 bishop and puts pressure on the f3 knight. Then …Nbd7, …e6, …Be7 and castle: a solid position, with …e5 later.',
     structure: 'Black c6-d5-e6 pawns; active black bishop on g4; white bishop on g2 held back by c6-d5.',
     cases: 'g4 (bishop), e5, d5',
     echanger: 'The g4 bishop for the f3 knight when useful',

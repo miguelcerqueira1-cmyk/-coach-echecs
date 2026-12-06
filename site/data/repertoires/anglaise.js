@@ -6,7 +6,7 @@ export default [
     id: 'ang-sicilienne-inversee', rep: 'anglaise', famille: 'Contre 1…e5', nom: 'Sicilienne inversée avec g3 et Fg2', badge: 'theorie',
     ligne: '1. c4 e5 2. Nc3 Nf6 3. g3 d5 4. cxd5 Nxd5 5. Bg2 Nb6 6. Nf3 Nc6 7. O-O Be7 8. d3 O-O',
     plan: 'Une Sicilienne avec un temps de plus : fianchetto g3-Fg2 sur la grande diagonale, roque, d3, puis jeu à l’aile dame (a3, b4, Tb1) contre le centre noir e5. Le Fou g2 vise b7 et c6 ; le Cavalier peut aller en d5 ou e4.',
-    structure: 'Pions c-ouverte pour les Blancs, centre e5 pour les Noirs ; avance b4-b5 typique.',
+    structure: 'Colonne c semi-ouverte pour les Blancs, pion central e5 pour les Noirs ; avance b4-b5 typique.',
     punition: {
       ligne: '1. c4 e5 2. Nc3 Nf6 3. g3 Bc5 4. Bg2 Ng4 5. e3 Nxf2? 6. Kxf2',
       texte: 'Le sacrifice …Cxf2 contre un Roi protégé par e3 ne mène à rien : les Blancs gagnent une pièce contre un pion, le Fou c5 se heurte à e3.',
@@ -203,7 +203,7 @@ export default [
   {
     id: 'ang-dxc4', rep: 'anglaise', famille: 'Contre 1…Cf6', nom: '4…dxc4 5.e4 Fb4', badge: 'theorie',
     ligne: '1. c4 Nf6 2. Nc3 e6 3. Nf3 d5 4. d4 dxc4 5. e4 Bb4 6. Bxc4 Nxe4 7. O-O Nxc3 8. bxc3 Be7',
-    plan: 'Contre …dxc4, e4 prend tout le centre. Après …Fb4 et …Cxe4, les Blancs donnent un pion pour un grand avance de développement : roque, puis Ce5, Dg4 ou Fa3.',
+    plan: 'Contre …dxc4, e4 prend tout le centre. Après …Fb4 et …Cxe4, les Blancs donnent un pion pour une grande avance de développement : roque, puis Ce5, Dg4 ou Fa3.',
     structure: 'Les Blancs ont un pion de moins mais un centre c3-d4 et des pièces actives.',
     punition: {
       ligne: '1. c4 Nf6 2. Nc3 e6 3. Nf3 d5 4. d4 dxc4 5. e4 Bb4 6. Bxc4 Nxe4 7. O-O Nxf2? 8. Rxf2',

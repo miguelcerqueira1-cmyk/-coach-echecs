@@ -181,7 +181,7 @@ export default {
     famille: 'Sidelines',
     nom: '5.f3 e5 6.Bb5+',
     plan: '5.f3 prepares c4 and a closed game. …e5 kicks the d4 knight at once; against Bb5+, …Nbd7 then …d5 frees the centre. After …a6 and the trade on d7, Black has the bishop pair.',
-    structure: 'An isolated White pawn on d5 against Black’s bishop pair.',
+    structure: 'An advanced White pawn on d5 against Black’s bishop pair.',
     cases: 'd5 (target), f5, e5',
     echanger: 'The d7 bishop for the f5 knight',
     conserver: 'The bishop pair',

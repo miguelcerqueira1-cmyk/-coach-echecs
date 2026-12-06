@@ -74,7 +74,7 @@ export default {
   'gd-slave': {
     famille: 'Slav Defence',
     nom: 'Main line Slav (5.a4 Bf5)',
-    plan: 'a4 stops …b5 from holding the pawn. Regain c4, castle, then prepare e4 (Nxh4/f3 or Qe2 and Rd1) to chase the f5 bishop and take the centre.',
+    plan: 'a4 stops …b5 from holding the pawn. Regain c4, castle, then prepare e4 (Qe2 then Rd1, or Nh4 against the f5 bishop) to chase the f5 bishop and take the centre.',
     structure: 'White centre d4/e3 ready for e4; solid Black c6/e6 pawns (the “Slav structure”).',
     cases: 'e4 (key push), b5 (square controlled by a4), e5',
     echanger: 'A knight for the f5 bishop if the chance arises (bishop pair)',

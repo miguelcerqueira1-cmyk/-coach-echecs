@@ -56,7 +56,7 @@ export default [
   {
     id: 'pirc-byrne', rep: 'pirc', famille: 'Variante Byrne', nom: '4.Fg5 Fg7 5.Dd2 h6', badge: 'piege',
     ligne: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Bg5 Bg7 5. Qd2 h6 6. Bh4 c6 7. Nf3 b5 8. Bd3',
-    plan: 'Questionner tout de suite le Fou g5 par …h6, puis …c6 et …b5 pour gagner de l’espace à l’aile dame. Le Fou h4 cloue le Cavalier f6 : …g5 permet de se libérer quand c’est utile.',
+    plan: 'Questionner tout de suite le Fou g5 par …h6, puis …c6 et …b5 pour gagner de l’espace à l’aile dame. Le Fou h4 vise le Cavalier f6 : …g5 permet de le chasser quand c’est utile.',
     structure: 'Pions …g6/…h6 : le pion h7 est parti, donc la Tour h8 défend h6 par la colonne h. Petite faiblesse en g6 à surveiller.',
     punition: {
       ligne: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Bg5 Bg7 5. Qd2 h6 6. Bxh6? Bxh6 7. Qxh6 Rxh6',
@@ -76,7 +76,7 @@ export default [
     id: 'pirc-fc4', rep: 'pirc', famille: 'Déviations', nom: '4.Fc4 Fg7 5.De2 c6', badge: 'theorie',
     ligne: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Bc4 Bg7 5. Qe2 c6 6. e5 dxe5 7. dxe5 Nd5 8. Bd2 O-O',
     plan: 'Le Fou c4 et la Dame e2 visent f7 et préparent e5. …c6 donne la case d5 au Cavalier : après e5, …dxe5 dxe5 …Cd5, puis roque. Ne pas prendre en e4 sans calcul : Fxf7+ arrive souvent.',
-    structure: 'Pion blanc e5 isolé de ses voisins, Cavalier noir bien placé en d5.',
+    structure: 'Pion blanc e5 sans pion d pour le soutenir, Cavalier noir bien placé en d5.',
     punition: null,
     piege: null,
     cases: 'd5 (Cavalier), f7, e5',

@@ -313,7 +313,7 @@ export default [
     id: 'drg-5f3-fb5', rep: 'dragon', famille: 'Déviations', nom: '5.f3 e5 6.Fb5+', badge: 'theorie',
     ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. f3 e5 6. Bb5+ Nbd7 7. Nf5 d5 8. exd5 a6 9. Bxd7+ Bxd7',
     plan: '5.f3 prépare c4 et bloque le jeu. …e5 chasse aussitôt le Cavalier d4 ; contre Fb5+, …Cbd7 puis …d5 libère le centre. Après …a6 et l’échange en d7, les Noirs ont la paire de Fous.',
-    structure: 'Pion blanc d5 isolé contre la paire de Fous noire.',
+    structure: 'Pion blanc avancé en d5 contre la paire de Fous noire.',
     punition: {
       ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. f3 e5 6. Bb5+ Nbd7 7. Nf5 d5 8. Nd6+? Bxd6',
       texte: 'Cd6+ ? donne une pièce : le Fou f8 la prend, et le pion e4 tombera ensuite.',

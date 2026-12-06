@@ -251,7 +251,7 @@ export default [
     id: 'ale-fc4-dh5', rep: 'alekhine', famille: 'Variante classique 4.Fc4', nom: '4.Fc4 Cb6 5.Fb3 dxe5 6.Dh5', badge: 'theorie',
     ligne: '1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Bc4 Nb6 5. Bb3 dxe5 6. Qh5 e6 7. dxe5 a5 8. a4 Na6',
     plan: 'La Dame h5 et le Fou b3 visent f7 : …e6 coupe la diagonale du Fou. Ensuite …a5 menace …a4 contre le Fou b3 ; après a4, le Cavalier sort en a6 vers c5 ou b4.',
-    structure: 'Pion blanc e5 isolé sur la colonne d ouverte ; pions noirs e6/f7 compacts.',
+    structure: 'Pion blanc e5 sans pion d pour le soutenir, sur la colonne d ouverte ; pions noirs e6/f7 compacts.',
     punition: null,
     piege: null,
     cases: 'f7, b4, c5',
@@ -267,7 +267,7 @@ export default [
     id: 'ale-fc4-dxe5', rep: 'alekhine', famille: 'Variante classique 4.Fc4', nom: '4.Fc4 Cb6 5.Fb3 dxe5 6.dxe5', badge: 'theorie',
     ligne: '1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Bc4 Nb6 5. Bb3 dxe5 6. dxe5 Qxd1+ 7. Kxd1 Nc6 8. Nf3 Bg4',
     plan: 'Après dxe5, …Dxd1+ échange les Dames et le roi blanc ne peut plus roquer. …Cc6 attaque le pion e5 et …Fg4 cloue le Cavalier f3, son défenseur, devant le roi d1.',
-    structure: 'Finale sans Dames : pion e5 blanc isolé, roi blanc au centre.',
+    structure: 'Finale sans Dames : pion e5 blanc sans pion d pour le soutenir, roi blanc au centre.',
     punition: {
       ligne: '1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Bc4 Nb6 5. exd6? Nxc4 6. dxc7 Qxc7',
       texte: 'exd6 ? laisse le Fou c4 sans défense : …Cxc4 gagne une pièce, et dxc7 ne rapporte qu’un pion.',
@@ -317,8 +317,8 @@ export default [
   {
     id: 'ale-moderne-h3', rep: 'alekhine', famille: 'Variante moderne', nom: '4.Cf3 Fg4 5.h3 Fxf3', badge: 'theorie',
     ligne: '1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Nf3 Bg4 5. h3 Bxf3 6. Qxf3 dxe5 7. dxe5 e6',
-    plan: 'Contre h3, prendre en f3 tout de suite : les Blancs gardent la paire de Fous, mais après …dxe5 dxe5 leur pion e5 est isolé. …e6 ouvre la diagonale du Fou f8 ; ensuite …Cc6 et …Cd7 attaquent e5.',
-    structure: 'Pion blanc e5 isolé, Cavalier noir d5 bien placé.',
+    plan: 'Contre h3, prendre en f3 tout de suite : les Blancs gardent la paire de Fous, mais après …dxe5 dxe5 leur pion e5 n’a plus de pion d pour le soutenir. …e6 ouvre la diagonale du Fou f8 ; ensuite …Cc6 et …Cd7 attaquent e5.',
+    structure: 'Pion blanc e5 sans pion d pour le soutenir, Cavalier noir d5 bien placé.',
     punition: {
       ligne: '1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Nf3 Bg4 5. h3 Bxf3 6. exd6? Bxd1 7. dxe7 Qxe7+ 8. Kxd1',
       texte: 'exd6 ? oublie la Dame d1 : …Fxd1 la prend, et dxe7 Dxe7+ ne rend qu’une pièce.',

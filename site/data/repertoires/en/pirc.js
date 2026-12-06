@@ -32,7 +32,7 @@ export default {
   'pirc-byrne': {
     famille: 'Byrne Variation',
     nom: '4.Bg5 Bg7 5.Qd2 h6',
-    plan: 'Question the g5 bishop right away with …h6, then …c6 and …b5 to gain space on the queenside. The h4 bishop pins the f6 knight: …g5 frees you when useful.',
+    plan: 'Question the g5 bishop right away with …h6, then …c6 and …b5 to gain space on the queenside. The h4 bishop eyes the f6 knight: …g5 chases it away when useful.',
     structure: 'Pawns on …g6/…h6: the h7 pawn has moved, so the h8 rook defends h6 along the h-file. A small weakness on g6 to watch.',
     cases: 'h6, g5, b5',
     echanger: 'The g7 bishop only for White’s dark-squared bishop',
@@ -43,7 +43,7 @@ export default {
     famille: 'Sidelines',
     nom: '4.Bc4 Bg7 5.Qe2 c6',
     plan: 'The c4 bishop and the e2 queen aim at f7 and prepare e5. …c6 gives the d5 square to the knight: after e5, …dxe5 dxe5 …Nd5, then castle. Do not take on e4 without calculating: Bxf7+ often comes.',
-    structure: 'White e5 pawn cut off from its neighbours, Black knight well placed on d5.',
+    structure: 'White e5 pawn with no d-pawn to support it, Black knight well placed on d5.',
     cases: 'd5 (knight), f7, e5',
     echanger: 'The d5 knight for the c3 knight',
     conserver: 'c6 pawn supporting d5',

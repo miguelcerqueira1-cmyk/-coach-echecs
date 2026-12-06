@@ -24,7 +24,7 @@ export default [
   {
     id: 'sm-siberien', rep: 'smith-morra', famille: 'Gambit accepté', nom: '5…e6 6.Fc4 Dc7 (piège sibérien)', badge: 'piege',
     ligne: '1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 Nc6 5. Nf3 e6 6. Bc4 Qc7 7. Qe2 Nf6 8. O-O Ng4 9. Nb5 Qb8 10. h3',
-    plan: 'Contre …e6 et …Dc7, développer avec De2 et roque. Si …Cg4 menace h2, ne PAS jouer h3 tout de suite : Cb5 chasse d’abord la Dame de la diagonale b8-h2.',
+    plan: 'Contre …e6 et …Dc7, développer avec De2 et roque. Si …Cg4 menace h2, ne PAS jouer h3 tout de suite : Cb5 chasse d’abord la Dame et surveille la case d4 : ensuite h3 ne tombe plus dans le piège.',
     structure: 'Dame noire sur la diagonale b8-h2 : h2 est la case à surveiller.',
     punition: null,
     piege: {
@@ -43,7 +43,7 @@ export default [
   {
     id: 'sm-e6-a6', rep: 'smith-morra', famille: 'Gambit accepté', nom: '5…e6 6.Fc4 a6 7.O-O Cge7', badge: 'theorie',
     ligne: '1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 Nc6 5. Nf3 e6 6. Bc4 a6 7. O-O Nge7 8. Bg5',
-    plan: 'Contre le développement …e6, …a6 et …Cge7, Fg5 gêne le Cavalier e7 et la Dame ; De2, Tad1 et Tfd1 visent d7 et la colonne d.',
+    plan: 'Contre le développement …e6, …a6 et …Cge7, Fg5 cloue le Cavalier e7 sur la Dame ; De2, Tad1 et Tfd1 visent d7 et la colonne d.',
     structure: 'Pions noirs a6/e6 ; case d6 faible et colonne d ouverte.',
     punition: null,
     piege: null,
@@ -196,7 +196,7 @@ export default [
   {
     id: 'sm-e5', rep: 'smith-morra', famille: 'Gambit refusé', nom: '3…e5 4.Cf3 Cc6 5.Fc4', badge: 'theorie',
     ligne: '1. e4 c5 2. d4 cxd4 3. c3 e5 4. Nf3 Nc6 5. Bc4 Nf6 6. Ng5 d5 7. exd5 Na5 8. Qa4+',
-    plan: 'Contre 3…e5, se développer en visant f7 : Cf3 attaque e5, Fc4, puis Cg5 attaque f7 deux fois. Après …d5 exd5 …Ca5, Da4+ donne échec et attaque le Cavalier a5.',
+    plan: 'Contre 3…e5, se développer en visant f7 : Cf3 attaque e5, Fc4, puis Cg5 : f7 est attaqué deux fois (Fou et Cavalier). Après …d5 exd5 …Ca5, Da4+ donne échec et attaque le Cavalier a5.',
     structure: 'Pion noir d4 avancé, jeu ouvert autour de f7.',
     punition: {
       ligne: '1. e4 c5 2. d4 cxd4 3. c3 e5 4. Nf3 Nc6 5. Bc4 Nf6 6. Ng5 dxc3? 7. Bxf7+ Ke7',
@@ -272,7 +272,7 @@ export default [
   {
     id: 'sm-2e6', rep: 'smith-morra', famille: 'Sans 2…cxd4', nom: '2…e6 3.Cf3 cxd4 4.Cxd4', badge: 'theorie',
     ligne: '1. e4 c5 2. d4 e6 3. Nf3 cxd4 4. Nxd4 Nf6 5. Nc3 Nc6 6. Ndb5 d6 7. Bf4 e5 8. Bg5 a6 9. Na3',
-    plan: 'Contre 2…e6, Cf3 et Cxd4 donnent une Sicilienne ouverte. Cdb5 menace Cd6+ ; après …d6, Ff4 attaque d6 et force …e5 ; Fg5 cloue le Cavalier f6, et le Cavalier a3 ira en c4 ou d5 par c2.',
+    plan: 'Contre 2…e6, Cf3 et Cxd4 donnent une Sicilienne ouverte. Cdb5 menace Cd6+ ; après …d6, Ff4 attaque d6 et force …e5 ; Fg5 cloue le Cavalier f6, et le Cavalier a3 ira en c4, ou en d5 par c2 et e3.',
     structure: 'Structure Sveshnikov : pions noirs d6/e5, case d5 affaiblie.',
     punition: {
       ligne: '1. e4 c5 2. d4 e6 3. Nf3 cxd4 4. Nxd4 Nf6 5. Nc3 Nc6 6. Ndb5 d6 7. Bf4 Nxe4? 8. Nxe4 d5 9. Nc7+',

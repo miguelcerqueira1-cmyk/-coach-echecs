@@ -23,7 +23,7 @@ export default [
   {
     id: 'e5-deux-cavaliers', rep: 'e5-noirs', famille: 'Partie italienne', nom: 'Deux Cavaliers 4.Cg5 d5 5.exd5 Ca5', badge: 'theorie',
     ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Be2 h6 9. Nf3 e4',
-    plan: 'Contre 4.Cg5, le pion est rendu pour un grand avance de développement : …Ca5 chasse le Fou, …c6 et …h6 repoussent les pièces blanches, …e4 gagne de l’espace. Ne jamais reprendre en d5 avec le Cavalier.',
+    plan: 'Contre 4.Cg5, le pion est rendu pour une grande avance de développement : …Ca5 chasse le Fou, …c6 et …h6 repoussent les pièces blanches, …e4 gagne de l’espace. Ne jamais reprendre en d5 avec le Cavalier.',
     structure: 'Les Noirs ont un pion de moins mais une forte initiative : pion e4 avancé, Fous actifs, Cavalier blanc renvoyé.',
     punition: null,
     piege: {

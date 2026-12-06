@@ -43,7 +43,7 @@ export default [
   {
     id: 'ca-4cav', rep: 'contre-anglaise', famille: 'Quatre Cavaliers', nom: '2.Cc3 Cf6 3.Cf3 Cc6 4.g3 Fb4', badge: 'theorie',
     ligne: '1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. g3 Bb4 5. Bg2 O-O 6. O-O e4 7. Ng5 Bxc3 8. bxc3 Re8 9. f3 e3',
-    plan: 'Le Fou b4 cloue le Cavalier c3, puis …e4 gagne de l’espace. Après Cg5, …Fxc3 et …Te8 défendent e4 ; …e3 bloque le développement blanc.',
+    plan: 'Le Fou b4 vise le Cavalier c3, puis …e4 gagne de l’espace. Après Cg5, …Fxc3 et …Te8 défendent e4 ; …e3 bloque le développement blanc.',
     structure: 'Pion noir avancé en e4 (puis e3) : espace et cases d3/f3 gênées pour les Blancs.',
     punition: null,
     piege: null,
@@ -75,7 +75,7 @@ export default [
   {
     id: 'ca-cf3', rep: 'contre-anglaise', famille: 'Déviations', nom: '2.Cf3 e4 3.Cd4 Cc6', badge: 'theorie',
     ligne: '1. c4 e5 2. Nf3 e4 3. Nd4 Nc6 4. Nxc6 dxc6',
-    plan: 'Contre 2.Cf3, avancer …e4 pour chasser le Cavalier ; après l’échange en c6, les Noirs ont des pièces actives et la colonne d ouverte.',
+    plan: 'Contre 2.Cf3, avancer …e4 pour chasser le Cavalier ; après l’échange en c6, les Noirs ont des pièces actives et la colonne d semi-ouverte.',
     structure: 'Pion e4 noir avancé, pions doublés en c mais développement facile.',
     punition: null,
     piege: null,
@@ -91,7 +91,7 @@ export default [
   {
     id: 'ca-4cav-e4', rep: 'contre-anglaise', famille: 'Quatre Cavaliers', nom: 'Quatre Cavaliers 4.e4 Fb4', badge: 'theorie',
     ligne: '1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. e4 Bb4 5. d3 d6 6. Be2 O-O 7. O-O Bxc3 8. bxc3 Qe7',
-    plan: 'Contre 4.e4, …Fb4 cloue le Cavalier c3 et prépare son échange : les pions blancs seront doublés. …d6, roque, puis …De7 et …Cd7-c5, qui vise le pion d3.',
+    plan: 'Contre 4.e4, …Fb4 vise le Cavalier c3 et prépare son échange : les pions blancs seront doublés. …d6, roque, puis …De7 et …Cd7-c5, qui vise le pion d3.',
     structure: 'Pions blancs doublés c3-c4 ; centre fermé e4/e5.',
     punition: {
       ligne: '1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. e4 Bb4 5. d3 d6 6. Nxe5? dxe5',
@@ -129,7 +129,7 @@ export default [
   {
     id: 'ca-4cav-e3', rep: 'contre-anglaise', famille: 'Quatre Cavaliers', nom: 'Quatre Cavaliers 4.e3 Fb4 5.Dc2', badge: 'theorie',
     ligne: '1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. e3 Bb4 5. Qc2 O-O 6. Nd5 Re8 7. Qf5 d6 8. Nxf6+ gxf6 9. Qh5',
-    plan: 'Contre 4.e3 et 5.Dc2, roquer puis …Te8 pour soutenir e5. Si la Dame blanche attaque l’aile roi, …d6 libère le Fou c8 ; la paire de Fous et le centre compensent les pions f doublés.',
+    plan: 'Contre 4.e3 et 5.Dc2, roquer puis …Te8 pour soutenir e5. Si la Dame blanche attaque l’aile roi, …d6 libère le Fou c8 ; le centre et les Fous actifs compensent les pions f doublés.',
     structure: 'Pions noirs doublés f6-f7 ; centre noir e5-d6, Fous actifs.',
     punition: {
       ligne: '1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. e3 Bb4 5. Qc2 O-O 6. Nxe5? Nxe5 7. d4 Ng6',
@@ -138,7 +138,7 @@ export default [
     piege: null,
     cases: 'e5, h3, g4',
     echanger: 'Rien de pressé',
-    conserver: 'La paire de Fous',
+    conserver: 'Le centre e5-d6',
     video: { recherche: 'English Four Knights 4.e3 Bb4 5.Qc2 O-O 6.Nd5', url: null,
       liens: [
         { url: 'https://www.youtube.com/watch?v=5-RMWPyyuUM', titre: 'The English Opening: 1... e5 (Bc5 and Bb4)', chaine: 'Palm Beach Chess', langue: 'en', verifie: true, source: 'recherche web' },
@@ -183,7 +183,7 @@ export default [
   {
     id: 'ca-3e3', rep: 'contre-anglaise', famille: 'Déviations', nom: '2…Cf6 3.e3 Fb4', badge: 'theorie',
     ligne: '1. c4 e5 2. Nc3 Nf6 3. e3 Bb4 4. Nge2 O-O 5. a3 Be7 6. d4 exd4',
-    plan: 'Contre 3.e3, …Fb4 cloue le Cavalier ; après a3, le Fou recule en e7. Si d4 arrive, prendre en d4 et jouer …d5 ou …Te8 contre le centre blanc.',
+    plan: 'Contre 3.e3, …Fb4 vise le Cavalier c3 ; après a3, le Fou recule en e7. Si d4 arrive, prendre en d4 et jouer …d5 ou …Te8 contre le centre blanc.',
     structure: 'Centre ouvert après …exd4 ; Fou noir en e7.',
     punition: null,
     piege: null,
@@ -199,7 +199,7 @@ export default [
   {
     id: 'ca-b3', rep: 'contre-anglaise', famille: 'Déviations', nom: '2.b3 Cf6 3.Fb2 Cc6', badge: 'theorie',
     ligne: '1. c4 e5 2. b3 Nf6 3. Bb2 Nc6 4. e3 d5 5. cxd5 Nxd5',
-    plan: 'Contre 2.b3 (le Fou attaque e5), …Cf6 et …Cc6 défendent e5 en se développant. Puis …d5 prend le centre.',
+    plan: 'Contre 2.b3 (le Fou ira en b2 contre e5), …Cf6 et …Cc6 défendent e5 en se développant. Puis …d5 prend le centre.',
     structure: 'Pions noirs e5 au centre, Cavalier en d5 ; Fou blanc en b2 contre e5.',
     punition: null,
     piege: null,

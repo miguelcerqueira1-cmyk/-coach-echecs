@@ -87,7 +87,7 @@ export default [
   {
     id: 'cr-b3', rep: 'contre-reti', famille: 'Déviations', nom: '2.b3 Fg4 (Nimzo-Larsen)', badge: 'theorie',
     ligne: '1. Nf3 d5 2. b3 Bg4 3. Bb2 Nd7 4. e3 Ngf6 5. h3 Bh5 6. Be2 e6',
-    plan: 'Contre le fianchetto aile dame, le Fou g4 cloue le Cavalier f3 ; …Cbd7, …Cgf6 et …e6 : centre solide, puis …c6 et …Fd6.',
+    plan: 'Contre le fianchetto aile dame, le Fou g4 met la pression sur le Cavalier f3 ; …Cbd7, …Cgf6 et …e6 : centre solide, puis …c6 et …Fd6.',
     structure: 'Pion d5 noir, Fou blanc b2 qui vise e5 : les Noirs surveillent e5 avec …Cd7.',
     punition: null,
     piege: null,
@@ -214,7 +214,7 @@ export default [
     id: 'cr-c3', rep: 'contre-reti', famille: 'Systèmes sans c4', nom: '2.d4 Cf6 3.c3 Ff5', badge: 'theorie',
     ligne: '1. Nf3 d5 2. d4 Nf6 3. c3 Bf5 4. Bf4 e6 5. e3 Bd6 6. Bxd6 Qxd6',
     plan: 'Contre 3.c3, développer le Fou c8 en f5 avant …e6. Contre Ff4, …Fd6 propose l’échange des Fous : la Dame reprend en d6, bien placée.',
-    structure: 'Positions symétriques : pions d5-e6 contre d4-e3, Fous de cases blanches actifs.',
+    structure: 'Pions symétriques : d5-e6 contre d4-e3 ; le Fou noir de cases blanches est actif en f5.',
     punition: null,
     piege: null,
     cases: 'f5 (Fou), e4, d6',
@@ -277,7 +277,7 @@ export default [
   {
     id: 'cr-reti-g3', rep: 'contre-reti', famille: 'Réti 2.c4', nom: '2.c4 c6 3.g3 Cf6 4.Fg2 Fg4', badge: 'theorie',
     ligne: '1. Nf3 d5 2. c4 c6 3. g3 Nf6 4. Bg2 Bg4 5. O-O Nbd7 6. d3 e6 7. Nbd2 Be7',
-    plan: 'Contre la Réti avec g3, …Fg4 sort le Fou c8 et cloue le Cavalier f3. Puis …Cbd7, …e6, …Fe7 et roque : position solide, avec …e5 plus tard.',
+    plan: 'Contre la Réti avec g3, …Fg4 sort le Fou c8 et met la pression sur le Cavalier f3. Puis …Cbd7, …e6, …Fe7 et roque : position solide, avec …e5 plus tard.',
     structure: 'Pions noirs c6-d5-e6 ; Fou noir en g4 actif ; Fou blanc en g2 freiné par c6-d5.',
     punition: null,
     piege: null,

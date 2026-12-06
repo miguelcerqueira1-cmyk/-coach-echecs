@@ -56,8 +56,8 @@ export default [
   {
     id: 'cat-b5', rep: 'catalane', famille: 'Catalane ouverte', nom: '4…dxc4 5.Cf3 b5?! 6.Ce5', badge: 'loufoque',
     ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Nf3 b5 6. Ne5 Nd5 7. a4 c6 8. axb5 cxb5 9. O-O',
-    plan: 'Garder le pion par …b5 ouvre la grande diagonale : Ce5 démasque le Fou g2 sur la Tour a8 et le pion c6. Puis a4 casse la chaîne de pions et les Blancs récupèrent le pion avec un meilleur jeu.',
-    structure: 'Pions noirs b5/c4 isolés de leurs voisins : cibles pour a4, Cc3 et le Fou g2.',
+    plan: 'Garder le pion par …b5 ouvre la grande diagonale : Ce5 libère la diagonale du Fou g2, qui vise la Tour a8. Puis a4 casse la chaîne de pions et les Blancs récupèrent le pion avec un meilleur jeu.',
+    structure: 'Pions noirs b5/c4 avancés et difficiles à défendre : cibles pour a4, Cc3 et le Fou g2.',
     punition: {
       ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Nf3 b5 6. Ne5 Bb7? 7. Bxb7',
       texte: 'Le Cavalier e5 a ouvert la diagonale : le Fou b7 n’est défendu par rien. Fxb7 gagne une pièce, et la Tour a8 est encore attaquée.',
@@ -236,7 +236,7 @@ export default [
     id: 'cat-cc6', rep: 'catalane', famille: 'Catalane ouverte', nom: 'Ouverte 5…Cc6 6.Da4', badge: 'theorie',
     ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Nf3 Nc6 6. Qa4 Bb4+ 7. Bd2 Nd5 8. Bxb4 Ndxb4 9. O-O a6 10. Ne5',
     plan: 'Contre 5…Cc6, Da4 cloue le Cavalier et attaque c4. Après les échanges en b4, roque puis Ce5 : le Cavalier c6, cloué, est attaqué plusieurs fois et le pion c4 tombera.',
-    structure: 'Cavalier noir cloué en c6 ; pion noir en c4 isolé de ses pièces.',
+    structure: 'Cavalier noir cloué en c6 ; pion noir c4 mal défendu.',
     punition: null,
     piege: null,
     cases: 'c6 (clouage), c4, e5',

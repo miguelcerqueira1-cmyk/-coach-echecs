@@ -144,7 +144,7 @@ export default [
   {
     id: 'gd-slave', rep: 'gd', famille: 'Défense slave', nom: 'Slave principale (5.a4 Ff5)', badge: 'theorie',
     ligne: '1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. a4 Bf5 6. e3 e6 7. Bxc4 Bb4 8. O-O O-O 9. Qe2',
-    plan: 'a4 empêche …b5 de garder le pion. Récupérer c4, roquer puis préparer e4 (Cxh4/f3 ou Dе2 et Td1) pour chasser le Fou f5 et prendre le centre.',
+    plan: 'a4 empêche …b5 de garder le pion. Récupérer c4, roquer puis préparer e4 (De2 puis Td1, ou Ch4 contre le Fou f5) pour chasser le Fou f5 et prendre le centre.',
     structure: 'Centre blanc d4/e3 prêt pour e4 ; pions noirs c6/e6 solides (« structure slave »).',
     punition: null,
     piege: {

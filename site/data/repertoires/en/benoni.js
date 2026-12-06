@@ -51,7 +51,7 @@ export default {
     famille: 'Benko Gambit',
     nom: '4.cxb5 a6 5.e3 (pawn returned)',
     plan: 'If White does not take on a6, fianchetto and castle, then …axb5 and …Ba6: Black wins the pawn back or keeps the initiative on the queenside.',
-    structure: 'White b5 pawn cut off from its neighbours; active g7 bishop.',
+    structure: 'Advanced White pawn on b5; active g7 bishop on the long diagonal.',
     cases: 'b5, a6, d5',
     echanger: 'The a6 bishop for the f1 bishop',
     conserver: 'g7 bishop',
@@ -166,6 +166,6 @@ export default {
     cases: 'd4 (target), b2, d5',
     echanger: 'The e7 bishop for the f4 bishop if possible',
     conserver: 'The pressure on d4',
-    punition: 'Bxb8? ignores the threat to the c3 knight: …dxc3 wins a piece, and the pawn still threatens b2.',
+    punition: 'Bxb8? ignores the threat to the c3 knight: …dxc3 wins the piece back with an extra pawn, and that pawn still threatens b2.',
   },
 };

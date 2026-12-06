@@ -88,7 +88,7 @@ export default [
     id: 'hol-8d5', rep: 'hollandaise', famille: 'Leningrad', nom: '7…De8 8.d5 a5', badge: 'theorie',
     ligne: '1. d4 f5 2. g3 Nf6 3. Bg2 g6 4. Nf3 Bg7 5. O-O O-O 6. c4 d6 7. Nc3 Qe8 8. d5 a5 9. Nd4 Na6 10. e4 fxe4 11. Nxe4 Nxe4 12. Bxe4 Nc5',
     plan: 'Contre d5, …a5 contrôle b4 et empêche l’avance b4 ; le Cavalier passe par a6 pour aller en c5. Après e4 fxe4 et les échanges en e4, …Cc5 s’installe et attaque le Fou e4.',
-    structure: 'Pion blanc d5 avancé ; Cavalier noir solide en c5 soutenu par …a5.',
+    structure: 'Pion blanc d5 avancé ; Cavalier noir solide en c5 ; …a5 empêche b4 de le chasser.',
     punition: {
       ligne: '1. d4 f5 2. g3 Nf6 3. Bg2 g6 4. Nf3 Bg7 5. O-O O-O 6. c4 d6 7. Nc3 Qe8 8. d5 a5 9. Nd4 Na6 10. Nxf5? gxf5',
       texte: 'Cxf5 ? donne une pièce contre un pion : le pion g6 reprend et le roi noir reste à l’abri.',
@@ -227,7 +227,7 @@ export default [
   {
     id: 'hol-cf3-fg5', rep: 'hollandaise', famille: 'Déviations', nom: '2.Cf3 Cf6 3.Fg5 e6', badge: 'theorie',
     ligne: '1. d4 f5 2. Nf3 Nf6 3. Bg5 e6 4. Nbd2 Be7 5. e3 O-O 6. Bd3 d6',
-    plan: 'Contre Fg5, la Hollandaise classique : …e6 et …Fe7 défont le clouage du Cavalier f6, puis roque et …d6, qui prépare …e5.',
+    plan: 'Contre Fg5, la Hollandaise classique : …e6 et …Fe7 neutralisent le Fou g5, puis roque et …d6, qui prépare …e5.',
     structure: 'Pions noirs d6/e6/f5 contre d4/e3 : centre souple.',
     punition: null,
     piege: null,

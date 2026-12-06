@@ -24,7 +24,7 @@ export default {
   'ca-4cav': {
     famille: 'Four Knights',
     nom: '2.Nc3 Nf6 3.Nf3 Nc6 4.g3 Bb4',
-    plan: 'The b4 bishop pins the c3 knight, then …e4 gains space. After Ng5, …Bxc3 and …Re8 defend e4; …e3 blocks White’s development.',
+    plan: 'The b4 bishop eyes the c3 knight, then …e4 gains space. After Ng5, …Bxc3 and …Re8 defend e4; …e3 blocks White’s development.',
     structure: 'Black pawn advanced to e4 (then e3): space, and the d3/f3 squares are awkward for White.',
     cases: 'e4, d3, e3',
     echanger: 'The b4 bishop for the c3 knight',
@@ -42,7 +42,7 @@ export default {
   'ca-cf3': {
     famille: 'Sidelines',
     nom: '2.Nf3 e4 3.Nd4 Nc6',
-    plan: 'Against 2.Nf3, push …e4 to chase the knight; after the trade on c6, Black has active pieces and the open d-file.',
+    plan: 'Against 2.Nf3, push …e4 to chase the knight; after the trade on c6, Black has active pieces and the half-open d-file.',
     structure: 'Advanced Black e4 pawn, doubled c-pawns but easy development.',
     cases: 'e4, d3, d-file',
     echanger: 'The c6 knight for the d4 knight',
@@ -51,7 +51,7 @@ export default {
   'ca-4cav-e4': {
     famille: 'Four Knights',
     nom: 'Four Knights 4.e4 Bb4',
-    plan: 'Against 4.e4, …Bb4 pins the c3 knight and prepares to trade it: White’s pawns will be doubled. …d6, castle, then …Qe7 and …Nd7-c5, which eyes the d3 pawn.',
+    plan: 'Against 4.e4, …Bb4 eyes the c3 knight and prepares to trade it: White’s pawns will be doubled. …d6, castle, then …Qe7 and …Nd7-c5, which eyes the d3 pawn.',
     structure: 'Doubled white c3-c4 pawns; closed e4/e5 centre.',
     cases: 'd4, c5, f4',
     echanger: 'The b4 bishop for the c3 knight',
@@ -71,11 +71,11 @@ export default {
   'ca-4cav-e3': {
     famille: 'Four Knights',
     nom: 'Four Knights 4.e3 Bb4 5.Qc2',
-    plan: 'Against 4.e3 and 5.Qc2, castle then …Re8 to support e5. If the white queen attacks the kingside, …d6 frees the c8 bishop; the bishop pair and the centre make up for the doubled f-pawns.',
+    plan: 'Against 4.e3 and 5.Qc2, castle then …Re8 to support e5. If the white queen attacks the kingside, …d6 frees the c8 bishop; the centre and the active bishops make up for the doubled f-pawns.',
     structure: 'Doubled black f6-f7 pawns; black e5-d6 centre, active bishops.',
     cases: 'e5, h3, g4',
     echanger: 'Nothing urgent',
-    conserver: 'The bishop pair',
+    conserver: 'The e5-d6 centre',
     punition: 'Taking on e5 does not work: after d4, the knight drops back to g6 and Black keeps an extra piece.',
   },
   'ca-d3': {
@@ -100,7 +100,7 @@ export default {
   'ca-3e3': {
     famille: 'Sidelines',
     nom: '2…Nf6 3.e3 Bb4',
-    plan: 'Against 3.e3, …Bb4 pins the knight; after a3, the bishop drops back to e7. If d4 comes, take on d4 and play …d5 or …Re8 against White’s centre.',
+    plan: 'Against 3.e3, …Bb4 eyes the c3 knight; after a3, the bishop drops back to e7. If d4 comes, take on d4 and play …d5 or …Re8 against White’s centre.',
     structure: 'Open centre after …exd4; black bishop on e7.',
     cases: 'd5, e-file, b4',
     echanger: 'The e5 pawn for the d4 pawn',
@@ -109,7 +109,7 @@ export default {
   'ca-b3': {
     famille: 'Sidelines',
     nom: '2.b3 Nf6 3.Bb2 Nc6',
-    plan: 'Against 2.b3 (the bishop attacks e5), …Nf6 and …Nc6 defend e5 while developing. Then …d5 takes the centre.',
+    plan: 'Against 2.b3 (the bishop will go to b2 against e5), …Nf6 and …Nc6 defend e5 while developing. Then …d5 takes the centre.',
     structure: 'Black e5 pawn in the centre, knight on d5; white b2 bishop against e5.',
     cases: 'e5 (to defend), d5, d4',
     echanger: 'Nothing urgent',
