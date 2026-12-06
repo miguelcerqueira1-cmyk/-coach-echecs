@@ -62,7 +62,7 @@ export class LeconSimple {
         <div class="ls-bulles" data-bulles></div>
         <div class="ls-detail" data-ls-detail>
           <p><strong>${L('Tu ne connais pas encore cette ouverture ?', 'Don’t know this opening yet?')}</strong> ${L('Regarde d’abord la leçon détaillée : les coups un par un, expliqués. Reviens ensuite ici pour la rejouer.', 'Watch the detailed lesson first: the moves one by one, explained. Then come back here to replay it.')}</p>
-          <button type="button" class="small-btn" data-detail>${L('Voir la leçon détaillée', 'See the detailed lesson')}</button>
+          <button type="button" class="small-btn" data-detail>${L('Leçon détaillée', 'Detailed lesson')}</button>
         </div>
       </div>
     </div>`;

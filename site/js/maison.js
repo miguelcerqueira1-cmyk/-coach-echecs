@@ -33,8 +33,10 @@ export class MaisonPage {
           <span class="brand-mark" aria-hidden="true">${svgIcone('cavalier', 'acc-mark-svg')}</span>
           <span class="m-marque-txt"><span class="m-nom">BlitzRefute</span><span class="m-slogan">${L('Ouvertures & pièges · Blitz et Rapide', 'Openings & traps · Blitz and Rapid')}</span></span>
         </a>
-        <span class="m-entete-btns"><button type="button" class="m-panier m-aide" data-m-aide aria-label="${L('Aide : comment marche l’appli', 'Help: how the app works')}">?</button>
-        <button type="button" class="m-panier" data-m-panier aria-label="${L('Boutique : forfaits et tarifs', 'Shop: plans and prices')}">${PANIER}</button></span>
+        <span class="m-entete-btns"><button type="button" class="m-panier m-langue" data-m-langue data-no-i18n aria-label="${L('Switch to English', 'Passer en français')}">${L('EN', 'FR')}</button>
+        <button type="button" class="m-panier m-aide" data-m-aide aria-label="${L('Aide : comment marche l’appli', 'Help: how the app works')}">?</button>
+        <button type="button" class="m-panier" data-m-panier aria-label="${L('Boutique : forfaits et tarifs', 'Shop: plans and prices')}">${PANIER}</button>
+        <button type="button" class="m-panier m-reglages" data-m-reglages aria-label="${L('Réglages', 'Settings')}">⚙</button></span>
       </header>
       <div class="m-feuille"><span class="m-sur" aria-hidden="true">${L('Que veux-tu faire ?', 'What do you want to do?')}</span><nav class="m-boutons" aria-label="${L('Que veux-tu faire ?', 'What do you want to do?')}">
         ${aChoisi()
@@ -48,6 +50,8 @@ export class MaisonPage {
     </div>`;
     const q = (s) => this.el.querySelector(s);
     q('[data-m-panier]').addEventListener('click', () => openPaywall({ boutique: true }));
+    q('[data-m-langue]').addEventListener('click', () => document.getElementById('btn-langue')?.click());
+    q('[data-m-reglages]').addEventListener('click', () => document.getElementById('btn-settings')?.click());
     q('[data-m-aide]').addEventListener('click', () => window.dispatchEvent(new CustomEvent('ouvrir-aide')));
     const commencer = q('[data-m-commencer]');
     commencer.addEventListener('click', () => {

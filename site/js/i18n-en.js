@@ -283,6 +283,8 @@ export const EXACT = {
   "Fermer": "Close",
   "❓ Aide et contact": "❓ Help and contact",
   "Réglages": "Settings",
+  "Aide : comment marche l’appli": "Help: how the app works",
+  "Boutique : forfaits et tarifs": "Shop: plans and prices",
   "❓ Aide, questions fréquentes et contact": "❓ Help, FAQ and contact",
   "Budget de calcul": "Thinking time",
   "Rapide (1 s)": "Fast (1 s)",

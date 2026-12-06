@@ -173,6 +173,7 @@ async function init() {
   bindPaywall();
   renderPlan();
   $('btn-pro').addEventListener('click', () => openPaywall());
+  $('btn-aide').addEventListener('click', () => window.dispatchEvent(new CustomEvent('ouvrir-aide')));
   // « Voir plus » du conseil : le choix (ouvert / fermé) suit d'un conseil à l'autre.
   $('advice').addEventListener('toggle', (ev) => { if (ev.target.matches?.('[data-voir-plus]')) voirPlusOuvert = ev.target.open; }, true);
   // Téléphone : outils secondaires et statistiques du Coup optimal repliés (boutons « Plus d'outils », « Voir les statistiques »).

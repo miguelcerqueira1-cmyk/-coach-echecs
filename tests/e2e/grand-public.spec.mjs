@@ -113,7 +113,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await expect(ch.locator('[data-temps-libre]')).toHaveValue('');
   await ch.locator('[data-rt="cote"][data-val="1000-1400"]').click();
   await expect(ch.locator('.choix-recap')).toContainText('Système de Londres · Défense sicilienne · 20 min par jour · Lichess · Blitz');
-  await expect(ch.locator('[data-choix-next]')).toHaveText('Créer ma routine et commencer');
+  await expect(ch.locator('[data-choix-next]')).toHaveText('C’est parti');
   await ch.locator('[data-choix-next]').click();
   // Nouvel utilisateur : plus de visite guidée, une bulle à la 1re visite de chaque page (une seule fois).
   await expect(page).toHaveURL(/#\/maison$/);

@@ -77,11 +77,14 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 
 ## Prochaines étapes possibles (à décider avec elle)
 
-- **En cours (6 déc.)** : retouches design, maquette https://claude.ai/artifact/QDZmUegibd7U6faPdVwUqQ
-  (`docs/maquettes/design-retouches.html` : 1 même en-tête partout, 2 routine sans cadres empilés, 3 « Ta semaine »
-  à plat, 4 coordonnées de l'échiquier lisibles, 5 boutons courts) → attendre son choix des numéros. Ensuite :
-  relecture de tous les textes avec `chess-pedagogy` (ordre : interface, puis fiches répertoire par répertoire en
-  commençant par ses ouvertures).
+- **Fait le 6 déc. — retouches design** (maquette https://claude.ai/artifact/QDZmUegibd7U6faPdVwUqQ, toutes validées) :
+  en-tête identique partout, 4 boutons ronds EN · ? · panier · ⚙ (le panier remplace « ⚡ Pro » et ouvre la boutique ;
+  `#btn-aide` → événement `ouvrir-aide` ; Accueil : `data-m-langue` / `data-m-reglages` cliquent les boutons du haut ;
+  ≤ 460 px slogan masqué, ≤ 400 px logo masqué) ; routine à plat (filets, seul « À faire maintenant » a un fond) ;
+  « Ta semaine » à plat ; coordonnées d'échiquier plus grandes et grasses ; boutons courts (« C’est parti »,
+  « Leçon détaillée », « Activer le rappel », « Ma progression »).
+- **Prochain chantier** : relecture de tous les textes avec `chess-pedagogy` (ordre : interface, puis fiches
+  répertoire par répertoire en commençant par ses ouvertures).
 - Fait le 6 déc. (après les corrections) : leçon simple, la phrase du coup juste sous l'échiquier après « Bien vu ! » ;
   Accueil « Le problème du jour » (page titrée « Problème du jour », lien `#/defi/<id>/p/jour`, suivants `/suite`).
 

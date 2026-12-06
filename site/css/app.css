@@ -276,6 +276,15 @@ textarea { resize: vertical; font-family: var(--font-mono, ui-monospace, Menlo, 
 .pill.warn { color: var(--warn); border-color: var(--warn); }
 .pill.err { color: var(--error); border-color: var(--error); }
 .icon-btn { font-size: 1.2rem; min-width: 40px; padding: .2rem .5rem; }
+/* En-tête : quatre boutons ronds identiques EN · ? · panier · ⚙ (comme sur l'Accueil) */
+.haut-btns { display: flex; gap: 6px; flex: none; align-items: center; }
+.top .rond { width: 40px; height: 40px; min-width: 40px; min-height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center;
+  background: transparent; color: var(--text); border: 1px solid var(--border); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.top .rond .ico-svg { width: 20px; height: 20px; }
+.top .rond:hover { background: var(--surface-2); }
+.top .rond:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.top .rond-aide { font-family: var(--font-title); font-size: 1.15rem; }
+.top #btn-settings.rond { font-size: 1.05rem; }
 
 .layout {
   display: grid;
@@ -321,7 +330,7 @@ textarea { resize: vertical; font-family: var(--font-mono, ui-monospace, Menlo, 
 .piece.movable { cursor: grab; }
 .piece.dragging { opacity: .3; }
 .piece.ghost { position: fixed; left: 0; top: 0; inset: auto; z-index: 50; pointer-events: none; cursor: grabbing; }
-.coord { position: absolute; font-size: .62rem; font-weight: 600; z-index: 2; opacity: .8; pointer-events: none; }
+.coord { position: absolute; font-size: .7rem; font-weight: 700; z-index: 2; opacity: 1; pointer-events: none; line-height: 1; }
 .coord.rank { left: 3px; top: 2px; }
 .coord.file { right: 3px; bottom: 1px; }
 .sq.light .coord { color: #7b8f6f; }
@@ -436,10 +445,9 @@ dialog fieldset label, dialog label.check { display: flex; align-items: center; 
   .top { flex-wrap: wrap; position: static; }
   .brand-tag { display: none; }
   .pills .pill:not(.plan):not(.err):not(.warn) { display: none; }
-  .pills .pill.plan:not(.pro) { display: none; } /* le bouton « Passer Pro » suffit */
+  .pills .pill.plan:not(.pro) { display: none; } /* le panier (boutique) suffit */
   .pro-cta { font-size: .8rem; padding: .3rem .65rem; }
   .top { gap: .5rem; }
-  .top .pro-long { display: none; } /* « ⚡ Pro » : barre du haut sur une seule ligne */
   .brand-mark { width: 30px; height: 30px; }
   .tabs { order: 3; width: 100%; margin: 0; }
   .tabs a { flex: 1; text-align: center; }
@@ -1385,7 +1393,7 @@ body[data-page="maison"] .foot { display: none; } /* mentions et liens légaux :
 @media (prefers-reduced-motion: reduce) { :root * { transition: none !important; } }
 
 /* Boutons ordinaires : sans bordure, fond plein discret */
-:where(:root[data-theme="foret"], :root[data-theme="nuit"]) button:not(:where(.primary, .link-btn, .m, .chip, .tuile, .m-bouton, .devine-btn, .m-etape, .m-panier, .pro-cta, .icon-btn, .lang-btn, .dec-coup, .dec-couleur, .choix-card, .hub-course, .finale-btn, .badge-btn)) {
+:where(:root[data-theme="foret"], :root[data-theme="nuit"]) button:not(:where(.primary, .link-btn, .m, .chip, .tuile, .m-bouton, .devine-btn, .m-etape, .m-panier, .pro-cta, .icon-btn, .lang-btn, .rond, .dec-coup, .dec-couleur, .choix-card, .hub-course, .finale-btn, .badge-btn)) {
   border-color: transparent; background: var(--surface-2); }
 :root:is([data-theme="foret"], [data-theme="nuit"]) button:hover:not(:disabled) { border-color: transparent; filter: brightness(.98); }
 
@@ -1583,7 +1591,10 @@ body[data-page="maison"] .foot { display: none; } /* mentions et liens légaux :
 .bravo-retenir { padding: 12px 14px; border-radius: 4px 16px 16px 4px; background: var(--sage); border-left: 4px solid var(--repere-or, var(--accent)); }
 .bravo-retenir h3 { margin: 0 0 4px; font-size: 1rem; }
 .bravo-retenir p { margin: 0; }
-.m-entete-btns { display: flex; gap: 8px; flex: none; }
+.m-entete-btns { display: flex; gap: 6px; flex: none; }
+.m-entete-btns .m-panier { width: 42px; height: 42px; min-height: 42px; }
+.m-langue { font-size: .85rem; font-weight: 700; }
+.m-reglages { font-size: 1.05rem; }
 .m-aide { font-family: var(--font-title); font-size: 1.3rem; font-weight: 700; }
 .prog-aide { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .prog-aide p { margin: 0; flex: 1 1 200px; }
@@ -1734,7 +1745,7 @@ dialog > .dlg-x:focus-visible { outline: 2px solid var(--accent); outline-offset
 
 /* « Mes progrès » (Profil, maquette https://claude.ai/artifact/KDebM7WBQcb3bbChLFRKJ9). */
 .pg h2 { margin-bottom: .6rem; }
-.pg-semaine { background: var(--surface-2); border-radius: 4px 14px 14px 4px; border-left: 4px solid var(--accent); padding: .7rem .8rem; margin-bottom: .8rem; }
+.pg-semaine { padding: 0 0 .8rem; margin-bottom: .8rem; border-bottom: 1px solid var(--border); } /* à plat : pas de carte dans la carte */
 .pg-semaine h3 { margin: 0 0 .4rem; font-size: 1rem; }
 .pg-sem-grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; text-align: center; }
 .pg-sem-grille b { display: block; font-family: var(--font-titre, Fraunces, serif); font-size: 1.45rem; color: var(--accent); line-height: 1.1; }
@@ -1829,3 +1840,20 @@ dialog > .dlg-x:focus-visible { outline: 2px solid var(--accent); outline-offset
 .sf-bilan { margin: 0 0 .6rem; }
 .sf-fautes { margin: .4rem 0 0; padding-left: 1.1rem; display: grid; gap: .35rem; }
 .sf-fautes .cv-coup { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+
+/* Routine à plat (retouche 2026-12) : de simples lignes séparées par un filet ; seule l'étape « À faire maintenant » a un fond. */
+:root .routine .routine-item { background: transparent; border-left: 0; border-radius: 0; border-bottom: 1px solid var(--border); }
+:root .routine .routine-item:last-child { border-bottom: 0; }
+:root .routine .routine-item.suivant { background: var(--accent-soft, var(--surface-2)); border-radius: 14px; border-bottom-color: transparent; }
+/* Accueil sur téléphone : avec les 4 boutons ronds, le slogan n'a plus la place (sinon 4 lignes). */
+@media (max-width: 460px) {
+  .m-slogan { display: none; }
+  .m-entete { gap: 8px; }
+  .m-marque { min-width: 0; gap: 8px; }
+  .m-marque .brand-mark { width: 34px; height: 34px; }
+  .m-nom { font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-entete-btns { gap: 4px; }
+  .m-entete-btns .m-panier { width: 38px; height: 38px; min-height: 38px; }
+  .m-entete-btns .m-panier .ico-svg { width: 19px; height: 19px; }
+}
+@media (max-width: 400px) { .m-marque .brand-mark { display: none; } } /* petit téléphone : le nom suffit, les 4 boutons gardent leur place */

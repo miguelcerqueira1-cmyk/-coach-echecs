@@ -208,7 +208,7 @@ export class ProgressionPage {
               : '';
     return `<h3>🔔 ${L('Rappel quotidien', 'Daily reminder')}</h3>
       <p class="small">${L('Un rappel par jour à l’heure choisie, seulement si tu ne t’es pas encore entraîné ce jour-là.', 'One reminder a day at the time you choose, only if you haven’t trained yet that day.')}</p>
-      <p><label class="check"><input type="checkbox" data-rappel-actif ${c.actif ? 'checked' : ''}> ${L('Me rappeler de m’entraîner', 'Remind me to train')}</label></p>
+      <p><label class="check"><input type="checkbox" data-rappel-actif ${c.actif ? 'checked' : ''}> ${L('Activer le rappel', 'Turn on the reminder')}</label></p>
       <label class="row">${L('Heure', 'Time')} <input type="time" data-rappel-heure value="${esc(c.heure)}" ${c.actif ? '' : 'disabled'}></label>
       ${c.actif && cap === 'notif' && env.permission === 'default' ? `<div class="actions"><button type="button" class="primary" data-rappel-notif>${L('Autoriser les notifications', 'Allow notifications')}</button></div>` : ''}
       ${etat ? `<p class="small muted" data-rappel-etat>${etat}</p>` : ''}

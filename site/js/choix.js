@@ -255,7 +255,7 @@ export class ChoixPage {
       <p class="error-text small" data-choix-err role="alert">${esc(this.error)}</p>
       <div class="actions choix-nav">
         ${this.step ? `<button type="button" data-choix-prev>${L('← Retour', '← Back')}</button>` : ''}
-        <button type="button" class="primary" data-choix-next>${last ? (this.avecRoutine ? L('Créer ma routine et commencer', 'Create my routine and start') : L('Valider mes ouvertures', 'Confirm my openings')) : L('Suivant →', 'Next →')}</button>
+        <button type="button" class="primary" data-choix-next>${last ? (this.avecRoutine ? L('C’est parti', 'Let’s go') : L('Valider mes ouvertures', 'Confirm my openings')) : L('Suivant →', 'Next →')}</button>
       </div>
     </div>`;
     this.el.querySelectorAll('[data-rep]').forEach((b) => b.addEventListener('click', () => {

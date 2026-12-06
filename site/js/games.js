@@ -328,7 +328,7 @@ export class GamesPage {
         </div>
         <p class="muted small">${L('Lichess : tes parties sont chargées grâce à la connexion (ou au jeton de ⚙). Chess.com : API publique, sans compte. Rien n’est envoyé ailleurs ; l’analyse est faite par Stockfish sur ton appareil.', 'Lichess: your games are loaded through the login (or the ⚙ token). Chess.com: public API, no account needed. Nothing is sent anywhere else; the analysis is done by Stockfish on your device.')}</p>
         </details>
-        <p class="small"><a href="#/progression">${L('📈 Voir ma progression', '📈 See my progress')}</a> ${L('(classements, routine, entraînement)', '(ratings, routine, training)')}</p>
+        <p class="small"><a href="#/progression">${L('📈 Ma progression', '📈 My progress')}</a></p>
       </div>
       ${this.pgnHtml()}
       ${this.summaryHtml()}
