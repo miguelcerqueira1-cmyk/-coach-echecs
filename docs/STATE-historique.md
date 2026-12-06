@@ -1139,3 +1139,60 @@ Historique de la règle de publication :
   deploy.yml et le dire à l'utilisateur. Rien de non testé ou d'à moitié fini sur `main`.
   Publications du 2026-11-24 : site bilingue 29 répertoires, brouillon d'analyse, vidéos,
   statistiques, corrections iPhone, serveur Cloudflare (synchro), pages vues, Élite toutes ouvertures. Le nom « BlitzRefute » changera quand l'utilisateur aura déposé son nom
+
+## Déplacé de STATE.md le 2026-12-06 (1er–3 déc.)
+
+- **1er–2 déc. — refonte** : thèmes Forêt (clair, défaut) / Vert nuit ; icônes au trait ; barre d'onglets en bas ;
+  désencombrement (« Voir plus ») ; Accueil unique `#/maison` (4 boutons + panier → boutique) avec animation
+  « échiquier » ; explorateur « Je découvre » (`#/decouvrir`) ; leçons ludiques (« À ton avis, quel coup ici ? »,
+  étoiles, sons) ; style « grande feuille + boutons en relief » ; direction « Carnet tactique » (Fraunces, Instrument
+  Sans, JetBrains Mono ; bloc « Mes ouvertures » retiré de l'Accueil).
+- **2 déc. — nouveaux joueurs** : temps par jour libre (`routine-core.js`) ; visite guidée finie sur la 1re leçon ;
+  carte « Ta prochaine étape » (`TrainingPage.prochaineEtape()`) ; écran « Bravo » après chaque leçon ; « Tes premiers
+  pas » (5 pas, `demarrage-core.js`) ; pratique gratuite après les 3 leçons gratuites.
+- **2 déc. soir — « tour en nouveau client »** (10 points faits) : leçons « théorie » d'abord (`ordreCours`) ;
+  alternance des ouvertures (`premiereLecon`) ; visite guidée pour débutants ; « À retenir » allégé ; problème du jour
+  tiré de mes ouvertures (`problemeDuJour`) ; ordinateur Facile / Moyen / Difficile (niveaux 1 / 3 / 4, `nomSimple`) ;
+  nom anglais au clic ; Mes parties simplifié ; « Problèmes du jour » ; badge « Conseillé pour débuter » (`conseillesDebut`).
+- **3 déc. — retours du test sur téléphone** : 1er choix = 1 ouverture Blancs + 1 Noirs (`choix.js`, `this.unique`) ;
+  leçons « regarder, puis rejouer » à la 1re fois (`cours.js`, `this.passe`) ; **banque locale de problèmes**
+  (`site/data/problemes/<thème>.json`, base Lichess CC0, workflow `problemes.yml`) : plus de panne Lichess.
+- **3 déc. — niveaux réglables** (retour : « des exos super simples, d'autres super durs ») : problèmes du parcours
+  débutant en 5 niveaux (Très facile → Très difficile, réglables avant et pendant la séance) ; mats en Facile / Moyen /
+  Difficile (autres positions de départ, vérifiées par Stockfish, `verify-finales.mjs` clés `id:niveau`) ; clé
+  `niveaux-v1` (`js/niveaux-core.js`) ; **mat Roi + Tour en bonus** (plus obligatoire, `FINALES_BONUS`).
+- **3 déc. — parcours sans blocage** : une étape « problèmes » passe après 5 problèmes **terminés**, même avec erreur ou
+  solution affichée (`parcours-core` compte `n` ; `ok` = du premier coup, pour info) ; messages adaptés (`parcours: true`).
+- **3 déc. — leçons courtes + aide** (retour : « partie 4 pas claire, leçons trop longues ») : leçon simple sur un seul
+  écran (`js/lecon-simple.js`, maquette https://claude.ai/artifact/8hdGHpcx4B1iEKVhfuNkSY) : on joue la ligne tout de
+  suite, 3 choix par coup, l'appli joue l'adversaire, 1 phrase par coup, 2 erreurs → coup montré ; « Bravo » avec le
+  piège à retenir ; la leçon détaillée (`cours.js`, 3 étapes) reste via « En savoir plus ». Aide « Bien démarrer »
+  (7 questions + « Y aller », `aide.js`), bouton « ? » sur l'Accueil et dans Profil.
+- **3 déc. — routine sur mesure** (maquette https://claude.ai/artifact/58BS8fLD2xnevfrsD5CpQy) : 2 questions de plus au
+  1er lancement (objectif ; ce qui fait perdre) → blocs adaptés (`routine-core` `blocsSurMesure`, « ton besoin »,
+  « Faite pour toi : … », bouton Continuer, blocs `piege` et `finale`) ; routine en haut de S'entraîner ; anciens profils
+  inchangés. Visite guidée automatique remplacée par une bulle à la 1re visite de chaque page (`bulles-pages.js`, clé
+  `bulles-v1`). Débutants : mots techniques soulignés + définition au toucher (`lexique.js`, textes vérifiés inchangés).
+- **3 déc. — appli allégée** (maquette https://claude.ai/artifact/Dp19xwa7M9dvriTnzQCQmd) : leçon = bandeau d'une
+  ligne puis échiquier + 3 choix visibles, texte en dessous, retour en haut à l'ouverture ; S'entraîner = routine
+  compacte (cases à cocher, 1 seul « Continuer », détails et réglages repliés dans « Pourquoi ces exercices ? ») + 4
+  tuiles fermées par défaut ; Apprendre = variantes par groupe (famille) repliable, 1 ligne par variante ; croix ✕ sur
+  toutes les fenêtres (`croix.js`) ; Profil vide → carte « Tes progrès apparaîtront ici » ; pied de page sur 1 ligne.
+- **3 déc. — liens, niveau, animations** (maquette https://claude.ai/artifact/HXzuLNeA6wPEDT2mU7wZYb) : liens visibles
+  sous chaque exercice de la routine (`routine-core` `liensDe` : sites cochés, les deux si les deux ; routine d'origine
+  = problèmes, Puzzle Rush, partie rapide sur Chess.com, Blitz sur Lichess) ; la cote du questionnaire règle aussi le
+  parcours et les problèmes par thème (`problemes-core` `partirDe`) ; animations douces (`router.js` `animerEntree`,
+  CSS « Animations douces » en fin d'app.css, bandeau « Bravo » de routine finie), coupées si moins d'animations demandé.
+- **3 déc. — UX nouveau joueur, écran d'analyse** (maquettes https://claude.ai/artifact/Nn1eCbNy9UKMjDBhcAGfPK et
+  https://claude.ai/artifact/Ce6oA9Tn4maWu1MB4QmPeB) : un seul repère en haut (Préparation / Prêt / Prêt · IA / Analyse
+  indisponible · Relancer) ; **barre d'avantage** sous l'échiquier (`analysis.js` `barreAvantage`) ; conseil sur une
+  ligne + « Je joue X » ; 4 boutons (Nouvelle, Annuler, Retourner, Outils) ; téléphone : saisie au clavier dans Outils,
+  « Pourquoi ce coup ? » et « Coups joués » repliés, carte détaillée dans « Détail du calcul et statistiques » ;
+  phrase d'accueil d'une ligne refermable (`aide-moteur-v1`) ; messages techniques simplifiés ; Apparence remontée
+  dans les réglages.
+- **3 déc. — Mes progrès** (Profil, maquette https://claude.ai/artifact/KDebM7WBQcb3bbChLFRKJ9) : « Ta semaine » + onglets
+  Problèmes / Ouvertures / Parties / Vitesse / Régularité (courbe, record, palier, badges) ; `progres-core.js` /
+  `progres.js`, journal `suivi-v1` (problèmes, leçons, parties, victoires) ; tous les problèmes (routine comprise)
+  font bouger le classement de problèmes. Bugs corrigés : puce choisie invisible sur le thème vert (vidéos…),
+  message rouge « Clé API YouTube refusée » remplacé par la recherche YouTube + explication simple.
+- **3 déc. — STATE.md allégé** (ce fichier) ; ancien contenu dans `docs/STATE-historique.md`.

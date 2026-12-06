@@ -5,12 +5,11 @@ mémoire de conversation : ne garder ici que l'état actuel, les décisions enco
 Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va dans `docs/STATE-historique.md`
 (historique complet jusqu'au 2026-12-03, à lire seulement pour retrouver une date, une raison ou un détail technique).
 
-## Où on en est (2026-12-04)
+## Où on en est (2026-12-06)
 
-- **Tout est sur `main` et en ligne** (dernier chantier publié : « appli allégée », 2026-12-03). Tests locaux : ≈ 200 unitaires +
-  ≈ 117 e2e au vert. Seul échec connu du déploiement : le contrôle du site publié « @online import Chess.com réel »
-  (réseau GitHub ↔ Chess.com, depuis le 2026-12-01) ; **l'import marche chez l'utilisatrice**. Proposé, pas encore
-  demandé : le passer en simple avertissement.
+- **Tout est sur `main` et en ligne** (dernier chantier publié : « partie contre l'ordinateur ludique », 2026-12-05).
+  Tests locaux : 230 unitaires + 125 e2e au vert. Seul échec connu du déploiement : le contrôle du site publié
+  « @online import Chess.com réel » (réseau GitHub ↔ Chess.com) ; **l'import marche chez l'utilisatrice**.
 - **Contenu** : 29 répertoires, **574 fiches** vérifiées par Stockfish (profondeur 18), toutes traduites, « Pourquoi ce
   coup ? » pour les 29 (terminé le 2026-11-28). Fiche sm-siberien (6…Dc7 7.De2) gardée telle quelle : ne plus la signaler.
 - **Cible** : « je connais les règles → ≈ 1500 Elo », Blitz et Rapide. « Tu connais les règles ? » au 1er lancement
@@ -18,54 +17,9 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 
 ## Fait récemment (résumé ; détail dans l'historique)
 
-- **1er–2 déc. — refonte** : thèmes Forêt (clair, défaut) / Vert nuit ; icônes au trait ; barre d'onglets en bas ;
-  désencombrement (« Voir plus ») ; Accueil unique `#/maison` (4 boutons + panier → boutique) avec animation
-  « échiquier » ; explorateur « Je découvre » (`#/decouvrir`) ; leçons ludiques (« À ton avis, quel coup ici ? »,
-  étoiles, sons) ; style « grande feuille + boutons en relief » ; direction « Carnet tactique » (Fraunces, Instrument
-  Sans, JetBrains Mono ; bloc « Mes ouvertures » retiré de l'Accueil).
-- **2 déc. — nouveaux joueurs** : temps par jour libre (`routine-core.js`) ; visite guidée finie sur la 1re leçon ;
-  carte « Ta prochaine étape » (`TrainingPage.prochaineEtape()`) ; écran « Bravo » après chaque leçon ; « Tes premiers
-  pas » (5 pas, `demarrage-core.js`) ; pratique gratuite après les 3 leçons gratuites.
-- **2 déc. soir — « tour en nouveau client »** (10 points faits) : leçons « théorie » d'abord (`ordreCours`) ;
-  alternance des ouvertures (`premiereLecon`) ; visite guidée pour débutants ; « À retenir » allégé ; problème du jour
-  tiré de mes ouvertures (`problemeDuJour`) ; ordinateur Facile / Moyen / Difficile (niveaux 1 / 3 / 4, `nomSimple`) ;
-  nom anglais au clic ; Mes parties simplifié ; « Problèmes du jour » ; badge « Conseillé pour débuter » (`conseillesDebut`).
-- **3 déc. — retours du test sur téléphone** : 1er choix = 1 ouverture Blancs + 1 Noirs (`choix.js`, `this.unique`) ;
-  leçons « regarder, puis rejouer » à la 1re fois (`cours.js`, `this.passe`) ; **banque locale de problèmes**
-  (`site/data/problemes/<thème>.json`, base Lichess CC0, workflow `problemes.yml`) : plus de panne Lichess.
-- **3 déc. — niveaux réglables** (retour : « des exos super simples, d'autres super durs ») : problèmes du parcours
-  débutant en 5 niveaux (Très facile → Très difficile, réglables avant et pendant la séance) ; mats en Facile / Moyen /
-  Difficile (autres positions de départ, vérifiées par Stockfish, `verify-finales.mjs` clés `id:niveau`) ; clé
-  `niveaux-v1` (`js/niveaux-core.js`) ; **mat Roi + Tour en bonus** (plus obligatoire, `FINALES_BONUS`).
-- **3 déc. — parcours sans blocage** : une étape « problèmes » passe après 5 problèmes **terminés**, même avec erreur ou
-  solution affichée (`parcours-core` compte `n` ; `ok` = du premier coup, pour info) ; messages adaptés (`parcours: true`).
-- **3 déc. — leçons courtes + aide** (retour : « partie 4 pas claire, leçons trop longues ») : leçon simple sur un seul
-  écran (`js/lecon-simple.js`, maquette https://claude.ai/artifact/8hdGHpcx4B1iEKVhfuNkSY) : on joue la ligne tout de
-  suite, 3 choix par coup, l'appli joue l'adversaire, 1 phrase par coup, 2 erreurs → coup montré ; « Bravo » avec le
-  piège à retenir ; la leçon détaillée (`cours.js`, 3 étapes) reste via « En savoir plus ». Aide « Bien démarrer »
-  (7 questions + « Y aller », `aide.js`), bouton « ? » sur l'Accueil et dans Profil.
-- **3 déc. — routine sur mesure** (maquette https://claude.ai/artifact/58BS8fLD2xnevfrsD5CpQy) : 2 questions de plus au
-  1er lancement (objectif ; ce qui fait perdre) → blocs adaptés (`routine-core` `blocsSurMesure`, « ton besoin »,
-  « Faite pour toi : … », bouton Continuer, blocs `piege` et `finale`) ; routine en haut de S'entraîner ; anciens profils
-  inchangés. Visite guidée automatique remplacée par une bulle à la 1re visite de chaque page (`bulles-pages.js`, clé
-  `bulles-v1`). Débutants : mots techniques soulignés + définition au toucher (`lexique.js`, textes vérifiés inchangés).
-- **3 déc. — appli allégée** (maquette https://claude.ai/artifact/Dp19xwa7M9dvriTnzQCQmd) : leçon = bandeau d'une
-  ligne puis échiquier + 3 choix visibles, texte en dessous, retour en haut à l'ouverture ; S'entraîner = routine
-  compacte (cases à cocher, 1 seul « Continuer », détails et réglages repliés dans « Pourquoi ces exercices ? ») + 4
-  tuiles fermées par défaut ; Apprendre = variantes par groupe (famille) repliable, 1 ligne par variante ; croix ✕ sur
-  toutes les fenêtres (`croix.js`) ; Profil vide → carte « Tes progrès apparaîtront ici » ; pied de page sur 1 ligne.
-- **3 déc. — liens, niveau, animations** (maquette https://claude.ai/artifact/HXzuLNeA6wPEDT2mU7wZYb) : liens visibles
-  sous chaque exercice de la routine (`routine-core` `liensDe` : sites cochés, les deux si les deux ; routine d'origine
-  = problèmes, Puzzle Rush, partie rapide sur Chess.com, Blitz sur Lichess) ; la cote du questionnaire règle aussi le
-  parcours et les problèmes par thème (`problemes-core` `partirDe`) ; animations douces (`router.js` `animerEntree`,
-  CSS « Animations douces » en fin d'app.css, bandeau « Bravo » de routine finie), coupées si moins d'animations demandé.
-- **3 déc. — UX nouveau joueur, écran d'analyse** (maquettes https://claude.ai/artifact/Nn1eCbNy9UKMjDBhcAGfPK et
-  https://claude.ai/artifact/Ce6oA9Tn4maWu1MB4QmPeB) : un seul repère en haut (Préparation / Prêt / Prêt · IA / Analyse
-  indisponible · Relancer) ; **barre d'avantage** sous l'échiquier (`analysis.js` `barreAvantage`) ; conseil sur une
-  ligne + « Je joue X » ; 4 boutons (Nouvelle, Annuler, Retourner, Outils) ; téléphone : saisie au clavier dans Outils,
-  « Pourquoi ce coup ? » et « Coups joués » repliés, carte détaillée dans « Détail du calcul et statistiques » ;
-  phrase d'accueil d'une ligne refermable (`aide-moteur-v1`) ; messages techniques simplifiés ; Apparence remontée
-  dans les réglages.
+- **1er–3 déc.** (détail dans `docs/STATE-historique.md`) : refonte (thèmes Forêt / Vert nuit, Accueil unique,
+  « Je découvre », leçon simple, Carnet tactique) ; nouveaux joueurs (questionnaire, routine sur mesure, parcours
+  débutant, niveaux réglables, banque locale de problèmes) ; appli allégée ; Mes progrès (Profil : ne rien changer).
 - **4 déc. — UX étape 3, verdict du coup** (maquette https://claude.ai/artifact/NuAVDj9YdkxSrHiraqvzTM) : sous l'ouverture,
   encadré « Bon coup / Imprécision / Erreur / Gaffe » + une phrase « qui prend l'avantage » + « Mieux : X »
   (`verdict-core.js`, seuils du bilan, évaluations Stockfish avant / après ; `state.coupJoue` dans main.js) ;
@@ -121,12 +75,6 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   Imprécision ?! / Erreur ✘ / Gaffe ✘✘ » + pourquoi + « Mieux : X » (`js/coup-partie-core.js` : calculs Stockfish
   pleine force avant / après, `verdict-core`, meilleure réponse adverse décrite par chess.js ; raison d'un bon coup =
   `explain-free` `raisonsDuCoup`) ; fin de partie : bilan des coups + « Revoir mes erreurs ».
-- **3 déc. — Mes progrès** (Profil, maquette https://claude.ai/artifact/KDebM7WBQcb3bbChLFRKJ9) : « Ta semaine » + onglets
-  Problèmes / Ouvertures / Parties / Vitesse / Régularité (courbe, record, palier, badges) ; `progres-core.js` /
-  `progres.js`, journal `suivi-v1` (problèmes, leçons, parties, victoires) ; tous les problèmes (routine comprise)
-  font bouger le classement de problèmes. Bugs corrigés : puce choisie invisible sur le thème vert (vidéos…),
-  message rouge « Clé API YouTube refusée » remplacé par la recherche YouTube + explication simple.
-- **3 déc. — STATE.md allégé** (ce fichier) ; ancien contenu dans `docs/STATE-historique.md`.
 
 ## Décisions et principes encore valables
 
@@ -147,13 +95,15 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 
 - Micro-entreprise (SIRET → pages légales) ; nouveau nom de domaine BlitzRefute chez Cloudflare (puis remettre les
   pages publiques, débranchées) ; réponse de Lichess sur l'usage commercial.
-- Ses retours sur les niveaux réglables et sur les changements du 3 décembre et sur le style « Carnet tactique » au téléphone.
+- Ses retours au téléphone sur les changements du 5 décembre : niveaux tenus dans la durée, bulle « bon coup / erreur »
+  après chaque coup contre l'ordinateur, piège de la routine, fin de routine automatique.
 - Retour de la personne qui teste le parcours débutant (si trop dur : 3 problèmes au lieu de 5, exemple résolu avant
   chaque étape, indice dès la 1re erreur).
 
 ## Prochaines étapes possibles (à décider avec elle)
 
-- Petits défis courts (côté ludique) ; refaire un « tour en nouveau client » après ses retours.
+- Petits défis courts (côté ludique) ; refaire un « tour en nouveau client » après ses retours (audit des niveaux
+  fait le 5 déc. ; l'appel à Lichess quand la banque d'un niveau est épuisée reste à vérifier sur le site en ligne).
 - Contrôle Chess.com du déploiement en simple avertissement (si elle le demande).
 - Plus tard : « Les règles en 10 minutes » ; variantes d'analyse séparées de la partie réelle ; réclamation de nulle /
   abandon ; option multithread (après test Safari iOS) ; ≈ 50 fiches encore sans vidéo.
