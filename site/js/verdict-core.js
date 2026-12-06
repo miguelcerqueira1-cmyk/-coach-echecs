@@ -30,7 +30,10 @@ export function niveau(s) {
  * avant / apres : scores Stockfish (Blancs) avant et après le coup ; joue / meilleur : coups (déjà en notation affichée).
  * @returns {{ id, label, mark, phrase, mieux } | null}
  */
-export function verdictCoup({ avant, apres, joueur, joue, meilleur = null, lang = 'fr' }) {
+// etat (facultatif) : score de la position affichée par la barre d'avantage (ex. après la réponse adverse) ; la
+// phrase « qui a l'avantage » le suit, pour que la bulle et la barre disent la même chose. Le verdict (catégorie)
+// reste calculé sur avant / après.
+export function verdictCoup({ avant, apres, joueur, joue, meilleur = null, lang = 'fr', etat = null }) {
   const a0 = cpBlancs(avant), a1 = cpBlancs(apres);
   if (a0 == null || a1 == null && !(apres?.type === 'mate' && apres.value === 0)) return null;
   const en = lang === 'en';
@@ -42,22 +45,29 @@ export function verdictCoup({ avant, apres, joueur, joue, meilleur = null, lang 
 
   const autre = joueur === 'w' ? 'b' : 'w';
   const nom = (c, maj = true) => (en ? (c === 'w' ? 'White' : 'Black') : `${maj ? 'L' : 'l'}es ${c === 'w' ? 'Blancs' : 'Noirs'}`);
-  const n0 = niveau(avant), n1 = niveau(apres);
+  const n0 = niveau(avant), n1 = niveau(etat || apres);
   let phrase;
   if (n1.camp === autre && n1.palier === 3 && n0.camp !== autre) {
     phrase = en ? `The game turns: ${nom(autre)} are winning.` : `La partie bascule : ${nom(autre, false)} sont gagnants.`;
   } else if (n1.camp === autre && n0.camp !== autre) {
-    phrase = en ? `${nom(autre)} take the advantage.` : `${nom(autre)} prennent l’avantage.`;
+    // Mêmes mots que la barre : « léger avantage » (palier 1), « l'avantage » (palier 2).
+    phrase = n1.palier === 1
+      ? (en ? `${nom(autre)} get a slight edge.` : `${nom(autre)} prennent un léger avantage.`)
+      : (en ? `${nom(autre)} take the advantage.` : `${nom(autre)} prennent l’avantage.`);
   } else if (n1.camp === autre) {
     phrase = n1.palier > n0.palier
       ? (en ? `${nom(autre)} increase their lead.` : `${nom(autre)} creusent l’écart.`)
-      : (en ? `${nom(autre)} keep the advantage.` : `${nom(autre)} gardent l’avantage.`);
+      : n1.palier === 1
+        ? (en ? `${nom(autre)} keep a slight edge.` : `${nom(autre)} gardent un léger avantage.`)
+        : (en ? `${nom(autre)} keep the advantage.` : `${nom(autre)} gardent l’avantage.`);
   } else if (n0.camp === joueur && n1.camp !== joueur) {
-    phrase = en ? `${nom(joueur)} let their advantage slip.` : `${nom(joueur)} laissent filer leur avantage.`;
+    phrase = en ? `${nom(joueur)} let their advantage slip: the position is equal.` : `${nom(joueur)} laissent filer leur avantage : c’est l’égalité.`;
   } else if (n1.camp === joueur) {
     phrase = n1.palier < n0.palier
       ? (en ? `${nom(joueur)} keep the advantage, but less clearly.` : `${nom(joueur)} gardent l’avantage, mais moins nettement.`)
-      : (en ? `${nom(joueur)} keep the advantage.` : `${nom(joueur)} gardent l’avantage.`);
+      : n1.palier === 1
+        ? (en ? `${nom(joueur)} keep a slight edge.` : `${nom(joueur)} gardent un léger avantage.`)
+        : (en ? `${nom(joueur)} keep the advantage.` : `${nom(joueur)} gardent l’avantage.`);
   } else {
     phrase = en ? 'Still equal, but there was a more precise move.' : 'L’égalité tient, mais il y avait plus précis.';
   }

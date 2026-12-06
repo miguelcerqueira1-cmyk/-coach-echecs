@@ -2,7 +2,7 @@
 // Rendu seulement : données et correspondance dans joueurs.js ; ouverture via openGame (main.js).
 import { searchPlayers, playerGames, normalizeName } from './joueurs.js';
 import { eliteHeaders, PLATFORM_LABELS } from './elite.js';
-import { langue } from './i18n.js';
+import { langue, pl } from './i18n.js';
 
 // Phrases en français ou en anglais selon la langue de l'interface.
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -41,14 +41,14 @@ export function playersSectionHtml(idx, query, ficheCount) {
       <p class="muted">${L(`Couvert : les joueurs du top 50 blitz et rapide de Lichess et de Chess.com, les joueurs suivis (${esc(suivis.join(', ') || 'aucun')} ; comptes en ligne vérifiés seulement) et les tournois retransmis sur Lichess (${(m.tournois || []).length} tournois, joueurs 2600+ ou suivis) — seulement leurs parties récentes qui atteignent les ouvertures du répertoire, transpositions comprises.`, `Covered: the top 50 blitz and rapid players on Lichess and Chess.com, followed players (${esc(suivis.join(', ') || 'none')}; verified online accounts only) and tournaments broadcast on Lichess (${(m.tournois || []).length} tournaments, players 2600+ or followed) — only their recent games that reach the repertoire openings, transpositions included.`)}</p></div>`;
   }
   return found.slice(0, MAX_PLAYERS).map((j) => playerHtml(idx.data, j)).join('')
-    + (found.length > MAX_PLAYERS ? `<p class="muted tiny">${L(`${found.length - MAX_PLAYERS} autre(s) joueur(s) correspondent : précise le nom.`, `${found.length - MAX_PLAYERS} other player(s) match: refine the name.`)}</p>` : '');
+    + (found.length > MAX_PLAYERS ? `<p class="muted tiny">${L(`${found.length - MAX_PLAYERS} ${pl(found.length - MAX_PLAYERS, 'autre joueur', 'autres joueurs')} correspondent : précise le nom.`, `${found.length - MAX_PLAYERS} other ${pl(found.length - MAX_PLAYERS, 'player matches', 'players match')}: refine the name.`)}</p>` : '');
 }
 
 function playerHtml(data, j) {
   const games = playerGames(data, j);
   const accounts = (j.c || []).map((c) => `${PLATFORM_LABELS[c.p] || c.p} ${c.u}`).join(', ');
   const head = `<h3>${esc(j.n)}${j.s ? ` <span class="badge">${L('joueur suivi', 'followed player')}</span>` : ''}</h3>
-    <p class="muted tiny">${accounts ? L(`Comptes : ${esc(accounts)} · `, `Accounts: ${esc(accounts)} · `) : ''}${L(`${games.length} partie(s) dans les ouvertures du répertoire (transpositions comprises) parmi les parties collectées.`, `${games.length} game(s) in the repertoire openings (transpositions included) among the collected games.`)}</p>`;
+    <p class="muted tiny">${accounts ? L(`Comptes : ${esc(accounts)} · `, `Accounts: ${esc(accounts)} · `) : ''}${L(`${games.length} ${pl(games.length, 'partie', 'parties')} dans les ouvertures du répertoire (transpositions comprises) parmi les parties collectées.`, `${games.length} ${pl(games.length, 'game', 'games')} in the repertoire openings (transpositions included) among the collected games.`)}</p>`;
   if (!games.length) return `<div class="card players-card" data-player="${esc(j.n)}">${head}<p class="muted small">${L('Aucune partie récente de ce joueur dans nos ouvertures.', 'No recent game by this player in our openings.')}</p></div>`;
   const rows = games.slice(0, MAX_GAMES).map((g) => {
     const res = g.r === '1/2-1/2' ? '½-½' : g.r;

@@ -22,7 +22,7 @@ import { lessonSteps, nomFr, choixDevinette } from './lesson-core.js';
 import { loadProgress, saveProgress, etoilesPour, recordEtoiles } from './progress.js';
 import { sons } from './sons.js';
 import { raisonErreur } from './drills-core.js';
-import { langue } from './i18n.js';
+import { langue, pl } from './i18n.js';
 
 // Phrases en français ou en anglais selon la langue de l'interface.
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -493,8 +493,8 @@ export class LessonView {
       saveProgress(p);
     }
     return `<div class="devine-fin" data-etoiles="${n}">
-      <p class="devine-etoiles" aria-label="${L(`${n} étoile(s) sur 3`, `${n} star(s) out of 3`)}">${'★'.repeat(n)}<span class="vide">${'★'.repeat(3 - n)}</span></p>
-      <p>${L(`Tu as trouvé <strong>${this.bons} coup(s) sur ${total}</strong> du premier coup.`, `You found <strong>${this.bons} move(s) out of ${total}</strong> on the first try.`)} ${n < 3 ? L('Refais la leçon pour gagner plus d’étoiles !', 'Do the lesson again to earn more stars!') : L('Parfait !', 'Perfect!')}</p>
+      <p class="devine-etoiles" aria-label="${L(`${n} ${pl(n, 'étoile', 'étoiles')} sur 3`, `${n} ${pl(n, 'star', 'stars')} out of 3`)}">${'★'.repeat(n)}<span class="vide">${'★'.repeat(3 - n)}</span></p>
+      <p>${L(`Tu as trouvé <strong>${this.bons} ${pl(this.bons, 'coup', 'coups')} sur ${total}</strong> du premier coup.`, `You found <strong>${this.bons} ${pl(this.bons, 'move', 'moves')} out of ${total}</strong> on the first try.`)} ${n < 3 ? L('Refais la leçon pour gagner plus d’étoiles !', 'Do the lesson again to earn more stars!') : L('Parfait !', 'Perfect!')}</p>
     </div>`;
   }
 

@@ -17,7 +17,7 @@ import { key, cpFrom } from './training-core.js';
 import { lineSteps, trashDrill, seuilAutreCoup, raisonErreur, nextStreak, bilanTemps } from './drills-core.js';
 import { lineText } from './games-core.js';
 import { recordLine, recordDrill, saveProgress } from './progress.js';
-import { langue } from './i18n.js';
+import { langue, pl } from './i18n.js';
 import { VIES, tempsRush, melanger, charger as chargerRush } from './rush-core.js';
 import { sons } from './sons.js';
 import { chargerPourquoi, pourquoi } from './pourquoi.js';
@@ -178,7 +178,7 @@ export class DrillRunner {
   rushHead(e) {
     const r = this.rush;
     const coeurs = '❤️'.repeat(r.vies) + '🤍'.repeat(Math.max(0, VIES - r.vies));
-    return `<p class="rush-head"><span class="rush-vies" aria-label="${L(`${r.vies} vie(s)`, `${r.vies} life/lives`)}">${coeurs}</span> <strong>${L(`Score : ${r.score}`, `Score: ${r.score}`)}</strong> <span class="muted">· ${L(`Record : ${this.rushBest}`, `Best: ${this.rushBest}`)} · ${this.timeLimit} s</span></p>
+    return `<p class="rush-head"><span class="rush-vies" aria-label="${L(`${r.vies} ${pl(r.vies, 'vie', 'vies')}`, `${r.vies} life/lives`)}">${coeurs}</span> <strong>${L(`Score : ${r.score}`, `Score: ${r.score}`)}</strong> <span class="muted">· ${L(`Record : ${this.rushBest}`, `Best: ${this.rushBest}`)} · ${this.timeLimit} s</span></p>
       ${e ? `<p class="small muted">${esc(e.nom)} <span class="badge eco">${esc(e.eco)}</span></p>` : ''}`;
   }
 
@@ -404,7 +404,7 @@ export class DrillRunner {
         this.log(L(`↻ On recommence « ${esc(c.e.nom)} » : ${this.consec[c.e.id]} / ${this.repeter} sans faute d’affilée.`, `↻ Again: “${esc(c.e.nom)}”: ${this.consec[c.e.id]} / ${this.repeter} flawless in a row.`), 'muted');
       } else if (this.consec[c.e.id] >= this.repeter) this.log(L(`🏆 « ${esc(c.e.nom)} » : ${this.repeter} fois d’affilée sans faute !`, `🏆 “${esc(c.e.nom)}”: ${this.repeter} times in a row without a mistake!`), 'ok');
     }
-    this.log(ok ? L(`<strong>Ligne réussie sans faute ✔</strong>`, `<strong>Line completed without a mistake ✔</strong>`) : L(`<strong>Ligne terminée</strong> avec ${c.errors} erreur(s).`, `<strong>Line finished</strong> with ${c.errors} mistake(s).`), ok ? 'ok' : 'warn');
+    this.log(ok ? L(`<strong>Ligne réussie sans faute ✔</strong>`, `<strong>Line completed without a mistake ✔</strong>`) : L(`<strong>Ligne terminée</strong> avec ${c.errors} ${pl(c.errors, 'erreur', 'erreurs')}.`, `<strong>Line finished</strong> with ${c.errors} ${pl(c.errors, 'mistake', 'mistakes')}.`), ok ? 'ok' : 'warn');
     if (ok) sons.reussite();
     this.status(ok ? L('Ligne réussie ✔', 'Line completed ✔') : L('Ligne terminée', 'Line finished'), ok ? 'player' : 'opponent');
     this.draw();
@@ -422,7 +422,7 @@ export class DrillRunner {
     this.board.hideBubble();
     this.board.setHint(null);
     const n = this.missed.length;
-    const pl = (x) => (x > 1 ? 's' : '');
+    const s1 = (x) => (x > 1 ? 's' : '');
     this.status(L('Séance terminée', 'Session finished'), 'player');
     this.$('[data-head]').innerHTML = L('<p><strong>Bilan de la séance</strong></p>', '<p><strong>Session summary</strong></p>');
     const t = bilanTemps(this.times);
@@ -430,7 +430,7 @@ export class DrillRunner {
     const temps = t ? `<p class="small" data-recap-temps>${L('⏱ Temps moyen : ', '⏱ Average time: ')}<strong>${sec(t.moy)}</strong>${L(' par coup', ' per move')}${this.tempsCoup ? L(` (limite ${this.tempsCoup} s)`, ` (limit ${this.tempsCoup} s)`) : ''}${L('. Plus lents : ', '. Slowest: ')}${t.lents.map((x) => `${esc(lbl(x))} (${x.lent ? L('temps écoulé', 'time up') : sec(x.ms)})`).join(L(' ; ', '; '))}.</p>` : '';
     this.feedback(`<div class="drill-recap" data-recap>
       ${temps}
-      <p class="recap-nums"><span class="ok">${L(`✔ ${this.okFirst} réussie${pl(this.okFirst)}`, `✔ ${this.okFirst} solved`)}</span> · <span class="ko">${L(`✘ ${n} ratée${pl(n)}`, `✘ ${n} missed`)}</span>${this.streak.best ? L(` · 🔥 meilleure série ${this.streak.best}`, ` · 🔥 best streak ${this.streak.best}`) : ''}</p>
+      <p class="recap-nums"><span class="ok">${L(`✔ ${this.okFirst} réussie${s1(this.okFirst)}`, `✔ ${this.okFirst} solved`)}</span> · <span class="ko">${L(`✘ ${n} ratée${s1(n)}`, `✘ ${n} missed`)}</span>${this.streak.best ? L(` · 🔥 meilleure série ${this.streak.best}`, ` · 🔥 best streak ${this.streak.best}`) : ''}</p>
       <p class="small muted">${L('Réussie = trouvée du premier coup. ', 'Solved = found on the first try. ')}${n ? L('Positions à revoir :', 'Positions to review:') : ''}</p>
       ${n ? `<ul class="small">${this.missed.map((m) => `<li>${esc(this.missedLabel(m))}</li>`).join('')}</ul>` : ''}
       <div class="actions">${n ? `<button type="button" class="primary" data-review>${L('🎯 Refaire mes erreurs de la séance', '🎯 Redo my mistakes from this session')}</button>` : ''}<button type="button" data-end>${L('Terminer', 'Finish')}</button></div>
@@ -470,7 +470,7 @@ export class DrillRunner {
     const m = this.queue[0];
     this.board.setOrientation(m.color);
     if (m.kind === 'pos') { this.showPos(m); return; }
-    this.$('[data-head]').innerHTML = `<p>${L(`<strong>Révision ciblée</strong> — encore ${this.queue.length} position(s) · fiche « ${esc(m.e.nom)} »`, `<strong>Targeted review</strong> — ${this.queue.length} position(s) left · line “${esc(m.e.nom)}”`)}</p>`;
+    this.$('[data-head]').innerHTML = `<p>${L(`<strong>Révision ciblée</strong> — encore ${this.queue.length} ${pl(this.queue.length, 'position', 'positions')} · fiche « ${esc(m.e.nom)} »`, `<strong>Targeted review</strong> — ${this.queue.length} ${pl(this.queue.length, 'position', 'positions')} left · line “${esc(m.e.nom)}”`)}</p>`;
     if (m.kind === 'trash') {
       this.cur = { e: m.e, d: trashDrill(m.e, m.color), color: m.color, errors: 0, i: 0, review: m };
       this.startTrash();
@@ -490,7 +490,7 @@ export class DrillRunner {
     for (const u of m.moves) this.chess.move(toObj(u));
     this.cur = { pos: true, review: m, color: m.color };
     const quand = m.date ? new Date(m.date).toLocaleDateString(L('fr-FR', 'en-GB')) : '';
-    this.$('[data-head]').innerHTML = `<p><strong>${L(`Encore ${this.queue.length} position(s)`, `${this.queue.length} position(s) left`)}</strong>${L(' — partie', ' — game')}${quand ? L(` du ${esc(quand)}`, ` of ${esc(quand)}`) : ''}${m.opp ? L(` contre ${esc(m.opp)}`, ` vs ${esc(m.opp)}`) : ''}${m.url ? ` <a class="tiny" href="${esc(m.url)}" target="_blank" rel="noopener">↗</a>` : ''}${m.ficheNom ? L(` · fiche « ${esc(m.ficheNom)} »`, ` · line “${esc(m.ficheNom)}”`) : ''}</p>`;
+    this.$('[data-head]').innerHTML = `<p><strong>${L(`Encore ${this.queue.length} ${pl(this.queue.length, 'position', 'positions')}`, `${this.queue.length} ${pl(this.queue.length, 'position', 'positions')} left`)}</strong>${L(' — partie', ' — game')}${quand ? L(` du ${esc(quand)}`, ` of ${esc(quand)}`) : ''}${m.opp ? L(` contre ${esc(m.opp)}`, ` vs ${esc(m.opp)}`) : ''}${m.url ? ` <a class="tiny" href="${esc(m.url)}" target="_blank" rel="noopener">↗</a>` : ''}${m.ficheNom ? L(` · fiche « ${esc(m.ficheNom)} »`, ` · line “${esc(m.ficheNom)}”`) : ''}</p>`;
     if (m.examen) {
       const fait = this.results.length;
       this.$('[data-head]').innerHTML = `<p><strong>${L(`Position ${fait + 1} / ${fait + this.queue.length}`, `Position ${fait + 1} / ${fait + this.queue.length}`)}</strong> · ${esc(this.data.repertoires[m.rep]?.titre || '')}</p>`;
@@ -614,7 +614,7 @@ export class DrillRunner {
     this.later(() => {
       const mv = this.chess.move(toObj(d.bad.uci));
       const no = `${Math.floor(d.bad.ply / 2) + 1}${d.bad.ply % 2 ? '…' : '.'}`;
-      this.log(L(`⚠ L’adversaire joue <strong>${esc(no)} ${esc(sanFr(mv.san))} ?!</strong> — punis-le : ${d.ours} coup(s) en ${this.timeLimit} s.`, `⚠ Your opponent plays <strong>${esc(no)} ${esc(sanFr(mv.san))} ?!</strong> — punish it: ${d.ours} move(s) in ${this.timeLimit} s.`), 'warn');
+      this.log(L(`⚠ L’adversaire joue <strong>${esc(no)} ${esc(sanFr(mv.san))} ?!</strong> — punis-le : ${d.ours} ${pl(d.ours, 'coup', 'coups')} en ${this.timeLimit} s.`, `⚠ Your opponent plays <strong>${esc(no)} ${esc(sanFr(mv.san))} ?!</strong> — punish it: ${d.ours} ${pl(d.ours, 'move', 'moves')} in ${this.timeLimit} s.`), 'warn');
       c.t0 = performance.now();
       c.timer = setInterval(() => this.tick(), 100);
       this.advanceTrash();
@@ -647,7 +647,7 @@ export class DrillRunner {
       this.later(() => { if (c.over) return; this.chess.move(toObj(step.uci)); c.i++; this.advanceTrash(); }, 250);
       return;
     }
-    this.status(L(`⏱ À toi : punis ! (${c.steps.slice(c.i).filter((s) => s.ours).length} coup(s))`, `⏱ Your turn: punish! (${c.steps.slice(c.i).filter((s) => s.ours).length} move(s))`), 'player');
+    this.status(L(`⏱ À toi : punis ! (${c.steps.slice(c.i).filter((s) => s.ours).length} ${pl(c.steps.slice(c.i).filter((s) => s.ours).length, 'coup', 'coups')})`, `⏱ Your turn: punish! (${c.steps.slice(c.i).filter((s) => s.ours).length} ${pl(c.steps.slice(c.i).filter((s) => s.ours).length, 'move', 'moves')})`), 'player');
     this.draw({ interactive: true });
   }
 
@@ -755,7 +755,7 @@ export class DrillRunner {
     const fenAt = (() => { const x = new Chess(); for (const u of c.d.setup) x.move(toObj(u)); x.move(toObj(c.d.bad.uci)); return x.fen(); })();
     const seq = lineText(fenAt, c.steps.map((s) => s.san));
     const step = c.steps[c.i];
-    this.status(L(`✘ ${esc(why)} — ${r.vies} vie(s)`, `✘ ${esc(why)} — ${r.vies} life/lives left`), 'opponent');
+    this.status(L(`✘ ${esc(why)} — ${r.vies} ${pl(r.vies, 'vie', 'vies')}`, `✘ ${esc(why)} — ${r.vies} life/lives left`), 'opponent');
     this.draw({ arrows: step ? [{ from: step.uci.slice(0, 2), to: step.uci.slice(2, 4), kind: 'best' }] : [] });
     const fin = r.vies <= 0;
     this.feedback(`<div class="drill-fb ko"><p>✘ ${esc(why)}.</p><p><strong>${L('La punition :', 'The punishment:')}</strong> <span class="line">${esc(seq)}</span></p>

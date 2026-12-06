@@ -9,7 +9,7 @@ import { Board } from './board.js';
 import { sanFr } from './analysis.js';
 import { cpPour, apresMonCoup, apresSonCoup, noterFinale } from './finales-core.js';
 import { NIVEAUX_FINALE, niveauxDe, versionFinale } from './niveaux-core.js';
-import { langue } from './i18n.js';
+import { langue, pl } from './i18n.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 export const KEY = 'coach-echecs:finales-v1';
@@ -191,7 +191,7 @@ export class FinaleRunner {
     }
     if (!this.alive) return;
     if (ok) { sons.reussite(); gagner(GAINS.finale); }
-    this.$('[data-feedback]').innerHTML = `${conseil}<p>${ok ? (this.indices ? L(`Réussie avec ${this.indices} indice(s). Refais-la sans indice pour la maîtriser.`, `Passed with ${this.indices} hint(s). Do it again without hints to master it.`) : L('Réussie sans indice : bravo !', 'Passed without hints: well done!')) : L('Relis la méthode et recommence.', 'Reread the method and try again.')}</p>
+    this.$('[data-feedback]').innerHTML = `${conseil}<p>${ok ? (this.indices ? L(`Réussie avec ${this.indices} ${pl(this.indices, 'indice', 'indices')}. Refais-la sans indice pour la maîtriser.`, `Passed with ${this.indices} ${pl(this.indices, 'hint', 'hints')}. Do it again without hints to master it.`) : L('Réussie sans indice : bravo !', 'Passed without hints: well done!')) : L('Relis la méthode et recommence.', 'Reread the method and try again.')}</p>
       <div class="actions"><button type="button" class="primary" data-encore>↺ ${L('Recommencer', 'Restart')}</button></div>`;
     this.$('[data-encore]').addEventListener('click', () => this.demarrer());
   }

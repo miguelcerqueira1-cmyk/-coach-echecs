@@ -1621,6 +1621,9 @@ body[data-page="maison"] .foot { display: none; } /* mentions et liens légaux :
 .routine .routine-check > span { display: flex; flex-direction: column; min-width: 0; }
 .routine-min { font-size: .8rem; color: var(--muted); }
 .routine-go { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--accent); color: var(--accent-contrast); font-size: 1.3rem; font-weight: 700; line-height: 1; text-decoration: none; cursor: pointer; }
+.routine-item.suivant { background: var(--accent-soft, var(--surface-2)); border-radius: 14px; }
+.routine-item.suivant .routine-go { width: 44px; height: 44px; box-shadow: 0 3px 0 var(--vert-ombre, rgba(0,0,0,.25)); }
+.routine-maintenant { display: block; font-family: var(--font-mono, monospace); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: .1rem; }
 .routine-item.done .routine-go { background: var(--surface-2); color: var(--muted); }
 .routine-infos { margin: .2rem 0 .4rem; }
 .routine-infos > summary { cursor: pointer; color: var(--accent); }

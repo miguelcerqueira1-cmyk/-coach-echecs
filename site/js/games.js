@@ -15,7 +15,7 @@ import {
   positionARevoir, alertePgn, ficheJouee, analyseTemps, bilanTempsParties, horlogesPgn, lireCadence, phaseTxt, outcomeTxt,
   momentsCles, positionMoment, evalTxt, avantageTxt, avantage,
 } from './games-core.js';
-import { langue } from './i18n.js';
+import { langue, pl } from './i18n.js';
 import { connecter as connecterLichess, deconnecter as deconnecterLichess } from './lichess-auth.js';
 import { chargerClassements, noterClassements, KEY as KEY_CLASSEMENTS } from './progression-core.js';
 import { jour, charger as chargerRoutine, enregistrer as enregistrerRoutine, noter as noterRoutine } from './routine-core.js';
@@ -306,7 +306,7 @@ export class GamesPage {
       if (!s) return '';
       if (s.state === 'loading') return `<li><span class="spinner"></span> ${site}${L(' : chargement…', ': loading…')}</li>`;
       if (s.state === 'error') return `<li class="error-text">${site}${L(' : ', ': ')}${esc(s.error)}</li>`;
-      return `<li>${L(`${site} : ${s.n} partie(s) importée(s)`, `${site}: ${s.n} game(s) imported`)}</li>`;
+      return `<li>${L(`${site} : ${s.n} ${pl(s.n, 'partie importée', 'parties importées')}`, `${site}: ${s.n} ${pl(s.n, 'game', 'games')} imported`)}</li>`;
     };
     this.el.innerHTML = `
       <div class="card games-form">
@@ -395,7 +395,7 @@ export class GamesPage {
     const list = this.filtered().filter((g) => !g.local);
     if (!list.length) return '';
     const by = (fn) => { const g = list.filter(fn); const w = g.filter((x) => x.outcome === 'victoire').length; const d = g.filter((x) => x.outcome === 'nulle').length; return { n: g.length, w, d, l: g.length - w - d }; };
-    const fmt = (s) => (s.n ? L(`${s.n} partie(s) : ${s.w} V · ${s.d} N · ${s.l} D`, `${s.n} game(s): ${s.w} W · ${s.d} D · ${s.l} L`) : L('aucune', 'none'));
+    const fmt = (s) => (s.n ? L(`${s.n} ${pl(s.n, 'partie', 'parties')} : ${s.w} V · ${s.d} N · ${s.l} D`, `${s.n} ${pl(s.n, 'game', 'games')}: ${s.w} W · ${s.d} D · ${s.l} L`) : L('aucune', 'none'));
     const all = by(() => true);
     // Par répertoire choisi ; une réponse des Noirs hors répertoire dès le 1er coup compte à part.
     const dansRep = (g, id) => g.deviation?.rep === id && !(g.color === 'b' && g.deviation.who === 'moi' && g.deviation.ply === 1);
@@ -426,7 +426,7 @@ export class GamesPage {
         for (const e of plies.filter((x) => x.mover === g.color && x.cls)) phases[e.phase] = (phases[e.phase] || 0) + 1;
       }
       const ph = Object.entries(phases).sort((a, b) => b[1] - a[1])[0];
-      agg = L(`<p><strong>Sur ${analysed.length} partie(s) analysée(s)</strong> : ${gaffes} gaffe(s), ${erreurs} erreur(s)${n ? `, perte moyenne ${(tot / n / 100).toFixed(2).replace('.', ',')} pion/coup` : ''}${ph ? ` ; phase la plus fragile : ${ph[0]}` : ''}.</p>`, `<p><strong>Over ${analysed.length} analysed game(s)</strong>: ${gaffes} blunder(s), ${erreurs} mistake(s)${n ? `, average loss ${(tot / n / 100).toFixed(2)} pawn/move` : ''}${ph ? `; weakest phase: ${phaseTxt(ph[0])}` : ''}.</p>`);
+      agg = L(`<p><strong>Sur ${analysed.length} ${pl(analysed.length, 'partie analysée', 'parties analysées')}</strong> : ${gaffes} ${pl(gaffes, 'gaffe', 'gaffes')}, ${erreurs} ${pl(erreurs, 'erreur', 'erreurs')}${n ? `, perte moyenne ${(tot / n / 100).toFixed(2).replace('.', ',')} pion/coup` : ''}${ph ? ` ; phase la plus fragile : ${ph[0]}` : ''}.</p>`, `<p><strong>Over ${analysed.length} analysed ${pl(analysed.length, 'game', 'games')}</strong>: ${gaffes} ${pl(gaffes, 'blunder', 'blunders')}, ${erreurs} ${pl(erreurs, 'mistake', 'mistakes')}${n ? `, average loss ${(tot / n / 100).toFixed(2)} pawn/move` : ''}${ph ? `; weakest phase: ${phaseTxt(ph[0])}` : ''}.</p>`);
     }
     return `<div class="card games-summary">
       <h2>${L('Vue d’ensemble', 'Overview')} (${esc(this.prefs.speed === 'toutes' ? L('toutes cadences', 'all time controls') : L(this.prefs.speed, { blitz: 'blitz', rapide: 'rapid', bullet: 'bullet' }[this.prefs.speed] || this.prefs.speed))})</h2>
@@ -456,7 +456,7 @@ export class GamesPage {
     if (!b.avecPendule && !b.perduesTemps) return '';
     const sec = (x) => `${dec(x.toFixed(1))} s`;
     return `<div class="card temps-resume" data-temps-resume><h3>${L(`⏱ Mon temps sur ces ${b.parties} parties`, `⏱ My time over these ${b.parties} games`)}</h3>
-      <p><strong>${b.perduesTemps}</strong> ${L('perdue(s) au temps', 'lost on time')}${b.gagneesTemps ? L(` · ${b.gagneesTemps} gagnée(s) au temps`, ` · ${b.gagneesTemps} won on time`) : ''}.</p>
+      <p><strong>${b.perduesTemps}</strong> ${L(pl(b.perduesTemps, 'perdue au temps', 'perdues au temps'), 'lost on time')}${b.gagneesTemps ? L(` · ${b.gagneesTemps} ${pl(b.gagneesTemps, 'gagnée', 'gagnées')} au temps`, ` · ${b.gagneesTemps} won on time`) : ''}.</p>
       ${b.phases.length ? `<p class="small">${L('Temps moyen par coup : ', 'Average time per move: ')}${b.phases.map((p) => `${esc(phaseTxt(p.phase))} <strong>${sec(p.moy)}</strong>`).join(' · ')}</p>` : ''}
       <p class="muted tiny">${L('Calculé avec les pendules enregistrées par ', 'Calculated from the clocks recorded by ')}${esc([...new Set(list.filter((g) => g.clocks).map((g) => g.site))].join(L(' et ', ' and ')) || 'Lichess / Chess.com')}${L('. Ouvre une partie pour voir où ton temps est parti.', '. Open a game to see where your time went.')}</p></div>`;
   }
@@ -534,7 +534,7 @@ export class GamesPage {
         <div><div class="board-wrap" data-review-board></div><p class="small muted" data-review-caption>${L('Touche un coup pour voir la position (flèche verte : meilleur coup, rouge : coup joué).', 'Tap a move to see the position (green arrow: best move, red: move played).')}</p></div>
         <div>
           <h3>${L('Bilan', 'Summary')}</h3>
-          <p class="small">${L(`${b.counts.gaffe} gaffe(s) · ${b.counts.erreur} erreur(s) · ${b.counts.imprecision} imprécision(s)${b.avg != null ? ` · perte moyenne ${(b.avg / 100).toFixed(2).replace('.', ',')} pion/coup` : ''}`, `${b.counts.gaffe} blunder(s) · ${b.counts.erreur} mistake(s) · ${b.counts.imprecision} inaccurac(y/ies)${b.avg != null ? ` · average loss ${(b.avg / 100).toFixed(2)} pawn/move` : ''}`)}</p>
+          <p class="small">${L(`${b.counts.gaffe} ${pl(b.counts.gaffe, 'gaffe', 'gaffes')} · ${b.counts.erreur} ${pl(b.counts.erreur, 'erreur', 'erreurs')} · ${b.counts.imprecision} ${pl(b.counts.imprecision, 'imprécision', 'imprécisions')}${b.avg != null ? ` · perte moyenne ${(b.avg / 100).toFixed(2).replace('.', ',')} pion/coup` : ''}`, `${b.counts.gaffe} ${pl(b.counts.gaffe, 'blunder', 'blunders')} · ${b.counts.erreur} ${pl(b.counts.erreur, 'mistake', 'mistakes')} · ${b.counts.imprecision} inaccurac(y/ies)${b.avg != null ? ` · average loss ${(b.avg / 100).toFixed(2)} pawn/move` : ''}`)}</p>
           <h3>${L('Moments clés : qui prend l’avantage', 'Key moments: who takes the advantage')}</h3>
           ${this.momentsHtml(g, plies)}
           <h3>${L('Tes erreurs principales', 'Your main mistakes')}</h3>

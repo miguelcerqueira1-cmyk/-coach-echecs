@@ -11,7 +11,7 @@ import { DefiPage } from './defi.js';
 import { demarrer as demarrerInstallation, sauvegarder, copierDonnees } from './installation.js';
 import { demarrerSync } from './sync.js';
 import { demarrerStats, lireVues, resumeVues } from './stats.js';
-import { initLangue, langue, choisirLangue } from './i18n.js';
+import { initLangue, langue, choisirLangue, pl } from './i18n.js';
 import { Game, parseMoveText } from './game.js';
 import { Variante } from './variante-core.js';
 import { Chess, DEFAULT_POSITION } from '../vendor/chess.js';
@@ -1023,7 +1023,7 @@ function renderCoach() {
   if (c.status === 'ready' && c.token && state.game.isCurrent(c.token)) {
     const m = c.meta || {};
     const warn = m.unverified?.length
-      ? `<p class="note">${L(`Coup(s) cité(s) non vérifié(s) par le moteur : ${m.unverified.map(esc).join(', ')}. À prendre avec prudence.`, `Quoted move(s) not verified by the engine: ${m.unverified.map(esc).join(', ')}. Treat with caution.`)}</p>` : '';
+      ? `<p class="note">${L(`${pl(m.unverified.length, 'Coup cité non vérifié', 'Coups cités non vérifiés')} par le moteur : ${m.unverified.map(esc).join(', ')}. À prendre avec prudence.`, `${pl(m.unverified.length, 'Quoted move', 'Quoted moves')} not verified by the engine: ${m.unverified.map(esc).join(', ')}. Treat with caution.`)}</p>` : '';
     el.innerHTML = `${head}<div class="text">${c.html}</div>${warn}
       <p class="muted small">${L(`Explication fondée sur l’analyse Stockfish (profondeur ${m.depth ?? '—'}). Les coups surlignés en vert figurent dans les variantes calculées. ${m.model ? 'Modèle : ' + esc(m.model) + '.' : ''}${m.remaining != null ? ` Appels restants aujourd’hui : ${m.remaining}.` : ''}`, `Explanation based on Stockfish analysis (depth ${m.depth ?? '—'}). Moves highlighted in green appear in the calculated lines. ${m.model ? 'Model: ' + esc(m.model) + '.' : ''}${m.remaining != null ? ` Calls left today: ${m.remaining}.` : ''}`)}</p>`;
     return;
@@ -1592,7 +1592,7 @@ function bindUi() {
       if (!window.confirm(L(`Importer ${describe(dump)} (export du ${new Date(dump.exportedAt).toLocaleString('fr-FR')}) ? Les données actuelles de cet appareil seront remplacées.`, `Import ${describe(dump)} (exported on ${new Date(dump.exportedAt).toLocaleString('en-GB')})? The current data on this device will be replaced.`))) return;
       store.backupGame();
       const n = importData(dump);
-      $('data-msg').textContent = L(`${n} élément(s) importé(s). Rechargement…`, `${n} item(s) imported. Reloading…`);
+      $('data-msg').textContent = L(`${n} ${pl(n, 'élément importé', 'éléments importés')}. Rechargement…`, `${n} ${pl(n, 'item', 'items')} imported. Reloading…`);
       setTimeout(() => location.reload(), 600);
     } catch (e) {
       $('data-msg').textContent = e instanceof SyntaxError ? L('Données illisibles : ce n’est pas une sauvegarde BlitzRefute complète.', 'Unreadable data: this is not a complete BlitzRefute backup.') : e.message;
@@ -1932,7 +1932,7 @@ const END_REASONS = {
 function finishAutoplay(st) {
   const why = st.over ? END_REASONS[st.reason] : END_REASONS[st.claimable[0]];
   const result = st.over ? st.result : '1/2-1/2';
-  stopAutoplay(L(`Fin de partie : ${why} — ${result}. ${autoplay.n.theorie} coup(s) de théorie des maîtres, ${autoplay.n.moteur} de Stockfish.`, `End of game: ${why} — ${result}. ${autoplay.n.theorie} move(s) from masters’ theory, ${autoplay.n.moteur} from Stockfish.`));
+  stopAutoplay(L(`Fin de partie : ${why} — ${result}. ${autoplay.n.theorie} ${pl(autoplay.n.theorie, 'coup', 'coups')} de théorie des maîtres, ${autoplay.n.moteur} de Stockfish.`, `End of game: ${why} — ${result}. ${autoplay.n.theorie} ${pl(autoplay.n.theorie, 'move', 'moves')} from masters’ theory, ${autoplay.n.moteur} from Stockfish.`));
 }
 
 function renderAutoplay() {

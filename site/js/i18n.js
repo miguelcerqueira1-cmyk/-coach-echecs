@@ -8,9 +8,24 @@ export function langue() {
   try { return globalThis.localStorage?.getItem(KEY) === 'en' ? 'en' : 'fr'; } catch { return 'fr'; }
 }
 
+// Pluriel : « 1 coup », « 3 coups » (en français 0 et 1 au singulier ; en anglais seul 1 est au singulier).
+export function pl(n, un, plusieurs) {
+  const x = Math.abs(Number(n));
+  return (langue() === 'en' ? x === 1 : x < 2) ? un : plusieurs;
+}
+
 export function choisirLangue(l) {
   try { localStorage.setItem(KEY, l === 'en' ? 'en' : 'fr'); } catch { /* stockage bloqué */ }
   location.reload();
+}
+
+// Traductions anglaises : « 1 game(s) » → « 1 game », « 3 game(s) » → « 3 games », « 2 inaccuracy(ies) » → « 2 inaccuracies ».
+export function accorderEn(t) {
+  return t.replace(/(\d+) ((?:[A-Za-z]+ )?)([A-Za-z]+)\((s|ies)\)/g, (m, n, mid, w, suf) => {
+    const un = Number(n) === 1;
+    const mot = suf === 'ies' ? (un ? w : w.replace(/y$/, '') + 'ies') : (un ? w : w + 's');
+    return `${n} ${mid}${mot}`;
+  });
 }
 
 // Traduction d'un texte (sans espaces autour). Renvoie null si inconnu.
@@ -27,6 +42,7 @@ export function traducteur({ EXACT, MOTIFS }) {
       const c = r === null && s.match(/^(.+?)(\s🔒)$/u);
       if (c) { const x = t(c[1]); if (x !== null) r = x + c[2]; }
     }
+    if (typeof r === 'string') r = accorderEn(r);
     memo.set(s, r);
     return r;
   };

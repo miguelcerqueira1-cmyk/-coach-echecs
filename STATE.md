@@ -20,43 +20,9 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 - **1er–3 déc.** (détail dans `docs/STATE-historique.md`) : refonte (thèmes Forêt / Vert nuit, Accueil unique,
   « Je découvre », leçon simple, Carnet tactique) ; nouveaux joueurs (questionnaire, routine sur mesure, parcours
   débutant, niveaux réglables, banque locale de problèmes) ; appli allégée ; Mes progrès (Profil : ne rien changer).
-- **4 déc. — UX étape 3, verdict du coup** (maquette https://claude.ai/artifact/NuAVDj9YdkxSrHiraqvzTM) : sous l'ouverture,
-  encadré « Bon coup / Imprécision / Erreur / Gaffe » + une phrase « qui prend l'avantage » + « Mieux : X »
-  (`verdict-core.js`, seuils du bilan, évaluations Stockfish avant / après ; `state.coupJoue` dans main.js) ;
-  nom d'ouverture sur une ligne (coupé, complet au toucher).
-- **4 déc. — retours après le questionnaire** : Entraînement → routine en premier, parcours débutant dessous ; parcours
-  réordonné (choix de l'utilisatrice) : **Tes ouvertures** d'abord (« Continuer » ouvre la 1re leçon), Mat en 1, Mats de
-  base, Pièce en prise, Couloir, Fourchette, Clouage, Enfilade, Mat en 2 (une étape déjà commencée reste ouverte) ;
-  barre d'avantage aussi contre l'ordinateur (calcul court à pleine force quand c'est ton tour) ; Accueil :
-  « Parcourir les ouvertures » en 2e bouton avec « Joue un coup : l'appli te dit son nom ».
-  Puis (retour) une SEULE entrée vers la 1re leçon : le parcours ; pas de « Continuer » quand le parcours est en
-  haut ; pendant l'étape « Tes ouvertures », le bloc Théorie de la routine envoie vers « Je découvre ».
-- **4 déc. — plus simple pour les nouveaux** : « Je découvre » → l'ordinateur joue les coups de l'adversaire (en
-  suivant d'abord mes ouvertures ; case pour les choisir soi-même), mes coups d'ouverture en premier (« Ton
-  ouverture ») ; séquences piège / punition (cours.js) : je ne joue que mon camp, l'adversaire joue seul ; leçon
-  simple : encadré « Tu ne connais pas encore cette ouverture ? Regarde d'abord la leçon détaillée ».
-- **4 déc. — audit + formule gratuite « par jour » + journée faite** : tour complet du questionnaire (7 profils FR/EN,
-  2 560 routines calculées). Gratuit = limites PAR JOUR (`js/quota-core.js`, clé `quota-v1`) : 15 problèmes (tous les
-  thèmes ouverts), 3 finales (les 8 ouvertes ; parcours débutant non compté), 3 séries de Réflexes anti-trash, Rush 3 ;
-  sans limite : leçons des 3 variantes, rejouer de mémoire, partie contre l'ordinateur (niveaux 1–4). Message « tu as
-  fait ta dose, reviens demain » (`openPaywall({ message })`). Routine du jour finie → carte « Ta journée est faite ✔ »
-  (S'entraîner `journeeHtml`, Accueil) : Je découvre / problèmes / Rush / partie + « Rejouer » en petit ; pratique
-  gratuite de secours étiquetée « ↺ Rejouer » au lieu de « Continuer ».
-- **4 déc. — routine juste (chantier B)** : `routine-core` `blocsSurMesure` refait : total ≤ temps choisi (exact
-  jusqu'à 60 min ; blocs sautés par ordre d'utilité si le temps manque), plafonds `DUREES` (problèmes 15, leçon 20 / 30
-  tournoi, piège 8, mat 10), partie selon la cadence (`PARTIE` : Rapide 25, Blitz 10, Bullet 5, ordinateur 15 ;
-  plusieurs parties + Analyse si beaucoup de temps), reliquat < 15 min à la leçon, sinon « temps libre » affiché ;
-  « je perds au temps » → toujours un bloc Vitesse (hors ligne : Rush dans l'appli, coché à la fin).
-- **4 déc. — une seule prochaine étape + petits réglages (chantiers C et E)** : `prochaineAction` = parcours
-  débutant (s'il est proposé), sinon le prochain exercice de la routine du jour (`routineSuivante`, lancé par
-  `lancerBlocRoutine` comme son bouton ›), sinon « journée faite » ; même chose sur l'Accueil, S'entraîner et
-  l'écran « Bravo » ; liste « Tes premiers pas » plus affichée (code gardé pour les profils sans routine) ; la leçon
-  de la routine = `premiereLecon`. Après le questionnaire, tout le monde arrive sur l'Accueil ; « apprendre les
-  bases » + plus de 1400 → pas de parcours débutant. Audit du 4 déc. entièrement traité. Profil : elle l'adore, ne
-  rien changer.
-- **4 déc. — retour à l'Accueil** : exercice lancé par « Ta prochaine étape » de l'Accueil (problèmes, parcours, mats,
-  Rush, partie, drills) → à la fin, retour à l'Accueil + petit message (`TrainingPage.retourAccueil`, drapeau
-  `depuisAccueil` posé par `executerDemande({ type: 'continuer' })`, pas par le « Continuer » de S'entraîner).
+- **4 déc.** (détail dans l'historique) : verdict du coup sous l'ouverture (`verdict-core.js`) ; parcours débutant
+  réordonné ; « Je découvre » où l'ordinateur joue l'adversaire ; formule gratuite « par jour » (`quota-core.js`) ;
+  routine sur mesure juste (`blocsSurMesure`) ; une seule prochaine étape (`prochaineAction`) ; retour à l'Accueil.
 - **5 déc. — retours** : leçon finie → bloc « 1 leçon » de la routine coché (`cocherTheorie`) : plus de variante sur
   variante ; écran Bravo : « Envie d'une autre variante ? … dans « Apprendre » » ; problèmes de la routine sans ceux
   déjà faits (`vus`, comme le parcours) ; Réflexes anti-trash sur toutes les punitions de mes ouvertures (gratuit :
@@ -75,6 +41,15 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   Imprécision ?! / Erreur ✘ / Gaffe ✘✘ » + pourquoi + « Mieux : X » (`js/coup-partie-core.js` : calculs Stockfish
   pleine force avant / après, `verdict-core`, meilleure réponse adverse décrite par chess.js ; raison d'un bon coup =
   `explain-free` `raisonsDuCoup`) ; fin de partie : bilan des coups + « Revoir mes erreurs ».
+
+- **6 déc. — corrections après le tour en nouveau client** : routine identique tous les jours (plus de « dimanche
+  off ») ; bloc « 1 leçon » coché = nom de la leçon faite (`jours[date].lecon`) ; noms de leçon précédés de
+  l'ouverture quand le nom ne la dit pas (« Caro-Kann : Classique (4…Ff5) », `nomLecon`) ; bulle contre l'ordinateur
+  recalculée avec le score de la barre (`etat` dans `verdictCoup`) et « léger avantage » comme la barre ; vrais
+  pluriels partout (`pl()` de i18n.js, `accorderEn` pour le dictionnaire anglais) ; défi réussi → « Problème
+  suivant » + « Retour à l'Accueil » ; S'entraîner : plus de gros « Continuer » en double, la ligne suivante est mise
+  en avant (« À faire maintenant ») ; Profil : « — pas encore de classement », plus de « = » ; « Le soir : mes 3
+  chiffres » → « Mon bilan du jour ». Skill `design-direction` déplacé dans `.claude/skills/`.
 
 ## Décisions et principes encore valables
 
@@ -101,6 +76,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   chaque étape, indice dès la 1re erreur).
 
 ## Prochaines étapes possibles (à décider avec elle)
+
+- **Demandés le 6 déc.** : (1) revue du design avec les skills `design-direction` et `ux-mobile-chess` (maquette
+  d'abord) ; (2) relecture de tous les textes d'explication avec `chess-pedagogy` (clairs pour débutants et
+  intermédiaires) ; explication sous l'échiquier sur téléphone : elle n'est pas gênée, proposition à faire.
 
 - Petits défis courts (côté ludique) ; refaire un « tour en nouveau client » après ses retours (audit des niveaux
   fait le 5 déc. ; l'appel à Lichess quand la banque d'un niveau est épuisée reste à vérifier sur le site en ligne).

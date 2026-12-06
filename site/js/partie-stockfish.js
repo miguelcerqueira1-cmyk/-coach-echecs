@@ -5,7 +5,7 @@ import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
 import { sanFr, barreAvantage, whitePovScore } from './analysis.js';
 import { niveauSF, nomSimple, NIVEAUX_SIMPLES, finDePartie, pourMoi, lire, ecrire, noterPartie, niveauConseille, pgnPartie } from './partie-stockfish-core.js';
-import { langue } from './i18n.js';
+import { langue, pl } from './i18n.js';
 import { noter as noterSuivi } from './progres-core.js';
 import { expliquerCoup, bilanCoups } from './coup-partie-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -116,6 +116,13 @@ export class StockfishGameRunner {
     // Gardé pour juger mon prochain coup (verdict : avant / après).
     this.evalAvant = score ? { fen, score, best: r.bestmove || null } : null;
     this.afficherEval(barreAvantage(score));
+    // La bulle de mon dernier coup suit le même calcul que la barre (pas de « Égalité » d'un côté et
+    // « les Noirs prennent l'avantage » de l'autre) : sa phrase est recalculée avec ce score.
+    const j = this.dernierJuge;
+    if (score && j && j.plyApres === this.chess.history().length) {
+      const v = expliquerCoup({ ...j.args, etat: score });
+      if (v && v.id === j.id) this.montrerCoup(v);
+    }
   }
 
   // Bulle « Bon coup ✔ / Erreur ✘… » sous l'échiquier, avec le pourquoi et le meilleur coup.
@@ -150,7 +157,10 @@ export class StockfishGameRunner {
     } catch { r = null; }
     if (!this.alive || jeton !== this.jeton || this.chess.fen() !== fen || !r || r.cancelled) return;
     const apres = whitePovScore(r.info?.score, fen.split(' ')[1]);
-    const v = apres ? expliquerCoup({ fenAvant: ev.fen, uci, avant: ev.score, apres, meilleur: ev.best, reponse: r.bestmove }) : null;
+    const args = { fenAvant: ev.fen, uci, avant: ev.score, apres, meilleur: ev.best, reponse: r.bestmove };
+    const v = apres ? expliquerCoup(args) : null;
+    // Après la réponse de l'ordinateur (2 demi-coups plus loin), la barre est recalculée : la bulle suivra.
+    this.dernierJuge = v ? { args, id: v.id, plyApres: this.chess.history().length + 1 } : null;
     if (v) this.notes.push({ ...v, ply: this.chess.history().length - 1, n: Math.floor((this.chess.history().length - 1) / 2) + 1 });
     this.montrerCoup(v);
     if (apres) this.afficherEval(barreAvantage(apres));
@@ -258,7 +268,7 @@ export class StockfishGameRunner {
     const conseil = niveauConseille(data, this.niv.n);
     this.status(`${ISSUE[issue]} (${esc(fin.resultat)}, ${esc(fin.raison)})`, issue === 'v' ? 'ok' : issue === 'd' ? 'err' : '');
     this.pgn = pgnPartie(this.chess, { camp: this.camp, niveau: this.niv.n });
-    this.$('[data-feedback]').innerHTML = `${this.bilanHtml()}<p>${L(`Ton bilan au niveau ${this.niv.n} : ${b.v} victoire(s), ${b.n} nulle(s), ${b.d} défaite(s).${conseil ? ` Bon bilan : essaie le niveau ${conseil} !` : ''}`, `Your record at level ${this.niv.n}: ${b.v} win(s), ${b.n} draw(s), ${b.d} loss(es).${conseil ? ` Good record: try level ${conseil}!` : ''}`)}</p>
+    this.$('[data-feedback]').innerHTML = `${this.bilanHtml()}<p>${L(`Ton bilan au niveau ${this.niv.n} : ${b.v} ${pl(b.v, 'victoire', 'victoires')}, ${b.n} ${pl(b.n, 'nulle', 'nulles')}, ${b.d} ${pl(b.d, 'défaite', 'défaites')}.${conseil ? ` Bon bilan : essaie le niveau ${conseil} !` : ''}`, `Your record at level ${this.niv.n}: ${b.v} ${pl(b.v, 'win', 'wins')}, ${b.n} ${pl(b.n, 'draw', 'draws')}, ${b.d} ${pl(b.d, 'loss', 'losses')}.${conseil ? ` Good record: try level ${conseil}!` : ''}`)}</p>
       <div class="actions">${this.suite ? `<button type="button" class="primary" data-suite>${esc(this.suite.label)}</button>` : ''}<button type="button" class="${this.suite ? '' : 'primary'}" data-rejouer>↺ ${L('Rejouer', 'Play again')}</button>${this.onAnalyse ? `<button type="button" data-analyser>🔍 ${L('Analyser la partie (page Moteur)', 'Analyse the game (Engine page)')}</button>` : ''}</div>`;
     this.$('[data-rejouer]').addEventListener('click', () => this.demarrer());
     this.$('[data-suite]')?.addEventListener('click', () => { const run = this.suite.run; this.finir(); run(); });

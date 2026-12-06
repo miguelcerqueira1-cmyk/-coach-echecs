@@ -22,7 +22,7 @@ import { boutonLichess } from './lien-lichess.js';
 import { filtrerData, REPERTOIRES, aChoisi } from './mon-repertoire.js';
 import { couleurDe } from '../data/repertoires/meta.js';
 import { partager, lienDuDefi, texteDuDefi, afficherResultat } from './partage.js';
-import { langue } from './i18n.js';
+import { langue, pl } from './i18n.js';
 import { nomFr } from './lesson-core.js';
 
 // Phrases en français ou en anglais selon la langue de l'interface.
@@ -361,7 +361,7 @@ export class RepertoirePage {
           </details>
         </div>
         </details>
-        <p class="small muted"><span data-count>${L(`${list.length} fiche(s) affichée(s).`, `${list.length} line(s) shown.`)}</span></p>
+        <p class="small muted"><span data-count>${L(`${list.length} ${pl(list.length, 'fiche affichée', 'fiches affichées')}.`, `${list.length} ${pl(list.length, 'line', 'lines')} shown.`)}</span></p>
         <details class="rep-sources small muted"><summary>${L('ℹ️ D’où viennent les chiffres ?', 'ℹ️ Where do the figures come from?')}</summary><p>${L(`Statistiques « mon niveau » : ${esc(filt)} (réglable dans « Coup optimal ») ; « maîtres » : joueurs titrés 2200+ FIDE ; « Élite » : parties blitz/rapide des meilleurs joueurs Lichess et Chess.com (fréquences observées, pas une évaluation). Évaluations vérifiées : ${esc(d.moteur.nom)}, profondeur ${d.moteur.profondeur}. Codes ECO et noms : base Lichess chess-openings (CC0) ; il n’existe pas de nomenclature FIDE officielle des variantes.`, `“My level” statistics: ${esc(filt)} (adjustable in “Best move”); “masters”: titled players 2200+ FIDE; “Elite”: blitz/rapid games of the best Lichess and Chess.com players (observed frequencies, not an evaluation). Verified evaluations: ${esc(d.moteur.nom)}, depth ${d.moteur.profondeur}. ECO codes and names: Lichess chess-openings database (CC0); there is no official FIDE nomenclature of variations.`)}</p></details>
       </div>
       <div data-ranking>${this.rankingHtml(list)}</div>
@@ -380,7 +380,7 @@ export class RepertoirePage {
   // jamais recréée pendant la frappe (sinon Safari iPhone perd la saisie et se fige).
   renderResults() {
     const list = this.entries();
-    this.el.querySelector('[data-count]').textContent = L(`${list.length} fiche(s) affichée(s).`, `${list.length} line(s) shown.`);
+    this.el.querySelector('[data-count]').textContent = L(`${list.length} ${pl(list.length, 'fiche affichée', 'fiches affichées')}.`, `${list.length} ${pl(list.length, 'line', 'lines')} shown.`);
     this.el.querySelector('[data-ranking]').innerHTML = this.rankingHtml(list);
     const sec = this.el.querySelector('#rep-players');
     sec.innerHTML = playersSectionHtml(this.joueurs, this.query, list.length);
@@ -432,7 +432,7 @@ export class RepertoirePage {
       const open = ouverts.has(f);
       const vues = fiches.filter((e) => this.etat(e).cours).length;
       return `<tr class="rep-groupe" data-groupe="${gi}"><td colspan="9"><button type="button" class="rep-groupe-btn" data-groupe-btn="${gi}" data-famille="${esc(f)}" aria-expanded="${open}">
-          <span><strong>${esc(f)}</strong><span class="small muted">${L(`${fiches.length} variante(s)`, `${fiches.length} line(s)`)}${vues ? L(` · ${vues} apprise(s)`, ` · ${vues} learned`) : ''}</span></span><span class="rep-groupe-fl" aria-hidden="true">${open ? '▴' : '▾'}</span></button></td></tr>
+          <span><strong>${esc(f)}</strong><span class="small muted">${L(`${fiches.length} ${pl(fiches.length, 'variante', 'variantes')}`, `${fiches.length} ${pl(fiches.length, 'line', 'lines')}`)}${vues ? L(` · ${vues} ${pl(vues, 'apprise', 'apprises')}`, ` · ${vues} learned`) : ''}</span></span><span class="rep-groupe-fl" aria-hidden="true">${open ? '▴' : '▾'}</span></button></td></tr>
         ${fiches.map((e) => this.row(e, { groupe: gi, cache: !open })).join('')}`;
     }).join('');
   }
@@ -457,7 +457,7 @@ export class RepertoirePage {
       e.punition && L('⚔ Une punition vérifiée par Stockfish', '⚔ A Stockfish-verified punishment'),
       L('📖 Leçon pas à pas', '📖 Step-by-step lesson'),
       e.video && L('🎬 Vidéo', '🎬 Video'),
-      e.freq && L(`📊 ${e.freq.n} partie(s) du top`, `📊 ${e.freq.n} top game(s)`),
+      e.freq && L(`📊 ${e.freq.n} ${pl(e.freq.n, 'partie', 'parties')} du top`, `📊 ${e.freq.n} top ${pl(e.freq.n, 'game', 'games')}`),
     ].filter(Boolean);
     return `<div class="locked-teaser">${t.map((x) => `<span class="badge">${esc(x)}</span>`).join('')}</div>`;
   }

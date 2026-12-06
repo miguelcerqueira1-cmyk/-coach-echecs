@@ -5,7 +5,7 @@ import { categories, bilanSemaine, lire as lireSuivi } from './progres-core.js';
 import { lire as lireProblemes } from './problemes-core.js';
 import { charger as chargerRush } from './rush-core.js';
 import { charger as chargerRoutine } from './routine-core.js';
-import { langue } from './i18n.js';
+import { langue, pl } from './i18n.js';
 
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -37,11 +37,13 @@ function figure(c) {
 
 function panneau(c) {
   if (c.vide) {
-    return `<div class="pg-panneau pg-vide" data-pg-panneau="${c.id}"><p class="pg-gros"><b>0</b><span>${esc(c.titre)}</span></p>
+    // Pas encore de classement : un trait et une phrase, pas un « 0 » (qui ressemble à une cote de zéro).
+    const gros = c.id === 'pb' ? `<b>—</b><span>${L('pas encore de classement : il apparaît après ton 1er problème', 'no rating yet: it appears after your first puzzle')}</span>` : `<b>0</b><span>${esc(c.titre)}</span>`;
+    return `<div class="pg-panneau pg-vide" data-pg-panneau="${c.id}"><p class="pg-gros">${gros}</p>
       <p class="small">${esc(c.aide || '')}</p><p class="muted tiny">${L('Ta courbe commence ici.', 'Your curve starts here.')}</p>${badges(c)}</div>`;
   }
   const gros = c.barres
-    ? `<b>${nombre(c.valeur)}</b><span>${esc(c.titre)} · ${L(`${c.cetteSemaine} exercice(s) cette semaine`, `${c.cetteSemaine} exercise(s) this week`)}</span>`
+    ? `<b>${nombre(c.valeur)}</b><span>${esc(c.titre)} · ${L(`${c.cetteSemaine} ${pl(c.cetteSemaine, 'exercice', 'exercices')} cette semaine`, `${c.cetteSemaine} ${pl(c.cetteSemaine, 'exercise', 'exercises')} this week`)}</span>`
     : c.debut != null && c.serie.length > 1 && (c.id === 'pb' || (c.id === 'part' && c.source))
       ? `<b>${ecart(c.valeur - c.debut)}</b><span>${L(`${esc(c.unite)} depuis le début`, `${esc(c.unite)} since the start`)} (${esc(c.titre)} : ${nombre(c.valeur)})</span>`
       : `<b>${nombre(c.valeur)}</b><span>${esc(c.titre)}</span>`;
@@ -73,8 +75,8 @@ export function progresHtml({ onglet = 'pb', enLigne = null } = {}) {
   return `<section class="card pg" data-progres>
     <h2>${L('Mes progrès', 'My progress')}</h2>
     <div class="pg-semaine" data-pg-semaine><h3>${L('Ta semaine', 'Your week')}</h3>
-      <div class="pg-sem-grille">${sem.map((s) => `<div><b>${nombre(s.v)}</b><span>${NOMS[s.id]}</span><em class="${s.ecart > 0 ? 'plus' : ''}">${ecart(s.ecart)}</em></div>`).join('')}</div>
-      <p class="muted tiny">${mieux ? L('Mieux que la semaine dernière : bravo !', 'Better than last week: well done!') : L('Comparé aux 7 jours d’avant.', 'Compared with the previous 7 days.')}</p></div>
+      <div class="pg-sem-grille">${sem.map((s) => `<div><b>${nombre(s.v)}</b><span>${NOMS[s.id]}</span>${s.ecart ? `<em class="${s.ecart > 0 ? 'plus' : ''}" title="${L('par rapport aux 7 jours d’avant', 'compared with the previous 7 days')}">${ecart(s.ecart)}</em>` : ''}</div>`).join('')}</div>
+      <p class="muted tiny">${mieux ? L('Mieux que la semaine dernière : bravo !', 'Better than last week: well done!') : (sem.some((x) => x.ecart) ? L('Les + et − comparent aux 7 jours d’avant.', 'The + and − compare with the previous 7 days.') : L('Les 7 derniers jours.', 'The last 7 days.'))}</p></div>
     <div class="pg-onglets" role="tablist" aria-label="${L('Catégories', 'Categories')}">${cats.map((c) => `<button type="button" role="tab" class="pg-onglet" data-pg-onglet="${c.id}" aria-selected="${c.id === cur.id}">${esc(c.nom)}</button>`).join('')}</div>
     ${panneau(cur)}
   </section>`;

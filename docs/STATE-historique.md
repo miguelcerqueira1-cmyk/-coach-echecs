@@ -1196,3 +1196,44 @@ Historique de la règle de publication :
   font bouger le classement de problèmes. Bugs corrigés : puce choisie invisible sur le thème vert (vidéos…),
   message rouge « Clé API YouTube refusée » remplacé par la recherche YouTube + explication simple.
 - **3 déc. — STATE.md allégé** (ce fichier) ; ancien contenu dans `docs/STATE-historique.md`.
+
+
+## 4 décembre 2026 (déplacé de STATE.md le 2026-12-06)
+
+- **4 déc. — UX étape 3, verdict du coup** (maquette https://claude.ai/artifact/NuAVDj9YdkxSrHiraqvzTM) : sous l'ouverture,
+  encadré « Bon coup / Imprécision / Erreur / Gaffe » + une phrase « qui prend l'avantage » + « Mieux : X »
+  (`verdict-core.js`, seuils du bilan, évaluations Stockfish avant / après ; `state.coupJoue` dans main.js) ;
+  nom d'ouverture sur une ligne (coupé, complet au toucher).
+- **4 déc. — retours après le questionnaire** : Entraînement → routine en premier, parcours débutant dessous ; parcours
+  réordonné (choix de l'utilisatrice) : **Tes ouvertures** d'abord (« Continuer » ouvre la 1re leçon), Mat en 1, Mats de
+  base, Pièce en prise, Couloir, Fourchette, Clouage, Enfilade, Mat en 2 (une étape déjà commencée reste ouverte) ;
+  barre d'avantage aussi contre l'ordinateur (calcul court à pleine force quand c'est ton tour) ; Accueil :
+  « Parcourir les ouvertures » en 2e bouton avec « Joue un coup : l'appli te dit son nom ».
+  Puis (retour) une SEULE entrée vers la 1re leçon : le parcours ; pas de « Continuer » quand le parcours est en
+  haut ; pendant l'étape « Tes ouvertures », le bloc Théorie de la routine envoie vers « Je découvre ».
+- **4 déc. — plus simple pour les nouveaux** : « Je découvre » → l'ordinateur joue les coups de l'adversaire (en
+  suivant d'abord mes ouvertures ; case pour les choisir soi-même), mes coups d'ouverture en premier (« Ton
+  ouverture ») ; séquences piège / punition (cours.js) : je ne joue que mon camp, l'adversaire joue seul ; leçon
+  simple : encadré « Tu ne connais pas encore cette ouverture ? Regarde d'abord la leçon détaillée ».
+- **4 déc. — audit + formule gratuite « par jour » + journée faite** : tour complet du questionnaire (7 profils FR/EN,
+  2 560 routines calculées). Gratuit = limites PAR JOUR (`js/quota-core.js`, clé `quota-v1`) : 15 problèmes (tous les
+  thèmes ouverts), 3 finales (les 8 ouvertes ; parcours débutant non compté), 3 séries de Réflexes anti-trash, Rush 3 ;
+  sans limite : leçons des 3 variantes, rejouer de mémoire, partie contre l'ordinateur (niveaux 1–4). Message « tu as
+  fait ta dose, reviens demain » (`openPaywall({ message })`). Routine du jour finie → carte « Ta journée est faite ✔ »
+  (S'entraîner `journeeHtml`, Accueil) : Je découvre / problèmes / Rush / partie + « Rejouer » en petit ; pratique
+  gratuite de secours étiquetée « ↺ Rejouer » au lieu de « Continuer ».
+- **4 déc. — routine juste (chantier B)** : `routine-core` `blocsSurMesure` refait : total ≤ temps choisi (exact
+  jusqu'à 60 min ; blocs sautés par ordre d'utilité si le temps manque), plafonds `DUREES` (problèmes 15, leçon 20 / 30
+  tournoi, piège 8, mat 10), partie selon la cadence (`PARTIE` : Rapide 25, Blitz 10, Bullet 5, ordinateur 15 ;
+  plusieurs parties + Analyse si beaucoup de temps), reliquat < 15 min à la leçon, sinon « temps libre » affiché ;
+  « je perds au temps » → toujours un bloc Vitesse (hors ligne : Rush dans l'appli, coché à la fin).
+- **4 déc. — une seule prochaine étape + petits réglages (chantiers C et E)** : `prochaineAction` = parcours
+  débutant (s'il est proposé), sinon le prochain exercice de la routine du jour (`routineSuivante`, lancé par
+  `lancerBlocRoutine` comme son bouton ›), sinon « journée faite » ; même chose sur l'Accueil, S'entraîner et
+  l'écran « Bravo » ; liste « Tes premiers pas » plus affichée (code gardé pour les profils sans routine) ; la leçon
+  de la routine = `premiereLecon`. Après le questionnaire, tout le monde arrive sur l'Accueil ; « apprendre les
+  bases » + plus de 1400 → pas de parcours débutant. Audit du 4 déc. entièrement traité. Profil : elle l'adore, ne
+  rien changer.
+- **4 déc. — retour à l'Accueil** : exercice lancé par « Ta prochaine étape » de l'Accueil (problèmes, parcours, mats,
+  Rush, partie, drills) → à la fin, retour à l'Accueil + petit message (`TrainingPage.retourAccueil`, drapeau
+  `depuisAccueil` posé par `executerDemande({ type: 'continuer' })`, pas par le « Continuer » de S'entraîner).

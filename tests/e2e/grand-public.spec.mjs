@@ -717,9 +717,7 @@ test('« Ta prochaine étape » : à la fin de l’exercice lancé depuis l’Ac
   });
   await page.reload();
   const carte = page.locator('[data-m-suite]');
-  const dimanche = new Date().getDay() === 0; // dimanche : la leçon seule
-  await expect(carte.locator('[data-m-titre]')).toContainText(dimanche ? '1 leçon' : 'problème');
-  test.skip(dimanche, 'routine du dimanche : leçon seule (écran Bravo)');
+  await expect(carte.locator('[data-m-titre]')).toContainText('problème');
   await carte.click();
   await expect(page).toHaveURL(/#\/entrainement$/);
   await page.locator('#page-entrainement [data-quit]').click();

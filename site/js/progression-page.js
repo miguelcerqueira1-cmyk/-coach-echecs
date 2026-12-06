@@ -12,7 +12,7 @@ import FINALES from '../data/finales.js';
 import { lire as lireObjectif, ecrire as ecrireObjectif, creer as creerObjectif, avancement, coteDe, PERFS_OBJECTIF } from './objectif-core.js';
 import { lire as lireRappels, ecrire as ecrireRappels, capacite, heureValide } from './rappels-core.js';
 import { environnement, activerNotifications, synchroniser as synchroniserRappels } from './rappels.js';
-import { langue } from './i18n.js';
+import { langue, pl } from './i18n.js';
 import { progresHtml } from './progres.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
@@ -131,9 +131,9 @@ export class ProgressionPage {
     const corrigees = (p.sorties || []).filter((x) => x.corrige).length;
     const aCorriger = vraiesErreurs(p).length;
     return `<div class="prog-chiffres">
-      <div><span class="hub-big">${apprises}</span><span class="muted small">${L('variante(s) apprise(s)', 'line(s) learned')}</span></div>
+      <div><span class="hub-big">${apprises}</span><span class="muted small">${L(pl(apprises, 'variante apprise', 'variantes apprises'), pl(apprises, 'line learned', 'lines learned'))}</span></div>
       <div><span class="hub-big">${finales}/${FINALES.length}</span><span class="muted small">${L('finales réussies', 'endgames passed')}</span></div>
-      <div><span class="hub-big">${corrigees}</span><span class="muted small">${L('position(s) de mes parties corrigée(s)', 'position(s) from my games fixed')}${aCorriger ? ` · ${aCorriger} ${L('à faire', 'to do')}` : ''}</span></div>
+      <div><span class="hub-big">${corrigees}</span><span class="muted small">${L(pl(corrigees, 'position de mes parties corrigée', 'positions de mes parties corrigées'), pl(corrigees, 'position from my games fixed', 'positions from my games fixed'))}${aCorriger ? ` · ${aCorriger} ${L('à faire', 'to do')}` : ''}</span></div>
     </div>`;
   }
 
@@ -155,7 +155,7 @@ export class ProgressionPage {
       const corps = a
         ? `<p class="prog-objectif-ligne"><span>${L('Départ', 'Start')} <strong>${a.depart}</strong></span><span>${L('Aujourd’hui', 'Today')} <strong class="${a.gagne > 0 ? 'ok-text' : a.gagne < 0 ? 'error-text' : ''}">${a.actuel}</strong></span><span>${L('Objectif', 'Goal')} <strong>${a.cible}</strong></span></p>
           <div class="xp-bar obj" role="img" aria-label="${L(`${a.pct} % du chemin`, `${a.pct}% of the way`)}"><span style="width:${a.pct}%"></span></div>
-          <p class="small">${a.atteint ? L('🎉 <strong>Objectif atteint !</strong> Fixe-toi le suivant quand tu veux.', '🎉 <strong>Goal reached!</strong> Set the next one whenever you like.') : L(`Encore <strong>${a.reste} point(s)</strong> : ${signe(a.gagne)} depuis le ${esc(new Date(o.debut).toLocaleDateString('fr-FR'))}.`, `<strong>${a.reste} point(s)</strong> to go: ${signe(a.gagne)} since ${esc(new Date(o.debut).toLocaleDateString('en-GB'))}.`)}</p>`
+          <p class="small">${a.atteint ? L('🎉 <strong>Objectif atteint !</strong> Fixe-toi le suivant quand tu veux.', '🎉 <strong>Goal reached!</strong> Set the next one whenever you like.') : L(`Encore <strong>${a.reste} ${pl(a.reste, 'point', 'points')}</strong> : ${signe(a.gagne)} depuis le ${esc(new Date(o.debut).toLocaleDateString('fr-FR'))}.`, `<strong>${a.reste} ${pl(a.reste, 'point', 'points')}</strong> to go: ${signe(a.gagne)} since ${esc(new Date(o.debut).toLocaleDateString('en-GB'))}.`)}</p>`
         : `<p class="small muted">${L(`Cote ${titre} en cours de chargement (ou pseudo manquant dans Mes parties). Objectif : ${o.cible}, départ ${o.depart}.`, `${titre} rating loading (or username missing in My games). Goal: ${o.cible}, start ${o.depart}.`)}</p>`;
       return `<h3>🎯 ${L('Mon objectif', 'My goal')} · ${esc(titre)}</h3>${corps}
         <div class="actions"><button type="button" data-obj-modifier>${L('Changer d’objectif', 'Change goal')}</button><button type="button" class="link-btn" data-obj-suppr>${L('Supprimer', 'Delete')}</button></div>
@@ -245,9 +245,9 @@ export class ProgressionPage {
           <label class="tiny muted">${L('Objectif', 'Goal')} <select data-objectif>${OBJECTIFS.map((o) => `<option value="${o}" ${o === xp.objectif ? 'selected' : ''}>${o} XP</option>`).join('')}</select></label></div>
       </div>
       ${board ? `<div class="hub-stats" data-prog-chiffres>
-        <div><span class="hub-big">🔥 ${board.streak}</span><span class="muted small">${L('jour(s) d’affilée', 'day(s) in a row')}</span></div>
+        <div><span class="hub-big">🔥 ${board.streak}</span><span class="muted small">${L(pl(board.streak, 'jour d’affilée', 'jours d’affilée'), pl(board.streak, 'day in a row', 'days in a row'))}</span></div>
         ${actifs.map((id) => `<div><span class="hub-big">${board.byRep[id].pct} %</span><span class="muted small">${esc(REPERTOIRES[id].titre)}</span></div>`).join('')}
-        <div><span class="hub-big">${actifs.reduce((a, id) => a + board.byRep[id].due, 0)}</span><span class="muted small">${L('position(s) à revoir', 'position(s) to review')}</span></div>
+        <div><span class="hub-big">${actifs.reduce((a, id) => a + board.byRep[id].due, 0)}</span><span class="muted small">${L(pl(actifs.reduce((a, id) => a + board.byRep[id].due, 0), 'position à revoir', 'positions à revoir'), pl(actifs.reduce((a, id) => a + board.byRep[id].due, 0), 'position to review', 'positions to review'))}</span></div>
       </div>` : ''}
       <details class="badges" data-badges><summary class="small"><strong>${L(`🏅 Mes badges (${nb} / ${BADGES.length})`, `🏅 My badges (${nb} / ${BADGES.length})`)}</strong></summary>
         <div class="badges-grid">${BADGES.map(([id, ico, nom]) => `<div class="badge-item ${xp.badges[id] ? 'obtenu' : ''}" title="${esc(L(nom[0], nom[1]))}"><span class="badge-ico">${xp.badges[id] ? ico : '🔒'}</span><span class="tiny">${esc(L(nom[0], nom[1]))}</span></div>`).join('')}</div>

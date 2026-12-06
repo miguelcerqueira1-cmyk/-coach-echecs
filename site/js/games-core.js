@@ -6,7 +6,7 @@ import { START_FEN } from './lines.js';
 import { buildTree, key } from './training-core.js';
 import { piecesEnDanger } from './explain-free.js';
 import { sanFr } from './analysis.js';
-import { langue } from './i18n.js';
+import { langue, pl } from './i18n.js';
 import { REPERTOIRES, couleurDe } from '../data/repertoires/meta.js';
 
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -513,7 +513,7 @@ export function bilan(game, plies, deviation) {
   }
   const hangingBlunder = errors.find((p) => p.cls.id === 'gaffe' && p.hanging?.length);
   if (hangingBlunder) {
-    pistes.push({ id: 'pieces', text: L(`Vérifier les pièces en prise avant chaque coup : après ${moveNo(hangingBlunder.i)} ${sanFr(hangingBlunder.san)}, la ou les pièces en ${hangingBlunder.hanging.map((h) => h.square).join(', ')} étaient mal protégées (le moteur préférait ${sanFr(hangingBlunder.bestSan)}).`, `Check for hanging pieces before every move: after ${moveNo(hangingBlunder.i)} ${sanFr(hangingBlunder.san)}, the piece(s) on ${hangingBlunder.hanging.map((h) => h.square).join(', ')} were poorly protected (the engine preferred ${sanFr(hangingBlunder.bestSan)}).`) });
+    pistes.push({ id: 'pieces', text: L(`Vérifier les pièces en prise avant chaque coup : après ${moveNo(hangingBlunder.i)} ${sanFr(hangingBlunder.san)}, la ou les pièces en ${hangingBlunder.hanging.map((h) => h.square).join(', ')} étaient mal protégées (le moteur préférait ${sanFr(hangingBlunder.bestSan)}).`, `Check for hanging pieces before every move: after ${moveNo(hangingBlunder.i)} ${sanFr(hangingBlunder.san)}, the ${pl(hangingBlunder.hanging.length, 'piece', 'pieces')} on ${hangingBlunder.hanging.map((h) => h.square).join(', ')} were poorly protected (the engine preferred ${sanFr(hangingBlunder.bestSan)}).`) });
   }
   const missed = theirs.filter((p) => p.cls?.id === 'gaffe').map((p) => plies[p.i + 1]).find((n) => n && n.mover === game.color && n.loss >= 150);
   if (missed) {
@@ -523,10 +523,10 @@ export function bilan(game, plies, deviation) {
   for (const p of errors) byPhase[p.phase] = (byPhase[p.phase] || 0) + p.loss;
   const worst = Object.entries(byPhase).sort((a, b) => b[1] - a[1])[0];
   if (worst && pistes.length < 3) {
-    pistes.push({ id: 'phase', text: L(`Phase la plus coûteuse : ${worst[0]} (${errors.filter((p) => p.phase === worst[0]).length} faute(s)).`, `Costliest phase: ${phaseTxt(worst[0])} (${errors.filter((p) => p.phase === worst[0]).length} error(s)).`) });
+    pistes.push({ id: 'phase', text: L(`Phase la plus coûteuse : ${worst[0]} (${errors.filter((p) => p.phase === worst[0]).length} ${pl(errors.filter((p) => p.phase === worst[0]).length, 'faute', 'fautes')}).`, `Costliest phase: ${phaseTxt(worst[0])} (${errors.filter((p) => p.phase === worst[0]).length} ${pl(errors.filter((p) => p.phase === worst[0]).length, 'error', 'errors')}).`) });
   }
   if (pistes.length < 3 && avg != null) {
-    pistes.push({ id: 'precision', text: L(`Précision : perte moyenne de ${(avg / 100).toFixed(2).replace('.', ',')} pion par coup ; ${count('gaffe')} gaffe(s), ${count('erreur')} erreur(s), ${count('imprecision')} imprécision(s).`, `Accuracy: average loss of ${(avg / 100).toFixed(2)} pawn per move; ${count('gaffe')} blunder(s), ${count('erreur')} mistake(s), ${count('imprecision')} inaccurac(y/ies).`) });
+    pistes.push({ id: 'precision', text: L(`Précision : perte moyenne de ${(avg / 100).toFixed(2).replace('.', ',')} pion par coup ; ${count('gaffe')} ${pl(count('gaffe'), 'gaffe', 'gaffes')}, ${count('erreur')} ${pl(count('erreur'), 'erreur', 'erreurs')}, ${count('imprecision')} ${pl(count('imprecision'), 'imprécision', 'imprécisions')}.`, `Accuracy: average loss of ${(avg / 100).toFixed(2)} pawn per move; ${count('gaffe')} ${pl(count('gaffe'), 'blunder', 'blunders')}, ${count('erreur')} ${pl(count('erreur'), 'mistake', 'mistakes')}, ${count('imprecision')} inaccurac(y/ies).`) });
   }
   return { errors: errors.slice(0, 3), decisive, avg, counts: { gaffe: count('gaffe'), erreur: count('erreur'), imprecision: count('imprecision') }, pistes: pistes.slice(0, 3) };
 }
@@ -623,7 +623,7 @@ export function rapport(game, plies, b, deviation, deep = {}) {
   else if (avg <= 100) note = { titre: L('Partie correcte, avec des moments à revoir', 'Decent game, with moments to review'), ton: '' };
   else note = { titre: L('Partie difficile', 'Tough game'), ton: 'ko' };
   const resultat = L({ victoire: 'Tu as gagné', défaite: 'Tu as perdu', nulle: 'Partie nulle', 'en cours': 'Partie non terminée' }, { victoire: 'You won', défaite: 'You lost', nulle: 'Draw', 'en cours': 'Game not finished' })[game.outcome] || L('Résultat inconnu', 'Unknown result');
-  const synthese = L(`${resultat}. ${nMine} coups analysés : ${exact} sans faute (${precision ?? '?'} %), ${b.counts.imprecision} imprécision(s), ${b.counts.erreur} erreur(s), ${b.counts.gaffe} gaffe(s)${avg != null ? ` ; perte moyenne ${(avg / 100).toFixed(2).replace('.', ',')} pion par coup` : ''}.`, `${resultat}. ${nMine} moves analysed: ${exact} without error (${precision ?? '?'}%), ${b.counts.imprecision} inaccurac(y/ies), ${b.counts.erreur} mistake(s), ${b.counts.gaffe} blunder(s)${avg != null ? `; average loss ${(avg / 100).toFixed(2)} pawn per move` : ''}.`);
+  const synthese = L(`${resultat}. ${nMine} coups analysés : ${exact} sans faute (${precision ?? '?'} %), ${b.counts.imprecision} ${pl(b.counts.imprecision, 'imprécision', 'imprécisions')}, ${b.counts.erreur} ${pl(b.counts.erreur, 'erreur', 'erreurs')}, ${b.counts.gaffe} ${pl(b.counts.gaffe, 'gaffe', 'gaffes')}${avg != null ? ` ; perte moyenne ${(avg / 100).toFixed(2).replace('.', ',')} pion par coup` : ''}.`, `${resultat}. ${nMine} moves analysed: ${exact} without error (${precision ?? '?'}%), ${b.counts.imprecision} inaccurac(y/ies), ${b.counts.erreur} ${pl(b.counts.erreur, 'mistake', 'mistakes')}, ${b.counts.gaffe} ${pl(b.counts.gaffe, 'blunder', 'blunders')}${avg != null ? `; average loss ${(avg / 100).toFixed(2)} pawn per move` : ''}.`);
 
   // Phases : où la partie s'est jouée.
   const phases = ['ouverture', 'milieu de partie', 'finale'].map((ph) => {
@@ -667,7 +667,7 @@ export function rapport(game, plies, b, deviation, deep = {}) {
     for (const m of motifs(p.fenAfter, refut, color)) {
       if (m.id === 'fourchette' && m.qui === 'adv') { pourquoi.push(L(`l’adversaire dispose d’une fourchette (${sanFr(m.san)} attaque ${m.cibles.map((x) => `${NOM[x.type]} ${x.square}`).join(' et ')})`, `the opponent has a fork (${sanFr(m.san)} attacks ${m.cibles.map((x) => `${NOM[x.type]} ${x.square}`).join(' and ')})`)); themes.add('fourchette'); }
       if (m.id === 'mat' && m.qui === 'adv') { pourquoi.push(L('le Roi peut être maté', 'the king can be mated')); themes.add('mat'); }
-      if (m.id === 'materiel-perdu') { pourquoi.push(L(`la suite fait perdre environ ${m.n} point(s) de matériel`, `the continuation loses about ${m.n} point(s) of material`)); themes.add('materiel-perdu'); }
+      if (m.id === 'materiel-perdu') { pourquoi.push(L(`la suite fait perdre environ ${m.n} ${pl(m.n, 'point', 'points')} de matériel`, `the continuation loses about ${m.n} ${pl(m.n, 'point', 'points')} of material`)); themes.add('materiel-perdu'); }
     }
     // Un mat possible prime sur le reste : c'est la vraie raison de l'erreur.
     if (pourquoi.some((x) => x.includes(L('maté', 'mated')))) pourquoi.splice(0, pourquoi.length, L('le Roi peut être maté', 'the king can be mated'));
@@ -681,7 +681,7 @@ export function rapport(game, plies, b, deviation, deep = {}) {
       meilleurCoup: sanFr(p.bestSan),
       meilleureLigne: meilleur.length ? lineText(fenBefore, meilleur) : null,
       meilleureEval: d.best?.cp != null ? pourVous(d.best.cp, color) : pourVous(p.cpBefore, color),
-      gains: gains.map((m) => (m.id === 'fourchette' ? L(`fourchette ${sanFr(m.san)}`, `fork ${sanFr(m.san)}`) : m.id === 'mat' ? L(`mat (${sanFr(m.san)})`, `mate (${sanFr(m.san)})`) : L(`gain d’environ ${m.n} point(s) de matériel`, `gain of about ${m.n} point(s) of material`))),
+      gains: gains.map((m) => (m.id === 'fourchette' ? L(`fourchette ${sanFr(m.san)}`, `fork ${sanFr(m.san)}`) : m.id === 'mat' ? L(`mat (${sanFr(m.san)})`, `mate (${sanFr(m.san)})`) : L(`gain d’environ ${m.n} ${pl(m.n, 'point', 'points')} de matériel`, `gain of about ${m.n} ${pl(m.n, 'point', 'points')} of material`))),
     };
   });
 

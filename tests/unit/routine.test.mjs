@@ -2,13 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { jour, blocsDuJour, cocher, noter, historique, serie, THEMES, profilDe, normaliserProfil, tempsValide, PROFIL_HISTORIQUE } from '../../site/js/routine-core.js';
 
-test('routine : 6 blocs en semaine, théorie seule le dimanche, thème de problèmes en alternance', () => {
+test('routine : 6 blocs tous les jours (dimanche compris), thème de problèmes en alternance', () => {
   const lundi = blocsDuJour('2026-11-16');
   assert.equal(lundi.dimanche, false);
   assert.deepEqual(lundi.blocs.map((b) => b.id), ['tactique', 'vitesse', 'theorie', 'rapide', 'analyse', 'blitz']);
   const dim = blocsDuJour('2026-11-22');
-  assert.equal(dim.dimanche, true);
-  assert.deepEqual(dim.blocs.map((b) => b.id), ['theorie']);
+  assert.equal(dim.dimanche, false);
+  assert.deepEqual(dim.blocs.map((b) => b.id), ['tactique', 'vitesse', 'theorie', 'rapide', 'analyse', 'blitz']);
   const t1 = blocsDuJour('2026-11-16').blocs[0].lien.url;
   const t2 = blocsDuJour('2026-11-17').blocs[0].lien.url;
   assert.notEqual(t1, t2);
@@ -28,7 +28,7 @@ test('routine : cases cochées, suivi borné, historique et série de jours comp
   assert.equal(d.jours['2026-11-16'].problemes, 10, 'borné à 10');
   assert.equal(d.jours['2026-11-16'].blitz, null);
   const h = historique(d, '2026-11-17', 3);
-  assert.deepEqual(h.map((x) => [x.date, x.faits, x.total, x.menaces]), [['2026-11-17', 0, 6, null], ['2026-11-16', 6, 6, 3], ['2026-11-15', 0, 1, null]]);
+  assert.deepEqual(h.map((x) => [x.date, x.faits, x.total, x.menaces]), [['2026-11-17', 0, 6, null], ['2026-11-16', 6, 6, 3], ['2026-11-15', 0, 6, null]]);
   assert.equal(serie(d, '2026-11-17'), 1, 'aujourd’hui pas fini : la série d’hier compte');
   assert.equal(serie(d, '2026-11-18'), 0);
 });
@@ -64,8 +64,8 @@ test('profil de routine : questions au premier lancement, routine d’origine ga
   assert.match(m.blocs[1].lien.url, /lichess\.org\/storm/);
   assert.match(m.blocs.find((b) => b.id === 'rapide').lien.url, /lichess/);
   assert.equal(m.blocs.find((b) => b.id === 'blitz').titre, 'Bullet (récompense)');
-  // Dimanche : théorie seule, quel que soit le profil.
-  assert.deepEqual(blocsDuJour('2026-11-22', p20).blocs.map((b) => b.id), ['theorie']);
+  // Dimanche : la même routine qu'en semaine.
+  assert.deepEqual(blocsDuJour('2026-11-22', p20).blocs.map((b) => b.id), blocsDuJour('2026-11-16', p20).blocs.map((b) => b.id));
   // Valeurs inconnues ignorées ; temps hors de 5 à 240 min → 45 min.
   assert.deepEqual(normaliserProfil({ temps: 3, sites: ['x'], cadences: [] }), { temps: 45, sites: ['lichess'], cadences: ['blitz'] });
   assert.equal(normaliserProfil({ temps: 500 }).temps, 45);
@@ -111,9 +111,9 @@ test('routine sur mesure : objectif et besoins → blocs marqués, durée totale
   const b2 = blocsDuJour('2026-12-02', q).blocs;
   assert.deepEqual(b2.map((b) => b.id), ['theorie', 'tactique', 'finale', 'vitesse', 'rapide']);
   assert.equal(b2.reduce((a, b) => a + b.min, 0), 60);
-  // « Je ne sais pas » : un peu de tout ; dimanche : la leçon seulement.
+  // « Je ne sais pas » : un peu de tout ; le dimanche, la même routine qu'en semaine.
   assert.deepEqual(normaliserProfil({ temps: 30, besoins: ['inconnu', 'pieces'] }).besoins, ['inconnu']);
-  assert.deepEqual(blocsDuJour('2026-12-06', q).blocs.map((b) => b.id), ['theorie']);
+  assert.deepEqual(blocsDuJour('2026-12-06', q).blocs.map((b) => b.id), b2.map((b) => b.id));
   // Ancien profil (sans objectif ni besoins) : inchangé.
   const vieux = normaliserProfil({ temps: 20, sites: ['lichess'], cadences: ['blitz'] });
   assert.equal(surMesure(vieux), false);

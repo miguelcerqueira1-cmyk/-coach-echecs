@@ -25,11 +25,12 @@ function jouerUci(fen, uci) {
  * meilleur : meilleur coup calculé avant (UCI) ; reponse : meilleure réponse adverse calculée après (UCI).
  * @returns {{ id: 'meilleur'|'bon'|'imprecision'|'erreur'|'gaffe', label, mark, san, pourquoi, mieux } | null}
  */
-export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, reponse = null }) {
+// etat (facultatif) : score de la position que montre la barre d'avantage ; la phrase « qui a l'avantage » le suit.
+export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, reponse = null, etat = null }) {
   const m = jouerUci(fenAvant, uci);
   if (!m) return null;
   const best = jouerUci(fenAvant, meilleur);
-  const v = verdictCoup({ avant, apres, joueur: m.color, joue: m.san, meilleur: best?.san || null, lang: langue() === 'en' ? 'en' : 'fr' });
+  const v = verdictCoup({ avant, apres, joueur: m.color, joue: m.san, meilleur: best?.san || null, lang: langue() === 'en' ? 'en' : 'fr', etat });
   if (!v) return null;
   const san = sanFr(m.san);
   if (v.id === 'bon') {

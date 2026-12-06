@@ -418,8 +418,8 @@ test('Ma routine du jour : blocs à cocher (gardés), suivi du soir, théorie pr
   await q.locator('[data-profil-ok]').click();
   const r = page.locator('[data-routine]');
   await expect(r).toContainText('Ma routine : 20 min par jour · Lichess · Blitz');
-  // 20 min : tactique (5 problèmes) + théorie seulement (dimanche : théorie seule).
-  expect([1, 2]).toContain(await r.locator('[data-bloc]').count());
+  // 20 min : tactique (5 problèmes) + théorie, tous les jours.
+  expect(await r.locator('[data-bloc]').count()).toBe(2);
   // Modifier : 90 min, Lichess + Chess.com, Blitz + Rapide → la routine complète de 6 blocs.
   await r.locator('[data-routine-infos] > summary').click();
   await r.locator('[data-routine-edit]').click();
@@ -433,7 +433,7 @@ test('Ma routine du jour : blocs à cocher (gardés), suivi du soir, théorie pr
   expect([1, 6]).toContain(n);
   await r.locator('[data-bloc]').first().check();
   await expect(page.locator('[data-routine] .routine-prog')).toHaveText(`1 / ${n}`);
-  // « Le soir : mes 3 chiffres » est replié : il s'ouvre d'un toucher.
+  // « Mon bilan du jour » est replié : il s'ouvre d'un toucher.
   await page.click('[data-routine-soir] > summary');
   await page.fill('[data-suivi="problemes"]', '7');
   await page.locator('[data-suivi="problemes"]').blur();
@@ -487,7 +487,6 @@ test('Routine : 10 problèmes Lichess dans l’appli (dernier coup adverse, coup
   });
   await page.goto('./#/entrainement');
   const btn = page.locator('[data-routine-problemes]');
-  if (!(await btn.count())) test.skip(true, 'dimanche : pas de bloc tactique');
   // Niveau et chrono : dans « Détails » du bloc (liste courte).
   await page.click('[data-routine-infos] > summary');
   await page.click('[data-routine-detail="tactique"] > summary');
@@ -644,8 +643,6 @@ test('Routine : la partie contre l’ordinateur se coche toute seule, puis « Br
   await setup(page, { routine: { temps: 30, horsLigne: true, sites: [], cadences: [], objectif: 'points', besoins: ['pieces'] } });
   await page.goto('./#/entrainement');
   await engineReady(page);
-  const dimanche = new Date().getDay() === 0; // dimanche : la leçon seule, pas de partie
-  test.skip(dimanche, 'routine du dimanche : leçon seule');
   // Tout est fait sauf la partie.
   await page.evaluate(async () => {
     const m = await import('./js/routine-core.js');

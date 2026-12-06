@@ -3,7 +3,7 @@
 // Pas de rappel si tu t'es déjà entraîné aujourd'hui, ni deux fois le même jour.
 // Données (propres à l'appareil, non exportées) : coach-echecs:rappels-v1 { actif, heure: 'HH:MM', dernier: 'AAAA-MM-JJ' }.
 
-import { langue } from './i18n.js';
+import { langue, pl } from './i18n.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 export const KEY = 'coach-echecs:rappels-v1';
@@ -42,7 +42,7 @@ export function message({ aRevoir = 0 } = {}) {
   return {
     titre: L('BlitzRefute : ton entraînement du jour', 'BlitzRefute: today’s training'),
     texte: aRevoir > 0
-      ? L(`${aRevoir} position(s) à revoir t’attendent, et ta routine du jour.`, `${aRevoir} position(s) to review are waiting for you, and your daily routine.`)
+      ? L(`${aRevoir} ${pl(aRevoir, 'position', 'positions')} à revoir t’attendent, et ta routine du jour.`, `${aRevoir} ${pl(aRevoir, 'position', 'positions')} to review are waiting for you, and your daily routine.`)
       : L('Ta routine du jour t’attend : quelques minutes suffisent.', 'Your daily routine is waiting: a few minutes is enough.'),
   };
 }

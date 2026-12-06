@@ -22,7 +22,7 @@ import { positionsDepart, bilanDepart, charger as chargerDepart, enregistrer as 
 import { PuzzleRunner } from './puzzles.js';
 import { FinaleRunner, chargerFinales } from './finales.js';
 import FINALES_FR from '../data/finales.js';
-import { langue } from './i18n.js';
+import { langue, pl } from './i18n.js';
 
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const LOC = langue() === 'en' ? 'en-GB' : 'fr-FR';
@@ -48,9 +48,21 @@ import { jour, blocsDuJour, charger, enregistrer, cocher, noter, historique, ser
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PREFS = 'coach-echecs:entrainement';
-// Nom d'une leçon pour l'Accueil et la routine : beaucoup de fiches ont pour nom une suite de coups (« 4.Fg2 Fe7… ») ;
-// on ajoute alors le nom de la famille (« Catalane fermée (4.Fg2 Fe7…) ») pour que la leçon ait un vrai nom.
-const nomLecon = (e) => (e && /^[0-9…]/.test(String(e.nom || '')) && e.famille ? `${e.famille} (${e.nom})` : e?.nom || '');
+// Nom d'une leçon pour l'Accueil et la routine : un nom fait d'une suite de coups devient « famille (coups) » ;
+// un nom qui ne dit pas l'ouverture est précédé de son nom court (« Caro-Kann : Classique (4…Ff5) »).
+const ouvertureCourte = (rep) => {
+  const t = String(REPERTOIRES[rep]?.titre || '').replace(/^(Défense|Partie|Ouverture) /, '').replace(/ (Defence|Defense|Opening|Game)$/, '').replace(/ \([^)]*\)$/, '').split(' / ')[0];
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+const nomLecon = (e) => {
+  if (!e) return '';
+  const brut = String(e.nom || '');
+  const nom = /^[0-9…]/.test(brut) && e.famille ? `${e.famille} (${brut})` : brut;
+  const court = ouvertureCourte(e.rep);
+  const bas = nom.toLowerCase();
+  const dit = (x) => x && bas.includes(String(x).toLowerCase());
+  return court && !dit(court) && !court.split(/[ /]/).some((m) => m.length > 4 && dit(m)) ? `${court}${L(' : ', ': ')}${nom}` : nom;
+};
 const REVISION = 'coach-echecs:revision-v1'; // { <répertoire> : { cléPosition: état } }
 const pct = (x) => x.toFixed(0) + ' %';
 const toObj = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
@@ -255,7 +267,7 @@ export class TrainingPage {
         return { label: dm.cur.titre, titre: L('Une partie contre l’ordinateur', 'A game against the computer'), sous: `${sousPas} · ${L(`départ : ${e?.nom || ''}`, `start: ${e?.nom || ''}`)}`, run: () => this.jouerOuverture(e, { premiersPas: true }) };
       } else if (dm.cur.id === 'memoire') {
         const ids = this.apprisesOuvertes().slice(0, 3);
-        if (ids.length) return { label: dm.cur.titre, titre: L('Rejoue tes lignes de mémoire', 'Replay your lines from memory'), sous: `${sousPas} · ${L(`${ids.length} ligne(s) apprise(s), sans aide`, `${ids.length} learned line(s), no help`)}`, run: () => this.rejouerMemoire(ids, { premiersPas: true }) };
+        if (ids.length) return { label: dm.cur.titre, titre: L('Rejoue tes lignes de mémoire', 'Replay your lines from memory'), sous: `${sousPas} · ${L(`${ids.length} ${pl(ids.length, 'ligne apprise', 'lignes apprises')}, sans aide`, `${ids.length} learned ${pl(ids.length, 'line', 'lines')}, no help`)}`, run: () => this.rejouerMemoire(ids, { premiersPas: true }) };
       }
     }
     // Nouveau venu (aucune leçon encore) : la 1re leçon de son ouverture (le test de départ reste dans « Plus »).
@@ -264,15 +276,15 @@ export class TrainingPage {
       if (e) return { label: L(`Ta première leçon : ${nomLecon(e)}`, `Your first lesson: ${nomLecon(e)}`), titre: nomLecon(e), sous: L(`Ta première leçon · ${REPERTOIRES[e.rep]?.titre || ''}`, `Your first lesson · ${REPERTOIRES[e.rep]?.titre || ''}`), run: () => this.openLesson(e.id) };
     }
     if (pro && reelles.length) {
-      return { label: L(`Corriger ${reelles.length} position(s) de mes parties`, `Fix ${reelles.length} position(s) from my games`),
-        titre: L(`Corriger ${reelles.length} position(s)`, `Fix ${reelles.length} position(s)`), sous: L('Tirées de tes parties', 'From your games'), run: () => this.runReelles() };
+      return { label: L(`Corriger ${reelles.length} ${pl(reelles.length, 'position', 'positions')} de mes parties`, `Fix ${reelles.length} ${pl(reelles.length, 'position', 'positions')} from my games`),
+        titre: L(`Corriger ${reelles.length} ${pl(reelles.length, 'position', 'positions')}`, `Fix ${reelles.length} ${pl(reelles.length, 'position', 'positions')}`), sous: L('Tirées de tes parties', 'From your games'), run: () => this.runReelles() };
     }
     const dues = board.fiches.filter((f) => f.due > 0 && actifs.includes(f.rep) && canOpenFiche(f.id));
     if (pro && dues.length) {
       const ids = dues.sort((a, b) => b.due - a.due).slice(0, 3).map((f) => f.id);
       const n = dues.reduce((a, f) => a + f.due, 0);
-      return { label: L(`Réviser ${n} position(s) à revoir`, `Review ${n} position(s) due`),
-        titre: L('Révision du jour', 'Today’s review'), sous: L(`${n} position(s) à revoir`, `${n} position(s) due`), run: () => this.runDrill('lignes', ids, { preset: { complet: '0', lTemps: 0, lRepet: 1 } }) };
+      return { label: L(`Réviser ${n} ${pl(n, 'position', 'positions')} à revoir`, `Review ${n} ${pl(n, 'position', 'positions')} due`),
+        titre: L('Révision du jour', 'Today’s review'), sous: L(`${n} ${pl(n, 'position', 'positions')} à revoir`, `${n} ${pl(n, 'position', 'positions')} due`), run: () => this.runDrill('lignes', ids, { preset: { complet: '0', lTemps: 0, lRepet: 1 } }) };
     }
     {
       const e = this.premiereLecon();
@@ -348,7 +360,7 @@ export class TrainingPage {
     window.scrollTo(0, 0);
     this.el.innerHTML = `<section class="bravo" data-ecran-bravo>
       <p class="bravo-sur">${L('Bravo !', 'Well done!')}</p>
-      ${etoiles ? `<p class="devine-etoiles bravo-etoiles" aria-label="${L(`${etoiles} étoile(s) sur 3`, `${etoiles} star(s) out of 3`)}">${'★'.repeat(etoiles)}<span class="vide">${'★'.repeat(3 - etoiles)}</span></p>` : ''}
+      ${etoiles ? `<p class="devine-etoiles bravo-etoiles" aria-label="${L(`${etoiles} ${pl(etoiles, 'étoile', 'étoiles')} sur 3`, `${etoiles} ${pl(etoiles, 'star', 'stars')} out of 3`)}">${'★'.repeat(etoiles)}<span class="vide">${'★'.repeat(3 - etoiles)}</span></p>` : ''}
       <h2 class="bravo-titre">${esc(titre)}</h2>
       <p class="bravo-texte">${esc(texte)}</p>
       ${entry ? `<p class="bravo-ligne">${esc(this.coupsTexte(entry))}</p>` : ''}
@@ -491,7 +503,7 @@ export class TrainingPage {
               const n = next(rep);
               return `<button type="button" class="hub-course" data-course="${rep}">
                 <strong>${repLabel(rep, { camp: false })}</strong>
-                <span class="small muted">${seen(rep)} / ${total(rep)} ${L('leçon(s) suivie(s)', 'lesson(s) done')}</span>
+                <span class="small muted">${seen(rep)} / ${total(rep)} ${L(pl(seen(rep), 'leçon suivie', 'leçons suivies'), pl(seen(rep), 'lesson done', 'lessons done'))}</span>
                 ${n ? `<span class="small">${L(`Prochaine : ${esc(n.nom)}`, `Next: ${esc(n.nom)}`)}</span>` : `<span class="small">${L('Toutes les leçons sont suivies ✔', 'All lessons done ✔')}</span>`}
               </button>`;
             }).join('')}
@@ -514,7 +526,7 @@ export class TrainingPage {
         <section class="card hub-card hub-rush" data-zone="reflexes">
           <h2>${L('⚡ Rush réfutations', '⚡ Refutation rush')}</h2>
           <p class="small">${L('Les coups douteux de tes ouvertures s’enchaînent : punis-les avant la fin du chrono, qui raccourcit à chaque réussite. 3 vies. Bats ton record !', 'Dubious moves from your openings come one after another: punish them before the clock runs out; it gets shorter with every success. 3 lives. Beat your best!')}</p>
-          <p class="small"><strong>${L(`🏆 Record : ${chargerRush().best}`, `🏆 Best: ${chargerRush().best}`)}</strong> <span class="muted">· ${L(`${this.idsRush().length} réfutation(s) de tes ouvertures`, `${this.idsRush().length} refutation(s) from your openings`)}</span></p>
+          <p class="small"><strong>${L(`🏆 Record : ${chargerRush().best}`, `🏆 Best: ${chargerRush().best}`)}</strong> <span class="muted">· ${L(`${this.idsRush().length} ${pl(this.idsRush().length, 'réfutation', 'réfutations')} de tes ouvertures`, `${this.idsRush().length} ${pl(this.idsRush().length, 'refutation', 'refutations')} from your openings`)}</span></p>
           ${isPro() ? '' : `<p class="small muted" data-rush-gratuit>${L(`Gratuit : ${RUSH_GRATUITS} parties par jour (encore ${this.rushRestants()} aujourd’hui). Pro : sans limite.`, `Free: ${RUSH_GRATUITS} games a day (${this.rushRestants()} left today). Pro: unlimited.`)}</p>`}
           <div class="actions"><button type="button" class="primary" data-rush>${L('⚡ Jouer', '⚡ Play')}</button></div>
         </section>
@@ -543,7 +555,7 @@ export class TrainingPage {
       </div>
       <section class="card hub-card hub-real" data-reelles data-zone="entrainer">
         <h2>${L('🎯 Positions de mes parties', '🎯 Positions from my games')}${lock}</h2>
-        ${reelles.length ? `<p class="small">${L(`<strong>${reelles.length}</strong> position(s) tirée(s) de tes parties Lichess / Chess.com : ${nSort} sortie(s) de répertoire, ${reelles.length - nSort} punition(s) manquée(s). Retrouve le bon coup : une position validée sort de la liste.`, `<strong>${reelles.length}</strong> position(s) from your Lichess / Chess.com games: ${nSort} repertoire exit(s), ${reelles.length - nSort} missed punishment(s). Find the right move: a solved position leaves the list.`)}</p>
+        ${reelles.length ? `<p class="small">${L(`<strong>${reelles.length}</strong> ${pl(reelles.length, 'position tirée', 'positions tirées')} de tes parties Lichess / Chess.com : ${nSort} ${pl(nSort, 'sortie', 'sorties')} de répertoire, ${reelles.length - nSort} ${pl(reelles.length - nSort, 'punition manquée', 'punitions manquées')}. Retrouve le bon coup : une position validée sort de la liste.`, `<strong>${reelles.length}</strong> ${pl(reelles.length, 'position', 'positions')} from your Lichess / Chess.com games: ${nSort} repertoire ${pl(nSort, 'exit', 'exits')}, ${reelles.length - nSort} missed ${pl(reelles.length - nSort, 'punishment', 'punishments')}. Find the right move: a solved position leaves the list.`)}</p>
         <ul class="small real-list">${reelles.slice(0, 3).map((x) => `<li>${esc(x.date ? new Date(x.date).toLocaleDateString(LOC) : '')}${x.opp ? ` · ${L('contre', 'vs')} ${esc(x.opp)}` : ''} · ${x.kind === 'punition' ? L('punition manquée', 'missed punishment') : x.kind === 'moment' ? L('moment clé', 'key moment') : L('sortie du répertoire', 'left the repertoire')}${x.ficheNom ? L(` (« ${esc(x.ficheNom)} »)`, ` (“${esc(x.ficheNom)}”)`) : ''}</li>`).join('')}</ul>
         <div class="actions"><button type="button" class="primary" data-real>${L('Rejouer ces positions', 'Replay these positions')}</button></div>`
     : L('<p class="small muted">Aucune position à corriger pour l’instant. Quand, dans tes parties Lichess / Chess.com (onglet « Mes parties »), tu sors de tes fiches ou laisses passer une punition prévue, la position arrive ici.</p>', '<p class="small muted">No position to fix yet. When, in your Lichess / Chess.com games (“My games” tab), you leave your lines or miss a planned punishment, the position shows up here.</p>')}
@@ -717,7 +729,7 @@ export class TrainingPage {
       <h2>${L(`📖 Cours : ${esc(REPERTOIRES[rep].titre)} avec les`, `📖 Course: ${esc(REPERTOIRES[rep].titre)} with`)} ${couleurDe(rep) === 'w' ? L('Blancs', 'White') : L('Noirs', 'Black')}</h2>
       <div class="chips" role="group" aria-label="${L('Ordre des leçons', 'Lesson order')}">${dispo ? `<button type="button" class="chip" data-cordre="freq" aria-pressed="${parFreq}">${L('📊 Les plus jouées d’abord', '📊 Most played first')}</button>` : ''}<button type="button" class="chip" data-cordre="revoir" aria-pressed="${!!revoir}">${L('⚠ Mes points faibles d’abord', '⚠ My weak spots first')}</button><button type="button" class="chip" data-cordre="conseil" aria-pressed="${!parFreq && !revoir}">${L('Ordre conseillé', 'Recommended order')}</button></div>
       <div class="${joues.length ? 'card ' : ''}mes-variantes" data-mes-variantes>${joues.length
-        ? `<p class="small"><strong>${L(`🎮 D’après mes ${joues.reduce((a, e) => a + bilan[e.id].n, 0)} partie(s) dans ces variantes :`, `🎮 Based on my ${joues.reduce((a, e) => a + bilan[e.id].n, 0)} game(s) in these lines:`)}</strong></p>
+        ? `<p class="small"><strong>${L(`🎮 D’après mes ${joues.reduce((a, e) => a + bilan[e.id].n, 0)} ${pl(joues.reduce((a, e) => a + bilan[e.id].n, 0), 'partie', 'parties')} dans ces variantes :`, `🎮 Based on my ${joues.reduce((a, e) => a + bilan[e.id].n, 0)} ${pl(joues.reduce((a, e) => a + bilan[e.id].n, 0), 'game', 'games')} in these lines:`)}</strong></p>
           ${aRevoir.length ? `<p class="small">${L('⚠ <strong>À revoir :</strong>', '⚠ <strong>To review:</strong>')} ${aRevoir.map((e) => `<button type="button" class="link-btn" data-lesson="${e.id}">${esc(e.nom)}</button>`).join(', ')}</p>` : L('<p class="small">Aucune variante à revoir pour l’instant 👍</p>', '<p class="small">No line to review for now 👍</p>')}
           ${solides.length ? `<p class="small">${L('✅ <strong>Solides :</strong>', '✅ <strong>Solid:</strong>')} ${solides.map((e) => esc(e.nom)).join(', ')}</p>` : ''}
           <p class="muted tiny">${L('« À revoir » : tu es sorti de la fiche, tu as raté une punition prévue, ou tu as perdu plus de 60 % des points sur 2 parties ou plus. Une défaite ne vient pas forcément de l’ouverture.', '“To review”: you left the line, missed a planned punishment, or lost more than 60% of the points over 2 or more games. A loss does not necessarily come from the opening.')}</p>`
@@ -728,9 +740,9 @@ export class TrainingPage {
         const f = byId[e.id];
         const isNext = next?.id === e.id;
         return `<li class="course-item ${isNext ? 'next' : ''}">
-          <div class="course-main"><span class="badge eco">${esc(e.eco)}</span> <strong>${esc(e.nom)}</strong>${this.progress.etoiles?.[e.id] ? ` <span class="cours-etoiles" data-etoiles-lecon="${e.id}" aria-label="${L(`${this.progress.etoiles[e.id]} étoile(s) sur 3`, `${this.progress.etoiles[e.id]} star(s) out of 3`)}">${'★'.repeat(this.progress.etoiles[e.id])}<span class="vide">${'★'.repeat(3 - this.progress.etoiles[e.id])}</span></span>` : ''}
-            ${bilan[e.id] ? (() => { const b = bilan[e.id]; return `<div class="small var-bilan ${b.etat}" data-bilan="${e.id}">${{ revoir: L('⚠ À revoir', '⚠ To review'), solide: L('✅ Solide', '✅ Solid'), neutre: '🎮' }[b.etat]} · ${L(`${b.n} partie(s) : ${b.v} V · ${b.nul} N · ${b.d} D`, `${b.n} game(s): ${b.v} W · ${b.nul} D · ${b.d} L`)}${b.sorties ? L(` · ${b.sorties} sortie(s) de fiche`, ` · left the line ${b.sorties} time(s)`) : ''}${b.punitions ? L(` · ${b.punitions} punition(s) ratée(s)`, ` · ${b.punitions} missed punishment(s)`) : ''}</div>${this.mesPartiesHtml(e)}`; })() : ''}
-            <div class="small muted">${this.progress.cours?.[e.id] ? L('📖 Leçon suivie', '📖 Lesson done') : isNext ? L('👉 Prochaine leçon conseillée', '👉 Recommended next lesson') : L('Pas encore vue', 'Not seen yet')} · ${L('maîtrise', 'mastery')} ${f.pct} %${e.freq ? ` · <span class="freq" title="${L(`Parties du top où ${esc(e.freq.coup)} a été joué dans cette position`, `Top games in which ${esc(e.freq.coup)} was played in this position`)}">${L(`📊 ${e.freq.n} partie(s) du top`, `📊 ${e.freq.n} top game(s)`)}</span>` : (parFreq ? L(' · 📊 rare au top', ' · 📊 rare at the top') : '')}</div></div>
+          <div class="course-main"><span class="badge eco">${esc(e.eco)}</span> <strong>${esc(e.nom)}</strong>${this.progress.etoiles?.[e.id] ? ` <span class="cours-etoiles" data-etoiles-lecon="${e.id}" aria-label="${L(`${this.progress.etoiles[e.id]} ${pl(this.progress.etoiles[e.id], 'étoile', 'étoiles')} sur 3`, `${this.progress.etoiles[e.id]} ${pl(this.progress.etoiles[e.id], 'star', 'stars')} out of 3`)}">${'★'.repeat(this.progress.etoiles[e.id])}<span class="vide">${'★'.repeat(3 - this.progress.etoiles[e.id])}</span></span>` : ''}
+            ${bilan[e.id] ? (() => { const b = bilan[e.id]; return `<div class="small var-bilan ${b.etat}" data-bilan="${e.id}">${{ revoir: L('⚠ À revoir', '⚠ To review'), solide: L('✅ Solide', '✅ Solid'), neutre: '🎮' }[b.etat]} · ${L(`${b.n} ${pl(b.n, 'partie', 'parties')} : ${b.v} V · ${b.nul} N · ${b.d} D`, `${b.n} ${pl(b.n, 'game', 'games')}: ${b.v} W · ${b.nul} D · ${b.d} L`)}${b.sorties ? L(` · ${b.sorties} ${pl(b.sorties, 'sortie', 'sorties')} de fiche`, ` · left the line ${b.sorties} ${pl(b.sorties, 'time', 'times')}`) : ''}${b.punitions ? L(` · ${b.punitions} ${pl(b.punitions, 'punition ratée', 'punitions ratées')}`, ` · ${b.punitions} missed ${pl(b.punitions, 'punishment', 'punishments')}`) : ''}</div>${this.mesPartiesHtml(e)}`; })() : ''}
+            <div class="small muted">${this.progress.cours?.[e.id] ? L('📖 Leçon suivie', '📖 Lesson done') : isNext ? L('👉 Prochaine leçon conseillée', '👉 Recommended next lesson') : L('Pas encore vue', 'Not seen yet')} · ${L('maîtrise', 'mastery')} ${f.pct} %${e.freq ? ` · <span class="freq" title="${L(`Parties du top où ${esc(e.freq.coup)} a été joué dans cette position`, `Top games in which ${esc(e.freq.coup)} was played in this position`)}">${L(`📊 ${e.freq.n} ${pl(e.freq.n, 'partie', 'parties')} du top`, `📊 ${e.freq.n} top ${pl(e.freq.n, 'game', 'games')}`)}</span>` : (parFreq ? L(' · 📊 rare au top', ' · 📊 rare at the top') : '')}</div></div>
           <div class="dash-bar"><span style="width:${f.pct}%" class="${f.pct >= 80 ? 'hi' : f.pct >= 40 ? 'mid' : 'lo'}"></span></div>
           <button type="button" class="${isNext ? 'primary' : ''} small-btn" data-lesson="${e.id}">${!canOpenFiche(e.id) ? '🔒 Pro' : this.progress.cours?.[e.id] ? L('Revoir', 'Review') : L('Commencer', 'Start')}</button>
         </li>`;
@@ -832,13 +844,13 @@ export class TrainingPage {
     saveProgress(p);
     // Une leçon par jour dans la routine : le bloc « 1 leçon » est coché, la prochaine étape passe à la suite
     // (pas de variante sur variante) ; les autres variantes restent dans « Apprendre ».
-    this.cocherTheorie();
+    this.cocherTheorie(fid);
     const drill = trashDrill(e2, this.data.repertoires[e2.rep].couleur);
     const c = e2.piege || e2.punition;
     const retenir = c ? `<div class="bravo-retenir" data-bravo-retenir><h3>${e2.piege ? L('Le piège à éviter', 'The trap to avoid') : L('La punition à connaître', 'The punishment to know')}</h3><p>${esc(premierePhrase(c.texte))}</p></div>` : '';
     this.renderBravo({
       titre: L('Leçon terminée !', 'Lesson completed!'),
-      texte: L(`Tu sais maintenant jouer « ${e2.nom} ». Tu as trouvé ${bons} coup(s) sur ${total} du premier coup.`, `You can now play “${e2.nom}”. You found ${bons} move(s) out of ${total} on the first try.`),
+      texte: L(`Tu sais maintenant jouer « ${e2.nom} ». Tu as trouvé ${bons} ${pl(bons, 'coup', 'coups')} sur ${total} du premier coup.`, `You can now play “${e2.nom}”. You found ${bons} ${pl(bons, 'move', 'moves')} out of ${total} on the first try.`),
       entry: e2,
       etoiles: (p.etoiles || {})[fid] || 0,
       avant: retenir,
@@ -902,7 +914,7 @@ export class TrainingPage {
     if (this.retourAccueil(L(`⚡ Rush : ${score}.`, `⚡ Rush: ${score}.`))) return;
     this.renderSetup();
     const reste = this.rushRestants();
-    const plus = isPro() ? '' : (reste ? L(` Encore ${reste} partie(s) gratuite(s) aujourd’hui.`, ` ${reste} free game(s) left today.`) : L(` C’était ta dernière partie gratuite du jour (${RUSH_GRATUITS} par jour) : reviens demain, ou passe Pro pour jouer sans limite.`, ` That was your last free game today (${RUSH_GRATUITS} a day): come back tomorrow, or go Pro to play without limits.`));
+    const plus = isPro() ? '' : (reste ? L(` Encore ${reste} ${pl(reste, 'partie gratuite', 'parties gratuites')} aujourd’hui.`, ` ${reste} free ${pl(reste, 'game', 'games')} left today.`) : L(` C’était ta dernière partie gratuite du jour (${RUSH_GRATUITS} par jour) : reviens demain, ou passe Pro pour jouer sans limite.`, ` That was your last free game today (${RUSH_GRATUITS} a day): come back tomorrow, or go Pro to play without limits.`));
     const msg = r.record
       ? L(`⚡ Rush : ${score} — nouveau record 🏆 (avant : ${r.avant}).`, `⚡ Rush: ${score} — new personal best 🏆 (before: ${r.avant}).`)
       : L(`⚡ Rush : ${score} (record : ${r.best}).`, `⚡ Rush: ${score} (best: ${r.best}).`);
@@ -942,7 +954,7 @@ export class TrainingPage {
         if (this.retourAccueil()) return;
         this.renderSetup();
         const msg = r.kind === 'trash'
-          ? L(`Drill terminé : ${r.ok} / ${r.total} punition(s) réussie(s)${r.best ? `, meilleur temps ${(r.best / 1000).toFixed(1).replace('.', ',')} s` : ''}.`, `Drill finished: ${r.ok} / ${r.total} punishment(s) found${r.best ? `, best time ${(r.best / 1000).toFixed(1)} s` : ''}.`)
+          ? L(`Drill terminé : ${r.ok} / ${r.total} ${pl(r.total, 'punition réussie', 'punitions réussies')}${r.best ? `, meilleur temps ${(r.best / 1000).toFixed(1).replace('.', ',')} s` : ''}.`, `Drill finished: ${r.ok} / ${r.total} ${pl(r.total, 'punishment', 'punishments')} found${r.best ? `, best time ${(r.best / 1000).toFixed(1)} s` : ''}.`)
           : L(`Lignes terminées : ${r.ok} / ${r.total} sans faute.`, `Lines finished: ${r.ok} / ${r.total} without a mistake.`);
         this.el.querySelector('.hub-head').insertAdjacentHTML('afterbegin', `<p class="hub-result">${esc(msg)}</p>`);
       },
@@ -1058,14 +1070,14 @@ export class TrainingPage {
     const lecon = etape1 ? null : this.premiereLecon(); // la même leçon que « Ta prochaine étape »
     const plan = planTheorie(board, this.progress.cours, { peut: canOpenFiche });
     const theorieRevision = plan.ids.length
-      ? `<button type="button" class="small-btn${lecon ? '' : ' primary'}" data-routine-theorie>${plan.rapide ? L('⚡ Réviser en rythme Blitz (5 s par coup)', '⚡ Review at Blitz pace (5 s per move)') : L(`🔁 Réviser ${plan.ids.length} variante(s) apprise(s) : relire puis jouer`, `🔁 Review ${plan.ids.length} learned line(s): read through, then play`)}</button>`
+      ? `<button type="button" class="small-btn${lecon ? '' : ' primary'}" data-routine-theorie>${plan.rapide ? L('⚡ Réviser en rythme Blitz (5 s par coup)', '⚡ Review at Blitz pace (5 s per move)') : L(`🔁 Réviser ${plan.ids.length} ${pl(plan.ids.length, 'variante apprise', 'variantes apprises')} : relire puis jouer`, `🔁 Review ${plan.ids.length} learned ${pl(plan.ids.length, 'line', 'lines')}: read through, then play`)}</button>`
       : L('<span class="muted tiny">La révision s’ouvre après ta première leçon.</span>', '<span class="muted tiny">Review opens after your first lesson.</span>');
     const data = charger();
     const profil = profilDe(data);
     this.routineAContinuer = false;
     if (!profil || this.editRoutine) return this.profilHtml(profil);
     const j = data.jours[date] || { faits: [] };
-    const { dimanche, blocs } = blocsDuJour(date, profil);
+    const { blocs } = blocsDuJour(date, profil);
     const faits = blocs.filter((b) => j.faits.includes(b.id)).length;
     const s = serie(data, date);
     const lien = (l) => (l.interne ? `<a class="btn-link" href="${esc(l.url)}">${esc(l.label)} →</a>` : `<a class="btn-link" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`);
@@ -1076,34 +1088,37 @@ export class TrainingPage {
     // titre, durée, bouton ›), UN « Continuer » ; le pourquoi, la règle, les réglages et les détails derrière
     // « Pourquoi ces exercices ? ».
     const suivant = blocs.find((x) => !j.faits.includes(x.id));
-    const titreBloc = (b) => (b.action === 'theorie' && etape1 ? L('Théorie : joue tes premiers coups dans « Je découvre »', 'Theory: play your first moves in “Discover”')
+    // Bloc « 1 leçon » déjà coché : le nom de la leçon faite aujourd'hui (pas de la suivante).
+    const leconFaite = j.faits.includes('theorie') && j.lecon ? this.data.entries.find((e) => e.id === j.lecon) : null;
+    const titreBloc = (b) => (b.action === 'theorie' && leconFaite ? L(`${b.titre} : ${nomLecon(leconFaite)}`, `${b.titre}: ${nomLecon(leconFaite)}`)
+      : b.action === 'theorie' && etape1 ? L('Théorie : joue tes premiers coups dans « Je découvre »', 'Theory: play your first moves in “Discover”')
       : b.action === 'theorie' && lecon ? L(`${b.titre} : ${nomLecon(lecon)}`, `${b.titre}: ${nomLecon(lecon)}`) : b.titre);
     this.routineAContinuer = !!suivant && !debutant;
     const total = blocs.reduce((a, b) => a + b.min, 0);
     const pop = this.routinePop;
     this.routinePop = null;
     return `<details class="card routine" data-routine ${this.routineFermee ?? debutant ? '' : 'open'}>
-      <summary><h2>${L('📅 Ma routine du jour', '📅 My daily routine')}</h2> <span class="routine-prog">${faits} / ${blocs.length}</span>${s ? ` <span class="badge ok">🔥 ${L(`${s} jour(s) complet(s)`, `${s} full day(s)`)}</span>` : ''}</summary>
+      <summary><h2>${L('📅 Ma routine du jour', '📅 My daily routine')}</h2> <span class="routine-prog">${faits} / ${blocs.length}</span>${s ? ` <span class="badge ok">🔥 ${L(`${s} ${pl(s, 'jour complet', 'jours complets')}`, `${s} full ${pl(s, 'day', 'days')}`)}</span>` : ''}</summary>
       ${debutant ? `<p class="small routine-debutant" data-routine-debutant>${L('🌱 Commence par l’étape en cours du <strong>parcours débutant</strong> (juste en dessous) ; la routine vient en plus, quand tu as le temps.', '🌱 Start with the current step of the <strong>beginner path</strong> (just below); the routine comes on top, when you have time.')}</p>` : ''}
-      ${dimanche ? L('<p class="small muted">Dimanche : jour off. Seulement la théorie, le reste se repose.</p>', '<p class="small muted">Sunday: day off. Theory only, everything else rests.</p>') : ''}
       <ol class="routine-list">${blocs.map((b) => {
         const ok = j.faits.includes(b.id);
         const principal = b.action === 'problemes'
           ? `<button type="button" class="routine-go" data-routine-problemes aria-label="${b.n === 1 ? L('Faire le problème ici', 'Do the puzzle here') : L(`Faire les ${b.n || 10} problèmes ici`, `Do the ${b.n || 10} puzzles here`)}"><span class="sr-only">${b.n === 1 ? L('🧩 Faire le problème ici', '🧩 Do the puzzle here') : L(`🧩 Faire les ${b.n || 10} problèmes ici`, `🧩 Do the ${b.n || 10} puzzles here`)}</span>›</button>`
           : b.action === 'theorie' && etape1 ? `<a class="routine-go" href="#/decouvrir" data-routine-decouvrir aria-label="${L('Ouvrir « Je découvre »', 'Open “Discover”')}">›</a>`
-          : b.action === 'theorie' ? (lecon ? `<button type="button" class="routine-go" data-routine-lecon="${esc(lecon.id)}" aria-label="${L(`Apprendre : ${esc(nomLecon(lecon))}`, `Learn: ${esc(nomLecon(lecon))}`)}">›</button>` : plan.ids.length ? `<button type="button" class="routine-go" data-routine-theorie aria-label="${L('Réviser', 'Review')}"><span class="sr-only">${plan.rapide ? L('⚡ Réviser en rythme Blitz (5 s par coup)', '⚡ Review at Blitz pace (5 s per move)') : L(`🔁 Réviser ${plan.ids.length} variante(s) apprise(s) : relire puis jouer`, `🔁 Review ${plan.ids.length} learned line(s): read through, then play`)}</span>›</button>` : '')
+          : b.action === 'theorie' ? (lecon ? `<button type="button" class="routine-go" data-routine-lecon="${esc(lecon.id)}" aria-label="${L(`Apprendre : ${esc(nomLecon(lecon))}`, `Learn: ${esc(nomLecon(lecon))}`)}">›</button>` : plan.ids.length ? `<button type="button" class="routine-go" data-routine-theorie aria-label="${L('Réviser', 'Review')}"><span class="sr-only">${plan.rapide ? L('⚡ Réviser en rythme Blitz (5 s par coup)', '⚡ Review at Blitz pace (5 s per move)') : L(`🔁 Réviser ${plan.ids.length} ${pl(plan.ids.length, 'variante apprise', 'variantes apprises')} : relire puis jouer`, `🔁 Review ${plan.ids.length} learned ${pl(plan.ids.length, 'line', 'lines')}: read through, then play`)}</span>›</button>` : '')
           : b.action === 'piege' ? `<button type="button" class="routine-go" data-routine-piege aria-label="${L('Rejouer un piège', 'Replay a trap')}">›</button>`
           : b.action === 'finale' ? `<button type="button" class="routine-go" data-routine-finale aria-label="${L('Jouer le mat', 'Play the mate')}">›</button>`
           : b.action === 'rush' && this.idsRush().length ? `<button type="button" class="routine-go" data-routine-rush aria-label="${L('Jouer un Rush', 'Play a rush')}">›</button>`
           : b.lien ? (b.lien.interne ? `<a class="routine-go" href="${esc(b.lien.url)}" aria-label="${esc(b.lien.label)}">›</a>` : `<a class="routine-go" href="${esc(b.lien.url)}" target="_blank" rel="noopener" aria-label="${esc(b.lien.label)}">↗</a>`) : '';
-        return `<li class="routine-item ${ok ? 'done' : ''}${pop === b.id ? ' pop' : ''}" data-routine-item="${b.id}">
-          <label class="routine-check"><input type="checkbox" data-bloc="${b.id}" ${ok ? 'checked' : ''}> <span><strong>${esc(titreBloc(b))}</strong><span class="routine-min">${b.min} min${b.besoin ? ` · <span class="routine-besoin" data-routine-besoin>${L('ton besoin', 'your need')}</span>` : ''}</span></span></label>
+        // Le prochain bloc à faire est mis en avant dans la liste (plus de gros « Continuer » qui répétait la même ligne).
+        const estSuivant = suivant === b && !debutant;
+        return `<li class="routine-item ${ok ? 'done' : ''}${estSuivant ? ' suivant' : ''}${pop === b.id ? ' pop' : ''}" data-routine-item="${b.id}"${estSuivant ? ` data-routine-continuer="${b.id}"` : ''}>
+          <label class="routine-check"><input type="checkbox" data-bloc="${b.id}" ${ok ? 'checked' : ''}> <span>${estSuivant ? `<span class="routine-maintenant">${L('À faire maintenant', 'Up next')}</span>` : ''}<strong>${esc(titreBloc(b))}</strong><span class="routine-min">${b.min} min${b.besoin ? ` · <span class="routine-besoin" data-routine-besoin>${L('ton besoin', 'your need')}</span>` : ''}</span></span></label>
           ${principal}
           ${b.liens?.length ? `<div class="routine-liens" data-routine-liens="${b.id}">${b.liens.map((l) => `<a class="routine-lien" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>` : ''}
         </li>`;
       }).join('')}</ol>
-      ${!dimanche && profil.temps - total >= 5 ? `<p class="small muted routine-libre" data-routine-libre>${L(`Le reste de tes ${profil.temps} min (${profil.temps - total} min) : temps libre, joue des parties pour le plaisir.`, `The rest of your ${profil.temps} min (${profil.temps - total} min): free time, play games for fun.`)}</p>` : ''}
-      ${suivant ? `<button type="button" class="m-etape routine-continuer" data-routine-continuer="${suivant.id}"><span class="m-etape-haut"><span class="m-sur">${L('▶ Continuer', '▶ Continue')}</span><span class="m-go">${svgIcone('fleche')}</span></span><span class="m-etape-titre">${esc(titreBloc(suivant))}</span></button>` : ''}
+      ${profil.temps - total >= 5 ? `<p class="small muted routine-libre" data-routine-libre>${L(`Le reste de tes ${profil.temps} min (${profil.temps - total} min) : temps libre, joue des parties pour le plaisir.`, `The rest of your ${profil.temps} min (${profil.temps - total} min): free time, play games for fun.`)}</p>` : ''}
       <details class="routine-infos" data-routine-infos><summary class="small">${L(`${total} min · Pourquoi ces exercices ? Réglages`, `${total} min · Why these exercises? Settings`)}</summary>
         ${pourquoiRoutine(profil) ? `<p class="small routine-pourquoi" data-routine-pourquoi>${esc(pourquoiRoutine(profil))}. <button type="button" class="link-btn" data-routine-edit>${L('Modifier', 'Edit')}</button></p>` : `<p class="small muted routine-profil">${L('Ma routine :', 'My routine:')} ${esc(this.profilTexte(profil))} · <button type="button" class="link-btn" data-routine-edit>${L('⚙ Modifier', '⚙ Edit')}</button></p>`}
         <p class="routine-rule">${L('<strong>Son coup d’abord :</strong> avant chaque coup, un coup d’œil à la pièce qu’il vient de bouger (que menace-t-elle ?), puis mon coup est-il sûr ?', '<strong>Their move first:</strong> before every move, glance at the piece they just moved (what does it threaten?), then: is my move safe?')}</p>
@@ -1117,7 +1132,7 @@ export class TrainingPage {
           </details>`;
         }).join('')}
       </details>
-      <details class="routine-soir" data-routine-soir><summary class="small"><strong>${L('Le soir : mes 3 chiffres', 'In the evening: my 3 numbers')}</strong></summary>
+      <details class="routine-soir" data-routine-soir><summary class="small"><strong>${L('Mon bilan du jour', 'My daily log')}</strong> <span class="muted">${L('· à noter après tes parties', '· fill in after your games')}</span></summary>
       <div class="routine-suivi">${Object.entries(SUIVI).map(([k, d]) => `<label>${esc(d.label)} <input type="number" inputmode="numeric" min="${d.min}" max="${d.max}" data-suivi="${k}" value="${j[k] ?? ''}"></label>`).join('')}</div>
       <details class="routine-hist"><summary class="small">${L('Mes 7 derniers jours', 'My last 7 days')}</summary>
         <table class="routine-table"><thead><tr><th>${L('Jour', 'Day')}</th><th>${L('Blocs', 'Blocks')}</th><th>${L('Menaces ratées', 'Missed threats')}</th><th>Blitz</th><th>${L('Au temps', 'On time')}</th><th>${L('Problèmes', 'Puzzles')}</th></tr></thead>
@@ -1158,11 +1173,6 @@ export class TrainingPage {
     el.querySelector('[data-routine-piege]')?.addEventListener('click', () => this.lancerPiege());
     el.querySelector('[data-routine-finale]')?.addEventListener('click', () => this.lancerFinale());
     el.querySelector('[data-routine-rush]')?.addEventListener('click', () => { this.rushRoutine = this.rushRestants() > 0; this.lancerRush(); });
-    // « Continuer » : l'action principale du premier bloc pas encore fait.
-    el.querySelector('[data-routine-continuer]')?.addEventListener('click', (ev) => {
-      const go = el.querySelector(`[data-routine-item="${ev.currentTarget.dataset.routineContinuer}"] .routine-go`);
-      if (go) go.click(); else this.prochaineAction().run();
-    });
     const appris = el.querySelector('[data-appris]');
     if (appris) {
       appris.open = !!this.apprisOuvert;
@@ -1210,9 +1220,9 @@ export class TrainingPage {
           d = cocher(d, date, 'tactique', true);
           enregistrer(d);
         }
-        if (this.retourAccueil(r.total ? L(`Problèmes : ${r.ok} / ${r.total} réussi(s) du premier coup.`, `Puzzles: ${r.ok} / ${r.total} solved on the first try.`) : '')) return;
+        if (this.retourAccueil(r.total ? L(`Problèmes : ${r.ok} / ${r.total} ${pl(r.total, 'réussi', 'réussis')} du premier coup.`, `Puzzles: ${r.ok} / ${r.total} solved on the first try.`) : '')) return;
         this.renderSetup();
-        const msg = (r.total ? L(`Problèmes : ${r.ok} / ${r.total} réussi(s) du premier coup${r.total >= n && n === 10 ? ' (noté dans ton suivi du soir)' : ''}.`, `Puzzles: ${r.ok} / ${r.total} solved on the first try${r.total >= n && n === 10 ? ' (recorded in your evening log)' : ''}.`) : L('Problèmes interrompus.', 'Puzzles interrupted.')) + this.resteTexte('problemes');
+        const msg = (r.total ? L(`Problèmes : ${r.ok} / ${r.total} ${pl(r.total, 'réussi', 'réussis')} du premier coup${r.total >= n && n === 10 ? ' (noté dans ton suivi du soir)' : ''}.`, `Puzzles: ${r.ok} / ${r.total} solved on the first try${r.total >= n && n === 10 ? ' (recorded in your evening log)' : ''}.`) : L('Problèmes interrompus.', 'Puzzles interrupted.')) + this.resteTexte('problemes');
         this.el.querySelector('.hub-head')?.insertAdjacentHTML('afterbegin', `<p class="hub-result">${esc(msg)}</p>`);
       },
     });
@@ -1225,7 +1235,7 @@ export class TrainingPage {
     const but = { mat: L('mater', 'checkmate'), promotion: L('aller à dame', 'promote to a queen'), nulle: L('tenir la nulle', 'hold the draw') };
     return `<section class="card hub-card hub-finales" data-finales>
       <h2>${L('♚ Finales essentielles', '♚ Essential endgames')}</h2>
-      <p class="small">${L(`Les finales à connaître, jouées contre Stockfish : il vérifie après chaque coup que tu gardes le bon résultat. ${ok} / ${FINALES.length} réussie(s).`, `The endgames you must know, played against Stockfish: after every move it checks that you keep the right result. ${ok} / ${FINALES.length} solved.`)}</p>
+      <p class="small">${L(`Les finales à connaître, jouées contre Stockfish : il vérifie après chaque coup que tu gardes le bon résultat. ${ok} / ${FINALES.length} ${pl(FINALES.length, 'réussie', 'réussies')}.`, `The endgames you must know, played against Stockfish: after every move it checks that you keep the right result. ${ok} / ${FINALES.length} solved.`)}</p>
       <ul class="finales-list">${FINALES.map((f) => {
         const r = p[f.id];
         const etat = r?.sansIndice ? '⭐' : r?.ok ? '✔' : '';
@@ -1280,7 +1290,7 @@ export class TrainingPage {
     }
     return `<section class="card hub-card hub-parcours" data-parcours>
       <h2>${L('🌱 Parcours débutant (0 → 1200)', '🌱 Beginner path (0 → 1200)')}</h2>
-      <p class="small">${fini ? L('✔ Parcours terminé : tu as les bases. Continue avec tes ouvertures et les problèmes par thème.', '✔ Path complete: you have the basics. Keep going with your openings and the puzzles by theme.') : L(`Les bases dans l’ordre, une étape après l’autre : ${faits} / ${ETAPES_PARCOURS.length} faite(s). Gratuit.`, `The basics in order, one step after another: ${faits} / ${ETAPES_PARCOURS.length} done. Free.`)}</p>
+      <p class="small">${fini ? L('✔ Parcours terminé : tu as les bases. Continue avec tes ouvertures et les problèmes par thème.', '✔ Path complete: you have the basics. Keep going with your openings and the puzzles by theme.') : L(`Les bases dans l’ordre, une étape après l’autre : ${faits} / ${ETAPES_PARCOURS.length} ${pl(ETAPES_PARCOURS.length, 'faite', 'faites')}. Gratuit.`, `The basics in order, one step after another: ${faits} / ${ETAPES_PARCOURS.length} done. Free.`)}</p>
       ${detail}
       ${fini ? `<ol class="parcours-liste">${etats.map(ligne).join('')}</ol>` : `<details class="parcours-tout" data-parcours-tout><summary class="small">${L(`Voir les ${ETAPES_PARCOURS.length} étapes`, `See the ${ETAPES_PARCOURS.length} steps`)}</summary><ol class="parcours-liste">${etats.map(ligne).join('')}</ol></details>`}
     </section>`;
@@ -1313,7 +1323,7 @@ export class TrainingPage {
         const r = noterProbleme(lireProblemes(), { id: p.id, theme: etape.theme, difficulte: Number(p.rating), reussi });
         ecrireProblemes(r.data);
         const faits = Math.min(OBJECTIF_PARCOURS, lireParcours().etapes[etape.id]?.n || 0);
-        return faits >= OBJECTIF_PARCOURS ? L(`✔ Étape « ${etape.titre} » réussie !`, `✔ Step “${etape.titre}” passed!`) : L(`Parcours : ${faits} / ${OBJECTIF_PARCOURS} problème(s) fait(s).`, `Path: ${faits} / ${OBJECTIF_PARCOURS} puzzle(s) done.`);
+        return faits >= OBJECTIF_PARCOURS ? L(`✔ Étape « ${etape.titre} » réussie !`, `✔ Step “${etape.titre}” passed!`) : L(`Parcours : ${faits} / ${OBJECTIF_PARCOURS} ${pl(OBJECTIF_PARCOURS, 'problème fait', 'problèmes faits')}.`, `Path: ${faits} / ${OBJECTIF_PARCOURS} ${pl(OBJECTIF_PARCOURS, 'puzzle', 'puzzles')} done.`);
       },
       onDone: () => {
         this.drill = null;
@@ -1321,7 +1331,7 @@ export class TrainingPage {
         if (this.retourAccueil(L(`${etape.titre} : séance terminée.`, `${etape.titre}: session finished.`))) return;
         this.renderSetup();
         const e = etatParcours(lireParcours(), { finales: chargerFinales(), aChoisi: aChoisi(), lecons: Object.keys(loadProgress().cours || {}).length }).find((x) => x.id === etape.id);
-        const msg = e?.fait ? L(`✔ Étape « ${etape.titre} » réussie : l’étape suivante est ouverte.`, `✔ Step “${etape.titre}” passed: the next step is open.`) : L(`${etape.titre} : ${e?.ok || 0} / ${OBJECTIF_PARCOURS} problème(s) fait(s). Continue quand tu veux.`, `${etape.titre}: ${e?.ok || 0} / ${OBJECTIF_PARCOURS} puzzle(s) done. Continue whenever you like.`);
+        const msg = e?.fait ? L(`✔ Étape « ${etape.titre} » réussie : l’étape suivante est ouverte.`, `✔ Step “${etape.titre}” passed: the next step is open.`) : L(`${etape.titre} : ${e?.ok || 0} / ${OBJECTIF_PARCOURS} ${pl(OBJECTIF_PARCOURS, 'problème fait', 'problèmes faits')}. Continue quand tu veux.`, `${etape.titre}: ${e?.ok || 0} / ${OBJECTIF_PARCOURS} ${pl(OBJECTIF_PARCOURS, 'puzzle', 'puzzles')} done. Continue whenever you like.`);
         this.el.querySelector('[data-parcours]')?.insertAdjacentHTML('afterbegin', `<p class="hub-result">${esc(msg)}</p>`);
         this.el.querySelector('[data-parcours]')?.scrollIntoView({ block: 'start' });
       },
@@ -1339,7 +1349,7 @@ export class TrainingPage {
     const evol = il30.length > 1 ? il30.at(-1).r - il30[0].r : null;
     return `<section class="card hub-card hub-problemes" data-problemes>
       <h2>${L('🧩 Problèmes par thème', '🧩 Puzzles by theme')}</h2>
-      <p class="hub-big-line"><span class="hub-big">${d.classement}</span> <span class="muted small">${L('mon classement problèmes', 'my puzzle rating')}${d.n < 20 ? L(' (provisoire)', ' (provisional)') : ''} · ${L(`${d.n} problème(s)`, `${d.n} puzzle(s)`)}${evol !== null ? L(` · ${signe(evol)} sur 30 jours`, ` · ${signe(evol)} over 30 days`) : ''}</span></p>
+      <p class="hub-big-line"><span class="hub-big">${d.classement}</span> <span class="muted small">${L('mon classement problèmes', 'my puzzle rating')}${d.n < 20 ? L(' (provisoire)', ' (provisional)') : ''} · ${L(`${d.n} ${pl(d.n, 'problème', 'problèmes')}`, `${d.n} ${pl(d.n, 'puzzle', 'puzzles')}`)}${evol !== null ? L(` · ${signe(evol)} sur 30 jours`, ` · ${signe(evol)} over 30 days`) : ''}</span></p>
       <label class="row">${L('Thème', 'Theme')}
         <select data-pb-theme>${groupes.map((g) => `<optgroup label="${esc(g)}">${THEMES_PROBLEMES.filter((t) => t.groupe === g).map((t) => `<option value="${t.id}" ${t.id === choix ? 'selected' : ''}>${esc(t.nom)}${d.themes[t.id] ? ` — ${d.themes[t.id].ok}/${d.themes[t.id].n}` : ''}</option>`).join('')}</optgroup>`).join('')}</select>
       </label>
@@ -1392,7 +1402,7 @@ export class TrainingPage {
         this.view = null;
         this.renderSetup();
         const apres = lireProblemes().classement;
-        const msg = (b.total ? L(`${theme.nom} : ${b.ok} / ${b.total} réussi(s) du premier coup. Classement problèmes : ${apres} (${signe(apres - avant)}).`, `${theme.nom}: ${b.ok} / ${b.total} solved on the first try. Puzzle rating: ${apres} (${signe(apres - avant)}).`) : L('Problèmes interrompus.', 'Puzzles interrupted.')) + this.resteTexte('problemes');
+        const msg = (b.total ? L(`${theme.nom} : ${b.ok} / ${b.total} ${pl(b.total, 'réussi', 'réussis')} du premier coup. Classement problèmes : ${apres} (${signe(apres - avant)}).`, `${theme.nom}: ${b.ok} / ${b.total} solved on the first try. Puzzle rating: ${apres} (${signe(apres - avant)}).`) : L('Problèmes interrompus.', 'Puzzles interrupted.')) + this.resteTexte('problemes');
         this.el.querySelector('.hub-head')?.insertAdjacentHTML('afterbegin', `<p class="hub-result">${esc(msg)}</p>`);
       },
     });
@@ -1516,11 +1526,14 @@ export class TrainingPage {
   }
 
   // Bloc « 1 leçon » de la routine du jour coché (s'il existe aujourd'hui).
-  cocherTheorie() {
+  // La leçon faite est retenue pour le jour : le bloc coché garde son nom (pas celui de la leçon suivante).
+  cocherTheorie(fid = null) {
     const data = charger();
     const profil = profilDe(data);
     if (!profil || !blocsDuJour(jour(), profil).blocs.some((b) => b.id === 'theorie')) return;
-    enregistrer(cocher(data, jour(), 'theorie', true));
+    const d = cocher(data, jour(), 'theorie', true);
+    if (fid && !d.jours[jour()].lecon) d.jours[jour()].lecon = fid;
+    enregistrer(d);
   }
 
   // Prochain exercice de la routine du jour (null sans routine, ou si tout est fait).
@@ -1621,8 +1634,8 @@ export class TrainingPage {
   resteTexte(type) {
     if (isPro()) return '';
     const r = resteQuota(type);
-    const nom = { problemes: L('problème(s)', 'puzzle(s)'), finales: L('finale(s)', 'endgame(s)'), reflexes: L('série(s)', 'set(s)') }[type];
-    return r ? L(` Encore ${r} ${nom} gratuit(s) aujourd’hui.`, ` ${r} free ${nom} left today.`) : L(' C’était ta dose gratuite du jour : reviens demain !', ' That was your free share for today: come back tomorrow!');
+    const nom = { problemes: L(pl(r, 'problème', 'problèmes'), pl(r, 'puzzle', 'puzzles')), finales: L(pl(r, 'finale', 'finales'), pl(r, 'endgame', 'endgames')), reflexes: L(pl(r, 'série', 'séries'), pl(r, 'set', 'sets')) }[type];
+    return r ? L(` Encore ${r} ${nom} ${pl(r, 'gratuit', 'gratuits')} aujourd’hui.`, ` ${r} free ${nom} left today.`) : L(' C’était ta dose gratuite du jour : reviens demain !', ' That was your free share for today: come back tomorrow!');
   }
 
   // Formule gratuite : finales limitées par jour (quota-core.js), sauf dans le parcours débutant (gratuit).
@@ -1662,7 +1675,7 @@ export class TrainingPage {
         this.drill = null;
         this.view = null;
         this.renderSetup();
-        this.el.querySelector('.hub-head').insertAdjacentHTML('afterbegin', `<p class="hub-result">${esc(L(`Positions de mes parties : ${r.ok} corrigée(s).`, `Positions from my games: ${r.ok} fixed.`))}</p>`);
+        this.el.querySelector('.hub-head').insertAdjacentHTML('afterbegin', `<p class="hub-result">${esc(L(`Positions de mes parties : ${r.ok} ${pl(r.ok, 'corrigée', 'corrigées')}.`, `Positions from my games: ${r.ok} fixed.`))}</p>`);
       },
     });
   }
@@ -1681,7 +1694,7 @@ export class TrainingPage {
     const tab = (k) => `<button type="button" class="chip" data-dash-rep="${k}" aria-pressed="${rep === k}">${repLabel(k, { camp: false })}</button>`;
     return `
       <div class="chips">${actifs.map(tab).join('')}</div>
-      <p class="small">${L(`Maîtrise moyenne <strong>${r.pct} %</strong> · ${r.maitrisees} / ${r.total} variante(s) maîtrisée(s) (≥ 80 %) · ${r.due} position(s) à revoir.`, `Average mastery <strong>${r.pct}%</strong> · ${r.maitrisees} / ${r.total} line(s) mastered (≥ 80%) · ${r.due} position(s) to review.`)}
+      <p class="small">${L(`Maîtrise moyenne <strong>${r.pct} %</strong> · ${r.maitrisees} / ${r.total} ${pl(r.total, 'variante maîtrisée', 'variantes maîtrisées')} (≥ 80 %) · ${r.due} ${pl(r.due, 'position', 'positions')} à revoir.`, `Average mastery <strong>${r.pct}%</strong> · ${r.maitrisees} / ${r.total} ${pl(r.total, 'line', 'lines')} mastered (≥ 80%) · ${r.due} ${pl(r.due, 'position', 'positions')} to review.`)}
         ${board.bestDrill ? L(` · Record anti-trash : ${(board.bestDrill / 1000).toFixed(1).replace('.', ',')} s`, ` · Anti-trash record: ${(board.bestDrill / 1000).toFixed(1)} s`) : ''}</p>
       <p class="muted tiny">${L('Maîtrise = positions révisées avec succès (70 %) + réussite aux exercices de la fiche (30 %). Les variantes les plus faibles sont en haut ; ⚠ = tu en es sorti dans une vraie partie (Mes parties).', 'Mastery = positions reviewed successfully (70%) + success in the line’s exercises (30%). The weakest lines are at the top; ⚠ = you left it in a real game (My games).')}</p>
       ${(() => {
@@ -1702,7 +1715,7 @@ export class TrainingPage {
   revisionLine(rep) {
     const cards = cardsFor(buildTree(this.data.entries, rep));
     const st = revisionStats(cards, this.revision[rep]);
-    return L(`📅 Révision : <strong>${st.due}</strong> position(s) à revoir maintenant · ${st.fresh} jamais vue(s) · ${st.learned} / ${st.total} apprise(s). <span class="muted">Chaque position ratée revient plus souvent ; réussie, elle s’espace (1 j, 3 j, 8 j…).</span>`, `📅 Review: <strong>${st.due}</strong> position(s) to review now · ${st.fresh} never seen · ${st.learned} / ${st.total} learned. <span class="muted">Each missed position comes back more often; once solved, it is spaced out (1 d, 3 d, 8 d…).</span>`);
+    return L(`📅 Révision : <strong>${st.due}</strong> ${pl(st.due, 'position', 'positions')} à revoir maintenant · ${st.fresh} jamais ${pl(st.fresh, 'vue', 'vues')} · ${st.learned} / ${st.total} ${pl(st.total, 'apprise', 'apprises')}. <span class="muted">Chaque position ratée revient plus souvent ; réussie, elle s’espace (1 j, 3 j, 8 j…).</span>`, `📅 Review: <strong>${st.due}</strong> ${pl(st.due, 'position', 'positions')} to review now · ${st.fresh} never seen · ${st.learned} / ${st.total} learned. <span class="muted">Each missed position comes back more often; once solved, it is spaced out (1 d, 3 d, 8 d…).</span>`);
   }
 
   // Note une position du répertoire (première tentative de la session seulement).
@@ -1724,7 +1737,7 @@ export class TrainingPage {
     for (const u of card.path) this.play(u);
     const fiche = s.tree.ours.get(card.k)?.values().next().value?.[0];
     const st = this.revision[s.rep][card.k];
-    this.msg(L(`Position ${s.cardIndex} / ${s.cards.length}${fiche ? ` — fiche « ${esc(fiche.nom)} »` : ''}${st ? (st.lapses ? ` <span class="muted">(ratée ${st.lapses} fois)</span>` : '') : ' <span class="muted">(nouvelle)</span>'} : trouve ton coup.`, `Position ${s.cardIndex} / ${s.cards.length}${fiche ? ` — line “${esc(fiche.nom)}”` : ''}${st ? (st.lapses ? ` <span class="muted">(missed ${st.lapses} time(s))</span>` : '') : ' <span class="muted">(new)</span>'}: find your move.`), 'muted');
+    this.msg(L(`Position ${s.cardIndex} / ${s.cards.length}${fiche ? ` — fiche « ${esc(fiche.nom)} »` : ''}${st ? (st.lapses ? ` <span class="muted">(ratée ${st.lapses} fois)</span>` : '') : ' <span class="muted">(nouvelle)</span>'} : trouve ton coup.`, `Position ${s.cardIndex} / ${s.cards.length}${fiche ? ` — line “${esc(fiche.nom)}”` : ''}${st ? (st.lapses ? ` <span class="muted">(missed ${st.lapses} ${pl(st.lapses, 'time', 'times')})</span>` : '') : ' <span class="muted">(new)</span>'}: find your move.`), 'muted');
     this.render();
   }
 
@@ -1790,7 +1803,7 @@ export class TrainingPage {
     const ok = s.results.filter((r) => r.ok).length;
     const book = s.results.filter((r) => r.level === 'repertoire').length;
     this.el.querySelector('[data-score]').innerHTML = `<h2>${L('Score :', 'Score:')} ${ok} / ${s.results.length}</h2>
-      <p class="small muted">${s.mode === 'revision' ? L(`Révision espacée · position ${s.ours} / ${s.length} réussie(s) ou passée(s)`, `Spaced repetition · position ${s.ours} / ${s.length} solved or skipped`) : L(`${book} coup(s) du répertoire · coup ${s.ours} / ${s.length} · adversaire : ${s.source === 'lichess' ? 'parties Lichess (' + esc(this.filterLabel()) + ')' : 'lignes des fiches'}`, `${book} repertoire move(s) · move ${s.ours} / ${s.length} · opponent: ${s.source === 'lichess' ? 'Lichess games (' + esc(this.filterLabel()) + ')' : 'repertoire lines'}`)}</p>
+      <p class="small muted">${s.mode === 'revision' ? L(`Révision espacée · position ${s.ours} / ${s.length} ${pl(s.length, 'réussie', 'réussies')} ou ${pl(s.length, 'passée', 'passées')}`, `Spaced repetition · position ${s.ours} / ${s.length} solved or skipped`) : L(`${book} ${pl(book, 'coup', 'coups')} du répertoire · coup ${s.ours} / ${s.length} · adversaire : ${s.source === 'lichess' ? 'parties Lichess (' + esc(this.filterLabel()) + ')' : 'lignes des fiches'}`, `${book} repertoire ${pl(book, 'move', 'moves')} · move ${s.ours} / ${s.length} · opponent: ${s.source === 'lichess' ? 'Lichess games (' + esc(this.filterLabel()) + ')' : 'repertoire lines'}`)}</p>
       ${s.pending ? `<div class="actions"><button type="button" data-retry>${L('↺ Réessayer', '↺ Retry')}</button><button type="button" class="primary" data-fix>${s.mode === 'revision' ? L('Voir le bon coup et passer à la suite', 'Show the right move and go on') : L('Continuer avec', 'Continue with')} ${esc(sanFr(s.pending.bestSan))}</button></div>` : ''}
       ${s.done ? `<div class="actions"><button type="button" class="primary" data-again>${L('Nouvelle session', 'New session')}</button><button type="button" data-setup>${L('Changer de réglages', 'Change settings')}</button></div>` : ''}`;
     this.el.querySelector('[data-log]').innerHTML = s.log.map((l) => `<li class="${l.cls}">${l.html}</li>`).join('');

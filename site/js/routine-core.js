@@ -1,8 +1,9 @@
 // « Ma routine du jour » (logique pure) : blocs du jour, cases cochées et suivi du soir, conservés
 // par date sur l'appareil (clé coach-echecs:routine-v1, exportée par « Mes données »).
-// Lundi → samedi : 6 blocs ; dimanche : jour off (théorie seulement).
+// La même routine tous les jours de la semaine (plus de « dimanche off » depuis le 2026-12-06 : quelqu'un qui
+// s'inscrivait un dimanche n'avait qu'une leçon).
 
-import { langue } from './i18n.js';
+import { langue, pl } from './i18n.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 export const KEY = 'coach-echecs:routine-v1';
@@ -198,7 +199,7 @@ function blocsSurMesure(date, p) {
     const tag = x.besoin ? { besoin: true } : {};
     if (x.id === 'tactique') {
       const n = Math.min(10, Math.max(2, Math.round(x.min / 1.5)));
-      return { id: 'tactique', titre: L(`${n} problème${n > 1 ? 's' : ''} « ${theme.nom} »`, `${n} “${theme.nom}” puzzle${n > 1 ? 's' : ''}`), min: x.min, texte: besoin('pieces') ? L('Pour ne plus oublier de pièces. Avant de jouer : qu’a changé le dernier coup adverse ?', 'So you stop forgetting pieces. Before moving: what did the opponent’s last move change?') : L(`${n} problème(s), ici dans l’appli (chrono au choix).`, `${n} puzzle(s), here in the app (optional timer).`), action: 'problemes', n, theme, lien: { url: theme.url, label: L('ou sur Lichess', 'or on Lichess') }, ...tag };
+      return { id: 'tactique', titre: L(`${n} problème${n > 1 ? 's' : ''} « ${theme.nom} »`, `${n} “${theme.nom}” puzzle${n > 1 ? 's' : ''}`), min: x.min, texte: besoin('pieces') ? L('Pour ne plus oublier de pièces. Avant de jouer : qu’a changé le dernier coup adverse ?', 'So you stop forgetting pieces. Before moving: what did the opponent’s last move change?') : L(`${n} ${pl(n, 'problème', 'problèmes')}, ici dans l’appli (chrono au choix).`, `${n} ${pl(n, 'puzzle', 'puzzles')}, here in the app (optional timer).`), action: 'problemes', n, theme, lien: { url: theme.url, label: L('ou sur Lichess', 'or on Lichess') }, ...tag };
     }
     if (x.id === 'theorie') return { id: 'theorie', titre: L('1 leçon', '1 lesson'), min: x.min, texte: x.min >= 10 ? L('Une nouvelle variante de tes ouvertures, puis la révision de celles déjà apprises.', 'A new line from your openings, then a review of the ones already learned.') : L('Une nouvelle variante de tes ouvertures (ou la révision d’une variante déjà apprise).', 'A new line from your openings (or a review of one already learned).'), action: 'theorie', ...tag };
     if (x.id === 'piege') return { id: 'piege', titre: L('1 piège à éviter', '1 trap to avoid'), min: x.min, texte: L('Rejoue coup par coup un piège (ou une punition) de tes ouvertures, pour le reconnaître en partie.', 'Replay a trap (or a punishment) from your openings move by move, so you recognise it in a game.'), action: 'piege', ...tag };
@@ -255,10 +256,10 @@ export function blocsDuJour(date, profil) {
 
 function blocsDuJourSansLiens(date = jour(), profil = PROFIL_HISTORIQUE) {
   const p = profil || PROFIL_HISTORIQUE;
-  const dimanche = new Date(`${date}T12:00:00Z`).getUTCDay() === 0;
+  const dimanche = false; // gardé dans le résultat pour les anciens appels
   if (surMesure(p)) {
     const blocs = blocsSurMesure(date, p);
-    return dimanche ? { dimanche, blocs: blocs.filter((b) => b.id === 'theorie') } : { dimanche, blocs };
+    return { dimanche, blocs };
   }
   const theme = THEMES[numJour(date) % THEMES.length];
   const historique = p === PROFIL_HISTORIQUE;
@@ -285,7 +286,7 @@ function blocsDuJourSansLiens(date = jour(), profil = PROFIL_HISTORIQUE) {
     !bref && rapide && !p.horsLigne && { id: 'analyse', titre: L('Analyse', 'Analysis'), min: 10, texte: L('Rejoue ta partie rapide moteur coupé : compte les menaces adverses ratées. Ensuite seulement, l’analyse du moteur (Mes parties).', 'Replay your rapid game with the engine off: count the opponent threats you missed. Only then, the engine analysis (My games).'), lien: { url: '#/parties', label: L('Mes parties', 'My games'), interne: true } },
     !bref && court.length && !p.horsLigne && { id: 'blitz', titre: L(`${nomCourt} (récompense)`, `${nomCourt} (reward)`), min: p.temps >= 90 ? 15 : 10, texte: L(`${p.temps >= 90 ? 5 : 3} parties maximum. 2 défaites d’affilée = stop pour aujourd’hui.`, `${p.temps >= 90 ? 5 : 3} games maximum. 2 losses in a row = stop for today.`), lien: historique ? JOUER.lichess : JOUER[site] },
   ].filter(Boolean);
-  return dimanche ? { dimanche, blocs: tous.filter((b) => b.id === 'theorie') } : { dimanche, blocs: tous };
+  return { dimanche, blocs: tous };
 }
 
 export function charger(storage = globalThis.localStorage) {

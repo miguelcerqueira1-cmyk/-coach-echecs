@@ -2,7 +2,8 @@
 // de trouver le coup qui la punit (ligne vérifiée par Stockfish). Indice au 1er essai raté, solution au 2e.
 // Ouverte même à la première visite (aucun choix d'ouvertures demandé).
 import { localiserData } from './donnees-langue.js';
-import { REPERTOIRES, aChoisi } from './mon-repertoire.js';
+import { REPERTOIRES, aChoisi, choisis } from './mon-repertoire.js';
+import { canOpenFiche } from './pro.js';
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
 import { sanFr } from './analysis.js';
@@ -94,14 +95,25 @@ export class DefiPage {
     board.setPosition(c, { lastMove: dernier(), interactive: true });
   }
 
+  // Défi suivant : une autre punition vérifiée, dans mes ouvertures (fiches ouvertes d'abord), au hasard.
+  suivant() {
+    const mes = aChoisi() ? choisis() : null;
+    const ok = this.data.entries.filter((e) => e.id !== this.d.id && defiDe(e, 'p') && (!mes || mes.includes(e.rep)));
+    const libres = ok.filter((e) => canOpenFiche(e.id));
+    const liste = libres.length ? libres : ok;
+    return liste.length ? `#/defi/${liste[Math.floor(Math.random() * liste.length)].id}/p` : null;
+  }
+
   reussiHtml(san) {
     const d = this.d;
     const suite = d.suite.map((m, i) => numerote(m, d.erreur.ply + 1 + i, fmt)).join(' ');
+    const suiv = this.suivant();
     const cta = aChoisi()
       ? `<button type="button" class="link-btn" data-defi-fiche>${L('Voir la fiche →', 'Open the line →')}</button>`
       : `<a class="pro-cta acc-mini" href="#/maison">${L('Découvrir BlitzRefute (gratuit) →', 'Discover BlitzRefute (free) →')}</a>`;
     return `<p><strong>✔ ${L(`Bravo : ${esc(fmt(san))} !`, `Well done: ${esc(fmt(san))}!`)}</strong> ${esc(d.texte)}</p>
       <p class="tiny muted">${L('Suite vérifiée par Stockfish (profondeur 18) :', 'Continuation checked by Stockfish (depth 18):')} ${esc(suite)}</p>
+      <div class="actions defi-suite">${suiv ? `<a class="btn-like primary" href="${suiv}" data-defi-suivant>${L('Problème suivant', 'Next puzzle')}</a>` : ''}<a class="btn-like" href="#/maison" data-defi-accueil>${L('Retour à l’Accueil', 'Back to Home')}</a></div>
       <p>${cta}</p>`;
   }
 }
