@@ -390,7 +390,7 @@ export class TrainingPage {
     return { sur: a.sur || '', titre: a.titre || a.label, sous: a.sous || '', probleme: this.problemeDuJour(), premiersPas: '' };
   }
 
-  // « Résoudre ce problème » (Accueil) : une punition vérifiée d'une des ouvertures choisies, qui change chaque
+  // « Le problème du jour » (Accueil) : une punition vérifiée d'une des ouvertures choisies, qui change chaque
   // jour ; fiches gratuites d'abord. Lien de défi (#/defi/<fiche>/p), ou null si aucune ne convient.
   problemeDuJour(now = Date.now()) {
     const actifs = this.actifs();

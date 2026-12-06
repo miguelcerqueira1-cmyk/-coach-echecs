@@ -1,0 +1,173 @@
+<title>Retouches design BlitzRefute</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday : la maquette parle la langue de l'appli (direction « Carnet tactique »)
+   IDEA des paires d'écrans de téléphone « avant / après », comme on compare deux tirages
+   PICTURE les écrans eux-mêmes, dessinés à taille réelle de téléphone
+   COLOUR crème #F5F1E8, vert forêt #1B4332 (seule couleur d'action), sauge #E3EADF ; nuit = vert nuit
+   TYPE Fraunces (titres) + Instrument Sans (interface) + JetBrains Mono (coups, chiffres)
+   LAYOUT ordinateur : texte à gauche, les deux téléphones à droite ; téléphone : texte puis écrans empilés */
+:root{color-scheme:light dark;--bg:light-dark(#F5F1E8,#0F1A15);--feuille:light-dark(#FFFFFF,#16241D);--ink:light-dark(#1F2A24,#E9EFE9);--muted:light-dark(#5E6B63,#A9B8AE);--vert:light-dark(#1B4332,#7FB58E);--vert-txt:light-dark(#F5F1E8,#0F1A15);--ombre:light-dark(#0F2A1F,#4E6F57);--sauge:light-dark(#E3EADF,#22362B);--bord:light-dark(#E4DED2,#2A3B31);--clair:light-dark(#EFEBDD,#C9C3AE);--fonce:light-dark(#7A9A6C,#5E7D52);--rouge:light-dark(#B23A2E,#E88A7E)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.tete{background:#1B4332;color:#F5F1E8;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+.tete p{max-width:62ch;margin:.8rem 0 0;color:#D9E4D6}
+.resume{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem;padding:0;list-style:none}
+.resume li{background:rgba(245,241,232,.12);border-radius:999px;padding:.3rem .8rem;font-size:14px}
+.retouche{display:grid;gap:clamp(20px,4vw,48px);align-items:start;padding-block:clamp(28px,4vw,48px);border-top:1px solid var(--bord)}
+.retouche:first-of-type{border-top:0}
+@media(min-width:980px){.retouche{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)}}
+.num{font-family:"JetBrains Mono",monospace;color:var(--vert);font-size:14px}
+h2{font-size:clamp(24px,3vw,32px);margin:.2rem 0 .6rem}
+.txt p{margin:.4rem 0;max-width:60ch}
+.txt ul{margin:.6rem 0 0;padding-left:1.1rem}
+.txt li{margin:.25rem 0}
+.skill{font-size:14px;color:var(--muted)}
+.paire{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.cote{display:grid;gap:8px;justify-items:center}
+.etiq{font-weight:700;font-size:14px;color:var(--muted)}
+.etiq.apres{color:var(--vert)}
+.tel{width:100%;max-width:320px;background:var(--bg);border-radius:28px;box-shadow:0 0 0 8px light-dark(#2B302D,#000),0 12px 30px rgba(0,0,0,.18);overflow:hidden;font-size:14px}
+.barre{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--bg)}
+.logo{width:30px;height:30px;border-radius:8px;background:#1B4332;color:#F5F1E8;display:grid;place-items:center;font-size:16px}
+.marque{font-family:Fraunces,serif;font-weight:700;font-size:17px;color:var(--vert);margin-right:auto}
+.rond{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--bord);background:var(--feuille);font-weight:700;font-size:12px;color:var(--ink)}
+.pro{background:#1B4332;color:#F5F1E8;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;box-shadow:0 3px 0 var(--ombre)}
+.bande-v .barre{background:#1B4332}.bande-v .marque{color:#F5F1E8}.bande-v .rond{background:transparent;border-color:rgba(245,241,232,.5);color:#F5F1E8}
+.ecran{padding:6px 14px 16px;display:grid;gap:10px}
+.carte{background:var(--feuille);border-radius:16px;padding:12px}
+.barreg{border-left:4px solid #A7C4A0;border-radius:4px 16px 16px 4px}
+.ligne{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--sauge)}
+.ligne.plat{background:transparent;border-radius:0;border-top:1px solid var(--bord)}
+.ligne.now{background:var(--sauge);border-radius:14px}
+.case{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--muted);flex:none}
+.ligne b{display:block;font-weight:600}
+.min{font-size:12px;color:var(--muted)}
+.go{margin-left:auto;flex:none;width:34px;height:34px;border-radius:50%;background:#1B4332;color:#F5F1E8;display:grid;place-items:center;font-weight:700}
+.now .go{width:42px;height:42px;box-shadow:0 3px 0 var(--ombre)}
+.maint{display:block;font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.06em;color:var(--vert)}
+.gros{background:#1B4332;color:#F5F1E8;border-radius:16px;padding:14px;box-shadow:0 4px 0 var(--ombre)}
+.gros small{font-family:"JetBrains Mono",monospace;font-size:10.5px;opacity:.8}
+.gros strong{display:block;font-family:Fraunces,serif;font-size:18px;line-height:1.15}
+.titre-e{font-family:Fraunces,serif;font-weight:700;font-size:17px;color:var(--vert)}
+.chiffres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;gap:4px}
+.chiffres b{display:block;font-family:Fraunces,serif;font-size:24px;color:var(--vert)}
+.chiffres span{font-size:11.5px;color:var(--muted);line-height:1.2;display:block}
+.chiffres em{font-style:normal;font-size:11px;color:var(--muted)}
+.chiffres em.plus{color:var(--vert);font-weight:700}
+.sep{height:1px;background:var(--bord)}
+.board{display:grid;grid-template-columns:repeat(8,1fr);border-radius:10px;overflow:hidden;aspect-ratio:1}
+.board div{position:relative;display:grid;place-items:center;font-size:clamp(18px,6vw,24px);line-height:1}
+.board .l{background:var(--clair)}.board .d{background:var(--fonce)}
+.board .hl{box-shadow:inset 0 0 0 99px rgba(205,210,106,.55)}
+.board i{position:absolute;font-style:normal;font-family:"JetBrains Mono",monospace;font-weight:500;pointer-events:none}
+.board i.r{left:2px;top:1px}.board i.f{right:2px;bottom:0}
+.c-avant i{font-size:7px;opacity:.75}
+.c-apres i{font-size:10px;font-weight:700;opacity:1}
+.board .l i{color:#5E7D52}.board .d i{color:#F5F1E8}
+.pb{color:#1F2A24}.pw{color:#fff;text-shadow:0 0 1px #000,0 0 1px #000}
+.choix{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.choix span{background:var(--feuille);border-radius:12px;text-align:center;padding:10px 0;font-family:"JetBrains Mono",monospace;box-shadow:0 3px 0 var(--bord)}
+.msg{color:var(--vert);font-weight:600;font-size:13.5px}
+.msg span{color:var(--ink);font-weight:400}
+.q{font-family:Fraunces,serif;font-weight:700;font-size:16px}
+.cache{font-size:12px;color:var(--muted);text-align:center;border:1.5px dashed var(--bord);border-radius:10px;padding:6px}
+.bouton{background:#1B4332;color:#F5F1E8;text-align:center;border-radius:14px;padding:12px;font-weight:700;box-shadow:0 4px 0 var(--ombre)}
+.bouton2{background:var(--feuille);text-align:center;border-radius:14px;padding:10px;font-weight:600;box-shadow:0 3px 0 var(--bord)}
+.fin{font-size:14px;color:var(--muted)}
+.fin strong{color:var(--ink)}
+</style>
+
+<header class="band tete">
+  <div class="wrap">
+    <h1>Retouches du design</h1>
+    <p>Cinq petites retouches, pas une refonte : les couleurs, les polices et les écrans restent les mêmes. Chaque retouche est montrée sur un téléphone, avant et après. Dis-moi lesquelles tu gardes (par leur numéro).</p>
+    <ul class="resume"><li>1 · Même en-tête partout</li><li>2 · Routine sans cadres empilés</li><li>3 · « Ta semaine » à plat</li><li>4 · Échiquier lisible</li><li>5 · Boutons courts</li></ul>
+  </div>
+</header>
+
+<main class="band"><div class="wrap">
+
+<section class="retouche">
+  <div class="txt"><span class="num">01</span><h2>Le même en-tête sur toutes les pages</h2>
+    <p>Aujourd'hui l'Accueil montre « ? » et le panier, les autres pages « EN », un gros bouton « Pro » vert et ⚙. Le bouton « Pro » est de la même couleur que les vrais boutons d'action : il leur fait concurrence.</p>
+    <ul><li>Partout : logo, puis trois ronds identiques : langue, aide, réglages.</li><li>« Pro » passe dans le panier (Accueil) et dans ⚙.</li></ul>
+    <p class="skill">Skills : une seule couleur d'accent pour l'action prioritaire ; pas d'empilement de boutons concurrents.</p></div>
+  <div class="paire">
+    <div class="cote"><span class="etiq">Avant (S'entraîner)</span><div class="tel"><div class="barre"><span class="logo">♞</span><span class="marque">BlitzRefute</span><span class="rond">EN</span><span class="pro">⚡ Pro</span><span class="rond">⚙</span></div><div class="ecran"><div class="titre-e">Ma routine du jour</div><div class="cache">Accueil : « ? » et panier à la place</div></div></div></div>
+    <div class="cote"><span class="etiq apres">Après (toutes les pages)</span><div class="tel"><div class="barre"><span class="logo">♞</span><span class="marque">BlitzRefute</span><span class="rond">EN</span><span class="rond">?</span><span class="rond">⚙</span></div><div class="ecran"><div class="titre-e">Ma routine du jour</div><div class="cache">Accueil : les mêmes ronds + le panier</div></div></div></div>
+  </div>
+</section>
+
+<section class="retouche">
+  <div class="txt"><span class="num">02</span><h2>La routine sans cadres empilés</h2>
+    <p>La routine est une carte à barre verte qui contient d'autres cartes à barre verte. On enlève les cadres intérieurs : de simples lignes séparées par un trait, et seule la ligne « À faire maintenant » garde un fond.</p>
+    <p class="skill">Skills : un bloc = une fonction ; séparateurs discrets plutôt que des cartes partout.</p></div>
+  <div class="paire">
+    <div class="cote"><span class="etiq">Avant</span><div class="tel"><div class="ecran"><div class="carte barreg" style="display:grid;gap:8px"><div class="titre-e">Ma routine du jour <span class="min">0 / 3</span></div>
+      <div class="ligne barreg"><span class="case"></span><span><span class="maint">À FAIRE MAINTENANT</span><b>6 problèmes « Coup défensif »</b><span class="min">9 min</span></span><span class="go">›</span></div>
+      <div class="ligne barreg"><span class="case"></span><span><b>1 leçon : Italienne : Giuoco Piano</b><span class="min">6 min</span></span><span class="go">›</span></div>
+      <div class="ligne barreg"><span class="case"></span><span><b>1 piège à éviter</b><span class="min">5 min</span></span><span class="go">›</span></div></div></div></div></div>
+    <div class="cote"><span class="etiq apres">Après</span><div class="tel"><div class="ecran"><div class="carte" style="display:grid;gap:4px"><div class="titre-e">Ma routine du jour <span class="min">0 / 3</span></div>
+      <div class="ligne now"><span class="case"></span><span><span class="maint">À FAIRE MAINTENANT</span><b>6 problèmes « Coup défensif »</b><span class="min">9 min</span></span><span class="go">›</span></div>
+      <div class="ligne plat"><span class="case"></span><span><b>1 leçon : Italienne : Giuoco Piano</b><span class="min">6 min</span></span><span class="go">›</span></div>
+      <div class="ligne plat"><span class="case"></span><span><b>1 piège à éviter</b><span class="min">5 min</span></span><span class="go">›</span></div></div></div></div></div>
+  </div>
+</section>
+
+<section class="retouche">
+  <div class="txt"><span class="num">03</span><h2>« Ta semaine » à plat dans le Profil</h2>
+    <p>« Mes progrès » est une carte, « Ta semaine » une deuxième carte dedans, avec sa propre barre verte. On garde une seule feuille : les quatre chiffres, puis un trait fin.</p>
+    <p class="skill">Ton Profil reste le même : seul le cadre intérieur disparaît.</p></div>
+  <div class="paire">
+    <div class="cote"><span class="etiq">Avant</span><div class="tel"><div class="ecran"><div class="carte barreg"><div class="titre-e">Mes progrès</div><div class="carte barreg" style="background:var(--bg);margin-top:8px"><b>Ta semaine</b><div class="chiffres"><div><b>3</b><span>problèmes</span><em class="plus">+3</em></div><div><b>1</b><span>leçons</span><em class="plus">+1</em></div><div><b>0</b><span>parties gagnées</span><em></em></div><div><b>2</b><span>jours actifs</span><em class="plus">+2</em></div></div></div></div></div></div></div>
+    <div class="cote"><span class="etiq apres">Après</span><div class="tel"><div class="ecran"><div class="carte" style="display:grid;gap:8px"><div class="titre-e">Mes progrès</div><b>Ta semaine</b><div class="chiffres"><div><b>3</b><span>problèmes</span><em class="plus">+3</em></div><div><b>1</b><span>leçon</span><em class="plus">+1</em></div><div><b>0</b><span>partie gagnée</span><em></em></div><div><b>2</b><span>jours actifs</span><em class="plus">+2</em></div></div><div class="sep"></div><span class="min">Les + comparent aux 7 jours d'avant.</span></div></div></div></div>
+  </div>
+</section>
+
+<section class="retouche">
+  <div class="txt"><span class="num">04</span><h2>Un échiquier plus lisible</h2>
+    <p>Les lettres et chiffres du bord (a–h, 1–8) font 7 à 8 pixels : illisibles en partie rapide. On les grossit un peu et on les met en gras, en gardant les couleurs de l'échiquier.</p>
+    <p class="skill">Déjà fait (publié avec les corrections) : la phrase « pourquoi » juste sous l'échiquier, après « Bien vu ! ».</p></div>
+  <div class="paire">
+    <div class="cote"><span class="etiq">Avant</span><div class="tel"><div class="ecran"><div class="board c-avant" data-board></div></div></div></div>
+    <div class="cote"><span class="etiq apres">Après</span><div class="tel"><div class="ecran"><div class="board c-apres" data-board></div><p class="msg">Bien vu ! <span>L'Italienne : le Fou vise f7, le point faible du camp noir.</span></p><div class="q">À toi : quel coup ?</div><div class="choix"><span>d3</span><span>c3</span><span>b4</span></div></div></div></div>
+  </div>
+</section>
+
+<section class="retouche">
+  <div class="txt"><span class="num">05</span><h2>Des boutons au texte court</h2>
+    <p>Un bouton dit l'action en 1 à 3 mots ; l'explication, s'il en faut une, va dans la phrase au-dessus.</p>
+    <ul><li>« Créer ma routine et commencer » → « C'est parti »</li><li>« Voir la leçon détaillée » → « Leçon détaillée »</li><li>« Me rappeler de m'entraîner » → « Activer le rappel »</li><li>« Voir ma progression (classements, routine, entraînement) » → « Ma progression »</li></ul></div>
+  <div class="paire">
+    <div class="cote"><span class="etiq">Avant</span><div class="tel"><div class="ecran"><p class="fin">Ta routine sera bâtie sur : <strong>Partie italienne · Caro-Kann</strong> · 15 min par jour.</p><div class="bouton">Créer ma routine et commencer</div><div class="bouton2">Voir la leçon détaillée</div></div></div></div>
+    <div class="cote"><span class="etiq apres">Après</span><div class="tel"><div class="ecran"><p class="fin">Ta routine sera bâtie sur : <strong>Partie italienne · Caro-Kann</strong> · 15 min par jour.</p><div class="bouton">C'est parti</div><div class="bouton2">Leçon détaillée</div></div></div></div>
+  </div>
+</section>
+
+
+<p class="fin" style="margin-top:24px">Maquette : les écrans sont dessinés à la main, avec des exemples tirés de l'appli. <strong>Rien n'est encore changé dans l'appli.</strong></p>
+</div></main>
+
+<script>
+{
+  // Position après 1.e4 e5 2.Cf3 Cc6 3.Fc4 Fc5 (les Blancs en bas).
+  const rangs = ['r.bqk.nr','pppp.ppp','..n.....','..b.p...','..B.P...','.....N..','PPPP.PPP','RNBQK..R'];
+  const g = { k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟' };
+  const html = rangs.map((ligne, r) => [...ligne].map((c, f) => {
+    const cl = (r + f) % 2 ? 'd' : 'l';
+    const hl = (r === 3 && f === 2) || (r === 0 && f === 5) ? ' hl' : '';
+    const p = c === '.' ? '' : `<span class="${c === c.toUpperCase() ? 'pw' : 'pb'}">${g[c.toLowerCase()]}</span>`;
+    const coord = (f === 0 ? `<i class="r">${8 - r}</i>` : '') + (r === 7 ? `<i class="f">${'abcdefgh'[f]}</i>` : '');
+    return `<div class="${cl}${hl}">${p}${coord}</div>`;
+  }).join('')).join('');
+  document.querySelectorAll('[data-board]').forEach((b) => { b.innerHTML = html; });
+}
+</script>

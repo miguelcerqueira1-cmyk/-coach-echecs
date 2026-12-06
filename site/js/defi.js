@@ -47,7 +47,7 @@ export class DefiPage {
     const camp = d.trait === 'w' ? L('les Blancs', 'White') : L('les Noirs', 'Black');
     this.el.innerHTML = `<div class="defi">
       <section class="card">
-        <h2>🎯 ${L('Défi BlitzRefute', 'BlitzRefute challenge')}</h2>
+        <h2>🎯 ${/\/jour$/.test(location.hash) ? L('Problème du jour', 'Today’s puzzle') : /\/suite$/.test(location.hash) ? L('Problème', 'Puzzle') : L('Défi BlitzRefute', 'BlitzRefute challenge')}</h2>
         <p class="small muted">${esc(rep?.titre || '')} · ${esc(this.e.famille)}</p>
         <p>${L(`Le coup <strong>${esc(numerote(d.erreur.san, d.erreur.ply, fmt))} ?</strong> est une erreur connue. Tu as ${camp} : <strong>trouve le coup qui la punit.</strong>`, `The move <strong>${esc(numerote(d.erreur.san, d.erreur.ply, fmt))}?</strong> is a known mistake. You have ${camp}: <strong>find the move that punishes it.</strong>`)}</p>
         <div class="acc-defi-grid">
@@ -101,7 +101,7 @@ export class DefiPage {
     const ok = this.data.entries.filter((e) => e.id !== this.d.id && defiDe(e, 'p') && (!mes || mes.includes(e.rep)));
     const libres = ok.filter((e) => canOpenFiche(e.id));
     const liste = libres.length ? libres : ok;
-    return liste.length ? `#/defi/${liste[Math.floor(Math.random() * liste.length)].id}/p` : null;
+    return liste.length ? `#/defi/${liste[Math.floor(Math.random() * liste.length)].id}/p/suite` : null;
   }
 
   reussiHtml(san) {

@@ -770,8 +770,10 @@ test('Leçon Caro-Kann (Noirs) : l’adversaire commence tout seul ; « Pourquoi
   await expect(ls.locator('[data-ls-coup="0"]')).toContainText('Il répond', { timeout: 5000 });
   await expect(ls.locator('[data-ls-coup="0"] p')).not.toBeEmpty();
   await ls.locator('[data-ls-choix="c7c6"]').click();
-  await expect(ls.locator('[data-ls-coup="1"]')).toContainText('prépare …d5');
+  // Ma phrase s'affiche juste après « Bien vu ! » (visible sans faire défiler).
   await expect(ls.locator('[data-msg]')).toContainText('Bien vu');
+  await expect(ls.locator('[data-msg]')).toContainText('prépare …d5');
+  await expect(ls.locator('[data-ls-coup="1"]')).toContainText('Ton coup');
 });
 
 // Étapes 1 à 3 faites (tes ouvertures + 1re leçon, mat en 1, mats de base) : la tactique commence par « Pièce en prise ».

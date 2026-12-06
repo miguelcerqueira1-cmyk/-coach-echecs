@@ -56,9 +56,9 @@ export class LeconSimple {
       </div>
       <div class="ls-feuille">
         <div class="board-wrap" data-board></div>
+        <p class="ls-msg" data-msg role="status" aria-live="polite"></p>
         <p class="ls-question" data-question hidden>${L('À toi : quel coup ?', 'Your turn: which move?')}</p>
         <div class="ls-choix" data-choix></div>
-        <p class="ls-msg" data-msg role="status" aria-live="polite"></p>
         <div class="ls-bulles" data-bulles></div>
         <div class="ls-detail" data-ls-detail>
           <p><strong>${L('Tu ne connais pas encore cette ouverture ?', 'Don’t know this opening yet?')}</strong> ${L('Regarde d’abord la leçon détaillée : les coups un par un, expliqués. Reviens ensuite ici pour la rejouer.', 'Watch the detailed lesson first: the moves one by one, explained. Then come back here to replay it.')}</p>
@@ -119,7 +119,11 @@ export class LeconSimple {
     this.board.setPosition(this.chess, { lastMove: mv, interactive: false });
     this.board.setArrows([]);
     const t = this.texte(s);
-    const bulle = `<div class="ls-coup ${s.ours ? '' : 'lui'}" data-ls-coup="${s.ply}"><span class="ls-qui">${s.ours ? L('Ton coup', 'Your move') : L('Il répond', 'They reply')}</span><b>${esc(s.label)}</b>${s.nom ? `<span class="ls-nom">${L('Tu entres dans : ', 'You are entering: ')}<strong>${esc(s.nom.fr)}</strong></span>` : ''}${t ? `<p>${texteSimple(t)}</p>` : ''}</div>`;
+    // Mon coup : sa phrase s'affiche juste après « Bien vu ! » (visible sans faire défiler sur téléphone) ;
+    // la bulle garde le coup et le nom de l'ouverture.
+    const phrase = t && !s.ours ? `<p>${texteSimple(t)}</p>` : '';
+    if (t && s.ours) this.$('[data-msg]').insertAdjacentHTML('beforeend', ` <span class="ls-pourquoi">${texteSimple(t)}</span>`);
+    const bulle = `<div class="ls-coup ${s.ours ? '' : 'lui'}" data-ls-coup="${s.ply}"><span class="ls-qui">${s.ours ? L('Ton coup', 'Your move') : L('Il répond', 'They reply')}</span><b>${esc(s.label)}</b>${s.nom ? `<span class="ls-nom">${L('Tu entres dans : ', 'You are entering: ')}<strong>${esc(s.nom.fr)}</strong></span>` : ''}${phrase}</div>`;
     const b = this.$('[data-bulles]');
     if (s.ours) b.innerHTML = bulle; else b.insertAdjacentHTML('beforeend', bulle);
     this.barre();
@@ -143,7 +147,7 @@ export class LeconSimple {
       if (!this.essais) this.bons++;
       sons.reussite?.();
       const msg = this.$('[data-msg]');
-      msg.textContent = this.essais ? L('C’est ça !', 'That’s it!') : L('Bien vu !', 'Well spotted!');
+      msg.innerHTML = `<strong>${this.essais ? L('C’est ça !', 'That’s it!') : L('Bien vu !', 'Well spotted!')}</strong>`;
       msg.className = 'ls-msg';
       void msg.offsetWidth;
       msg.className = 'ls-msg ok';

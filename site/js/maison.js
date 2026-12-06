@@ -1,7 +1,7 @@
 // Accueil de BlitzRefute (#/maison ; #/accueil y renvoie) — un seul écran pour tout le monde (2026-12) :
 // en-tête (logo, nom, slogan ; panier → boutique = fenêtre Pro avec le tableau des forfaits), puis 4 boutons
 // (« Mes ouvertures » retiré le 2026-12-01 : les débutants n'en ont pas encore ; ⚙ Réglages et Répertoire) : Commencer (questionnaire pour un nouveau
-// visiteur ; sinon il devient la carte « Ta prochaine étape » avec son titre), Jouer contre l'ordinateur, Résoudre ce problème (défi du piège
+// visiteur ; sinon il devient la carte « Ta prochaine étape » avec son titre), Jouer contre l'ordinateur, Le problème du jour (défi du piège
 // de la Partie viennoise), Parcourir les ouvertures (« Je découvre », 2e bouton, mis en avant le 2026-12-04). Animation de « Commencer » : transitions.js.
 import { langue } from './i18n.js';
 import { aChoisi } from './mon-repertoire.js';
@@ -43,7 +43,7 @@ export class MaisonPage {
     : `<button type="button" class="m-bouton m-principal" data-m-commencer>${L('Commencer', 'Start')}</button>`}
         <button type="button" class="m-bouton m-decouvrir" data-m-decouvrir><span class="m-dec-txt"><span class="m-dec-titre">${L('Parcourir les ouvertures', 'Browse the openings')}</span><span class="m-dec-sous">${L('Joue un coup : l’appli te dit son nom', 'Play a move: the app tells you its name')}</span></span></button>
         <button type="button" class="m-bouton" data-m-jouer>${L('Jouer contre l’ordinateur', 'Play against the computer')}</button>
-        <button type="button" class="m-bouton" data-m-probleme>${L('Résoudre ce problème', 'Solve this puzzle')}</button>
+        <button type="button" class="m-bouton" data-m-probleme>${L('Le problème du jour', 'Today’s puzzle')}</button>
       </nav></div>
     </div>`;
     const q = (s) => this.el.querySelector(s);
@@ -73,7 +73,7 @@ export class MaisonPage {
       }).catch(() => { /* titre générique gardé */ });
     }
     q('[data-m-jouer]').addEventListener('click', () => { location.hash = '#/entrainement/jouer'; });
-    q('[data-m-probleme]').addEventListener('click', () => { location.hash = this.probleme || PROBLEME; });
+    q('[data-m-probleme]').addEventListener('click', () => { location.hash = `${this.probleme || PROBLEME}/jour`; });
     q('[data-m-decouvrir]').addEventListener('click', () => { location.hash = '#/decouvrir'; });
   }
 }

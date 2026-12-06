@@ -161,11 +161,11 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await expect(page.locator('[data-routine-item="theorie"]')).toContainText('Taimanov');
   await page.goto('./#/maison');
   await page.evaluate(() => localStorage.removeItem('coach-echecs:progression-v1'));
-  // « Résoudre ce problème » : une punition tirée des ouvertures choisies (plus la Partie viennoise).
+  // « Le problème du jour » : une punition tirée des ouvertures choisies (plus la Partie viennoise).
   await page.reload();
   await expect(page.locator('[data-m-suite] [data-m-titre]')).toContainText('Système de Londres');
   await page.click('#page-maison [data-m-probleme]');
-  await expect(page).toHaveURL(/#\/defi\/(lon|sic|kid)-[a-z0-9-]+\/p$/);
+  await expect(page).toHaveURL(/#\/defi\/(lon|sic|kid)-[a-z0-9-]+\/p\/jour$/);
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:bulles-v1'))).vues).toEqual(['maison', 'entrainement']);
   // Plus tard (« Modifier mes ouvertures »), une 2e défense ajoutée : l'Indienne du Roi.
   await page.evaluate((k) => { const d = JSON.parse(localStorage.getItem(k)); d.ids.push('indienne-roi'); localStorage.setItem(k, JSON.stringify(d)); }, KEY);
@@ -539,7 +539,7 @@ test('Accueil : en-tête, encadré « Mes ouvertures », 4 boutons crème et leu
   const m = page.locator('#page-maison');
   await expect(m.locator('.m-nom')).toHaveText('BlitzRefute');
   await expect(m.locator('.m-slogan')).toHaveText('Ouvertures & pièges · Blitz et Rapide');
-  await expect(m.locator('.m-bouton')).toHaveText(['Commencer', 'Parcourir les ouverturesJoue un coup : l’appli te dit son nom', 'Jouer contre l’ordinateur', 'Résoudre ce problème']);
+  await expect(m.locator('.m-bouton')).toHaveText(['Commencer', 'Parcourir les ouverturesJoue un coup : l’appli te dit son nom', 'Jouer contre l’ordinateur', 'Le problème du jour']);
   await expect(m.locator('[data-m-ouvertures]')).toHaveCount(0);
   // Panier : la boutique (fenêtre Pro) avec le tableau des forfaits déplié et le tarif.
   await m.locator('[data-m-panier]').click();
@@ -549,9 +549,10 @@ test('Accueil : en-tête, encadré « Mes ouvertures », 4 boutons crème et leu
   await expect(dlg.locator('.pro-compare')).toContainText('Partie contre Stockfish');
   await expect(dlg.locator('.pro-compare tfoot')).toContainText('29 €');
   await page.keyboard.press('Escape');
-  // « Résoudre ce problème » : le défi (piège de la Partie viennoise).
+  // « Le problème du jour » : le défi (piège de la Partie viennoise), titré « Problème du jour ».
   await m.locator('[data-m-probleme]').click();
-  await expect(page).toHaveURL(/#\/defi\/vie-fc4-cxe4\/p$/);
+  await expect(page).toHaveURL(/#\/defi\/vie-fc4-cxe4\/p\/jour$/);
+  await expect(page.locator('#page-defi h2')).toContainText('Problème du jour');
   await page.goto('./#/maison');
   // « Parcourir les ouvertures » : « Je découvre ».
   await m.locator('[data-m-decouvrir]').click();
