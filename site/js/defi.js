@@ -113,7 +113,7 @@ export class DefiPage {
       : `<a class="pro-cta acc-mini" href="#/maison">${L('Découvrir BlitzRefute (gratuit) →', 'Discover BlitzRefute (free) →')}</a>`;
     return `<p><strong>✔ ${L(`Bravo : ${esc(fmt(san))} !`, `Well done: ${esc(fmt(san))}!`)}</strong> ${esc(d.texte)}</p>
       <p class="tiny muted">${L('Suite vérifiée par Stockfish (profondeur 18) :', 'Continuation checked by Stockfish (depth 18):')} ${esc(suite)}</p>
-      <div class="actions defi-suite">${suiv ? `<a class="btn-like primary" href="${suiv}" data-defi-suivant>${L('Problème suivant', 'Next puzzle')}</a>` : ''}<a class="btn-like" href="#/maison" data-defi-accueil>${L('Retour à l’Accueil', 'Back to Home')}</a></div>
+      <div class="actions defi-suite">${suiv ? `<a class="btn-like primary" href="${suiv}" data-defi-suivant>${L('Problème suivant', 'Next puzzle')}</a>` : ''}${aChoisi() ? `<a class="btn-like" href="#/maison" data-defi-accueil>${L('Retour à l’Accueil', 'Back to Home')}</a>` : ''}</div>
       <p>${cta}</p>`;
   }
 }
