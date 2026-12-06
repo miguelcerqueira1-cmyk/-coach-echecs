@@ -430,7 +430,7 @@ test('Ma progression : objectif de cote (départ = cote actuelle, avancement), r
   await obj.locator('[data-obj-cible]').fill('1200');
   await obj.locator('[data-obj-fixer]').click();
   await expect(obj).toContainText('Mon objectif · Blitz Lichess');
-  await expect(obj).toContainText('Encore 158 point(s)');
+  await expect(obj).toContainText('Encore 158 points');
   const o = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:objectif-v1')));
   expect(o).toMatchObject({ site: 'lichess', perf: 'blitz', cible: 1200, depart: 1042 });
   // Rappel : activé à 00:00 (donc déjà dû aujourd'hui), pas d'entraînement aujourd'hui → bandeau au chargement suivant.

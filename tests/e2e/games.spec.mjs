@@ -60,8 +60,8 @@ test('Mes parties : import Lichess + Chess.com, sorties du répertoire, analyse 
   await page.goto('./#/parties');
   await page.waitForFunction(() => window.__coach?.engine.state === 'ready', null, { timeout: 60000 });
   await page.click('[data-import]');
-  await expect(page.locator('.games-status')).toContainText('Lichess : 2 partie(s)');
-  await expect(page.locator('.games-status')).toContainText('Chess.com : 1 partie(s)');
+  await expect(page.locator('.games-status')).toContainText('Lichess : 2 parties importées');
+  await expect(page.locator('.games-status')).toContainText('Chess.com : 1 partie importée');
   // Le jeton Lichess est utilisé pour l'export.
   expect(calls.find((c) => c.url.includes('/api/games/user/LeugiMC')).auth).toBe('Bearer lip_test');
   await expect(page.locator('.game-card')).toHaveCount(3);
@@ -84,7 +84,7 @@ test('Mes parties : import Lichess + Chess.com, sorties du répertoire, analyse 
   await page.locator('.moves-annot .m').nth(4).click();
   await expect(page.locator('[data-review-caption]')).toContainText('Avant 3. Fg5');
   // Résultat mis en cache : la vue d’ensemble inclut la partie analysée.
-  await expect(page.locator('.games-summary')).toContainText('Sur 1 partie(s) analysée(s)');
+  await expect(page.locator('.games-summary')).toContainText('Sur 1 partie analysée');
   // Ouvrir sur l'échiquier principal.
   page.once('dialog', (d) => d.accept());
   await page.locator('.game-card').filter({ hasText: 'Adversaire2' }).locator('[data-open]').click();
@@ -101,7 +101,7 @@ test('Mes parties : import Lichess + Chess.com, sorties du répertoire, analyse 
   await page.goto('./#/entrainement');
   await page.click('[data-tuile="entrainer"]');
   const card = page.locator('[data-reelles]');
-  await expect(card).toContainText('sortie(s) de répertoire');
+  await expect(card).toContainText(/sorties? de répertoire/);
   await expect(card).toContainText('contre Adversaire1');
   const first = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:progression-v1')).sorties
     .filter((x) => x.moves && !x.corrige).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0]);
@@ -116,7 +116,7 @@ test('Mes parties : import Lichess + Chess.com, sorties du répertoire, analyse 
   await sq(first.expected[0].slice(0, 2)).click(); await sq(first.expected[0].slice(2, 4)).click();
   await expect(page.locator('#page-entrainement [data-log]')).toContainText('position corrigée');
   await page.click('#page-entrainement [data-quit]');
-  await expect(page.locator('.hub-result')).toContainText('Positions de mes parties : 1 corrigée(s)');
+  await expect(page.locator('.hub-result')).toContainText('Positions de mes parties : 1 corrigée');
   const left = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:progression-v1')).sorties.filter((x) => x.corrige).length);
   expect(left).toBe(1);
   // Apprendre : bilan de mes vraies parties par variante (sortie 2.Cf3 → variante à revoir).
@@ -149,7 +149,7 @@ test('Mes parties : erreur explicite si l’export Lichess est refusé', async (
   await page.goto('./#/parties');
   await page.click('[data-import]');
   await expect(page.locator('.games-status')).toContainText('Se connecter avec Lichess');
-  await expect(page.locator('.games-status')).toContainText('Chess.com : 1 partie(s)');
+  await expect(page.locator('.games-status')).toContainText('Chess.com : 1 partie importée');
 });
 
 // ---------- Vraies API depuis le site publié (CI) ----------

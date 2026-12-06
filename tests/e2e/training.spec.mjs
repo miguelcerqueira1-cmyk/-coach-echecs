@@ -179,7 +179,7 @@ test('Lignes : l’application joue l’adversaire, erreur refusée et expliqué
   await expect(recap).toContainText('✘ 1 ratée');
   await expect(recap).toContainText('meilleure série 7');
   await recap.locator('[data-review]').click();
-  await expect(page.locator('#page-entrainement [data-head]')).toContainText('Révision ciblée — encore 1 position(s)');
+  await expect(page.locator('#page-entrainement [data-head]')).toContainText('Révision ciblée — encore 1 position');
   await ours(page, 'h2h3');
   await expect(bubble).toContainText('Ici, on joue c4');
   await page.click('#page-entrainement [data-continue]');
@@ -204,7 +204,7 @@ test('Drill anti-trash : punition réussie dans le temps, puis ratée avec la so
   for (const u of ['g5f6', 'd1b3', 'b3b7']) await ours(page, u);
   await expect(page.locator('#page-entrainement [data-feedback]')).toContainText('+1 point');
   await page.click('[data-continue]');
-  await expect(page.locator('.hub-result')).toContainText('1 / 1 punition(s) réussie(s)');
+  await expect(page.locator('.hub-result')).toContainText('1 / 1 punition réussie');
   // Deuxième essai : mauvais coup → solution complète.
   await cliquerDash(page, '[data-dash-trash="gd-echange"]');
   await expect(log).toContainText('L’adversaire joue', { timeout: 10000 });
@@ -276,7 +276,7 @@ test('Leçon simple : on joue la ligne tout de suite (3 choix, l’appli joue l�
   const fin = page.locator('[data-ecran-bravo]');
   await expect(fin).toContainText('Leçon terminée !');
   await expect(fin).toContainText('Tu sais maintenant jouer « Variante orthodoxe');
-  await expect(fin).toContainText('8 coup(s) sur 9 du premier coup');
+  await expect(fin).toContainText('8 coups sur 9 du premier coup');
   await expect(fin.locator('[data-bravo-retenir]')).toContainText('Le piège à éviter');
   await expect(fin.locator('[data-bravo-suite]')).toContainText('Ta prochaine étape');
   const prog = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:progression-v1')));
@@ -290,7 +290,7 @@ test('Leçon simple : on joue la ligne tout de suite (3 choix, l’appli joue l�
   await expect(fin.locator('[data-bravo-suite]')).not.toContainText('Apprendre :');
   await fin.locator('[data-bravo-cours]').click();
   await expect(page.locator('.course-item', { hasText: 'Variante orthodoxe' })).toContainText('Leçon suivie');
-  await expect(page.locator('[data-etoiles-lecon="gd-orthodoxe"]')).toHaveAttribute('aria-label', '3 étoile(s) sur 3');
+  await expect(page.locator('[data-etoiles-lecon="gd-orthodoxe"]')).toHaveAttribute('aria-label', '3 étoiles sur 3');
 });
 
 test('Leçon détaillée (« En savoir plus ») : nom officiel à chaque étape, à retenir, piège joué coup par coup, puis rejouer la leçon', async ({ page }) => {
@@ -555,7 +555,7 @@ test('Finales essentielles : jouer contre Stockfish, indice, verdict, progressio
   await page.evaluate(() => localStorage.setItem('coach-echecs:finales-v1', JSON.stringify({ dame: { ok: true, sansIndice: true, essais: 1 } })));
   await page.evaluate(() => localStorage.setItem('coach-echecs:finales-v1', JSON.stringify({ dame: { ok: true, sansIndice: true, essais: 1, reussis: ['facile'] } })));
   await page.reload();
-  await expect(page.locator('[data-finales]')).toContainText('1 / 8 réussie(s)');
+  await expect(page.locator('[data-finales]')).toContainText('1 / 8 réussies');
   await expect(page.locator('[data-finale-id="dame"]')).toContainText('⭐');
   await expect(page.locator('[data-finale-id="dame"]')).toContainText('Facile');
 });
@@ -633,7 +633,7 @@ test('Partie contre Stockfish : niveau 1, Stockfish répond, reprise du coup, ab
   page.once('dialog', (d) => d.accept());
   await page.click('#page-entrainement [data-abandon]');
   await expect(st).toContainText('Défaite');
-  await expect(page.locator('#page-entrainement [data-feedback]')).toContainText('0 victoire(s), 0 nulle(s), 1 défaite(s)');
+  await expect(page.locator('#page-entrainement [data-feedback]')).toContainText('0 victoire, 0 nulle, 1 défaite');
   // Le moteur est repassé à pleine force pour le reste de l'appli.
   await page.click('#page-entrainement [data-quit]');
   await expect(page.locator('[data-stockfish]')).toContainText('niv. 1 : 0-0-1');
@@ -800,7 +800,7 @@ test('Parcours débutant : proposé en haut, étape « Pièce en prise » (5 pro
   await page.reload();
   const card = page.locator('.train-hub > [data-parcours]');
   await expect(card).toBeVisible();
-  await expect(card).toContainText('3 / 9 faite(s)');
+  await expect(card).toContainText('3 / 9 faites');
   await expect(card.locator('[data-parcours-etape="en-prise"]')).toContainText('4 / 5');
   await expect(card.locator('[data-parcours-etape="couloir"]')).toHaveClass(/ferme/);
   await expect(card.locator('[data-parcours-cours="en-prise"]')).toContainText('Valeur des pièces');
@@ -818,7 +818,7 @@ test('Parcours débutant : proposé en haut, étape « Pièce en prise » (5 pro
   await page.click('#page-entrainement [data-quit]');
   const apres = page.locator('.train-hub > [data-parcours]');
   await expect(apres.locator('.hub-result')).toContainText('l’étape suivante est ouverte');
-  await expect(apres).toContainText('4 / 9 faite(s)');
+  await expect(apres).toContainText('4 / 9 faites');
   await expect(apres.locator('[data-parcours-cours="couloir"]')).toContainText('Mat du couloir');
   // Le problème compte aussi pour le classement des problèmes par thème.
   const d = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:problemes-v1')));

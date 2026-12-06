@@ -166,7 +166,7 @@ test('Répertoire : recherche par coup (français ou anglais) et par code ECO', 
   const total = await rows.count();
   // On attend que le filtre soit appliqué (compteur mis à jour), pas seulement des lignes visibles.
   await page.fill('[data-q]', '3...Fg4');
-  await expect(shown).not.toContainText(`${total} fiche(s)`);
+  await expect(shown).not.toContainText(`${total} fiches`);
   const fr = await rows.count();
   expect(fr).toBeGreaterThan(0);
   const ids = await rows.evaluateAll((rs) => rs.map((r) => r.dataset.id));
