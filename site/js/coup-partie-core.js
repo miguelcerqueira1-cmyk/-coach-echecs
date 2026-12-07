@@ -29,7 +29,16 @@ function jouerUci(fen, uci) {
 // etat (facultatif) : score de la position que montre la barre d'avantage ; la phrase « qui a l'avantage » le suit.
 // theorie (facultatif) : résultat de coupDeTheorie() (theorie-core.js) pour ce coup ; s'il est connu de la théorie,
 // une imprécision ou une erreur devient « Coup de théorie » (neutre), avec le coup que Stockfish préfère.
-export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, reponse = null, etat = null, theorie = null }) {
+// voisine (facultatif) : résultat de theorieVoisine() — ce coup serait de la théorie si UN coup précédent était différent ;
+// une phrase le dit (ex. « Avec …e6 au lieu de …c6 (Gambit Dame refusé), Fg5 serait un coup de théorie ; ici, il est moins bon. »).
+export function phraseVoisine(voisine, san) {
+  if (!voisine) return '';
+  const c = (x) => `${voisine.blanc ? '' : '…'}${sanFr(x)}`;
+  return L(`Avec ${c(voisine.alt)} au lieu de ${c(voisine.orig)} (${nomFr(voisine.nom)}), ${san} serait un coup de théorie ; ici, il est moins bon.`,
+    `With ${c(voisine.alt)} instead of ${c(voisine.orig)} (${voisine.nom}), ${san} would be a book move; here it is weaker.`);
+}
+
+export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, reponse = null, etat = null, theorie = null, voisine = null }) {
   const m = jouerUci(fenAvant, uci);
   if (!m) return null;
   const best = jouerUci(fenAvant, meilleur);
@@ -84,7 +93,7 @@ export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, re
     else if (enPrise.length) pourquoi = L(`Après sa réponse ${x}, ${ou(enPrise[0])} est ${'rq'.includes(enPrise[0].type) ? 'attaquée et mal protégée' : 'attaqué et mal protégé'}.`, `After its answer ${x}, ${ou(enPrise[0])} is attacked and poorly protected.`);
     else pourquoi = L(`La meilleure réponse de l’ordinateur : ${x}.`, `The computer’s best answer: ${x}.`);
   }
-  pourquoi = [pourquoi, v.phrase].filter(Boolean).join(' ');
+  pourquoi = [pourquoi, phraseVoisine(voisine, san), v.phrase].filter(Boolean).join(' ');
   const icone = { imprecision: '?!', erreur: '✘', gaffe: '✘✘' }[v.id];
   return { id: v.id, label: `${maj(v.label)} ${icone}`, mark: v.mark, san, pourquoi, mieux: best ? sanFr(best.san) : null };
 }

@@ -61,3 +61,22 @@ test('coup de théorie (retour du 7 déc.) : un coup connu n’est pas une impr�
   assert.equal(coupDeTheorie({ elite: elite(12), fenAvant, fenApres: c.fen(), san: 'Bg5' }).source, 'elite');
   assert.equal(coupDeTheorie({ elite: elite(1), fenAvant, fenApres: c.fen(), san: 'Bg5' }), null);
 });
+
+import { theorieVoisine } from '../../site/js/theorie-core.js';
+
+test('théorie voisine : Fg5 contre la Slave → la bulle cite le Gambit Dame refusé (…e6 au lieu de …c6)', () => {
+  const sans = ['d4', 'd5', 'c4', 'c6', 'Nc3', 'Nf6', 'Bg5'];
+  const qgd = new C2();
+  for (const m of ['d4', 'd5', 'c4', 'e6', 'Nc3', 'Nf6', 'Bg5']) qgd.move(m);
+  const ouv = { eco: { [cle(qgd.fen())]: ['D50', "Queen's Gambit Declined: Modern Variation"] }, pos: {}, err: {} };
+  const vois = theorieVoisine({ ouv, sans });
+  assert.deepEqual({ ply: vois.ply, orig: vois.orig, alt: vois.alt, blanc: vois.blanc }, { ply: 3, orig: 'c6', alt: 'e6', blanc: false });
+  const c = new C2();
+  for (const m of sans.slice(0, -1)) c.move(m);
+  const v = expliquerCoup({ fenAvant: c.fen(), uci: 'c1g5', avant: { type: 'cp', value: 35 }, apres: { type: 'cp', value: -37 }, meilleur: 'e2e3', reponse: 'd5c4', voisine: vois });
+  assert.equal(v.id, 'imprecision');
+  assert.match(v.pourquoi, /Avec …e6 au lieu de …c6 \(Gambit Dame refusé : .+\), Fg5 serait un coup de théorie ; ici, il est moins bon\./);
+  // Déjà de la théorie, ou rien de voisin : pas de phrase.
+  assert.equal(theorieVoisine({ ouv, sans: ['d4', 'd5', 'c4', 'e6', 'Nc3', 'Nf6', 'Bg5'] }), null);
+  assert.equal(theorieVoisine({ ouv: { eco: {}, pos: {}, err: {} }, sans }), null);
+});

@@ -8,7 +8,7 @@ import { niveauSF, nomSimple, NIVEAUX_SIMPLES, finDePartie, pourMoi, lire, ecrir
 import { langue, pl } from './i18n.js';
 import { noter as noterSuivi } from './progres-core.js';
 import { expliquerCoup, bilanCoups } from './coup-partie-core.js';
-import { coupDeTheorie } from './theorie-core.js';
+import { coupDeTheorie, theorieVoisine } from './theorie-core.js';
 import { chargerOuvertures, ouverturesPretes } from './ouverture.js';
 import { loadElite } from './elite.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -190,6 +190,12 @@ export class StockfishGameRunner {
       const m = new Chess(args.fenAvant).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
       const theorie = coupDeTheorie({ ouv: ouverturesPretes(), elite: this.elite, fenAvant: args.fenAvant, fenApres: fen, san: m.san });
       if (theorie) { args = { ...args, theorie }; v = expliquerCoup(args) || v; }
+      else {
+        // Pas de la théorie ici, mais dans une ligne voisine (un seul coup précédent différent) : on le dit.
+        const hist = this.chess.history({ verbose: true });
+        const voisine = theorieVoisine({ ouv: ouverturesPretes(), sans: hist.map((x) => x.san), startFen: hist[0]?.before });
+        if (voisine) { args = { ...args, voisine }; v = expliquerCoup(args) || v; }
+      }
     }
     // Après la réponse de l'ordinateur (2 demi-coups plus loin), la barre est recalculée : la bulle suivra.
     this.dernierJuge = v ? { args, id: v.id, plyApres: this.chess.history().length + 1 } : null;

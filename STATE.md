@@ -92,6 +92,8 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   « Coup de théorie » (theorie-core.js) : un coup connu (base ECO, fiches, Élite ≥ 10 parties et ≥ 5 %) n'est plus
   une imprécision ni une erreur (une gaffe reste une gaffe) ; partie contre l'ordinateur et Moteur. Explication d'une
   prise : « … et aucune de tes pièces ne peut le reprendre tout de suite ». Mes parties : pas encore la théorie.
+  « Théorie voisine » (theorieVoisine) : coup théorique si UN coup précédent différait (adversaire d'abord) → phrase
+  « Avec …e6 au lieu de …c6 (Gambit Dame refusé…), Fg5 serait un coup de théorie ; ici, il est moins bon. »
 - **Relecture des textes terminée** (`chess-pedagogy`, 6 déc.) : partie contre l'ordinateur, la réponse
   adverse est décrite (ce qu'elle prend / attaque, reprise possible ou non : faits chess.js) ; tournures simplifiées
   d'explain-free et hints ; lexique « mots simples » +15 mots (aile Dame, rupture, paire de Fous, pion isolé…), appliqué

@@ -37,7 +37,8 @@ import { RepertoirePage } from './repertoire-page.js';
 import { chargerOuvertures, ouverturesPretes, etatOuverture, ligneOuvertureHtml, numero } from './ouverture.js';
 import { nomFr } from './lesson-core.js';
 import { verdictCoup } from './verdict-core.js';
-import { coupDeTheorie } from './theorie-core.js';
+import { coupDeTheorie, theorieVoisine } from './theorie-core.js';
+import { phraseVoisine } from './coup-partie-core.js';
 import { loadElite } from './elite.js';
 import { demanderEntrainement } from './demande-entrainement.js';
 import { YouTubeClient } from './youtube.js';
@@ -821,6 +822,9 @@ function renderVerdict(adv) {
         ? L(`joué ${t.parties} fois par des joueurs de très haut niveau depuis cette position`, `played ${t.parties} times by top-level players from this position`)
         : nom ? L(`il figure dans la théorie (${nom})`, `it is part of opening theory (${nom})`) : L('il figure dans les lignes d’ouverture de l’appli', 'it is part of the app’s opening lines');
       v = { id: 'theorie', label: L('Coup de théorie', 'Book move'), mark: '', phrase: L(`Coup connu : ${src}. Stockfish préfère ${sanFr(cj.meilleurSan)}, mais ton coup se joue.`, `A known move: ${src}. Stockfish prefers ${sanFr(cj.meilleurSan)}, but your move is playable.`) };
+    }    else {
+      const voisine = theorieVoisine({ ouv: ouverturesPretes(), sans: Array.from({ length: cj.ply }, (_, i) => g.verboseMove(i)?.san), startFen: g.startFen });
+      if (voisine) v = { ...v, phrase: [phraseVoisine(voisine, sanFr(cj.san)), v.phrase].filter(Boolean).join(' ') };
     }
   }
   // Pendant le calcul du coup suivant, l'encadré garde sa place (invisible) : la page ne saute pas.

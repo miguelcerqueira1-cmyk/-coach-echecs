@@ -30,3 +30,40 @@ export function coupDeTheorie({ ouv = null, elite = null, fenAvant, fenApres, sa
   }
   return null;
 }
+
+// « Théorie voisine » (retour du 7 déc.) : le coup joué n'est pas de la théorie ici, mais il l'est dans une ligne
+// presque identique, où UN seul coup précédent diffère (ex. Slave 3…c6 au lieu du Gambit Dame refusé 3…e6 : 4.Fg5).
+// Recherche locale dans la base ECO : on remplace un des coups précédents par chaque autre coup légal, on rejoue la
+// suite, et la position après le coup doit être une position nommée de la base (et pas une erreur connue).
+// sans : coups SAN joués depuis startFen, le dernier étant le coup jugé. Limité aux 20 premiers demi-coups.
+// Renvoie { ply, orig, alt, nom, eco } (ply = indice du coup remplacé) ou null.
+import { Chess } from '../vendor/chess.js';
+
+export function theorieVoisine({ ouv, sans, startFen = undefined }) {
+  if (!ouv?.eco || !sans?.length || sans.length > 20) return null;
+  const n = sans.length - 1;
+  const depart = new Chess(startFen);
+  const fens = [depart.fen()];
+  for (const s of sans) { try { depart.move(s); } catch { return null; } fens.push(depart.fen()); }
+  const kf = cle(fens.at(-1));
+  if (ouv.eco[kf] || ouv.pos?.[kf]) return null; // déjà de la théorie : rien à dire
+  // D'abord les coups de l'ADVERSAIRE (« ici, avec …c6 »), puis les miens ; du plus récent au plus ancien.
+  const ordre = [];
+  for (let i = n - 1; i >= 0; i -= 2) ordre.push(i);
+  for (let i = n - 2; i >= 0; i -= 2) ordre.push(i);
+  for (const i of ordre) {
+    const c0 = new Chess(fens[i]);
+    for (const alt of c0.moves()) {
+      if (alt === sans[i]) continue;
+      const c = new Chess(fens[i]);
+      c.move(alt);
+      let ok = true;
+      for (let j = i + 1; j <= n && ok; j++) { try { c.move(sans[j]); } catch { ok = false; } }
+      if (!ok) continue;
+      const k = cle(c.fen());
+      const e = ouv.eco[k];
+      if (e && !ouv.err?.[k]) return { ply: i, orig: sans[i], alt, nom: e[1], eco: e[0], blanc: fens[i].split(' ')[1] === 'w' };
+    }
+  }
+  return null;
+}
