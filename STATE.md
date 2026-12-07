@@ -89,6 +89,9 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   `classify(avant, après, camp)`). Partie contre l'ordinateur : un coup jugé faible est re-vérifié par deux calculs
   de 0,9 s depuis la position d'avant (libre / `searchmoves` du coup joué, engine.js). Moteur : si le coup joué était
   parmi les candidats du calcul d'avant, il est jugé sur ce score.
+  « Coup de théorie » (theorie-core.js) : un coup connu (base ECO, fiches, Élite ≥ 10 parties et ≥ 5 %) n'est plus
+  une imprécision ni une erreur (une gaffe reste une gaffe) ; partie contre l'ordinateur et Moteur. Explication d'une
+  prise : « … et aucune de tes pièces ne peut le reprendre tout de suite ». Mes parties : pas encore la théorie.
 - **Relecture des textes terminée** (`chess-pedagogy`, 6 déc.) : partie contre l'ordinateur, la réponse
   adverse est décrite (ce qu'elle prend / attaque, reprise possible ou non : faits chess.js) ; tournures simplifiées
   d'explain-free et hints ; lexique « mots simples » +15 mots (aile Dame, rupture, paire de Fous, pion isolé…), appliqué

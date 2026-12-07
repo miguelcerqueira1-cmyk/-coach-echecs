@@ -8,6 +8,9 @@ import { niveauSF, nomSimple, NIVEAUX_SIMPLES, finDePartie, pourMoi, lire, ecrir
 import { langue, pl } from './i18n.js';
 import { noter as noterSuivi } from './progres-core.js';
 import { expliquerCoup, bilanCoups } from './coup-partie-core.js';
+import { coupDeTheorie } from './theorie-core.js';
+import { chargerOuvertures, ouverturesPretes } from './ouverture.js';
+import { loadElite } from './elite.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -30,6 +33,10 @@ export class StockfishGameRunner {
     this.onDone = onDone;
     this.onAnalyse = onAnalyse;
     this.alive = true;
+    // Théorie d'ouverture (base ECO, fiches, données Élite) : chargées en arrière-plan, pour ne pas présenter un
+    // coup connu comme une imprécision. Absentes (hors connexion…) : rien de cassé, le verdict reste celui du moteur.
+    chargerOuvertures();
+    loadElite().then((r) => { this.elite = r?.status === 'ok' ? r.data : null; }).catch(() => { this.elite = null; });
     this.layout();
     this.demarrer();
   }
@@ -129,7 +136,7 @@ export class StockfishGameRunner {
   montrerCoup(v) {
     const box = this.$('[data-sf-coup]');
     if (!box) return;
-    box.className = `coup-verdict sf-coup${v ? ` cv-${v.id === 'meilleur' ? 'bon' : v.id} cv-${v.id}` : ' hidden'}`;
+    box.className = `coup-verdict sf-coup${v ? ` cv-${['meilleur', 'theorie'].includes(v.id) ? 'bon' : v.id} cv-${v.id}` : ' hidden'}`;
     if (!v) { box.innerHTML = ''; return; }
     box.innerHTML = `<p class="cv-t"><b>${esc(v.label)}</b> <span class="cv-coup">${esc(v.san)}${esc(v.mark || '')}</span></p>`
       + (v.pourquoi ? `<p class="cv-p">${esc(v.pourquoi)}</p>` : '')
@@ -178,6 +185,11 @@ export class StockfishGameRunner {
         args = { fenAvant: ev.fen, uci, avant: sb, apres: sj, meilleur: rb.bestmove || ev.best, reponse: rep };
         v = expliquerCoup(args) || v;
       }
+    }
+    if (v && ['imprecision', 'erreur'].includes(v.id)) {
+      const m = new Chess(args.fenAvant).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+      const theorie = coupDeTheorie({ ouv: ouverturesPretes(), elite: this.elite, fenAvant: args.fenAvant, fenApres: fen, san: m.san });
+      if (theorie) { args = { ...args, theorie }; v = expliquerCoup(args) || v; }
     }
     // Après la réponse de l'ordinateur (2 demi-coups plus loin), la barre est recalculée : la bulle suivra.
     this.dernierJuge = v ? { args, id: v.id, plyApres: this.chess.history().length + 1 } : null;
@@ -303,11 +315,12 @@ export class StockfishGameRunner {
     const part = [
       b.meilleur && L(`★ ${b.meilleur} meilleur${b.meilleur > 1 ? 's' : ''} coup${b.meilleur > 1 ? 's' : ''}`, `★ ${b.meilleur} best move${b.meilleur > 1 ? 's' : ''}`),
       b.bon && L(`✔ ${b.bon} bon${b.bon > 1 ? 's' : ''} coup${b.bon > 1 ? 's' : ''}`, `✔ ${b.bon} good move${b.bon > 1 ? 's' : ''}`),
+      b.theorie && L(`📖 ${b.theorie} coup${b.theorie > 1 ? 's' : ''} de théorie`, `📖 ${b.theorie} book move${b.theorie > 1 ? 's' : ''}`),
       b.imprecision && L(`?! ${b.imprecision} imprécision${b.imprecision > 1 ? 's' : ''}`, `?! ${b.imprecision} inaccurac${b.imprecision > 1 ? 'ies' : 'y'}`),
       b.erreur && L(`✘ ${b.erreur} erreur${b.erreur > 1 ? 's' : ''}`, `✘ ${b.erreur} mistake${b.erreur > 1 ? 's' : ''}`),
       b.gaffe && L(`✘✘ ${b.gaffe} gaffe${b.gaffe > 1 ? 's' : ''}`, `✘✘ ${b.gaffe} blunder${b.gaffe > 1 ? 's' : ''}`),
     ].filter(Boolean);
-    const fautes = notes.filter((x) => !['meilleur', 'bon'].includes(x.id));
+    const fautes = notes.filter((x) => !['meilleur', 'bon', 'theorie'].includes(x.id));
     const liste = fautes.map((x) => `<li><span class="cv-coup">${esc(x.n)}. ${esc(x.san)}</span> — <b>${esc(x.label)}</b>${x.pourquoi ? ` ${esc(x.pourquoi)}` : ''}${x.mieux ? ` ${L('Mieux :', 'Better:')} <span class="cv-coup">${esc(x.mieux)}</span>` : ''}</li>`).join('');
     return `<div class="sf-bilan" data-sf-bilan>
       <p><strong>${L('Tes coups :', 'Your moves:')}</strong> ${part.map(esc).join(' · ')}</p>

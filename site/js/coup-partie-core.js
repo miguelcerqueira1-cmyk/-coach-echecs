@@ -7,6 +7,7 @@ import { Chess } from '../vendor/chess.js';
 import { verdictCoup } from './verdict-core.js';
 import { raisonsDuCoup, cibles, piecesEnDanger } from './explain-free.js';
 import { sanFr } from './analysis.js';
+import { nomFr } from './lesson-core.js';
 import { langue } from './i18n.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
@@ -26,7 +27,9 @@ function jouerUci(fen, uci) {
  * @returns {{ id: 'meilleur'|'bon'|'imprecision'|'erreur'|'gaffe', label, mark, san, pourquoi, mieux } | null}
  */
 // etat (facultatif) : score de la position que montre la barre d'avantage ; la phrase « qui a l'avantage » le suit.
-export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, reponse = null, etat = null }) {
+// theorie (facultatif) : résultat de coupDeTheorie() (theorie-core.js) pour ce coup ; s'il est connu de la théorie,
+// une imprécision ou une erreur devient « Coup de théorie » (neutre), avec le coup que Stockfish préfère.
+export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, reponse = null, etat = null, theorie = null }) {
   const m = jouerUci(fenAvant, uci);
   if (!m) return null;
   const best = jouerUci(fenAvant, meilleur);
@@ -41,6 +44,17 @@ export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, re
       label: estMeilleur ? L('Meilleur coup ★', 'Best move ★') : L('Bon coup ✔', 'Good move ✔'),
       mark: '', san,
       pourquoi: r.length ? L(`Ton coup ${r[0]}.`, `Your move ${r[0]}.`) : '',
+      mieux: null,
+    };
+  }
+  if (theorie && ['imprecision', 'erreur'].includes(v.id)) {
+    const nom = theorie.nom ? nomFr(theorie.nom) : '';
+    const src = theorie.source === 'elite'
+      ? L(`joué ${theorie.parties} fois par des joueurs de très haut niveau depuis cette position`, `played ${theorie.parties} times by top-level players from this position`)
+      : nom ? L(`il figure dans la théorie (${nom})`, `it is part of opening theory (${nom})`) : L('il figure dans les lignes d’ouverture de l’appli', 'it is part of the app’s opening lines');
+    return {
+      id: 'theorie', label: L('Coup de théorie', 'Book move'), mark: '', san,
+      pourquoi: L(`Coup connu : ${src}. Stockfish préfère ${best ? sanFr(best.san) : 'un autre coup'}, mais ton coup se joue.`, `A known move: ${src}. Stockfish prefers ${best ? sanFr(best.san) : 'another move'}, but your move is playable.`),
       mieux: null,
     };
   }
@@ -61,9 +75,10 @@ export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, re
     if (rep.san.endsWith('#')) pourquoi = L(`L’ordinateur peut faire échec et mat : ${x}.`, `The computer can checkmate: ${x}.`);
     else if (rep.captured) {
       const reprise = apresRep.attackers(rep.to, m.color).length > 0;
+      const la = 'rq'.includes(rep.captured);
       pourquoi = reprise
         ? L(`L’ordinateur peut répondre ${x} et prendre ${ART()[rep.captured]} en ${rep.to}.`, `The computer can answer ${x} and take ${ART()[rep.captured]} on ${rep.to}.`)
-        : L(`L’ordinateur peut répondre ${x} et prendre ${ART()[rep.captured]} en ${rep.to}, sans que tu puisses reprendre.`, `The computer can answer ${x} and take ${ART()[rep.captured]} on ${rep.to}, and you cannot take back.`);
+        : L(`L’ordinateur peut répondre ${x} : il prend ${ART()[rep.captured]} en ${rep.to}, et aucune de tes pièces ne peut ${la ? 'la' : 'le'} reprendre tout de suite.`, `The computer can answer ${x}: it takes ${ART()[rep.captured]} on ${rep.to}, and none of your pieces can take back right away.`);
     } else if (rep.san.endsWith('+')) pourquoi = L(`L’ordinateur peut répondre ${x}, avec échec.`, `The computer can answer ${x}, with check.`);
     else if (visees.length) pourquoi = L(`L’ordinateur peut répondre ${x}, qui attaque ${ou(visees[0])}.`, `The computer can answer ${x}, attacking ${ou(visees[0])}.`);
     else if (enPrise.length) pourquoi = L(`Après sa réponse ${x}, ${ou(enPrise[0])} est ${'rq'.includes(enPrise[0].type) ? 'attaquée et mal protégée' : 'attaqué et mal protégé'}.`, `After its answer ${x}, ${ou(enPrise[0])} is attacked and poorly protected.`);
@@ -74,9 +89,9 @@ export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, re
   return { id: v.id, label: `${maj(v.label)} ${icone}`, mark: v.mark, san, pourquoi, mieux: best ? sanFr(best.san) : null };
 }
 
-// Bilan de la partie : nombre de coups par catégorie (meilleur, bon, imprécision, erreur, gaffe).
+// Bilan de la partie : nombre de coups par catégorie (meilleur, bon, théorie, imprécision, erreur, gaffe).
 export function bilanCoups(notes) {
-  const b = { meilleur: 0, bon: 0, imprecision: 0, erreur: 0, gaffe: 0 };
+  const b = { meilleur: 0, bon: 0, theorie: 0, imprecision: 0, erreur: 0, gaffe: 0 };
   for (const n of notes || []) if (n && b[n.id] != null) b[n.id]++;
   return b;
 }

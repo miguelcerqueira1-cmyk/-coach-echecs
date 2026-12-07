@@ -34,8 +34,11 @@ import { ProgressionPage } from './progression-page.js';
 import { explicationGratuite, renderExplication, menaceSerieuse } from './explain-free.js';
 import { indicesNiveau1, indiceNiveau2 } from './hints.js';
 import { RepertoirePage } from './repertoire-page.js';
-import { chargerOuvertures, etatOuverture, ligneOuvertureHtml, numero } from './ouverture.js';
+import { chargerOuvertures, ouverturesPretes, etatOuverture, ligneOuvertureHtml, numero } from './ouverture.js';
+import { nomFr } from './lesson-core.js';
 import { verdictCoup } from './verdict-core.js';
+import { coupDeTheorie } from './theorie-core.js';
+import { loadElite } from './elite.js';
 import { demanderEntrainement } from './demande-entrainement.js';
 import { YouTubeClient } from './youtube.js';
 import { THEMES, BOARDS, applyAppearance } from './theme.js';
@@ -74,6 +77,7 @@ const coach = new Coach({
   getCode: () => store.getAccessCode(),
 });
 
+let eliteTheorie = null; // données Élite pour reconnaître les coups de théorie (verdict du Moteur)
 const lichess = new LichessClient({
   getToken: () => store.getLichessToken(),
   // Relais Cloudflare (jeton Lichess côté serveur) si l'API le propose et que le code est saisi.
@@ -807,16 +811,27 @@ function renderVerdict(adv) {
   // Si mon coup faisait partie des coups candidats du calcul d'avant (même recherche que le meilleur coup), on le
   // juge sur ce score-là : comparaison plus juste que deux calculs séparés. La phrase suit la barre (apres).
   const juge = cj?.candidat && apres && apres.type !== 'mate' ? cj.candidat : apres;
-  const v = apres && verdictCoup({ avant: cj.avant, apres: juge, joueur: cj.joueur, joue: cj.lan, meilleur: cj.meilleurLan, lang: langue(), etat: juge === apres ? null : apres });
+  let v = apres && verdictCoup({ avant: cj.avant, apres: juge, joueur: cj.joueur, joue: cj.lan, meilleur: cj.meilleurLan, lang: langue(), etat: juge === apres ? null : apres });
+  // Coup connu de la théorie (base ECO, fiches, données Élite) : « Coup de théorie » au lieu d'imprécision / erreur.
+  if (v && ['imprecision', 'erreur'].includes(v.id) && cj.ply > 0) {
+    const t = coupDeTheorie({ ouv: ouverturesPretes(), elite: eliteTheorie, fenAvant: g.fen(cj.ply - 1), fenApres: cj.fen, san: cj.san });
+    if (t) {
+      const nom = t.nom ? nomFr(t.nom) : '';
+      const src = t.source === 'elite'
+        ? L(`joué ${t.parties} fois par des joueurs de très haut niveau depuis cette position`, `played ${t.parties} times by top-level players from this position`)
+        : nom ? L(`il figure dans la théorie (${nom})`, `it is part of opening theory (${nom})`) : L('il figure dans les lignes d’ouverture de l’appli', 'it is part of the app’s opening lines');
+      v = { id: 'theorie', label: L('Coup de théorie', 'Book move'), mark: '', phrase: L(`Coup connu : ${src}. Stockfish préfère ${sanFr(cj.meilleurSan)}, mais ton coup se joue.`, `A known move: ${src}. Stockfish prefers ${sanFr(cj.meilleurSan)}, but your move is playable.`) };
+    }
+  }
   // Pendant le calcul du coup suivant, l'encadré garde sa place (invisible) : la page ne saute pas.
   const enCalcul = !v && cj && !state.variante && state.viewPly === null && cj.gameId === g.id && cj.ply === g.ply && a.status === 'computing';
   if (enCalcul && box.innerHTML && !box.classList.contains('hidden')) { box.classList.add('cv-attente'); return; }
   if (!v) { box.classList.add('hidden'); box.innerHTML = ''; return; }
   const no = numero(cj.ply, g.startFen);
-  box.className = `coup-verdict cv-${v.id}`;
+  box.className = `coup-verdict cv-${v.id === 'theorie' ? 'bon' : v.id} cv-${v.id}`;
   box.innerHTML = `<p class="cv-t"><b>${esc(v.label)}</b> <span class="cv-coup">${esc(no + sanFr(cj.san))}${v.mark || ''}</span></p>`
     + (v.phrase ? `<p class="cv-p">${esc(v.phrase)}</p>` : '')
-    + (v.id !== 'bon' ? `<p class="cv-m">${L('Mieux : ', 'Better: ')}<span class="cv-coup">${esc(no + sanFr(cj.meilleurSan))}</span></p>` : '');
+    + (!['bon', 'theorie'].includes(v.id) ? `<p class="cv-m">${L('Mieux : ', 'Better: ')}<span class="cv-coup">${esc(no + sanFr(cj.meilleurSan))}</span></p>` : '');
 }
 
 function renderMini() {
@@ -1444,6 +1459,7 @@ function bindUi() {
     ev.target.closest('.ouv-nom')?.classList.toggle('plein');
   });
   chargerOuvertures().then(() => renderOpening());
+  loadElite().then((r) => { eliteTheorie = r?.status === 'ok' ? r.data : null; }).catch(() => {});
   window.addEventListener('ouvrir-fiche', (ev) => ouvrirFicheRepertoire(ev.detail));
   $('btn-auto').onclick = () => (autoplay.running ? stopAutoplay(L('Suite automatique arrêtée.', 'Automatic continuation stopped.')) : startAutoplay());
   $('btn-export').onclick = openExport;
