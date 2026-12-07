@@ -157,8 +157,28 @@ export class StockfishGameRunner {
     } catch { r = null; }
     if (!this.alive || jeton !== this.jeton || this.chess.fen() !== fen || !r || r.cancelled) return;
     const apres = whitePovScore(r.info?.score, fen.split(' ')[1]);
-    const args = { fenAvant: ev.fen, uci, avant: ev.score, apres, meilleur: ev.best, reponse: r.bestmove };
-    const v = apres ? expliquerCoup(args) : null;
+    let args = { fenAvant: ev.fen, uci, avant: ev.score, apres, meilleur: ev.best, reponse: r.bestmove };
+    let v = apres ? expliquerCoup(args) : null;
+    // Coup jugé faible par les calculs courts : on vérifie avant de le dire. Deux calculs plus longs depuis la
+    // position d'avant, l'un libre (meilleur coup), l'autre limité à mon coup (searchmoves) : mêmes conditions,
+    // scores comparables. Évite les « Erreur » dus au bruit d'un calcul trop court (échanges, reprises).
+    if (v && !['meilleur', 'bon'].includes(v.id) && this.engine?.state === 'ready') {
+      const tok = (k) => ({ gameId: 'partie-sf-juge', branchId: String(jeton), revision: this.chess.history().length, ply: k });
+      let rb = null, rj = null;
+      try {
+        rb = await this.engine.analyze({ position: `position fen ${ev.fen}`, movetime: 900, token: tok(1) });
+        if (this.alive && jeton === this.jeton && rb && !rb.cancelled) rj = await this.engine.analyze({ position: `position fen ${ev.fen}`, movetime: 900, searchmoves: uci, token: tok(2) });
+      } catch { rb = rj = null; }
+      if (!this.alive || jeton !== this.jeton || this.chess.fen() !== fen) return;
+      const tour = ev.fen.split(' ')[1];
+      const sb = rb && !rb.cancelled ? whitePovScore(rb.info?.score, tour) : null;
+      const sj = rj && !rj.cancelled ? whitePovScore(rj.info?.score, tour) : null;
+      if (sb && sj) {
+        const rep = rj.info?.pv?.[0] === uci && rj.info.pv[1] ? rj.info.pv[1] : r.bestmove;
+        args = { fenAvant: ev.fen, uci, avant: sb, apres: sj, meilleur: rb.bestmove || ev.best, reponse: rep };
+        v = expliquerCoup(args) || v;
+      }
+    }
     // Après la réponse de l'ordinateur (2 demi-coups plus loin), la barre est recalculée : la bulle suivra.
     this.dernierJuge = v ? { args, id: v.id, plyApres: this.chess.history().length + 1 } : null;
     if (v) this.notes.push({ ...v, ply: this.chess.history().length - 1, n: Math.floor((this.chess.history().length - 1) / 2) + 1 });

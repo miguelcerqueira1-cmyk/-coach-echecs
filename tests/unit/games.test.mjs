@@ -86,10 +86,11 @@ test('conversions et seuils', () => {
   assert.equal(whiteCp({ type: 'cp', value: 50 }, 'b'), -50);
   assert.equal(whiteCp({ type: 'mate', value: 3 }, 'w'), 1000);
   assert.equal(whiteCp({ type: 'mate', value: 0 }, 'w'), -1000);
-  assert.equal(classify(40), null);
-  assert.equal(classify(60).id, 'imprecision');
-  assert.equal(classify(150).id, 'erreur');
-  assert.equal(classify(400).id, 'gaffe');
+  assert.equal(classify(30, -10, 'w'), null);
+  assert.equal(classify(30, -50, 'w').id, 'imprecision');
+  assert.equal(classify(30, -150, 'w').id, 'erreur');
+  assert.equal(classify(30, -400, 'w').id, 'gaffe');
+  assert.equal(classify(-600, -350, 'b').id, 'imprecision', 'reste gagnant : jamais plus qu’une imprécision');
 });
 
 import { rapport, motifs, lineSan, lineText, pourVous } from '../../site/js/games-core.js';

@@ -408,7 +408,7 @@ function playMove(input, source) {
   }
   notationMsg(source === 'notation' ? L(`Coup joué : ${sanFr(mv.san)}`, `Move played: ${sanFr(mv.san)}`) : '');
   // Verdict du coup (bon coup / imprécision / erreur) : évaluation avant gardée, comparée au calcul suivant.
-  state.coupJoue = advice ? { gameId: g.id, ply: g.ply, fen: g.fen(g.ply), avant: advice.scoreWhite, joueur: mv.color, san: mv.san, lan: mv.lan, meilleurLan: advice.best.lan, meilleurSan: advice.best.san } : null;
+  state.coupJoue = advice ? { gameId: g.id, ply: g.ply, fen: g.fen(g.ply), avant: advice.scoreWhite, joueur: mv.color, san: mv.san, lan: mv.lan, meilleurLan: advice.best.lan, meilleurSan: advice.best.san, candidat: advice.candidates?.find((c) => c.move.lan === mv.lan)?.scoreWhite || null } : null;
   // Comparaison avec ce que le moteur avait calculé pour cette position précise.
   state.deviation = null;
   if (before.wasPlayer) {
@@ -804,7 +804,10 @@ function renderVerdict(adv) {
     if (a.status === 'over') apres = g.status().reason === 'mat' ? { type: 'mate', value: 0 } : { type: 'cp', value: 0 };
     else if (adv) apres = adv.scoreWhite;
   }
-  const v = apres && verdictCoup({ avant: cj.avant, apres, joueur: cj.joueur, joue: cj.lan, meilleur: cj.meilleurLan, lang: langue() });
+  // Si mon coup faisait partie des coups candidats du calcul d'avant (même recherche que le meilleur coup), on le
+  // juge sur ce score-là : comparaison plus juste que deux calculs séparés. La phrase suit la barre (apres).
+  const juge = cj?.candidat && apres && apres.type !== 'mate' ? cj.candidat : apres;
+  const v = apres && verdictCoup({ avant: cj.avant, apres: juge, joueur: cj.joueur, joue: cj.lan, meilleur: cj.meilleurLan, lang: langue(), etat: juge === apres ? null : apres });
   // Pendant le calcul du coup suivant, l'encadré garde sa place (invisible) : la page ne saute pas.
   const enCalcul = !v && cj && !state.variante && state.viewPly === null && cj.gameId === g.id && cj.ply === g.ply && a.status === 'computing';
   if (enCalcul && box.innerHTML && !box.classList.contains('hidden')) { box.classList.add('cv-attente'); return; }

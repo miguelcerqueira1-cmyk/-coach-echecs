@@ -209,10 +209,12 @@ export class Engine {
   // multipv : nombre de meilleurs coups calculés en parallèle (1 à 5) ; le temps total ne change pas.
   // force : null (pleine force, par défaut) | { skill: 0–20 } | { elo: 1320–3190 } — seulement pour
   // la partie contre Stockfish ; chaque calcul repasse à pleine force sauf demande contraire.
-  analyze({ position, movetime, token, onInfo, multipv = 1, force = null }) {
+  // searchmoves (facultatif) : limite le calcul à ces coups (UCI, séparés par des espaces) — sert à juger un coup
+  // joué avec la même recherche que le meilleur coup (scores comparables).
+  analyze({ position, movetime, token, onInfo, multipv = 1, force = null, searchmoves = null }) {
     if (this.state !== 'ready') return Promise.reject(new Error('Moteur indisponible'));
     return new Promise((resolve, reject) => {
-      const job = { position, movetime, token, onInfo, force, multipv: Math.min(5, Math.max(1, multipv | 0)), lines: [], byDepth: [], resolve, reject, cancelled: false };
+      const job = { position, movetime, token, onInfo, force, searchmoves, multipv: Math.min(5, Math.max(1, multipv | 0)), lines: [], byDepth: [], resolve, reject, cancelled: false };
       if (this.pending) this.pending.resolve({ cancelled: true, token: this.pending.token });
       this.pending = job;
       if (this.current) {
@@ -248,7 +250,7 @@ export class Engine {
     }
     this._send(job.position);
     job.started = performance.now();
-    this._send(`go movetime ${job.movetime}`);
+    this._send(`go movetime ${job.movetime}${job.searchmoves ? ` searchmoves ${job.searchmoves}` : ''}`);
     // Si le moteur ne rend pas de « bestmove », on le déclare en panne au lieu d'inventer un conseil.
     // Page en arrière-plan (téléphone verrouillé, autre appli) : le navigateur suspend le moteur ;
     // on attend le retour au lieu de le déclarer en panne.

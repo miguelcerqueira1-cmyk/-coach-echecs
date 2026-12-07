@@ -5,6 +5,7 @@ import { Chess } from '../vendor/chess.js';
 import { START_FEN } from './lines.js';
 import { buildTree, key } from './training-core.js';
 import { piecesEnDanger } from './explain-free.js';
+import { classer } from './verdict-core.js';
 import { sanFr } from './analysis.js';
 import { langue, pl } from './i18n.js';
 import { REPERTOIRES, couleurDe } from '../data/repertoires/meta.js';
@@ -372,12 +373,12 @@ export function whiteCp(score, turn) {
   return turn === 'w' ? v : -v;
 }
 
-export const CLASSES = [
-  { min: 300, id: 'gaffe', label: L('Gaffe', 'Blunder'), mark: '??' },
-  { min: 120, id: 'erreur', label: L('Erreur', 'Mistake'), mark: '?' },
-  { min: 50, id: 'imprecision', label: L('Imprécision', 'Inaccuracy'), mark: '?!' },
-];
-export const classify = (loss) => CLASSES.find((c) => loss >= c.min) || null;
+// Classement d'un coup : même jugement que l'écran Moteur et la partie contre l'ordinateur (verdict-core.js,
+// perte de chances de gain ; jamais plus qu'une imprécision quand on reste nettement gagnant).
+export function classify(cpBefore, cpAfter, mover) {
+  const c = classer(cpBefore, cpAfter, mover);
+  return c ? { id: c.id, label: L(c.fr, c.en), mark: c.mark } : null;
+}
 
 function phase(fen, ply) {
   if (ply < 20) return 'ouverture';
@@ -403,7 +404,7 @@ export function analyseGame(game, evals) {
     if (e0.best && e0.best !== mv.lan) {
       try { bestSan = new Chess(fenBefore).move({ from: e0.best.slice(0, 2), to: e0.best.slice(2, 4), promotion: e0.best[4] }).san; } catch { /* ignoré */ }
     }
-    const cls = bestSan ? classify(loss) : null; // si le coup joué est le meilleur, pas de faute
+    const cls = bestSan ? classify(e0.cp, e1.cp, mv.color) : null; // si le coup joué est le meilleur, pas de faute
     plies.push({
       i, san: mv.san, uci: mv.lan, mover: mv.color, fenBefore, fenAfter: c.fen(), cpBefore: e0.cp, cpAfter: e1.cp,
       loss: bestSan ? loss : 0, bestSan, bestUci: bestSan ? e0.best : null, cls, phase: phase(fenBefore, i),

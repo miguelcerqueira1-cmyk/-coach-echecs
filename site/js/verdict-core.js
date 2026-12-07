@@ -1,13 +1,39 @@
 // Verdict du dernier coup joué (écran Moteur, maquette https://claude.ai/artifact/NuAVDj9YdkxSrHiraqvzTM) :
 // bon coup / imprécision / erreur / gaffe, et en une phrase qui prend l'avantage. Tout vient des deux
 // évaluations Stockfish (position avant et après le coup) ; aucun chiffre dans la phrase.
-// Seuils identiques au bilan de « Mes parties » (games-core.js : CLASSES).
+// Même jugement pour le bilan de « Mes parties » (games-core.js utilise classer()).
+//
+// Jugement (revu le 7 déc., retour « une simple prise / un échange marqué Erreur alors que j'ai l'avantage ») :
+// on ne mesure plus la perte en centipions bruts, mais en CHANCES DE GAIN (courbe logistique de l'évaluation,
+// formule publique utilisée par Lichess pour ses analyses ; seuils un peu plus indulgents, calés pour qu'à égalité
+// on retrouve à peu près les anciens repères : imprécision ≈ 0,6 pion, erreur ≈ 1,4 pion, gaffe ≈ 2,8 pions). Perdre 1,5 pion d'évaluation compte beaucoup à
+// égalité, presque rien quand on est déjà largement gagnant ou perdant.
+// Garde-fou : un joueur qui reste nettement gagnant (≥ +3 avant ET après) n'a jamais plus qu'une imprécision.
 
 export const SEUILS = [
-  { min: 300, id: 'gaffe', fr: 'Gaffe', en: 'Blunder', mark: '??' },
-  { min: 120, id: 'erreur', fr: 'Erreur', en: 'Mistake', mark: '?' },
-  { min: 50, id: 'imprecision', fr: 'Imprécision', en: 'Inaccuracy', mark: '?!' },
+  { min: 0.45, id: 'gaffe', fr: 'Gaffe', en: 'Blunder', mark: '??' },
+  { min: 0.25, id: 'erreur', fr: 'Erreur', en: 'Mistake', mark: '?' },
+  { min: 0.12, id: 'imprecision', fr: 'Imprécision', en: 'Inaccuracy', mark: '?!' },
 ];
+const GAGNANT = 300; // centipions : « gagnant » sur la barre d'avantage (palier 3)
+
+// Chances de gain du point de vue d'un camp, de −1 (perdu) à +1 (gagné), d'après l'évaluation en centipions.
+export function chances(cp) { return 2 / (1 + Math.exp(-0.00368208 * cp)) - 1; }
+
+/**
+ * Classe un coup d'après les évaluations (centipions, point de vue des Blancs, mats bornés à ±1000) avant et après.
+ * @returns {{ id, fr, en, mark, perte } | null} null = pas de faute.
+ */
+export function classer(avantBlancs, apresBlancs, joueur) {
+  if (avantBlancs == null || apresBlancs == null) return null;
+  const sg = joueur === 'w' ? 1 : -1;
+  const p0 = sg * avantBlancs, p1 = sg * apresBlancs;
+  const perte = Math.max(0, chances(p0) - chances(p1));
+  let s = SEUILS.find((x) => perte >= x.min);
+  if (!s) return null;
+  if (p0 >= GAGNANT && p1 >= GAGNANT) s = SEUILS[2];
+  return { ...s, perte };
+}
 
 // Score (point de vue des Blancs) → centipions bornés ; un mat compte ±1000.
 export function cpBlancs(s) {
@@ -39,8 +65,7 @@ export function verdictCoup({ avant, apres, joueur, joue, meilleur = null, lang 
   const en = lang === 'en';
   const signe = joueur === 'w' ? 1 : -1;
   const v1 = apres.type === 'mate' && apres.value === 0 ? signe * 1000 : a1; // mat donné : rien de mieux
-  const perte = meilleur && meilleur !== joue ? Math.max(0, signe * (a0 - v1)) : 0;
-  const s = SEUILS.find((x) => perte >= x.min);
+  const s = meilleur && meilleur !== joue ? classer(a0, v1, joueur) : null;
   if (!s) return { id: 'bon', label: en ? 'Good move' : 'Bon coup', mark: '', phrase: '', mieux: null };
 
   const autre = joueur === 'w' ? 'b' : 'w';

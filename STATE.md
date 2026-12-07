@@ -83,6 +83,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   ≤ 460 px slogan masqué, ≤ 400 px logo masqué) ; routine à plat (filets, seul « À faire maintenant » a un fond) ;
   « Ta semaine » à plat ; coordonnées d'échiquier plus grandes et grasses ; boutons courts (« C’est parti »,
   « Leçon détaillée », « Activer le rappel », « Ma progression »).
+- **Jugement des coups revu (7 déc.)** — retour : « Erreur » affichée sur un simple échange alors qu'on a l'avantage.
+  verdict-core.js `classer()` : perte mesurée en chances de gain (courbe logistique, seuils 0,12 / 0,25 / 0,45),
+  jamais plus qu'une imprécision si l'on reste ≥ +3 avant et après ; même jugement dans Mes parties (games-core
+  `classify(avant, après, camp)`). Partie contre l'ordinateur : un coup jugé faible est re-vérifié par deux calculs
+  de 0,9 s depuis la position d'avant (libre / `searchmoves` du coup joué, engine.js). Moteur : si le coup joué était
+  parmi les candidats du calcul d'avant, il est jugé sur ce score.
 - **Relecture des textes terminée** (`chess-pedagogy`, 6 déc.) : partie contre l'ordinateur, la réponse
   adverse est décrite (ce qu'elle prend / attaque, reprise possible ou non : faits chess.js) ; tournures simplifiées
   d'explain-free et hints ; lexique « mots simples » +15 mots (aile Dame, rupture, paire de Fous, pion isolé…), appliqué
