@@ -5,7 +5,7 @@ mémoire de conversation : ne garder ici que l'état actuel, les décisions enco
 Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va dans `docs/STATE-historique.md`
 (historique complet jusqu'au 2026-12-03, à lire seulement pour retrouver une date, une raison ou un détail technique).
 
-## Où on en est (2026-12-06)
+## Où on en est (2026-12-09)
 
 - **Tout est sur `main` et en ligne** (dernier chantier publié : « partie contre l'ordinateur ludique », 2026-12-05).
   Tests locaux : 230 unitaires + 125 e2e au vert. Seul échec connu du déploiement : le contrôle du site publié
@@ -94,6 +94,14 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   prise : « … et aucune de tes pièces ne peut le reprendre tout de suite ». Mes parties : pas encore la théorie.
   « Théorie voisine » (theorieVoisine) : coup théorique si UN coup précédent différait (adversaire d'abord) → phrase
   « Avec …e6 au lieu de …c6 (Gambit Dame refusé…), Fg5 serait un coup de théorie ; ici, il est moins bon. »
+- **Accueil vitrine (9 déc.)** — maquette validée https://claude.ai/artifact/2L6xwAoxBqAm6wEJqvY6oC : pour un nouveau
+  visiteur (aucune ouverture choisie), `#/maison` affiche une page vitrine (`MaisonPage.showVitrine`) : « Gagne tes
+  parties en blitz et en rapide. », « Commencer gratuitement », piège de Légal joué tout seul sur l'échiquier de
+  l'appli (`vitrine-core.js`, contrôlé par tests/unit/vitrine.test.mjs), chiffres réels (lignes lues dans
+  repertoire.json), 3 étapes, 3 atouts, Gratuit / Pro (prix lu dans `LEGAL.prix` = 29 €, confirmé le 9 déc.), appel
+  final. Joueur avec ouvertures choisies : l'accueil « Ta prochaine étape » inchangé. Suite du plan « site vendable » :
+  ordinateur aussi beau que le téléphone, Apprendre désencombré, états vides engageants, textes moins techniques,
+  vraie page boutique (lien « Tout comparer » → fenêtre Pro en attendant le lien de paiement).
 - **Relecture des textes terminée** (`chess-pedagogy`, 6 déc.) : partie contre l'ordinateur, la réponse
   adverse est décrite (ce qu'elle prend / attaque, reprise possible ou non : faits chess.js) ; tournures simplifiées
   d'explain-free et hints ; lexique « mots simples » +15 mots (aile Dame, rupture, paire de Fous, pion isolé…), appliqué

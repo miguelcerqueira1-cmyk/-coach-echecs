@@ -1,0 +1,45 @@
+// Page vitrine (nouveaux visiteurs) : le piège de Légal joué tout seul sur l'échiquier de l'accueil.
+// Ligne tirée de la fiche `ita-legal` (site/data/repertoires/italienne.js) ; chaque position est contrôlée par
+// tests/unit/vitrine.test.mjs (coups légaux avec chess.js, mat final). Rien n'est calculé ici.
+
+// Départ : position après 5.h3 (1.e4 e5 2.Cf3 Cc6 3.Fc4 d6 4.Cc3 Fg4 5.h3).
+export const LIGNE_LEGAL = 'e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Bxd1 Bxf7+ Ke7 Nd5';
+
+// ton : 'bon' (coup juste), 'faute' (coup fautif), 'neutre' (coup forcé).
+export const PIEGE_VITRINE = [
+  { fen: 'r2qkbnr/ppp2ppp/2np4/4p3/2B1P1b1/2N2N1P/PPPP1PP1/R1BQK2R', de: 'h2', vers: 'h3', fr: '5.h3', en: '5.h3', ton: 'bon',
+    texteFr: 'Les Blancs questionnent le Fou qui cloue le Cavalier.', texteEn: 'White questions the bishop pinning the knight.' },
+  { fen: 'r2qkbnr/ppp2ppp/2np4/4p2b/2B1P3/2N2N1P/PPPP1PP1/R1BQK2R', de: 'g4', vers: 'h5', fr: '5…Fh5 ?', en: '5…Bh5?', ton: 'faute',
+    texteFr: 'Le Fou garde le clouage… mais ce clouage n’est pas absolu.', texteEn: 'The bishop keeps the pin… but the pin is not absolute.' },
+  { fen: 'r2qkbnr/ppp2ppp/2np4/4N2b/2B1P3/2N4P/PPPP1PP1/R1BQK2R', de: 'f3', vers: 'e5', fr: '6.Cxe5 !', en: '6.Nxe5!', ton: 'bon',
+    texteFr: 'Le Cavalier saute et « offre » la Dame.', texteEn: 'The knight jumps and “offers” the queen.' },
+  { fen: 'r2qkbnr/ppp2ppp/2np4/4N3/2B1P3/2N4P/PPPP1PP1/R1BbK2R', de: 'h5', vers: 'd1', fr: '6…Fxd1 ??', en: '6…Bxd1??', ton: 'faute',
+    texteFr: 'Les Noirs prennent la Dame. C’est perdu.', texteEn: 'Black takes the queen. It’s lost.' },
+  { fen: 'r2qkbnr/ppp2Bpp/2np4/4N3/4P3/2N4P/PPPP1PP1/R1BbK2R', de: 'c4', vers: 'f7', fr: '7.Fxf7+', en: '7.Bxf7+', ton: 'bon',
+    texteFr: 'Échec : le Roi n’a qu’une case.', texteEn: 'Check: the king has only one square.' },
+  { fen: 'r2q1bnr/ppp1kBpp/2np4/4N3/4P3/2N4P/PPPP1PP1/R1BbK2R', de: 'e8', vers: 'e7', fr: '7…Re7', en: '7…Ke7', ton: 'neutre',
+    texteFr: 'Coup forcé.', texteEn: 'Forced.' },
+  { fen: 'r2q1bnr/ppp1kBpp/2np4/3NN3/4P3/7P/PPPP1PP1/R1BbK2R', de: 'c3', vers: 'd5', fr: '8.Cd5#', en: '8.Nd5#', ton: 'bon',
+    texteFr: 'Mat : trois pièces légères suffisent, la Dame n’était qu’un appât.', texteEn: 'Checkmate: three minor pieces are enough, the queen was just bait.' },
+];
+
+// 64 cases (a8 → h1) : { nom, clair, piece ('wN'…) ou '', rang (chiffre sur la colonne a), col (lettre sur la rangée 1) }.
+export function positionDe(fen) {
+  const cases = [];
+  fen.split(' ')[0].split('/').forEach((ligne, r) => {
+    let f = 0;
+    for (const ch of ligne) {
+      if (/\d/.test(ch)) {
+        for (let k = 0; k < Number(ch); k++) cases.push(caseDe(r, f++, ''));
+      } else {
+        cases.push(caseDe(r, f++, (ch === ch.toUpperCase() ? 'w' : 'b') + ch.toUpperCase()));
+      }
+    }
+  });
+  return cases;
+}
+
+function caseDe(r, f, piece) {
+  const col = 'abcdefgh'[f];
+  return { nom: col + (8 - r), clair: (r + f) % 2 === 0, piece, rang: f === 0 ? String(8 - r) : '', col: r === 7 ? col : '' };
+}

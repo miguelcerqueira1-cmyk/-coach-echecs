@@ -529,17 +529,31 @@ test('première visite : choisir l’anglais sur l’accueil ne compte pas comme
   await page.goto('./#/decouvrir');
   await page.click('#btn-langue');
   await page.goto('./#/maison');
-  await expect(page.locator('#page-maison [data-m-commencer]')).toHaveText('Start');
+  await expect(page.locator('#page-maison [data-m-commencer]')).toHaveText('Start for free');
+  await expect(page.locator('#page-maison .vt-titre')).toHaveText('Win your blitz and rapid games.');
+  await expect(page.locator('#page-maison .vt-pro .vt-offre-tete strong')).toHaveText('€29');
   expect(await page.evaluate(() => localStorage.getItem('coach-echecs:mon-repertoire'))).toBeNull();
 });
 
-test('Accueil : en-tête, encadré « Mes ouvertures », 4 boutons crème et leurs destinations, panier → boutique', async ({ page }) => {
+test('Accueil nouveau visiteur (vitrine) : en-tête, promesse, piège joué tout seul, offres, destinations, panier → boutique', async ({ page }) => {
   await setup(page);
   await page.goto('./');
   const m = page.locator('#page-maison');
   await expect(m.locator('.m-nom')).toHaveText('BlitzRefute');
   await expect(m.locator('.m-slogan')).toHaveText('Ouvertures & pièges · Blitz et Rapide');
-  await expect(m.locator('.m-bouton')).toHaveText(['Commencer', 'Parcourir les ouverturesJoue un coup : l’appli te dit son nom', 'Jouer contre l’ordinateur', 'Le problème du jour']);
+  await expect(m.locator('.vt-titre')).toHaveText('Gagne tes parties en blitz et en rapide.');
+  await expect(m.locator('[data-m-commencer]')).toHaveText('Commencer gratuitement');
+  // Le piège de Légal : échiquier de l'appli (64 cases), un coup après l'autre jusqu'au mat.
+  await expect(m.locator('[data-vt-grille] .sq')).toHaveCount(64);
+  await expect(m.locator('[data-vt-san]')).toHaveText('5.h3');
+  await expect(m.locator('[data-vt-san]')).toHaveText('6.Cxe5 !', { timeout: 8000 });
+  await expect(m.locator('[data-vt-lignes]')).toHaveText(/^\d{3,}$/);
+  await expect(m.locator('.vt-pro .vt-offre-tete strong')).toHaveText('29 €');
+  await expect(m.locator('.vt-offre').first()).toContainText('15 par jour');
+  // « Passer à Pro » : la boutique.
+  await m.locator('.vt-pro .vt-offre-btn').click();
+  await expect(page.locator('#dlg-pro')).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(m.locator('[data-m-ouvertures]')).toHaveCount(0);
   // Panier : la boutique (fenêtre Pro) avec le tableau des forfaits déplié et le tarif.
   await m.locator('[data-m-panier]').click();
