@@ -177,7 +177,7 @@ async function init() {
   setSupportEmail(state.config.supportEmail);
   bindPaywall();
   renderPlan();
-  $('btn-pro').addEventListener('click', () => openPaywall());
+  $('btn-pro').addEventListener('click', () => openPaywall({ boutique: true }));
   $('btn-aide').addEventListener('click', () => window.dispatchEvent(new CustomEvent('ouvrir-aide')));
   // « Voir plus » du conseil : le choix (ouvert / fermé) suit d'un conseil à l'autre.
   $('advice').addEventListener('toggle', (ev) => { if (ev.target.matches?.('[data-voir-plus]')) voirPlusOuvert = ev.target.open; }, true);

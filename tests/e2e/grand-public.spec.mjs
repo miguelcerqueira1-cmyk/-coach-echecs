@@ -556,7 +556,7 @@ test('Accueil nouveau visiteur (vitrine) : en-tête, promesse, piège joué tout
   await page.keyboard.press('Escape');
   await expect(m.locator('[data-m-ouvertures]')).toHaveCount(0);
   // Panier : la boutique (fenêtre Pro) avec le tableau des forfaits déplié et le tarif.
-  await m.locator('[data-m-panier]').click();
+  await page.locator('#page-maison [data-m-panier]:visible, #btn-pro:visible').first().click(); // téléphone : en-tête de l’Accueil ; ordinateur : bandeau du haut
   const dlg = page.locator('#dlg-pro');
   await expect(dlg).toBeVisible();
   await expect(dlg.locator('[data-pro-comparatif]')).toHaveAttribute('open', '');

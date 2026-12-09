@@ -84,7 +84,7 @@ test('formule gratuite : comparatif Gratuit / Pro dans la fenêtre Pro et aperç
 test('accueil : le panier ouvre la boutique (comparatif Gratuit / Pro)', async ({ page }) => {
   await setup(page);
   await page.goto('./#/maison');
-  await page.click('#page-maison [data-m-panier]');
+  await page.locator('#page-maison [data-m-panier]:visible, #btn-pro:visible').first().click();
   await expect(page.locator('#dlg-pro .pro-compare')).toContainText('Partie contre Stockfish');
   await expect(page.locator('#dlg-pro')).toContainText('accès à vie');
 });

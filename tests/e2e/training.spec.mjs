@@ -881,7 +881,7 @@ test('Lichess injoignable : pas d’échiquier vide, message clair, réessayer e
 test('Aide : « ? » de l’Accueil → « Bien démarrer », « Y aller » ouvre le bon écran ; aussi depuis Profil', async ({ page }) => {
   await setup(page, { prefs: { rep: 'gd', source: 'fiches' } });
   await page.goto('./#/maison');
-  await page.click('#page-maison [data-m-aide]');
+  await page.locator('#page-maison [data-m-aide]:visible, #btn-aide:visible').first().click();
   const dlg = page.locator('#dlg-aide');
   await expect(dlg).toBeVisible();
   await expect(dlg).toContainText('Bien démarrer');
