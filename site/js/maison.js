@@ -12,7 +12,18 @@ import { transitionEchiquier } from './transitions.js';
 import { REPERTOIRES } from '../data/repertoires/meta.js';
 import { LEGAL } from '../data/legal.js';
 import { LIMITES } from './quota-core.js';
-import { PIEGE_VITRINE, positionDe } from './vitrine-core.js';
+import { PIEGE_VITRINE, positionDe, finDeLigne } from './vitrine-core.js';
+import { bilanSemaine, lire as lireSuivi } from './progres-core.js';
+import { charger as chargerRoutine } from './routine-core.js';
+import { sanFr } from './analysis.js';
+import { pl } from './i18n.js';
+
+// Échiquier de l'appli en petit (classes .board / .sq / .piece / .coord) ; `span` pour pouvoir le mettre dans un bouton.
+function plateauHtml(fen, { de = '', vers = '', tag = 'span' } = {}) {
+  return positionDe(fen).map((c) => `<${tag} class="sq ${c.clair ? 'light' : 'dark'}${de === c.nom || vers === c.nom ? ' last' : ''}">${
+    c.rang ? `<span class="coord rank">${c.rang}</span>` : ''}${c.col ? `<span class="coord file">${c.col}</span>` : ''}${
+    c.piece ? `<span class="piece" style="background-image:url(./pieces/${c.piece}.svg)"></span>` : ''}</${tag}>`).join('');
+}
 
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -53,12 +64,12 @@ export class MaisonPage {
       <div class="m-feuille"><span class="m-sur" aria-hidden="true">${L('Que veux-tu faire ?', 'What do you want to do?')}</span><nav class="m-boutons" aria-label="${L('Que veux-tu faire ?', 'What do you want to do?')}">
         ${aChoisi()
     // Ouvertures déjà choisies : le bouton principal devient « Ta prochaine étape » (une seule action, qui change toute seule).
-    ? `<button type="button" class="m-bouton m-principal m-suite" data-m-commencer data-m-suite><span class="m-suite-txt"><span class="m-suite-sur">${L('Ta prochaine étape', 'Your next step')}</span><span class="m-suite-titre" data-m-titre>${L('Continuer', 'Continue')}</span><span class="m-suite-sous" data-m-sous></span></span></button>`
+    ? `<button type="button" class="m-bouton m-principal m-suite" data-m-commencer data-m-suite><span class="m-suite-txt"><span class="m-suite-sur">${L('Ta prochaine étape', 'Your next step')}</span><span class="m-suite-titre" data-m-titre>${L('Continuer', 'Continue')}</span><span class="m-suite-sous" data-m-sous></span><span class="m-suite-go" aria-hidden="true">${L('C’est parti', 'Let’s go')}</span></span><span class="m-plateau" data-m-plateau hidden></span></button>`
     : `<button type="button" class="m-bouton m-principal" data-m-commencer>${L('Commencer', 'Start')}</button>`}
         <button type="button" class="m-bouton m-decouvrir" data-m-decouvrir><span class="m-dec-txt"><span class="m-dec-titre">${L('Parcourir les ouvertures', 'Browse the openings')}</span><span class="m-dec-sous">${L('Joue un coup : l’appli te dit son nom', 'Play a move: the app tells you its name')}</span></span></button>
-        <button type="button" class="m-bouton" data-m-jouer>${L('Jouer contre l’ordinateur', 'Play against the computer')}</button>
-        <button type="button" class="m-bouton" data-m-probleme>${L('Le problème du jour', 'Today’s puzzle')}</button>
-      </nav></div>
+        <button type="button" class="m-bouton" data-m-jouer><span class="m-dec-txt"><span class="m-dec-titre">${L('Jouer contre l’ordinateur', 'Play against the computer')}</span><span class="m-dec-sous m-sous-bureau">${L('Un avis après chacun de tes coups', 'Feedback after each of your moves')}</span></span></button>
+        <button type="button" class="m-bouton" data-m-probleme><span class="m-dec-txt"><span class="m-dec-titre">${L('Le problème du jour', 'Today’s puzzle')}</span><span class="m-dec-sous m-sous-bureau">${L('Un nouveau chaque jour', 'A new one every day')}</span></span></button>
+      </nav>${this.semaineHtml()}</div>
     </div>`;
     const q = (s) => this.el.querySelector(s);
     const commencer = this.lier();
@@ -74,9 +85,28 @@ export class MaisonPage {
         if (a.premiersPas) commencer.insertAdjacentHTML('afterend', a.premiersPas);
         // Problème tiré des ouvertures choisies (sinon celui de la Partie viennoise).
         if (a.probleme) this.probleme = a.probleme;
+        // Ordinateur : l'échiquier de la leçon proposée (position au bout de sa ligne), à côté du titre.
+        const fin = finDeLigne(a.ligne);
+        const pl8 = q('[data-m-plateau]');
+        if (fin && pl8) {
+          const coup = `${fin.num}${fin.blanc ? '.' : '…'}${sanFr(fin.san)}`;
+          pl8.innerHTML = `<span class="board m-board"><span class="board-grid">${plateauHtml(fin.fen, fin)}</span></span><span class="m-plateau-coup"><span class="m-plateau-san">${esc(coup)}</span><span>${L('La position où mène la leçon', 'Where the lesson leads')}</span></span>`;
+          pl8.hidden = false;
+        }
         commencer.setAttribute('aria-label', `${L('Ta prochaine étape', 'Your next step')} : ${a.titre}`);
       }).catch(() => { /* titre générique gardé */ });
     }
+  }
+
+  // Ordinateur : « Ta semaine » (mêmes chiffres que Mes progrès, 7 derniers jours) sous les boutons.
+  semaineHtml() {
+    let sem = [];
+    try { sem = bilanSemaine(lireSuivi(), chargerRoutine().jours || {}); } catch { return ''; }
+    const val = (id) => sem.find((x) => x.id === id)?.v || 0;
+    const n = (id, fr1, frN, en1, enN) => { const v = val(id); return `<span><b>${v}</b> ${L(pl(v, fr1, frN), pl(v, en1, enN))}</span>`; };
+    return `<div class="m-semaine" data-m-semaine><strong>${L('Ta semaine', 'Your week')}</strong>
+      ${n('lec', 'leçon', 'leçons', 'lesson', 'lessons')}${n('pb', 'problème', 'problèmes', 'puzzle', 'puzzles')}${n('jours', 'jour actif', 'jours actifs', 'active day', 'active days')}
+      <a href="#/progression">${L('Mes progrès', 'My progress')} →</a></div>`;
   }
 
   // Boutons communs aux deux accueils ; renvoie le bouton « Commencer ».

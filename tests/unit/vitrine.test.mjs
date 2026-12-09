@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Chess } from '../../site/vendor/chess.js';
-import { PIEGE_VITRINE, LIGNE_LEGAL, positionDe } from '../../site/js/vitrine-core.js';
+import { PIEGE_VITRINE, LIGNE_LEGAL, positionDe, finDeLigne } from '../../site/js/vitrine-core.js';
 
 test('vitrine : le piège de Légal suit la fiche ita-legal, coups légaux, mat à la fin', () => {
   const fiche = readFileSync(new URL('../../site/data/repertoires/italienne.js', import.meta.url), 'utf8');
@@ -31,4 +31,13 @@ test('vitrine : positionDe donne 64 cases, coordonnées sur la colonne a et la r
   assert.equal(p[63].col, 'h');
   assert.equal(p.filter((c) => c.rang).length, 8);
   assert.equal(p.find((c) => c.nom === 'g4').piece, 'bB');
+});
+
+test('accueil ordinateur : finDeLigne donne la position et le dernier coup d’une fiche', () => {
+  const f = finDeLigne('1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4');
+  assert.equal(f.fen.split(' ')[0], 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2BPP3/2P2N2/PP3PPP/RNBQK2R');
+  assert.deepEqual([f.de, f.vers, f.san, f.num, f.blanc], ['d2', 'd4', 'd4', 5, true]);
+  assert.equal(finDeLigne('1. e4 e5 2. Ke2?!').san, 'Ke2');
+  assert.equal(finDeLigne(''), null);
+  assert.equal(finDeLigne('1. e4 Qh4'), null);
 });

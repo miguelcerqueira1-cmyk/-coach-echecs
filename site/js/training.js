@@ -252,7 +252,7 @@ export class TrainingPage {
       const b = rs.bloc;
       const e = b.action === 'theorie' ? this.premiereLecon() : null;
       const titre = e ? L(`${b.titre} : ${nomLecon(e)}`, `${b.titre}: ${nomLecon(e)}`) : b.titre;
-      return { routine: b.id, label: titre, titre, sous: L(`Ma routine du jour · ${rs.n} sur ${rs.total} · ${b.min} min`, `My daily routine · ${rs.n} of ${rs.total} · ${b.min} min`), run: () => this.lancerBlocRoutine(b.id) };
+      return { routine: b.id, fiche: e, label: titre, titre, sous: L(`Ma routine du jour · ${rs.n} sur ${rs.total} · ${b.min} min`, `My daily routine · ${rs.n} of ${rs.total} · ${b.min} min`), run: () => this.lancerBlocRoutine(b.id) };
     }
     // Premiers pas (nouveau joueur, sans routine) : le pas en cours.
     const dm = this.demarrageEtat();
@@ -261,7 +261,7 @@ export class TrainingPage {
       const sousPas = L(`Tes premiers pas · ${n} sur ${PAS_DEMARRAGE.length}`, `Your first steps · ${n} of ${PAS_DEMARRAGE.length}`);
       if (dm.cur.lecons) {
         const e = this.premiereLecon();
-        if (e) return { label: `${dm.cur.titre} : ${nomLecon(e)}`, titre: nomLecon(e), sous: `${sousPas} · ${dm.cur.titre}`, run: () => this.openLesson(e.id) };
+        if (e) return { label: `${dm.cur.titre} : ${nomLecon(e)}`, titre: nomLecon(e), sous: `${sousPas} · ${dm.cur.titre}`, fiche: e, run: () => this.openLesson(e.id) };
       } else if (dm.cur.id === 'partie') {
         const e = this.derniereApprise() || this.premiereLecon();
         return { label: dm.cur.titre, titre: L('Une partie contre l’ordinateur', 'A game against the computer'), sous: `${sousPas} · ${L(`départ : ${e?.nom || ''}`, `start: ${e?.nom || ''}`)}`, run: () => this.jouerOuverture(e, { premiersPas: true }) };
@@ -273,7 +273,7 @@ export class TrainingPage {
     // Nouveau venu (aucune leçon encore) : la 1re leçon de son ouverture (le test de départ reste dans « Plus »).
     if (!Object.keys(p.cours || {}).length) {
       const e = this.premiereLecon();
-      if (e) return { label: L(`Ta première leçon : ${nomLecon(e)}`, `Your first lesson: ${nomLecon(e)}`), titre: nomLecon(e), sous: L(`Ta première leçon · ${REPERTOIRES[e.rep]?.titre || ''}`, `Your first lesson · ${REPERTOIRES[e.rep]?.titre || ''}`), run: () => this.openLesson(e.id) };
+      if (e) return { label: L(`Ta première leçon : ${nomLecon(e)}`, `Your first lesson: ${nomLecon(e)}`), titre: nomLecon(e), sous: L(`Ta première leçon · ${REPERTOIRES[e.rep]?.titre || ''}`, `Your first lesson · ${REPERTOIRES[e.rep]?.titre || ''}`), fiche: e, run: () => this.openLesson(e.id) };
     }
     if (pro && reelles.length) {
       return { label: L(`Corriger ${reelles.length} ${pl(reelles.length, 'position', 'positions')} de mes parties`, `Fix ${reelles.length} ${pl(reelles.length, 'position', 'positions')} from my games`),
@@ -288,7 +288,7 @@ export class TrainingPage {
     }
     {
       const e = this.premiereLecon();
-      if (e) return { label: L(`Apprendre : ${nomLecon(e)}`, `Learn: ${nomLecon(e)}`), titre: nomLecon(e), sous: L(`Leçon · ${REPERTOIRES[e.rep]?.titre || ''}`, `Lesson · ${REPERTOIRES[e.rep]?.titre || ''}`), run: () => this.openLesson(e.id) };
+      if (e) return { label: L(`Apprendre : ${nomLecon(e)}`, `Learn: ${nomLecon(e)}`), titre: nomLecon(e), sous: L(`Leçon · ${REPERTOIRES[e.rep]?.titre || ''}`, `Lesson · ${REPERTOIRES[e.rep]?.titre || ''}`), fiche: e, run: () => this.openLesson(e.id) };
     }
     if (pro) {
       const ids = pickFiches({ fiches: board.fiches.filter((f) => actifs.includes(f.rep)) }, { n: 3 });
@@ -387,7 +387,7 @@ export class TrainingPage {
     this.progress = loadProgress();
     const a = this.prochaineAction();
     // Une seule « prochaine étape » (2026-12-04) : plus de liste « Tes premiers pas » sous la carte.
-    return { sur: a.sur || '', titre: a.titre || a.label, sous: a.sous || '', probleme: this.problemeDuJour(), premiersPas: '' };
+    return { sur: a.sur || '', titre: a.titre || a.label, sous: a.sous || '', probleme: this.problemeDuJour(), premiersPas: '', ligne: a.fiche?.ligne || '' };
   }
 
   // « Le problème du jour » (Accueil) : une punition vérifiée d'une des ouvertures choisies, qui change chaque

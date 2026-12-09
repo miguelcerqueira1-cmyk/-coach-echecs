@@ -2,6 +2,8 @@
 // Ligne tirée de la fiche `ita-legal` (site/data/repertoires/italienne.js) ; chaque position est contrôlée par
 // tests/unit/vitrine.test.mjs (coups légaux avec chess.js, mat final). Rien n'est calculé ici.
 
+import { Chess } from '../vendor/chess.js';
+
 // Départ : position après 5.h3 (1.e4 e5 2.Cf3 Cc6 3.Fc4 d6 4.Cc3 Fg4 5.h3).
 export const LIGNE_LEGAL = 'e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Bxd1 Bxf7+ Ke7 Nd5';
 
@@ -42,4 +44,19 @@ export function positionDe(fen) {
 function caseDe(r, f, piece) {
   const col = 'abcdefgh'[f];
   return { nom: col + (8 - r), clair: (r + f) % 2 === 0, piece, rang: f === 0 ? String(8 - r) : '', col: r === 7 ? col : '' };
+}
+
+// Accueil ordinateur : position au bout de la ligne d'une fiche (« 1. e4 e5 2. Nf3 … »), avec son dernier coup.
+// Renvoie { fen, de, vers, san, num, blanc } ou null si la ligne est vide ou illisible.
+export function finDeLigne(ligne) {
+  const c = new Chess();
+  let dernier = null;
+  for (const t of String(ligne || '').split(/\s+/)) {
+    const san = t.replace(/^\d+\.+/, '').replace(/[?!]+$/, '');
+    if (!san) continue;
+    try { dernier = c.move(san); } catch { return null; }
+  }
+  if (!dernier) return null;
+  const h = c.history().length;
+  return { fen: c.fen(), de: dernier.from, vers: dernier.to, san: dernier.san, num: Math.ceil(h / 2), blanc: dernier.color === 'w' };
 }

@@ -94,6 +94,13 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   prise : « … et aucune de tes pièces ne peut le reprendre tout de suite ». Mes parties : pas encore la théorie.
   « Théorie voisine » (theorieVoisine) : coup théorique si UN coup précédent différait (adversaire d'abord) → phrase
   « Avec …e6 au lieu de …c6 (Gambit Dame refusé…), Fg5 serait un coup de théorie ; ici, il est moins bon. »
+- **Ordinateur (9 déc.)** — maquette validée https://claude.ai/artifact/7SSjtNgNFt3GEXoMJ5RR8m ; CSS en fin de
+  app.css (bloc « Ordinateur », ≥ 721 px ; téléphone inchangé) : bandeau vert commun sur toutes les pages (logo,
+  onglets, EN ? panier ⚙ ; sur l'Accueil il remplace `.m-entete`), contenu sur 1200 px, blocs sans trait à gauche.
+  Accueil (joueur régulier) : bande « Ta prochaine étape » pleine largeur + échiquier de la position où mène la leçon
+  (`finDeLigne` dans vitrine-core.js, `ligne` exposée par `prochaineEtape`), 3 cartes d'action, bandeau « Ta semaine »
+  (`bilanSemaine`). S'entraîner (≥ 1000 px) : routine à gauche (choix pleins sans bordure), prochaine étape + sections
+  à droite (360 px). Profil (≥ 1000 px) : Mes progrès à gauche, petits blocs à droite. Suite : désencombrer Apprendre.
 - **Accueil vitrine (9 déc.)** — maquette validée https://claude.ai/artifact/2L6xwAoxBqAm6wEJqvY6oC : pour un nouveau
   visiteur (aucune ouverture choisie), `#/maison` affiche une page vitrine (`MaisonPage.showVitrine`) : « Gagne tes
   parties en blitz et en rapide. », « Commencer gratuitement », piège de Légal joué tout seul sur l'échiquier de
