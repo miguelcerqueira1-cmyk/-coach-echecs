@@ -28,6 +28,7 @@ test('formule gratuite : marque, 3 variantes ouvertes, contenu Pro verrouillé, 
   const locked = page.locator('tr[data-id="gd-tarrasch"][data-locked]');
   await expect(locked).toContainText('🔒 Pro');
   await expect(locked.locator('[data-test]')).toHaveCount(0);
+  await locked.locator('[data-choisir]').click();
   await locked.locator('[data-unlock]').click();
   const dlg = page.locator('#dlg-pro');
   await expect(dlg).toBeVisible();

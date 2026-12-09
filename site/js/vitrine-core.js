@@ -60,3 +60,16 @@ export function finDeLigne(ligne) {
   const h = c.history().length;
   return { fen: c.fen(), de: dernier.from, vers: dernier.to, san: dernier.san, num: Math.ceil(h / 2), blanc: dernier.color === 'w' };
 }
+
+// Échiquier en HTML (mêmes classes que board.js : .sq.light/.dark, .last, .coord, .piece) ; `noir` : vu des Noirs.
+export function plateauHtml(fen, { de = '', vers = '', tag = 'span', noir = false } = {}) {
+  const cases = positionDe(fen);
+  if (noir) cases.reverse();
+  return cases.map((c, i) => {
+    const rang = i % 8 === 0 ? c.nom[1] : '';
+    const col = i >= 56 ? c.nom[0] : '';
+    return `<${tag} class="sq ${c.clair ? 'light' : 'dark'}${de === c.nom || vers === c.nom ? ' last' : ''}">${
+      rang ? `<span class="coord rank">${rang}</span>` : ''}${col ? `<span class="coord file">${col}</span>` : ''}${
+      c.piece ? `<span class="piece" style="background-image:url(./pieces/${c.piece}.svg)"></span>` : ''}</${tag}>`;
+  }).join('');
+}

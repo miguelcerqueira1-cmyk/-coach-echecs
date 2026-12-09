@@ -645,16 +645,24 @@ test('réglages simplifiés : l’essentiel en haut, le technique replié dans �
   for (const id of ['#set-budget', '#set-code', '#set-lichess', '#set-youtube']) await expect(page.locator(id)).toBeVisible();
 });
 
-test('téléphone : fiches du Répertoire repliées, détail d’un toucher ; réglage des sons', async ({ page }) => {
+test('téléphone : Apprendre montre la liste, une variante s’ouvre en plein écran d’un toucher ; réglage des sons', async ({ page }) => {
   await setup(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./#/repertoire');
   const row = page.locator('tr[data-id="gd-orthodoxe"]');
+  await expect(row.locator('[data-choisir]')).toBeVisible();
+  await expect(row.locator('[data-entrainer]')).toBeHidden();
+  await row.locator('[data-choisir]').click();
   await expect(row.locator('[data-entrainer]')).toBeVisible();
-  await expect(row.locator('td[data-label="Plan & structure"]')).toBeHidden();
-  await row.locator('[data-deplier]').click();
-  await expect(row.locator('td[data-label="Plan & structure"]')).toBeVisible();
-  await expect(row.locator('[data-deplier]')).toContainText('Replier');
+  await expect(row.locator('[data-panneau="plan"]')).toBeVisible();
+  await expect(row.locator('[data-rf-plateau] .sq')).toHaveCount(64);
+  await expect(page.locator('tr[data-id="gd-echange"]')).toBeHidden(); // plein écran : les autres variantes cachées
+  await row.locator('[data-onglet-btn="chiffres"]').click();
+  await expect(row.locator('[data-panneau="plan"]')).toBeHidden();
+  await expect(row.locator('[data-label="Statistiques"]')).toBeVisible();
+  await row.locator('[data-retour]').click();
+  await expect(row.locator('[data-entrainer]')).toBeHidden();
+  await expect(page.locator('tr[data-id="gd-echange"]')).toBeVisible();
   // Sons : activés par défaut, désactivables.
   await ouvrirReglages(page);
   await expect(page.locator('#set-sons')).toBeChecked();

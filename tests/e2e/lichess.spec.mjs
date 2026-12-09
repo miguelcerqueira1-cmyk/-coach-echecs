@@ -123,14 +123,14 @@ test('navigation entre les pages @smoke : la partie et l’analyse sont conserv�
   expect(moves).toEqual(['e4']);
 });
 
-test('Répertoire : 9 colonnes, filtres rapides, vérification Stockfish, stats niveau + maîtres', async ({ page }) => {
+test('Répertoire : liste + fiche, filtres rapides, vérification Stockfish, stats niveau + maîtres', async ({ page }) => {
   const calls = [];
   await mockLichess(page, { explorerCalls: calls });
   await setup(page);
   await page.goto('./#/repertoire');
   const rows = page.locator('.rep-table tbody tr[data-id]');
   await expect(rows.first()).toBeVisible();
-  await expect(page.locator('.rep-table thead th')).toHaveCount(9);
+  await expect(page.locator('tr.choisie td.rep-fiche')).toBeVisible(); // ordinateur : la 1re fiche affichée à droite
   const nGd = await rows.count();
   expect(nGd).toBeGreaterThan(25);
   await expect(page.locator('.rep-table tbody')).toContainText('D67');
@@ -323,6 +323,8 @@ test('Répertoire : vidéos multilingues sans clé (lien de recherche) et avec c
   await expect(page.locator('tr[data-id="gd-orthodoxe"] [data-curated] > div').nth(1)).toContainText('(Hanging Pawns, EN)');
   await expect(page.locator('tr[data-id="gd-orthodoxe"] [data-curated]')).toContainText('dès 9:20');
   await expect(page.locator('tr[data-id="gd-g5"] [data-curated]')).toHaveCount(0);
+  await page.locator('tr[data-id="gd-orthodoxe"] [data-choisir]').click();
+  await page.locator('tr[data-id="gd-orthodoxe"] [data-onglet-btn="videos"]').click();
   await page.click('[data-videos="gd-orthodoxe"]');
   const dlg = page.locator('[data-video-dlg]');
   await expect(dlg).toContainText('Sélection vérifiée');

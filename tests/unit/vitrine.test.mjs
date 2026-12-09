@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Chess } from '../../site/vendor/chess.js';
-import { PIEGE_VITRINE, LIGNE_LEGAL, positionDe, finDeLigne } from '../../site/js/vitrine-core.js';
+import { PIEGE_VITRINE, LIGNE_LEGAL, positionDe, finDeLigne, plateauHtml } from '../../site/js/vitrine-core.js';
 
 test('vitrine : le piège de Légal suit la fiche ita-legal, coups légaux, mat à la fin', () => {
   const fiche = readFileSync(new URL('../../site/data/repertoires/italienne.js', import.meta.url), 'utf8');
@@ -40,4 +40,19 @@ test('accueil ordinateur : finDeLigne donne la position et le dernier coup d’u
   assert.equal(finDeLigne('1. e4 e5 2. Ke2?!').san, 'Ke2');
   assert.equal(finDeLigne(''), null);
   assert.equal(finDeLigne('1. e4 Qh4'), null);
+});
+
+test('Apprendre : échiquier de la fiche, vu des Blancs ou des Noirs (coordonnées au bon bord)', () => {
+  const fen = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
+  const cases = (h) => h.match(/<span class="sq [^"]*">.*?(?=<span class="sq |$)/g);
+  const blanc = cases(plateauHtml(fen, { de: 'e2', vers: 'e4' }));
+  const noir = cases(plateauHtml(fen, { de: 'e2', vers: 'e4', noir: true }));
+  assert.equal(blanc.length, 64);
+  assert.equal(noir.length, 64);
+  assert.match(blanc[0], /coord rank">8</);
+  assert.match(blanc[0], /bR\.svg/);
+  assert.match(noir[0], /coord rank">1</);
+  assert.match(noir[0], /wR\.svg/);
+  assert.match(noir[63], /coord file">a</);
+  assert.equal(noir.filter((c) => c.includes(' last')).length, 2);
 });

@@ -25,6 +25,7 @@ import { partager, lienDuDefi, texteDuDefi, afficherResultat } from './partage.j
 import { langue, pl } from './i18n.js';
 import { nomFr } from './lesson-core.js';
 import { texteSimple } from './lexique.js';
+import { plateauHtml, finDeLigne } from './vitrine-core.js';
 
 // Phrases en français ou en anglais selon la langue de l'interface.
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -121,15 +122,16 @@ export class RepertoirePage {
     el.addEventListener('click', (ev) => {
       const b = ev.target.closest('[data-unlock]');
       if (b) openPaywall({ reason: b.dataset.unlock });
-      // Téléphone : toucher le nom d'une fiche repliée l'ouvre (comme « Plan, piège… »).
-      const nom = ev.target.closest('tr.replie .rep-name');
-      if (nom) nom.closest('tr').querySelector('[data-deplier]')?.click();
-      const dep = ev.target.closest('[data-deplier]');
-      if (dep) {
-        const tr = dep.closest('tr');
-        const ouvert = tr.classList.toggle('replie') === false;
-        dep.setAttribute('aria-expanded', String(ouvert));
-        dep.textContent = ouvert ? L('▴ Replier', '▴ Collapse') : L('▾ Plan, piège, punition, vidéos…', '▾ Plan, trap, punishment, videos…');
+      // Liste + fiche : choisir une variante, revenir à la liste (téléphone), changer d'onglet.
+      const choix = ev.target.closest('[data-choisir]');
+      if (choix) this.choisir(choix.dataset.choisir);
+      if (ev.target.closest('[data-retour]')) this.fermerFiche();
+      const og = ev.target.closest('[data-onglet-btn]');
+      if (og) {
+        const tr = og.closest('tr');
+        tr.dataset.onglet = og.dataset.ongletBtn;
+        tr.querySelectorAll('[data-onglet-btn]').forEach((b) => b.setAttribute('aria-selected', String(b === og)));
+        this.ajusterHauteur();
       }
       const g = ev.target.closest('[data-groupe-btn]');
       if (g) {
@@ -202,9 +204,7 @@ export class RepertoirePage {
     this.render();
     const tr = this.el.querySelector(`tr[data-id="${CSS.escape(id)}"]`);
     if (!tr) return false;
-    tr.classList.remove('replie');
-    const dep = tr.querySelector('[data-deplier]');
-    if (dep) { dep.setAttribute('aria-expanded', 'true'); dep.textContent = L('▴ Replier', '▴ Collapse'); }
+    this.choisir(id);
     tr.classList.add('surbrillance');
     tr.scrollIntoView({ block: 'start' });
     return true;
@@ -322,11 +322,12 @@ export class RepertoirePage {
     const chip = (attr, val, cur, label, n) => `<button type="button" class="chip" ${attr}="${val}" aria-pressed="${cur === val}">${label}${n != null ? ` <span class="chip-n">${n}</span>` : ''}</button>`;
     const titreVue = (id) => `${couleurDe(id) === 'w' ? '♙' : '♟'} ${REPERTOIRES[id].titre}${/\((Noirs|Blancs|Black|White)\)\s*$/.test(REPERTOIRES[id].titre) ? '' : ` (${camp(couleurDe(id))})`}`;
     // Sur téléphone : l'ouverture dans un menu, et « ⚙ Filtrer et trier » replié (ouvert d'office sur grand écran).
-    const plusOuvert = this.plusOuvert ?? (globalThis.matchMedia?.('(min-width: 721px)').matches ?? true);
+    const plusOuvert = this.plusOuvert ?? false;
     const actifs = [this.badge && { theorie: L('Théorie', 'Theory'), piege: L('Piège Blitz', 'Blitz trap'), loufoque: L('Coup loufoque', 'Odd move') }[this.badge], this.sort && L('trié', 'sorted')].filter(Boolean);
     this.el.innerHTML = `
       ${aChoisi() ? '' : `<p class="card small choix-dabord" data-choix-dabord>${L('👋 Tu vois ici deux ouvertures d’exemple (Gambit Dame, Caro-Kann).', '👋 You are seeing two example openings here (Queen’s Gambit, Caro-Kann).')} <a class="btn-like primary" href="#/ouvertures">${L('Choisir mes ouvertures →', 'Choose my openings →')}</a></p>`}
       <div class="rep-head">
+        <div class="rep-titre"><h1>${L('Apprendre', 'Learn')}</h1><p>${L('Tes ouvertures, variante par variante. Choisis une ligne.', 'Your openings, line by line. Pick a line.')}</p></div>
         <label class="rep-view-select">${L('Ouverture', 'Opening')}
           <select data-view-select>${d.choisis.map((id) => `<option value="${id}" ${this.view === id ? 'selected' : ''}>${esc(titreVue(id))} · ${count((e) => e.rep === id)} ${L('fiches', 'lines')}</option>`).join('')}
             <option value="trash" ${this.view === 'trash' ? 'selected' : ''}>${L('🗑 Anti-trash Blitz · les coups douteux à punir', '🗑 Blitz anti-trash · dubious moves to punish')}</option></select>
@@ -337,12 +338,13 @@ export class RepertoirePage {
             return chip('data-view', id, this.view, `${couleurDe(id) === 'w' ? '♙' : '♟'} ${esc(REPERTOIRES[id].titre)}${/\((Noirs|Blancs|Black|White)\)\s*$/.test(REPERTOIRES[id].titre) ? '' : ` <span class="muted small">(${camp(couleurDe(id))})</span>`}${n ? '' : ` <span class="badge soon-badge">${L('bientôt', 'soon')}</span>`}`, n || null);
           }).join('')}
           ${chip('data-view', 'trash', this.view, L('🗑 Anti-trash Blitz <span class="chip-aide">· les coups douteux à punir</span>', '🗑 Blitz anti-trash <span class="chip-aide">· dubious moves to punish</span>'), count((e) => e.punition || e.piege || e.badge === 'loufoque'))}
+          <a class="rep-changer" href="#/ouvertures">${L('+ Changer mes ouvertures', '+ Change my openings')}</a>
         </div>
         <div class="rep-filters">
           <input type="search" data-q list="rep-joueurs" placeholder="${L('Rechercher : nom, coup (Fg4, Bg4, 2…Fg4), code ECO (B12) ou joueur (Carlsen)', 'Search: name, move (Bg4, 2…Bg4), ECO code (B12) or player (Carlsen)')}" value="${esc(this.query)}">
           <datalist id="rep-joueurs">${datalistHtml(this.joueurs, this.query)}</datalist>
         </div>
-        <details class="rep-plus" data-rep-plus ${plusOuvert ? 'open' : ''}><summary>${L('⚙ Filtrer et trier', '⚙ Filter and sort')}${actifs.length ? ` <span class="chip-aide">· ${esc(actifs.join(' · '))}</span>` : ''}</summary>
+        <details class="rep-plus" data-rep-plus ${plusOuvert ? 'open' : ''}><summary>${L('Trier et filtrer', 'Sort and filter')}${actifs.length ? ` <span class="chip-aide">· ${esc(actifs.join(' · '))}</span>` : ''}</summary>
         <div class="chips" aria-label="${L('Type de ligne', 'Line type')}">
           ${chip('data-badge-chip', '', this.badge, L('Tous types', 'All types'))}
           ${chip('data-badge-chip', 'theorie', this.badge, L('Théorie', 'Theory'))}
@@ -353,6 +355,15 @@ export class RepertoirePage {
           ${this.view === 'trash' ? '' : `<select data-sort aria-label="${L('Classer les variantes', 'Sort the lines')}">
             ${[['', L('Ordre du répertoire', 'Repertoire order')], ['joue-niveau', L('Les plus jouées (mon niveau)', 'Most played (my level)')], ['score-niveau', L('Meilleur score pour moi (mon niveau)', 'Best score for me (my level)')], ['joue-maitres', L('Les plus jouées (maîtres)', 'Most played (masters)')], ['score-maitres', L('Meilleur score pour moi (maîtres)', 'Best score for me (masters)')], ['eval', L('Meilleure évaluation Stockfish', 'Best Stockfish evaluation')]].map(([v, l]) => `<option value="${v}"${this.sort === v ? ' selected' : ''}>${l}</option>`).join('')}
           </select>`}
+        </div>
+        </details>
+        <p class="small muted"><span data-count>${L(`${list.length} ${pl(list.length, 'fiche affichée', 'fiches affichées')}.`, `${list.length} ${pl(list.length, 'line', 'lines')} shown.`)}</span></p>
+      </div>
+      <div data-ranking>${this.rankingHtml(list)}</div>
+      <section id="rep-players">${playersSectionHtml(this.joueurs, this.query, list.length)}</section>
+      <div data-results>${this.resultsHtml(list)}</div>
+      <div class="rep-pied small muted">
+        <details class="rep-sources small muted"><summary>${L('ℹ️ D’où viennent les chiffres ?', 'ℹ️ Where do the figures come from?')}</summary><p>${L(`Statistiques « mon niveau » : ${esc(filt)} (réglable dans « Coup optimal ») ; « maîtres » : joueurs titrés 2200+ FIDE ; « Élite » : parties blitz/rapide des meilleurs joueurs Lichess et Chess.com (fréquences observées, pas une évaluation). Évaluations vérifiées : ${esc(d.moteur.nom)}, profondeur ${d.moteur.profondeur}. Codes ECO et noms : base Lichess chess-openings (CC0) ; il n’existe pas de nomenclature FIDE officielle des variantes.`, `“My level” statistics: ${esc(filt)} (adjustable in “Best move”); “masters”: titled players 2200+ FIDE; “Elite”: blitz/rapid games of the best Lichess and Chess.com players (observed frequencies, not an evaluation). Verified evaluations: ${esc(d.moteur.nom)}, depth ${d.moteur.profondeur}. ECO codes and names: Lichess chess-openings database (CC0); there is no official FIDE nomenclature of variations.`)}</p></details>
           <details class="export-menu"><summary>⤓ ${L('Exporter en PGN', 'Export as PGN')}</summary>
             <div class="export-box">
               ${d.choisis.filter((id) => count((e) => e.rep === id)).map((id) => `<button type="button" data-export="${id}">${esc(REPERTOIRES[id].titre)} (${count((e) => e.rep === id)} ${L('fiches', 'lines')})</button>`).join('')}
@@ -360,19 +371,13 @@ export class RepertoirePage {
               <p class="muted tiny">${L('Lichess : Étude → « + » (nouveau chapitre) → onglet PGN → coller ou importer le fichier (64 chapitres max par étude : un fichier par ouverture). Chess.com : Analyse → Importer PGN. Les punitions et pièges sont inclus en variantes commentées.', 'Lichess: Study → “+” (new chapter) → PGN tab → paste or import the file (64 chapters max per study: one file per opening). Chess.com: Analysis → Import PGN. Punishments and traps are included as commented variations.')}</p>
             </div>
           </details>
-        </div>
-        </details>
-        <p class="small muted"><span data-count>${L(`${list.length} ${pl(list.length, 'fiche affichée', 'fiches affichées')}.`, `${list.length} ${pl(list.length, 'line', 'lines')} shown.`)}</span></p>
-        <details class="rep-sources small muted"><summary>${L('ℹ️ D’où viennent les chiffres ?', 'ℹ️ Where do the figures come from?')}</summary><p>${L(`Statistiques « mon niveau » : ${esc(filt)} (réglable dans « Coup optimal ») ; « maîtres » : joueurs titrés 2200+ FIDE ; « Élite » : parties blitz/rapide des meilleurs joueurs Lichess et Chess.com (fréquences observées, pas une évaluation). Évaluations vérifiées : ${esc(d.moteur.nom)}, profondeur ${d.moteur.profondeur}. Codes ECO et noms : base Lichess chess-openings (CC0) ; il n’existe pas de nomenclature FIDE officielle des variantes.`, `“My level” statistics: ${esc(filt)} (adjustable in “Best move”); “masters”: titled players 2200+ FIDE; “Elite”: blitz/rapid games of the best Lichess and Chess.com players (observed frequencies, not an evaluation). Verified evaluations: ${esc(d.moteur.nom)}, depth ${d.moteur.profondeur}. ECO codes and names: Lichess chess-openings database (CC0); there is no official FIDE nomenclature of variations.`)}</p></details>
       </div>
-      <div data-ranking>${this.rankingHtml(list)}</div>
-      <section id="rep-players">${playersSectionHtml(this.joueurs, this.query, list.length)}</section>
-      <div data-results>${this.resultsHtml(list)}</div>
       <section class="card live-card" id="rep-live">${this.liveHtml()}</section>
       <section class="card tree-card" id="rep-tree">${this.treeHtml()}</section>
       <dialog class="video-dlg" data-video-dlg></dialog>
     `;
     this.bind();
+    this.apresListe();
     this.observe();
     if (this.sort && this.sort !== 'eval' && this.view !== 'trash') list.forEach((e) => this.load(e));
   }
@@ -387,6 +392,7 @@ export class RepertoirePage {
     sec.innerHTML = playersSectionHtml(this.joueurs, this.query, list.length);
     bindPlayers(sec, this.joueurs, this.openGame);
     this.el.querySelector('[data-results]').innerHTML = this.resultsHtml(list);
+    this.apresListe();
     const dl = this.el.querySelector('#rep-joueurs');
     if (dl) dl.innerHTML = datalistHtml(this.joueurs, this.query);
     this.observe();
@@ -423,7 +429,7 @@ export class RepertoirePage {
     return this._ouverts.get(this.view);
   }
 
-  groupesHtml(list) {
+  groupesHtml(list, choisie = null) {
     const ordre = [];
     const par = new Map();
     for (const e of list) { if (!par.has(e.famille)) { par.set(e.famille, []); ordre.push(e.famille); } par.get(e.famille).push(e); }
@@ -432,22 +438,97 @@ export class RepertoirePage {
       const fiches = par.get(f);
       const open = ouverts.has(f);
       const vues = fiches.filter((e) => this.etat(e).cours).length;
-      return `<tr class="rep-groupe" data-groupe="${gi}"><td colspan="9"><button type="button" class="rep-groupe-btn" data-groupe-btn="${gi}" data-famille="${esc(f)}" aria-expanded="${open}">
+      return `<tr class="rep-groupe" data-groupe="${gi}"><td colspan="2"><button type="button" class="rep-groupe-btn" data-groupe-btn="${gi}" data-famille="${esc(f)}" aria-expanded="${open}">
           <span><strong>${esc(f)}</strong><span class="small muted">${L(`${fiches.length} ${pl(fiches.length, 'variante', 'variantes')}`, `${fiches.length} ${pl(fiches.length, 'line', 'lines')}`)}${vues ? L(` · ${vues} ${pl(vues, 'apprise', 'apprises')}`, ` · ${vues} learned`) : ''}</span></span><span class="rep-groupe-fl" aria-hidden="true">${open ? '▴' : '▾'}</span></button></td></tr>
-        ${fiches.map((e) => this.row(e, { groupe: gi, cache: !open })).join('')}`;
+        ${fiches.map((e) => this.row(e, { groupe: gi, cache: !open, choisie })).join('')}`;
     }).join('');
   }
 
+  // Liste + fiche (2026-12-09, maquette validée https://claude.ai/artifact/CcY5hYVL7iXBmeX8ZYq71R) : chaque fiche
+  // est une ligne du tableau à deux cellules, son nom (liste) et sa fiche (échiquier, boutons, onglets). Sur
+  // ordinateur, la fiche choisie s'affiche à droite de la liste ; sur téléphone, en plein écran au toucher.
   tableHtml(list) {
-    return `<div class="rep-table-wrap">
+    const choisie = this.choisieDe(list);
+    return `<div class="rep-table-wrap rep-md" data-md>
       <table class="rep-table">
-        <thead><tr>
-          <th>${L('ECO · Nom', 'ECO · Name')}</th><th>${L('Séquence', 'Sequence')}</th><th>${L('Évaluation', 'Evaluation')}</th><th>${L('Statistiques', 'Statistics')}</th><th>${L('Plan & structure', 'Plan & structure')}</th>
-          <th>${L('Punition tactique', 'Tactical punishment')}</th><th>${L('Piège à éviter', 'Trap to avoid')}</th><th>${L('Cases & pièces', 'Squares & pieces')}</th><th>${L('Vidéo', 'Video')}</th>
-        </tr></thead>
-        <tbody>${(this.groupes() ? this.groupesHtml(list) : list.map((e) => this.row(e)).join('')) || `<tr><td colspan="9" class="muted">${L('Aucune fiche pour ce filtre.', 'No line for this filter.')}</td></tr>`}</tbody>
+        <tbody>${(this.groupes() ? this.groupesHtml(list, choisie) : list.map((e) => this.row(e, { choisie })).join('')) || `<tr><td colspan="2" class="muted">${L('Aucune fiche pour ce filtre.', 'No line for this filter.')}</td></tr>`}</tbody>
       </table>
     </div>`;
+  }
+
+  // Après chaque affichage de la liste : échiquier de la fiche affichée, mode plein écran (téléphone).
+  apresListe() {
+    const tr = this.el.querySelector('[data-md] tr.choisie');
+    const focus = !!tr && !this.bureau();
+    this.el.querySelector('[data-md]')?.classList.toggle('focus', focus);
+    this.el.classList.toggle('rep-focus', focus);
+    if (tr) this.remplirPlateau(tr);
+    if (!this._ro && 'ResizeObserver' in globalThis) {
+      this._ro = new ResizeObserver(() => this.ajusterHauteur());
+      this._ro.observe(this.el);
+    }
+    requestAnimationFrame(() => this.ajusterHauteur());
+  }
+
+  // Fiche affichée : celle choisie dans ce répertoire si elle est dans la liste ; sur ordinateur, sinon la
+  // première fiche ouverte (gratuite) de la liste ; sur téléphone, aucune (la liste d'abord).
+  bureau() { return globalThis.matchMedia?.('(min-width: 1000px)').matches ?? false; }
+  choisieDe(list) {
+    this._choix ??= new Map();
+    const id = this._choix.get(this.view);
+    if (id && list.some((e) => e.id === id)) return id;
+    if (!this.bureau()) return null;
+    const ouverts = this.groupes() ? this.ouverts() : null;
+    const e = list.find((x) => canOpenFiche(x.id) && (!ouverts || ouverts.has(x.famille))) || list.find((x) => canOpenFiche(x.id)) || list[0];
+    return e?.id || null;
+  }
+
+  choisir(id, { focus = true } = {}) {
+    this._choix ??= new Map();
+    this._choix.set(this.view, id);
+    const md = this.el.querySelector('[data-md]');
+    if (!md) return;
+    md.querySelectorAll('tr.choisie').forEach((tr) => { tr.classList.remove('choisie'); tr.querySelector('[data-choisir]')?.setAttribute('aria-current', 'false'); });
+    const tr = md.querySelector(`tr[data-id="${CSS.escape(id)}"]`);
+    if (!tr) return;
+    tr.classList.add('choisie');
+    tr.querySelector('[data-choisir]')?.setAttribute('aria-current', 'true');
+    this.remplirPlateau(tr);
+    const e = this.data.entries.find((x) => x.id === id);
+    if (e) this.load(e);
+    if (!this.bureau() && focus) {
+      md.classList.add('focus');
+      this.el.classList.add('rep-focus');
+      this.el.scrollIntoView({ block: 'start' });
+    }
+    this.ajusterHauteur();
+  }
+
+  fermerFiche() {
+    this._choix?.delete(this.view);
+    const md = this.el.querySelector('[data-md]');
+    md?.classList.remove('focus');
+    this.el.classList.remove('rep-focus');
+    md?.querySelectorAll('tr.choisie').forEach((tr) => tr.classList.remove('choisie'));
+  }
+
+  // Échiquier de la fiche : dessiné seulement quand la fiche est affichée (position de fin de ligne).
+  remplirPlateau(tr) {
+    const box = tr.querySelector('[data-rf-plateau]');
+    if (!box || box.childElementCount) return;
+    const e = this.data.entries.find((x) => x.id === tr.dataset.id);
+    const fin = e && finDeLigne(e.ligne);
+    if (!fin) return;
+    const noir = this.data.repertoires[e.rep]?.couleur === 'b';
+    box.innerHTML = `<span class="board-grid">${plateauHtml(fin.fen, { ...fin, noir })}</span>`;
+  }
+
+  // Ordinateur : la fiche (à droite, hors du flux) ne doit pas déborder sous la page.
+  ajusterHauteur() {
+    const md = this.el.querySelector('[data-md]');
+    if (!md) return;
+    const f = md.querySelector('tr.choisie td.rep-fiche');
+    md.style.minHeight = this.bureau() && f ? `${f.offsetHeight}px` : '';
   }
 
   // Fiche réservée à BlitzRefute Pro : nom, code ECO et premiers coups visibles, le reste flouté.
@@ -463,47 +544,75 @@ export class RepertoirePage {
     return `<div class="locked-teaser">${t.map((x) => `<span class="badge">${esc(x)}</span>`).join('')}</div>`;
   }
 
-  lockedRow(e, { groupe = null, cache = false } = {}) {
-    return `<tr data-id="${e.id}" data-locked class="locked-card${cache ? ' g-cache' : ''}"${groupe != null ? ` data-g="${groupe}"` : ''}>
-      <td data-label="ECO · Nom" data-l="${L('ECO · Nom', 'ECO · Name')}">
-        <span class="badge eco">${esc(e.eco)}</span> <span class="lock-badge">🔒 Pro</span>
-        <div class="rep-name">${esc(e.nom)}</div>
-        <div class="muted tiny">${esc(nomFr(e.ecoNom))}</div>
+  itemHtml(e, { verrou = false, choisie = false } = {}) {
+    return `<td class="rep-item-cell" data-label="ECO · Nom" data-l="${L('ECO · Nom', 'ECO · Name')}"><button type="button" class="rep-item" data-choisir="${e.id}" aria-current="${choisie}">
+        <span class="rep-item-eco">${esc(e.eco)}</span><span class="rep-name">${esc(e.nom)}</span>${verrou
+          ? `<span class="lock-badge" title="Pro">🔒<span class="sr-only"> Pro</span></span>`
+          : `<span class="rep-item-type ${BADGE_CLASS[e.badge]}">${esc({ theorie: L('Théorie', 'Theory'), piege: L('Piège', 'Trap'), loufoque: L('Loufoque', 'Odd move') }[e.badge] || '')}</span>`}</button></td>`;
+  }
+
+  retourHtml() {
+    return `<button type="button" class="rep-retour" data-retour>‹ ${L('Toutes les variantes', 'All lines')}</button>`;
+  }
+
+  lockedRow(e, { groupe = null, cache = false, choisie = null } = {}) {
+    const ch = choisie === e.id;
+    return `<tr data-id="${e.id}" data-locked class="locked-card${cache ? ' g-cache' : ''}${ch ? ' choisie' : ''}"${groupe != null ? ` data-g="${groupe}"` : ''}>
+      ${this.itemHtml(e, { verrou: true, choisie: ch })}
+      <td class="rep-fiche">${this.retourHtml()}
+        <p class="rf-sur"><span class="badge eco">${esc(e.eco)}</span> <span class="lock-badge">🔒 Pro</span></p>
+        <h2 class="rf-nom">${esc(e.nom)}</h2>
+        <p class="muted small">${esc(nomFr(e.ecoNom))}</p>
+        <p class="line small" data-label="Séquence">${esc(sanLine(e.san.slice(0, 4)))} …</p>
         ${this.teaser(e)}
-        <button type="button" class="primary small-btn unlock-btn" data-unlock="${L(`La fiche « ${esc(e.nom)} »`, `The line “${esc(e.nom)}”`)}">${L('Débloquer avec Pro', 'Unlock with Pro')}</button>
+        <p class="small locked-blur" aria-hidden="true">${esc(e.plan)}</p>
+        <p class="small muted">${L('Plan, pièges, réfutation vérifiée par Stockfish, statistiques et vidéos dans BlitzRefute Pro.', 'Plan, traps, Stockfish-verified refutation, statistics and videos in BlitzRefute Pro.')}</p>
+        <button type="button" class="primary unlock-btn" data-unlock="${L(`La fiche « ${esc(e.nom)} »`, `The line “${esc(e.nom)}”`)}">${L('Débloquer avec Pro', 'Unlock with Pro')}</button>
       </td>
-      <td data-label="Séquence" data-l="${L('Séquence', 'Moves')}" class="line">${esc(sanLine(e.san.slice(0, 4)))} …</td>
-      <td data-label="Contenu Pro" data-l="${L('Contenu Pro', 'Pro content')}" colspan="7"><p class="small locked-blur" aria-hidden="true">${esc(e.plan)}</p>
-        <p class="small muted">${L('Plan, pièges, réfutation vérifiée par Stockfish, statistiques et vidéos dans BlitzRefute Pro.', 'Plan, traps, Stockfish-verified refutation, statistics and videos in BlitzRefute Pro.')}</p></td>
     </tr>`;
   }
 
-  row(e, { groupe = null, cache = false } = {}) {
-    if (!canOpenFiche(e.id)) return this.lockedRow(e, { groupe, cache });
+  row(e, { groupe = null, cache = false, choisie = null } = {}) {
+    if (!canOpenFiche(e.id)) return this.lockedRow(e, { groupe, cache, choisie });
     const v = e.verification;
     const live = this.live.get(e.id) || {};
     const color = this.data.repertoires[e.rep].couleur;
-    return `<tr data-id="${e.id}" class="replie${cache ? ' g-cache' : ''}"${groupe != null ? ` data-g="${groupe}"` : ''}>
-      <td data-label="ECO · Nom" data-l="${L('ECO · Nom', 'ECO · Name')}">
-        <span class="badge eco">${esc(e.eco)}</span> <button type="button" class="badge badge-btn ${BADGE_CLASS[e.badge]}" data-badge-filter="${e.badge}" title="${L('Afficher toutes les fiches de ce type', 'Show all lines of this type')}">${esc(BADGE_LABEL[e.badge])}</button>
-        <div class="rep-name">${esc(e.nom)}</div>
-        <div class="muted tiny">${esc(nomFr(e.ecoNom))}</div>
-        <div class="etat-fiche">${this.etatHtml(e)}</div>
-        <div class="row-actions">
-          <button type="button" class="primary small-btn" data-entrainer="${e.id}">${this.etat(e).cours ? L('🎯 S’entraîner', '🎯 Practise') : L('📖 Apprendre', '📖 Learn')}</button>
-          <button type="button" class="small-btn" data-test="${e.id}">▶ ${L('Tester cette ligne', 'Test this line')}</button>
-          <button type="button" class="link-btn" data-tree="${e.id}">${L('Arbre des coups joués', 'Tree of played moves')}</button>
-          <button type="button" class="link-btn details-btn" data-deplier aria-expanded="false">${L('▾ Plan, piège, punition, vidéos…', '▾ Plan, trap, punishment, videos…')}</button>
+    const ch = choisie === e.id;
+    const onglets = [['plan', L('Le plan', 'The plan')], e.piege && ['piege', L('Piège à éviter', 'Trap to avoid')], e.punition && ['punition', L('Punir l’erreur', 'Punish the mistake')], ['videos', L('Vidéos', 'Videos')], ['chiffres', L('Chiffres', 'Figures')]].filter(Boolean);
+    return `<tr data-id="${e.id}" data-onglet="plan" class="${cache ? 'g-cache' : ''}${ch ? ' choisie' : ''}"${groupe != null ? ` data-g="${groupe}"` : ''}>
+      ${this.itemHtml(e, { choisie: ch })}
+      <td class="rep-fiche">${this.retourHtml()}
+        <div class="rf-grille">
+          <div class="rf-gauche">
+            <div class="board rf-board" data-rf-plateau role="img" aria-label="${L('Position à la fin de la ligne', 'Position at the end of the line')}"></div>
+            <p class="line rf-ligne" data-label="Séquence">${esc(sanLine(e.san))}</p>
+          </div>
+          <div class="rf-droite">
+            <p class="rf-sur"><span class="badge eco">${esc(e.eco)}</span> <button type="button" class="badge badge-btn ${BADGE_CLASS[e.badge]}" data-badge-filter="${e.badge}" title="${L('Afficher toutes les fiches de ce type', 'Show all lines of this type')}">${esc(BADGE_LABEL[e.badge])}</button> <span class="etat-fiche">${this.etatHtml(e)}</span></p>
+            <h2 class="rf-nom">${esc(e.nom)}</h2>
+            <p class="muted small">${esc(nomFr(e.ecoNom))}</p>
+            <div class="row-actions">
+              <button type="button" class="primary" data-entrainer="${e.id}">${this.etat(e).cours ? L('S’entraîner sur cette ligne', 'Practise this line') : L('Apprendre cette ligne', 'Learn this line')}</button>
+              <button type="button" class="rf-tester" data-test="${e.id}">${L('Me tester', 'Test me')}</button>
+            </div>
+            <div class="rf-onglets" role="tablist" aria-label="${L('Détails de la fiche', 'Line details')}">${onglets.map(([k, l]) => `<button type="button" role="tab" data-onglet-btn="${k}" aria-selected="${k === 'plan'}">${l}</button>`).join('')}</div>
+            <div class="rf-panneau" data-panneau="plan" data-label="Plan & structure" data-l="${L('Plan & structure', 'Plan & structure')}">
+              <p>${texteSimple(e.plan)}</p><p class="small"><strong>${L('Structure :', 'Structure:')}</strong> ${texteSimple(e.structure)}</p>
+              <div class="rf-cases" data-label="Cases & pièces">
+                <p><strong>${L('Cases clés', 'Key squares')}</strong>${esc(e.cases)}</p><p><strong>${L('À échanger', 'To trade')}</strong>${esc(e.echanger)}</p><p><strong>${L('À conserver', 'To keep')}</strong>${esc(e.conserver)}</p>
+              </div>
+              <button type="button" class="link-btn" data-tree="${e.id}">${L('Voir les coups joués dans cette position →', 'See the moves played in this position →')}</button>
+            </div>
+            ${e.piege ? `<div class="rf-panneau" data-panneau="piege" data-label="Piège à éviter">${this.claimCell(e, 'piege', v?.piege, color)}</div>` : ''}
+            ${e.punition ? `<div class="rf-panneau" data-panneau="punition" data-label="Punition tactique">${this.claimCell(e, 'punition', v?.punition, color)}</div>` : ''}
+            <div class="rf-panneau" data-panneau="videos" data-label="Vidéo">${this.videoCell(e)}</div>
+            <div class="rf-panneau" data-panneau="chiffres">
+              <div data-label="Évaluation">${this.evalCell(e, live)}</div>
+              <div data-label="Statistiques">${this.statsCell(live, e)}</div>
+            </div>
+          </div>
         </div>
       </td>
-      <td data-label="Séquence" data-l="${L('Séquence', 'Moves')}" class="line">${esc(sanLine(e.san))}</td>
-      <td data-label="Évaluation" data-l="${L('Évaluation', 'Evaluation')}">${this.evalCell(e, live)}</td>
-      <td data-label="Statistiques" data-l="${L('Statistiques', 'Statistics')}">${this.statsCell(live, e)}</td>
-      <td data-label="Plan & structure" data-l="${L('Plan & structure', 'Plan & structure')}"><p class="small">${texteSimple(e.plan)}</p><p class="small"><strong>${L('Structure :', 'Structure:')}</strong> ${texteSimple(e.structure)}</p></td>
-      <td data-label="Punition tactique" data-l="${L('Punition tactique', 'Tactical punishment')}">${this.claimCell(e, 'punition', v?.punition, color)}</td>
-      <td data-label="Piège à éviter" data-l="${L('Piège à éviter', 'Trap to avoid')}">${this.claimCell(e, 'piege', v?.piege, color)}</td>
-      <td data-label="Cases & pièces" data-l="${L('Cases & pièces', 'Squares & pieces')}" class="small"><p><strong>${L('Cases clés :', 'Key squares:')}</strong> ${esc(e.cases)}</p><p><strong>${L('À échanger :', 'To trade:')}</strong> ${esc(e.echanger)}</p><p><strong>${L('À conserver :', 'To keep:')}</strong> ${esc(e.conserver)}</p></td>
-      <td data-label="Vidéo" data-l="${L('Vidéo', 'Video')}">${this.videoCell(e)}</td>
     </tr>`;
   }
 
@@ -624,23 +733,11 @@ export class RepertoirePage {
 
   // ---------- Données dynamiques ----------
 
+  // Statistiques en direct : seulement pour la fiche affichée (le classement charge toute la liste à part).
   observe() {
-    this.io?.disconnect();
-    const rows = this.el.querySelectorAll('tr[data-id]:not([data-locked]):not(.g-cache)');
-    if (!rows.length) return;
-    if (!('IntersectionObserver' in window)) {
-      this.entries().forEach((e) => this.load(e));
-      return;
-    }
-    this.io = new IntersectionObserver((items) => {
-      for (const it of items) {
-        if (!it.isIntersecting) continue;
-        const e = this.data.entries.find((x) => x.id === it.target.dataset.id);
-        if (e) this.load(e);
-        this.io.unobserve(it.target);
-      }
-    }, { rootMargin: '200px' });
-    rows.forEach((tr) => this.io.observe(tr));
+    const ch = this.el.querySelector('[data-md] tr.choisie:not([data-locked])');
+    const e = ch && this.data.entries.find((x) => x.id === ch.dataset.id);
+    if (e) this.load(e);
   }
 
   load(e) {
@@ -951,7 +1048,7 @@ export class RepertoirePage {
     this.el.querySelector('[data-sort]')?.addEventListener('change', (ev) => { this.sort = ev.target.value; this.render(); });
     this.el.querySelector('[data-ranking]').addEventListener('click', (ev) => {
       const b = ev.target.closest('[data-goto]');
-      if (b) this.el.querySelector(`tr[data-id="${b.dataset.goto}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (b) { this.choisir(b.dataset.goto); this.el.querySelector(`tr[data-id="${b.dataset.goto}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     });
     this.el.querySelectorAll('[data-export]').forEach((b) => b.addEventListener('click', () => this.exportPgn(b.dataset.export)));
     const q = this.el.querySelector('[data-q]');

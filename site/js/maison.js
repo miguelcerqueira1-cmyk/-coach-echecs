@@ -12,18 +12,13 @@ import { transitionEchiquier } from './transitions.js';
 import { REPERTOIRES } from '../data/repertoires/meta.js';
 import { LEGAL } from '../data/legal.js';
 import { LIMITES } from './quota-core.js';
-import { PIEGE_VITRINE, positionDe, finDeLigne } from './vitrine-core.js';
+import { PIEGE_VITRINE, positionDe, finDeLigne, plateauHtml } from './vitrine-core.js';
 import { bilanSemaine, lire as lireSuivi } from './progres-core.js';
 import { charger as chargerRoutine } from './routine-core.js';
 import { sanFr } from './analysis.js';
 import { pl } from './i18n.js';
 
 // Échiquier de l'appli en petit (classes .board / .sq / .piece / .coord) ; `span` pour pouvoir le mettre dans un bouton.
-function plateauHtml(fen, { de = '', vers = '', tag = 'span' } = {}) {
-  return positionDe(fen).map((c) => `<${tag} class="sq ${c.clair ? 'light' : 'dark'}${de === c.nom || vers === c.nom ? ' last' : ''}">${
-    c.rang ? `<span class="coord rank">${c.rang}</span>` : ''}${c.col ? `<span class="coord file">${c.col}</span>` : ''}${
-    c.piece ? `<span class="piece" style="background-image:url(./pieces/${c.piece}.svg)"></span>` : ''}</${tag}>`).join('');
-}
 
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

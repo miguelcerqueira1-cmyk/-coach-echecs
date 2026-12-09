@@ -483,7 +483,8 @@ test('Partager un piège depuis une fiche (lien vers le défi) et donner son avi
   await setup(page, { existant: true });
   await page.goto('./#/repertoire');
   const row = page.locator('#page-repertoire tr[data-id="gd-orthodoxe"]');
-  if (await row.locator('[data-deplier]').isVisible()) await row.locator('[data-deplier]').click(); // téléphone : fiche repliée
+  await row.locator('[data-choisir]').click();
+  await row.locator('[data-onglet-btn="piege"]').click();
   await row.locator('[data-partager="gd-orthodoxe:g"]').click();
   const msg = row.locator('[data-partage-msg="gd-orthodoxe:g"]');
   await expect(msg).toContainText(/Lien copié|Copie ce lien/);
