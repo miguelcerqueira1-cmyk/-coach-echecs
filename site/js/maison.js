@@ -8,7 +8,6 @@ import { aChoisi } from './mon-repertoire.js';
 import { demanderEntrainement } from './demande-entrainement.js';
 import { svgIcone } from './icones.js';
 import { transitionEchiquier } from './transitions.js';
-import { REPERTOIRES } from '../data/repertoires/meta.js';
 import { LEGAL } from '../data/legal.js';
 import { LIMITES } from './quota-core.js';
 import { PIEGE_VITRINE, positionDe, finDeLigne, plateauHtml } from './vitrine-core.js';
@@ -128,24 +127,19 @@ export class MaisonPage {
   }
 
   // Page vitrine des nouveaux visiteurs (maquette validée le 2026-12-09) : promesse, piège de Légal joué tout seul
-  // sur l'échiquier de l'appli, chiffres réels, 3 étapes, 3 atouts, Gratuit / Pro, appel final.
+  // sur l'échiquier de l'appli, 3 étapes, Gratuit / Pro, appel final (allégée le 2026-12-09 : un seul bouton en haut).
   showVitrine() {
-    const ico = (n) => svgIcone(n, 'ico-svg vt-ico');
-    const nbReps = Object.keys(REPERTOIRES).length;
     this.el.innerHTML = `<div class="maison vitrine">
       <div class="vt-haut"><div class="vt-large">
         ${this.entete()}
         <div class="vt-hero">
           <div class="vt-texte">
-            <span class="vt-pastille">${L('Ouvertures d’échecs · pour les joueurs de club (1000 à 1400)', 'Chess openings · for club players (1000 to 1400)')}</span>
             <h1 class="vt-titre">${L('Gagne tes parties en blitz et en rapide.', 'Win your blitz and rapid games.')}</h1>
             <p class="vt-sous">${L('Apprends les pièges d’ouverture qui font gagner, et la réponse quand on te les tend. Chaque ligne est vérifiée par Stockfish.', 'Learn the opening traps that win games, and the answer when someone sets one for you. Every line is checked by Stockfish.')}</p>
             <div class="vt-actions">
               <button type="button" class="vt-cta" data-m-commencer>${L('Commencer gratuitement', 'Start for free')}</button>
               <button type="button" class="vt-lien" data-m-decouvrir>${L('Parcourir les ouvertures', 'Browse the openings')} →</button>
             </div>
-            <p class="vt-note">${L('Gratuit chaque jour, sans compte. Pro pour tout débloquer.', 'Free every day, no account. Pro unlocks everything.')}</p>
-            <p class="vt-essai">${L('Ou essaie tout de suite :', 'Or try it right now:')} <button type="button" class="vt-mini" data-m-jouer>${L('Jouer contre l’ordinateur', 'Play the computer')}</button> <button type="button" class="vt-mini" data-m-probleme>${L('Le problème du jour', 'Today’s puzzle')}</button></p>
           </div>
           <figure class="vt-piege" data-vt-piege>
             <figcaption class="vt-piege-tete"><span class="vt-piege-txt"><span class="vt-surtitre">${L('Piège à connaître', 'Trap to know')}</span><span class="vt-piege-nom">${L('Le mat de Légal', 'Légal’s mate')}</span></span><span class="vt-verifie">${L('Vérifié par Stockfish', 'Checked by Stockfish')}</span></figcaption>
@@ -156,24 +150,14 @@ export class MaisonPage {
         </div>
       </div></div>
       <div class="vt-feuille"><div class="vt-large">
-        <div class="vt-chiffres">
-          <div><strong class="vt-nombre" data-vt-lignes>—</strong><span class="vt-long">${L('lignes d’ouverture, vérifiées par Stockfish', 'opening lines, checked by Stockfish')}</span><span class="vt-court">${L('lignes vérifiées', 'checked lines')}</span></div>
-          <div><strong class="vt-nombre">${nbReps}</strong><span class="vt-long">${L('répertoires, Blancs et Noirs', 'repertoires, White and Black')}</span><span class="vt-court">${L('répertoires', 'repertoires')}</span></div>
-          <div><strong class="vt-nombre">0</strong><span class="vt-long">${L('évaluation inventée : les chiffres viennent du moteur', 'made-up evaluation: the numbers come from the engine')}</span><span class="vt-court">${L('chiffre inventé', 'made-up number')}</span></div>
-        </div>
         <section class="vt-section">
           <span class="vt-surtitre">${L('Comment ça marche', 'How it works')}</span>
           <h2 class="vt-h2">${L('5 minutes par jour, et tu sais quoi jouer.', '5 minutes a day, and you know what to play.')}</h2>
           <ol class="vt-etapes">
             <li><span class="vt-num">1</span><h3>${L('Choisis tes ouvertures', 'Pick your openings')}</h3><p>${L('Italienne, Londres, Sicilienne… ou laisse-toi conseiller en trois questions.', 'Italian, London, Sicilian… or get a suggestion in three questions.')}</p></li>
-            <li><span class="vt-num">2</span><h3>${L('Joue la ligne', 'Play the line')}</h3><p>${L('Trois choix par coup, une phrase pour comprendre pourquoi. Pas de pavé de théorie.', 'Three choices per move, one sentence to understand why. No wall of theory.')}</p></li>
-            <li><span class="vt-num">3</span><h3>${L('Révise au bon moment', 'Review at the right time')}</h3><p>${L('Les lignes reviennent juste avant que tu les oublies. Ta routine du jour est prête.', 'Lines come back just before you forget them. Your daily routine is ready.')}</p></li>
+            <li><span class="vt-num">2</span><h3>${L('Apprends les pièges et leur punition', 'Learn the traps and how to punish them')}</h3><p>${L('Trois choix par coup, une phrase pour comprendre pourquoi. Pas de pavé de théorie.', 'Three choices per move, one sentence to understand why. No wall of theory.')}</p></li>
+            <li><span class="vt-num">3</span><h3>${L('Révise et corrige tes parties', 'Review and fix your games')}</h3><p>${L('Les lignes reviennent avant que tu les oublies, et tes erreurs de partie deviennent des exercices.', 'Lines come back before you forget them, and your game mistakes become exercises.')}</p></li>
           </ol>
-        </section>
-        <section class="vt-atouts" aria-label="${L('Ce que tu trouves dans BlitzRefute', 'What you get in BlitzRefute')}">
-          <div class="vt-atout">${ico('bouclier')}<h3>${L('Pièges et punitions', 'Traps and punishments')}</h3><p>${L('Les pièges à tendre, et la punition quand l’adversaire sort de la théorie. Gardés seulement si Stockfish confirme l’avantage.', 'Traps to set, and the punishment when your opponent leaves theory. Kept only if Stockfish confirms the advantage.')}</p></div>
-          <div class="vt-atout">${ico('graphique')}<h3>${L('Ce que jouent les meilleurs', 'What the best players play')}</h3><p>${L('À chaque position, ce que jouent vraiment les meilleurs joueurs, et ce que ça donne.', 'In each position, what the best players really play, and how it turns out.')}</p></div>
-          <div class="vt-atout">${ico('loupe')}<h3>${L('Tes parties, décortiquées', 'Your games, broken down')}</h3><p>${L('Charge tes parties : tu vois où tu as quitté tes ouvertures et ce qu’il fallait jouer.', 'Load your games: see where you left your openings and what you should have played.')}</p></div>
         </section>
         <section class="vt-section">
           <span class="vt-surtitre">${L('Gratuit ou Pro', 'Free or Pro')}</span>
@@ -205,6 +189,7 @@ export class MaisonPage {
         <section class="vt-final">
           <div><h2>${L('Ton premier piège t’attend.', 'Your first trap is waiting.')}</h2><p>${L('Commence gratuitement. Passe à Pro seulement si tu accroches.', 'Start for free. Go Pro only if you’re hooked.')}</p></div>
           <button type="button" class="vt-cta" data-m-commencer-bis>${L('Commencer gratuitement', 'Start for free')}</button>
+          <p class="vt-essai">${L('Ou essaie sans rien choisir :', 'Or try it without choosing anything:')} <button type="button" class="vt-mini" data-m-jouer>${L('Jouer contre l’ordinateur', 'Play the computer')}</button> <button type="button" class="vt-mini" data-m-probleme>${L('Le problème du jour', 'Today’s puzzle')}</button></p>
         </section>
         <footer class="vt-pied">
           <span>BlitzRefute</span>
@@ -217,11 +202,6 @@ export class MaisonPage {
     </div>`;
     this.lier();
     this.piege();
-    // Nombre réel de lignes du répertoire (data/repertoire.json, en cache hors connexion).
-    fetch('./data/repertoire.json').then((r) => r.json()).then((d) => {
-      const n = this.el.querySelector('[data-vt-lignes]');
-      if (n && Array.isArray(d?.entries)) n.textContent = String(d.entries.length);
-    }).catch(() => { /* reste « — » */ });
   }
 
   // Le piège de Légal se joue tout seul, un coup toutes les 1,9 s ; « Rejouer » recommence.

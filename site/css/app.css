@@ -2146,3 +2146,4 @@ body[data-page="maison"]:has(.maison.vitrine) { background: var(--feuille); } /*
 .bq-actif { font-weight: 600; margin: 0 0 8px; }
 .bq-pied { margin-top: 18px; }
 @media (min-width: 721px) { .boutique { padding-top: 28px; } .bq-haut { border-radius: 6px 22px 0 0; padding: 32px 32px 52px; } .bq-feuille { padding: 28px 32px 12px; border-radius: 22px; } }
+.maison.vitrine .vt-final .vt-essai { flex-basis: 100%; color: #CFDCCB; font-size: .9rem; }

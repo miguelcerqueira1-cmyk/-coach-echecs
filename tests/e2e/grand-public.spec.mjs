@@ -548,7 +548,6 @@ test('Accueil nouveau visiteur (vitrine) : en-tête, promesse, piège joué tout
   await expect(m.locator('[data-vt-grille] .sq')).toHaveCount(64);
   await expect(m.locator('[data-vt-san]')).toHaveText('5.h3');
   await expect(m.locator('[data-vt-san]')).toHaveText('6.Cxe5 !', { timeout: 8000 });
-  await expect(m.locator('[data-vt-lignes]')).toHaveText(/^\d{3,}$/);
   await expect(m.locator('.vt-pro .vt-offre-tete strong')).toHaveText('29 €');
   await expect(m.locator('.vt-offre').first()).toContainText('15 par jour');
   // « Passer à Pro » : la boutique.
