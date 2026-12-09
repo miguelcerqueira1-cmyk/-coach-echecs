@@ -101,6 +101,14 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   (`finDeLigne` dans vitrine-core.js, `ligne` exposée par `prochaineEtape`), 3 cartes d'action, bandeau « Ta semaine »
   (`bilanSemaine`). S'entraîner (≥ 1000 px) : routine à gauche (choix pleins sans bordure), prochaine étape + sections
   à droite (360 px). Profil (≥ 1000 px) : Mes progrès à gauche, petits blocs à droite. Suite : désencombrer Apprendre.
+- **Apprendre (9 déc., en ligne)** — maquette https://claude.ai/artifact/CcY5hYVL7iXBmeX8ZYq71R : liste de variantes
+  (bouton `[data-choisir]`) + fiche (échiquier `plateauHtml`, « Apprendre cette ligne » / « Me tester », onglets Plan ·
+  Piège · Punition · Vidéo · Chiffres). Téléphone : fiche plein écran (`‹ Toutes les variantes`) ; ≥ 1000 px : liste
+  400 px à gauche, fiche à droite. Code : repertoire-page.js (choisir, fermerFiche, apresListe).
+- **Écrans vides (9 déc.)** — maquette https://claude.ai/artifact/Vo9EfmxmLUiQS1KoJMGuoA : Mes parties sans partie
+  (`[data-games-vide]`, 3 points + « Où joues-tu ? » + liens ordi / PGN), Profil vide (7 ronds de la semaine, courbe
+  en pointillés, « Faire mon 1er problème » = problème du jour), Positions de mes parties vide (`[data-reelles-vide]`).
+  Suite : textes moins techniques, puis vraie page boutique (lien de paiement à fournir par l'utilisatrice).
 - **Accueil vitrine (9 déc.)** — maquette validée https://claude.ai/artifact/2L6xwAoxBqAm6wEJqvY6oC : pour un nouveau
   visiteur (aucune ouverture choisie), `#/maison` affiche une page vitrine (`MaisonPage.showVitrine`) : « Gagne tes
   parties en blitz et en rapide. », « Commencer gratuitement », piège de Légal joué tout seul sur l'échiquier de
