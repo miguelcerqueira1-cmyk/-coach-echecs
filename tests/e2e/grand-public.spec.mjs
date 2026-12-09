@@ -553,8 +553,8 @@ test('Accueil nouveau visiteur (vitrine) : en-tête, promesse, piège joué tout
   await expect(m.locator('.vt-offre').first()).toContainText('15 par jour');
   // « Passer à Pro » : la boutique.
   await m.locator('.vt-pro .vt-offre-btn').click();
-  await expect(page.locator('#dlg-pro')).toBeVisible();
-  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#\/boutique$/);
+  await page.goto('./#/maison');
   await expect(m.locator('[data-m-ouvertures]')).toHaveCount(0);
   // Panier : la boutique (fenêtre Pro) avec le tableau des forfaits déplié et le tarif.
   await page.locator('#page-maison [data-m-panier]:visible, #btn-pro:visible').first().click(); // téléphone : en-tête de l’Accueil ; ordinateur : bandeau du haut
