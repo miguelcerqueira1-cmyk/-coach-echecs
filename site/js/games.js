@@ -308,15 +308,27 @@ export class GamesPage {
       if (s.state === 'error') return `<li class="error-text">${site}${L(' : ', ': ')}${esc(s.error)}</li>`;
       return `<li>${L(`${site} : ${s.n} ${pl(s.n, 'partie importée', 'parties importées')}`, `${site}: ${s.n} ${pl(s.n, 'game', 'games')} imported`)}</li>`;
     };
+    // Aucune partie chargée (maquette validée 2026-12-09, https://claude.ai/artifact/Vo9EfmxmLUiQS1KoJMGuoA) :
+    // ce que l'appli en fait, en 3 lignes, puis un seul formulaire.
+    const vide = !this.games.length;
     this.el.innerHTML = `
+      ${vide ? `<section class="vide-promesse" data-games-vide>
+        <h2>${L('Tes parties, revues coup par coup', 'Your games, reviewed move by move')}</h2>
+        <ol>
+          <li>${L('Le coup où tu sors de ta théorie', 'The move where you leave your theory')}</li>
+          <li>${L('Ce qu’il fallait jouer, selon Stockfish', 'What you should have played, according to Stockfish')}</li>
+          <li>${L('Tes erreurs deviennent des exercices', 'Your mistakes become exercises')}</li>
+        </ol>
+      </section>` : ''}
       <div class="card games-form">
-        <h2>${L('Mes parties', 'My games')}</h2>
-        <p class="small games-intro">${L('Tu joues en ligne ? Charge tes parties : l’appli te montre où tu sors de tes ouvertures et ce qu’il fallait jouer.', 'Do you play online? Load your games: the app shows you where you leave your openings and what you should have played.')}</p>
+        <h2>${vide ? L('Où joues-tu ?', 'Where do you play?') : L('Mes parties', 'My games')}</h2>
+        ${vide ? '' : `<p class="small games-intro">${L('Tu joues en ligne ? Charge tes parties : l’appli te montre où tu sors de tes ouvertures et ce qu’il fallait jouer.', 'Do you play online? Load your games: the app shows you where you leave your openings and what you should have played.')}</p>`}
         ${this.lichessHtml()}
         <div class="games-inputs games-inputs-simple">
           <label>${L('Pseudo Chess.com', 'Chess.com username')} <input type="text" data-p="chesscom" value="${esc(p.chesscom)}" autocapitalize="off" spellcheck="false" placeholder="${L('ex. MonPseudo', 'e.g. MyUsername')}"></label>
         </div>
         <div class="actions"><button type="button" class="primary" data-import>${L('Charger mes parties', 'Load my games')}</button></div>
+        ${vide ? `<p class="muted tiny">${L('Chess.com : ton pseudo suffit.', 'Chess.com: your username is enough.')}</p>` : ''}
         <ul class="games-status">${st('Lichess')}${st('Chess.com')}${this.status.general ? `<li class="error-text">${esc(this.status.general)}</li>` : ''}</ul>
         <!-- Réglages repliés : pseudo Lichess (rempli par la connexion), nombre de parties, cadence, précision de l'analyse. -->
         <details class="en-savoir-plus games-reglages" data-games-reglages ${this.reglagesOuverts ? 'open' : ''}><summary>${L('Réglages', 'Settings')} <span class="muted tiny">${esc(L(`${p.max} parties · ${{ blitz: 'Blitz', rapide: 'Rapide', bullet: 'Bullet', toutes: 'toutes cadences' }[p.speed] || p.speed}`, `${p.max} games · ${{ blitz: 'Blitz', rapide: 'Rapid', bullet: 'Bullet', toutes: 'all time controls' }[p.speed] || p.speed}`))}</span></summary>
@@ -328,8 +340,12 @@ export class GamesPage {
         </div>
         <p class="muted small">${L('Lichess : tes parties sont chargées grâce à la connexion (ou au jeton de ⚙). Chess.com : API publique, sans compte. Rien n’est envoyé ailleurs ; l’analyse est faite par Stockfish sur ton appareil.', 'Lichess: your games are loaded through the login (or the ⚙ token). Chess.com: public API, no account needed. Nothing is sent anywhere else; the analysis is done by Stockfish on your device.')}</p>
         </details>
-        <p class="small"><a href="#/progression">${L('📈 Ma progression', '📈 My progress')}</a></p>
+        ${vide ? '' : `<p class="small"><a href="#/progression">${L('📈 Ma progression', '📈 My progress')}</a></p>`}
       </div>
+      ${vide ? `<nav class="vide-liens" aria-label="${L('Autres possibilités', 'Other options')}">
+        <a href="#/entrainement/jouer">${L('Pas de compte ? Joue contre l’ordinateur', 'No account? Play against the computer')}<span aria-hidden="true">→</span></a>
+        <button type="button" data-ouvrir-pgn>${L('Coller une partie (PGN)', 'Paste a game (PGN)')}<span aria-hidden="true">→</span></button>
+      </nav>` : ''}
       ${this.pgnHtml()}
       ${this.summaryHtml()}
       <div data-analysis></div>
@@ -719,6 +735,13 @@ export class GamesPage {
       save(PREFS, this.prefs);
       if (inp.dataset.p === 'speed') this.render();
     }));
+    this.el.querySelector('[data-ouvrir-pgn]')?.addEventListener('click', () => {
+      const d = this.el.querySelector('.pgn-paste');
+      if (!d) return;
+      d.open = true; this.pgnOpen = true;
+      d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      d.querySelector('textarea')?.focus({ preventScroll: true });
+    });
     this.el.querySelector('[data-import]').addEventListener('click', () => {
       this.el.querySelectorAll('[data-p]').forEach((inp) => { this.prefs[inp.dataset.p] = inp.value.trim(); });
       save(PREFS, this.prefs);

@@ -558,7 +558,16 @@ export class TrainingPage {
         ${reelles.length ? `<p class="small">${L(`<strong>${reelles.length}</strong> ${pl(reelles.length, 'position tirée', 'positions tirées')} de tes parties Lichess / Chess.com : ${nSort} ${pl(nSort, 'sortie', 'sorties')} de répertoire, ${reelles.length - nSort} ${pl(reelles.length - nSort, 'punition manquée', 'punitions manquées')}. Retrouve le bon coup : une position validée sort de la liste.`, `<strong>${reelles.length}</strong> ${pl(reelles.length, 'position', 'positions')} from your Lichess / Chess.com games: ${nSort} repertoire ${pl(nSort, 'exit', 'exits')}, ${reelles.length - nSort} missed ${pl(reelles.length - nSort, 'punishment', 'punishments')}. Find the right move: a solved position leaves the list.`)}</p>
         <ul class="small real-list">${reelles.slice(0, 3).map((x) => `<li>${esc(x.date ? new Date(x.date).toLocaleDateString(LOC) : '')}${x.opp ? ` · ${L('contre', 'vs')} ${esc(x.opp)}` : ''} · ${x.kind === 'punition' ? L('punition manquée', 'missed punishment') : x.kind === 'moment' ? L('moment clé', 'key moment') : L('sortie du répertoire', 'left the repertoire')}${x.ficheNom ? L(` (« ${esc(x.ficheNom)} »)`, ` (“${esc(x.ficheNom)}”)`) : ''}</li>`).join('')}</ul>
         <div class="actions"><button type="button" class="primary" data-real>${L('Rejouer ces positions', 'Replay these positions')}</button></div>`
-    : L('<p class="small muted">Aucune position à corriger pour l’instant. Quand, dans tes parties Lichess / Chess.com (onglet « Mes parties »), tu sors de tes fiches ou laisses passer une punition prévue, la position arrive ici.</p>', '<p class="small muted">No position to fix yet. When, in your Lichess / Chess.com games (“My games” tab), you leave your lines or miss a planned punishment, the position shows up here.</p>')}
+    : `<div class="vide-etapes" data-reelles-vide>
+          <p class="vide-titre">${L('Tes erreurs deviendront tes exercices', 'Your mistakes will become your exercises')}</p>
+          <p class="small muted">${L('Ici arrivent les positions de tes vraies parties où tu as quitté ta théorie ou laissé passer une punition.', 'Here come the positions from your real games where you left your theory or missed a punishment.')}</p>
+          <ol>
+            <li>${L('Tu charges tes parties en ligne', 'You load your online games')}</li>
+            <li>${L('Stockfish repère tes erreurs', 'Stockfish spots your mistakes')}</li>
+            <li>${L('Tu les rejoues ici jusqu’à les savoir', 'You replay them here until you know them')}</li>
+          </ol>
+          <div class="actions"><a class="btn-like primary" href="#/parties">${L('Charger mes parties', 'Load my games')}</a></div>
+        </div>`}
       </section>
       <details class="card hub-dash" data-zone="entrainer" data-dashboard ${this.dashOpen ? 'open' : ''}><summary><strong>${L('📊 Progression par variante', '📊 Progress by line')}</strong> <span class="muted small">${L('(maîtrise, positions à revoir)', '(mastery, positions to review)')}</span></summary>${this.dashboardHtml(board)}</details>
       <details class="card hub-other" data-zone="plus" data-other-modes>

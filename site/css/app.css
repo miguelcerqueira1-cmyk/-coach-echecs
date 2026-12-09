@@ -2105,3 +2105,26 @@ body[data-page="maison"]:has(.maison.vitrine) { background: var(--feuille); } /*
   .rep-md tr.choisie td.rep-fiche { display: block; position: absolute; top: 0; left: 428px; right: 0; padding: 26px; }
   .rf-grille { grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 26px; align-items: start; }
 }
+
+/* Écrans vides (maquette validée 2026-12-09, https://claude.ai/artifact/Vo9EfmxmLUiQS1KoJMGuoA) :
+   ce qu'on obtient, en 3 lignes numérotées, puis une seule action. Aucun faux chiffre. */
+.vide-promesse { background: var(--accent); color: #F5F1E8; border-radius: 6px 22px 22px 6px; padding: 22px 22px 20px; margin: 0 0 16px; }
+.vide-promesse h2 { color: #F5F1E8; font-family: var(--font-titre, Fraunces, serif); font-size: 1.45rem; line-height: 1.15; margin: 0 0 14px; }
+.vide-promesse ol, .vide-etapes ol { list-style: none; counter-reset: vide; margin: 0; padding: 0; display: grid; gap: 10px; }
+.vide-promesse li, .vide-etapes li { counter-increment: vide; display: flex; align-items: center; gap: 12px; font-size: .95rem; }
+.vide-promesse li::before, .vide-etapes li::before { content: counter(vide); flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: .85rem; font-weight: 600; }
+.vide-promesse li::before { background: rgba(245, 241, 232, .16); color: #F5F1E8; }
+.vide-etapes li::before { background: var(--surface-2); color: var(--accent); }
+.vide-etapes .vide-titre { font-family: var(--font-titre, Fraunces, serif); font-size: 1.2rem; margin: 0 0 4px; color: var(--text); }
+.vide-etapes ol { margin: 14px 0; }
+.vide-liens { display: grid; gap: 8px; margin: 4px 0 16px; }
+.vide-liens :is(a, button) { width: 100%; border: 0; font: inherit; cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); color: var(--accent); font-weight: 600; text-decoration: none; }
+.pg-jours { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0 8px; max-width: 360px; }
+.pg-jour { aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--surface); color: var(--muted); font-size: .8rem; font-weight: 600; }
+.pg-jour.auj { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }
+.pg-jour.fait { background: var(--accent); color: #F5F1E8; }
+.pg-depart { position: relative; height: 70px; margin: 12px 0 6px; }
+.pg-depart svg { width: 100%; height: 100%; display: block; }
+.pg-pointilles { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 6; opacity: .45; vector-effect: non-scaling-stroke; }
+.pg-point { position: absolute; left: calc(10 / 300 * 100% - 7px); bottom: calc(12 / 70 * 100% - 7px); width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px var(--surface); }
+.pg-depart-titre { font-family: var(--font-titre, Fraunces, serif); font-size: 1.15rem; margin: 0 0 2px; color: var(--text); }

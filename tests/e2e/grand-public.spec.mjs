@@ -745,3 +745,27 @@ test('« Ta prochaine étape » : à la fin de l’exercice lancé depuis l’Ac
   await page.locator('#page-entrainement [data-quit]').click();
   await expect(page).toHaveURL(/#\/entrainement$/);
 });
+
+test('écrans vides @mobile : Mes parties, Profil et Positions de mes parties expliquent quoi faire, sans faux chiffre', async ({ page }) => {
+  await setup(page);
+  await page.addInitScript(() => localStorage.setItem('coach-echecs:mon-repertoire', JSON.stringify({ ids: ['gd'], auto: false, at: Date.now() })));
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  await page.goto('./#/parties');
+  const promesse = page.locator('#page-parties [data-games-vide]');
+  await expect(promesse).toContainText('Tes parties, revues coup par coup');
+  await expect(promesse.locator('li')).toHaveCount(3);
+  await page.locator('#page-parties [data-ouvrir-pgn]').click();
+  await expect(page.locator('#page-parties .pgn-paste')).toHaveAttribute('open', '');
+  expect(await overflow()).toBeLessThanOrEqual(0);
+  await page.goto('./#/progression');
+  await expect(page.locator('.pg-jours .pg-jour')).toHaveCount(7);
+  await expect(page.locator('.pg-jour.auj')).toHaveCount(1);
+  await expect(page.locator('[data-pg-premier]')).toBeVisible();
+  await expect(page.locator('[data-progres] .pg-badge')).toHaveCount(0);
+  expect(await overflow()).toBeLessThanOrEqual(0);
+  await page.goto('./#/entrainement');
+  await page.locator('[data-tuile="entrainer"]').first().click();
+  const vide = page.locator('[data-reelles-vide]');
+  await expect(vide).toContainText('Tes erreurs deviendront tes exercices');
+  await expect(vide.locator('a[href="#/parties"]')).toBeVisible();
+});

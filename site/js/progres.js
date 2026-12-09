@@ -6,6 +6,7 @@ import { lire as lireProblemes } from './problemes-core.js';
 import { charger as chargerRush } from './rush-core.js';
 import { charger as chargerRoutine } from './routine-core.js';
 import { langue, pl } from './i18n.js';
+import { PROBLEME } from './maison.js';
 
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -37,10 +38,15 @@ function figure(c) {
 
 function panneau(c) {
   if (c.vide) {
-    // Pas encore de classement : un trait et une phrase, pas un « 0 » (qui ressemble à une cote de zéro).
-    const gros = c.id === 'pb' ? `<b>—</b><span>${L('pas encore de classement : il apparaît après ton 1er problème', 'no rating yet: it appears after your first puzzle')}</span>` : `<b>0</b><span>${esc(c.titre)}</span>`;
+    // Rien encore (maquette « écrans vides » validée 2026-12-09) : un point de départ et un tracé en pointillés,
+    // jamais un « 0 » ni de fausses graduations.
+    const gros = c.id === 'pb' ? `<b>—</b><span>${L('pas encore de classement', 'no rating yet')}</span>` : `<b>0</b><span>${esc(c.titre)}</span>`;
+    const cta = c.id === 'pb' ? `<div class="actions"><a class="btn-like primary" href="${PROBLEME}/jour" data-pg-premier>${L('Faire mon 1er problème', 'Solve my first puzzle')}</a></div>` : '';
+    const texte = c.id === 'pb' ? L('Après ton 1er problème, ton classement apparaît, puis bouge à chaque problème.', 'After your first puzzle, your rating appears, then moves with every puzzle.') : esc(c.aide || '');
     return `<div class="pg-panneau pg-vide" data-pg-panneau="${c.id}"><p class="pg-gros">${gros}</p>
-      <p class="small">${esc(c.aide || '')}</p><p class="muted tiny">${L('Ta courbe commence ici.', 'Your curve starts here.')}</p>${badges(c)}</div>`;
+      <div class="pg-depart"><svg viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><path class="pg-pointilles" d="M10 58 C 90 56, 150 44, 290 12"/></svg><i class="pg-point"></i></div>
+      <p class="pg-depart-titre">${L('Ta courbe commence ici', 'Your curve starts here')}</p>
+      <p class="small muted">${texte}</p>${cta}</div>`;
   }
   const gros = c.barres
     ? `<b>${nombre(c.valeur)}</b><span>${esc(c.titre)} · ${L(`${c.cetteSemaine} ${pl(c.cetteSemaine, 'exercice', 'exercices')} cette semaine`, `${c.cetteSemaine} ${pl(c.cetteSemaine, 'exercise', 'exercises')} this week`)}</span>`
@@ -63,6 +69,15 @@ function badges(c) {
   return c.badges?.length ? `<div class="pg-badges">${c.badges.map((b) => `<span class="pg-badge${b.ok ? ' ok' : ''}">${b.ok ? '✓ ' : ''}${esc(b.t)}</span>`).join('')}</div>` : '';
 }
 
+// Semaine encore vide : 7 ronds (aujourd'hui entouré), qui se remplissent les jours d'entraînement.
+function semaineVide() {
+  const jours = langue() === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+  const auj = (new Date().getDay() + 6) % 7;
+  return `<div class="pg-semaine pg-semaine-vide" data-pg-semaine><h3>${L('Ta semaine', 'Your week')}</h3>
+    <div class="pg-jours">${jours.map((j, i) => `<span class="pg-jour${i === auj ? ' auj' : ''}"${i === auj ? ` aria-current="date"` : ''}>${j}</span>`).join('')}</div>
+    <p class="muted tiny">${L('Chaque jour où tu t’entraînes se remplit en vert.', 'Every day you practise fills in green.')}</p></div>`;
+}
+
 // HTML de la section ; `enLigne` : série de cote d'un site (voir progres-core.categories).
 export function progresHtml({ onglet = 'pb', enLigne = null } = {}) {
   const suivi = lireSuivi();
@@ -71,12 +86,13 @@ export function progresHtml({ onglet = 'pb', enLigne = null } = {}) {
   const cur = cats.find((c) => c.id === onglet) || cats[0];
   const sem = bilanSemaine(suivi, routineJours);
   const NOMS = { pb: L('problèmes', 'puzzles'), lec: L('leçons', 'lessons'), gag: L('parties gagnées', 'games won'), jours: L('jours actifs', 'active days') };
+  const rien = sem.every((x) => !x.v);
   const mieux = sem.reduce((a, s) => a + Math.sign(s.ecart), 0) > 0;
   return `<section class="card pg" data-progres>
     <h2>${L('Mes progrès', 'My progress')}</h2>
-    <div class="pg-semaine" data-pg-semaine><h3>${L('Ta semaine', 'Your week')}</h3>
+    ${rien ? semaineVide() : `<div class="pg-semaine" data-pg-semaine><h3>${L('Ta semaine', 'Your week')}</h3>
       <div class="pg-sem-grille">${sem.map((s) => `<div><b>${nombre(s.v)}</b><span>${NOMS[s.id]}</span>${s.ecart ? `<em class="${s.ecart > 0 ? 'plus' : ''}" title="${L('par rapport aux 7 jours d’avant', 'compared with the previous 7 days')}">${ecart(s.ecart)}</em>` : ''}</div>`).join('')}</div>
-      <p class="muted tiny">${mieux ? L('Mieux que la semaine dernière : bravo !', 'Better than last week: well done!') : (sem.some((x) => x.ecart) ? L('Les + et − comparent aux 7 jours d’avant.', 'The + and − compare with the previous 7 days.') : L('Les 7 derniers jours.', 'The last 7 days.'))}</p></div>
+      <p class="muted tiny">${mieux ? L('Mieux que la semaine dernière : bravo !', 'Better than last week: well done!') : (sem.some((x) => x.ecart) ? L('Les + et − comparent aux 7 jours d’avant.', 'The + and − compare with the previous 7 days.') : L('Les 7 derniers jours.', 'The last 7 days.'))}</p></div>`}
     <div class="pg-onglets" role="tablist" aria-label="${L('Catégories', 'Categories')}">${cats.map((c) => `<button type="button" role="tab" class="pg-onglet" data-pg-onglet="${c.id}" aria-selected="${c.id === cur.id}">${esc(c.nom)}</button>`).join('')}</div>
     ${panneau(cur)}
   </section>`;
