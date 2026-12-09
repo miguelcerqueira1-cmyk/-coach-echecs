@@ -338,13 +338,13 @@ export class GamesPage {
           <label>${L('Cadence', 'Time control')} <select data-p="speed">${[['blitz', 'Blitz'], ['rapide', L('Rapide', 'Rapid')], ['bullet', 'Bullet'], ['toutes', L('Toutes', 'All')]].map(([v, l]) => `<option value="${v}" ${p.speed === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
           <label>${L('Analyse', 'Analysis')} <select data-p="precision"><option value="300" ${Number(p.precision) === 300 ? 'selected' : ''}>${L('Rapide (0,3 s par position)', 'Fast (0.3 s per position)')}</option><option value="800" ${Number(p.precision) === 800 ? 'selected' : ''}>${L('Précise (0,8 s par position)', 'Accurate (0.8 s per position)')}</option></select></label>
         </div>
-        <p class="muted small">${L('Lichess : tes parties sont chargées grâce à la connexion (ou au jeton de ⚙). Chess.com : API publique, sans compte. Rien n’est envoyé ailleurs ; l’analyse est faite par Stockfish sur ton appareil.', 'Lichess: your games are loaded through the login (or the ⚙ token). Chess.com: public API, no account needed. Nothing is sent anywhere else; the analysis is done by Stockfish on your device.')}</p>
+        <p class="muted small">${L('Tout est analysé sur ton appareil : rien n’est envoyé ailleurs.', 'Everything is analysed on your device: nothing is sent anywhere else.')}</p>
         </details>
         ${vide ? '' : `<p class="small"><a href="#/progression">${L('📈 Ma progression', '📈 My progress')}</a></p>`}
       </div>
       ${vide ? `<nav class="vide-liens" aria-label="${L('Autres possibilités', 'Other options')}">
         <a href="#/entrainement/jouer">${L('Pas de compte ? Joue contre l’ordinateur', 'No account? Play against the computer')}<span aria-hidden="true">→</span></a>
-        <button type="button" data-ouvrir-pgn>${L('Coller une partie (PGN)', 'Paste a game (PGN)')}<span aria-hidden="true">→</span></button>
+        <button type="button" data-ouvrir-pgn>${L('Coller le texte d’une partie', 'Paste the text of a game')}<span aria-hidden="true">→</span></button>
       </nav>` : ''}
       ${this.pgnHtml()}
       ${this.summaryHtml()}
@@ -460,7 +460,7 @@ export class GamesPage {
   deviationText(g) {
     const d = g.deviation;
     if (!d || !d.rep) return `<span class="muted">${L('Hors répertoire', 'Outside repertoire')}</span>`;
-    if (d.who === 'moi') return `<span class="ko">${L(`Sortie du répertoire : ${moveNo(d.ply)} ${fr(d.played)} (fiche : ${d.expected.map(fr).join(' ou ')})`, `Left the repertoire: ${moveNo(d.ply)} ${fr(d.played)} (line: ${d.expected.map(fr).join(' or ')})`)}</span>`;
+    if (d.who === 'moi') return `<span class="ko">${L(`Ici tu as quitté ta ligne : ${moveNo(d.ply)} ${fr(d.played)} au lieu de ${d.expected.map(fr).join(' ou ')}`, `Here you left your line: ${moveNo(d.ply)} ${fr(d.played)} instead of ${d.expected.map(fr).join(' or ')}`)}</span>`;
     if (d.who === 'adversaire-erreur') return d.punished ? `<span class="ok">${L(`Erreur adverse ${moveNo(d.ply)} ${fr(d.played)} punie ✔`, `Opponent’s mistake ${moveNo(d.ply)} ${fr(d.played)} punished ✔`)}</span>` : `<span class="ko">${L(`Erreur adverse ${moveNo(d.ply)} ${fr(d.played)} non punie (${fr(d.expected[0])})`, `Opponent’s mistake ${moveNo(d.ply)} ${fr(d.played)} not punished (${fr(d.expected[0])})`)}</span>`;
     if (d.who === 'adversaire') return `<span class="muted">${L(`L’adversaire sort des fiches : ${moveNo(d.ply)} ${fr(d.played)}`, `Your opponent leaves your lines: ${moveNo(d.ply)} ${fr(d.played)}`)}</span>`;
     return `<span class="ok">${L('Répertoire suivi jusqu’au bout des fiches ✔', 'Repertoire followed to the end of your lines ✔')}</span>`;
@@ -557,7 +557,7 @@ export class GamesPage {
           ${b.errors.length ? `<ul>${b.errors.map((p) => `<li><button type="button" class="link-btn" data-ply="${p.i}">${line(p)}</button> — ${esc(p.cls.label)}${L(' ; le moteur préférait ', '; the engine preferred ')}<strong>${fr(p.bestSan)}</strong> (${L('perte', 'loss')} ≈ ${dec((Math.min(p.loss, 1000) / 100).toFixed(1))})</li>`).join('')}</ul>` : `<p class="small muted">${L('Aucune erreur détectée à ce niveau d’analyse.', 'No mistake detected at this analysis depth.')}</p>`}
           <h3>${L('Trois pistes de travail', 'Three things to work on')}</h3>
           <ol>${b.pistes.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ol>
-          <p class="muted tiny">${L(`Pistes déduites des calculs de Stockfish (${this.prefs.precision} ms par position) et des règles, sans IA.`, `Suggestions derived from Stockfish calculations (${this.prefs.precision} ms per position) and the rules, without AI.`)}</p>
+          <p class="muted tiny">${L(`Conseils tirés des calculs de l’ordinateur (Stockfish), sans IA.`, `Tips drawn from the computer’s calculations (Stockfish), without AI.`)}</p>
         </div>
       </div>
       <details class="voir-plus bilan-plus" data-bilan-plus ${this.bilanPlus ?? window.matchMedia?.('(min-width: 721px)').matches ? 'open' : ''}>
@@ -701,7 +701,7 @@ export class GamesPage {
       const v = Math.max(-500, Math.min(500, e?.cp ?? 0));
       return `${((i / Math.max(1, evals.length - 1)) * w).toFixed(1)},${(h / 2 - (v / 500) * (h / 2 - 4)).toFixed(1)}`;
     }).join(' ');
-    return `<svg class="eval-graph" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-label="${L('Courbe d’évaluation (au-dessus : avantage Blancs)', 'Evaluation graph (above: White advantage)')}">
+    return `<svg class="eval-graph" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-label="${L('Qui menait, coup après coup (en haut : les Blancs)', 'Who was ahead, move after move (top: White)')}">
       <rect x="0" y="0" width="${w}" height="${h / 2}" class="g-white"/><rect x="0" y="${h / 2}" width="${w}" height="${h / 2}" class="g-black"/>
       <polyline points="${pts}" class="g-line"/></svg>
       <p class="muted tiny">${L(`Courbe d’évaluation Stockfish (haut : avantage Blancs, bas : avantage Noirs) — tu as les ${color === 'w' ? 'Blancs' : 'Noirs'}.`, `Stockfish evaluation graph (top: White advantage, bottom: Black advantage) — you have ${color === 'w' ? 'White' : 'Black'}.`)}</p>`;

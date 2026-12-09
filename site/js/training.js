@@ -573,7 +573,7 @@ export class TrainingPage {
       <details class="card hub-other" data-zone="plus" data-other-modes>
         <summary>${L('Autres modes : partie contre l’adversaire, positions isolées', 'Other modes: game against the opponent, single positions')}</summary>
         <div class="train-setup">
-          <p class="small">${L('L’application joue l’adversaire ; à toi de trouver le coup de ton répertoire, sans aide. Chaque coup est vérifié (fiche ou Stockfish).', 'The app plays the opponent; you find your repertoire move, without help. Every move is checked (line or Stockfish).')}</p>
+          <p class="small">${L('L’appli joue l’adversaire, tu joues tes coups de mémoire.', 'The app plays the opponent, you play your moves from memory.')}</p>
       <label class="row">${L('Répertoire', 'Repertoire')}
         <select data-p="rep">
           ${actifs.map((id) => `<option value="${id}" ${p.rep === id ? 'selected' : ''}>${esc(REPERTOIRES[id].titre)} (${L('tu as les', 'you play')} ${couleurDe(id) === 'w' ? L('Blancs', 'White') : L('Noirs', 'Black')})</option>`).join('')}
@@ -592,7 +592,7 @@ export class TrainingPage {
           <option value="fiches" ${p.source === 'fiches' || !hasLichess ? 'selected' : ''}>${L('Lignes des fiches seulement', 'Repertoire lines only')}</option>
         </select>
       </label>
-      ${hasLichess ? '' : L('<p class="muted small">Pour des adversaires tirés des vraies parties de ton niveau, ajoute ton jeton Lichess (⚙).</p>', '<p class="muted small">For opponents drawn from real games at your level, add your Lichess token (⚙).</p>')}
+      ${hasLichess ? '' : L('<p class="muted small">Connecte ton compte Lichess (⚙) pour affronter les coups que jouent vraiment les joueurs de ton niveau.</p>', '<p class="muted small">Connect your Lichess account (⚙) to face the moves players at your level really play.</p>')}
       <label class="row">${L('Nombre de tes coups', 'Number of your moves')} <span class="muted small">${L('(ou de positions en révision)', '(or of positions in review)')}</span>
         <select data-p="length">${[5, 8, 12, 16].map((n) => `<option value="${n}" ${Number(p.length) === n ? 'selected' : ''}>${n}</option>`).join('')}</select>
       </label>
@@ -1036,7 +1036,7 @@ export class TrainingPage {
       <fieldset><legend>${L('⏱ Combien de temps par jour ?', '⏱ How much time per day?')}</legend>${TEMPS.map((t) => chk('temps', t, `${t} min`, Number(p.temps) === t)).join('')}
         <label class="chip-check">${L('Autre :', 'Other:')} <input type="number" inputmode="numeric" min="${TEMPS_MIN}" max="${TEMPS_MAX}" step="1" name="rp-temps-libre" value="${TEMPS.includes(Number(p.temps)) ? '' : esc(p.temps)}" placeholder="${L('ex. 25', 'e.g. 25')}" aria-label="${L('Minutes par jour', 'Minutes per day')}"> min</label></fieldset>
       <fieldset><legend>${L('🌐 Où joues-tu ?', '🌐 Where do you play?')}</legend>${Object.entries(SITES).map(([k, l]) => chk('sites', k, l, !p.horsLigne && p.sites.includes(k))).join('')}${chk('horsligne', '1', L('🙋 Je ne joue pas encore en ligne', '🙋 I don’t play online yet'), !!p.horsLigne)}</fieldset>
-      <fieldset><legend>${L('⚡ Quelles cadences joues-tu ?', '⚡ Which time controls do you play?')}</legend>${Object.entries(CADENCES).map(([k, l]) => chk('cadences', k, l, p.cadences.includes(k))).join('')}</fieldset>
+      <fieldset><legend>${L('⚡ Tu joues plutôt en Blitz, en Rapide… ?', '⚡ Do you mostly play Blitz, Rapid…?')}</legend>${Object.entries(CADENCES).map(([k, l]) => chk('cadences', k, l, p.cadences.includes(k))).join('')}</fieldset>
       <p class="error-text small" data-profil-err></p>
       <div class="actions"><button type="button" class="primary" data-profil-ok>${L('Créer ma routine', 'Create my routine')}</button>${profil ? `<button type="button" data-profil-annuler>${L('Annuler', 'Cancel')}</button>` : ''}</div>
     </section>`;
@@ -1368,7 +1368,7 @@ export class TrainingPage {
       ${faibles.length ? `<p class="small">${L('Mes thèmes les plus faibles :', 'My weakest themes:')} ${faibles.map((f) => `<button type="button" class="link-btn" data-pb-go="${f.id}">${esc(f.nom)} (${f.pct} %)</button>`).join(' · ')}</p>` : ''}
       ${this.quotaNote('problemes')}
       <div class="actions"><button type="button" class="primary" data-pb-start>${L('Commencer', 'Start')}</button></div>
-      <p class="muted tiny">${L('Problèmes de la base Lichess (CC0), choisis selon ton classement. Ce classement est calculé dans l’appli (formule Elo, à partir de la difficulté publiée par Lichess) : il ne compte pas sur Lichess.', 'Puzzles from the Lichess database (CC0), chosen according to your rating. This rating is computed in the app (Elo formula, from the difficulty published by Lichess): it does not count on Lichess.')}</p>
+      <p class="muted tiny">${L('Des problèmes à ton niveau. Ton classement ici est propre à l’appli (problèmes de la base publique Lichess).', 'Puzzles at your level. Your rating here belongs to the app (puzzles from the public Lichess database).')}</p>
     </section>`;
   }
 
@@ -1426,7 +1426,7 @@ export class TrainingPage {
     const dep = this.prefs.sfDepart || '';
     const bil = Object.entries(d.niveaux || {}).sort((a, b) => a[0] - b[0]).map(([n, b]) => L(`niv. ${n} : ${b.v}-${b.n}-${b.d}`, `lvl ${n}: ${b.v}-${b.n}-${b.d}`)).join(' · ');
     return `<section class="card hub-card hub-stockfish" data-stockfish>
-      <h2>${L('🤖 Jouer contre Stockfish', '🤖 Play against Stockfish')}</h2>
+      <h2>${L('🤖 Jouer contre l’ordinateur', '🤖 Play against the computer')}</h2>
       <p class="small">${L('Une vraie partie contre le moteur, du niveau 1 (il fait exprès des erreurs) au niveau 10 (pleine force). Tu peux partir de la fin d’une de tes fiches pour t’entraîner à jouer la suite.', 'A real game against the engine, from level 1 (it makes mistakes on purpose) to level 10 (full strength). You can start from the end of one of your lines to practise playing on.')}</p>
       <label class="row">${L('Niveau', 'Level')}
         <select data-sf-niveau>${NIVEAUX_SF.map((x) => `<option value="${x.n}" ${x.n === niv ? 'selected' : ''}>${esc(L(`Niveau ${x.n} — ${nomSimple(x.n)}`, `Level ${x.n} — ${nomSimple(x.n)}`))}</option>`).join('')}</select>
@@ -1708,7 +1708,7 @@ export class TrainingPage {
       <p class="muted tiny">${L('Maîtrise = positions révisées avec succès (70 %) + réussite aux exercices de la fiche (30 %). Les variantes les plus faibles sont en haut ; ⚠ = tu en es sorti dans une vraie partie (Mes parties).', 'Mastery = positions reviewed successfully (70%) + success in the line’s exercises (30%). The weakest lines are at the top; ⚠ = you left it in a real game (My games).')}</p>
       ${(() => {
     const row = (f) => `<li class="dash-row">
-        <div class="dash-name"><span class="badge eco">${esc(f.eco)}</span> ${esc(f.nom)}${f.cours ? ` <span title="${L('Leçon suivie', 'Lesson done')}">📖</span>` : ''}${f.sorties ? ` <span class="badge err" title="${L('Sortie de répertoire dans tes parties', 'Repertoire exit in your games')}">⚠ ${f.sorties}</span>` : ''}${f.due ? ` <span class="badge">${L(`${f.due} à revoir`, `${f.due} to review`)}</span>` : ''}</div>
+        <div class="dash-name"><span class="badge eco">${esc(f.eco)}</span> ${esc(f.nom)}${f.cours ? ` <span title="${L('Leçon suivie', 'Lesson done')}">📖</span>` : ''}${f.sorties ? ` <span class="badge err" title="${L('Là où tu as quitté tes ouvertures', 'Where you left your openings')}">⚠ ${f.sorties}</span>` : ''}${f.due ? ` <span class="badge">${L(`${f.due} à revoir`, `${f.due} to review`)}</span>` : ''}</div>
         <div class="dash-bar" role="img" aria-label="${L('Maîtrise', 'Mastery')} ${f.pct} %"><span style="width:${f.pct}%" class="${f.pct >= 80 ? 'hi' : f.pct >= 40 ? 'mid' : 'lo'}"></span></div>
         <div class="dash-pct">${f.pct} %</div>
         <div class="dash-actions"><button type="button" class="small-btn" data-dash-lesson="${f.id}" title="${L('Leçon', 'Lesson')}">📖</button><button type="button" class="small-btn" data-dash-line="${f.id}">${L('Réviser', 'Review')}</button>${f.punition && trashDrill(this.data.entries.find((e) => e.id === f.id), this.data.repertoires[f.rep].couleur) ? `<button type="button" class="small-btn" data-dash-trash="${f.id}">⏱ Drill</button>` : ''}</div>

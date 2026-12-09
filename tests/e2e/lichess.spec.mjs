@@ -261,7 +261,7 @@ test('Répertoire : classement des variantes (plus jouée, meilleur score, éval
   await expect(box).toContainText('La plus jouée', { timeout: 60000 });
   await expect(box).toContainText('Meilleur score pour toi');
   await page.selectOption('[data-sort]', 'eval');
-  await expect(box).toContainText('Meilleure évaluation Stockfish');
+  await expect(box).toContainText('La variante la plus favorable');
   // Tri décroissant de l'évaluation pour les Blancs.
   const ids = await page.locator('.rep-table tbody tr[data-id]').evaluateAll((rows) => rows.map((r) => r.dataset.id));
   const vals = await page.evaluate((ids) => ids.map((id) => window.__coach.repertoire.sortValue(window.__coach.repertoire.data.entries.find((e) => e.id === id))), ids);

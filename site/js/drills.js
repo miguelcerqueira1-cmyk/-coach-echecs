@@ -540,7 +540,7 @@ export class DrillRunner {
     this.log(L(`✘ ${esc(sanFr(mv.san))} — attendu ${esc(sanFr(bestSan))}`, `✘ ${esc(sanFr(mv.san))} — expected ${esc(sanFr(bestSan))}`), 'ko');
     c.wait = true;
     this.draw({ arrows: [{ from: m.expected[0].slice(0, 2), to: m.expected[0].slice(2, 4), kind: 'best' }] });
-    this.feedback(`<div class="drill-fb ko"><p>${m.posKind === 'moment' ? L(`✘ Le meilleur coup était <strong>${esc(sanFr(bestSan))}</strong> (flèche verte, calcul Stockfish).`, `✘ The best move was <strong>${esc(sanFr(bestSan))}</strong> (green arrow, Stockfish calculation).`) : L(`✘ Le coup de ton répertoire est <strong>${esc(sanFr(bestSan))}</strong> (flèche verte).`, `✘ Your repertoire move is <strong>${esc(sanFr(bestSan))}</strong> (green arrow).`)}</p>
+    this.feedback(`<div class="drill-fb ko"><p>${m.posKind === 'moment' ? L(`✘ Il fallait jouer <strong>${esc(sanFr(bestSan))}</strong> (flèche verte).`, `✘ You should have played <strong>${esc(sanFr(bestSan))}</strong> (green arrow).`) : L(`✘ Le coup de ton répertoire est <strong>${esc(sanFr(bestSan))}</strong> (flèche verte).`, `✘ Your repertoire move is <strong>${esc(sanFr(bestSan))}</strong> (green arrow).`)}</p>
       ${m.texte ? `<p class="small">${esc(m.texte)}</p>` : ''}
       <p class="small muted">${L('La position repasse en fin de liste.', 'The position goes back to the end of the list.')}</p>
       <div class="actions"><button type="button" class="primary" data-continue>${L('Continuer', 'Continue')}</button></div></div>`);

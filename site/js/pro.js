@@ -171,6 +171,49 @@ export function openPaywall({ reason = '', message = '', paymentUrl = PAYMENT_UR
   dlg.querySelector('#pro-title')?.focus({ preventScroll: true });
 }
 
+// Page boutique (#/boutique, panier et « Tarifs ») : l'offre en entier, sur une vraie page.
+// Le lien de paiement vient de config.json (variable PAYMENT_URL du dépôt) ; vide = « ouvre bientôt ».
+export function afficherBoutique(el) {
+  if (!el) return;
+  const pro = isPro();
+  const url = PAYMENT_URL;
+  const mail = lienPrevenir();
+  el.innerHTML = `
+    <section class="bq-haut">
+      <p class="bq-sur">${L('Boutique', 'Shop')}</p>
+      <h1>BlitzRefute Pro</h1>
+      <p class="bq-prix"><b>29 €</b> <span>${L('une seule fois · accès à vie · sans abonnement', 'one-off · lifetime access · no subscription')}</span></p>
+    </section>
+    <div class="bq-feuille">
+      ${pro ? `<p class="bq-actif ok-text" data-bq-actif>✔ ${L('BlitzRefute Pro est actif sur cet appareil.', 'BlitzRefute Pro is active on this device.')}</p>` : ''}
+      <div class="bq-corps">${corpsHtml()}</div>
+      ${pro ? '' : `<div class="bq-actions">
+        ${url ? `<a class="btn-like primary pro-cta" data-bq-acheter href="${esc(url)}" target="_blank" rel="noopener">${L('Passer Pro — 29 €', 'Go Pro — €29')}</a>`
+          : `<p class="small" data-bq-bientot>${L('Le paiement en ligne ouvre bientôt.', 'Online payment opens soon.')}</p>${mail ? `<a class="btn-like" href="${esc(mail)}">${L('🔔 Préviens-moi à l’ouverture', '🔔 Let me know when it opens')}</a>` : ''}`}
+      </div>`}
+      <h2 class="bq-titre">${L('Gratuit ou Pro : ce qui change', 'Free or Pro: what changes')}</h2>
+      <div class="bq-compare">${comparatifHtml()}</div>
+      <details class="pro-code bq-code">
+        <summary class="small">${L('J’ai un code d’accès', 'I have an access code')}</summary>
+        <form data-bq-form class="pro-code-form">
+          <input data-bq-code type="password" autocomplete="off" spellcheck="false" placeholder="${L('Code d’accès', 'Access code')}" aria-label="${L('Code d’accès', 'Access code')}">
+          <button type="submit">${L('Activer', 'Activate')}</button>
+        </form>
+        <p data-bq-msg class="small" role="status"></p>
+      </details>
+      <p class="small muted bq-pied">${L('Paiement unique', 'One-off payment')} · <a href="#/legal/cgv">${L('Conditions de vente', 'Terms of sale')}</a> · <a href="#/legal/confidentialite">${L('Confidentialité', 'Privacy')}</a></p>
+    </div>`;
+  if (!comptes) chargerComptes().then(() => { if (!el.classList.contains('hidden')) el.querySelector('.bq-corps').innerHTML = corpsHtml(); });
+  el.querySelector('[data-bq-form]').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const msg = el.querySelector('[data-bq-msg]');
+    const ok = await unlockWithCode(el.querySelector('[data-bq-code]').value);
+    msg.textContent = ok ? L('✔ BlitzRefute Pro est activé sur cet appareil.', '✔ BlitzRefute Pro is active on this device.') : L('Code non reconnu.', 'Code not recognised.');
+    msg.className = ok ? 'small ok-text' : 'small error-text';
+    if (ok) setTimeout(() => afficherBoutique(el), 900);
+  });
+}
+
 // « Préviens-moi à l'ouverture » : e-mail préparé vers l'adresse de support (aucun serveur, aucune liste).
 export function lienPrevenir() {
   if (!SUPPORT_EMAIL) return '';

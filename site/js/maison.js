@@ -6,7 +6,6 @@
 import { langue } from './i18n.js';
 import { aChoisi } from './mon-repertoire.js';
 import { demanderEntrainement } from './demande-entrainement.js';
-import { openPaywall } from './pro.js';
 import { svgIcone } from './icones.js';
 import { transitionEchiquier } from './transitions.js';
 import { REPERTOIRES } from '../data/repertoires/meta.js';
@@ -107,7 +106,7 @@ export class MaisonPage {
   // Boutons communs aux deux accueils ; renvoie le bouton « Commencer ».
   lier() {
     const q = (s) => this.el.querySelector(s);
-    q('[data-m-panier]').addEventListener('click', () => openPaywall({ boutique: true }));
+    q('[data-m-panier]').addEventListener('click', () => { location.hash = '#/boutique'; });
     q('[data-m-langue]').addEventListener('click', () => document.getElementById('btn-langue')?.click());
     q('[data-m-reglages]').addEventListener('click', () => document.getElementById('btn-settings')?.click());
     q('[data-m-aide]').addEventListener('click', () => window.dispatchEvent(new CustomEvent('ouvrir-aide')));
@@ -124,7 +123,7 @@ export class MaisonPage {
     q('[data-m-jouer]')?.addEventListener('click', () => { location.hash = '#/entrainement/jouer'; });
     q('[data-m-probleme]')?.addEventListener('click', () => { location.hash = `${this.probleme || PROBLEME}/jour`; });
     q('[data-m-decouvrir]')?.addEventListener('click', () => { location.hash = '#/decouvrir'; });
-    for (const b of this.el.querySelectorAll('[data-m-pro]')) b.addEventListener('click', () => openPaywall({ boutique: true }));
+    for (const b of this.el.querySelectorAll('[data-m-pro]')) b.addEventListener('click', () => { location.hash = '#/boutique'; });
     return commencers[0];
   }
 
@@ -138,7 +137,7 @@ export class MaisonPage {
         ${this.entete()}
         <div class="vt-hero">
           <div class="vt-texte">
-            <span class="vt-pastille">${L('Ouvertures d’échecs · 1000 à 1400 Elo', 'Chess openings · 1000 to 1400 Elo')}</span>
+            <span class="vt-pastille">${L('Ouvertures d’échecs · pour les joueurs de club (1000 à 1400)', 'Chess openings · for club players (1000 to 1400)')}</span>
             <h1 class="vt-titre">${L('Gagne tes parties en blitz et en rapide.', 'Win your blitz and rapid games.')}</h1>
             <p class="vt-sous">${L('Apprends les pièges d’ouverture qui font gagner, et la réponse quand on te les tend. Chaque ligne est vérifiée par Stockfish.', 'Learn the opening traps that win games, and the answer when someone sets one for you. Every line is checked by Stockfish.')}</p>
             <div class="vt-actions">
@@ -173,8 +172,8 @@ export class MaisonPage {
         </section>
         <section class="vt-atouts" aria-label="${L('Ce que tu trouves dans BlitzRefute', 'What you get in BlitzRefute')}">
           <div class="vt-atout">${ico('bouclier')}<h3>${L('Pièges et punitions', 'Traps and punishments')}</h3><p>${L('Les pièges à tendre, et la punition quand l’adversaire sort de la théorie. Gardés seulement si Stockfish confirme l’avantage.', 'Traps to set, and the punishment when your opponent leaves theory. Kept only if Stockfish confirms the advantage.')}</p></div>
-          <div class="vt-atout">${ico('graphique')}<h3>${L('Ce que jouent les meilleurs', 'What the best players play')}</h3><p>${L('À chaque position, les coups réellement joués par les meilleurs joueurs en ligne, avec leurs résultats. Des fréquences observées, pas des opinions.', 'In each position, the moves top online players actually played, with their results. Observed frequencies, not opinions.')}</p></div>
-          <div class="vt-atout">${ico('loupe')}<h3>${L('Tes parties, décortiquées', 'Your games, broken down')}</h3><p>${L('Importe tes parties : tu vois où tu es sorti de ton répertoire, et tes erreurs calculées par Stockfish.', 'Import your games: see where you left your repertoire, and your mistakes as computed by Stockfish.')}</p></div>
+          <div class="vt-atout">${ico('graphique')}<h3>${L('Ce que jouent les meilleurs', 'What the best players play')}</h3><p>${L('À chaque position, ce que jouent vraiment les meilleurs joueurs, et ce que ça donne.', 'In each position, what the best players really play, and how it turns out.')}</p></div>
+          <div class="vt-atout">${ico('loupe')}<h3>${L('Tes parties, décortiquées', 'Your games, broken down')}</h3><p>${L('Charge tes parties : tu vois où tu as quitté tes ouvertures et ce qu’il fallait jouer.', 'Load your games: see where you left your openings and what you should have played.')}</p></div>
         </section>
         <section class="vt-section">
           <span class="vt-surtitre">${L('Gratuit ou Pro', 'Free or Pro')}</span>
@@ -212,7 +211,7 @@ export class MaisonPage {
           <a href="#/legal/mentions">${L('Mentions légales', 'Legal notice')}</a>
           <a href="#/legal/cgv">${L('Conditions de vente', 'Terms of sale')}</a>
           <a href="#/legal/confidentialite">${L('Confidentialité', 'Privacy')}</a>
-          <span>${L('Données : base d’ouvertures ECO (CC0), calculs Stockfish, parties publiques des meilleurs joueurs.', 'Data: ECO opening database (CC0), Stockfish analysis, public games of top players.')}</span>
+          <span>${L('Noms officiels des ouvertures, calculs de Stockfish (le meilleur programme d’échecs) et vraies parties des meilleurs joueurs.', 'Official opening names, calculations by Stockfish (the strongest chess program) and real games of top players.')}</span>
         </footer>
       </div></div>
     </div>`;

@@ -204,6 +204,8 @@ jobs:
           COACH_API_URL: ${{ needs.worker.outputs.url }}
           # Variable du dépôt (Settings → Variables) : adresse de contact affichée dans l'Aide.
           SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
+          # Variable du dépôt : lien de paiement (Lemon Squeezy). Vide = « Le paiement en ligne ouvre bientôt ».
+          PAYMENT_URL: ${{ vars.PAYMENT_URL }}
       # Depuis la v4, les fichiers cachés (.nojekyll) sont exclus par défaut : on les garde.
       - uses: actions/upload-pages-artifact@v5
         with:

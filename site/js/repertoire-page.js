@@ -268,7 +268,7 @@ export class RepertoirePage {
     const name = (e) => `<button type="button" class="link-btn" data-goto="${e.id}">${esc(e.nom)}</button>`;
     if (this.sort === 'eval') {
       const top = list.filter((e) => this.sortValue(e) != null).slice(0, 3);
-      return `<div class="card ranking small"><strong>${L('Meilleure évaluation Stockfish pour toi', 'Best Stockfish evaluation for you')}</strong> ${L(`(fin de la ligne, profondeur ${this.data.moteur.profondeur}) :`, `(end of the line, depth ${this.data.moteur.profondeur}):`)} ${top.map((e) => `${name(e)} (${esc(scoreText(toWhite(e.verification.main, 'w')))})`).join(' · ')}<p class="muted tiny">${L('Évaluation de la position à la fin de la fiche, point de vue des Blancs. Une évaluation moteur n’est pas un taux de victoire.', 'Evaluation of the position at the end of the line, from White’s point of view. An engine evaluation is not a win rate.')}</p></div>`;
+      return `<div class="card ranking small"><strong>${L('La variante la plus favorable pour toi', 'The most favourable line for you')}</strong> ${L(`(fin de la ligne, profondeur ${this.data.moteur.profondeur}) :`, `(end of the line, depth ${this.data.moteur.profondeur}):`)} ${top.map((e) => `${name(e)} (${esc(scoreText(toWhite(e.verification.main, 'w')))})`).join(' · ')}<p class="muted tiny">${L('Qui est mieux à la fin de la ligne, selon l’ordinateur (+ : les Blancs, − : les Noirs).', 'Who is better at the end of the line, according to the computer (+: White, −: Black).')}</p></div>`;
     }
     const withStats = list.map((e) => ({ e, s: this.sortStats(e) })).filter((x) => x.s?.total);
     if (!withStats.length) return `<p class="muted small">${L(`Aucune statistique (${src}) pour ces fiches.`, `No statistics (${src}) for these lines.`)}</p>`;
@@ -280,7 +280,7 @@ export class RepertoirePage {
       <div>📊 <strong>${L('La plus jouée', 'Most played')}</strong> (${src})${L(' :', ':')} ${name(most.e)} — ${most.s.total.toLocaleString(LOC())} ${L('parties', 'games')}</div>
       ${best ? `<div>🏆 <strong>${L('Meilleur score pour toi', 'Best score for you')}</strong>${L(' :', ':')} ${name(best.e)} — ${p1(this.myScore(best.e, best.s))} (${best.s.total.toLocaleString(LOC())} ${L('parties', 'games')})</div>` : ''}
       ${worst && worst !== best ? `<div>⚠️ <strong>${L('Score le plus faible', 'Lowest score')}</strong>${L(' :', ':')} ${name(worst.e)} — ${p1(this.myScore(worst.e, worst.s))}</div>` : ''}
-      <p class="muted tiny">${L(`Score = victoires + ½ nulles pour ton camp, dans les parties qui ont atteint la position finale de la fiche (au moins ${SCORE_MIN_GAMES} parties pour le score). Fréquences observées, pas une évaluation.`, `Score = wins + ½ draws for your side, in games that reached the final position of the line (at least ${SCORE_MIN_GAMES} games for the score). Observed frequencies, not an evaluation.`)}</p>
+      <p class="muted tiny">${L(`Sur les vraies parties arrivées à la fin de la ligne : la part de points de ton camp (au moins ${SCORE_MIN_GAMES} parties).`, `In real games that reached the end of the line: the share of points for your side (at least ${SCORE_MIN_GAMES} games).`)}</p>
     </div>`;
   }
 
@@ -341,7 +341,7 @@ export class RepertoirePage {
           <a class="rep-changer" href="#/ouvertures">${L('+ Changer mes ouvertures', '+ Change my openings')}</a>
         </div>
         <div class="rep-filters">
-          <input type="search" data-q list="rep-joueurs" placeholder="${L('Rechercher : nom, coup (Fg4, Bg4, 2…Fg4), code ECO (B12) ou joueur (Carlsen)', 'Search: name, move (Bg4, 2…Bg4), ECO code (B12) or player (Carlsen)')}" value="${esc(this.query)}">
+          <input type="search" data-q list="rep-joueurs" placeholder="${L('Chercher une ouverture, un coup ou un joueur', 'Search an opening, a move or a player')}" value="${esc(this.query)}">
           <datalist id="rep-joueurs">${datalistHtml(this.joueurs, this.query)}</datalist>
         </div>
         <details class="rep-plus" data-rep-plus ${plusOuvert ? 'open' : ''}><summary>${L('Trier et filtrer', 'Sort and filter')}${actifs.length ? ` <span class="chip-aide">· ${esc(actifs.join(' · '))}</span>` : ''}</summary>
@@ -364,7 +364,7 @@ export class RepertoirePage {
       <div data-results>${this.resultsHtml(list)}</div>
       <div class="rep-pied small muted">
         <details class="rep-sources small muted"><summary>${L('ℹ️ D’où viennent les chiffres ?', 'ℹ️ Where do the figures come from?')}</summary><p>${L(`Statistiques « mon niveau » : ${esc(filt)} (réglable dans « Coup optimal ») ; « maîtres » : joueurs titrés 2200+ FIDE ; « Élite » : parties blitz/rapide des meilleurs joueurs Lichess et Chess.com (fréquences observées, pas une évaluation). Évaluations vérifiées : ${esc(d.moteur.nom)}, profondeur ${d.moteur.profondeur}. Codes ECO et noms : base Lichess chess-openings (CC0) ; il n’existe pas de nomenclature FIDE officielle des variantes.`, `“My level” statistics: ${esc(filt)} (adjustable in “Best move”); “masters”: titled players 2200+ FIDE; “Elite”: blitz/rapid games of the best Lichess and Chess.com players (observed frequencies, not an evaluation). Verified evaluations: ${esc(d.moteur.nom)}, depth ${d.moteur.profondeur}. ECO codes and names: Lichess chess-openings database (CC0); there is no official FIDE nomenclature of variations.`)}</p></details>
-          <details class="export-menu"><summary>⤓ ${L('Exporter en PGN', 'Export as PGN')}</summary>
+          <details class="export-menu"><summary>⤓ ${L('Télécharger pour Lichess ou Chess.com', 'Download for Lichess or Chess.com')}</summary>
             <div class="export-box">
               ${d.choisis.filter((id) => count((e) => e.rep === id)).map((id) => `<button type="button" data-export="${id}">${esc(REPERTOIRES[id].titre)} (${count((e) => e.rep === id)} ${L('fiches', 'lines')})</button>`).join('')}
               <button type="button" data-export="all">${L('Tout le répertoire', 'Whole repertoire')}</button>

@@ -1,6 +1,6 @@
 // Contrôleur principal. Principe : l'état de partie (game.js) est la source de vérité ;
 // Stockfish calcule ; chess.js valide ; Claude explique les résultats calculés.
-import { bindPaywall, renderPlan, openPaywall, setPaymentUrl, setSupportEmail, sha256Hex } from './pro.js';
+import { bindPaywall, renderPlan, openPaywall, setPaymentUrl, setSupportEmail, sha256Hex, afficherBoutique } from './pro.js';
 import { initChoix, choisis, resume } from './mon-repertoire.js';
 import { MaisonPage } from './maison.js';
 import { DecouvrirPage } from './decouvrir.js';
@@ -177,7 +177,7 @@ async function init() {
   setSupportEmail(state.config.supportEmail);
   bindPaywall();
   renderPlan();
-  $('btn-pro').addEventListener('click', () => openPaywall({ boutique: true }));
+  $('btn-pro').addEventListener('click', () => { location.hash = '#/boutique'; });
   $('btn-aide').addEventListener('click', () => window.dispatchEvent(new CustomEvent('ouvrir-aide')));
   // « Voir plus » du conseil : le choix (ouvert / fermé) suit d'un conseil à l'autre.
   $('advice').addEventListener('toggle', (ev) => { if (ev.target.matches?.('[data-voir-plus]')) voirPlusOuvert = ev.target.open; }, true);
@@ -218,6 +218,7 @@ async function init() {
       if (page === 'decouvrir') { decouvrirPage ??= new DecouvrirPage({ el: $('page-decouvrir') }); decouvrirPage.show(); }
       if (page === 'maison') { maisonPage ??= new MaisonPage({ el: $('page-maison'), prochaine: () => ensureTrainingPage().prochaineEtape() }); maisonPage.show(); }
       if (page === 'parties') ensureGamesPage().show();
+      if (page === 'boutique') afficherBoutique($('page-boutique'));
       if (page === 'legal') { legalPage ??= new LegalPage({ el: $('page-legal') }); legalPage.show(); }
       if (page === 'defi') { defiPage ??= new DefiPage({ el: $('page-defi'), onVoirFiche: (id) => ouvrirFicheRepertoire(id) }); defiPage.show(); }
       if (page === 'progression') { progressionPage ??= new ProgressionPage({ el: $('page-progression'), client: lichess }); progressionPage.show(); }

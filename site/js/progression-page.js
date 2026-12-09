@@ -162,7 +162,7 @@ export class ProgressionPage {
         <p class="muted tiny">${L('Cote lue sur le site (historique public Lichess, classement actuel Chess.com) : aucune prévision.', 'Rating read from the site (Lichess public history, current Chess.com rating): no forecast.')}</p>`;
     }
     const sites = ['lichess', 'chesscom'].filter((x) => ps[x]);
-    if (!sites.length) return `<h3>🎯 ${L('Mon objectif de cote', 'My rating goal')}</h3>${L('<p class="small muted">Indique ton pseudo Lichess ou Chess.com dans <a href="#/parties">Mes parties</a> : l’appli suivra ta vraie cote jusqu’à ton objectif.</p>', '<p class="small muted">Enter your Lichess or Chess.com username in <a href="#/parties">My games</a>: the app will follow your real rating up to your goal.</p>')}`;
+    if (!sites.length) return `<h3>🎯 ${L('Mon objectif de classement', 'My rating goal')}</h3>${L('<p class="small muted">Indique ton pseudo Lichess ou Chess.com dans <a href="#/parties">Mes parties</a> : l’appli suivra ta vraie cote jusqu’à ton objectif.</p>', '<p class="small muted">Enter your Lichess or Chess.com username in <a href="#/parties">My games</a>: the app will follow your real rating up to your goal.</p>')}`;
     const f = this.formObjectif ||= { site: o?.site && sites.includes(o.site) ? o.site : sites[0], perf: o?.perf || 'blitz' };
     if (!sites.includes(f.site)) f.site = sites[0];
     const actuel = this.coteActuelle(f.site, f.perf);
@@ -170,7 +170,7 @@ export class ProgressionPage {
       <p class="small">${L('Choisis un but : l’appli suit ta vraie cote jusqu’à ce que tu l’atteignes.', 'Choose a goal: the app follows your real rating until you reach it.')}</p>
       <label class="row">${L('Site', 'Site')} <select data-obj-site>${sites.map((x) => `<option value="${x}" ${x === f.site ? 'selected' : ''}>${nomSite[x]}</option>`).join('')}</select></label>
       <label class="row">${L('Cadence', 'Time control')} <select data-obj-perf>${PERFS_OBJECTIF.map((x) => `<option value="${x}" ${x === f.perf ? 'selected' : ''}>${nomPerf[x]}</option>`).join('')}</select></label>
-      <p class="small">${actuel != null ? L(`Ta cote actuelle : <strong data-obj-actuel>${actuel}</strong>`, `Your current rating: <strong data-obj-actuel>${actuel}</strong>`) : L('<span class="muted">Cote pas encore disponible pour ce site et cette cadence (chargement, ou aucune partie classée).</span>', '<span class="muted">Rating not available yet for this site and time control (loading, or no rated game).</span>')}</p>
+      <p class="small">${actuel != null ? L(`Ta cote actuelle : <strong data-obj-actuel>${actuel}</strong>`, `Your current rating: <strong data-obj-actuel>${actuel}</strong>`) : L('<span class="muted">Pas encore de classement ici : joue une partie classée sur ce site.</span>', '<span class="muted">No rating here yet: play a rated game on this site.</span>')}</p>
       <label class="row">${L('Objectif', 'Goal')} <input type="number" inputmode="numeric" data-obj-cible min="100" max="3500" step="10" value="${actuel != null ? Math.ceil((actuel + 100) / 50) * 50 : ''}"></label>
       <div class="actions"><button type="button" class="primary" data-obj-fixer ${actuel == null ? 'disabled' : ''}>${L('Fixer mon objectif', 'Set my goal')}</button>${o ? `<button type="button" data-obj-annuler>${L('Annuler', 'Cancel')}</button>` : ''}</div>
       <p class="error-text small" data-obj-err role="alert"></p>`;

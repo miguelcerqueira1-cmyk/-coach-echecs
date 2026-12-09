@@ -86,8 +86,12 @@ test('accueil : le panier ouvre la boutique (comparatif Gratuit / Pro)', async (
   await setup(page);
   await page.goto('./#/maison');
   await page.locator('#page-maison [data-m-panier]:visible, #btn-pro:visible').first().click();
-  await expect(page.locator('#dlg-pro .pro-compare')).toContainText('Partie contre Stockfish');
-  await expect(page.locator('#dlg-pro')).toContainText('accès à vie');
+  await expect(page).toHaveURL(/#\/boutique$/);
+  const bq = page.locator('#page-boutique');
+  await expect(bq.locator('.pro-compare')).toContainText('Partie contre Stockfish');
+  await expect(bq).toContainText('accès à vie');
+  await expect(bq.locator('[data-bq-bientot]')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
 
 test('pages légales : mentions, conditions de vente, confidentialité (brouillon tant que pas de SIRET)', async ({ page }) => {

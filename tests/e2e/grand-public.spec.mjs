@@ -514,7 +514,7 @@ test('version anglaise : bouton EN, interface traduite, notation anglaise, retou
   await expect(page.locator('#page-repertoire')).toContainText('Queen’s Gambit');
   await page.goto('./#/entrainement');
   await expect(page.locator('#page-entrainement')).toContainText('Puzzles by theme');
-  await expect(page.locator('#page-entrainement')).toContainText('Play against Stockfish');
+  await expect(page.locator('#page-entrainement')).toContainText('Play against the computer');
   // Le choix de langue n'est pas une « donnée » de visiteur : il est exporté avec le reste, pas un secret.
   await page.click('#btn-settings');
   await expect(page.locator('#set-langue')).toHaveValue('en');
@@ -558,12 +558,11 @@ test('Accueil nouveau visiteur (vitrine) : en-tête, promesse, piège joué tout
   await expect(m.locator('[data-m-ouvertures]')).toHaveCount(0);
   // Panier : la boutique (fenêtre Pro) avec le tableau des forfaits déplié et le tarif.
   await page.locator('#page-maison [data-m-panier]:visible, #btn-pro:visible').first().click(); // téléphone : en-tête de l’Accueil ; ordinateur : bandeau du haut
-  const dlg = page.locator('#dlg-pro');
-  await expect(dlg).toBeVisible();
-  await expect(dlg.locator('[data-pro-comparatif]')).toHaveAttribute('open', '');
-  await expect(dlg.locator('.pro-compare')).toContainText('Partie contre Stockfish');
-  await expect(dlg.locator('.pro-compare tfoot')).toContainText('29 €');
-  await page.keyboard.press('Escape');
+  const bq = page.locator('#page-boutique');
+  await expect(bq).toBeVisible();
+  await expect(bq.locator('.pro-compare')).toContainText('Partie contre Stockfish');
+  await expect(bq.locator('.pro-compare tfoot')).toContainText('29 €');
+  await page.goto('./#/maison');
   // « Le problème du jour » : le défi (piège de la Partie viennoise), titré « Problème du jour ».
   await m.locator('[data-m-probleme]').click();
   await expect(page).toHaveURL(/#\/defi\/vie-fc4-cxe4\/p\/jour$/);

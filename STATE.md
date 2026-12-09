@@ -108,7 +108,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 - **Écrans vides (9 déc.)** — maquette https://claude.ai/artifact/Vo9EfmxmLUiQS1KoJMGuoA : Mes parties sans partie
   (`[data-games-vide]`, 3 points + « Où joues-tu ? » + liens ordi / PGN), Profil vide (7 ronds de la semaine, courbe
   en pointillés, « Faire mon 1er problème » = problème du jour), Positions de mes parties vide (`[data-reelles-vide]`).
-  Suite : textes moins techniques, puis vraie page boutique (lien de paiement à fournir par l'utilisatrice).
+- **Textes moins techniques (9 déc.)** — maquette https://claude.ai/artifact/W2M65zoKzQPRs163AbWA5B : « l'ordinateur »
+  au lieu de « Stockfish » dans boutons/consignes (nom gardé dans les petites lignes de source), « tes ouvertures » au lieu de
+  « répertoire », plus de sigles visibles (PGN, CC0, jeton, cadence). Moteur et pages légales inchangés.
+- **Boutique (9 déc.)** — vraie page `#/boutique` (`afficherBoutique` dans pro.js) : panier, ⚙ Pro et « Tarifs » y mènent.
+  Lien de paiement = variable du dépôt `PAYMENT_URL` (Settings → Secrets and variables → Actions → Variables), passée au
+  build par deploy.yml ; vide = « Le paiement en ligne ouvre bientôt ». La fenêtre Pro reste pour les contenus verrouillés.
 - **Accueil vitrine (9 déc.)** — maquette validée https://claude.ai/artifact/2L6xwAoxBqAm6wEJqvY6oC : pour un nouveau
   visiteur (aucune ouverture choisie), `#/maison` affiche une page vitrine (`MaisonPage.showVitrine`) : « Gagne tes
   parties en blitz et en rapide. », « Commencer gratuitement », piège de Légal joué tout seul sur l'échiquier de
