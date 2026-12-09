@@ -145,6 +145,7 @@ test('Répertoire : liste + fiche, filtres rapides, vérification Stockfish, sta
   await expect(rows.first().locator('[data-label="Évaluation"]')).toContainText('Cloud Eval');
   await page.click('[data-view=ck]');
   await expect(page.locator('.rep-table tbody')).toContainText('B17');
+  await page.locator('[data-rep-plus] summary').click();
   await page.click('[data-badge-chip=loufoque]');
   const badges = await page.locator('.rep-table tbody .badge.b-loufoque').count();
   expect(badges).toBe(await rows.count());
@@ -254,6 +255,7 @@ test('Répertoire : classement des variantes (plus jouée, meilleur score, éval
   await setup(page);
   await page.goto('./#/repertoire');
   await expect(page.locator('.rep-table tbody tr[data-id]').first()).toBeVisible();
+  await page.locator('[data-rep-plus] summary').click();
   await page.selectOption('[data-sort]', 'joue-niveau');
   const box = page.locator('[data-ranking]');
   await expect(box).toContainText('La plus jouée', { timeout: 60000 });
@@ -401,10 +403,11 @@ test('Répertoire : toucher une étiquette filtre les fiches de ce type', async 
   await mockLichess(page);
   await setup(page);
   await page.goto('./#/repertoire');
-  await page.locator('[data-badge-filter="loufoque"]').first().click();
+  await page.locator('tr[data-id]:not(.g-cache):has([data-badge-filter="loufoque"]) [data-choisir]').first().click();
+  await page.locator('tr.choisie [data-badge-filter="loufoque"]').click();
   await expect(page.locator('[data-badge-chip="loufoque"]')).toHaveAttribute('aria-pressed', 'true');
   const rows = page.locator('.rep-table tbody tr[data-id]');
-  expect(await rows.count()).toBe(await page.locator('.rep-table tbody .b-loufoque').count());
+  expect(await rows.count()).toBe(await page.locator('.rep-table tbody .badge-btn.b-loufoque').count());
 });
 
 test('Expliquer sans API Claude : explication gratuite sous l’échiquier', async ({ page }) => {

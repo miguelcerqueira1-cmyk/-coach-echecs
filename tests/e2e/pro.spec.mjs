@@ -65,14 +65,14 @@ test('formule Pro : badge Pro, bouton d’achat masqué, toutes les fiches ouver
   await expect(page.locator('#plan-pill')).toHaveText('Pro');
   await expect(page.locator('#btn-pro')).toBeHidden();
   await expect(page.locator('tr[data-locked]')).toHaveCount(0);
-  await expect(page.locator('[data-test="gd-echange"]')).toBeVisible();
+  await expect(page.locator('tr[data-id="gd-echange"]:not([data-locked])')).toHaveCount(1);
 });
 
 test('formule gratuite : comparatif Gratuit / Pro dans la fenêtre Pro et aperçu des fiches verrouillées', async ({ page }) => {
   await setup(page);
   await page.goto('./#/repertoire');
   const locked = page.locator('tr.locked-card').first();
-  await expect(locked).toBeVisible();
+  await locked.locator('[data-choisir]').click();
   await expect(locked.locator('.locked-teaser')).toContainText('Leçon pas à pas');
   await locked.locator('.unlock-btn').click();
   const dlg = page.locator('#dlg-pro');
