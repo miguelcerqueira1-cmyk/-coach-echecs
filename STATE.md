@@ -151,6 +151,8 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   ouvertures choisies ; couleur demandée quand ni pseudo ni nom retenu (`mes-parties.noms`, 5 au plus ; fini la devinette
   d'après 1.e4) ; parties gardées sur l'appareil (`parties-collees-v1`, 50 au plus). « Je ne connais pas les règles »
   et la boutique : inchangés (choix de l'utilisatrice).
+- **Anti-trash rangé (10 déc.)** — Apprendre → Anti-trash : dans chaque partie (à punir, atypiques, pièges), un groupe
+  repliable par ouverture (`trash-groupe`, le premier ouvert), fiches Pro dans un volet replié en fin de groupe.
 - **Boutique (9 déc.)** — vraie page `#/boutique` (`afficherBoutique` dans pro.js) : panier, ⚙ Pro et « Tarifs » y mènent.
   Lien de paiement = variable du dépôt `PAYMENT_URL` (Settings → Secrets and variables → Actions → Variables), passée au
   build par deploy.yml ; vide = « Le paiement en ligne ouvre bientôt ». La fenêtre Pro reste pour les contenus verrouillés.

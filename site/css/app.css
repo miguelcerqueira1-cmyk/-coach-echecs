@@ -604,6 +604,13 @@ mark { background: var(--warn-bg); color: var(--warn); border-radius: 4px; paddi
 .row-actions .small-btn { align-self: flex-start; }
 .stat-line { display: flex; flex-direction: column; gap: .15rem; margin-bottom: .45rem; }
 .trash h2 { font-size: 1.05rem; margin: 1rem 0 .4rem; }
+.trash-groupe { margin: .4rem 0; }
+.trash-groupe > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .75rem .9rem; border-radius: 14px; background: var(--surface-2); }
+.trash-groupe > summary::-webkit-details-marker { display: none; }
+.trash-groupe > summary::after { content: '▾'; color: var(--muted); }
+.trash-groupe[open] > summary::after { content: '▴'; }
+.trash-groupe[open] > summary { margin-bottom: .6rem; }
+.trash-groupe .cours-pro { margin-top: .6rem; }
 .trash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: .7rem; }
 .trash-card { display: flex; flex-direction: column; gap: .35rem; }
 .trash-card.punition { border-left: 4px solid var(--best); }

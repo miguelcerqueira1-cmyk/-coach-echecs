@@ -736,11 +736,29 @@ export class RepertoirePage {
         <h3>${esc(e.nom)}</h3><p class="small line">${esc(sanLine(e.san))}</p><p class="small">${esc(e.plan)}</p>
         <div class="actions"><button type="button" class="primary small-btn" data-test="${e.id}">▶ ${L('Tester', 'Test')}</button><button type="button" class="link-btn" data-goto="${e.id}">${L('Voir la fiche', 'View the line')}</button></div>
       </article>`);
+    // Rangé comme les ouvertures (demande de l'utilisatrice) : dans chaque partie, un groupe repliable par ouverture
+    // (le tout premier ouvert) ; les fiches réservées à Pro dans un volet replié en fin de groupe.
+    const ordre = [...new Set([...(this.data.choisis || []), ...list.map((e) => e.rep)])];
+    let premier = true;
+    const groupes = (items, rendu) => {
+      const html = ordre.map((rep) => {
+        const g = items.filter((e) => e.rep === rep);
+        if (!g.length) return '';
+        const libres = g.filter((e) => canOpenFiche(e.id));
+        const pro = g.filter((e) => !canOpenFiche(e.id));
+        const open = premier && libres.length; if (open) premier = false;
+        return `<details class="trash-groupe" data-trash-groupe="${esc(rep)}" ${open ? 'open' : ''}><summary><strong>${esc(reps[rep]?.titre || rep)}</strong> <span class="small muted">${L(`${g.length} ${pl(g.length, 'fiche', 'fiches')}`, `${g.length} ${pl(g.length, 'line', 'lines')}`)}</span></summary>
+          ${libres.length ? `<div class="trash-grid">${libres.map(rendu).join('')}</div>` : ''}
+          ${pro.length ? `<details class="cours-pro"><summary>${L(`🔒 ${pro.length} ${pl(pro.length, 'autre', 'autres')} avec Pro`, `🔒 ${pro.length} more with Pro`)}</summary><div class="trash-grid">${pro.map(rendu).join('')}</div></details>` : ''}
+        </details>`;
+      }).join('');
+      return html || `<p class="muted">${L('Aucun.', 'None.')}</p>`;
+    };
     return `<section class="trash">
       <p class="small">${L('Coups bizarres fréquents en Blitz autour de 1000 Elo : sorties de Dame précoces, gambits douteux, poussées de pions hâtives, et tes propres réflexes perdants. Chaque réfutation est vérifiée par Stockfish.', 'Odd moves common in Blitz around 1000 Elo: early queen sorties, dubious gambits, hasty pawn pushes, and your own losing reflexes. Every refutation is checked by Stockfish.')}</p>
-      <h2>${L('Coups adverses à punir', 'Opponent moves to punish')} (${punitions.length})</h2><div class="trash-grid">${punitions.map((e) => card(e, 'punition')).join('') || `<p class="muted">${L('Aucun.', 'None.')}</p>`}</div>
-      ${loufoques.length ? `<h2>${L('Coups atypiques sans réfutation forcée', 'Unusual moves without a forced refutation')} (${loufoques.length})</h2><p class="muted small">${L('Le moteur les juge inférieurs mais sans punition tactique immédiate : jouer simplement le plan indiqué.', 'The engine rates them as inferior but with no immediate tactical punishment: simply play the plan given.')}</p><div class="trash-grid">${loufoques.map(plain).join('')}</div>` : ''}
-      <h2>${L('Pièges à ne pas commettre', 'Traps not to fall into')} (${pieges.length})</h2><div class="trash-grid">${pieges.map((e) => card(e, 'piege')).join('') || `<p class="muted">${L('Aucun.', 'None.')}</p>`}</div>
+      <h2>${L('Coups adverses à punir', 'Opponent moves to punish')} (${punitions.length})</h2>${groupes(punitions, (e) => card(e, 'punition'))}
+      ${loufoques.length ? `<h2>${L('Coups atypiques sans réfutation forcée', 'Unusual moves without a forced refutation')} (${loufoques.length})</h2><p class="muted small">${L('Le moteur les juge inférieurs mais sans punition tactique immédiate : jouer simplement le plan indiqué.', 'The engine rates them as inferior but with no immediate tactical punishment: simply play the plan given.')}</p>${groupes(loufoques, plain)}` : ''}
+      <h2>${L('Pièges à ne pas commettre', 'Traps not to fall into')} (${pieges.length})</h2>${groupes(pieges, (e) => card(e, 'piege'))}
     </section>`;
   }
 
