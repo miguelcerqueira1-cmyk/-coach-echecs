@@ -139,7 +139,8 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   à jouer. Débutants : « Mat ou pat ? » en bonus de l'étape « mats de base » (FINALES_BONUS) et juste après les
   mats de base dans la routine ; parcours terminé → « Et maintenant : le milieu de partie » (jouer le plan). Tuile « Plus » :
   « problèmes, finales, milieu de partie ». Milieu en gratuit : sans limite par jour, fiches gratuites seulement, lignes
-  « N positions gratuites · M avec Pro ». Problèmes : mémoire des déjà-vus portée à 5000 (`VUS_MAX`, problemes-core.js). Reste à faire (par elle) : variable `PAYMENT_URL`, clé de licence.
+  « N positions gratuites · M avec Pro ». Problèmes : mémoire des déjà-vus portée à 5000 (`VUS_MAX`, problemes-core.js). Problèmes par thème : « Sans fin » par
+  défaut (`pbN` 0 → série jusqu'à « Terminer » ; en gratuit jusqu'à la limite du jour), 5 / 10 / 20 toujours au choix. Reste à faire (par elle) : variable `PAYMENT_URL`, clé de licence.
 - **Boutique (9 déc.)** — vraie page `#/boutique` (`afficherBoutique` dans pro.js) : panier, ⚙ Pro et « Tarifs » y mènent.
   Lien de paiement = variable du dépôt `PAYMENT_URL` (Settings → Secrets and variables → Actions → Variables), passée au
   build par deploy.yml ; vide = « Le paiement en ligne ouvre bientôt ». La fenêtre Pro reste pour les contenus verrouillés.

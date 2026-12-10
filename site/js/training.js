@@ -1448,7 +1448,7 @@ export class TrainingPage {
         <select data-pb-theme>${groupes.map((g) => `<optgroup label="${esc(g)}">${THEMES_PROBLEMES.filter((t) => t.groupe === g).map((t) => `<option value="${t.id}" ${t.id === choix ? 'selected' : ''}>${esc(t.nom)}${d.themes[t.id] ? ` — ${d.themes[t.id].ok}/${d.themes[t.id].n}` : ''}</option>`).join('')}</optgroup>`).join('')}</select>
       </label>
       <label class="row">${L('Nombre', 'Number')}
-        <select data-pb-n>${[5, 10, 20].map((n) => `<option value="${n}" ${Number(this.prefs.pbN || 10) === n ? 'selected' : ''}>${n}</option>`).join('')}</select>
+        <select data-pb-n>${[0, 5, 10, 20].map((n) => `<option value="${n}" ${Number(this.prefs.pbN ?? 0) === n ? 'selected' : ''}>${n ? n : L('Sans fin (tu t’arrêtes quand tu veux)', 'Endless (stop whenever you like)')}</option>`).join('')}</select>
       </label>
       ${faibles.length ? `<p class="small">${L('Mes thèmes les plus faibles :', 'My weakest themes:')} ${faibles.map((f) => `<button type="button" class="link-btn" data-pb-go="${f.id}">${esc(f.nom)} (${f.pct} %)</button>`).join(' · ')}</p>` : ''}
       ${this.quotaNote('problemes')}
@@ -1466,7 +1466,7 @@ export class TrainingPage {
     nSel.addEventListener('change', save);
     const go = (id) => {
       const t = themeDe(id);
-      this.runProblemesTheme(t, Number(nSel.value) || 10);
+      this.runProblemesTheme(t, Number(nSel.value) || 0); // 0 = sans fin
     };
     this.el.querySelector('[data-pb-start]').addEventListener('click', () => { save(); go(sel.value); });
     this.el.querySelectorAll('[data-pb-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.pbGo)));
@@ -1475,12 +1475,14 @@ export class TrainingPage {
   runProblemesTheme(theme, demande) {
     const reste = resteQuota('problemes', { pro: isPro() });
     if (!reste) { this.doseFinie('problemes'); return; }
-    const n = Math.min(demande, reste);
+    // demande 0 : série sans fin (« Terminer » quand on veut) ; en formule gratuite, jusqu'à la limite du jour.
+    const sansFin = !demande;
+    const n = sansFin ? reste : Math.min(demande, reste);
     this.s = null;
     window.scrollTo(0, 0);
     const avant = lireProblemes().classement;
     this.drill = new PuzzleRunner({
-      el: this.el, queue: this.client.queue, theme, n,
+      el: this.el, queue: this.client.queue, theme, n, sansFin,
       titre: `🧩 ${theme.nom}`,
       note: L('Problèmes de la base Lichess (licence CC0). Classement calculé dans l’appli : il ne compte pas sur Lichess.', 'Puzzles from the Lichess database (CC0 licence). Rating computed in the app: it does not count on Lichess.'),
       vus: lireProblemes().vus,

@@ -34,7 +34,7 @@ export class PuzzleRunner {
   // niveaux : { liste: [{ id, nom }], valeur: () => id, onChange(id) } → boutons de niveau dans le panneau
   // (le problème suivant suit le nouveau niveau).
   // parcours : parcours débutant, où un problème terminé avec de l'aide compte quand même (messages adaptés).
-  constructor({ el, queue, theme, n = N_PROBLEMES, difficulty = 'easiest', chrono = 0, onDone, onResultat = null, note = null, titre = null, vus = [], niveaux = null, parcours = false }) {
+  constructor({ el, queue, theme, n = N_PROBLEMES, sansFin = false, difficulty = 'easiest', chrono = 0, onDone, onResultat = null, note = null, titre = null, vus = [], niveaux = null, parcours = false }) {
     this.niveaux = niveaux;
     this.parcours = parcours;
     this.onResultat = onResultat;
@@ -46,6 +46,7 @@ export class PuzzleRunner {
     this.queue = queue;
     this.theme = theme;
     this.n = n;
+    this.sansFin = sansFin; // pas de « / n » affiché : on s'arrête avec « Terminer »
     this.onDone = onDone;
     this.vus = new Set(vus); // problèmes déjà vus (séance, et historique des problèmes par thème)
     this.seance = new Set(); // problèmes de cette séance seulement
@@ -145,7 +146,7 @@ export class PuzzleRunner {
     this.$('[data-solution]').disabled = true;
     this.chess = new Chess(p.fenAvant);
     this.board.setOrientation(new Chess(p.fen).turn());
-    this.$('[data-head]').innerHTML = `<p><strong>${L('Problème', 'Puzzle')} ${this.resultats.length + 1} / ${this.n}</strong>${p.rating ? ` · ${L('difficulté', 'difficulty')} ${esc(p.rating)}` : ''} · <a href="${esc(p.url)}" target="_blank" rel="noopener">${L('voir sur Lichess ↗', 'view on Lichess ↗')}</a></p>`;
+    this.$('[data-head]').innerHTML = `<p><strong>${L('Problème', 'Puzzle')} ${this.resultats.length + 1}${this.sansFin ? '' : ` / ${this.n}`}</strong>${p.rating ? ` · ${L('difficulté', 'difficulty')} ${esc(p.rating)}` : ''} · <a href="${esc(p.url)}" target="_blank" rel="noopener">${L('voir sur Lichess ↗', 'view on Lichess ↗')}</a></p>`;
     this.board.setPosition(this.chess, {});
     this.status(L('Regarde son coup…', 'Watch their move…'));
     this.later(() => this.jouerSonCoup(c), 700);

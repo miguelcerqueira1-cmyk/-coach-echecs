@@ -613,6 +613,11 @@ test('Problèmes par thème : thème choisi, difficulté selon le classement, cl
   const card = page.locator('[data-problemes]');
   await expect(card).toContainText('1200');
   await card.locator('[data-pb-theme]').selectOption('fork');
+  // Par défaut : série sans fin (Pro), pas de « / n ».
+  await expect(card.locator('[data-pb-n]')).toHaveValue('0');
+  await card.locator('[data-pb-start]').click();
+  await expect(page.locator('#page-entrainement [data-puzzles] [data-head]')).toContainText(/Problème 1(?! \/)/);
+  await page.click('#page-entrainement [data-quit]');
   await card.locator('[data-pb-n]').selectOption('5');
   await card.locator('[data-pb-start]').click();
   await expect.poll(() => urls[0] || '').toContain('angle=fork');
