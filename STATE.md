@@ -111,6 +111,13 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 - **Textes moins techniques (9 déc.)** — maquette https://claude.ai/artifact/W2M65zoKzQPRs163AbWA5B : « l'ordinateur »
   au lieu de « Stockfish » dans boutons/consignes (nom gardé dans les petites lignes de source), « tes ouvertures » au lieu de
   « répertoire », plus de sigles visibles (PGN, CC0, jeton, cadence). Moteur et pages légales inchangés.
+- **Revue coup par coup (10 déc.)** — Mes parties : après l'analyse, `revueHtml` (games.js) montre l'échiquier, des
+  flèches ‹ › (clavier ← →), une bulle par coup (mes coups : verdict + pourquoi, comme contre l'ordinateur ; coups adverses :
+  faute signalée avec ma meilleure réponse et si je l'ai jouée), « Trouve le bon coup toi-même » (seul le coup de Stockfish
+  est validé), « Aller à ma prochaine erreur », compteur de mes coups et « Tes leçons de la partie » (pistes). Logique :
+  revue-core.js (`notesRevue`, tests/unit/revue.test.mjs) ; `expliquerCoup(..., qui: 'adversaire')`. L'ancien bilan est
+  dans « Voir plus ». Suite proposée : le temps (pendule contre l'ordinateur, bilan temps clair), milieu de partie,
+  finales (25–30), « Mes points faibles » ; clé de licence Lemon Squeezy avant de vendre.
 - **Boutique (9 déc.)** — vraie page `#/boutique` (`afficherBoutique` dans pro.js) : panier, ⚙ Pro et « Tarifs » y mènent.
   Lien de paiement = variable du dépôt `PAYMENT_URL` (Settings → Secrets and variables → Actions → Variables), passée au
   build par deploy.yml ; vide = « Le paiement en ligne ouvre bientôt ». La fenêtre Pro reste pour les contenus verrouillés.

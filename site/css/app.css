@@ -2147,3 +2147,35 @@ body[data-page="maison"]:has(.maison.vitrine) { background: var(--feuille); } /*
 .bq-pied { margin-top: 18px; }
 @media (min-width: 721px) { .boutique { padding-top: 28px; } .bq-haut { border-radius: 6px 22px 0 0; padding: 32px 32px 52px; } .bq-feuille { padding: 28px 32px 12px; border-radius: 22px; } }
 .maison.vitrine .vt-final .vt-essai { flex-basis: 100%; color: #CFDCCB; font-size: .9rem; }
+
+/* Revue coup par coup (Mes parties, 2026-12-10) : échiquier + bulle du coach, flèches ‹ ›, essai du bon coup. */
+.revue { margin: 12px 0 16px; }
+.revue-resume h3, .revue-lecons h3 { font-family: var(--font-titre, Fraunces, serif); font-size: 1.1rem; margin: 0 0 8px; }
+.revue-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.rv-chip { background: var(--surface-2); border-radius: 999px; padding: 6px 12px; font-size: .88rem; }
+.rv-chip b { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; }
+.rv-chip.rv-meilleur, .rv-chip.rv-bon { color: var(--accent); }
+.rv-chip.rv-imprecision { color: #8A6D1F; }
+.rv-chip.rv-erreur, .rv-chip.rv-gaffe { color: #A4302A; }
+.revue-lecons { background: var(--surface-2); border-radius: 6px 18px 18px 6px; padding: 14px 16px; margin-bottom: 16px; }
+.revue-lecons ol { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: .95rem; }
+.revue-grille { display: grid; gap: 14px; }
+.revue-gauche .board-wrap { max-width: 480px; margin: 0 auto; }
+.revue-nav { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
+.revue-nav button { min-width: 48px; min-height: 48px; border: 0; border-radius: 14px; background: var(--surface-2); color: var(--accent); font-size: 1.4rem; font-weight: 700; cursor: pointer; }
+.revue-nav button:disabled { opacity: .35; cursor: default; }
+.revue-compteur { min-width: 7.5em; text-align: center; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.revue-bulle { background: var(--surface); border-radius: 6px 20px 20px 6px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.06), inset 4px 0 0 var(--accent); }
+.revue-bulle.rv-imprecision { box-shadow: 0 1px 2px rgba(0,0,0,.06), inset 4px 0 0 #C9A227; }
+.revue-bulle:is(.rv-erreur, .rv-gaffe) { box-shadow: 0 1px 2px rgba(0,0,0,.06), inset 4px 0 0 #A4302A; }
+.revue-bulle.rv-adv:not(.rv-imprecision, .rv-erreur, .rv-gaffe) { box-shadow: 0 1px 2px rgba(0,0,0,.06), inset 4px 0 0 var(--muted); }
+.rv-tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin: 0 0 6px; }
+.rv-label { font-weight: 700; color: var(--text); }
+.rv-coup { font-family: var(--font-mono, 'JetBrains Mono', monospace); color: var(--muted); font-weight: 600; }
+.rv-phrase, .rv-mieux { margin: 0 0 8px; line-height: 1.45; }
+.rv-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.revue-faute { margin-top: 10px; width: 100%; min-height: 48px; }
+@media (min-width: 900px) {
+  .revue-grille { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); align-items: start; }
+  .revue-faute { width: auto; }
+}

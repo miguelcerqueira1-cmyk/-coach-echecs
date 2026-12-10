@@ -7,7 +7,9 @@ import { loadProgress, saveProgress, recordSortie, recordPartie, recordMoment, v
 import { demanderEntrainement } from './demande-entrainement.js';
 import { isPro, openPaywall } from './pro.js';
 import { loadPgnTolerant } from './game.js';
-import { chargerOuvertures, resumeOuverture, resumeOuvertureHtml } from './ouverture.js';
+import { chargerOuvertures, resumeOuverture, resumeOuvertureHtml, ouverturesPretes } from './ouverture.js';
+import { notesRevue, compteMesCoups, prochaineFaute, estFaute } from './revue-core.js';
+import { loadElite } from './elite.js';
 import { choisis, REPERTOIRES } from './mon-repertoire.js';
 import { sanFr, formatScore } from './analysis.js';
 import {
@@ -546,34 +548,30 @@ export class GamesPage {
       <div class="ouverture-bilan" data-ouverture>${resumeOuvertureHtml(ouv, { camp: g.color })}</div>
       <p class="small">${this.deviationText(g)}</p>
       ${this.graphHtml(cached.evals, g.color)}
-      <div class="analysis-grid">
-        <div><div class="board-wrap" data-review-board></div><p class="small muted" data-review-caption>${L('Touche un coup pour voir la position (flèche verte : meilleur coup, rouge : coup joué).', 'Tap a move to see the position (green arrow: best move, red: move played).')}</p></div>
-        <div>
-          <h3>${L('Bilan', 'Summary')}</h3>
-          <p class="small">${L(`${b.counts.gaffe} ${pl(b.counts.gaffe, 'gaffe', 'gaffes')} · ${b.counts.erreur} ${pl(b.counts.erreur, 'erreur', 'erreurs')} · ${b.counts.imprecision} ${pl(b.counts.imprecision, 'imprécision', 'imprécisions')}${b.avg != null ? ` · perte moyenne ${(b.avg / 100).toFixed(2).replace('.', ',')} pion/coup` : ''}`, `${b.counts.gaffe} ${pl(b.counts.gaffe, 'blunder', 'blunders')} · ${b.counts.erreur} ${pl(b.counts.erreur, 'mistake', 'mistakes')} · ${b.counts.imprecision} inaccurac(y/ies)${b.avg != null ? ` · average loss ${(b.avg / 100).toFixed(2)} pawn/move` : ''}`)}</p>
-          <h3>${L('Moments clés : qui prend l’avantage', 'Key moments: who takes the advantage')}</h3>
-          ${this.momentsHtml(g, plies)}
-          <h3>${L('Tes erreurs principales', 'Your main mistakes')}</h3>
-          ${b.errors.length ? `<ul>${b.errors.map((p) => `<li><button type="button" class="link-btn" data-ply="${p.i}">${line(p)}</button> — ${esc(p.cls.label)}${L(' ; le moteur préférait ', '; the engine preferred ')}<strong>${fr(p.bestSan)}</strong> (${L('perte', 'loss')} ≈ ${dec((Math.min(p.loss, 1000) / 100).toFixed(1))})</li>`).join('')}</ul>` : `<p class="small muted">${L('Aucune erreur détectée à ce niveau d’analyse.', 'No mistake detected at this analysis depth.')}</p>`}
-          <h3>${L('Trois pistes de travail', 'Three things to work on')}</h3>
-          <ol>${b.pistes.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ol>
-          <p class="muted tiny">${L(`Conseils tirés des calculs de l’ordinateur (Stockfish), sans IA.`, `Tips drawn from the computer’s calculations (Stockfish), without AI.`)}</p>
-        </div>
-      </div>
+      ${this.revueHtml(g, cached)}
       <details class="voir-plus bilan-plus" data-bilan-plus ${this.bilanPlus ?? window.matchMedia?.('(min-width: 721px)').matches ? 'open' : ''}>
-        <summary>${L('Voir plus : rapport détaillé, mon temps, tous les coups', 'See more: detailed report, my time, all moves')}</summary>
-      ${this.tempsHtml(g, plies)}
-      ${this.reportHtml(g, plies, b, cached)}
-      <h3>${L('Coups', 'Moves')}</h3>
-      <p class="moves-annot">${plies.map((p) => `<button type="button" class="m ${p.mover === g.color ? 'mine' : ''} ${p.cls ? 'c-' + p.cls.id : ''}" data-ply="${p.i}">${p.i % 2 === 0 ? `${p.i / 2 + 1}.` : ''}${fr(p.san)}${p.cls && p.mover === g.color ? p.cls.mark : ''}</button>`).join(' ')}</p>
+        <summary>${L('Voir plus : moments clés, rapport détaillé, mon temps, tous les coups', 'See more: key moments, detailed report, my time, all moves')}</summary>
+        <p class="small">${L(`${b.counts.gaffe} ${pl(b.counts.gaffe, 'gaffe', 'gaffes')} · ${b.counts.erreur} ${pl(b.counts.erreur, 'erreur', 'erreurs')} · ${b.counts.imprecision} ${pl(b.counts.imprecision, 'imprécision', 'imprécisions')}${b.avg != null ? ` · perte moyenne ${(b.avg / 100).toFixed(2).replace('.', ',')} pion/coup` : ''}`, `${b.counts.gaffe} ${pl(b.counts.gaffe, 'blunder', 'blunders')} · ${b.counts.erreur} ${pl(b.counts.erreur, 'mistake', 'mistakes')} · ${b.counts.imprecision} ${pl(b.counts.imprecision, 'inaccuracy', 'inaccuracies')}${b.avg != null ? ` · average loss ${(b.avg / 100).toFixed(2)} pawn/move` : ''}`)}</p>
+        <h3>${L('Moments clés : qui prend l’avantage', 'Key moments: who takes the advantage')}</h3>
+        ${this.momentsHtml(g, plies)}
+        <h3>${L('Tes erreurs principales', 'Your main mistakes')}</h3>
+        ${b.errors.length ? `<ul>${b.errors.map((p) => `<li><button type="button" class="link-btn" data-ply="${p.i}">${line(p)}</button> — ${esc(p.cls.label)}${L(' ; le moteur préférait ', '; the engine preferred ')}<strong>${fr(p.bestSan)}</strong> (${L('perte', 'loss')} ≈ ${dec((Math.min(p.loss, 1000) / 100).toFixed(1))})</li>`).join('')}</ul>` : `<p class="small muted">${L('Aucune erreur détectée à ce niveau d’analyse.', 'No mistake detected at this analysis depth.')}</p>`}
+        ${this.tempsHtml(g, plies)}
+        ${this.reportHtml(g, plies, b, cached)}
+        <h3>${L('Coups', 'Moves')}</h3>
+        <p class="moves-annot">${plies.map((p) => `<button type="button" class="m ${p.mover === g.color ? 'mine' : ''} ${p.cls ? 'c-' + p.cls.id : ''}" data-ply="${p.i}">${p.i % 2 === 0 ? `${p.i / 2 + 1}.` : ''}${fr(p.san)}${p.cls && p.mover === g.color ? p.cls.mark : ''}</button>`).join(' ')}</p>
+        <p class="muted tiny">${L('Conseils tirés des calculs de l’ordinateur (Stockfish), sans IA.', 'Tips drawn from the computer’s calculations (Stockfish), without AI.')}</p>
       </details>
     </div>`;
     box.querySelector('[data-bilan-plus]').addEventListener('toggle', (ev) => { this.bilanPlus = ev.target.open; });
     const bel = box.querySelector('[data-review-board]');
-    this.reviewBoard = new Board(bel, { piecesUrl: './pieces/' });
+    this.reviewBoard = new Board(bel, { piecesUrl: './pieces/', onMove: (m) => this.essaiRevue(m) });
     this.reviewBoard.setOrientation(g.color);
-    this.showPly(g, plies, b.errors[0]?.i ?? 0);
-    box.querySelectorAll('[data-ply]').forEach((el) => el.addEventListener('click', () => this.showPly(g, plies, Number(el.dataset.ply))));
+    this.lierRevue(g, plies, cached, box);
+    box.querySelectorAll('[data-ply]').forEach((el) => el.addEventListener('click', () => {
+      this.allerRevue(Number(el.dataset.ply));
+      box.querySelector('[data-revue]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
     box.querySelectorAll('[data-rejouer]').forEach((el) => el.addEventListener('click', () => this.rejouerMoment(g, plies, Number(el.dataset.rejouer))));
     // Plus longues réflexions : la position au moment où j'ai réfléchi, échiquier ramené à l'écran.
     box.querySelectorAll('[data-temps-ply]').forEach((el) => el.addEventListener('click', () => {
@@ -592,6 +590,150 @@ export class GamesPage {
       if (t) demanderEntrainement({ type: 'fiche', id: t.dataset.ouvEntrainer });
     });
     if (!cached.deep) this.deepen(g);
+  }
+
+  // ---------- Revue coup par coup « comme un coach » (2026-12-10, revue-core.js) ----------
+  revueHtml(g, cached) {
+    const b = bilan(g, analyseGame(g, cached.evals), g.deviation);
+    return `<section class="revue" data-revue>
+      <div class="revue-resume" data-revue-resume></div>
+      ${b.pistes.length ? `<div class="revue-lecons"><h3>${L('Tes leçons de la partie', 'Your lessons from this game')}</h3><ol>${b.pistes.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ol></div>` : ''}
+      <div class="revue-grille">
+        <div class="revue-gauche">
+          <div class="board-wrap" data-review-board></div>
+          <div class="revue-nav" role="group" aria-label="${L('Avancer dans la partie', 'Step through the game')}">
+            <button type="button" data-rv="debut" aria-label="${L('Début', 'Start')}">«</button>
+            <button type="button" data-rv="prec" aria-label="${L('Coup précédent', 'Previous move')}">‹</button>
+            <span class="revue-compteur" data-rv-compteur></span>
+            <button type="button" data-rv="suiv" aria-label="${L('Coup suivant', 'Next move')}">›</button>
+            <button type="button" data-rv="fin" aria-label="${L('Fin', 'End')}">»</button>
+          </div>
+        </div>
+        <div class="revue-droite">
+          <div class="revue-bulle" data-revue-bulle aria-live="polite"></div>
+          <p class="small muted" data-review-caption></p>
+          <button type="button" class="revue-faute" data-rv="faute">${L('Aller à ma prochaine erreur', 'Go to my next mistake')}</button>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  lierRevue(g, plies, cached, box) {
+    const calculer = () => notesRevue(g, cached.evals, { ouv: ouverturesPretes(), elite: this.elite || null });
+    this.revue = { g, plies, notes: calculer(), i: 0, essai: false, box };
+    const k = prochaineFaute(this.revue.notes);
+    box.querySelectorAll('[data-rv]').forEach((el) => el.addEventListener('click', () => this.actionRevue(el.dataset.rv)));
+    box.querySelector('[data-revue-bulle]').addEventListener('click', (ev) => {
+      const a = ev.target.closest('[data-rv]');
+      if (a) this.actionRevue(a.dataset.rv);
+    });
+    this.resumeRevue();
+    this.allerRevue(k >= 0 ? k : 0);
+    // Coups de théorie et données Élite : chargés à la demande, puis les phrases sont recalculées.
+    const maj = () => { if (this.revue?.g !== g) return; this.revue.notes = calculer(); this.resumeRevue(); this.allerRevue(this.revue.i); };
+    if (!ouverturesPretes()) chargerOuvertures().then(maj).catch(() => {});
+    if (this.elite === undefined) {
+      this.elite = null;
+      loadElite().then((r) => { this.elite = r?.status === 'ok' ? r.data : null; if (this.elite) maj(); }).catch(() => {});
+    }
+    if (!this._clavierRevue) {
+      this._clavierRevue = true;
+      document.addEventListener('keydown', (ev) => {
+        if (!this.revue?.box?.isConnected || !this.visible() || /input|textarea|select/i.test(ev.target?.tagName || '')) return;
+        if (ev.key === 'ArrowRight') { this.actionRevue('suiv'); ev.preventDefault(); }
+        if (ev.key === 'ArrowLeft') { this.actionRevue('prec'); ev.preventDefault(); }
+      });
+    }
+  }
+
+  resumeRevue() {
+    const r = this.revue; const el = r?.box.querySelector('[data-revue-resume]');
+    if (!el) return;
+    const c = compteMesCoups(r.notes);
+    const NOMS = [
+      ['meilleur', L('meilleurs coups', 'best moves'), L('meilleur coup', 'best move')], ['bon', L('bons coups', 'good moves'), L('bon coup', 'good move')],
+      ['theorie', L('coups de théorie', 'book moves'), L('coup de théorie', 'book move')], ['imprecision', L('imprécisions', 'inaccuracies'), L('imprécision', 'inaccuracy')],
+      ['erreur', L('erreurs', 'mistakes'), L('erreur', 'mistake')], ['gaffe', L('gaffes', 'blunders'), L('gaffe', 'blunder')],
+    ];
+    el.innerHTML = `<h3>${L('Tes coups dans cette partie', 'Your moves in this game')}</h3><div class="revue-chips">${NOMS.filter(([id]) => c[id]).map(([id, plur, sing]) => `<span class="rv-chip rv-${id}"><b>${c[id]}</b> ${c[id] > 1 ? plur : sing}</span>`).join('')}</div>`;
+  }
+
+  actionRevue(a) {
+    const r = this.revue; if (!r) return;
+    const n = r.g.san.length;
+    if (a === 'debut') this.allerRevue(0);
+    else if (a === 'prec') this.allerRevue(Math.max(0, r.i - 1));
+    else if (a === 'suiv') this.allerRevue(Math.min(n - 1, r.i + 1));
+    else if (a === 'fin') this.allerRevue(n - 1);
+    else if (a === 'faute') { const k = prochaineFaute(r.notes, r.i); if (k >= 0) this.allerRevue(k); }
+    else if (a === 'essai') this.lancerEssai();
+    else if (a === 'solution') this.allerRevue(r.i);
+  }
+
+  allerRevue(i) {
+    const r = this.revue; if (!r) return;
+    const p = r.plies[i];
+    if (!p) return;
+    r.i = i; r.essai = false;
+    const note = r.notes[i];
+    const fenAvant = p.fenBefore || note?.fenAvant;
+    const uci = p.uci || note?.uci;
+    if (fenAvant) {
+      this.reviewBoard.setPosition(new Chess(fenAvant), { lastMove: i > 0 && r.plies[i - 1].uci ? { from: r.plies[i - 1].uci.slice(0, 2), to: r.plies[i - 1].uci.slice(2, 4) } : null });
+      const faute = estFaute(note);
+      const arrows = uci ? [{ from: uci.slice(0, 2), to: uci.slice(2, 4), kind: faute ? 'threat' : 'best' }] : [];
+      if (note?.mieuxUci) arrows.push({ from: note.mieuxUci.slice(0, 2), to: note.mieuxUci.slice(2, 4), kind: 'best' });
+      this.reviewBoard.setArrows(arrows);
+    }
+    const coup = `${moveNo(i)} ${fr(r.g.san[i])}`;
+    const bulle = r.box.querySelector('[data-revue-bulle]');
+    bulle.className = `revue-bulle rv-${note?.id || 'aucun'}${note?.adversaire ? ' rv-adv' : ''}`;
+    bulle.innerHTML = note
+      ? `<p class="rv-tete"><span class="rv-label">${esc(note.label)}</span><b class="rv-coup">${esc(coup)}</b></p>
+        ${note.phrase ? `<p class="rv-phrase">${esc(note.phrase)}</p>` : ''}
+        ${note.mieux ? `<p class="rv-mieux">${L(`Il fallait jouer <b>${esc(note.mieux)}</b> (flèche verte).`, `You should have played <b>${esc(note.mieux)}</b> (green arrow).`)}</p>
+          <div class="rv-actions"><button type="button" class="primary" data-rv="essai">${L('Trouve le bon coup toi-même', 'Find the right move yourself')}</button></div>` : ''}`
+      : `<p class="rv-tete"><b class="rv-coup">${esc(coup)}</b></p><p class="rv-phrase muted">${L('Pas d’évaluation pour ce coup.', 'No evaluation for this move.')}</p>`;
+    const cap = r.box.querySelector('[data-review-caption]');
+    if (cap) cap.textContent = '';
+    r.box.querySelector('[data-rv-compteur]').textContent = `${i + 1} / ${r.g.san.length}`;
+    r.box.querySelector('[data-rv="prec"]').disabled = i === 0;
+    r.box.querySelector('[data-rv="debut"]').disabled = i === 0;
+    r.box.querySelector('[data-rv="suiv"]').disabled = i >= r.g.san.length - 1;
+    r.box.querySelector('[data-rv="fin"]').disabled = i >= r.g.san.length - 1;
+    this.el.querySelectorAll('.moves-annot .m').forEach((b) => b.classList.toggle('current', Number(b.dataset.ply) === i));
+  }
+
+  // « Trouve le bon coup » : même position, sans flèche ; seul le coup calculé par Stockfish est validé.
+  lancerEssai() {
+    const r = this.revue; const note = r?.notes[r.i];
+    if (!note?.mieuxUci) return;
+    r.essai = true;
+    this.reviewBoard.setPosition(new Chess(note.fenAvant), { interactive: true });
+    this.reviewBoard.setArrows([]);
+    const camp = new Chess(note.fenAvant).turn() === 'w' ? L('les Blancs', 'White') : L('les Noirs', 'Black');
+    r.box.querySelector('[data-revue-bulle]').innerHTML = `<p class="rv-tete"><span class="rv-label">${L('À toi', 'Your turn')}</span></p>
+      <p class="rv-phrase">${L(`Trouve le meilleur coup pour ${camp}.`, `Find the best move for ${camp}.`)}</p>
+      <div class="rv-actions"><button type="button" data-rv="solution">${L('Voir la solution', 'Show the solution')}</button></div>`;
+  }
+
+  essaiRevue({ from, to, promotion }) {
+    const r = this.revue; const note = r?.notes[r.i];
+    if (!r?.essai || !note?.mieuxUci) return;
+    const uci = from + to + (promotion || '');
+    const bulle = r.box.querySelector('[data-revue-bulle]');
+    if (uci === note.mieuxUci || uci === note.mieuxUci.slice(0, 4) && !note.mieuxUci[4]) {
+      r.essai = false;
+      const c = new Chess(note.fenAvant); c.move({ from, to, promotion });
+      this.reviewBoard.setPosition(c, { lastMove: { from, to } });
+      bulle.innerHTML = `<p class="rv-tete"><span class="rv-label">${L('Bravo ✔', 'Well done ✔')}</span></p>
+        <p class="rv-phrase">${L(`C’est bien ${esc(note.mieux)}, le coup choisi par Stockfish.`, `It is indeed ${esc(note.mieux)}, the move Stockfish picks.`)}</p>
+        <div class="rv-actions"><button type="button" class="primary" data-rv="faute">${L('Ma prochaine erreur', 'My next mistake')}</button><button type="button" data-rv="suiv">${L('Coup suivant', 'Next move')}</button></div>`;
+    } else {
+      this.reviewBoard.setPosition(new Chess(note.fenAvant), { interactive: true });
+      this.reviewBoard.flashError(to);
+      bulle.querySelector('.rv-phrase').textContent = L('Pas celui-là. Réessaie, ou regarde la solution.', 'Not that one. Try again, or look at the solution.');
+    }
   }
 
   // Moments clés (occasion manquée / avantage donné / cadeau adverse), avec qui a l'avantage et son ampleur.

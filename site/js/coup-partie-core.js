@@ -38,7 +38,10 @@ export function phraseVoisine(voisine, san) {
     `With ${c(voisine.alt)} instead of ${c(voisine.orig)} (${voisine.nom}), ${san} would be a book move; here it is weaker.`);
 }
 
-export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, reponse = null, etat = null, theorie = null, voisine = null }) {
+// qui : 'ordi' (partie contre l'ordinateur) ou 'adversaire' (revue d'une vraie partie, « Ton adversaire peut… »).
+export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, reponse = null, etat = null, theorie = null, voisine = null, qui = 'ordi' }) {
+  const ADV = qui === 'adversaire' ? L('Ton adversaire', 'Your opponent') : L('L’ordinateur', 'The computer');
+  const DE_ADV = qui === 'adversaire' ? L('de ton adversaire', 'from your opponent') : L('de l’ordinateur', 'from the computer');
   const m = jouerUci(fenAvant, uci);
   if (!m) return null;
   const best = jouerUci(fenAvant, meilleur);
@@ -81,17 +84,17 @@ export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, re
     const ou = (p) => `${ART()[p.type]} ${L('en', 'on')} ${p.square}`;
     const visees = cibles(fenRep, rep.to).filter((p) => p.type !== 'k');
     const enPrise = piecesEnDanger(fenRep, m.color);
-    if (rep.san.endsWith('#')) pourquoi = L(`L’ordinateur peut faire échec et mat : ${x}.`, `The computer can checkmate: ${x}.`);
+    if (rep.san.endsWith('#')) pourquoi = L(`${ADV} peut faire échec et mat : ${x}.`, `${ADV} can checkmate: ${x}.`);
     else if (rep.captured) {
       const reprise = apresRep.attackers(rep.to, m.color).length > 0;
       const la = 'rq'.includes(rep.captured);
       pourquoi = reprise
-        ? L(`L’ordinateur peut répondre ${x} et prendre ${ART()[rep.captured]} en ${rep.to}.`, `The computer can answer ${x} and take ${ART()[rep.captured]} on ${rep.to}.`)
-        : L(`L’ordinateur peut répondre ${x} : il prend ${ART()[rep.captured]} en ${rep.to}, et aucune de tes pièces ne peut ${la ? 'la' : 'le'} reprendre tout de suite.`, `The computer can answer ${x}: it takes ${ART()[rep.captured]} on ${rep.to}, and none of your pieces can take back right away.`);
-    } else if (rep.san.endsWith('+')) pourquoi = L(`L’ordinateur peut répondre ${x}, avec échec.`, `The computer can answer ${x}, with check.`);
-    else if (visees.length) pourquoi = L(`L’ordinateur peut répondre ${x}, qui attaque ${ou(visees[0])}.`, `The computer can answer ${x}, attacking ${ou(visees[0])}.`);
+        ? L(`${ADV} peut répondre ${x} et prendre ${ART()[rep.captured]} en ${rep.to}.`, `${ADV} can answer ${x} and take ${ART()[rep.captured]} on ${rep.to}.`)
+        : L(`${ADV} peut répondre ${x} : il prend ${ART()[rep.captured]} en ${rep.to}, et aucune de tes pièces ne peut ${la ? 'la' : 'le'} reprendre tout de suite.`, `${ADV} can answer ${x}: it takes ${ART()[rep.captured]} on ${rep.to}, and none of your pieces can take back right away.`);
+    } else if (rep.san.endsWith('+')) pourquoi = L(`${ADV} peut répondre ${x}, avec échec.`, `${ADV} can answer ${x}, with check.`);
+    else if (visees.length) pourquoi = L(`${ADV} peut répondre ${x}, qui attaque ${ou(visees[0])}.`, `${ADV} can answer ${x}, attacking ${ou(visees[0])}.`);
     else if (enPrise.length) pourquoi = L(`Après sa réponse ${x}, ${ou(enPrise[0])} est ${'rq'.includes(enPrise[0].type) ? 'attaquée et mal protégée' : 'attaqué et mal protégé'}.`, `After its answer ${x}, ${ou(enPrise[0])} is attacked and poorly protected.`);
-    else pourquoi = L(`La meilleure réponse de l’ordinateur : ${x}.`, `The computer’s best answer: ${x}.`);
+    else pourquoi = L(`La meilleure réponse ${DE_ADV} : ${x}.`, `The best answer ${DE_ADV}: ${x}.`);
   }
   pourquoi = [pourquoi, phraseVoisine(voisine, san), v.phrase].filter(Boolean).join(' ');
   const icone = { imprecision: '?!', erreur: '✘', gaffe: '✘✘' }[v.id];

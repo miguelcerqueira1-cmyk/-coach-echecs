@@ -70,7 +70,7 @@ test('Mes parties : import Lichess + Chess.com, sorties du répertoire, analyse 
   await expect(page.locator('.game-card').filter({ hasText: 'Inconnu' })).toContainText('punie');
   // Analyse de la première partie avec Stockfish.
   await page.locator('.game-card').filter({ hasText: 'Adversaire1' }).locator('[data-analyse]').click();
-  await expect(page.locator('.analysis-card')).toContainText('Trois pistes de travail', { timeout: 60000 });
+  await expect(page.locator('.analysis-card')).toContainText('Tes leçons de la partie', { timeout: 60000 });
   await expect(page.locator('.analysis-card')).toContainText('Revoir l’ouverture');
   const t = page.locator('[data-temps]');
   await expect(t).toContainText('Perdue au temps');
@@ -82,7 +82,8 @@ test('Mes parties : import Lichess + Chess.com, sorties du répertoire, analyse 
   await expect(page.locator('[data-temps-moteur]')).toBeVisible();
   await expect(page.locator('.eval-graph')).toBeVisible();
   await page.locator('.moves-annot .m').nth(4).click();
-  await expect(page.locator('[data-review-caption]')).toContainText('Avant 3. Fg5');
+  await expect(page.locator('[data-revue-bulle]')).toContainText('3. Fg5');
+  await expect(page.locator('[data-rv-compteur]')).toContainText('5 /');
   // Résultat mis en cache : la vue d’ensemble inclut la partie analysée.
   await expect(page.locator('.games-summary')).toContainText('Sur 1 partie analysée');
   // Ouvrir sur l'échiquier principal.
@@ -196,7 +197,7 @@ test('Mes parties : revenir sur Moteur pendant une analyse ne bloque pas le calc
   await expect(page.locator('#optimal')).toContainText(/prof\. \d+/);
   // De retour sur Mes parties, l'analyse reprend et se termine.
   await page.click('.tabs a[data-page=parties]');
-  await expect(page.locator('.analysis-card')).toContainText('Trois pistes de travail', { timeout: 90000 });
+  await expect(page.locator('.analysis-card')).toContainText('Tes leçons de la partie', { timeout: 90000 });
 });
 
 test('Bilan de la partie de l’échiquier : analyse Stockfish et pistes sur la page Mes parties', async ({ page }) => {
@@ -220,7 +221,7 @@ test('Bilan de la partie de l’échiquier : analyse Stockfish et pistes sur la 
   await page.click('#btn-bilan');
   await expect(page.locator('#page-parties')).toBeVisible();
   const box = page.locator('#page-parties [data-analysis]');
-  await expect(box).toContainText('Trois pistes de travail', { timeout: 60000 });
+  await expect(box).toContainText('Tes leçons de la partie', { timeout: 60000 });
   await expect(box).toContainText('Répertoire suivi');
   await expect(page.locator('#page-parties .game-card').first()).toContainText('Échiquier');
 });
@@ -251,6 +252,23 @@ test('rapport détaillé : erreur expliquée avec la suite du moteur, bon coup, 
   // Variantes approfondies : la réfutation est le mat.
   await expect(rep).toContainText('Ce qui pouvait suivre : 2… Dh4#', { timeout: 60000 });
   await expect(rep).toContainText('À retenir pour la prochaine partie');
+  // Revue coup par coup : ma gaffe 2.g4, le bon coup, puis « Trouve le bon coup toi-même ».
+  const revue = page.locator('#page-parties [data-revue]');
+  await revue.locator('[data-rv="debut"]').click();
+  await expect(revue.locator('[data-revue-bulle]')).toContainText('1. f3');
+  await revue.locator('[data-rv="suiv"]').click();
+  await expect(revue.locator('[data-revue-bulle]')).toContainText('Coup de ton adversaire');
+  await revue.locator('[data-rv="faute"]').click();
+  const bulle = revue.locator('[data-revue-bulle]');
+  await expect(bulle).toContainText('2. g4');
+  await expect(bulle).toContainText('Gaffe');
+  await expect(bulle).toContainText('Ton adversaire peut faire échec et mat : Dh4#.');
+  await expect(bulle).toContainText('Il fallait jouer');
+  await bulle.locator('[data-rv="essai"]').click();
+  await expect(bulle).toContainText('Trouve le meilleur coup pour les Blancs.');
+  await expect(revue.locator('[data-review-board] .board-arrows line')).toHaveCount(0);
+  await bulle.locator('[data-rv="solution"]').click();
+  await expect(bulle).toContainText('Il fallait jouer');
   await rep.locator('[data-exo]').first().click();
   await expect(page.locator('#page-parties [data-review-caption]')).toContainText('Exercice');
   await expect(page.locator('#page-parties [data-review-board] .board-arrows line')).toHaveCount(0);
