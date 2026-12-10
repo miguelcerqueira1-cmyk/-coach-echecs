@@ -423,7 +423,7 @@ export class RepertoirePage {
   ouverts() {
     this._ouverts ??= new Map();
     if (!this._ouverts.has(this.view)) {
-      const premier = this.data.entries.find((e) => e.rep === this.view)?.famille;
+      const premier = (this.data.entries.find((e) => e.rep === this.view && canOpenFiche(e.id)) || this.data.entries.find((e) => e.rep === this.view))?.famille;
       this._ouverts.set(this.view, new Set(premier ? [premier] : []));
     }
     return this._ouverts.get(this.view);
@@ -432,10 +432,23 @@ export class RepertoirePage {
   groupesHtml(list, choisie = null) {
     const ordre = [];
     const par = new Map();
-    for (const e of list) { if (!par.has(e.famille)) { par.set(e.famille, []); ordre.push(e.famille); } par.get(e.famille).push(e); }
+    // Formule gratuite : les variantes réservées à Pro sont toutes rangées dans un dernier groupe replié.
+    const PRO = '__pro';
+    for (const e of list) {
+      const f = canOpenFiche(e.id) ? e.famille : PRO;
+      if (!par.has(f)) { par.set(f, []); if (f !== PRO) ordre.push(f); }
+      par.get(f).push(e);
+    }
+    if (par.has(PRO)) ordre.push(PRO);
     const ouverts = this.ouverts();
     return ordre.map((f, gi) => {
       const fiches = par.get(f);
+      if (f === PRO) {
+        const open = ouverts.has(f);
+        return `<tr class="rep-groupe rep-groupe-pro" data-groupe="${gi}" data-groupe-pro><td colspan="2"><button type="button" class="rep-groupe-btn" data-groupe-btn="${gi}" data-famille="${PRO}" aria-expanded="${open}">
+          <span><strong>${L(`🔒 ${fiches.length} autres variantes avec Pro`, `🔒 ${fiches.length} more lines with Pro`)}</strong><span class="small muted">${L('Touche pour voir ce qu’elles contiennent', 'Tap to see what they contain')}</span></span><span class="rep-groupe-fl" aria-hidden="true">${open ? '▴' : '▾'}</span></button></td></tr>
+        ${fiches.map((e) => this.row(e, { groupe: gi, cache: !open, choisie })).join('')}`;
+      }
       const open = ouverts.has(f);
       const vues = fiches.filter((e) => this.etat(e).cours).length;
       return `<tr class="rep-groupe" data-groupe="${gi}"><td colspan="2"><button type="button" class="rep-groupe-btn" data-groupe-btn="${gi}" data-famille="${esc(f)}" aria-expanded="${open}">

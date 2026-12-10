@@ -39,27 +39,31 @@ export function bullePage(page, storage = globalThis.localStorage) {
   const d = lire(storage);
   const b = bulleDe(page, storage);
   if (!d.actif || d.off || !b || d.vues.includes(page) || document.querySelector('.tour-bulle')) return false;
-  ecrire({ ...d, vues: [...d.vues, page] }, storage);
-  const bulle = document.createElement('div');
-  bulle.className = 'tour-bulle bulle-page';
-  bulle.dataset.bullePage = page;
-  bulle.setAttribute('role', 'dialog');
-  bulle.setAttribute('aria-label', b.titre);
-  bulle.innerHTML = `<h3>${esc(b.titre)}</h3><p>${esc(b.texte)}</p>
-    <div class="tour-actions"><button type="button" class="link-btn" data-bulle-off>${L('Ne plus afficher les bulles', 'Stop showing tips')}</button><button type="button" class="primary" data-bulle-ok>${L('J’ai compris', 'Got it')}</button></div>`;
-  let cible = null;
-  const fermer = () => { cible?.classList.remove('tour-cible'); bulle.remove(); window.removeEventListener('hashchange', fermer); };
-  bulle.querySelector('[data-bulle-ok]').addEventListener('click', fermer);
-  bulle.querySelector('[data-bulle-off]').addEventListener('click', () => { ecrire({ ...lire(storage), off: true }, storage); fermer(); });
-  window.addEventListener('hashchange', fermer);
-  document.body.append(bulle);
-  // Élément présenté : entouré dès qu'il est affiché (la page peut se construire après coup).
+  // La bulle n'apparaît qu'une fois l'élément présenté affiché (la page peut se construire après coup) ; s'il
+  // n'est pas à l'écran (ex. une leçon ouverte directement), pas de bulle : elle viendra à la prochaine visite.
   const t0 = performance.now();
+  const hash = location.hash;
   const essai = () => {
-    if (!bulle.isConnected) return;
+    if (location.hash !== hash) return;
     const el = document.querySelector(b.cible);
-    if (el && el.offsetParent !== null) { cible = el; el.classList.add('tour-cible'); }
+    if (el && el.offsetParent !== null) { if (!document.querySelector('.tour-bulle')) montrer(el); }
     else if (performance.now() - t0 < 3000) setTimeout(essai, 150);
+  };
+  const montrer = (cible) => {
+    ecrire({ ...lire(storage), vues: [...lire(storage).vues, page] }, storage);
+    const bulle = document.createElement('div');
+    bulle.className = 'tour-bulle bulle-page';
+    bulle.dataset.bullePage = page;
+    bulle.setAttribute('role', 'dialog');
+    bulle.setAttribute('aria-label', b.titre);
+    bulle.innerHTML = `<h3>${esc(b.titre)}</h3><p>${esc(b.texte)}</p>
+    <div class="tour-actions"><button type="button" class="link-btn" data-bulle-off>${L('Ne plus afficher les bulles', 'Stop showing tips')}</button><button type="button" class="primary" data-bulle-ok>${L('J’ai compris', 'Got it')}</button></div>`;
+    const fermer = () => { cible.classList.remove('tour-cible'); bulle.remove(); window.removeEventListener('hashchange', fermer); };
+    bulle.querySelector('[data-bulle-ok]').addEventListener('click', fermer);
+    bulle.querySelector('[data-bulle-off]').addEventListener('click', () => { ecrire({ ...lire(storage), off: true }, storage); fermer(); });
+    window.addEventListener('hashchange', fermer);
+    document.body.append(bulle);
+    cible.classList.add('tour-cible');
   };
   essai();
   return true;

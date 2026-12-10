@@ -276,7 +276,8 @@ function deviationDans(game, tree, rep) {
 // Alerte d'une partie collée en PGN : où la partie quitte tes fiches et ce que disent les fiches.
 // Faits uniquement (fiches vérifiées par Stockfish, chess.js) ; ligne = coups SAN à ouvrir sur
 // l'échiquier (réfutation ou coup de la fiche), null s'il n'y a rien à montrer.
-export function alertePgn(game, d) {
+// `mes` : titres des ouvertures choisies pour la couleur jouée dans la partie (questionnaire de départ).
+export function alertePgn(game, d, mes = []) {
   const toSan = (prefix, ucis) => {
     const c = new Chess();
     const out = [];
@@ -287,7 +288,14 @@ export function alertePgn(game, d) {
     return out;
   };
   const coup = (ply, san) => `${moveNo(ply)} ${sanFr(san)}`;
-  if (!d?.rep) return { niveau: 'info', texte: L('Partie hors de ton répertoire (Gambit Dame avec les Blancs, Caro-Kann avec les Noirs) : rien à comparer.', 'Game outside your repertoire (Queen’s Gambit with White, Caro-Kann with Black): nothing to compare.'), ligne: null };
+  if (!d?.rep) {
+    const blancs = game.color === 'w';
+    const camp = blancs ? L('les Blancs', 'White') : L('les Noirs', 'Black');
+    const liste = mes.join(L(' ou ', ' or '));
+    return { niveau: 'info', ligne: null, texte: mes.length
+      ? L(`Avec ${camp}, tes ouvertures sont : ${liste}. Cette partie prend un autre chemin : rien à comparer avec tes fiches.`, `With ${camp}, your openings are: ${liste}. This game goes another way: nothing to compare with your lines.`)
+      : L(`Tu n’as pas encore choisi d’ouverture avec ${camp} : rien à comparer.`, `You haven’t chosen an opening with ${camp} yet: nothing to compare.`) };
+  }
   const err = d.err;
   if ((d.who === 'adversaire-erreur' || (d.who === 'adversaire' && err)) && err) {
     const ligne = toSan(game.san.slice(0, d.ply + 1), err.suite || []);

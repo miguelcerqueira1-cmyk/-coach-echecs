@@ -33,6 +33,12 @@ import { resumePartie, pointsFaibles, besoinsDe } from './faiblesses-core.js';
 import { normaliserProfil, PROFIL_HISTORIQUE, BESOINS } from './routine-core.js';
 const PREFS = 'coach-echecs:mes-parties';
 const CACHE = 'coach-echecs:analyses-v1';
+// Parties collées (PGN) : gardées sur l'appareil (les parties Lichess / Chess.com se rechargent avec le pseudo).
+const COLLEES = 'coach-echecs:parties-collees-v1';
+const COLLEES_MAX = 50;
+function chargerColles() { try { const l = JSON.parse(localStorage.getItem(COLLEES) || '[]'); return Array.isArray(l) ? l.filter((g) => g?.id && Array.isArray(g.san)) : []; } catch { return []; } }
+// Titres des ouvertures choisies pour une couleur (message « hors de tes ouvertures »).
+const mesOuvertures = (color) => choisis().filter((r) => REPERTOIRES[r]?.couleur === color).map((r) => REPERTOIRES[r].titre);
 const toObj = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
 
 function load(k, d) { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch { return { ...d }; } }
@@ -52,6 +58,7 @@ export class GamesPage {
     this.cache = load(CACHE, {}); // id → evals (analyses terminées)
     this.partial = {}; // id → evals partielles (analyse mise en pause)
     this.games = [];
+    this.colles = chargerColles();
     this.status = {};
     this.data = null;
     this.selected = null;
@@ -61,6 +68,10 @@ export class GamesPage {
   async show() {
     if (!this.data) {
       try { this.data = localiserData(await (await fetch('./data/repertoire.json', { cache: 'no-cache' })).json()); } catch { this.data = { entries: [] }; }
+    }
+    if (!this.collesVues) {
+      this.collesVues = true;
+      this.ajouterColles();
     }
     if (this.pendingLocal) {
       // Bilan demandé depuis la page Moteur : la partie passe en tête de liste et s'analyse.
@@ -177,6 +188,7 @@ export class GamesPage {
       }
       this.render();
     }));
+    this.ajouterColles();
     this.games.sort((a, b) => b.date.localeCompare(a.date));
     for (const g of this.games) g.deviation = repertoireDeviation(g, this.data.entries, choisis());
     // « Nouveau » : parties terminées depuis le dernier chargement.
@@ -404,6 +416,14 @@ export class GamesPage {
   // ---------- Partie collée en PGN ----------
 
   pgnHtml() {
+    const q = this.pgnQuestion;
+    const nom = (n) => (n && n !== '?' ? esc(n) : '');
+    const question = q ? `<div class="pgn-question" data-pgn-question role="group" aria-label="${L('Ta couleur dans cette partie', 'Your colour in this game')}">
+        <p><strong>${L('Qui étais-tu dans cette partie ?', 'Who were you in this game?')}</strong></p>
+        <div class="actions"><button type="button" class="primary" data-pgn-camp="w">${nom(q.white) ? L(`${nom(q.white)} (les Blancs)`, `${nom(q.white)} (White)`) : L('Les Blancs', 'White')}</button>
+          <button type="button" class="primary" data-pgn-camp="b">${nom(q.black) ? L(`${nom(q.black)} (les Noirs)`, `${nom(q.black)} (Black)`) : L('Les Noirs', 'Black')}</button></div>
+        ${nom(q.white) || nom(q.black) ? `<p class="muted tiny">${L('L’appli retient ce nom : la prochaine fois, elle saura toute seule.', 'The app remembers this name: next time, it will know by itself.')}</p>` : ''}
+      </div>` : '';
     const a = this.pgnAlert;
     const alert = a ? `<div class="card pgn-alert ${a.niveau}" data-pgn-alert role="status">
         <p>${a.niveau === 'warn' ? '⚠ ' : a.niveau === 'ok' ? '✔ ' : 'ℹ '}${esc(a.texte)}</p>
@@ -413,14 +433,27 @@ export class GamesPage {
       </div>` : '';
     return `<details class="card pgn-paste" ${this.pgnOpen ? 'open' : ''}>
         <summary><strong>${L('📋 Coller une partie PGN', '📋 Paste a PGN game')}</strong> <span class="muted small">(Lichess, Chess.com…)</span></summary>
-        <textarea data-pgn rows="5" spellcheck="false" placeholder="[White &quot;…&quot;] [Black &quot;…&quot;]&#10;1. d4 d5 2. c4 …" aria-label="${L('Partie au format PGN', 'Game in PGN format')}"></textarea>
-        <label class="row">${L('Je jouais', 'I was playing')} <select data-pgn-color><option value="auto">${L('Détecter (mes pseudos)', 'Detect (my usernames)')}</option><option value="w">${L('les Blancs', 'White')}</option><option value="b">${L('les Noirs', 'Black')}</option></select></label>
+        <textarea data-pgn rows="5" spellcheck="false" ${''}placeholder="[White &quot;…&quot;] [Black &quot;…&quot;]&#10;1. d4 d5 2. c4 …" aria-label="${L('Partie au format PGN', 'Game in PGN format')}">${esc(this.pgnBrut || '')}</textarea>
+        <label class="row">${L('Je jouais', 'I was playing')} <select data-pgn-color><option value="auto">${L('Trouver tout seul (sinon on te demande)', 'Find it (or ask me)')}</option><option value="w">${L('les Blancs', 'White')}</option><option value="b">${L('les Noirs', 'Black')}</option></select></label>
         <div class="actions"><button type="button" class="primary" data-pgn-go>${L('Comparer avec mon répertoire', 'Compare with my repertoire')}</button></div>
+        ${question}
         <p class="error-text small" data-pgn-err></p>
       </details>${alert}`;
   }
 
-  pastePgn() {
+  // Parties collées gardées : ajoutées à la liste (sans doublon), écart au répertoire recalculé.
+  ajouterColles() {
+    const ids = new Set(this.games.map((g) => g.id));
+    for (const g of this.colles) {
+      if (ids.has(g.id)) continue;
+      const c = { ...g };
+      if (this.data) c.deviation = repertoireDeviation(c, this.data.entries, choisis());
+      this.games.push(c);
+    }
+    this.games.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  }
+
+  pastePgn(campChoisi = null) {
     const errEl = this.el.querySelector('[data-pgn-err]');
     const raw = this.el.querySelector('[data-pgn]').value;
     let c;
@@ -429,9 +462,28 @@ export class GamesPage {
     if (!san.length) { errEl.textContent = L('Aucun coup trouvé dans ce PGN.', 'No moves found in this PGN.'); return; }
     const h = (c.getHeaders?.() || c.header?.() || {});
     const low = (x) => String(x || '').trim().toLowerCase();
-    const mine = [this.prefs.lichess, this.prefs.chesscom].map(low).filter(Boolean);
-    let color = this.el.querySelector('[data-pgn-color]').value;
-    if (color === 'auto') color = mine.includes(low(h.White)) ? 'w' : mine.includes(low(h.Black)) ? 'b' : (san[0] === 'e4' ? 'b' : 'w');
+    // Couleur jouée : choisie, sinon retrouvée par les pseudos et les noms déjà donnés ; sinon on DEMANDE
+    // (plus de devinette d'après le premier coup, qui se trompait).
+    const noms = Array.isArray(this.prefs.noms) ? this.prefs.noms : [];
+    const mine = [this.prefs.lichess, this.prefs.chesscom, ...noms].map(low).filter(Boolean);
+    const choix = campChoisi || this.el.querySelector('[data-pgn-color]').value;
+    let color = choix === 'w' || choix === 'b' ? choix : mine.includes(low(h.White)) ? 'w' : mine.includes(low(h.Black)) ? 'b' : null;
+    if (!color) {
+      this.pgnBrut = raw;
+      this.pgnQuestion = { white: h.White, black: h.Black };
+      this.pgnAlert = null;
+      this.pgnOpen = true;
+      this.render();
+      this.el.querySelector('[data-pgn-question]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    // Nom choisi retenu (5 au plus) : les prochaines parties collées sont reconnues toutes seules.
+    if (choix === 'w' || choix === 'b') {
+      const n = String((color === 'w' ? h.White : h.Black) || '').trim();
+      if (n && n !== '?' && !mine.includes(low(n))) { this.prefs.noms = [n, ...noms].slice(0, 5); save(PREFS, this.prefs); }
+    }
+    this.pgnQuestion = null;
+    this.pgnBrut = '';
     const base = localGame({ san, color, result: h.Result || '*', white: h.White && h.White !== '?' ? h.White : null, black: h.Black && h.Black !== '?' ? h.Black : null });
     const d = /^(\d{4})\.(\d{2})\.(\d{2})$/.exec(h.Date || h.UTCDate || '');
     const g = {
@@ -447,8 +499,11 @@ export class GamesPage {
     if (/time/i.test(h.Termination || '') && ['1-0', '0-1'].includes(h.Result)) g.finTemps = (h.Result === '1-0' ? 'b' : 'w') === color ? 'moi' : 'adversaire';
     g.deviation = repertoireDeviation(g, this.data?.entries || [], choisis());
     this.games = [g, ...this.games.filter((x) => x.id !== g.id)];
+    const { deviation: _d, isNew: _n, ...garde } = g;
+    this.colles = [garde, ...this.colles.filter((x) => x.id !== g.id)].slice(0, COLLEES_MAX);
+    try { localStorage.setItem(COLLEES, JSON.stringify(this.colles)); } catch { /* stockage plein : la partie reste pour cette visite */ }
     this.noteSorties([g]);
-    this.pgnAlert = { id: g.id, color, ...alertePgn(g, g.deviation) };
+    this.pgnAlert = { id: g.id, color, ...alertePgn(g, g.deviation, mesOuvertures(color)) };
     this.pgnOpen = true;
     this.render();
     this.el.querySelector('[data-pgn-alert]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -962,6 +1017,7 @@ export class GamesPage {
       this.el.querySelector('[data-analysis]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }));
     this.el.querySelector('[data-pgn-go]')?.addEventListener('click', () => this.pastePgn());
+    this.el.querySelectorAll('[data-pgn-camp]').forEach((b) => b.addEventListener('click', () => this.pastePgn(b.dataset.pgnCamp)));
     this.el.querySelector('[data-pgn-line]')?.addEventListener('click', () => {
       const a = this.pgnAlert;
       if (a?.ligne) this.openLine?.(a.ligne, a.color, a.bouton === L('Voir la réfutation', 'Show the refutation') ? L('la réfutation de la fiche', 'the line’s refutation') : L('le coup de la fiche', 'the line’s move'));

@@ -269,6 +269,11 @@ test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation
   await ch.locator('[data-rt="cadences"][data-val="blitz"]').click();
   await ch.locator('[data-choix-next]').click();
   await expect(ch.locator('[data-rt="cote"][data-val="moins1000"]')).toHaveAttribute('aria-pressed', 'true');
+  // Rien n'est coché d'avance : sans temps choisi, on ne passe pas.
+  await expect(ch.locator('[data-rt="temps"][aria-pressed="true"]')).toHaveCount(0);
+  await ch.locator('[data-choix-next]').click();
+  await expect(ch.locator('[data-choix-err]')).toContainText('Choisis ton temps par jour');
+  await ch.locator('[data-rt="temps"][data-val="15"]').click();
   // Débutant : après la création, l'Accueil (comme tout le monde) avec l'étape en cours du parcours ;
   // S'entraîner montre le parcours débutant.
   await ch.locator('[data-choix-next]').click();
@@ -335,6 +340,7 @@ test('jouer contre l’ordinateur depuis l’accueil, et « Je ne joue pas encor
   await expect(ch.locator('[data-rt="cadences"]')).toHaveCount(0);
   await ch.locator('[data-choix-next]').click();
   await ch.locator('[data-rt="temps"][data-val="45"]').click();
+  await ch.locator('[data-rt="cote"][data-val="1000-1400"]').click();
   await expect(ch.locator('.choix-recap')).toContainText('parties contre l’ordinateur');
   await ch.locator('[data-choix-next]').click();
   await expect(page).toHaveURL(/#\/maison$/);
@@ -763,6 +769,7 @@ test('écrans vides @mobile : Mes parties, Profil et Positions de mes parties ex
   expect(await overflow()).toBeLessThanOrEqual(0);
   await page.goto('./#/entrainement');
   await page.locator('[data-tuile="entrainer"]').first().click();
+  await page.locator('[data-reelles-pro] > summary').click(); // formule gratuite : bloc Pro replié
   const vide = page.locator('[data-reelles-vide]');
   await expect(vide).toContainText('Tes erreurs deviendront tes exercices');
   await expect(vide.locator('a[href="#/parties"]')).toBeVisible();

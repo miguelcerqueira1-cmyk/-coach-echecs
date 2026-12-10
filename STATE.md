@@ -141,6 +141,16 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   « problèmes, finales, milieu de partie ». Milieu en gratuit : sans limite par jour, fiches gratuites seulement, lignes
   « N positions gratuites · M avec Pro ». Problèmes : mémoire des déjà-vus portée à 5000 (`VUS_MAX`, problemes-core.js). Problèmes par thème : « Sans fin » par
   défaut (`pbN` 0 → série jusqu'à « Terminer » ; en gratuit jusqu'à la limite du jour), 5 / 10 / 20 toujours au choix. Reste à faire (par elle) : variable `PAYMENT_URL`, clé de licence.
+- **Visite débutant / joueur < 1000 (10 déc.)** — corrections : « Ta prochaine étape » et « Ma première leçon » ouvrent
+  DIRECTEMENT la leçon conseillée (`lancerPremiereLecon`) ; liste des leçons allégée (plus de code ECO, ni « maîtrise 0 % »,
+  ni barre vide ; fréquence seulement en tri « plus jouées ») ; **tout ce qui est Pro est replié** : leçons (« 🔒 N autres
+  leçons avec Pro »), Apprendre (dernier groupe « N autres variantes avec Pro »), thèmes du milieu, « Positions de mes
+  parties » ; bulles de 1re visite seulement si leur cible est à l'écran ; fin de leçon : le piège montre les coups à partir
+  de l'écart avec la ligne jouée. Questionnaire : rien coché d'office (temps et cote obligatoires), brouillon gardé
+  (`choix-brouillon-v1`, reprise à l'étape quittée). Parties collées : message « hors de tes ouvertures » selon les
+  ouvertures choisies ; couleur demandée quand ni pseudo ni nom retenu (`mes-parties.noms`, 5 au plus ; fini la devinette
+  d'après 1.e4) ; parties gardées sur l'appareil (`parties-collees-v1`, 50 au plus). « Je ne connais pas les règles »
+  et la boutique : inchangés (choix de l'utilisatrice).
 - **Boutique (9 déc.)** — vraie page `#/boutique` (`afficherBoutique` dans pro.js) : panier, ⚙ Pro et « Tarifs » y mènent.
   Lien de paiement = variable du dépôt `PAYMENT_URL` (Settings → Secrets and variables → Actions → Variables), passée au
   build par deploy.yml ; vide = « Le paiement en ligne ouvre bientôt ». La fenêtre Pro reste pour les contenus verrouillés.

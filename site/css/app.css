@@ -722,7 +722,14 @@ mark { background: var(--warn-bg); color: var(--warn); border-radius: 4px; paddi
 .course-item { display: grid; grid-template-columns: minmax(0, 1fr) 110px auto; gap: .6rem; align-items: center; padding: .55rem .7rem; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
 .course-item.next { box-shadow: inset 4px 0 0 var(--accent); }
 .course-main { min-width: 0; overflow-wrap: anywhere; }
+.cours-pro { margin-top: 1.1rem; }
+.cours-pro > summary { cursor: pointer; font-weight: 600; color: var(--muted); padding: .5rem 0; }
+.cours-pro .course-list { margin-top: .4rem; }
+details.hub-real > summary { cursor: pointer; list-style: none; }
+details.hub-real > summary h2 { display: inline; margin: 0; }
+details.hub-real[open] > summary { margin-bottom: .6rem; }
 @media (max-width: 600px) {
+  .course-item .dash-vide { display: none; }
   .course-item { grid-template-columns: minmax(0, 1fr) auto; }
   .course-item .dash-bar { grid-column: 1 / -1; grid-row: 2; }
 }

@@ -49,6 +49,14 @@ function miniPlateau(uci) {
   })).join('')}</div>`;
 }
 // Niveau approximatif → difficulté des problèmes de la routine (NIVEAUX de routine-core.js).
+// Brouillon du questionnaire du premier lancement (étape, ouvertures cochées, réponses), effacé à la fin.
+export const BROUILLON_KEY = 'coach-echecs:choix-brouillon-v1';
+function lireBrouillon() {
+  try { const b = JSON.parse(localStorage.getItem(BROUILLON_KEY) || 'null'); return b && Number.isInteger(b.step) && Array.isArray(b.sel) && b.profil ? b : null; } catch { return null; }
+}
+function ecrireBrouillon(b) { try { localStorage.setItem(BROUILLON_KEY, JSON.stringify(b)); } catch { /* stockage bloqué */ } }
+function effacerBrouillon() { try { localStorage.removeItem(BROUILLON_KEY); } catch { /* stockage bloqué */ } }
+
 export const COTES = [
 // finale : niveau de départ des mats (niveaux-core) ; ordi : niveau de l'ordinateur (Facile 1 / Moyen 3 / Difficile 4).
   { id: 'moins1000', niveau: 'easiest', classement: 800, finale: 'facile', ordi: 1, nom: L('Moins de 1000', 'Under 1000') },
@@ -89,12 +97,17 @@ export class ChoixPage {
     this.avecRoutine = !aChoisi() && !profilDe(chargerRoutine());
     // Routine sur mesure (2026-12-03) : d'abord l'objectif et ce qui fait perdre, puis les ouvertures.
     this.etapes = this.avecRoutine ? ['objectif', 'besoins', ...ETAPES, 'jeu', 'temps'] : [...ETAPES];
-    this.profil ??= { temps: 45, sites: [], cadences: [], cote: null, objectif: null, besoins: [] };
+    this.profil ??= { temps: null, sites: [], cadences: [], cote: null, objectif: null, besoins: [] };
     this.error = '';
     this.info = '';
     this.conseil = null; // { style, theorie, niveau } pendant le conseiller
     // Premier lancement : d'abord « Tu connais les règles ? » (non → leçons gratuites de Lichess, sans bloquer).
     this.regles ??= this.avecRoutine ? 'question' : 'ok';
+    // Questionnaire quitté en cours de route : on reprend là où on s'était arrêté (brouillon local).
+    if (this.avecRoutine) {
+      const b = lireBrouillon();
+      if (b) { this.sel = new Set(b.sel.filter((r) => REPERTOIRES[r])); this.profil = { ...this.profil, ...b.profil }; this.step = Math.min(b.step, this.etapes.length - 1); this.regles = 'ok'; }
+    }
     this.render();
     if (this.counts) return;
     try {
@@ -132,10 +145,10 @@ export class ChoixPage {
     return `<h2 data-choix-q>${L('Combien de temps par jour, et quel est ton niveau ?', 'How much time per day, and what is your level?')}</h2>
       <h3 class="small">${L('⏱ Temps par jour', '⏱ Time per day')}</h3>
       <div class="choix-grid choix-grid-mini choix-temps">${TEMPS.map((t) => puce('temps', t, `${t} min`, Number(p.temps) === t)).join('')}</div>
-      <label class="choix-temps-libre small">${L('Ou tape ton temps :', 'Or type your time:')} <input type="number" inputmode="numeric" min="${TEMPS_MIN}" max="${TEMPS_MAX}" step="1" data-temps-libre value="${esc(this.tempsTape ?? (TEMPS.includes(Number(p.temps)) ? '' : p.temps))}" placeholder="${L('ex. 25', 'e.g. 25')}" aria-label="${L('Minutes par jour', 'Minutes per day')}"> ${L('min par jour', 'min a day')}</label>
+      <label class="choix-temps-libre small">${L('Ou tape ton temps :', 'Or type your time:')} <input type="number" inputmode="numeric" min="${TEMPS_MIN}" max="${TEMPS_MAX}" step="1" data-temps-libre value="${esc(this.tempsTape ?? (p.temps == null || TEMPS.includes(Number(p.temps)) ? '' : p.temps))}" placeholder="${L('ex. 25', 'e.g. 25')}" aria-label="${L('Minutes par jour', 'Minutes per day')}"> ${L('min par jour', 'min a day')}</label>
       <h3 class="small">${L('📈 Ta cote environ (pour régler la difficulté des problèmes)', '📈 Your rating, roughly (to set the puzzle difficulty)')}</h3>
       <div class="choix-grid choix-grid-mini">${COTES.map((c) => puce('cote', c.id, c.nom, p.cote === c.id)).join('')}</div>
-      <p class="small choix-recap">${L('Ta routine sera bâtie sur :', 'Your routine will be built on:')} <strong>${recap.map(esc).join(' · ')}</strong> · <span data-recap-temps>${esc(L(`${p.temps} min par jour`, `${p.temps} min a day`))}</span> · ${p.horsLigne ? esc(L('parties contre l’ordinateur', 'games against the computer')) : `${esc(p.sites.map((x) => SITES[x]).join(' + '))} · ${esc(p.cadences.map((x) => CADENCES[x]).join(', '))}`}.
+      <p class="small choix-recap">${L('Ta routine sera bâtie sur :', 'Your routine will be built on:')} <strong>${recap.map(esc).join(' · ')}</strong> · <span data-recap-temps>${p.temps == null ? esc(L('temps à choisir', 'time to choose')) : esc(L(`${p.temps} min par jour`, `${p.temps} min a day`))}</span> · ${p.horsLigne ? esc(L('parties contre l’ordinateur', 'games against the computer')) : `${esc(p.sites.map((x) => SITES[x]).join(' + '))} · ${esc(p.cadences.map((x) => CADENCES[x]).join(', '))}`}.
       <span class="muted">${L('Tout reste sur ton appareil ; modifiable ensuite (Entraînement → Ma routine → ⚙ Modifier).', 'Everything stays on your device; you can change it later (Training → My routine → ⚙ Edit).')}</span></p>`;
   }
 
@@ -217,6 +230,7 @@ export class ChoixPage {
   }
 
   render() {
+    if (this.avecRoutine && this.regles === 'ok' && !this.conseil) ecrireBrouillon({ step: this.step, sel: [...this.sel], profil: this.profil });
     if (this.regles !== 'ok') { this.renderRegles(); return; }
     if (this.conseil) { this.renderConseil(); return; }
     const etape = this.etapes[this.step];
@@ -315,6 +329,9 @@ export class ChoixPage {
       if (etape === 'objectif' && !this.profil.objectif) { this.error = L('Choisis ce que tu veux, d’abord.', 'Choose what you want first.'); this.render(); return; }
       if (etape === 'besoins' && !this.profil.besoins.length) { this.error = L('Choisis au moins une réponse (ou « Je ne sais pas »).', 'Choose at least one answer (or “I don’t know”).'); this.render(); return; }
       if (etape === 'jeu' && !this.profil.horsLigne && (!this.profil.sites.length || !this.profil.cadences.length)) { this.error = L('Choisis au moins un site et une cadence.', 'Choose at least one site and one time control.'); this.render(); return; }
+      // Rien n'est coché d'avance (demande de l'utilisatrice) : temps par jour et cote à choisir.
+      if (etape === 'temps' && !this.erreurTemps && this.profil.temps == null) { this.error = L('Choisis ton temps par jour.', 'Choose your time per day.'); this.render(); return; }
+      if (etape === 'temps' && !this.profil.cote) { this.error = L('Choisis ta cote environ (ou « Je ne sais pas »).', 'Choose your rough rating (or “I don’t know”).'); this.render(); return; }
       if (etape === 'temps' && this.erreurTemps) { this.error = L(`Tape un temps entre ${TEMPS_MIN} et ${TEMPS_MAX} minutes.`, `Type a time between ${TEMPS_MIN} and ${TEMPS_MAX} minutes.`); this.render(); return; }
       if (!last) { this.step++; this.error = ''; this.render(); window.scrollTo(0, 0); return; }
       try {
@@ -346,6 +363,7 @@ export class ChoixPage {
         this.render();
         return;
       }
+      effacerBrouillon();
       this.onSaved?.({ debutant: !!this.debutant });
     });
   }
