@@ -28,6 +28,8 @@ test('formule gratuite : marque, 3 variantes ouvertes, contenu Pro verrouillé, 
   const locked = page.locator('tr[data-id="gd-tarrasch"][data-locked]');
   await expect(locked).toContainText('🔒 Pro');
   await expect(locked.locator('[data-test]')).toHaveCount(0);
+  // Formule gratuite : les variantes Pro sont rangées dans un dernier groupe replié.
+  await page.click('#page-repertoire [data-groupe-pro] [data-groupe-btn]');
   await locked.locator('[data-choisir]').click();
   await locked.locator('[data-unlock]').click();
   const dlg = page.locator('#dlg-pro');
@@ -72,6 +74,7 @@ test('formule gratuite : comparatif Gratuit / Pro dans la fenêtre Pro et aperç
   await setup(page);
   await page.goto('./#/repertoire');
   const locked = page.locator('tr.locked-card').first();
+  await page.click('#page-repertoire [data-groupe-pro] [data-groupe-btn]');
   await locked.locator('[data-choisir]').click();
   await expect(locked.locator('.locked-teaser')).toContainText('Leçon pas à pas');
   await locked.locator('.unlock-btn').click();
