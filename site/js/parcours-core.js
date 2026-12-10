@@ -17,7 +17,7 @@ export const OBJECTIF = 5;
 // beaucoup de débutants, choix de l'utilisatrice le 2026-12-03). Chaque mat se joue en Facile / Moyen /
 // Difficile : n'importe quel niveau réussi compte.
 export const FINALES_PARCOURS = ['escalier', 'dame'];
-export const FINALES_BONUS = ['tour'];
+export const FINALES_BONUS = ['tour', 'mat-ou-pat']; // « Mat ou pat ? » : le piège du pat, juste après les mats de base
 
 export const ETAPES = [
   { id: 'ouvertures', type: 'ouvertures', ico: '📖',

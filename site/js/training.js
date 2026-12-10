@@ -496,7 +496,7 @@ export class TrainingPage {
         ${tuile('apprendre', '📖', L('Apprendre', 'Learn'), L('leçons pas à pas', 'step-by-step lessons'))}
         ${tuile('entrainer', '📚', L('S’entraîner', 'Practise'), L('de mémoire, mes erreurs', 'from memory, my mistakes'))}
         ${tuile('reflexes', '⚡', L('Réflexes', 'Reflexes'), L('Rush et anti-trash (coups douteux à punir)', 'Rush and anti-trash (dubious moves to punish)'))}
-        ${tuile('plus', '🧩', L('Plus', 'More'), L('problèmes, finales, Stockfish', 'puzzles, endgames, Stockfish'))}
+        ${tuile('plus', '🧩', L('Plus', 'More'), L('problèmes, finales, milieu de partie', 'puzzles, endgames, middlegame'))}
       </nav>
       <div class="hub-grid">
         <section class="card hub-card hub-learn" data-zone="apprendre">
@@ -632,7 +632,7 @@ export class TrainingPage {
       if (!f) return;
       this.runFinale(f, { parcours: b.hasAttribute('data-finale-parcours') });
     }));
-    this.el.querySelector('[data-milieu-go]')?.addEventListener('click', () => this.runMilieu());
+    this.el.querySelectorAll('[data-milieu-go]').forEach((b) => b.addEventListener('click', () => this.runMilieu()));
     this.el.querySelectorAll('[data-milieu-theme]').forEach((b) => b.addEventListener('click', () => this.renderThemeMilieu(b.dataset.milieuTheme)));
     this.el.querySelector('[data-milieu-choisir]')?.addEventListener('click', () => this.runMilieu(this.el.querySelector('[data-milieu-fiche]')?.value));
     this.bindProblemes();
@@ -1379,6 +1379,9 @@ export class TrainingPage {
       <h2>${L('🌱 Parcours débutant (0 → 1200)', '🌱 Beginner path (0 → 1200)')}</h2>
       <p class="small">${fini ? L('✔ Parcours terminé : tu as les bases. Continue avec tes ouvertures et les problèmes par thème.', '✔ Path complete: you have the basics. Keep going with your openings and the puzzles by theme.') : L(`Les bases dans l’ordre, une étape après l’autre : ${faits} / ${ETAPES_PARCOURS.length} ${pl(ETAPES_PARCOURS.length, 'faite', 'faites')}. Gratuit.`, `The basics in order, one step after another: ${faits} / ${ETAPES_PARCOURS.length} done. Free.`)}</p>
       ${detail}
+      ${fini && this.fichesMilieu().length ? `<div class="parcours-detail" data-parcours-suite><h3>${L('Et maintenant : le milieu de partie', 'What next: the middlegame')}</h3>
+        <p class="small">${L('Tu sais jouer tes ouvertures et voir la tactique. Prochaine marche : savoir quoi faire après l’ouverture, avec le plan de tes propres lignes.', 'You can play your openings and spot tactics. Next step: knowing what to do after the opening, with the plan of your own lines.')}</p>
+        <div class="actions"><button type="button" class="primary" data-milieu-go>${L('Jouer le plan d’une position', 'Play the plan of a position')}</button></div></div>` : ''}
       ${fini ? `<ol class="parcours-liste">${etats.map(ligne).join('')}</ol>` : `<details class="parcours-tout" data-parcours-tout><summary class="small">${L(`Voir les ${ETAPES_PARCOURS.length} étapes`, `See the ${ETAPES_PARCOURS.length} steps`)}</summary><ol class="parcours-liste">${etats.map(ligne).join('')}</ol></details>`}
     </section>`;
   }

@@ -44,7 +44,7 @@ test('mats de base (deux Tours + Dame, mat Roi + Tour en bonus), puis parcours t
   const ctx = { aChoisi: true, lecons: 1 };
   for (const e of ETAPES.filter((x) => x.type === 'problemes')) for (let i = 0; i < OBJECTIF; i++) d = noter(d, e.id, true);
   assert.equal(enCours(etat(d, ctx)).id, 'mats-base');
-  assert.deepEqual(FINALES_BONUS, ['tour']);
+  assert.deepEqual(FINALES_BONUS, ['tour', 'mat-ou-pat']);
   assert.equal(etat(d, { ...ctx, finales: { escalier: { ok: true }, tour: { ok: true } } }).find((e) => e.id === 'mats-base').fait, false);
   const finales = { escalier: { ok: true }, dame: { ok: true } };
   assert.equal(etat(d, { ...ctx, finales }).find((e) => e.id === 'mats-base').ok, 2);

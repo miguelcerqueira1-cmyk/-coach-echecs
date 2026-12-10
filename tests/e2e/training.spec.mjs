@@ -846,6 +846,19 @@ const AVANT_EN_PRISE = (etapes = {}) => {
   localStorage.setItem('coach-echecs:progression-v1', JSON.stringify({ ...p, cours: { ...(p.cours || {}), 'test-lecon': { date: Date.now() } } }));
 };
 
+test('Parcours débutant terminé : « Et maintenant : le milieu de partie » mène à « jouer le plan »', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/entrainement');
+  const toutes = Object.fromEntries(['mat-1', 'en-prise', 'couloir', 'fourchette', 'clouage', 'enfilade', 'mat-2'].map((id) => [id, { ok: 5, n: 5 }]));
+  await page.evaluate(`(${AVANT_EN_PRISE})(${JSON.stringify(toutes)})`);
+  await page.reload();
+  await page.click('[data-tuile="plus"]');
+  const suite = page.locator('[data-parcours] [data-parcours-suite]');
+  await expect(suite).toContainText('le milieu de partie');
+  await suite.locator('[data-milieu-go]').click();
+  await expect(page.locator('#page-entrainement [data-milieu]')).toContainText('Ton plan');
+});
+
 test('Parcours débutant : proposé en haut, étape « Pièce en prise » (5 problèmes réussis), étapes suivantes verrouillées', async ({ page }) => {
   await setup(page);
   const fx = JSON.parse(readFileSync(new URL('../fixtures/puzzle-hanging.json', import.meta.url), 'utf8'));

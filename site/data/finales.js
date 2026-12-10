@@ -124,6 +124,12 @@ export default [
     en: { titre: 'The pawn breakthrough', methode: 'Three pawns against three, kings far away: sacrifice the middle pawn (b6!). Whatever the opponent takes, push the pawn that becomes free, then the other one: one of your pawns will queen.' },
   },
   {
+    id: 'mat-ou-pat', groupe: 'mats', titre: 'Mat ou pat ? Le piège du dernier coup', but: 'mat', camp: 'w', limite: 3, gratuit: true,
+    fen: 'k7/8/1K6/8/8/8/8/2Q5 w - - 0 1',
+    methode: 'Avant de jouer, compte les cases du roi adverse. Si ton coup ne donne pas échec et ne lui laisse aucune case, c’est pat : nulle ! Cherche le coup qui donne échec en lui enlevant ses dernières cases.',
+    en: { titre: 'Mate or stalemate? The last-move trap', methode: 'Before moving, count the enemy king’s squares. If your move gives no check and leaves it no square, it is stalemate: a draw! Look for the move that gives check while taking away its last squares.' },
+  },
+  {
     id: 'deux-fous', groupe: 'mats', titre: 'Mat avec deux Fous', but: 'mat', camp: 'w', limite: 15,
     fen: '3k4/8/3K4/8/8/8/8/2B2B2 w - - 0 1',
     niveaux: {
@@ -134,12 +140,6 @@ export default [
     },
     methode: 'Les deux Fous côte à côte forment un mur de cases. Repousse le roi adverse vers un coin, ton roi tout près de lui (en face, une case entre eux). Le mat se donne toujours dans un coin : garde une case de libre tant que ce n’est pas mat (sinon, pat).',
     en: { titre: 'Mate with two bishops', methode: 'The two bishops side by side form a wall of squares. Push the enemy king towards a corner, with your king right next to it (facing it, one square in between). The mate always happens in a corner: leave it a free square until it is mate (otherwise, stalemate).' },
-  },
-  {
-    id: 'mat-ou-pat', groupe: 'mats', titre: 'Mat ou pat ? Le piège du dernier coup', but: 'mat', camp: 'w', limite: 3,
-    fen: 'k7/8/1K6/8/8/8/8/2Q5 w - - 0 1',
-    methode: 'Avant de jouer, compte les cases du roi adverse. Si ton coup ne donne pas échec et ne lui laisse aucune case, c’est pat : nulle ! Cherche le coup qui donne échec en lui enlevant ses dernières cases.',
-    en: { titre: 'Mate or stalemate? The last-move trap', methode: 'Before moving, count the enemy king’s squares. If your move gives no check and leaves it no square, it is stalemate: a draw! Look for the move that gives check while taking away its last squares.' },
   },
   {
     id: 'dame-pion-fou', groupe: 'pieces', titre: 'Dame contre pion de fou : le pat sauve', but: 'nulle', camp: 'b', limite: 15,
