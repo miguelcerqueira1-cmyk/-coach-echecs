@@ -76,3 +76,14 @@ test('banque locale : entrée de la base Lichess → problème (coup adverse pui
   assert.equal(choisirLocal(banque, 'easiest', new Set(['00008']), Math.random, false), null);
   assert.equal(choisirLocal(banque, 'normal', new Set(), Math.random, false).id, '0000D');
 });
+
+test('problèmes déjà vus : les 5000 derniers sont retenus (le plus ancien est oublié ensuite)', async () => {
+  const { noterProbleme, VUS_MAX } = await import('../../site/js/problemes-core.js');
+  assert.equal(VUS_MAX, 5000);
+  let d = { classement: 1000, n: 0, histo: [], themes: {}, vus: Array.from({ length: VUS_MAX }, (_, i) => `p${i}`) };
+  d = noterProbleme(d, { id: 'nouveau', theme: 'fork', difficulte: 1000, reussi: true }).data;
+  assert.equal(d.vus.length, VUS_MAX);
+  assert.equal(d.vus.at(-1), 'nouveau');
+  assert.ok(!d.vus.includes('p0'));
+  assert.ok(d.vus.includes('p1'));
+});

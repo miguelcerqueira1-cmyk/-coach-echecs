@@ -3,8 +3,10 @@
 // ici, sur l'appareil, avec la formule Elo à partir de la difficulté publiée par Lichess. Il ne
 // remplace pas et n'influence pas le classement Lichess de l'utilisateur.
 // Données : coach-echecs:problemes-v1 { classement, n, histo: [{ d, r }], themes: { id: { n, ok } }, vus: [ids] }
-
 import { langue } from './i18n.js';
+
+// Mémoire des problèmes déjà vus : les VUS_MAX derniers identifiants (≈ 40 Ko), pour ne pas les reproposer.
+export const VUS_MAX = 5000;
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 export const KEY = 'coach-echecs:problemes-v1';
@@ -94,7 +96,7 @@ export function noterProbleme(data, { id, theme, difficulte, reussi, now = new D
   if (d.histo.at(-1)?.d === jour) d.histo[d.histo.length - 1] = { d: jour, r: apres };
   else d.histo.push({ d: jour, r: apres });
   d.histo = d.histo.slice(-365);
-  if (id && !d.vus.includes(id)) d.vus = [...d.vus, id].slice(-300);
+  if (id && !d.vus.includes(id)) d.vus = [...d.vus, id].slice(-VUS_MAX);
   return { data: d, avant, apres, delta: apres - avant };
 }
 
