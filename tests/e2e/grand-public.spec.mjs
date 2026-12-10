@@ -409,7 +409,7 @@ test('Ma progression : courbe Lichess, classements Chess.com, routine sur 4 sema
   await expect(page.locator('[data-prog-chesscom]')).toContainText('760');
   await expect(page.locator('[data-prog-chesscom]')).toContainText('record 812');
   await expect(page.locator('[data-prog-routine] tbody tr')).toHaveCount(4);
-  await expect(page.locator('[data-prog-entrainement]')).toContainText('1/8');
+  await expect(page.locator('[data-prog-entrainement]')).toContainText('1/22');
   await page.click('[data-periode="0"]');
   await expect(page.locator('[data-periode="0"]')).toHaveAttribute('aria-pressed', 'true');
 });

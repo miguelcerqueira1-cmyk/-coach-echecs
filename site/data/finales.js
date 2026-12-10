@@ -82,6 +82,24 @@ export default [
     en: { titre: 'The rook pawn: the corner saves you', methode: 'Against a rook pawn (a- or h-file), your king only has to reach the corner in front of the pawn. Shuffle between the corner and the square next to it: the opponent cannot drive you out without stalemating you.' },
   },
   {
+    id: 'pions-lies', groupe: 'pions', titre: 'Deux pions liés contre le roi', but: 'promotion', camp: 'w', limite: 8,
+    fen: '8/8/8/5PP1/8/6k1/8/K7 w - - 0 1',
+    methode: 'Deux pions côte à côte se protègent : si le roi adverse en prend un, l’autre avance et va à dame. Pousse-les ensemble, en gardant toujours celui de derrière prêt à protéger celui de devant.',
+    en: { titre: 'Two connected pawns against the king', methode: 'Two pawns side by side protect each other: if the enemy king takes one, the other moves on and queens. Push them together, always keeping the back one ready to protect the front one.' },
+  },
+  {
+    id: 'passe-protege', groupe: 'pions', titre: 'Le pion passé protégé', but: 'promotion', camp: 'w', limite: 12,
+    fen: '8/8/2k5/1pP5/1P6/8/5K2/8 w - - 0 1',
+    methode: 'Ton pion c5 est passé et protégé par b4 : le roi adverse doit rester près de lui pour l’arrêter. Pendant ce temps, ton roi s’approche. Dès que le roi adverse s’éloigne pour prendre un pion, pousse le pion passé.',
+    en: { titre: 'The protected passed pawn', methode: 'Your c5 pawn is passed and protected by b4: the enemy king must stay close to stop it. Meanwhile your king comes closer. As soon as the enemy king goes away to take a pawn, push the passed pawn.' },
+  },
+  {
+    id: 'roi-actif', groupe: 'pions', titre: 'Le roi actif gagne la finale', but: 'promotion', camp: 'w', limite: 22,
+    fen: '8/p4k2/1p6/8/1P2K3/P7/8/8 w - - 0 1',
+    methode: 'En finale, le roi est une pièce d’attaque. Ton roi est au centre, le sien est plus loin de l’aile Dame : file vers ses pions de l’aile Dame (d5, c6, b7), mange-les, puis pousse ton pion.',
+    en: { titre: 'The active king wins the endgame', methode: 'In the endgame, the king is an attacking piece. Your king is in the centre, its king is further from the queenside: run towards its queenside pawns (d5, c6, b7), eat them, then push your pawn.' },
+  },
+  {
     id: 'mauvais-fou', groupe: 'pieces', titre: 'Le fou de la mauvaise couleur', but: 'nulle', camp: 'b', limite: 15,
     fen: 'k7/8/8/PK6/8/4B3/8/8 b - - 0 1',
     methode: 'Le pion va à dame sur a8, une case blanche, mais le Fou adverse ne contrôle que les cases noires. Il ne peut jamais chasser ton roi du coin : reste dans le coin ou à côté (a8, b8, b7, a7) et c’est nulle.',
@@ -128,6 +146,12 @@ export default [
     fen: '7K/8/8/8/8/8/1kpQ4/8 b - - 0 1',
     methode: 'Ton pion de fou est sur la 7e rangée, le roi adverse est loin. Reste collé au pion. Si on te chasse devant lui, va dans le coin (a1) : si la Dame prend le pion, c’est pat. Son roi est trop loin pour venir aider.',
     en: { titre: 'Queen against a bishop pawn: stalemate saves you', methode: 'Your bishop pawn is on the 7th rank, the enemy king is far away. Stay glued to the pawn. If you are driven in front of it, go to the corner (a1): if the queen takes the pawn, it is stalemate. Its king is too far away to come and help.' },
+  },
+  {
+    id: 'tour-fou', groupe: 'pieces', titre: 'Tour contre Fou : le bon coin', but: 'nulle', camp: 'b', limite: 15,
+    fen: '6bk/R7/5K2/8/8/8/8/8 b - - 0 1',
+    methode: 'Avec un Fou contre une Tour, mets ton roi dans le coin qui n’est PAS de la couleur de ton Fou (ici h8, case noire, avec un Fou de cases blanches). Le Fou garde la case à côté du roi : pas de mat possible. Éloigne ton Fou de la Tour et du roi adverse.',
+    en: { titre: 'Rook against bishop: the right corner', methode: 'With a bishop against a rook, put your king in the corner that is NOT the colour of your bishop (here h8, a dark square, with a light-squared bishop). The bishop guards the square next to the king: no mate is possible. Keep your bishop away from the rook and the enemy king.' },
   },
   {
     id: 'lucena', groupe: 'pieces', titre: 'Position de Lucena : construire un pont', but: 'promotion', camp: 'w', limite: 15,

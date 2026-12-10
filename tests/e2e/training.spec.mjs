@@ -547,6 +547,19 @@ test('Milieu de partie : position de fin de ligne, plan et cases clés, coup jug
   await expect(page.locator('#page-entrainement')).toContainText('départ :');
 });
 
+test('Milieu de partie : leçon par thème (principe + positions de mes ouvertures), puis une position à jouer', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/entrainement');
+  await page.click('[data-tuile="plus"]');
+  const chip = page.locator('[data-milieu-hub] [data-milieu-theme]').first();
+  await expect(chip).toBeVisible();
+  await chip.click();
+  const lecon = page.locator('[data-milieu-lecon]');
+  await expect(lecon).toContainText('Dans tes ouvertures');
+  await lecon.locator('[data-milieu-exemple]').first().click();
+  await expect(page.locator('#page-entrainement [data-milieu]')).toContainText('Ton plan');
+});
+
 test('Finales essentielles : jouer contre Stockfish, indice, verdict, progression', async ({ page }) => {
   await setup(page);
   await page.goto('./#/entrainement');
@@ -554,7 +567,7 @@ test('Finales essentielles : jouer contre Stockfish, indice, verdict, progressio
   await page.click('[data-tuile="plus"]');
   const card = page.locator('[data-finales]');
   await expect(card).toContainText('Finales essentielles');
-  await expect(card.locator('[data-finale-id]')).toHaveCount(18);
+  await expect(card.locator('[data-finale-id]')).toHaveCount(22);
   // Mat avec deux Tours : 1.Th5 (Stockfish) puis la réponse adverse.
   await card.locator('[data-finale-id="escalier"]').click();
   const F = page.locator('#page-entrainement [data-finale="escalier"]');
@@ -579,7 +592,7 @@ test('Finales essentielles : jouer contre Stockfish, indice, verdict, progressio
   await page.evaluate(() => localStorage.setItem('coach-echecs:finales-v1', JSON.stringify({ dame: { ok: true, sansIndice: true, essais: 1 } })));
   await page.evaluate(() => localStorage.setItem('coach-echecs:finales-v1', JSON.stringify({ dame: { ok: true, sansIndice: true, essais: 1, reussis: ['facile'] } })));
   await page.reload();
-  await expect(page.locator('[data-finales]')).toContainText('1 / 18 réussies');
+  await expect(page.locator('[data-finales]')).toContainText('1 / 22 réussies');
   await expect(page.locator('[data-finale-id="dame"]')).toContainText('⭐');
   await expect(page.locator('[data-finale-id="dame"]')).toContainText('Facile');
 });

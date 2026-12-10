@@ -23,6 +23,7 @@ import { PuzzleRunner } from './puzzles.js';
 import { FinaleRunner, chargerFinales } from './finales.js';
 import { MilieuRunner } from './milieu.js';
 import { fichesMilieu, chargerMilieu } from './milieu-core.js';
+import { THEMES_MILIEU, fichesParTheme } from './milieu-themes.js';
 import FINALES_FR from '../data/finales.js';
 import { langue, pl } from './i18n.js';
 
@@ -138,7 +139,9 @@ export class TrainingPage {
   async charger() {
     if (this.data) return true;
     try {
-      this.data = filtrerData(await (await fetch('./data/repertoire.json', { cache: 'no-cache' })).json());
+      const brut = await (await fetch('./data/repertoire.json', { cache: 'no-cache' })).json();
+      this.themesMilieu = fichesParTheme(brut.entries); // textes français : motifs des leçons de milieu de partie
+      this.data = filtrerData(brut);
       return true;
     } catch { return false; }
   }
@@ -630,6 +633,7 @@ export class TrainingPage {
       this.runFinale(f, { parcours: b.hasAttribute('data-finale-parcours') });
     }));
     this.el.querySelector('[data-milieu-go]')?.addEventListener('click', () => this.runMilieu());
+    this.el.querySelectorAll('[data-milieu-theme]').forEach((b) => b.addEventListener('click', () => this.renderThemeMilieu(b.dataset.milieuTheme)));
     this.el.querySelector('[data-milieu-choisir]')?.addEventListener('click', () => this.runMilieu(this.el.querySelector('[data-milieu-fiche]')?.value));
     this.bindProblemes();
     this.bindParcours();
@@ -1280,11 +1284,42 @@ export class TrainingPage {
       <h2>${L('♟ Milieu de partie : jouer le plan', '♟ Middlegame: play the plan')}</h2>
       <p class="small">${L(`Après l’ouverture, que faire ? Une position de tes ouvertures, le plan à suivre, puis ton coup jugé par Stockfish. ${faites} / ${fiches.length} ${pl(fiches.length, 'position essayée', 'positions essayées')}.`, `After the opening, what next? A position from your openings, the plan to follow, then your move judged by Stockfish. ${faites} / ${fiches.length} ${pl(fiches.length, 'position', 'positions')} tried.`)}</p>
       <div class="actions"><button type="button" class="primary" data-milieu-go>${L('Une position au hasard', 'A random position')}</button></div>
+      ${this.themesMilieuDispo().length ? `<p class="small"><strong>${L('Les leçons par thème', 'Lessons by theme')}</strong></p>
+      <div class="chips-row">${this.themesMilieuDispo().map(({ t, n }) => `<button type="button" class="chip" data-milieu-theme="${t.id}">${esc(t.titre())} <span class="muted tiny">${n}</span></button>`).join('')}</div>` : ''}
       <details class="hub-reglages"><summary class="small">${L('Choisir la position', 'Choose the position')}</summary>
         <label class="row"><select data-milieu-fiche>${reps.map((r) => `<optgroup label="${esc(REPERTOIRES[r]?.titre || r)}">${fiches.filter((e) => e.rep === r).map((e) => `<option value="${esc(e.id)}">${p[e.id] ? '✔ ' : ''}${esc(e.nom)}</option>`).join('')}</optgroup>`).join('')}</select></label>
         <div class="actions"><button type="button" data-milieu-choisir>${L('Jouer cette position', 'Play this position')}</button></div>
       </details>
     </section>`;
+  }
+
+  // Thèmes ayant au moins une fiche dans mes ouvertures : [{ t, n, fiches }].
+  themesMilieuDispo() {
+    const mes = this.fichesMilieu();
+    return THEMES_MILIEU.map((t) => {
+      const ids = new Set(this.themesMilieu?.[t.id] || []);
+      const fiches = mes.filter((e) => ids.has(e.id));
+      return { t, n: fiches.length, fiches };
+    }).filter((x) => x.n);
+  }
+
+  // Leçon d'un thème : le principe, puis les positions de mes ouvertures qui l'illustrent.
+  renderThemeMilieu(id) {
+    const x = this.themesMilieuDispo().find((y) => y.t.id === id);
+    if (!x) return;
+    this.view = 'milieu-theme';
+    window.scrollTo(0, 0);
+    this.el.innerHTML = `<section class="card" data-milieu-lecon="${esc(id)}">
+      <p class="muted tiny">${L('Milieu de partie · leçon', 'Middlegame · lesson')}</p>
+      <h2>${esc(x.t.titre())}</h2>
+      <p>${esc(x.t.principe())}</p>
+      <h3>${L('Dans tes ouvertures', 'In your openings')}</h3>
+      <ul class="milieu-exemples">${x.fiches.slice(0, 6).map((e) => `<li><strong>${esc(e.nom)}</strong><br><span class="small muted">${esc(e.structure || '')}</span><br><button type="button" data-milieu-exemple="${esc(e.id)}">${L('Jouer cette position', 'Play this position')}</button></li>`).join('')}</ul>
+      <p class="muted tiny">${L('Exemples choisis parce que le texte de la fiche parle de ce thème.', 'Examples chosen because the line’s text mentions this theme.')}</p>
+      <div class="actions"><button type="button" data-milieu-retour>${L('Retour', 'Back')}</button></div>
+    </section>`;
+    this.el.querySelectorAll('[data-milieu-exemple]').forEach((b) => b.addEventListener('click', () => this.runMilieu(b.dataset.milieuExemple)));
+    this.el.querySelector('[data-milieu-retour]').addEventListener('click', () => { this.view = null; this.renderSetup(); });
   }
 
   runMilieu(id = null) {

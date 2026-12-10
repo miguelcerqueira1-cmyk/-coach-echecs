@@ -20,11 +20,15 @@ export function resumePartie(game, plies, deviation = null) {
     const n = plies[p.i + 1];
     if (n && n.mover === game.color && n.loss >= 150) occasions++;
   }
+  // Mat raté : Stockfish voyait un mat forcé pour moi avant mon coup, et plus après (ni mat donné).
+  const pourMoi = (m) => m != null && (game.color === 'w' ? m > 0 : m < 0);
+  const matsRates = plies.filter((p) => p.mover === game.color && pourMoi(p.mateBefore) && p.bestSan && !pourMoi(p.mateAfter) && !/#$/.test(p.san || '')).length;
   const phase = (ph) => graves.filter((p) => p.phase === ph).length;
   return {
     v: 1,
     pieces: graves.filter((p) => p.hanging?.length).length,
     occasions,
+    matsRates,
     ouverture: phase('ouverture'),
     milieu: phase('milieu de partie'),
     finale: phase('finale'),
@@ -39,6 +43,9 @@ export const POINTS = [
   { id: 'pieces', besoin: 'pieces', titre: () => L('Pièces laissées en prise', 'Pieces left hanging'),
     phrase: (n, t) => L(`Dans ${n} ${pl(n, 'partie', 'parties')} sur ${t}, tu as laissé une pièce se faire prendre.`, `In ${n} of ${t} ${pl(t, 'game', 'games')}, you left a piece to be taken.`),
     conseil: () => L('Avant chaque coup : quelles pièces sont attaquées ? Sont-elles protégées ?', 'Before every move: which pieces are attacked? Are they protected?') },
+  { id: 'matsRates', besoin: 'finales', titre: () => L('Mats ratés', 'Missed mates'),
+    phrase: (n, t) => L(`Dans ${n} ${pl(n, 'partie', 'parties')} sur ${t}, tu avais un mat forcé et tu ne l’as pas joué.`, `In ${n} of ${t} ${pl(t, 'game', 'games')}, you had a forced mate and did not play it.`),
+    conseil: () => L('Quand l’adversaire a peu de cases pour son roi, cherche d’abord les échecs.', 'When the enemy king has few squares, look at checks first.') },
   { id: 'occasions', besoin: 'pieces', titre: () => L('Cadeaux pas saisis', 'Gifts not taken'),
     phrase: (n, t) => L(`Dans ${n} ${pl(n, 'partie', 'parties')} sur ${t}, ton adversaire a fait une grosse faute et tu n’en as pas profité.`, `In ${n} of ${t} ${pl(t, 'game', 'games')}, your opponent made a big mistake and you did not take advantage.`),
     conseil: () => L('Après chaque coup adverse : qu’est-ce qu’il ne protège plus ?', 'After every opponent move: what does it no longer protect?') },

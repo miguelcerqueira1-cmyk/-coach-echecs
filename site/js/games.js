@@ -248,6 +248,8 @@ export class GamesPage {
         }
         if (res.cancelled) { game.paused = true; this.render(); return; }
         evals[i] = { cp: whiteCp(res.info?.score, pos.turn()), best: res.bestmove };
+        // Mat forcé vu par Stockfish (côté Blancs : > 0 = les Blancs matent) : sert aux « mats ratés ».
+        if (res.info?.score?.type === 'mate' && res.info.score.value) evals[i].mate = pos.turn() === 'w' ? res.info.score.value : -res.info.score.value;
       }
       game.progress = evals.filter(Boolean).length / (n + 1);
       if (i % 4 === 0) this.renderAnalysis();

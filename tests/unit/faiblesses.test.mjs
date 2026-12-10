@@ -13,7 +13,17 @@ test('resumePartie : compte mes fautes graves, les pièces en prise, les cadeaux
     { i: 4, mover: 'w', cls: cls('erreur'), hanging: [], phase: 'finale', loss: 250 },
   ];
   const r = resumePartie(game, plies, { who: 'moi' });
-  assert.deepEqual({ ...r, v: undefined }, { v: undefined, pieces: 1, occasions: 1, ouverture: 1, milieu: 0, finale: 1, horsRepertoire: 1, temps: 1, graves: 2 });
+  assert.deepEqual({ ...r, v: undefined }, { v: undefined, pieces: 1, occasions: 1, matsRates: 0, ouverture: 1, milieu: 0, finale: 1, horsRepertoire: 1, temps: 1, graves: 2 });
+});
+
+test('resumePartie : mat raté (mat forcé avant mon coup, plus après) ; un mat joué ou plus lent ne compte pas', () => {
+  const game = { color: 'b' };
+  const plies = [
+    { i: 1, mover: 'b', san: 'Qd4', bestSan: 'Qh4#', mateBefore: -1, mateAfter: null, cls: null, phase: 'milieu de partie' },
+    { i: 3, mover: 'b', san: 'Qe5', bestSan: 'Qh2+', mateBefore: -3, mateAfter: -4, cls: null, phase: 'milieu de partie' },
+    { i: 5, mover: 'b', san: 'Qh4#', bestSan: null, mateBefore: -1, mateAfter: null, cls: null, phase: 'milieu de partie' },
+  ];
+  assert.equal(resumePartie(game, plies).matsRates, 1);
 });
 
 test('pointsFaibles : triés par parties touchées ; besoins de la routine sans doublon', () => {

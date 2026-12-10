@@ -108,6 +108,27 @@
    "ok": true,
    "bestmove": "h8h7"
   },
+  "pions-lies": {
+   "fen": "8/8/8/5PP1/8/6k1/8/K7 w - - 0 1",
+   "but": "promotion",
+   "cp": 1081,
+   "ok": true,
+   "bestmove": "g5g6"
+  },
+  "passe-protege": {
+   "fen": "8/8/2k5/1pP5/1P6/8/5K2/8 w - - 0 1",
+   "but": "promotion",
+   "cp": 5132,
+   "ok": true,
+   "bestmove": "f2e3"
+  },
+  "roi-actif": {
+   "fen": "8/p4k2/1p6/8/1P2K3/P7/8/8 w - - 0 1",
+   "but": "promotion",
+   "cp": 1029,
+   "ok": true,
+   "bestmove": "e4d5"
+  },
   "mauvais-fou": {
    "fen": "k7/8/8/PK6/8/4B3/8/8 b - - 0 1",
    "but": "nulle",
@@ -170,6 +191,13 @@
    "cp": 0,
    "ok": true,
    "bestmove": "b2b1"
+  },
+  "tour-fou": {
+   "fen": "6bk/R7/5K2/8/8/8/8/8 b - - 0 1",
+   "but": "nulle",
+   "cp": -40,
+   "ok": true,
+   "bestmove": "g8c4"
   },
   "lucena": {
    "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",

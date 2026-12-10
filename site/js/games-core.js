@@ -407,6 +407,7 @@ export function analyseGame(game, evals) {
     const cls = bestSan ? classify(e0.cp, e1.cp, mv.color) : null; // si le coup joué est le meilleur, pas de faute
     plies.push({
       i, san: mv.san, uci: mv.lan, mover: mv.color, fenBefore, fenAfter: c.fen(), cpBefore: e0.cp, cpAfter: e1.cp,
+      mateBefore: e0.mate ?? null, mateAfter: e1.mate ?? null,
       loss: bestSan ? loss : 0, bestSan, bestUci: bestSan ? e0.best : null, cls, phase: phase(fenBefore, i),
       hanging: piecesEnDanger(c.fen(), mv.color),
     });

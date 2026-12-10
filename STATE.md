@@ -131,7 +131,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   et bouton « Travailler ça dans ma routine » (ajoute les besoins de la routine sur mesure). « Milieu de partie : jouer le
   plan » (S'entraîner, `milieu.js` / `milieu-core.js`, clé `milieu-v1`) : fin de ligne d'une fiche de mes ouvertures, plan +
   cases clés entourées, mon coup jugé par Stockfish (expliquerCoup), suite du moteur (`e.suite`), puis partie contre
-  l'ordinateur. Reste à faire (par elle) : variable `PAYMENT_URL`, clé de licence.
+  l'ordinateur.
+- **Suite (10 déc.)** — 22 finales (+ pions liés, pion passé protégé, roi actif, Tour contre Fou : le bon coin).
+  Points faibles : « Mats ratés » (analyse : champ `mate` des évaluations ; mat forcé avant mon coup, plus après).
+  Milieu de partie : 5 leçons par thème (`milieu-themes.js` : centre fermé, pion isolé, colonnes ouvertes, majorité,
+  roques opposés) ; exemples = fiches de mes ouvertures dont le texte FRANÇAIS nomme le thème (motif), puis la position
+  à jouer. Reste à faire (par elle) : variable `PAYMENT_URL`, clé de licence.
 - **Boutique (9 déc.)** — vraie page `#/boutique` (`afficherBoutique` dans pro.js) : panier, ⚙ Pro et « Tarifs » y mènent.
   Lien de paiement = variable du dépôt `PAYMENT_URL` (Settings → Secrets and variables → Actions → Variables), passée au
   build par deploy.yml ; vide = « Le paiement en ligne ouvre bientôt ». La fenêtre Pro reste pour les contenus verrouillés.
