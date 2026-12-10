@@ -1081,16 +1081,6 @@ export class RepertoirePage {
     this.el.querySelector('[data-ranking]').addEventListener('click', (ev) => {
       const b = ev.target.closest('[data-goto]');
       if (!b) return;
-      // Depuis l'onglet Anti-trash (pas de liste de fiches) : on passe à l'ouverture de la fiche, groupe ouvert,
-      // et « ‹ Toutes les variantes » ramène à l'Anti-trash.
-      if (this.view === 'trash') {
-        const e = this.data.entries.find((x) => x.id === b.dataset.goto);
-        if (!e) return;
-        this.retourTrash = true;
-        this.view = e.rep;
-        this.ouverts().add(canOpenFiche(e.id) ? e.famille : '__pro');
-        this.render();
-      }
       this.choisir(b.dataset.goto); this.el.querySelector(`tr[data-id="${b.dataset.goto}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     this.el.querySelectorAll('[data-export]').forEach((b) => b.addEventListener('click', () => this.exportPgn(b.dataset.export)));
@@ -1141,9 +1131,15 @@ export class RepertoirePage {
           .then((etat) => afficherResultat(this.el.querySelector(`[data-partage-msg="${b.dataset.partager}"]`), etat, url));
       }
       if (b.dataset.goto) {
+        // « Voir la fiche » (Anti-trash) : la fiche s'ouvre dans la vue de son ouverture (groupe ouvert) et
+        // « ‹ Retour à l'anti-trash » y ramène.
         const e = entry(b.dataset.goto);
-        this.view = e.rep; this.badge = ''; this.query = e.id;
+        this.retourTrash = this.view === 'trash';
+        this.view = e.rep; this.badge = ''; this.query = '';
+        this.ouverts().add(canOpenFiche(e.id) ? e.famille : '__pro');
         this.render();
+        this.choisir(e.id);
+        this.el.querySelector(`tr[data-id="${CSS.escape(e.id)}"]`)?.scrollIntoView({ block: 'center' });
       }
       if (b.dataset.tree) {
         this.openTree(entry(b.dataset.tree).uci, entry(b.dataset.tree).rep);
