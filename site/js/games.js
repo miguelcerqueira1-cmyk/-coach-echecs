@@ -30,7 +30,7 @@ const dec = (x) => (langue() === 'en' ? x : x.replace('.', ','));
 // Nom affiché du site d'origine (les valeurs françaises restent les valeurs internes).
 const siteTxt = (site) => L(site, { 'PGN collé': 'Pasted PGN', 'Échiquier': 'Board' }[site] || site);
 import { resumePartie, pointsFaibles, besoinsDe } from './faiblesses-core.js';
-import { charger as chargerRoutine, enregistrer as enregistrerRoutine, normaliserProfil, PROFIL_HISTORIQUE, BESOINS } from './routine-core.js';
+import { normaliserProfil, PROFIL_HISTORIQUE, BESOINS } from './routine-core.js';
 const PREFS = 'coach-echecs:mes-parties';
 const CACHE = 'coach-echecs:analyses-v1';
 const toObj = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
