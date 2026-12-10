@@ -167,6 +167,8 @@ test('formule gratuite : limites par jour (problèmes, finales, Réflexes) ; Pro
   await page.click('[data-finales] [data-finale-id]');
   await expect(dlg.locator('[data-pro-dose]')).toContainText('tes 3 finales du jour');
   await dlg.locator('button[aria-label="Fermer la fenêtre"]').first().click();
+  // Milieu de partie : sans limite par jour, fiches gratuites seulement ; ce que Pro ajoute est montré.
+  await expect(page.locator('[data-milieu-hub] [data-milieu-pro]')).toContainText(/\d+ positions gratuites · \d+ avec Pro/);
   await page.click('[data-tuile="reflexes"]');
   await page.click('[data-trash]');
   await expect(dlg.locator('[data-pro-dose]')).toContainText('tes 3 séries de Réflexes du jour');

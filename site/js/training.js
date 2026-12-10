@@ -1284,8 +1284,9 @@ export class TrainingPage {
       <h2>${L('♟ Milieu de partie : jouer le plan', '♟ Middlegame: play the plan')}</h2>
       <p class="small">${L(`Après l’ouverture, que faire ? Une position de tes ouvertures, le plan à suivre, puis ton coup jugé par Stockfish. ${faites} / ${fiches.length} ${pl(fiches.length, 'position essayée', 'positions essayées')}.`, `After the opening, what next? A position from your openings, the plan to follow, then your move judged by Stockfish. ${faites} / ${fiches.length} ${pl(fiches.length, 'position', 'positions')} tried.`)}</p>
       <div class="actions"><button type="button" class="primary" data-milieu-go>${L('Une position au hasard', 'A random position')}</button></div>
+      ${(() => { const toutes = fichesMilieu(this.data?.entries || []).length; return !isPro() && toutes > fiches.length ? `<p class="small" data-milieu-pro>${L(`${fiches.length} ${pl(fiches.length, 'position gratuite', 'positions gratuites')} · ${toutes} avec Pro`, `${fiches.length} free ${pl(fiches.length, 'position', 'positions')} · ${toutes} with Pro`)} · <a href="#/boutique">${L('Voir Pro', 'See Pro')}</a></p>` : ''; })()}
       ${this.themesMilieuDispo().length ? `<p class="small"><strong>${L('Les leçons par thème', 'Lessons by theme')}</strong></p>
-      <div class="chips-row">${this.themesMilieuDispo().map(({ t, n }) => `<button type="button" class="chip" data-milieu-theme="${t.id}">${esc(t.titre())} <span class="muted tiny">${n}</span></button>`).join('')}</div>` : ''}
+      <div class="chips-row">${this.themesMilieuDispo().map(({ t, n }) => `<button type="button" class="chip" data-milieu-theme="${t.id}">${esc(t.titre())} <span class="muted tiny">${n || 'Pro'}</span></button>`).join('')}</div>` : ''}
       <details class="hub-reglages"><summary class="small">${L('Choisir la position', 'Choose the position')}</summary>
         <label class="row"><select data-milieu-fiche>${reps.map((r) => `<optgroup label="${esc(REPERTOIRES[r]?.titre || r)}">${fiches.filter((e) => e.rep === r).map((e) => `<option value="${esc(e.id)}">${p[e.id] ? '✔ ' : ''}${esc(e.nom)}</option>`).join('')}</optgroup>`).join('')}</select></label>
         <div class="actions"><button type="button" data-milieu-choisir>${L('Jouer cette position', 'Play this position')}</button></div>
@@ -1294,13 +1295,15 @@ export class TrainingPage {
   }
 
   // Thèmes ayant au moins une fiche dans mes ouvertures : [{ t, n, fiches }].
+  // total : avec les fiches Pro de mes ouvertures (affiché en formule gratuite : « + N autres positions avec Pro »).
   themesMilieuDispo() {
     const mes = this.fichesMilieu();
+    const toutes = fichesMilieu(this.data?.entries || []);
     return THEMES_MILIEU.map((t) => {
       const ids = new Set(this.themesMilieu?.[t.id] || []);
       const fiches = mes.filter((e) => ids.has(e.id));
-      return { t, n: fiches.length, fiches };
-    }).filter((x) => x.n);
+      return { t, n: fiches.length, total: toutes.filter((e) => ids.has(e.id)).length, fiches };
+    }).filter((x) => x.total);
   }
 
   // Leçon d'un thème : le principe, puis les positions de mes ouvertures qui l'illustrent.
@@ -1315,6 +1318,7 @@ export class TrainingPage {
       <p>${esc(x.t.principe())}</p>
       <h3>${L('Dans tes ouvertures', 'In your openings')}</h3>
       <ul class="milieu-exemples">${x.fiches.slice(0, 6).map((e) => `<li><strong>${esc(e.nom)}</strong><br><span class="small muted">${esc(e.structure || '')}</span><br><button type="button" data-milieu-exemple="${esc(e.id)}">${L('Jouer cette position', 'Play this position')}</button></li>`).join('')}</ul>
+      ${!isPro() && x.total > x.n ? `<p class="small" data-milieu-pro>${L(`+ ${x.total - x.n} ${pl(x.total - x.n, 'autre position', 'autres positions')} de tes ouvertures avec Pro`, `+ ${x.total - x.n} more ${pl(x.total - x.n, 'position', 'positions')} from your openings with Pro`)} · <a href="#/boutique">${L('Voir Pro', 'See Pro')}</a></p>` : ''}
       <p class="muted tiny">${L('Exemples choisis parce que le texte de la fiche parle de ce thème.', 'Examples chosen because the line’s text mentions this theme.')}</p>
       <div class="actions"><button type="button" data-milieu-retour>${L('Retour', 'Back')}</button></div>
     </section>`;
