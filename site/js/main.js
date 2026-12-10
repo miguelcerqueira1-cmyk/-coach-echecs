@@ -1822,6 +1822,31 @@ window.__coach = { state, engine, optimal, lichess, get repertoire() { return re
 // animate : rejoue la séquence coup par coup (≈ 400 ms) puis revient à la position finale.
 // headers : en-têtes PGN conservés (partie exemple Élite : joueurs, lien d'origine).
 let replayTimer = null;
+// Ligne ou partie ouverte depuis une autre page (Apprendre, S'entraîner, Mes parties…) : bouton « ‹ Retour » en haut
+// de l'échiquier pour y revenir (sinon on restait coincé sur l'échiquier d'analyse).
+function noterRetour() {
+  const page = (/^#\/([a-z-]+)/.exec(location.hash) || [])[1];
+  state.retour = page && page !== 'moteur' ? location.hash : null;
+  afficherRetour();
+}
+function afficherRetour() {
+  const b = $('moteur-retour');
+  if (!b) return;
+  const page = (/^#\/([a-z-]+)/.exec(state.retour || '') || [])[1];
+  const noms = { repertoire: L('Apprendre', 'Learn'), entrainement: L('S’entraîner', 'Practise'), parties: L('Mes parties', 'My games'), maison: L('Accueil', 'Home'), decouvrir: L('Je découvre', 'Discover'), progression: L('Profil', 'Profile') };
+  b.textContent = page ? L(`‹ Retour : ${noms[page] || 'page précédente'}`, `‹ Back: ${noms[page] || 'previous page'}`) : '';
+  b.classList.toggle('hidden', !page);
+}
+// On quitte l'échiquier par un autre chemin (onglets) : le bouton « Retour » n'a plus lieu d'être.
+window.addEventListener('hashchange', () => { if (state.retour && !/^#\/moteur/.test(location.hash)) { state.retour = null; afficherRetour(); } });
+document.addEventListener('click', (ev) => {
+  if (!ev.target.closest('[data-moteur-retour]') || !state.retour) return;
+  const h = state.retour;
+  state.retour = null;
+  afficherRetour();
+  location.hash = h;
+});
+
 function openSanInBoard(san, color, label, { animate = false, headers = null } = {}) {
   const pgn = san.map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}. ${m}` : m)).join(' ');
   const cur = state.game;
@@ -1835,6 +1860,7 @@ function openSanInBoard(san, color, label, { animate = false, headers = null } =
   if (animate) g.record.headers = { ...(g.record.headers || {}), Event: `Test : ${label}` };
   clearTimeout(replayTimer);
   setGame(g);
+  noterRetour();
   location.hash = '#/moteur';
   if (!animate || !g.ply) return;
   viewAt(0);
@@ -1984,6 +2010,7 @@ async function openMasterGame(id, color) {
   if (!window.confirm(L(`Ouvrir ${h.White || '?'} – ${h.Black || '?'} sur l’échiquier ? La partie en cours sera remplacée (récupérable dans ⚙ Réglages → Avancé).`, `Open ${h.White || '?'} – ${h.Black || '?'} on the board? The current game will be replaced (recoverable in ⚙ Settings → Advanced).`))) return;
   store.backupGame();
   setGame(g);
+  noterRetour();
   location.hash = '#/moteur';
 }
 

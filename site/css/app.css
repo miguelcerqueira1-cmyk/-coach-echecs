@@ -1174,6 +1174,8 @@ details.choix-bloc > summary::after { content: '▾'; margin-left: auto; color: 
 .mini-plateau .f { background: var(--dark-sq); }
 .mini-plateau .coup { box-shadow: inset 0 0 0 40px color-mix(in srgb, var(--best) 55%, transparent); }
 .mini-plateau img { width: 100%; height: 100%; display: block; }
+.moteur-retour { margin: 0 0 .5rem; align-self: flex-start; }
+.moteur-retour.hidden { display: none; }
 .moteur-aide { margin: 0 0 .5rem; padding: .5rem .7rem; border-radius: 10px; background: color-mix(in srgb, var(--accent) 12%, transparent); }
 
 /* ---------- Refonte 2026-12 : icônes au trait (js/icones.js) ---------- */
@@ -2112,7 +2114,7 @@ body[data-page="maison"]:has(.maison.vitrine) { background: var(--feuille); } /*
   .rf-board { max-width: none; }
 }
 @media (min-width: 1000px) {
-  .rep-retour { display: none; }
+  .rep-retour:not(.vers-trash) { display: none; }
   .rep-md .rep-table { width: 400px; }
   .rep-md tr.choisie.g-cache { display: block !important; }
   .rep-md tr.choisie.g-cache .rep-item-cell { display: none; }

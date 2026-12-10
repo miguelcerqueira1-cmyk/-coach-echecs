@@ -518,6 +518,7 @@ export class RepertoirePage {
   }
 
   fermerFiche() {
+    if (this.retourTrash) { this.retourTrash = false; this._choix?.delete(this.view); this.el.classList.remove('rep-focus'); this.view = 'trash'; this.render(); return; }
     this._choix?.delete(this.view);
     const md = this.el.querySelector('[data-md]');
     md?.classList.remove('focus');
@@ -565,7 +566,7 @@ export class RepertoirePage {
   }
 
   retourHtml() {
-    return `<button type="button" class="rep-retour" data-retour>‹ ${L('Toutes les variantes', 'All lines')}</button>`;
+    return `<button type="button" class="rep-retour${this.retourTrash ? ' vers-trash' : ''}" data-retour>‹ ${this.retourTrash ? L('Retour à l’anti-trash', 'Back to anti-trash') : L('Toutes les variantes', 'All lines')}</button>`;
   }
 
   lockedRow(e, { groupe = null, cache = false, choisie = null } = {}) {
@@ -1072,14 +1073,25 @@ export class RepertoirePage {
   }
 
   bind() {
-    this.el.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { this.view = b.dataset.view; this.render(); }));
-    this.el.querySelector('[data-view-select]')?.addEventListener('change', (ev) => { this.view = ev.target.value; this.render(); });
+    this.el.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { this.retourTrash = false; this.view = b.dataset.view; this.render(); }));
+    this.el.querySelector('[data-view-select]')?.addEventListener('change', (ev) => { this.retourTrash = false; this.view = ev.target.value; this.render(); });
     this.el.querySelector('[data-rep-plus]')?.addEventListener('toggle', (ev) => { this.plusOuvert = ev.target.open; });
     this.el.querySelectorAll('[data-badge-chip]').forEach((b) => b.addEventListener('click', () => { this.badge = b.dataset.badgeChip; this.render(); }));
     this.el.querySelector('[data-sort]')?.addEventListener('change', (ev) => { this.sort = ev.target.value; this.render(); });
     this.el.querySelector('[data-ranking]').addEventListener('click', (ev) => {
       const b = ev.target.closest('[data-goto]');
-      if (b) { this.choisir(b.dataset.goto); this.el.querySelector(`tr[data-id="${b.dataset.goto}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      if (!b) return;
+      // Depuis l'onglet Anti-trash (pas de liste de fiches) : on passe à l'ouverture de la fiche, groupe ouvert,
+      // et « ‹ Toutes les variantes » ramène à l'Anti-trash.
+      if (this.view === 'trash') {
+        const e = this.data.entries.find((x) => x.id === b.dataset.goto);
+        if (!e) return;
+        this.retourTrash = true;
+        this.view = e.rep;
+        this.ouverts().add(canOpenFiche(e.id) ? e.famille : '__pro');
+        this.render();
+      }
+      this.choisir(b.dataset.goto); this.el.querySelector(`tr[data-id="${b.dataset.goto}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     this.el.querySelectorAll('[data-export]').forEach((b) => b.addEventListener('click', () => this.exportPgn(b.dataset.export)));
     const q = this.el.querySelector('[data-q]');

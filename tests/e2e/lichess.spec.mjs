@@ -282,6 +282,17 @@ test('Répertoire : section Anti-trash Blitz et test d’une punition', async ({
   await expect(page.locator('#page-moteur')).toBeVisible();
   const moves = await page.evaluate(() => window.__coach.state.game.moves.map((m) => m.san));
   expect(moves.slice(14, 17)).toEqual(['Qb3', 'c6', 'Qxb7']);
+  // « ‹ Retour : Apprendre » ramène à l'onglet Anti-trash.
+  await page.click('#page-moteur [data-moteur-retour]');
+  await expect(page).toHaveURL(/#\/repertoire/);
+  await expect(page.locator('.trash')).toBeVisible();
+  await expect(page.locator('#page-moteur [data-moteur-retour]')).toBeHidden();
+  // « Voir la fiche » ouvre la fiche (groupes rangés par ouverture), et son retour ramène à l'Anti-trash.
+  await page.locator('.trash [data-trash-groupe="gd"] [data-goto="gd-echange"]').first().click();
+  const fiche = page.locator('tr[data-id="gd-echange"].choisie');
+  await expect(fiche).toBeVisible();
+  await fiche.locator('[data-retour]').click();
+  await expect(page.locator('.trash')).toBeVisible();
 });
 
 test('Répertoire : export PGN importable (chess.js), annotations ?', async ({ page }) => {
