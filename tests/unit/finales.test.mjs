@@ -66,7 +66,7 @@ test('finales : niveaux Facile / Moyen (positions légales, vérifiées par Stoc
   const { versionFinale, niveauxDe } = await import('../../site/js/niveaux-core.js');
   const verif = JSON.parse(readFileSync(new URL('../../data/finales-verif.json', import.meta.url))).finales;
   const avecNiveaux = FINALES.filter((f) => f.niveaux);
-  assert.deepEqual(avecNiveaux.map((f) => f.id), ['escalier', 'dame', 'tour']);
+  assert.deepEqual(avecNiveaux.map((f) => f.id), ['escalier', 'dame', 'tour', 'deux-fous']);
   for (const f of avecNiveaux) {
     assert.deepEqual(niveauxDe(f), ['facile', 'moyen', 'difficile']);
     for (const n of ['facile', 'moyen']) {

@@ -274,6 +274,13 @@ test('rapport détaillé : erreur expliquée avec la suite du moteur, bon coup, 
   await rep.locator('[data-exo]').first().click();
   await expect(page.locator('#page-parties [data-review-caption]')).toContainText('Exercice');
   await expect(page.locator('#page-parties [data-review-board] .board-arrows line')).toHaveCount(0);
+  // Mes points faibles : la gaffe 2.g4 compte comme une faute dans l’ouverture ; elle peut aller dans la routine.
+  const fb = page.locator('#page-parties [data-faiblesses]');
+  await expect(fb).toContainText('D’après 1 partie analysée');
+  await expect(fb).toContainText('Fautes dans l’ouverture');
+  await fb.locator('[data-faiblesses-routine]').click();
+  await expect(page.locator('#page-parties [data-faiblesses]')).toContainText('C’est noté : ta routine du jour travaille maintenant les pièges d’ouverture');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:routine-v1')).profil.besoins)).toContain('pieges');
 });
 
 test('Mes parties : partie collée en PGN, déviation connue signalée, réfutation ouverte sur l’échiquier', async ({ page }) => {

@@ -29,6 +29,8 @@ const L = (fr, en) => (langue() === 'en' ? en : fr);
 const dec = (x) => (langue() === 'en' ? x : x.replace('.', ','));
 // Nom affiché du site d'origine (les valeurs françaises restent les valeurs internes).
 const siteTxt = (site) => L(site, { 'PGN collé': 'Pasted PGN', 'Échiquier': 'Board' }[site] || site);
+import { resumePartie, pointsFaibles, besoinsDe } from './faiblesses-core.js';
+import { charger as chargerRoutine, enregistrer as enregistrerRoutine, normaliserProfil, PROFIL_HISTORIQUE, BESOINS } from './routine-core.js';
 const PREFS = 'coach-echecs:mes-parties';
 const CACHE = 'coach-echecs:analyses-v1';
 const toObj = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
@@ -252,7 +254,7 @@ export class GamesPage {
     }
     game.paused = false;
     delete this.partial[game.id];
-    this.cache[game.id] = { evals, at: Date.now() };
+    this.cache[game.id] = { evals, at: Date.now(), resume: resumePartie(game, analyseGame(game, evals), game.deviation) };
     // Cache limité aux 40 dernières analyses.
     const ids = Object.keys(this.cache).sort((a, b) => this.cache[b].at - this.cache[a].at);
     for (const id of ids.slice(40)) delete this.cache[id];
@@ -349,11 +351,52 @@ export class GamesPage {
         <button type="button" data-ouvrir-pgn>${L('Coller le texte d’une partie', 'Paste the text of a game')}<span aria-hidden="true">→</span></button>
       </nav>` : ''}
       ${this.pgnHtml()}
+      ${this.faiblessesHtml()}
       ${this.summaryHtml()}
       <div data-analysis></div>
       ${this.listHtml()}`;
     this.bind();
     this.renderAnalysis();
+  }
+
+  // ---------- Mes points faibles (faiblesses-core.js) : sur toutes les parties analysées ----------
+  resumes() {
+    // Les analyses d'avant (sans résumé) sont résumées dès que leur partie est chargée.
+    let change = false;
+    for (const g of this.games) {
+      const c = this.cache[g.id];
+      if (c?.evals && !c.resume) { c.resume = resumePartie(g, analyseGame(g, c.evals), g.deviation); change = true; }
+    }
+    if (change) save(CACHE, this.cache);
+    return Object.values(this.cache).map((c) => c.resume).filter(Boolean);
+  }
+
+  faiblessesHtml() {
+    const r = this.resumes();
+    const pts = pointsFaibles(r).slice(0, 3);
+    if (!r.length) return '';
+    const corps = pts.length
+      ? `<ol class="faiblesses">${pts.map((p) => `<li data-faiblesse="${p.id}"><strong>${esc(p.titre)}</strong> <span class="muted tiny">${p.n} / ${p.total}</span><br><span class="small">${esc(p.phrase)} ${esc(p.conseil)}</span></li>`).join('')}</ol>
+        <div class="actions"><button type="button" data-faiblesses-routine>${L('Travailler ça dans ma routine', 'Work on this in my routine')}</button></div>
+        ${this.msgFaiblesses ? `<p class="small" role="status">${esc(this.msgFaiblesses)}</p>` : ''}`
+      : `<p class="small">${L('Aucune grosse faute qui revient : continue comme ça !', 'No big mistake keeps coming back: keep it up!')}</p>`;
+    return `<section class="card" data-faiblesses>
+      <h2>${L('Mes points faibles', 'My weak points')}</h2>
+      <p class="muted tiny">${L(`D’après ${r.length} ${pl(r.length, 'partie analysée', 'parties analysées')} par Stockfish sur cet appareil.`, `Based on ${r.length} ${pl(r.length, 'game', 'games')} analysed by Stockfish on this device.`)}</p>
+      ${corps}
+    </section>`;
+  }
+
+  // Ajoute les points faibles les plus fréquents à « Ce qui me fait perdre » (routine sur mesure).
+  faiblessesVersRoutine() {
+    const besoins = besoinsDe(pointsFaibles(this.resumes()));
+    if (!besoins.length) return;
+    const d = chargerRoutine();
+    const avant = d.profil || PROFIL_HISTORIQUE;
+    d.profil = normaliserProfil({ ...avant, objectif: avant.objectif || 'points', besoins: [...new Set([...(avant.besoins || []).filter((b) => b !== 'inconnu'), ...besoins])] });
+    enregistrerRoutine(d);
+    this.msgFaiblesses = L(`C’est noté : ta routine du jour travaille maintenant ${besoins.map((b) => BESOINS[b].court).join(' et ')}.`, `Done: your daily routine now works on ${besoins.map((b) => BESOINS[b].court).join(' and ')}.`);
+    this.render();
   }
 
   // ---------- Partie collée en PGN ----------
@@ -878,6 +921,7 @@ export class GamesPage {
   }
 
   bind() {
+    this.el.querySelector('[data-faiblesses-routine]')?.addEventListener('click', () => this.faiblessesVersRoutine());
     this.el.querySelector('[data-games-reglages]')?.addEventListener('toggle', (ev) => { this.reglagesOuverts = ev.currentTarget.open; });
     this.el.querySelector('[data-lichess-login]')?.addEventListener('click', () => connecterLichess('#/parties'));
     this.el.querySelector('[data-lichess-logout]')?.addEventListener('click', async () => {

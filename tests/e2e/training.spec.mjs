@@ -523,6 +523,30 @@ test('Routine : 10 problèmes Lichess dans l’appli (dernier coup adverse, coup
   await expect(page.locator('.hub-result')).toContainText('Problèmes : 0 / 2');
 });
 
+test('Milieu de partie : position de fin de ligne, plan et cases clés, coup jugé par Stockfish, suite contre l’ordinateur', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/entrainement');
+  await engineReady(page);
+  await page.click('[data-tuile="plus"]');
+  const card = page.locator('[data-milieu-hub]');
+  await expect(card).toContainText('Milieu de partie');
+  await card.locator('summary').click();
+  await card.locator('[data-milieu-fiche]').selectOption('gd-orthodoxe');
+  await card.locator('[data-milieu-choisir]').click();
+  const M = page.locator('#page-entrainement [data-milieu="gd-orthodoxe"]');
+  await expect(M).toContainText('Ton plan');
+  await expect(M).toContainText('Cases clés');
+  expect(await M.locator('.sq.case-cle').count()).toBeGreaterThan(0);
+  await expect(page.locator('#page-entrainement [data-status]')).toContainText('À toi');
+  await move(page, 'g5e7');
+  const V = M.locator('[data-milieu-verdict]');
+  await expect(V).toContainText('La suite de Stockfish', { timeout: 30000 });
+  await expect(page.locator('#page-entrainement [data-status]')).toContainText('Fxe7');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:milieu-v1'))['gd-orthodoxe'].essais)).toBe(1);
+  await V.locator('[data-milieu-jouer]').click();
+  await expect(page.locator('#page-entrainement')).toContainText('départ :');
+});
+
 test('Finales essentielles : jouer contre Stockfish, indice, verdict, progression', async ({ page }) => {
   await setup(page);
   await page.goto('./#/entrainement');
@@ -530,7 +554,7 @@ test('Finales essentielles : jouer contre Stockfish, indice, verdict, progressio
   await page.click('[data-tuile="plus"]');
   const card = page.locator('[data-finales]');
   await expect(card).toContainText('Finales essentielles');
-  await expect(card.locator('[data-finale-id]')).toHaveCount(8);
+  await expect(card.locator('[data-finale-id]')).toHaveCount(18);
   // Mat avec deux Tours : 1.Th5 (Stockfish) puis la réponse adverse.
   await card.locator('[data-finale-id="escalier"]').click();
   const F = page.locator('#page-entrainement [data-finale="escalier"]');
@@ -555,7 +579,7 @@ test('Finales essentielles : jouer contre Stockfish, indice, verdict, progressio
   await page.evaluate(() => localStorage.setItem('coach-echecs:finales-v1', JSON.stringify({ dame: { ok: true, sansIndice: true, essais: 1 } })));
   await page.evaluate(() => localStorage.setItem('coach-echecs:finales-v1', JSON.stringify({ dame: { ok: true, sansIndice: true, essais: 1, reussis: ['facile'] } })));
   await page.reload();
-  await expect(page.locator('[data-finales]')).toContainText('1 / 8 réussies');
+  await expect(page.locator('[data-finales]')).toContainText('1 / 18 réussies');
   await expect(page.locator('[data-finale-id="dame"]')).toContainText('⭐');
   await expect(page.locator('[data-finale-id="dame"]')).toContainText('Facile');
 });

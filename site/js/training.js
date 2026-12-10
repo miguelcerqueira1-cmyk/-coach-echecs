@@ -21,6 +21,8 @@ import { sons } from './sons.js';
 import { positionsDepart, bilanDepart, charger as chargerDepart, enregistrer as enregistrerDepart } from './depart-core.js';
 import { PuzzleRunner } from './puzzles.js';
 import { FinaleRunner, chargerFinales } from './finales.js';
+import { MilieuRunner } from './milieu.js';
+import { fichesMilieu, chargerMilieu } from './milieu-core.js';
 import FINALES_FR from '../data/finales.js';
 import { langue, pl } from './i18n.js';
 
@@ -551,6 +553,7 @@ export class TrainingPage {
       </section>
       ${this.problemesHtml()}
       ${this.finalesHtml()}
+      ${this.milieuHtml()}
       ${this.stockfishHtml()}
       </div>
       <section class="card hub-card hub-real" data-reelles data-zone="entrainer">
@@ -626,6 +629,8 @@ export class TrainingPage {
       if (!f) return;
       this.runFinale(f, { parcours: b.hasAttribute('data-finale-parcours') });
     }));
+    this.el.querySelector('[data-milieu-go]')?.addEventListener('click', () => this.runMilieu());
+    this.el.querySelector('[data-milieu-choisir]')?.addEventListener('click', () => this.runMilieu(this.el.querySelector('[data-milieu-fiche]')?.value));
     this.bindProblemes();
     this.bindParcours();
     this.bindStockfish();
@@ -1245,16 +1250,54 @@ export class TrainingPage {
     return `<section class="card hub-card hub-finales" data-finales>
       <h2>${L('♚ Finales essentielles', '♚ Essential endgames')}</h2>
       <p class="small">${L(`Les finales à connaître, jouées contre Stockfish : il vérifie après chaque coup que tu gardes le bon résultat. ${ok} / ${FINALES.length} ${pl(FINALES.length, 'réussie', 'réussies')}.`, `The endgames you must know, played against Stockfish: after every move it checks that you keep the right result. ${ok} / ${FINALES.length} solved.`)}</p>
-      <ul class="finales-list">${FINALES.map((f) => {
+      ${[['mats', L('Les mats de base', 'Basic mates')], ['pions', L('Finales de pions', 'Pawn endgames')], ['pieces', L('Fou, Dame et Tour', 'Bishop, queen and rook')]].map(([g, nom], gi) => {
+        const fs = FINALES.filter((f) => (f.groupe || 'pions') === g);
+        const faites = fs.filter((f) => p[f.id]?.ok).length;
+        return `<details class="finales-groupe" data-finales-groupe="${g}"${gi === 0 ? ' open' : ''}><summary><strong>${nom}</strong> <span class="muted tiny">${faites} / ${fs.length}</span></summary>
+      <ul class="finales-list">${fs.map((f) => {
         const r = p[f.id];
         const etat = r?.sansIndice ? '⭐' : r?.ok ? '✔' : '';
         const lock = '';
         const niv = meilleurNiveau(r);
         return `<li><button type="button" class="finale-btn" data-finale-id="${f.id}"><span>${etat ? `<span class="finale-etat">${etat}</span> ` : ''}<strong>${esc(f.titre)}</strong>${niv ? ` <span class="muted tiny">${esc(nomNiveau(niv))}</span>` : ''}${lock}</span><span class="muted tiny">${L('but :', 'goal:')} ${but[f.but]}</span></button></li>`;
-      }).join('')}</ul>
+      }).join('')}</ul></details>`;
+      }).join('')}
       ${this.quotaNote('finales')}
       <p class="muted tiny">${L('✔ réussie · ⭐ réussie sans indice', '✔ solved · ⭐ solved without a hint')}</p>
     </section>`;
+  }
+
+  // Milieu de partie : jouer le plan d'une fiche de mes ouvertures (milieu.js).
+  fichesMilieu() { return fichesMilieu(this.data?.entries || []).filter((e) => canOpenFiche(e.id)); }
+
+  milieuHtml() {
+    const fiches = this.fichesMilieu();
+    if (!fiches.length) return '';
+    const p = chargerMilieu();
+    const faites = fiches.filter((e) => p[e.id]).length;
+    const reps = [...new Set(fiches.map((e) => e.rep))];
+    return `<section class="card hub-card" data-milieu-hub>
+      <h2>${L('♟ Milieu de partie : jouer le plan', '♟ Middlegame: play the plan')}</h2>
+      <p class="small">${L(`Après l’ouverture, que faire ? Une position de tes ouvertures, le plan à suivre, puis ton coup jugé par Stockfish. ${faites} / ${fiches.length} ${pl(fiches.length, 'position essayée', 'positions essayées')}.`, `After the opening, what next? A position from your openings, the plan to follow, then your move judged by Stockfish. ${faites} / ${fiches.length} ${pl(fiches.length, 'position', 'positions')} tried.`)}</p>
+      <div class="actions"><button type="button" class="primary" data-milieu-go>${L('Une position au hasard', 'A random position')}</button></div>
+      <details class="hub-reglages"><summary class="small">${L('Choisir la position', 'Choose the position')}</summary>
+        <label class="row"><select data-milieu-fiche>${reps.map((r) => `<optgroup label="${esc(REPERTOIRES[r]?.titre || r)}">${fiches.filter((e) => e.rep === r).map((e) => `<option value="${esc(e.id)}">${p[e.id] ? '✔ ' : ''}${esc(e.nom)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+        <div class="actions"><button type="button" data-milieu-choisir>${L('Jouer cette position', 'Play this position')}</button></div>
+      </details>
+    </section>`;
+  }
+
+  runMilieu(id = null) {
+    const fiches = this.fichesMilieu();
+    if (!fiches.length) return;
+    this.s = null;
+    window.scrollTo(0, 0);
+    this.drill = new MilieuRunner({
+      el: this.el, engine: this.engine, fiches, fiche: fiches.find((e) => e.id === id) || null,
+      camp: (e) => couleurDe(e.rep) || 'w',
+      onJouer: (e) => { this.drill = null; this.jouerOuverture(e); },
+      onDone: () => { this.drill?.destroy?.(); this.drill = null; this.view = null; if (this.retourAccueil()) return; this.renderSetup(); },
+    });
   }
 
   // ---------- 🌱 Parcours débutant 0 → 1200 (parcours-core.js), entièrement gratuit ----------

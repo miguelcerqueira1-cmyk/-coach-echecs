@@ -5,7 +5,7 @@ mémoire de conversation : ne garder ici que l'état actuel, les décisions enco
 Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va dans `docs/STATE-historique.md`
 (historique complet jusqu'au 2026-12-03, à lire seulement pour retrouver une date, une raison ou un détail technique).
 
-## Où on en est (2026-12-09)
+## Où on en est (2026-12-10)
 
 - **Tout est sur `main` et en ligne** (dernier chantier publié : « partie contre l'ordinateur ludique », 2026-12-05).
   Tests locaux : 230 unitaires + 125 e2e au vert. Seul échec connu du déploiement : le contrôle du site publié
@@ -122,7 +122,16 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   `partie-stockfish` / `cadence`), décompte au dixième, incrément, drapeau (nulle si l'autre camp ne peut pas mater), pas
   de reprise avec pendule, bilan « Ton temps » (total, moyenne, plus longues réflexions). Logique : pendule-core.js
   (tests/unit/pendule.test.mjs). Mes parties : temps de réflexion dans la bulle de chaque coup, phrase « ⏱ » en haut de
-  la revue (perdu au temps, plus longue réflexion, moyenne). Suite : finales, Mes points faibles, milieu de partie.
+  la revue (perdu au temps, plus longue réflexion, moyenne).
+- **Finales, points faibles, milieu de partie (10 déc.)** — 18 finales (8 → 18) rangées en 3 groupes repliables (mats,
+  pions, Fou/Dame/Tour ; champ `groupe`) : carré gagnant, cases clés, pion de tour, bon / mauvais Fou, pion éloigné, percée,
+  mat aux deux Fous (3 niveaux), mat ou pat, Dame contre pion de fou ; toutes vérifiées (`verify-finales.mjs`, prof. 20).
+  « Mes points faibles » (Mes parties, `faiblesses-core.js`) : résumé gardé avec chaque analyse (`analyses-v1`.resume),
+  top 3 (pièces en prise, cadeaux pas saisis, fautes d'ouverture / de finale, sortie du répertoire, défaites au temps)
+  et bouton « Travailler ça dans ma routine » (ajoute les besoins de la routine sur mesure). « Milieu de partie : jouer le
+  plan » (S'entraîner, `milieu.js` / `milieu-core.js`, clé `milieu-v1`) : fin de ligne d'une fiche de mes ouvertures, plan +
+  cases clés entourées, mon coup jugé par Stockfish (expliquerCoup), suite du moteur (`e.suite`), puis partie contre
+  l'ordinateur. Reste à faire (par elle) : variable `PAYMENT_URL`, clé de licence.
 - **Boutique (9 déc.)** — vraie page `#/boutique` (`afficherBoutique` dans pro.js) : panier, ⚙ Pro et « Tarifs » y mènent.
   Lien de paiement = variable du dépôt `PAYMENT_URL` (Settings → Secrets and variables → Actions → Variables), passée au
   build par deploy.yml ; vide = « Le paiement en ligne ouvre bientôt ». La fenêtre Pro reste pour les contenus verrouillés.

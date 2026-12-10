@@ -2191,3 +2191,8 @@ body[data-page="maison"]:has(.maison.vitrine) { background: var(--feuille); } /*
 .sf-temps { background: var(--surface-2); border-radius: 6px 16px 16px 6px; padding: 10px 14px; margin: 10px 0; }
 .sf-temps p { margin: 0 0 4px; }
 .revue-temps { background: var(--surface-2); border-radius: 6px 16px 16px 6px; padding: 10px 14px; margin: 0 0 14px; font-size: .95rem; }
+.finales-groupe { margin: .4rem 0; }
+.finales-groupe > summary { cursor: pointer; padding: .45rem 0; list-style-position: inside; }
+.faiblesses { margin: .5rem 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
+.faiblesses li::marker { color: var(--accent, #1B4332); font-weight: 600; }
+.sq.case-cle { box-shadow: inset 0 0 0 3px rgba(27, 67, 50, .55); }
