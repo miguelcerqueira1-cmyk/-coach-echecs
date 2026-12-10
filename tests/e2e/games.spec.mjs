@@ -159,7 +159,11 @@ test('@online import Chess.com réel (compte public)', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('coach-echecs:mes-parties', JSON.stringify({ lichess: '', chesscom: 'Hikaru', max: 10, speed: 'toutes', precision: 300 })));
   await page.goto('./#/parties');
   await page.click('[data-import]');
-  await expect(page.locator('.games-status')).toContainText(/Chess\.com : \d+ partie/, { timeout: 30000 });
+  const statut = page.locator('.games-status');
+  await expect(statut).toContainText(/Chess\.com : (\d+ partie|.*injoignable)/, { timeout: 30000 });
+  // Chess.com refuse les serveurs de GitHub depuis 2026-12-09 (« injoignable (réseau) ») alors que l'import marche
+  // depuis un téléphone (vérifié par l'utilisatrice) : dans ce cas seulement, le test est noté comme non joué.
+  test.skip(/injoignable/.test(await statut.innerText()), 'Chess.com injoignable depuis les serveurs GitHub');
   expect(await page.locator('.game-card').count()).toBeGreaterThan(0);
 });
 
