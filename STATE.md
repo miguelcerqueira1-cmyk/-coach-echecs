@@ -118,6 +118,11 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   revue-core.js (`notesRevue`, tests/unit/revue.test.mjs) ; `expliquerCoup(..., qui: 'adversaire')`. L'ancien bilan est
   dans « Voir plus ». Suite proposée : le temps (pendule contre l'ordinateur, bilan temps clair), milieu de partie,
   finales (25–30), « Mes points faibles » ; clé de licence Lemon Squeezy avant de vendre.
+- **Le temps (10 déc.)** — partie contre l'ordinateur : pendule au choix (Sans pendule · 3+2 · 5+0 · 10+0, gardée dans
+  `partie-stockfish` / `cadence`), décompte au dixième, incrément, drapeau (nulle si l'autre camp ne peut pas mater), pas
+  de reprise avec pendule, bilan « Ton temps » (total, moyenne, plus longues réflexions). Logique : pendule-core.js
+  (tests/unit/pendule.test.mjs). Mes parties : temps de réflexion dans la bulle de chaque coup, phrase « ⏱ » en haut de
+  la revue (perdu au temps, plus longue réflexion, moyenne). Suite : finales, Mes points faibles, milieu de partie.
 - **Boutique (9 déc.)** — vraie page `#/boutique` (`afficherBoutique` dans pro.js) : panier, ⚙ Pro et « Tarifs » y mènent.
   Lien de paiement = variable du dépôt `PAYMENT_URL` (Settings → Secrets and variables → Actions → Variables), passée au
   build par deploy.yml ; vide = « Le paiement en ligne ouvre bientôt ». La fenêtre Pro reste pour les contenus verrouillés.

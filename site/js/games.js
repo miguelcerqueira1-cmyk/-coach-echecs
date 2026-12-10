@@ -14,7 +14,7 @@ import { choisis, REPERTOIRES } from './mon-repertoire.js';
 import { sanFr, formatScore } from './analysis.js';
 import {
   parseLichessGame, parseChessComGame, repertoireDeviation, localGame, analyseGame, bilan, whiteCp, moveNo, rapport, keyPlies,
-  positionARevoir, alertePgn, ficheJouee, analyseTemps, bilanTempsParties, horlogesPgn, lireCadence, phaseTxt, outcomeTxt,
+  positionARevoir, alertePgn, ficheJouee, analyseTemps, tempsParCoup, bilanTempsParties, horlogesPgn, lireCadence, phaseTxt, outcomeTxt,
   momentsCles, positionMoment, evalTxt, avantageTxt, avantage,
 } from './games-core.js';
 import { langue, pl } from './i18n.js';
@@ -597,6 +597,7 @@ export class GamesPage {
     const b = bilan(g, analyseGame(g, cached.evals), g.deviation);
     return `<section class="revue" data-revue>
       <div class="revue-resume" data-revue-resume></div>
+      ${this.tempsRevueHtml(g, analyseGame(g, cached.evals))}
       ${b.pistes.length ? `<div class="revue-lecons"><h3>${L('Tes leçons de la partie', 'Your lessons from this game')}</h3><ol>${b.pistes.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ol></div>` : ''}
       <div class="revue-grille">
         <div class="revue-gauche">
@@ -616,6 +617,19 @@ export class GamesPage {
         </div>
       </div>
     </section>`;
+  }
+
+  // Le temps en une ou deux phrases (parties avec pendule) : chute au temps, plus longue réflexion, temps restant.
+  tempsRevueHtml(g, plies) {
+    const a = g.clocks?.length && g.tc ? analyseTemps(g, plies) : null;
+    if (!a) return '';
+    const sec = (x) => `${dec(x.toFixed(1))} s`;
+    const l = a.longs[0];
+    const fin = a.finTemps === 'moi'
+      ? `<b>${L('Tu as perdu au temps', 'You lost on time')}</b>${a.perduAvecAvantage ? L(' alors que tu avais l’avantage', ' while you had the advantage') : ''}.`
+      : a.resteFin != null ? L(`Il te restait ${sec(a.resteFin)} à la fin.`, `You had ${sec(a.resteFin)} left at the end.`) : '';
+    const long = l ? ` ${L('Ta plus longue réflexion :', 'Your longest think:')} <button type="button" class="link-btn" data-ply="${l.i}">${sec(l.s)} ${L('sur', 'on')} ${moveNo(l.i)} ${fr(l.san)}</button>${l.facile ? L(' (c’était un bon coup).', ' (it was a good move).') : '.'}` : '';
+    return `<p class="revue-temps" data-revue-temps>⏱ ${fin}${long} ${L(`En moyenne : ${sec(a.moy)} par coup.`, `On average: ${sec(a.moy)} per move.`)}</p>`;
   }
 
   lierRevue(g, plies, cached, box) {
@@ -694,6 +708,8 @@ export class GamesPage {
         ${note.mieux ? `<p class="rv-mieux">${L(`Il fallait jouer <b>${esc(note.mieux)}</b> (flèche verte).`, `You should have played <b>${esc(note.mieux)}</b> (green arrow).`)}</p>
           <div class="rv-actions"><button type="button" class="primary" data-rv="essai">${L('Trouve le bon coup toi-même', 'Find the right move yourself')}</button></div>` : ''}`
       : `<p class="rv-tete"><b class="rv-coup">${esc(coup)}</b></p><p class="rv-phrase muted">${L('Pas d’évaluation pour ce coup.', 'No evaluation for this move.')}</p>`;
+    const t = r.g.clocks?.length && r.g.tc ? tempsParCoup(r.g)?.[i] : null;
+    if (t != null && note?.moi) bulle.insertAdjacentHTML('beforeend', `<p class="rv-temps small muted">${L(`⏱ ${dec(t.toFixed(1))} s de réflexion`, `⏱ ${t.toFixed(1)} s of thinking`)}</p>`);
     const cap = r.box.querySelector('[data-review-caption]');
     if (cap) cap.textContent = '';
     r.box.querySelector('[data-rv-compteur]').textContent = `${i + 1} / ${r.g.san.length}`;

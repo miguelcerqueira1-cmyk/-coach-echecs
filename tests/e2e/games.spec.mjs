@@ -72,6 +72,8 @@ test('Mes parties : import Lichess + Chess.com, sorties du répertoire, analyse 
   await page.locator('.game-card').filter({ hasText: 'Adversaire1' }).locator('[data-analyse]').click();
   await expect(page.locator('.analysis-card')).toContainText('Tes leçons de la partie', { timeout: 60000 });
   await expect(page.locator('.analysis-card')).toContainText('Revoir l’ouverture');
+  await expect(page.locator('[data-revue-temps]')).toContainText('Tu as perdu au temps');
+  await expect(page.locator('[data-revue-temps]')).toContainText('35,0 s');
   const t = page.locator('[data-temps]');
   await expect(t).toContainText('Perdue au temps');
   await expect(t).toContainText('35,0 s');

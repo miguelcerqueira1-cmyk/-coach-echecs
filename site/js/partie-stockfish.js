@@ -4,6 +4,7 @@
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
 import { sanFr, barreAvantage, whitePovScore } from './analysis.js';
+import { Pendule, CADENCES_PENDULE, cadenceDe, nomCadence, formatPendule, bilanTemps } from './pendule-core.js';
 import { niveauSF, nomSimple, NIVEAUX_SIMPLES, finDePartie, pourMoi, lire, ecrire, noterPartie, niveauConseille, pgnPartie } from './partie-stockfish-core.js';
 import { langue, pl } from './i18n.js';
 import { noter as noterSuivi } from './progres-core.js';
@@ -28,6 +29,7 @@ export class StockfishGameRunner {
     this.el = el;
     this.engine = engine;
     this.niv = niveauSF(niveau);
+    this.cadence = cadenceDe(lire().cadence);
     this.camp = camp;
     this.depart = depart;
     this.onDone = onDone;
@@ -48,7 +50,9 @@ export class StockfishGameRunner {
     this.el.innerHTML = `<div class="train-layout drill" data-partie-sf>
       <section>
         <div class="train-status" data-status></div>
+        <div class="sf-pendule sf-pendule-adv${this.cadence.init ? '' : ' hidden'}" data-pendule="adv"><span>${L('Ordinateur', 'Computer')}</span><b data-pendule-t="adv"></b></div>
         <div class="board-wrap" data-board></div>
+        <div class="sf-pendule sf-pendule-moi${this.cadence.init ? '' : ' hidden'}" data-pendule="moi"><span>${L('Toi', 'You')}</span><b data-pendule-t="moi"></b></div>
         <div class="eval-bar calcul" data-sf-eval aria-live="polite" title="${L('Calcul de Stockfish à pleine force sur cet appareil (point de vue des Blancs).', 'Full-strength Stockfish calculation on this device (from White’s point of view).')}">
           <div class="eval-barre" aria-hidden="true"><i data-sf-eval-blancs></i></div>
           <div class="eval-txt"><strong data-sf-eval-phrase>${L('Égalité', 'Equal position')}</strong><span class="eval-num" data-sf-eval-num></span></div>
@@ -63,6 +67,7 @@ export class StockfishGameRunner {
       <section class="card train-panel">
         <h2>🤖 ${L('Contre l’ordinateur', 'Against the computer')} — ${esc(nomSimple(this.niv.n))}</h2>
         <div class="sf-niveaux" role="group" aria-label="${L('Niveau', 'Level')}">${NIVEAUX_SIMPLES.map((n) => `<button type="button" class="chip" data-sf-simple="${n}" aria-pressed="${this.niv.n === n}">${esc(nomSimple(n))}</button>`).join('')}</div>
+        <div class="sf-niveaux sf-cadences" role="group" aria-label="${L('Pendule', 'Clock')}">${CADENCES_PENDULE.map((c) => `<button type="button" class="chip" data-sf-cadence="${c.id}" aria-pressed="${this.cadence.id === c.id}">${esc(nomCadence(c))}</button>`).join('')}</div>
         <p class="small">${L('Tu joues les', 'You play')} <strong>${this.camp === 'w' ? L('Blancs', 'White') : L('Noirs', 'Black')}</strong>${this.depart.titre ? ` · ${L('départ :', 'start:')} ${esc(this.depart.titre)}` : ''}.</p>
         <p class="small" data-coups></p>
         <div data-feedback class="small"></div>
@@ -85,6 +90,19 @@ export class StockfishGameRunner {
       this.layout();
       this.demarrer();
     }));
+    this.el.querySelectorAll('[data-sf-cadence]').forEach((b) => b.addEventListener('click', () => {
+      const c = cadenceDe(b.dataset.sfCadence);
+      if (c.id === this.cadence.id) return;
+      const joue = this.chess && this.chess.history().length > this.debut && !this.fini;
+      if (joue && !window.confirm(L('Recommencer une partie avec cette pendule ?', 'Start a new game with this clock?'))) return;
+      this.cadence = c;
+      ecrire({ ...lire(), cadence: c.id });
+      this.jeton = (this.jeton || 0) + 1;
+      this.arreterPendule();
+      this.layout();
+      this.demarrer();
+    }));
+    this.$('[data-reprendre]').hidden = !!this.cadence.init; // avec pendule : conditions réelles, pas de reprise
     this.$('[data-reprendre]').addEventListener('click', () => this.reprendre());
     this.$('[data-abandon]').addEventListener('click', () => { if (!this.fini && window.confirm(L('Abandonner cette partie ?', 'Resign this game?'))) this.terminer({ resultat: this.camp === 'w' ? '0-1' : '1-0', raison: L('abandon', 'resignation') }); });
   }
@@ -99,12 +117,48 @@ export class StockfishGameRunner {
     this.reprises = 0;
     this.notes = []; // verdict de chacun de mes coups (bilan de fin)
     this.evalAvant = null;
+    this.arreterPendule();
+    this.pendule = this.cadence.init ? new Pendule(this.cadence) : null;
+    this.tempsCoups = [];
+    if (this.pendule) this.tic = setInterval(() => this.majPendule(), 100);
+    this.majPendule();
     this.montrerCoup(null);
     this.$('[data-feedback]').innerHTML = '';
     this.dessiner();
     if (this.chess.turn() !== this.camp) this.repondre();
-    else { this.status(L('À toi de jouer.', 'Your move.'), 'player'); this.evaluer(); }
+    else { this.status(L('À toi de jouer.', 'Your move.'), 'player'); this.pendule?.demarrer(this.camp); this.evaluer(); }
   }
+
+  // Pendule : affichage au dixième, chute du drapeau (la mienne pendant mon tour).
+  majPendule() {
+    const p = this.pendule;
+    if (!p) return;
+    const autre = this.camp === 'w' ? 'b' : 'w';
+    for (const [k, c] of [['moi', this.camp], ['adv', autre]]) {
+      const t = this.$(`[data-pendule-t="${k}"]`);
+      if (!t) continue;
+      const ms = p.restant(c);
+      t.textContent = formatPendule(ms);
+      const box = this.$(`[data-pendule="${k}"]`);
+      box.classList.toggle('actif', p.actif === c);
+      box.classList.toggle('presse', ms < 20000);
+    }
+    if (!this.fini && p.actif === this.camp && p.tombe(this.camp)) this.tomberDrapeau(this.camp);
+  }
+
+  // Drapeau tombé : perdu, sauf si l'autre camp n'a pas de quoi mater (nulle).
+  tomberDrapeau(camp) {
+    this.pendule.arreter({ incrementer: false });
+    const autre = camp === 'w' ? 'b' : 'w';
+    const pieces = this.chess.board().flat().filter((x) => x && x.color === autre && x.type !== 'k');
+    const peutMater = pieces.some((x) => 'pqr'.includes(x.type)) || pieces.length >= 2;
+    this.jeton++;
+    this.terminer(peutMater
+      ? { resultat: camp === 'w' ? '0-1' : '1-0', raison: L('temps écoulé', 'time out') }
+      : { resultat: '½-½', raison: L('temps écoulé, mais pas assez de matériel pour mater', 'time out, but not enough material to mate') });
+  }
+
+  arreterPendule() { clearInterval(this.tic); this.tic = null; }
 
   // Barre d'avantage sous l'échiquier : un court calcul à PLEINE force (pas le niveau de l'adversaire),
   // lancé quand c'est mon tour ; annulé d'office si je joue avant la fin (le moteur ne fait qu'une tâche).
@@ -228,6 +282,11 @@ export class StockfishGameRunner {
     const ev = this.evalAvant?.fen === fenAvant ? this.evalAvant : null;
     let m;
     try { m = this.chess.move({ from: mv.from, to: mv.to, promotion: mv.promotion }); } catch { this.dessiner(); return; }
+    if (this.pendule) {
+      const sec = this.pendule.arreter();
+      this.tempsCoups.push({ n: Math.floor((this.chess.history().length - 1) / 2) + 1, san: sanFr(m.san), s: sec, noir: m.color === 'b' });
+      this.majPendule();
+    }
     const uci = `${m.from}${m.to}${m.promotion || ''}`;
     const fin = finDePartie(this.chess);
     if (fin) {
@@ -250,12 +309,15 @@ export class StockfishGameRunner {
     this.status(`<span class="spinner"></span> ${L('Stockfish réfléchit…', 'Stockfish is thinking…')}`, 'opponent');
     let r = null;
     if (this.engine?.state === 'ready') {
+      this.pendule?.demarrer(this.camp === 'w' ? 'b' : 'w');
       try {
         r = await this.engine.analyze({ position: `position fen ${this.chess.fen()}`, movetime: this.niv.movetime, force: this.niv.force, token: { gameId: 'partie-sf', branchId: String(this.jeton), revision: this.chess.history().length, ply: this.chess.history().length } });
       } catch { r = null; }
     }
     if (!this.alive || jeton !== this.jeton) return;
+    this.pendule?.arreter();
     this.attente = false;
+    if (this.pendule && this.pendule.reste[this.camp === 'w' ? 'b' : 'w'] <= 0) { this.tomberDrapeau(this.camp === 'w' ? 'b' : 'w'); return; }
     if (!r || r.cancelled || !r.bestmove || r.bestmove === '(none)') {
       this.status(L('Stockfish n’a pas répondu. Touche « Reprendre mon coup » puis rejoue, ou réessaie dans un instant.', 'Stockfish did not respond. Tap “Take back my move” then play again, or retry in a moment.'), 'err');
       this.dessiner();
@@ -267,6 +329,8 @@ export class StockfishGameRunner {
     const fin = finDePartie(this.chess);
     if (fin) { this.terminer(fin); return; }
     this.status(L(`Stockfish a joué <strong>${esc(sanFr(m.san))}</strong>. À toi.`, `Stockfish played <strong>${esc(sanFr(m.san))}</strong>. Your move.`), 'player');
+    this.pendule?.demarrer(this.camp);
+    this.majPendule();
     this.evaluer();
   }
 
@@ -286,6 +350,9 @@ export class StockfishGameRunner {
   }
 
   terminer(fin) {
+    this.pendule?.arreter({ incrementer: false });
+    this.arreterPendule();
+    this.majPendule();
     this.fini = true;
     this.attente = false;
     this.jeton++;
@@ -306,11 +373,24 @@ export class StockfishGameRunner {
     const conseil = niveauConseille(data, this.niv.n);
     this.status(`${ISSUE[issue]} (${esc(fin.resultat)}, ${esc(fin.raison)})`, issue === 'v' ? 'ok' : issue === 'd' ? 'err' : '');
     this.pgn = pgnPartie(this.chess, { camp: this.camp, niveau: this.niv.n });
-    this.$('[data-feedback]').innerHTML = `${this.bilanHtml()}<p>${L(`Ton bilan au niveau ${this.niv.n} : ${b.v} ${pl(b.v, 'victoire', 'victoires')}, ${b.n} ${pl(b.n, 'nulle', 'nulles')}, ${b.d} ${pl(b.d, 'défaite', 'défaites')}.${conseil ? ` Bon bilan : essaie le niveau ${conseil} !` : ''}`, `Your record at level ${this.niv.n}: ${b.v} ${pl(b.v, 'win', 'wins')}, ${b.n} ${pl(b.n, 'draw', 'draws')}, ${b.d} ${pl(b.d, 'loss', 'losses')}.${conseil ? ` Good record: try level ${conseil}!` : ''}`)}</p>
+    this.$('[data-feedback]').innerHTML = `${this.bilanHtml()}${this.tempsHtml(fin)}<p>${L(`Ton bilan au niveau ${this.niv.n} : ${b.v} ${pl(b.v, 'victoire', 'victoires')}, ${b.n} ${pl(b.n, 'nulle', 'nulles')}, ${b.d} ${pl(b.d, 'défaite', 'défaites')}.${conseil ? ` Bon bilan : essaie le niveau ${conseil} !` : ''}`, `Your record at level ${this.niv.n}: ${b.v} ${pl(b.v, 'win', 'wins')}, ${b.n} ${pl(b.n, 'draw', 'draws')}, ${b.d} ${pl(b.d, 'loss', 'losses')}.${conseil ? ` Good record: try level ${conseil}!` : ''}`)}</p>
       <div class="actions">${this.suite ? `<button type="button" class="primary" data-suite>${esc(this.suite.label)}</button>` : ''}<button type="button" class="${this.suite ? '' : 'primary'}" data-rejouer>↺ ${L('Rejouer', 'Play again')}</button>${this.onAnalyse ? `<button type="button" data-analyser>🔍 ${L('Analyser la partie (page Moteur)', 'Analyse the game (Engine page)')}</button>` : ''}</div>`;
     this.$('[data-rejouer]').addEventListener('click', () => this.demarrer());
     this.$('[data-suite]')?.addEventListener('click', () => { const run = this.suite.run; this.finir(); run(); });
     this.$('[data-analyser]')?.addEventListener('click', () => { const san = this.chess.history(); this.finir(); this.onAnalyse(san, this.camp, L(`ta partie contre Stockfish (niveau ${this.niv.n})`, `your game against Stockfish (level ${this.niv.n})`)); });
+  }
+
+  // Bilan de mon temps (partie avec pendule) : faits mesurés, sans conseil inventé.
+  tempsHtml(fin) {
+    const b = this.pendule && bilanTemps(this.tempsCoups);
+    if (!b) return '';
+    const sec = (x) => (langue() === 'en' ? `${x.toFixed(1)} s` : `${x.toFixed(1).replace('.', ',')} s`);
+    const coup = (c) => `${c.n}${c.noir ? '…' : '.'} ${esc(c.san)}`;
+    const perdu = /temps|time/.test(fin?.raison || '') && pourMoi(fin.resultat, this.camp) === 'd';
+    return `<div class="sf-temps" data-sf-temps>
+      <p><strong>${L('Ton temps', 'Your time')} (${esc(this.cadence.id)}) :</strong> ${L(`${formatPendule(b.total * 1000)} au total, ${sec(b.moy)} par coup en moyenne.`, `${formatPendule(b.total * 1000)} in total, ${sec(b.moy)} per move on average.`)}${perdu ? ` <b>${L('Tu as perdu au temps.', 'You lost on time.')}</b>` : ''}</p>
+      <p class="small">${L('Tes plus longues réflexions :', 'Your longest thinks:')} ${b.longs.map((c) => `${coup(c)} (${sec(c.s)})`).join(' · ')}${b.rapides ? L(` · ${b.rapides} ${pl(b.rapides, 'coup joué', 'coups joués')} en moins de 2 s`, ` · ${b.rapides} ${pl(b.rapides, 'move', 'moves')} played in under 2 s`) : ''}.</p>
+    </div>`;
   }
 
   // Bilan de mes coups (fin de partie) : les catégories, puis mes erreurs à revoir (pourquoi + meilleur coup).
@@ -335,11 +415,12 @@ export class StockfishGameRunner {
   }
 
   finir() {
+    this.arreterPendule();
     if (!this.alive) return;
     this.alive = false;
     this.jeton++;
     this.onDone?.();
   }
 
-  destroy() { this.alive = false; }
+  destroy() { this.alive = false; this.arreterPendule(); }
 }

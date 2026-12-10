@@ -639,6 +639,31 @@ test('Partie contre Stockfish : niveau 1, Stockfish répond, reprise du coup, ab
   await expect(page.locator('[data-stockfish]')).toContainText('niv. 1 : 0-0-1');
 });
 
+test('Partie contre l’ordinateur avec pendule 3+2 : temps qui tourne, incrément, pas de reprise, bilan du temps', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/entrainement');
+  await engineReady(page);
+  await page.click('[data-tuile="plus"]');
+  const card = page.locator('[data-stockfish]');
+  await card.locator('[data-sf-niveau]').selectOption('1');
+  await card.locator('[data-sf-camp]').selectOption('w');
+  await card.locator('[data-sf-start]').click();
+  const sf = page.locator('#page-entrainement [data-partie-sf]');
+  await expect(sf.locator('[data-pendule="moi"]')).toBeHidden();
+  await sf.locator('[data-sf-cadence="3+2"]').click();
+  await expect(sf.locator('[data-sf-cadence="3+2"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(sf.locator('[data-pendule="moi"]')).toHaveClass(/actif/);
+  await expect(sf.locator('[data-pendule-t="adv"]')).toHaveText('3:00');
+  await expect(sf.locator('[data-reprendre]')).toBeHidden();
+  await expect.poll(() => sf.locator('[data-pendule-t="moi"]').innerText(), { timeout: 5000 }).not.toBe('3:00');
+  await move(page, 'e2e4');
+  await expect(page.locator('#page-entrainement [data-status]')).toContainText('Stockfish a joué', { timeout: 20000 });
+  page.once('dialog', (d) => d.accept());
+  await page.click('#page-entrainement [data-abandon]');
+  await expect(sf.locator('[data-sf-temps]')).toContainText('Ton temps (3+2)');
+  await expect(sf.locator('[data-sf-temps]')).toContainText('1. e4');
+});
+
 test('Routine : la partie contre l’ordinateur se coche toute seule, puis « Bravo ! Envie de plus ? »', async ({ page }) => {
   await setup(page, { routine: { temps: 30, horsLigne: true, sites: [], cadences: [], objectif: 'points', besoins: ['pieces'] } });
   await page.goto('./#/entrainement');
