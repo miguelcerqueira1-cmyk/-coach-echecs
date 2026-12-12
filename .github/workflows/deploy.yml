@@ -156,15 +156,20 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ACCESS_CODE: ${{ secrets.COACH_ACCESS_CODE }}
           LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_PAYMENT_LINK: ${{ vars.STRIPE_PAYMENT_LINK }}
           ORIGIN: ${{ steps.secrets.outputs.origin }}
           MODEL: ${{ vars.CLAUDE_MODEL || 'claude-opus-5-5' }}
           DAILY: ${{ vars.DAILY_LIMIT || '100' }}
         run: |
           set -o pipefail
-          npx wrangler deploy --var "ALLOWED_ORIGINS:$ORIGIN" --var "CLAUDE_MODEL:$MODEL" --var "DAILY_LIMIT:$DAILY" 2>&1 | tee deploy.log
+          extra=()
+          if [ -n "$STRIPE_PAYMENT_LINK" ]; then extra+=(--var "STRIPE_PAYMENT_LINK:$STRIPE_PAYMENT_LINK"); fi
+          npx wrangler deploy --var "ALLOWED_ORIGINS:$ORIGIN" --var "CLAUDE_MODEL:$MODEL" --var "DAILY_LIMIT:$DAILY" "${extra[@]}" 2>&1 | tee deploy.log
           # Les secrets ne passent ni par la ligne de commande ni par un fichier du dépôt.
-          # LICHESS_TOKEN (facultatif) active le relais Opening Explorer.
-          node -e 'const e=process.env, s={}; for (const k of ["ANTHROPIC_API_KEY","ACCESS_CODE","LICHESS_TOKEN"]) if (e[k]) s[k]=e[k]; process.stdout.write(JSON.stringify(s))' > /tmp/secrets.json
+          # LICHESS_TOKEN (facultatif) active le relais Opening Explorer ; STRIPE_SECRET_KEY (clé restreinte,
+          # lecture des sessions Checkout) ouvre la création des licences Pro après paiement.
+          node -e 'const e=process.env, s={}; for (const k of ["ANTHROPIC_API_KEY","ACCESS_CODE","LICHESS_TOKEN","STRIPE_SECRET_KEY"]) if (e[k]) s[k]=e[k]; process.stdout.write(JSON.stringify(s))' > /tmp/secrets.json
           if [ "$(cat /tmp/secrets.json)" != "{}" ]; then npx wrangler secret bulk < /tmp/secrets.json; fi
           rm -f /tmp/secrets.json
           url=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)
