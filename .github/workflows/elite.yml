@@ -11,7 +11,8 @@ name: Données Élite (mise à jour continue)
 # planifiés après 60 jours sans commit sur la branche par défaut.
 on:
   schedule:
-    - cron: '41 5,17 * * *' # deux fois par jour (dépôt privé : minutes GitHub comptées)
+    - cron: '*/30 * * * *' # toutes les 30 min tant que le dépôt est public (minutes gratuites)
+    - cron: '41 5,17 * * *' # deux fois par jour une fois le dépôt privé (2 000 min/mois)
     - cron: '17 4 * * 1'
   workflow_dispatch:
     inputs:
@@ -31,6 +32,8 @@ concurrency:
 jobs:
   collecte:
     name: Collecte Élite (Lichess + Chess.com) → branche donnees-elite
+    # Dépôt privé : les passages de toutes les 30 min sont ignorés (seuls ceux de 5 h 41 et 17 h 41 restent).
+    if: ${{ !(github.event.repository.private && github.event.schedule == '*/30 * * * *') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
