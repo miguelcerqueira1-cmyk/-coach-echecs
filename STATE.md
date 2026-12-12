@@ -58,7 +58,7 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   mise en ligne par chantier, après tous les tests.
 - L'utilisatrice autorise à enchaîner fiches → Pourquoi → tests → publication sans attendre sa validation pour le
   contenu des ouvertures (résumé simple ensuite).
-- **Vente** (décidée le 2026-10-26) : 29 € accès à vie, paiement Lemon Squeezy, ouverture seulement avec le statut
+- **Vente** (décidée le 2026-10-26) : 29 € accès à vie, paiement ~~Lemon Squeezy~~ → Stripe Managed Payments (12 déc.), ouverture seulement avec le statut
   micro-entreprise. Avant de vendre : hébergement Cloudflare Pages + dépôt privé + vrai verrou côté Worker (branche
   `licences-pro`, à adapter aux 29 répertoires), pages légales, achat test. Protection Pro actuelle = côté navigateur
   seulement ; GitHub Pages interdit l'usage principalement commercial.
@@ -151,7 +151,7 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   ouvertures choisies ; couleur demandée quand ni pseudo ni nom retenu (`mes-parties.noms`, 5 au plus ; fini la devinette
   d'après 1.e4) ; parties gardées sur l'appareil (`parties-collees-v1`, 50 au plus). « Je ne connais pas les règles »
   et la boutique : inchangés (choix de l'utilisatrice).
-- **Déménagement Cloudflare (12 déc., en cours)** — domaine **blitzrefute.com** acheté chez Cloudflare. Le job « pages » publie aussi `dist/` en Worker de fichiers statiques `blitzrefute` (`site-cf/wrangler.toml`, non bloquant) ; ALLOWED_ORIGINS de l'API inclut blitzrefute.com. Suite : brancher le domaine (tableau de bord → Workers → blitzrefute → Domaines), analyticsHost / SITE_URL / référents YouTube, transfert des données (export/import ou synchro), redirection github.io → blitzrefute.com, dépôt privé, verrou Pro (`licences-pro`), mentions légales, Lemon Squeezy.
+- **Déménagement sur blitzrefute.com (12 déc.)** — domaine acheté chez Cloudflare, branché (apex + www) sur le Worker de fichiers statiques `blitzrefute` (`site-cf/wrangler.toml`, publié par le job « pages » après les tests). www → apex (script de tête d'index.html). L'ancienne adresse GitHub Pages ne sert plus que `dist-gh/` (`scripts/demenagement.mjs`, sources `site-demenagement/`) : sans données → redirection ; avec données → « Emporter mes données » (chiffrées, code à usage unique via /v1/sync, puis `#/demenagement/<code>` sur le nouveau site : `recupererDemenagement` dans sync.js, import puis effacement) ; service worker qui efface l'ancienne appli. CI « online » vérifie https://blitzrefute.com/. analyticsHost = blitzrefute.com (vérifier dans Cloudflare Web Analytics). **Paiement : Lemon Squeezy ferme (inscriptions closes le 16/11/2026, fin le 31/03/2027) → Stripe Managed Payments choisi** (Paddle en secours) ; licences à générer par le Worker. Suite : Google (Search Console + pages publiques, SITE_URL), dépôt privé, verrou Pro, Stripe, mentions légales.
 - **Retouches (12 déc.)** — vitrine sans le bloc final « Ton premier piège t'attend » ; problèmes du parcours débutant comptés dans la limite gratuite (15/jour) ; Je découvre : bouton « ‹ Retour » (page d'avant). Appli Lichess : n'ouvre que /training/<id>, études, tournois, profils (pas Storm ni thèmes).
 - **Anti-trash rangé (10 déc.)** — Apprendre → Anti-trash : dans chaque partie (à punir, atypiques, pièges), un groupe
   repliable par ouverture (`trash-groupe`, le premier ouvert), fiches Pro dans un volet replié en fin de groupe.

@@ -214,3 +214,20 @@ export function demarrerSync({ apiUrl }) {
     if (document.visibilityState === 'hidden') synchroAuto();
   });
 }
+
+// Déménagement de l'ancienne adresse (github.io) vers blitzrefute.com : l'ancienne page a déposé les
+// données chiffrées avec un code à usage unique (#/demenagement/<code>). On les importe (secrets
+// jamais concernés), puis on les efface du serveur. Renvoie le nombre de clés importées.
+export async function recupererDemenagement(code, apiUrl, { confirmer = (t) => window.confirm(t) } = {}) {
+  if (!valide(code)) throw new Error(L('Lien de transfert invalide.', 'Invalid transfer link.'));
+  const u = `${String(apiUrl || '').replace(/\/+$/, '')}/v1/sync/${await identifiant(code)}`;
+  const r = await fetch(u, { cache: 'no-store' });
+  if (r.status === 404) throw new Error(L('Ces données ont déjà été récupérées (ou le lien a expiré).', 'This data was already retrieved (or the link expired).'));
+  if (!r.ok) throw new Error(L(`Serveur : erreur ${r.status}`, `Server: error ${r.status}`));
+  const dump = await dechiffrer((await r.json()).data, code);
+  const deja = ['progression-v1', 'mon-repertoire'].some((k) => { try { return localStorage.getItem(`coach-echecs:${k}`); } catch { return false; } });
+  if (deja && !confirmer(L(`Remplacer les données de blitzrefute.com par celles de l’ancienne adresse (${describe(dump)}) ?`, `Replace the data on blitzrefute.com with the data from the old address (${describe(dump)})?`))) return 0;
+  const n = importData(dump);
+  try { await fetch(u, { method: 'DELETE' }); } catch { /* effacé plus tard par personne : chiffré, illisible sans le code */ }
+  return n;
+}

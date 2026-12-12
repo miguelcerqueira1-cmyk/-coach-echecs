@@ -9,7 +9,7 @@ import './pwa.js'; // service worker, bandeau de mise à jour
 import { demarrer as demarrerRappels } from './rappels.js';
 import { DefiPage } from './defi.js';
 import { demarrer as demarrerInstallation, sauvegarder, copierDonnees } from './installation.js';
-import { demarrerSync } from './sync.js';
+import { demarrerSync, recupererDemenagement } from './sync.js';
 import { demarrerStats, lireVues, resumeVues } from './stats.js';
 import { initLangue, langue, choisirLangue, pl } from './i18n.js';
 import { Game, parseMoveText } from './game.js';
@@ -146,7 +146,7 @@ async function init() {
   // Les liens partagés (défi), les pages légales et le choix des ouvertures restent accessibles ; toute autre
   // adresse (ex. « #/moteur » complétée par le navigateur) mène un nouveau visiteur à l'accueil.
   const pageDemandee = location.hash.replace(/^#\/?/, '').split('/')[0];
-  if (premiereVisite && !['defi', 'legal', 'ouvertures', 'maison', 'accueil', 'decouvrir', ''].includes(pageDemandee)) history.replaceState(null, '', '#/maison');
+  if (premiereVisite && !['defi', 'legal', 'ouvertures', 'maison', 'accueil', 'decouvrir', 'demenagement', ''].includes(pageDemandee)) history.replaceState(null, '', '#/maison');
   // Retour de « Se connecter avec Lichess » (?code=…) : jeton enregistré sur l'appareil, pseudo
   // rempli dans Mes parties, adresse nettoyée.
   const auth = await terminerConnexion();
@@ -172,6 +172,20 @@ async function init() {
     const cfg = await (await fetch('./config.json', { cache: 'no-cache' })).json();
     state.config = { ...state.config, ...cfg };
   } catch { /* pas de config publiée : pas d'API Claude */ }
+  // Arrivée depuis l'ancienne adresse avec ses données (#/demenagement/<code>) : import, puis rechargement.
+  const dem = location.hash.match(/^#\/demenagement\/([0-9A-Za-z-]+)$/);
+  if (dem) {
+    history.replaceState(null, '', location.pathname + location.search); // le code ne reste pas dans l'adresse
+    try {
+      const n = await recupererDemenagement(dem[1], state.config.apiUrl);
+      if (n) alert(L('Tes données sont arrivées sur blitzrefute.com. Pense à ajouter cette nouvelle adresse à ton écran d’accueil.', 'Your data has arrived on blitzrefute.com. Remember to add this new address to your home screen.'));
+    } catch (e) {
+      alert(`${e.message} ${L('Tu peux aussi copier tes données sur l’ancienne adresse puis les coller ici : ⚙ Réglages → Mes données.', 'You can also copy your data on the old address and paste it here: ⚙ Settings → My data.')}`);
+    }
+    location.replace(`${location.pathname}#/maison`);
+    location.reload();
+    return;
+  }
   demarrerStats(state.config); // compteur de visites anonyme, site publié seulement
   setPaymentUrl(state.config.paymentUrl);
   setSupportEmail(state.config.supportEmail);

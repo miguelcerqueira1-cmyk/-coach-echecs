@@ -171,7 +171,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment1.outputs.page_url || steps.deployment2.outputs.page_url }}
     outputs:
-      url: ${{ steps.deployment1.outputs.page_url || steps.deployment2.outputs.page_url }}
+      # Le site vérifié ensuite est blitzrefute.com (GitHub Pages ne sert plus que le déménagement).
+      url: https://blitzrefute.com/
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -186,7 +187,7 @@ jobs:
       # Copie de secours embarquée dans le site (l'application lit d'abord la branche directement).
       - name: Jeu de données Élite (branche donnees-elite, sinon version déjà publiée)
         env:
-          SITE: ${{ steps.pages-config.outputs.base_url }}
+          SITE: https://blitzrefute.com
         run: |
           if git fetch -q --depth=1 origin donnees-elite && git show FETCH_HEAD:elite.json > site/data/elite.json; then
             git show FETCH_HEAD:joueurs.json > site/data/joueurs.json || rm -f site/data/joueurs.json
@@ -206,10 +207,23 @@ jobs:
           SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
           # Variable du dépôt : lien de paiement (Lemon Squeezy). Vide = « Le paiement en ligne ouvre bientôt ».
           PAYMENT_URL: ${{ vars.PAYMENT_URL }}
+      # Site publié chez Cloudflare : https://blitzrefute.com (adresse principale depuis le 2026-12-12).
+      - name: Publication Cloudflare (blitzrefute.com)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::error::Secrets Cloudflare absents : blitzrefute.com ne peut pas être publié."; exit 1; fi
+          (cd worker && npm ci)
+          set -o pipefail
+          worker/node_modules/.bin/wrangler deploy --config site-cf/wrangler.toml
+      # Ancienne adresse GitHub Pages : page « BlitzRefute a déménagé » (redirection, transfert des données).
+      - name: Page de déménagement pour l'ancienne adresse
+        run: node scripts/demenagement.mjs
       # Depuis la v4, les fichiers cachés (.nojekyll) sont exclus par défaut : on les garde.
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: dist-gh
           include-hidden-files: true
       # GitHub met parfois quelques secondes à « voir » le paquet tout juste envoyé
       # (« No artifacts named github-pages », 2026-11-24) : second essai après une pause.
@@ -221,19 +235,6 @@ jobs:
       - id: deployment2
         if: steps.deployment1.outcome == 'failure'
         uses: actions/deploy-pages@v5
-      # Même site publié aussi chez Cloudflare (futur blitzrefute.com) ; un échec ici ne bloque pas GitHub Pages.
-      - name: Publication Cloudflare (blitzrefute.com)
-        continue-on-error: true
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::notice::Secrets Cloudflare absents : site non publié chez Cloudflare."; exit 0; fi
-          (cd worker && npm ci)
-          set -o pipefail
-          worker/node_modules/.bin/wrangler deploy --config site-cf/wrangler.toml 2>&1 | tee cf-site.log
-          url=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' cf-site.log | head -1)
-          echo "::notice::Site Cloudflare publié : ${url:-adresse non lue}"
 
   online:
     name: Vérification du site publié

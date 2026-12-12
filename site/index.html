@@ -7,6 +7,10 @@
   <meta name="description" content="BlitzRefute — L’encyclopédie interactive et l’arme fatale pour maîtriser tes ouvertures et détruire les pièges, en Blitz comme en Rapide.">
   <meta name="theme-color" content="#F5F1E8">
   <script>
+    // Une seule adresse (une seule mémoire) : www.blitzrefute.com → blitzrefute.com.
+    if (location.hostname === 'www.blitzrefute.com') location.replace('https://blitzrefute.com' + location.pathname + location.search + location.hash);
+  </script>
+  <script>
     // Version anglaise : la page reste masquée jusqu'à la traduction (pas de flash en français) ;
     // i18n.js retire la classe, et par sécurité elle tombe après 2,5 s.
     try {
@@ -302,7 +306,7 @@
         <label>Clé API YouTube Data v3
           <input id="set-youtube" type="password" autocomplete="off" spellcheck="false">
         </label>
-        <p class="muted small">Gratuite (≈ 100 recherches par jour). console.cloud.google.com → créer un projet → « API et services » → activer <strong>YouTube Data API v3</strong> → Identifiants → Créer une clé API → restreindre la clé aux <strong>référents HTTP</strong> <code>https://miguelcerqueira1-cmyk.github.io/*</code> et à l’API YouTube. Elle reste sur cet appareil. Sans clé, l’application propose des liens de recherche YouTube par langue.</p>
+        <p class="muted small">Gratuite (≈ 100 recherches par jour). console.cloud.google.com → créer un projet → « API et services » → activer <strong>YouTube Data API v3</strong> → Identifiants → Créer une clé API → restreindre la clé aux <strong>référents HTTP</strong> <code>https://blitzrefute.com/*</code> et à l’API YouTube. Elle reste sur cet appareil. Sans clé, l’application propose des liens de recherche YouTube par langue.</p>
         <div class="dlg-actions left">
           <button type="button" id="clear-youtube">Effacer la clé de cet appareil</button>
         </div>

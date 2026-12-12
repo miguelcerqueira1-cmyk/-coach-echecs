@@ -23,7 +23,7 @@ ludiques : détail, décisions et étape en cours dans `STATE.md`. Ton du site :
 
 Application web d'entraînement aux ouvertures d'échecs (marque **BlitzRefute**), en français et en anglais,
 grand public (club / Blitz ≈ 1000–1400 Elo), utilisable sur téléphone (installable, hors connexion) et sur
-ordinateur. Site : https://miguelcerqueira1-cmyk.github.io/-coach-echecs/ — dépôt
+ordinateur. Site : **https://blitzrefute.com** (Cloudflare, Worker de fichiers statiques `site-cf/`) ; l'ancienne adresse github.io ne sert plus qu'une page de déménagement (`site-demenagement/`) — dépôt
 github.com/miguelcerqueira1-cmyk/-coach-echecs (`main` = en ligne ; `donnees-elite` = données gérées par un
 workflow). Les clés localStorage gardent le préfixe `coach-echecs:`.
 
@@ -210,7 +210,7 @@ gh workflow run elite.yml -R miguelcerqueira1-cmyk/-coach-echecs --ref main -f m
   fois ; économiser les tokens (pas de surveillance CI continue, agents parallèles seulement pour les gros
   chantiers).
 - GitHub n'affiche que 10 annotations par étape : regrouper les rapports en une annotation.
-- Environnement cloud : youtube.com, api.chess.com, github.io et le Worker *.workers.dev sont bloqués (vérifier
+- Environnement cloud : youtube.com, api.chess.com, github.io, blitzrefute.com et le Worker *.workers.dev sont bloqués (vérifier
   via la CI) ; lichess.org et raw.githubusercontent.com sont joignables ; l'Opening Explorer Lichess demande un
   jeton (absent ici). Si un port est pris, servir `dist/` sur un autre port et utiliser `BASE_URL`.
 - Pinterest (pin.it, api.pinterest.com, pinterest.com, www/fr.pinterest.com, i.pinimg.com) est autorisé dans
