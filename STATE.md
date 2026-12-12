@@ -151,6 +151,7 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   ouvertures choisies ; couleur demandée quand ni pseudo ni nom retenu (`mes-parties.noms`, 5 au plus ; fini la devinette
   d'après 1.e4) ; parties gardées sur l'appareil (`parties-collees-v1`, 50 au plus). « Je ne connais pas les règles »
   et la boutique : inchangés (choix de l'utilisatrice).
+- **Retouches (12 déc.)** — vitrine sans le bloc final « Ton premier piège t'attend » ; problèmes du parcours débutant comptés dans la limite gratuite (15/jour) ; Je découvre : bouton « ‹ Retour » (page d'avant). Appli Lichess : n'ouvre que /training/<id>, études, tournois, profils (pas Storm ni thèmes).
 - **Anti-trash rangé (10 déc.)** — Apprendre → Anti-trash : dans chaque partie (à punir, atypiques, pièges), un groupe
   repliable par ouverture (`trash-groupe`, le premier ouvert), fiches Pro dans un volet replié en fin de groupe.
   « Voir la fiche » depuis l'Anti-trash ouvre la fiche (vue de son ouverture, groupe ouvert ; retour « ‹ Retour à

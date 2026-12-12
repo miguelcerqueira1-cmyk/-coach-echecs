@@ -18,6 +18,20 @@ const L = (fr, en) => (langue() === 'en' ? en : fr);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PREMIERS = 4; // coups montrés d'abord ; les autres derrière « Voir les autres coups »
 
+// Page d'où l'on vient (bouton « ‹ Retour » de l'en-tête) : la précédente adresse avant « Je découvre ».
+let depuis = null;
+window.addEventListener('hashchange', (e) => {
+  if (/#\/decouvrir/.test(location.hash) && !/#\/decouvrir/.test(e.oldURL)) {
+    const h = new URL(e.oldURL).hash;
+    depuis = h && h !== '#' ? h : null;
+  }
+});
+// Bouton « ‹ Retour » : un seul écouteur pour la page (l'en-tête est redessiné à chaque coup).
+document.addEventListener('click', (ev) => {
+  if (!ev.target.closest('[data-dec-quitter]')) return;
+  location.hash = depuis || '#/maison';
+});
+
 export class DecouvrirPage {
   constructor({ el }) {
     this.el = el;
@@ -153,6 +167,7 @@ export class DecouvrirPage {
           : L('Que joue ton adversaire ? Choisis son coup.', 'What does your opponent play? Choose their move.');
     this.el.innerHTML = `<div class="decouvrir">
       <header class="dec-tete">
+        <button type="button" class="dec-quitter" data-dec-quitter>‹ ${L('Retour', 'Back')}</button>
         <h1>${L('Je découvre', 'Discover')}</h1>
         <p class="small muted">${L(`Tu as les ${this.couleur === 'w' ? 'Blancs' : 'Noirs'} · coup ${Math.floor(ply / 2) + 1}`, `You play ${this.couleur === 'w' ? 'White' : 'Black'} · move ${Math.floor(ply / 2) + 1}`)} · <button type="button" class="link-btn" data-dec-changer>${L('Changer de couleur', 'Switch colour')}</button></p>
       </header>
@@ -224,6 +239,7 @@ export class DecouvrirPage {
   renderCouleur() {
     this.el.innerHTML = `<div class="decouvrir">
       <header class="dec-tete">
+        <button type="button" class="dec-quitter" data-dec-quitter>‹ ${L('Retour', 'Back')}</button>
         <h1>${L('Je découvre', 'Discover')}</h1>
         <p>${L('Pas besoin de connaître une ouverture : joue coup par coup, l’appli t’explique simplement chaque idée et te dit comment ça s’appelle.', 'No need to know any opening: play move by move, the app explains each idea simply and tells you what it is called.')}</p>
       </header>

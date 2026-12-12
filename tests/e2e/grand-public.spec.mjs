@@ -561,6 +561,11 @@ test('Accueil nouveau visiteur (vitrine) : en-tête, promesse, piège joué tout
   await expect(page).toHaveURL(/#\/boutique$/);
   await page.goto('./#/maison');
   await expect(m.locator('[data-m-ouvertures]')).toHaveCount(0);
+  await expect(m.locator('.vt-final')).toHaveCount(0);
+  // Je découvre : bouton « Retour » vers la page d'avant.
+  await page.goto('./#/decouvrir');
+  await page.click('[data-dec-quitter]');
+  await expect(page).toHaveURL(/#\/maison$/);
   // Panier : la boutique (fenêtre Pro) avec le tableau des forfaits déplié et le tarif.
   await page.locator('#page-maison [data-m-panier]:visible, #btn-pro:visible').first().click(); // téléphone : en-tête de l’Accueil ; ordinateur : bandeau du haut
   const bq = page.locator('#page-boutique');

@@ -1429,11 +1429,15 @@ export class TrainingPage {
 
   runParcours(etape) {
     if (!etape) return;
+    // Formule gratuite : les problèmes du parcours comptent aussi dans la limite du jour (sinon, en relançant
+    // l'étape, les problèmes devenaient sans limite).
+    const reste = resteQuota('problemes', { pro: isPro() });
+    if (!reste) { this.doseFinie('problemes'); return; }
     this.s = null;
     window.scrollTo(0, 0);
     const theme = { id: etape.theme, nom: etape.titre, url: `https://lichess.org/training/${etape.theme}` };
     this.drill = new PuzzleRunner({
-      el: this.el, queue: this.client.queue, theme, n: OBJECTIF_PARCOURS,
+      el: this.el, queue: this.client.queue, theme, n: Math.min(OBJECTIF_PARCOURS, reste),
       titre: `🌱 ${etape.titre}`,
       note: L('Parcours débutant : problèmes de la base Lichess (licence CC0), au niveau choisi. Ils comptent aussi pour ton classement problèmes de l’appli (pas sur Lichess).', 'Beginner path: puzzles from the Lichess database (CC0 licence), at the level you chose. They also count for your in-app puzzle rating (not on Lichess).'),
       vus: lireProblemes().vus,
@@ -1441,6 +1445,7 @@ export class TrainingPage {
       parcours: true,
       niveaux: { liste: NIVEAUX_PROBLEMES, valeur: () => lireNiveaux().problemes, onChange: (n) => ecrireNiveau('problemes', n) },
       onResultat: (p, reussi) => {
+        compterQuota('problemes', { pro: isPro() });
         ecrireParcours(noterParcours(lireParcours(), etape.id, reussi));
         const r = noterProbleme(lireProblemes(), { id: p.id, theme: etape.theme, difficulte: Number(p.rating), reussi });
         ecrireProblemes(r.data);

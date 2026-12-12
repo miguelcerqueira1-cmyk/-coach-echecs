@@ -186,11 +186,6 @@ export class MaisonPage {
             </div>
           </div>
         </section>
-        <section class="vt-final">
-          <div><h2>${L('Ton premier piège t’attend.', 'Your first trap is waiting.')}</h2><p>${L('Commence gratuitement. Passe à Pro seulement si tu accroches.', 'Start for free. Go Pro only if you’re hooked.')}</p></div>
-          <button type="button" class="vt-cta" data-m-commencer-bis>${L('Commencer gratuitement', 'Start for free')}</button>
-          <p class="vt-essai">${L('Ou essaie sans rien choisir :', 'Or try it without choosing anything:')} <button type="button" class="vt-mini" data-m-jouer>${L('Jouer contre l’ordinateur', 'Play the computer')}</button> <button type="button" class="vt-mini" data-m-probleme>${L('Le problème du jour', 'Today’s puzzle')}</button></p>
-        </section>
         <footer class="vt-pied">
           <span>BlitzRefute</span>
           <a href="#/legal/mentions">${L('Mentions légales', 'Legal notice')}</a>
