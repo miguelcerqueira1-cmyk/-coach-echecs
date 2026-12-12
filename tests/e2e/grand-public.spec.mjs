@@ -323,10 +323,6 @@ test('nouveau visiteur arrivé sur une adresse de page (« #/moteur ») : accuei
 
 test('jouer contre l’ordinateur depuis l’accueil, et « Je ne joue pas encore en ligne » dans le questionnaire', async ({ page }) => {
   await setup(page);
-  await page.goto('./#/moteur');
-  await page.click('#page-maison [data-m-jouer]');
-  await expect(page.locator('#page-entrainement [data-partie-sf]')).toBeVisible();
-  await expect(page).toHaveURL(/#\/entrainement$/);
   await page.goto('./#/ouvertures');
   await passerRegles(page);
   await besoins(page, 'amuser', ['finales']);
@@ -352,6 +348,15 @@ test('jouer contre l’ordinateur depuis l’accueil, et « Je ne joue pas encor
   await expect(routine.locator('a[href="#/entrainement/jouer"]')).toBeVisible();
   await expect(routine).not.toContainText('Blitz (récompense)');
   await expect(routine.locator('[data-routine-item="finale"]')).toContainText('1 mat à réussir');
+  // Accueil (ouvertures choisies) : « Jouer contre l'ordinateur » et « Le problème du jour ».
+  await page.goto('./#/maison');
+  await page.click('#page-maison [data-m-jouer]');
+  await expect(page.locator('#page-entrainement [data-partie-sf]')).toBeVisible();
+  await expect(page).toHaveURL(/#\/entrainement$/);
+  await page.goto('./#/maison');
+  await page.click('#page-maison [data-m-probleme]');
+  await expect(page).toHaveURL(/#\/defi\/[a-z0-9-]+\/p\/jour$/);
+  await expect(page.locator('#page-defi h2')).toContainText('Problème du jour');
 });
 
 test('accueil et choix des ouvertures sur téléphone @mobile : pas de défilement horizontal', async ({ page }) => {
@@ -572,11 +577,6 @@ test('Accueil nouveau visiteur (vitrine) : en-tête, promesse, piège joué tout
   await expect(bq).toBeVisible();
   await expect(bq.locator('.pro-compare')).toContainText('Partie contre Stockfish');
   await expect(bq.locator('.pro-compare tfoot')).toContainText('29 €');
-  await page.goto('./#/maison');
-  // « Le problème du jour » : le défi (piège de la Partie viennoise), titré « Problème du jour ».
-  await m.locator('[data-m-probleme]').click();
-  await expect(page).toHaveURL(/#\/defi\/vie-fc4-cxe4\/p\/jour$/);
-  await expect(page.locator('#page-defi h2')).toContainText('Problème du jour');
   await page.goto('./#/maison');
   // « Parcourir les ouvertures » : « Je découvre ».
   await m.locator('[data-m-decouvrir]').click();
