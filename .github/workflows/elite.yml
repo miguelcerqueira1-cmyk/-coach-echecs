@@ -11,7 +11,7 @@ name: Données Élite (mise à jour continue)
 # planifiés après 60 jours sans commit sur la branche par défaut.
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '41 5,17 * * *' # deux fois par jour (dépôt privé : minutes GitHub comptées)
     - cron: '17 4 * * 1'
   workflow_dispatch:
     inputs:
@@ -35,6 +35,7 @@ jobs:
     timeout-minutes: 90
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -91,3 +92,7 @@ jobs:
           commit=$(git commit-tree "$tree" -m "$msg")
           git push -q -f origin "$commit:refs/heads/donnees-elite"
           echo "$msg"
+          # Nouvelles données : republication du site (blitzrefute.com/data/elite.json).
+          gh workflow run deploy.yml --ref "${{ github.event.repository.default_branch }}"
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -4,9 +4,9 @@
 // (1.d4 d5 2.c4 et 1.e4 c6), agrégées par position.
 // Ce sont des FRÉQUENCES OBSERVÉES chez des joueurs en ligne très forts, jamais une évaluation :
 // une position absente du fichier est affichée comme absente, sans extrapolation.
-// Chargement : d'abord la branche « donnees-elite » du dépôt (mise à jour toutes les ~30 min par
-// .github/workflows/elite.yml, servie par raw.githubusercontent.com avec CORS « * » et ~5 min de
-// cache), sinon la copie publiée avec le site, sinon « non publié ».
+// Chargement : d'abord la copie en ligne sur blitzrefute.com (dépôt privé depuis le 2026-12 : la
+// collecte .github/workflows/elite.yml, deux fois par jour, relance la publication du site quand les
+// données changent), sinon la copie servie avec le site (développement local), sinon « non publié ».
 import { Chess } from '../vendor/chess.js';
 import { enrichMoves, nodeStats, SPEED_LABELS } from './lichess.js';
 import { REPERTOIRES, couleurDe } from '../data/repertoires/meta.js';
@@ -16,9 +16,9 @@ import { langue } from './i18n.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const LOC = () => L('fr-FR', 'en-US');
 
-export const ELITE_LIVE_URL = 'https://raw.githubusercontent.com/miguelcerqueira1-cmyk/-coach-echecs/donnees-elite/elite.json';
+export const ELITE_LIVE_URL = 'https://blitzrefute.com/data/elite.json';
 export const ELITE_URL = './data/elite.json';
-const RELOAD_MS = 5 * 60000; // même durée que le cache de raw.githubusercontent.com
+const RELOAD_MS = 5 * 60000; // relecture au plus toutes les 5 min
 export const PLATFORM_LABELS = { li: 'Lichess', cc: 'Chess.com', bc: L('Tournois', 'Tournaments') };
 export const SOURCE_NAMES = { li: 'Lichess', cc: 'Chess.com', bc: L('Tournois (retransmissions Lichess)', 'Tournaments (Lichess broadcasts)') };
 // Racines des répertoires dont les données Élite sont collectées (repertoires/meta.js : elite).

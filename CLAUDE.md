@@ -50,8 +50,9 @@ workflow). Les clés localStorage gardent le préfixe `coach-echecs:`.
   chiffrée entre appareils, compteur de pages vues ; Durable Objects.
 - Données : base ECO CC0 (lichess-org/chess-openings), API publiques Lichess / Chess.com, données « Élite »
   collectées par `.github/workflows/elite.yml`.
-- Tests : `node:test` (unitaires) et **Playwright** avec vrai Stockfish (e2e) ; CI `deploy.yml` : vérification →
-  e2e → Worker → Pages → contrôle du site publié.
+- Tests : `node:test` (unitaires) et **Playwright** avec vrai Stockfish (e2e) ; CI `deploy.yml` : vérification
+  (revérification Stockfish seulement si les fiches changent) → Worker → Cloudflare + page de déménagement → contrôle
+  du site publié ; e2e complets en CI seulement sur pull request / lancement manuel (dépôt privé : 2 000 min/mois).
 
 ## Architecture des dossiers
 
@@ -77,7 +78,7 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/lines.js                 Lecture des lignes, index ECO, empreintes de fiche
   js/ouverture.js / ouverture-core.js  Ouverture reconnue coup par coup (local) ; data/ouvertures.json GÉNÉRÉ
   js/youtube.js               Recherche YouTube Data v3 (clé perso facultative, cache 7 j)
-  js/elite.js                 Données Élite : chargement (raw GitHub → copie du site), lecture par FEN
+  js/elite.js                 Données Élite : chargement (blitzrefute.com/data → copie locale), lecture par FEN
   js/joueurs.js, joueurs-ui.js  Recherche par nom de joueur (index joueurs.json) et affichage en cartes
   js/training.js             Page Entraînement : accueil, cours, modules, tableau de progression, anciens modes
   js/training-core.js         Arbre du répertoire, tirage pondéré, verdicts, révision espacée (SM-2 simplifié)
@@ -126,7 +127,7 @@ data/verification.json        Résultats Stockfish (profondeur 18) par empreinte
 tests/unit/ (38 fichiers)     node:test — npm test
 tests/e2e/                    Playwright, vrai Stockfish : app, lichess, elite, games, training, pwa, pro, grand-public
 .github/workflows/deploy.yml  vérification → tests e2e (image Playwright) → Worker → Pages → contrôle du site publié
-.github/workflows/elite.yml   collecte Élite (≈ toutes les heures, complète le lundi) → branche donnees-elite
+.github/workflows/elite.yml   collecte Élite (2 fois par jour, complète le lundi) → branche donnees-elite → relance deploy.yml
 site/data/pourquoi/<rep>.json  « 💡 Pourquoi ce coup ? » d'un répertoire ({ cleCoup: [fr, en] })
 site/data/problemes/<thème>.json  Banque locale de problèmes (base Lichess CC0) : problemes.yml + scripts/problemes-locaux.mjs
 site/data/repertoires/en/<id>.js  Textes anglais des fiches (mêmes ids)
@@ -200,7 +201,7 @@ gh workflow run elite.yml -R miguelcerqueira1-cmyk/-coach-echecs --ref main -f m
 
 ## Règles de comportement (pour Claude)
 
-- Toujours lancer `npm test` **et** tous les tests Playwright avant de pousser.
+- Toujours lancer `npm test` **et** tous les tests Playwright avant de pousser (la CI ne les refait plus sur `main`).
 - **Publication** : un push sur `main` met le site en ligne. Publier dès qu'un chantier est terminé et que tous
   les tests sont au vert : travailler sur la branche de travail, pousser sur `main` en avance rapide, vérifier
   **une fois** le résultat de deploy.yml et le dire à l'utilisatrice. Rien de non testé ou d'à moitié fini sur `main`.

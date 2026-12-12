@@ -41,8 +41,17 @@ jobs:
         working-directory: worker
       - name: Tests unitaires (règles, continuité, import/export)
         run: npm test
+      # Dépôt privé (2 000 minutes gratuites par mois) : la revérification (≈ 10 min) n'est refaite que si
+      # les fiches, les résultats ou le script ont changé depuis la dernière réussite.
+      - name: Revérification déjà faite pour ces fiches ?
+        id: verif-cache
+        uses: actions/cache@v4
+        with:
+          path: .verif-repertoire-ok
+          key: verif-repertoire-${{ hashFiles('site/data/repertoires/**', 'data/verification.json', 'scripts/verify-repertoire.mjs', 'scripts/uci-node.mjs', 'site/js/lines.js', 'package-lock.json') }}
       - name: Répertoire revérifié par Stockfish (pièges et réfutations, profondeur 18)
-        run: node scripts/verify-repertoire.mjs --all --dry
+        if: steps.verif-cache.outputs.cache-hit != 'true'
+        run: node scripts/verify-repertoire.mjs --all --dry && touch .verif-repertoire-ok
       - name: Finales essentielles vérifiées par Stockfish (fichier à jour)
         run: node scripts/verify-finales.mjs --check
       - name: Explications « Pourquoi ce coup ? » contrôlées (coups cités légaux, aucune évaluation inventée)
@@ -57,8 +66,11 @@ jobs:
 
   # Navigateurs déjà installés dans l'image officielle de Playwright (même version que
   # package.json) : plus d'installation de paquets système, qui se bloquait sur GitHub.
+  # Dépôt privé : ces tests (≈ 12 min) tournent déjà en local avant chaque mise en ligne ; ici seulement
+  # pour une pull request ou un lancement manuel. Le site publié reste testé (job « online », WebKit compris).
   e2e:
     name: Tests de bout en bout (vrai Stockfish, Chromium + WebKit/iPhone)
+    if: github.event_name != 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     container:
@@ -160,7 +172,7 @@ jobs:
   pages:
     name: Publication GitHub Pages
     needs: [verify, e2e, worker]
-    if: always() && github.event_name != 'pull_request' && needs.verify.result == 'success' && needs.e2e.result == 'success' && needs.worker.result != 'failure'
+    if: always() && github.event_name != 'pull_request' && needs.verify.result == 'success' && (needs.e2e.result == 'success' || needs.e2e.result == 'skipped') && needs.worker.result != 'failure'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
