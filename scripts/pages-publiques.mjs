@@ -2,7 +2,7 @@
 // généré à chaque build dans dist/ :
 //   ouvertures/index.html, ouvertures/<slug>/index.html          (français)
 //   en/openings/index.html, en/openings/<slug>/index.html        (anglais)
-//   sitemap.xml
+//   sitemap.xml, robots.txt
 // Contenu : les 3 fiches gratuites de chaque répertoire EN ENTIER (ligne, plan, structure, cases,
 // piège / punition vérifiés par Stockfish, vidéos confirmées) et les autres fiches par leur nom
 // seulement (formule Pro, dans l'appli). Aucun chiffre ni texte nouveau : tout vient de
@@ -21,7 +21,7 @@ import { DOSSIERS, slug } from './pages-publiques-core.mjs';
 
 export { DOSSIERS, slug };
 
-export const SITE_URL = 'https://miguelcerqueira1-cmyk.github.io/-coach-echecs/';
+export const SITE_URL = 'https://blitzrefute.com/';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -31,7 +31,7 @@ const T = {
     descIndex: 'Les ouvertures d’échecs de BlitzRefute : pour chacune, le plan, les cases importantes, les pièges et comment punir les erreurs, vérifiés par Stockfish.',
     accroche: (n) => `${n} fiches vérifiées par Stockfish (profondeur 18). Les 3 fiches gratuites sont ci-dessous en entier ; les autres sont dans l’appli.`,
     ligne: 'Ligne', plan: 'Plan', structure: 'Structure', cases: 'Cases importantes', echanger: 'À échanger', conserver: 'À garder',
-    punition: '⚔ Punir l’erreur adverse', piege: '⚠ Le piège à éviter', verifie: 'Vérifié par Stockfish (profondeur 18).',
+    punition: 'Punir l’erreur adverse', piege: 'Le piège à éviter', verifie: 'Vérifié par Stockfish (profondeur 18).',
     diagPunition: (c) => `Après l’erreur ${c} ? — à toi de jouer pour la punir.`, diagPiege: (c) => `Après l’erreur ${c} ? — l’adversaire peut la punir.`, diagFin: 'Position à la fin de la ligne.',
     videos: 'Vidéo', autres: 'Les autres fiches de cette ouverture', pro: 'dans l’appli (formule Pro)',
     cta: 'Ouvrir BlitzRefute (gratuit)', ctaTexte: 'Apprends ces fiches en leçons, rejoue-les de mémoire et entraîne-toi à punir ces erreurs dans l’appli : gratuite, sans compte, sur téléphone et ordinateur.',
@@ -44,7 +44,7 @@ const T = {
     descIndex: 'BlitzRefute’s chess openings: for each one, the plan, the key squares, the traps and how to punish mistakes, checked by Stockfish.',
     accroche: (n) => `${n} lines checked by Stockfish (depth 18). The 3 free lines are below in full; the others are in the app.`,
     ligne: 'Line', plan: 'Plan', structure: 'Structure', cases: 'Key squares', echanger: 'To trade', conserver: 'To keep',
-    punition: '⚔ Punish the opponent’s mistake', piege: '⚠ The trap to avoid', verifie: 'Checked by Stockfish (depth 18).',
+    punition: 'Punish the opponent’s mistake', piege: 'The trap to avoid', verifie: 'Checked by Stockfish (depth 18).',
     diagPunition: (c) => `After the mistake ${c}? — your move to punish it.`, diagPiege: (c) => `After the mistake ${c}? — the opponent can punish it.`, diagFin: 'Position at the end of the line.',
     videos: 'Video', autres: 'The other lines of this opening', pro: 'in the app (Pro plan)',
     cta: 'Open BlitzRefute (free)', ctaTexte: 'Learn these lines as lessons, replay them from memory and train to punish these mistakes in the app: free, no account, on phone and computer.',
@@ -96,7 +96,7 @@ function ficheHtml(e, rep, l, base) {
   const tac = f.punition ? ['punition', f.punition] : f.piege ? ['piege', f.piege] : null;
   if (tac) {
     const [genre, x] = tac;
-    tactique = `<div class="tac ${genre}"><h4>${esc(t[genre])}</h4><p class="coups">${esc(coups(x.san, l, x.marked))}</p><p>${esc(x.texte)}</p><p class="ok">✔ ${esc(t.verifie)}</p></div>`;
+    tactique = `<div class="tac ${genre}"><h4>${esc(t[genre])}</h4><p class="coups">${esc(coups(x.san, l, x.marked))}</p><p>${esc(x.texte)}</p><p class="ok">${esc(t.verifie)}</p></div>`;
     const c = new Chess();
     for (const m of x.san.slice(0, x.marked + 1)) c.move(m);
     const leg = (genre === 'punition' ? t.diagPunition : t.diagPiege)(coupNumerote(x.san, x.marked, l));
@@ -120,25 +120,29 @@ function ficheHtml(e, rep, l, base) {
 </article>`.replace(/<strong>([^<]+) :<\/strong>/g, (m, x) => (l === 'en' ? `<strong>${x}:</strong>` : m));
 }
 
-const STYLE = `:root{--bg:#0b0d1e;--surface:#15183a;--surface2:#1d2150;--text:#eceaff;--muted:#a9a6cf;--accent:#9d8cff;--best:#3ddc97;--threat:#ff6b81;--reply:#ffb454;--clair:#c9c3f2;--fonce:#6c63b5}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 'Space Grotesk',system-ui,sans-serif}
-a{color:var(--accent)}main{max-width:1000px;margin:0 auto;padding:1rem 16px 3rem}
-header.top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.6rem 16px;border-bottom:1px solid var(--surface2)}
-header.top a{text-decoration:none;font-weight:700;color:var(--text)}.marque span{color:var(--accent)}
-h1{font-size:clamp(1.5rem,6vw,2.2rem);line-height:1.2;margin:.8rem 0 .4rem}h2{margin:2rem 0 .6rem}h3{margin:0 0 .3rem;font-size:1.15rem}h4{margin:0 0 .3rem}
+// Mêmes couleurs et polices que l'appli (vert forêt + crème, « Carnet tactique »), polices locales.
+const polices = (base) => [['Fraunces', 'fraunces'], ['Instrument Sans', 'instrument-sans'], ['JetBrains Mono', 'jetbrains-mono']]
+  .map(([nom, f]) => `@font-face{font-family:'${nom}';src:url(${base}fonts/${f}-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}`).join('');
+const STYLE = `:root{--bg:#F5F1E8;--surface:#FFFDF8;--surface2:#E3EADF;--text:#1F2A24;--muted:#5E6B63;--accent:#1B4332;--ombre:#0F2A1F;--best:#2D6A4F;--threat:#B3402F;--reply:#B5651D;--clair:#EFEBDD;--fonce:#7A9A6C}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 'Instrument Sans',system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:3px}main{max-width:1000px;margin:0 auto;padding:1rem 16px 3rem}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.8rem 16px;background:var(--accent)}
+header.top a{text-decoration:none;font-weight:600;color:var(--bg)}.marque{font-family:Fraunces,Georgia,serif;font-size:1.25rem;font-weight:700!important}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;color:var(--accent)}
+h1{font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.15;margin:1rem 0 .5rem}h2{margin:2rem 0 .6rem}h3{margin:0 0 .3rem;font-size:1.2rem}h4{margin:0 0 .3rem}
 .sous{color:var(--muted);margin:0 0 .6rem}.eco{color:var(--muted);font-size:.85rem;margin:0 0 .5rem}
-.fiche{background:var(--surface);border-radius:14px;padding:1rem;margin:1rem 0}
+.fiche{background:var(--surface);border-radius:4px 18px 18px 4px;border-left:4px solid var(--accent);padding:1rem;margin:1rem 0;box-shadow:0 2px 10px rgba(31,42,36,.06)}
 .corps{display:grid;gap:1rem}@media(min-width:760px){.corps{grid-template-columns:1fr 300px}}
-.coups{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.tac{border-left:3px solid var(--best);background:var(--surface2);border-radius:8px;padding:.6rem .8rem;margin:.6rem 0}.tac.piege{border-left-color:var(--reply)}.tac p{margin:.3rem 0}.ok{color:var(--best);font-size:.9rem}
+.coups{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.92rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.coups strong{font-family:'Instrument Sans',system-ui,sans-serif;font-size:1rem}
+.tac{border-left:3px solid var(--best);background:var(--surface2);border-radius:4px 12px 12px 4px;padding:.6rem .8rem;margin:.6rem 0}.tac.piege{border-left-color:var(--threat)}.tac p{margin:.3rem 0}.ok{color:var(--best);font-size:.9rem;font-weight:600}
 .diag{margin:0}.plateau{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:300px;aspect-ratio:1;border-radius:6px;overflow:hidden}
 .plateau span{display:block;aspect-ratio:1}.plateau .c{background:var(--clair)}.plateau .f{background:var(--fonce)}.plateau img{width:100%;height:100%;display:block}
 figcaption{color:var(--muted);font-size:.85rem;margin-top:.3rem;max-width:300px}
-.cta{background:color-mix(in srgb,var(--accent) 14%,var(--surface));border-radius:14px;padding:1rem;margin:1.5rem 0}
-.bouton{display:inline-block;background:var(--accent);color:#0b0d1e;font-weight:700;text-decoration:none;border-radius:12px;padding:.65rem 1.1rem;min-height:44px}
+.cta{background:var(--surface2);border-radius:18px;padding:1rem 1.1rem;margin:1.5rem 0}
+.bouton{display:inline-block;background:var(--accent);color:var(--bg);font-weight:700;text-decoration:none;border-radius:14px;padding:.75rem 1.2rem;min-height:44px;box-shadow:0 4px 0 var(--ombre)}
 ul.liste{padding-left:1.1rem}ul.liste li{margin:.25rem 0}.pro{color:var(--muted);font-size:.9rem}
 .groupes{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}.groupes h3{margin-top:.6rem}
-footer{color:var(--muted);font-size:.8rem;max-width:1000px;margin:0 auto;padding:1rem 16px 2rem;border-top:1px solid var(--surface2)}`;
+footer{color:var(--muted);font-size:.8rem;max-width:1000px;margin:0 auto;padding:1rem 16px 2rem}`;
 
 function page({ l, titre, desc, url, alternes, corps, base, lienAutre }) {
   const t = T[l];
@@ -152,14 +156,12 @@ function page({ l, titre, desc, url, alternes, corps, base, lienAutre }) {
 <link rel="canonical" href="${esc(url)}">
 ${alternes.map(([hl, u]) => `<link rel="alternate" hreflang="${hl}" href="${esc(u)}">`).join('\n')}
 <meta property="og:type" content="article"><meta property="og:title" content="${esc(titre)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(url)}"><meta property="og:site_name" content="BlitzRefute">
-<meta name="theme-color" content="#0b0d1e">
+<meta name="theme-color" content="#1B4332">
 <link rel="icon" href="${base}icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
-<style>${STYLE}</style>
+<style>${polices(base)}${STYLE}</style>
 </head>
 <body>
-<header class="top"><a class="marque" href="${base}${l === 'en' ? '?lang=en' : ''}"><span>⚡</span> BlitzRefute</a><a href="${esc(lienAutre)}" hreflang="${l === 'fr' ? 'en' : 'fr'}">${esc(t.autreLangue)}</a></header>
+<header class="top"><a class="marque" href="${base}${l === 'en' ? '?lang=en' : ''}">BlitzRefute</a><a href="${esc(lienAutre)}" hreflang="${l === 'fr' ? 'en' : 'fr'}">${esc(t.autreLangue)}</a></header>
 <main>
 ${corps}
 </main>
@@ -169,7 +171,7 @@ ${corps}
 `;
 }
 
-const ctaHtml = (l) => `<section class="cta"><p>${esc(T[l].ctaTexte)}</p><p><a class="bouton" href="${T[l].app}${l === 'en' ? '?lang=en' : ''}#/accueil">${esc(T[l].cta)} →</a></p></section>`;
+const ctaHtml = (l) => `<section class="cta"><p>${esc(T[l].ctaTexte)}</p><p><a class="bouton" href="${T[l].app}${l === 'en' ? '?lang=en' : ''}#/maison">${esc(T[l].cta)} →</a></p></section>`;
 
 function listeOuvertures(l, base, actuel) {
   return `<div class="groupes">${Object.keys(GROUPES).map((g) => `<div><h3>${esc(groupeL(g, l).titre)}</h3><ul class="liste">${Object.keys(REPERTOIRES).filter((id) => REPERTOIRES[id].groupe === g).map((id) => {
@@ -210,11 +212,11 @@ export function genererPages(dist) {
         alternes: [[l, url], [autre, urlPage(id, autre)], ['x-default', urlPage(id, 'fr')]],
         corps: `<p class="pro"><a href="../">${esc(t.toutes)}</a> › ${esc(groupeL(rep.groupe, l).titre)}</p>
 <h1>${esc(t.titre(rep))}</h1>
-<p class="sous">${rep.couleur === 'w' ? '♙' : '♟'} ${esc(rep.sousTitre)}</p>
+<p class="sous">${esc(rep.sousTitre)}</p>
 <p>${esc(t.accroche(fiches.length))}</p>
 ${gratuites.map((e) => ficheHtml(e, rep, l, base)).join('\n')}
 ${ctaHtml(l)}
-${autres.length ? `<h2>${esc(t.autres)}</h2><ul class="liste">${autres.map((e) => { const f = ficheL(e, l); return `<li>${esc(f.famille)} — ${esc(f.nom)} <span class="pro">🔒 ${esc(t.pro)}</span></li>`; }).join('')}</ul>` : ''}
+${autres.length ? `<h2>${esc(t.autres)}</h2><ul class="liste">${autres.map((e) => { const f = ficheL(e, l); return `<li>${esc(f.famille)} — ${esc(f.nom)} <span class="pro">${esc(t.pro)}</span></li>`; }).join('')}</ul>` : ''}
 <h2>${esc(t.toutes)}</h2>
 ${listeOuvertures(l, base, id)}`,
       }));
@@ -227,6 +229,7 @@ ${listeOuvertures(l, base, id)}`,
 ${urls.map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n')}
 </urlset>
 `);
+  writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`);
   return urls;
 }
 

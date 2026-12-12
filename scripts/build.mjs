@@ -27,10 +27,9 @@ const config = {
   builtAt: new Date().toISOString(),
 };
 writeFileSync(join(dist, 'config.json'), JSON.stringify(config, null, 2) + '\n');
-// Pages publiques par ouverture (référencement) + sitemap.xml : DÉBRANCHÉES le 2026-11-30 (choix de
-// l'utilisatrice : à rebrancher sur le futur domaine BlitzRefute chez Cloudflare, après avoir changé SITE_URL
-// dans scripts/pages-publiques.mjs). Pour les remettre : PAGES_PUBLIQUES=1 npm run build.
-if (process.env.PAGES_PUBLIQUES === '1') {
+// Pages publiques par ouverture (référencement) + sitemap.xml + robots.txt, sur https://blitzrefute.com
+// (rebranchées le 2026-12-12 après le déménagement ; PAGES_PUBLIQUES=0 pour les couper).
+if (process.env.PAGES_PUBLIQUES !== '0') {
   const pagesPubliques = genererPages(dist);
   console.log(`build: ${pagesPubliques.length} pages publiques (sitemap.xml)`);
 }
@@ -41,7 +40,7 @@ if (process.env.PAGES_PUBLIQUES === '1') {
 // cache), les gros jeux Élite (relus en ligne, mis en cache à l'usage), la source du répertoire,
 // et fc-creations/ (redirection vers le site FC Créations, qui a son propre dépôt).
 const NOT_PRECACHED = new Set(['sw.js', 'config.json', '.nojekyll', 'engine/stockfish.wasm', 'engine/COPYING.txt',
-  'data/elite.json', 'data/joueurs.json', 'data/repertoire.js', 'sitemap.xml']);
+  'data/elite.json', 'data/joueurs.json', 'data/repertoire.js', 'sitemap.xml', 'robots.txt']);
 const publique = (f) => Object.values(DOSSIERS).some((d) => f.startsWith(`${d}/`));
 const files = (function walk(d) {
   return readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
