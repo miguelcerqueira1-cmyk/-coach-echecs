@@ -1857,7 +1857,7 @@ dialog > .dlg-x:focus-visible { outline: 2px solid var(--accent); outline-offset
 .maison.vitrine .vt-lien { font: inherit; font-size: 1rem; font-weight: 600; color: var(--creme); background: none; border: 0; padding: 14px 12px; min-height: 48px; cursor: pointer; }
 .maison.vitrine .vt-lien:hover { text-decoration: underline; text-underline-offset: 3px; }
 .maison.vitrine .vt-note { margin: 0; font-size: .9rem; color: #B7D3B0; }
-.maison.vitrine .vt-essai { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: .9rem; color: #B7D3B0; }
+.maison.vitrine .vt-essai { margin: 14px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: .9rem; color: #B7D3B0; }
 .maison.vitrine .vt-mini { font: inherit; font-size: .9rem; font-weight: 600; color: var(--creme); background: rgba(245, 241, 232, .12); border: 0; border-radius: 999px; padding: 10px 14px; min-height: 44px; cursor: pointer; }
 .maison.vitrine .vt-mini:hover { background: rgba(245, 241, 232, .2); }
 .maison.vitrine :is(.vt-cta, .vt-lien, .vt-mini, .vt-offre-btn, .vt-comparer, .vt-rejouer):focus-visible { outline: 3px solid #A7C4A0; outline-offset: 3px; }

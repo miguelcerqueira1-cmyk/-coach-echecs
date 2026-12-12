@@ -140,6 +140,7 @@ export class MaisonPage {
               <button type="button" class="vt-cta" data-m-commencer>${L('Commencer gratuitement', 'Start for free')}</button>
               <button type="button" class="vt-lien" data-m-decouvrir>${L('Parcourir les ouvertures', 'Browse the openings')} →</button>
             </div>
+            <p class="vt-essai">${L('Ou essaie sans rien choisir :', 'Or try it without choosing anything:')} <button type="button" class="vt-mini" data-m-jouer>${L('Jouer contre l’ordinateur', 'Play the computer')}</button> <button type="button" class="vt-mini" data-m-probleme>${L('Le problème du jour', 'Today’s puzzle')}</button></p>
           </div>
           <figure class="vt-piege" data-vt-piege>
             <figcaption class="vt-piege-tete"><span class="vt-piege-txt"><span class="vt-surtitre">${L('Piège à connaître', 'Trap to know')}</span><span class="vt-piege-nom">${L('Le mat de Légal', 'Légal’s mate')}</span></span><span class="vt-verifie">${L('Vérifié par Stockfish', 'Checked by Stockfish')}</span></figcaption>

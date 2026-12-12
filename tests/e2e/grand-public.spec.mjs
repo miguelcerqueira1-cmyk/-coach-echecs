@@ -578,6 +578,11 @@ test('Accueil nouveau visiteur (vitrine) : en-tête, promesse, piège joué tout
   await expect(bq.locator('.pro-compare')).toContainText('Partie contre Stockfish');
   await expect(bq.locator('.pro-compare tfoot')).toContainText('29 €');
   await page.goto('./#/maison');
+  // « Ou essaie sans rien choisir » : le problème du jour (piège de la Partie viennoise).
+  await m.locator('[data-m-probleme]').click();
+  await expect(page).toHaveURL(/#\/defi\/vie-fc4-cxe4\/p\/jour$/);
+  await expect(page.locator('#page-defi h2')).toContainText('Problème du jour');
+  await page.goto('./#/maison');
   // « Parcourir les ouvertures » : « Je découvre ».
   await m.locator('[data-m-decouvrir]').click();
   await expect(page).toHaveURL(/#\/decouvrir$/);
