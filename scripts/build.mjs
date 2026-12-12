@@ -28,6 +28,18 @@ const config = {
   builtAt: new Date().toISOString(),
 };
 writeFileSync(join(dist, 'config.json'), JSON.stringify(config, null, 2) + '\n');
+// Informations légales de l'éditeur (variables du dépôt LEGAL_EDITEUR, LEGAL_SIRET, LEGAL_ADRESSE,
+// LEGAL_MEDIATEUR, saisies par l'utilisatrice dans GitHub, jamais écrites dans le dépôt) : remplacent
+// les champs vides de data/legal.js dans le site publié. SIRET vide = pages légales « provisoires ».
+{
+  const fichier = join(dist, 'data/legal.js');
+  let legal = readFileSync(fichier, 'utf8');
+  for (const [champ, cle] of [['editeur', 'LEGAL_EDITEUR'], ['siret', 'LEGAL_SIRET'], ['adresse', 'LEGAL_ADRESSE'], ['mediateur', 'LEGAL_MEDIATEUR']]) {
+    const val = (process.env[cle] || '').trim();
+    if (val) legal = legal.replace(new RegExp(`(\\n\\s*${champ}: )''`), (_, debut) => debut + JSON.stringify(val));
+  }
+  writeFileSync(fichier, legal);
+}
 // Verrou Pro : le site publié ne contient que les fiches gratuites complètes et un aperçu des autres
 // (scripts/pro-content.mjs) ; le contenu Pro est servi par le Worker contre une licence. Les sources
 // des fiches (data/repertoires/<id>.js, en/, data/repertoire.js) ne sont pas publiées (meta.js reste).

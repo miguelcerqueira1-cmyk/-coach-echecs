@@ -102,7 +102,7 @@ test('pages légales : mentions, conditions de vente, confidentialité (brouillo
   await page.goto('./#/moteur');
   await page.locator('footer a[href="#/legal/cgv"]').click();
   await expect(page.locator('#page-legal')).toContainText('Conditions générales de vente');
-  await expect(page.locator('#page-legal')).toContainText('Lemon Squeezy');
+  await expect(page.locator('#page-legal')).toContainText('Stripe');
   await expect(page.locator('#page-legal')).toContainText('Version provisoire');
   await page.locator('#page-legal a[href="#/legal/confidentialite"]').click();
   await expect(page.locator('#page-legal')).toContainText('Politique de confidentialité');

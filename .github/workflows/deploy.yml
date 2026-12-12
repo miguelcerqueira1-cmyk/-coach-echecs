@@ -228,8 +228,13 @@ jobs:
           COACH_API_URL: ${{ needs.worker.outputs.url }}
           # Variable du dépôt (Settings → Variables) : adresse de contact affichée dans l'Aide.
           SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
-          # Variable du dépôt : lien de paiement (Lemon Squeezy). Vide = « Le paiement en ligne ouvre bientôt ».
+          # Variable du dépôt : lien de paiement Stripe. Vide = « Le paiement en ligne ouvre bientôt ».
           PAYMENT_URL: ${{ vars.PAYMENT_URL }}
+          # Variables du dépôt : informations légales de l'éditeur (pages Mentions légales / CGV).
+          LEGAL_EDITEUR: ${{ vars.LEGAL_EDITEUR }}
+          LEGAL_SIRET: ${{ vars.LEGAL_SIRET }}
+          LEGAL_ADRESSE: ${{ vars.LEGAL_ADRESSE }}
+          LEGAL_MEDIATEUR: ${{ vars.LEGAL_MEDIATEUR }}
       # Site publié chez Cloudflare : https://blitzrefute.com (adresse principale depuis le 2026-12-12).
       - name: Publication Cloudflare (blitzrefute.com)
         env:
