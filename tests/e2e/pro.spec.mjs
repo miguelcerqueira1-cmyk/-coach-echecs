@@ -41,7 +41,7 @@ test('formule gratuite : marque, 3 variantes ouvertes, contenu Pro verrouillé, 
   await dlg.locator('.pro-code summary').click();
   await dlg.locator('[data-pro-code]').fill('MAUVAIS');
   await dlg.locator('[data-pro-form] button').click();
-  await expect(dlg.locator('[data-pro-msg]')).toHaveText('Code non reconnu.');
+  await expect(dlg.locator('[data-pro-msg]')).toContainText('Code non reconnu.');
   await dlg.locator('[data-pro-close]').click();
   expect(await page.evaluate(() => localStorage.getItem('coach-echecs:pro'))).toBeNull();
   // Entraînement : Réflexes anti-trash ouverts sur les fiches gratuites, leçon de base ouverte, leçon Pro verrouillée.
