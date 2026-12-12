@@ -97,7 +97,7 @@ test('accueil : le panier ouvre la boutique (comparatif Gratuit / Pro)', async (
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
 
-test('pages légales : mentions, conditions de vente, confidentialité (brouillon tant que pas de SIRET)', async ({ page }) => {
+test('pages légales : mentions, conditions de vente, confidentialité (brouillon tant qu’une info de l’éditeur manque)', async ({ page }) => {
   await setup(page);
   await page.goto('./#/moteur');
   await page.locator('footer a[href="#/legal/cgv"]').click();

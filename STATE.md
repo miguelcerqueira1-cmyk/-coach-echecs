@@ -63,8 +63,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   **Stripe (12 déc.) : compte créé, MODE TEST validé de bout en bout** (Managed Payments activé, produit « BlitzRefute Pro »
   29 € TTC, catégorie SaaS ; lien de paiement → `https://blitzrefute.com/?session_id={CHECKOUT_SESSION_ID}` ; clé restreinte
   « BlitzRefute licences » (Checkout Sessions : lecture) dans le secret GitHub `STRIPE_SECRET_KEY` ; achat test réussi).
-  Reste : passer en production (refaire produit + lien + clé en mode réel, secret remplacé, variable `PAYMENT_URL` = lien réel),
-  pages légales (SIRET), dépôt privé.
+  **Production faite (12 déc.)** : produit + lien réel (https://buy.stripe.com/14A4gsbe0dZy3xaf3K0kE00), clé live dans
+  `STRIPE_SECRET_KEY`, Worker redéployé. Pages légales : Stripe revendeur officiel ; SIRET renseigné dans `data/legal.js`
+  (champs vides injectables au build par les variables `LEGAL_*`, inaccessibles depuis la session : on écrit dans legal.js).
+  « Version provisoire » tant qu'éditeur, adresse ou médiateur manque. **Choix de l'utilisatrice : vente en attente** (elle ne
+  veut pas afficher son adresse perso → domiciliation à prendre ; médiateur de la consommation à choisir). Ensuite : nom +
+  adresse + médiateur dans legal.js, puis variable `PAYMENT_URL` = lien réel (par elle), puis dépôt privé.
 - Explications Claude inactives tant que `ANTHROPIC_API_KEY` et `COACH_ACCESS_CODE` ne sont pas dans les secrets
   GitHub (choix de l'utilisatrice, payant à l'usage) ; l'explication gratuite marche sans.
 - Élite : le workflow planifié est désactivé par GitHub après 60 jours sans commit sur `main`.

@@ -1,7 +1,7 @@
 // Pages légales (#/legal, #/legal/cgv, #/legal/confidentialite) : mentions légales, conditions de
 // vente, confidentialité. Textes rédigés d'après le fonctionnement réel de l'appli (données sur
-// l'appareil, services tiers) ; informations de l'éditeur dans data/legal.js. Brouillon tant que le
-// SIRET n'est pas renseigné. À faire relire par un professionnel avant l'ouverture de la vente.
+// l'appareil, services tiers) ; informations de l'éditeur dans data/legal.js. Brouillon tant qu'une info
+// de l'éditeur manque. À faire relire par un professionnel avant l'ouverture de la vente.
 import { LEGAL } from '../data/legal.js';
 import { langue } from './i18n.js';
 
@@ -70,7 +70,7 @@ export class LegalPage {
   show() {
     const sec = location.hash.split('/')[2];
     const cur = SECTIONS.includes(sec) ? sec : 'mentions';
-    const brouillon = !LEGAL.siret;
+    const brouillon = !(LEGAL.editeur && LEGAL.siret && LEGAL.adresse && LEGAL.mediateur);
     const tab = (id, t) => `<a class="chip" href="#/legal/${id}" aria-pressed="${cur === id}">${t}</a>`;
     this.el.innerHTML = `<div class="legal pad">
       <h1>${L('Informations légales', 'Legal information')}</h1>
