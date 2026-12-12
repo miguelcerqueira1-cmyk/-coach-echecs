@@ -60,7 +60,11 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   contenu des ouvertures (résumé simple ensuite).
 - **Vente** (décidée le 2026-10-26) : 29 € accès à vie, paiement Stripe Managed Payments (12 déc. ; Lemon Squeezy ferme),
   ouverture seulement avec le statut micro-entreprise. Hébergement Cloudflare et **verrou Pro côté serveur faits (12 déc.)** ;
-  reste : compte Stripe + lien de paiement, secret `STRIPE_SECRET_KEY`, pages légales (SIRET), dépôt privé, achat test.
+  **Stripe (12 déc.) : compte créé, MODE TEST validé de bout en bout** (Managed Payments activé, produit « BlitzRefute Pro »
+  29 € TTC, catégorie SaaS ; lien de paiement → `https://blitzrefute.com/?session_id={CHECKOUT_SESSION_ID}` ; clé restreinte
+  « BlitzRefute licences » (Checkout Sessions : lecture) dans le secret GitHub `STRIPE_SECRET_KEY` ; achat test réussi).
+  Reste : passer en production (refaire produit + lien + clé en mode réel, secret remplacé, variable `PAYMENT_URL` = lien réel),
+  pages légales (SIRET), dépôt privé.
 - Explications Claude inactives tant que `ANTHROPIC_API_KEY` et `COACH_ACCESS_CODE` ne sont pas dans les secrets
   GitHub (choix de l'utilisatrice, payant à l'usage) ; l'explication gratuite marche sans.
 - Élite : le workflow planifié est désactivé par GitHub après 60 jours sans commit sur `main`.
