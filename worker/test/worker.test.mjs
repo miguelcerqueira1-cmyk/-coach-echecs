@@ -259,4 +259,10 @@ test('verrou Pro : clé sur 3 appareils au plus, saisie tolérante, clé inconnu
   assert.equal((await post('/v1/licence/activer', { cle, appareil: 'appareil-ami-04' })).status, 403);
   const cadeau = await (await post('/v1/licence/admin', { code: ADMIN, appareil: 'appareil-admin-1', action: 'creer' })).json();
   assert.equal((await post('/v1/licence/activer', { cle: cadeau.cle, appareil: 'appareil-ami-05' })).status, 200);
+  // Code d'activation à usage unique : active la vraie clé sur un nouvel appareil, puis ne sert plus.
+  const { code } = await (await post('/v1/licence/admin', { code: ADMIN, appareil: 'appareil-admin-1', action: 'code', cle: cadeau.cle })).json();
+  assert.notEqual(code, cadeau.cle);
+  const act = await (await post('/v1/licence/activer', { cle: code.toLowerCase(), appareil: 'appareil-ami-06' })).json();
+  assert.equal(act.cle, cadeau.cle);
+  assert.equal((await post('/v1/licence/activer', { cle: code, appareil: 'appareil-ami-07' })).status, 404);
 });

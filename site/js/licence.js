@@ -73,6 +73,13 @@ export async function activerAdmin(code) {
   return r.erreur ? { ok: false, message: r.erreur } : garder(r.d);
 }
 
+// Outils de l'administratrice (code Pro) : chercher les achats d'un e-mail, code d'activation pour
+// un nouvel appareil, accès cadeau, libérer les appareils, désactiver / réactiver.
+export async function actionAdmin(code, action, extra = {}) {
+  const r = await appeler('/v1/licence/admin', { code, action, ...extra });
+  return r.erreur ? { ok: false, message: r.erreur } : { ok: true, ...r.d };
+}
+
 export function oublierLicence() { ecrire(null); }
 
 // Jeton valide pour recevoir le contenu Pro (renouvelé avec la clé s'il expire bientôt). null sinon.

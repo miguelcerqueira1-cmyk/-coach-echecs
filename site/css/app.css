@@ -2167,6 +2167,9 @@ body[data-page="maison"]:has(.maison.vitrine) { background: var(--feuille); } /*
 .bq-cle p { margin: 4px 0; }
 .bq-cle-txt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .bq-cle-txt code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 1.05rem; letter-spacing: .03em; user-select: all; overflow-wrap: anywhere; }
+.bq-admin-form { display: grid; gap: 8px; margin: 8px 0; }
+.bq-admin-achat { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+.bq-admin-achat button { margin: 2px 0; }
 .dlg-cle { max-width: min(460px, calc(100vw - 32px)); }
 .bq-pied { margin-top: 18px; }
 @media (min-width: 721px) { .boutique { padding-top: 28px; } .bq-haut { border-radius: 6px 22px 0 0; padding: 32px 32px 52px; } .bq-feuille { padding: 28px 32px 12px; border-radius: 22px; } }

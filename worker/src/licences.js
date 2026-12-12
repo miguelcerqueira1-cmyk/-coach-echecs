@@ -3,11 +3,14 @@
 // - Achat (Stripe) : après le paiement, le site revient sur #/merci/<session Checkout> et demande
 //   POST /v1/licence/achat { session, appareil } : le Worker vérifie la session auprès de Stripe
 //   (payée, bon lien de paiement), crée UNE clé par session (même clé si la page est rechargée),
-//   active l'appareil et renvoie { cle, jeton }. La clé s'affiche à l'écran (pas d'e-mail).
-// - Autre appareil : POST /v1/licence/activer { cle, appareil } → jeton. 3 appareils par clé.
+//   active l'appareil et renvoie { cle, jeton }. La clé n'est jamais montrée à l'acheteur (elle reste
+//   dans l'appareil, pour renouveler le jeton) : elle ne peut pas circuler.
+// - Autre appareil : l'acheteur écrit au support ; l'administratrice crée un CODE D'ACTIVATION à usage
+//   unique (même format BR-…, valable 7 jours) qu'elle lui envoie ; POST /v1/licence/activer { cle: code,
+//   appareil } active alors la vraie clé sur ce nouvel appareil. 3 appareils par achat.
 // - Administratrice : POST /v1/licence/admin { code, appareil, action? } (code dont l'empreinte
 //   SHA-256 est dans ADMIN_HASHES) : sa propre licence (appareils illimités), créer une clé (cadeau,
-//   remplacement), retrouver les clés d'un e-mail, libérer les appareils d'une clé, révoquer.
+//   remplacement), retrouver les clés d'un e-mail, code d'activation, libérer les appareils, révoquer.
 // - Contenu Pro : GET /v1/pro-content avec « Authorization: Licence <jeton> » → fiches Pro complètes
 //   (pro-content.json, GÉNÉRÉ au déploiement par scripts/pro-content.mjs, jamais versionné).
 // Jeton : { h (empreinte de la clé), a (appareil), e (expiration, 30 jours) } signé HMAC-SHA256 avec
@@ -18,6 +21,7 @@ import CONTENU_PRO from './pro-content.json';
 
 export const MAX_APPAREILS = 3;
 const DUREE_JETON = 30 * 86400000;
+const DUREE_CODE = 7 * 86400000;
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const ESSAIS_PAR_HEURE = 20;
 const STRIPE_API = 'https://api.stripe.com';
@@ -76,6 +80,22 @@ export class LicenceStore extends DurableObject {
       ...(email ? { [`email:${String(email).toLowerCase()}:${cle}`]: 1 } : {}),
     });
     return cle;
+  }
+
+  // Code d'activation à usage unique pour un nouvel appareil (envoyé par l'administratrice).
+  async creerCode(cle) {
+    let code;
+    do { code = nouvelleCle(); } while ((await this.ctx.storage.get(`cle:${code}`)) || (await this.ctx.storage.get(`code:${code}`)));
+    await this.ctx.storage.put(`code:${code}`, { cle, expire: Date.now() + DUREE_CODE });
+    return code;
+  }
+
+  // Code valable → la clé qu'il active (le code est effacé : un seul usage). Sinon null.
+  async utiliserCode(code) {
+    const c = await this.ctx.storage.get(`code:${code}`);
+    if (!c) return null;
+    await this.ctx.storage.delete(`code:${code}`);
+    return c.expire > Date.now() ? c.cle : null;
   }
 
   async lire(cle) { return (await this.ctx.storage.get(`cle:${cle}`)) || null; }
@@ -195,8 +215,9 @@ export async function licenceRoute(request, env, url, headers, json) {
   }
 
   if (url.pathname === '/v1/licence/activer') {
-    const cle = normaliserCle(body.cle);
+    let cle = normaliserCle(body.cle);
     if (!cle) return json({ error: MESSAGES.inconnue }, 400, headers);
+    if (!(await store.lire(cle))) cle = (await store.utiliserCode(cle)) || cle; // code d'activation
     const a = await store.activer(cle, body.appareil);
     if (!a.ok) return json({ error: MESSAGES[a.raison] }, a.raison === 'inconnue' ? 404 : 403, headers);
     return json({ cle, ...(await jetonPour(store, cle, body.appareil)) }, 200, headers);
@@ -212,13 +233,20 @@ export async function licenceRoute(request, env, url, headers, json) {
       await store.activer(cle, body.appareil);
       return json({ cle, ...(await jetonPour(store, cle, body.appareil)) }, 200, headers);
     }
-    if (action === 'creer') return json({ cle: await store.creer({ source: 'cadeau', email: body.email || null }) }, 200, headers);
+    if (action === 'creer') {
+      const cle = await store.creer({ source: 'cadeau', email: body.email || null });
+      return json({ cle, code: await store.creerCode(cle) }, 200, headers);
+    }
     if (action === 'chercher') {
       const cles = await store.parEmail(body.email || '');
       return json({ cles: await Promise.all(cles.map(async (c) => ({ cle: c, ...(await store.lire(c)) }))) }, 200, headers);
     }
     const cle = normaliserCle(body.cle);
     if (!cle) return json({ error: MESSAGES.inconnue }, 400, headers);
+    if (action === 'code') {
+      if (!(await store.lire(cle))) return json({ error: MESSAGES.inconnue }, 404, headers);
+      return json({ cle, code: await store.creerCode(cle) }, 200, headers);
+    }
     const changement = action === 'liberer' ? { appareils: [] } : action === 'revoquer' ? { revoquee: true } : action === 'retablir' ? { revoquee: false } : null;
     if (!changement) return json({ error: 'Action inconnue' }, 400, headers);
     const l = await store.modifier(cle, changement);

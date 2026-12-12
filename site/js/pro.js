@@ -14,7 +14,7 @@ import FINALES_DATA from '../data/finales.js';
 import { LEGAL } from '../data/legal.js';
 import { choisis } from './mon-repertoire.js';
 import { langue } from './i18n.js';
-import { lireLicence, ressembleCle, activerCle, activerAchat, activerAdmin, oublierLicence } from './licence.js';
+import { lireLicence, ressembleCle, activerCle, activerAchat, activerAdmin, oublierLicence, actionAdmin } from './licence.js';
 import { chargerRepertoire, fichesApercu } from './repertoire-data.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
@@ -112,7 +112,7 @@ export async function unlockWithCode(code) {
     return r.ok ? { ok: true } : { ok: false, message: r.message };
   }
   const h = await sha256Hex(t);
-  if (!CODE_HASHES.includes(h)) return { ok: false, message: L('Clé ou code non reconnu. Une clé de licence commence par BR-.', 'Key or code not recognised. A licence key starts with BR-.') };
+  if (!CODE_HASHES.includes(h)) return { ok: false, message: L('Code non reconnu. Un code d’activation commence par BR-.', 'Code not recognised. An activation code starts with BR-.') };
   try { localStorage.setItem(KEY, JSON.stringify({ pro: true, via: 'code', at: new Date().toISOString() })); } catch { return { ok: false, message: L('Stockage impossible sur cet appareil.', 'Storage is not available on this device.') }; }
   // Fiches Pro : licence administratrice auprès du serveur (sans connexion, les fonctions Pro marchent déjà).
   await activerAdmin(t).catch(() => null);
@@ -197,7 +197,7 @@ export function afficherBoutique(el) {
       <p class="bq-prix"><b>29 €</b> <span>${L('une seule fois · accès à vie · sans abonnement', 'one-off · lifetime access · no subscription')}</span></p>
     </section>
     <div class="bq-feuille">
-      ${pro ? `<p class="bq-actif ok-text" data-bq-actif>✔ ${L('BlitzRefute Pro est actif sur cet appareil.', 'BlitzRefute Pro is active on this device.')}</p>${cleHtml()}` : ''}
+      ${pro ? `<p class="bq-actif ok-text" data-bq-actif>✔ ${L('BlitzRefute Pro est actif sur cet appareil.', 'BlitzRefute Pro is active on this device.')}</p>${autreAppareilHtml()}` : ''}
       <div class="bq-corps">${corpsHtml()}</div>
       ${pro ? '' : `<div class="bq-actions">
         ${url ? `<a class="btn-like primary pro-cta" data-bq-acheter href="${esc(url)}" target="_blank" rel="noopener">${L('Passer Pro — 29 €', 'Go Pro — €29')}</a>`
@@ -206,17 +206,18 @@ export function afficherBoutique(el) {
       <h2 class="bq-titre">${L('Gratuit ou Pro : ce qui change', 'Free or Pro: what changes')}</h2>
       <div class="bq-compare">${comparatifHtml()}</div>
       <details class="pro-code bq-code">
-        <summary class="small">${L('J’ai une clé de licence', 'I have a licence key')}</summary>
+        <summary class="small">${L('J’ai un code d’activation', 'I have an activation code')}</summary>
         <form data-bq-form class="pro-code-form">
-          <input data-bq-code type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BR-XXXX-XXXX-XXXX-XXXX" aria-label="${L('Clé de licence', 'Licence key')}">
+          <input data-bq-code type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BR-XXXX-XXXX-XXXX-XXXX" aria-label="${L('Code d’activation', 'Activation code')}">
           <button type="submit">${L('Activer', 'Activate')}</button>
         </form>
         <p data-bq-msg class="small" role="status"></p>
       </details>
+      ${adminHtml()}
       <p class="small muted bq-pied">${L('Paiement unique', 'One-off payment')} · <a href="#/legal/cgv">${L('Conditions de vente', 'Terms of sale')}</a> · <a href="#/legal/confidentialite">${L('Confidentialité', 'Privacy')}</a></p>
     </div>`;
   if (!comptes) chargerComptes().then(() => { if (!el.classList.contains('hidden')) el.querySelector('.bq-corps').innerHTML = corpsHtml(); });
-  brancherCopie(el);
+  brancherAdmin(el);
   el.querySelector('[data-bq-form]').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const msg = el.querySelector('[data-bq-msg]');
@@ -227,27 +228,62 @@ export function afficherBoutique(el) {
   });
 }
 
-// Clé de licence de cet appareil, affichée pour l'activer ailleurs (3 appareils par clé).
-function cleHtml(cle = lireLicence()?.cle) {
-  if (!cle) return '';
-  return `<div class="bq-cle" data-cle-bloc>
-    <p class="small">${L('Ta clé de licence', 'Your licence key')}</p>
-    <p class="bq-cle-txt"><code data-cle>${esc(cle)}</code> <button type="button" class="small-btn" data-cle-copier>${L('Copier', 'Copy')}</button></p>
-    <p class="small muted">${L('Garde-la précieusement (capture d’écran, note) : elle active Pro sur 3 appareils.', 'Keep it safe (screenshot, note): it activates Pro on 3 devices.')}</p>
-  </div>`;
+// Pro sur un autre appareil : pas de clé affichée (elle ne circule pas) ; l'acheteur écrit au support
+// et reçoit un code d'activation à usage unique (créé par l'administratrice, voir adminHtml).
+function autreAppareilHtml() {
+  return `<p class="small muted" data-autre-appareil>${L('Pro sur un autre appareil (3 au total) ou nouveau téléphone : écris-nous avec l’e-mail de ton achat', 'Pro on another device (3 in all) or a new phone: write to us with your purchase e-mail')}${SUPPORT_EMAIL ? ` (${esc(SUPPORT_EMAIL)})` : ''}${L(', tu recevras un code d’activation.', ', you will receive an activation code.')}</p>`;
 }
 
-function brancherCopie(el) {
-  const b = el.querySelector('[data-cle-copier]');
-  if (!b) return;
-  b.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(el.querySelector('[data-cle]').textContent); b.textContent = L('✔ Copiée', '✔ Copied'); }
-    catch { b.textContent = L('Appui long sur la clé', 'Long-press the key'); }
+const estAdmin = () => { try { return !!JSON.parse(localStorage.getItem(KEY) || 'null')?.pro; } catch { return false; } };
+
+// Outils de l'administratrice (seulement après son code Pro sur cet appareil). Le code est redemandé
+// à chaque action et n'est jamais enregistré.
+function adminHtml() {
+  if (!estAdmin()) return '';
+  return `<details class="pro-code bq-admin" data-admin>
+    <summary class="small">Gérer les achats (administratrice)</summary>
+    <form data-admin-form class="bq-admin-form">
+      <input data-admin-code type="password" autocomplete="off" placeholder="Ton code Pro" aria-label="Ton code Pro">
+      <input data-admin-email type="text" inputmode="email" autocomplete="off" placeholder="E-mail de l’acheteur" aria-label="E-mail de l’acheteur">
+      <button type="submit">Chercher</button>
+      <button type="button" data-admin-cadeau>Offrir un accès</button>
+    </form>
+    <div data-admin-res class="small" role="status"></div>
+  </details>`;
+}
+
+function brancherAdmin(el) {
+  const box = el.querySelector('[data-admin]');
+  if (!box) return;
+  const res = box.querySelector('[data-admin-res]');
+  const code = () => box.querySelector('[data-admin-code]').value.trim();
+  const email = () => box.querySelector('[data-admin-email]').value.trim();
+  const montrerCode = (c) => `<p class="ok-text">Code d’activation à envoyer (1 seul usage, 7 jours) :</p><p class="bq-cle-txt"><code>${esc(c)}</code></p><p class="muted">La personne le colle dans panier → « J’ai un code d’activation ».</p>`;
+  const lister = async () => {
+    res.textContent = '…';
+    const r = await actionAdmin(code(), 'chercher', { email: email() });
+    if (!r.ok) { res.innerHTML = `<p class="error-text">${esc(r.message)}</p>`; return; }
+    if (!r.cles.length) { res.innerHTML = '<p>Aucun achat avec cet e-mail.</p>'; return; }
+    res.innerHTML = r.cles.map((c, i) => `<div class="bq-admin-achat"><p><b>${esc(new Date(c.creeLe).toLocaleDateString('fr-FR'))}</b> · ${esc(c.source)} · ${c.appareils.length} appareil${c.appareils.length > 1 ? 's' : ''}${c.revoquee ? ' · <span class="error-text">désactivé</span>' : ''}</p>
+      <p><button type="button" data-a="code" data-i="${i}">Code pour un nouvel appareil</button> <button type="button" data-a="liberer" data-i="${i}">Libérer les appareils</button> <button type="button" data-a="${c.revoquee ? 'retablir' : 'revoquer'}" data-i="${i}">${c.revoquee ? 'Réactiver' : 'Désactiver'}</button></p><div data-sortie="${i}"></div></div>`).join('');
+    res.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', async () => {
+      const c = r.cles[+b.dataset.i];
+      const out = res.querySelector(`[data-sortie="${b.dataset.i}"]`);
+      const x = await actionAdmin(code(), b.dataset.a, { cle: c.cle });
+      if (!x.ok) { out.innerHTML = `<p class="error-text">${esc(x.message)}</p>`; return; }
+      if (x.code) out.innerHTML = montrerCode(x.code);
+      else lister();
+    }));
+  };
+  box.querySelector('[data-admin-form]').addEventListener('submit', (ev) => { ev.preventDefault(); lister(); });
+  box.querySelector('[data-admin-cadeau]').addEventListener('click', async () => {
+    const r = await actionAdmin(code(), 'creer', { email: email() || undefined });
+    res.innerHTML = r.ok ? montrerCode(r.code) : `<p class="error-text">${esc(r.message)}</p>`;
   });
 }
 
 // Retour de paiement (?session_id=… ajouté par le lien de paiement) : la clé est créée par le serveur
-// après contrôle du paiement, puis affichée ici (aucun e-mail).
+// après contrôle du paiement et gardée sur l'appareil, sans jamais être affichée.
 export async function recevoirAchat(session) {
   const dlg = document.createElement('dialog');
   dlg.className = 'dlg-cle';
@@ -261,16 +297,14 @@ export async function recevoirAchat(session) {
   const corps = dlg.querySelector('[data-achat-corps]');
   const r = await activerAchat(session);
   if (r.ok) {
-    corps.innerHTML = `<p class="ok-text">✔ ${L('BlitzRefute Pro est actif sur cet appareil.', 'BlitzRefute Pro is active on this device.')}</p>${cleHtml(r.cle)}`;
-    brancherCopie(corps);
+    corps.innerHTML = `<p class="ok-text">✔ ${L('BlitzRefute Pro est actif sur cet appareil.', 'BlitzRefute Pro is active on this device.')}</p>${autreAppareilHtml()}`;
     renderPlan();
     history.replaceState(null, '', location.pathname + location.hash); // plus de session dans l'adresse
   } else {
     // L'adresse garde la session : « Réessayer » (rechargement) redemande la même clé, sans double achat.
-    corps.innerHTML = `<p class="error-text">${esc(r.message)}</p>${r.cle ? cleHtml(r.cle) : ''}
+    corps.innerHTML = `<p class="error-text">${esc(r.message)}</p>
       <p class="small">${L('Si ton paiement est passé, réessaie dans un instant ; sinon écris-nous', 'If your payment went through, try again in a moment; otherwise write to us')}${SUPPORT_EMAIL ? ` (${esc(SUPPORT_EMAIL)})` : ''}.</p>
       <p><button type="button" data-achat-reessayer>${L('Réessayer', 'Try again')}</button></p>`;
-    brancherCopie(corps);
     corps.querySelector('[data-achat-reessayer]').addEventListener('click', () => location.reload());
   }
 }

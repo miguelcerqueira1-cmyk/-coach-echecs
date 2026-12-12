@@ -155,9 +155,11 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   `aVideo`) et retire les sources des fiches de dist/ (`scripts/pro-content.mjs` ; `FULL_CONTENT=1` = complet, utilisé par
   les e2e). Le contenu Pro (`worker/src/pro-content.json`, généré) est servi par le Worker (`GET /v1/pro-content`) contre
   un jeton de licence (`worker/src/licences.js`, Durable Object `LicenceStore`) : clé `BR-XXXX-XXXX-XXXX-XXXX` créée après
-  contrôle du paiement Stripe (`POST /v1/licence/achat`, retour `?session_id=…`), **affichée à l'écran** (pas d'e-mail ;
-  aussi dans la boutique), **3 appareils** par clé, jeton 30 jours renouvelé seul ; admin (code Pro) : `/v1/licence/admin`
-  (créer, chercher par e-mail, libérer les appareils, révoquer). Site : `licence.js`, `repertoire-data.js`
+  contrôle du paiement Stripe (`POST /v1/licence/achat`, retour `?session_id=…`), **jamais affichée** (choix de
+  l'utilisatrice : la clé ne doit pas circuler ; gardée dans l'appareil pour renouveler le jeton), **3 appareils** par achat, jeton
+  30 jours renouvelé seul. Autre appareil : l'acheteur écrit au support ; elle crée un **code d'activation à usage unique**
+  (7 jours) dans la boutique → « Gérer les achats (administratrice) » (visible après son code Pro ; chercher par e-mail,
+  code pour un nouvel appareil, offrir un accès, libérer les appareils, désactiver). Site : `licence.js`, `repertoire-data.js`
   (`chargerRepertoire`, fusion, copie hors connexion en Cache API) ; fiche encore en aperçu = jamais ouverte (`fichesApercu`).
   Sans `STRIPE_SECRET_KEY`, l'achat répond « paiement pas encore ouvert ».
 - **Retouches (12 déc.)** — vitrine sans le bloc final « Ton premier piège t'attend » ; problèmes du parcours débutant comptés dans la limite gratuite (15/jour) ; Je découvre : bouton « ‹ Retour » (page d'avant). Appli Lichess : n'ouvre que /training/<id>, études, tournois, profils (pas Storm ni thèmes).
