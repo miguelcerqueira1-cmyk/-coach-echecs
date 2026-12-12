@@ -58,10 +58,9 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   mise en ligne par chantier, après tous les tests.
 - L'utilisatrice autorise à enchaîner fiches → Pourquoi → tests → publication sans attendre sa validation pour le
   contenu des ouvertures (résumé simple ensuite).
-- **Vente** (décidée le 2026-10-26) : 29 € accès à vie, paiement ~~Lemon Squeezy~~ → Stripe Managed Payments (12 déc.), ouverture seulement avec le statut
-  micro-entreprise. Avant de vendre : hébergement Cloudflare Pages + dépôt privé + vrai verrou côté Worker (branche
-  `licences-pro`, à adapter aux 29 répertoires), pages légales, achat test. Protection Pro actuelle = côté navigateur
-  seulement ; GitHub Pages interdit l'usage principalement commercial.
+- **Vente** (décidée le 2026-10-26) : 29 € accès à vie, paiement Stripe Managed Payments (12 déc. ; Lemon Squeezy ferme),
+  ouverture seulement avec le statut micro-entreprise. Hébergement Cloudflare et **verrou Pro côté serveur faits (12 déc.)** ;
+  reste : compte Stripe + lien de paiement, secret `STRIPE_SECRET_KEY`, pages légales (SIRET), dépôt privé, achat test.
 - Explications Claude inactives tant que `ANTHROPIC_API_KEY` et `COACH_ACCESS_CODE` ne sont pas dans les secrets
   GitHub (choix de l'utilisatrice, payant à l'usage) ; l'explication gratuite marche sans.
 - Élite : le workflow planifié est désactivé par GitHub après 60 jours sans commit sur `main`.
@@ -151,6 +150,16 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   d'après 1.e4) ; parties gardées sur l'appareil (`parties-collees-v1`, 50 au plus). « Je ne connais pas les règles »
   et la boutique : inchangés (choix de l'utilisatrice).
 - **Déménagement sur blitzrefute.com (12 déc.)** — domaine acheté chez Cloudflare, branché (apex + www) sur le Worker de fichiers statiques `blitzrefute` (`site-cf/wrangler.toml`, publié par le job « pages » après les tests). www → apex (script de tête d'index.html). L'ancienne adresse GitHub Pages ne sert plus que `dist-gh/` (`scripts/demenagement.mjs`, sources `site-demenagement/`) : sans données → redirection ; avec données → « Emporter mes données » (chiffrées, code à usage unique via /v1/sync, puis `#/demenagement/<code>` sur le nouveau site : `recupererDemenagement` dans sync.js, import puis effacement) ; service worker qui efface l'ancienne appli. CI « online » vérifie https://blitzrefute.com/. analyticsHost = blitzrefute.com (vérifier dans Cloudflare Web Analytics). **Paiement : Lemon Squeezy ferme (inscriptions closes le 16/11/2026, fin le 31/03/2027) → Stripe Managed Payments choisi** (Paddle en secours) ; licences à générer par le Worker. Pages publiques rebranchées (61 pages, SITE_URL = blitzrefute.com, sitemap.xml + robots.txt, design vert + crème, polices locales ; PAGES_PUBLIQUES=0 pour couper). Search Console : à faire par l'utilisatrice (propriété Domaine, vérif. Cloudflare, sitemap). **Dépôt privé préparé (12 déc.), bascule REPORTÉE** (choix de l'utilisatrice : passer en privé juste avant d'ouvrir la vente, après le verrou Pro). Minutes GitHub limitées en privé (2 000/mois, pas de paiement) → revérification Stockfish en cache ; e2e CI et collecte Élite toutes les 30 min seulement tant que le dépôt est public (bascule automatique via `github.event.repository.private`) ; Élite relance deploy.yml ; ELITE_LIVE_URL = blitzrefute.com/data/elite.json. Suite, verrou Pro, Stripe, mentions légales.
+- **Verrou Pro (12 déc.)** — le site publié ne contient plus le contenu des fiches Pro : `npm run build` sépare
+  `data/repertoire.json` (fiches gratuites complètes + aperçus `pro: true` avec coups, noms, `aPiege` / `aPunition` /
+  `aVideo`) et retire les sources des fiches de dist/ (`scripts/pro-content.mjs` ; `FULL_CONTENT=1` = complet, utilisé par
+  les e2e). Le contenu Pro (`worker/src/pro-content.json`, généré) est servi par le Worker (`GET /v1/pro-content`) contre
+  un jeton de licence (`worker/src/licences.js`, Durable Object `LicenceStore`) : clé `BR-XXXX-XXXX-XXXX-XXXX` créée après
+  contrôle du paiement Stripe (`POST /v1/licence/achat`, retour `?session_id=…`), **affichée à l'écran** (pas d'e-mail ;
+  aussi dans la boutique), **3 appareils** par clé, jeton 30 jours renouvelé seul ; admin (code Pro) : `/v1/licence/admin`
+  (créer, chercher par e-mail, libérer les appareils, révoquer). Site : `licence.js`, `repertoire-data.js`
+  (`chargerRepertoire`, fusion, copie hors connexion en Cache API) ; fiche encore en aperçu = jamais ouverte (`fichesApercu`).
+  Sans `STRIPE_SECRET_KEY`, l'achat répond « paiement pas encore ouvert ».
 - **Retouches (12 déc.)** — vitrine sans le bloc final « Ton premier piège t'attend » ; problèmes du parcours débutant comptés dans la limite gratuite (15/jour) ; Je découvre : bouton « ‹ Retour » (page d'avant). Appli Lichess : n'ouvre que /training/<id>, études, tournois, profils (pas Storm ni thèmes).
 - **Anti-trash rangé (10 déc.)** — Apprendre → Anti-trash : dans chaque partie (à punir, atypiques, pièges), un groupe
   repliable par ouverture (`trash-groupe`, le premier ouvert), fiches Pro dans un volet replié en fin de groupe.

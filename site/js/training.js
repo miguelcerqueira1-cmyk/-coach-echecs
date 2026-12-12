@@ -48,6 +48,7 @@ import { defiDe } from './defi-core.js';
 import { lire as lireDemarrage, etat as etatDemarrage, marquer as marquerDemarrage, PAS as PAS_DEMARRAGE } from './demarrage-core.js';
 import { animerEntree } from './router.js';
 import { jour, blocsDuJour, charger, enregistrer, cocher, noter, historique, serie, SUIVI, NIVEAUX, niveauProblemes, CHRONOS, chronoProblemes, profilDe, normaliserProfil, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES, OBJECTIFS, BESOINS, pourquoiRoutine } from './routine-core.js';
+import { chargerRepertoire } from './repertoire-data.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PREFS = 'coach-echecs:entrainement';
@@ -139,7 +140,7 @@ export class TrainingPage {
   async charger() {
     if (this.data) return true;
     try {
-      const brut = await (await fetch('./data/repertoire.json', { cache: 'no-cache' })).json();
+      const brut = await chargerRepertoire();
       this.themesMilieu = fichesParTheme(brut.entries); // textes français : motifs des leçons de milieu de partie
       this.data = filtrerData(brut);
       return true;

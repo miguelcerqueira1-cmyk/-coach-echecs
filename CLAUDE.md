@@ -91,6 +91,7 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/coup-partie-core.js      Partie contre l'ordinateur : verdict + pourquoi de chacun de mes coups, bilan de fin
   js/progres-core.js / progres.js  « Mes progrès » du Profil : bilan de la semaine, courbes par catégorie, paliers, badges
   js/games.js / games-core.js Mes parties : formats, sortie de répertoire, analyse, bilan, rapport détaillé
+  js/licence.js / repertoire-data.js  Verrou Pro : clé de licence, jeton ; répertoire public + contenu Pro du Worker (fusion)
   js/storage.js               localStorage (partie, réglages, secrets locaux)
   js/theme.js                 Thèmes / styles d'échiquier / couleur principale
   js/transfer.js              Export/import des données (sans secrets)
@@ -117,7 +118,8 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/objectif-core.js, js/rappels-core.js / rappels.js  Objectif de cote et rappel quotidien (Ma progression ; sw.js : periodicsync)
   js/defi.js / defi-core.js, js/partage.js  Défi partagé par lien (#/defi/<fiche>/<p|g>), partage ; aide.js : « Bien démarrer » (événement `ouvrir-aide`), FAQ, avis
   pieces/                     SVG « Celtic » (Maurizio Monge, MIT, LICENSE.txt) ; vendor/ et engine/ GÉNÉRÉS (postinstall)
-worker/src/                   Cloudflare Worker (API Claude, relais explorer) : index.js, prompt.js
+worker/src/                   Cloudflare Worker (API Claude, relais explorer, licences Pro) : index.js, prompt.js, licences.js,
+                              pro-content.json GÉNÉRÉ (scripts/pro-content.mjs ; build : FULL_CONTENT=1 = répertoire complet)
 scripts/                      vendor, build (→ dist/), pages-publiques (débranché, voir STATE.md), serve, icons, repertoire (ECO + noms par coup → JSON),
                               verify-repertoire (+ uci-node, Stockfish Node), probe-line,
                               outils-fiches/ (trous Élite, contrôle des coups, punitions, écriture FR + EN),
@@ -181,7 +183,7 @@ site/data/repertoires/en/<id>.js  Textes anglais des fiches (mêmes ids)
 
 `partie:v1`, `partie-precedente:v1`, `reglages:v1` (dont theme/board/accent, eliteCamp), `entrainement`,
 `revision-v1`, `progression-v1`, `mes-parties`, `analyses-v1`, `videos-perso`, `lichess-cache-v1`,
-`youtube-v1`, `rush-v1`, `xp-v1`, `depart-v1`, `pro` (formule, propre à l'appareil), `installation-v1` (propre à l'appareil), `problemes-v1`, `stockfish-v1`, `langue`, `sync-v1` (propre à l'appareil), `mon-repertoire` (ouvertures choisies), `parcours-v1` (parcours débutant), `objectif-v1` (objectif de cote), `rappels-v1` (rappel quotidien, propre à l'appareil) ; `demarrage-v1` (« Tes premiers pas » des nouveaux joueurs) ; `niveaux-v1` (niveau choisi des problèmes du parcours et des mats, `js/niveaux-core.js`) ; `bulles-v1` (bulles de 1re visite des pages) ; `suivi-v1` (journal de « Mes progrès ») ; `aide-moteur-v1` (phrase d'accueil de l'analyse refermée) ; `quota-v1` (limites par jour de la formule gratuite, `js/quota-core.js`) ; `milieu-v1` (« Milieu de partie : jouer le plan », `js/milieu-core.js`) ; `choix-brouillon-v1` (questionnaire de départ en cours) ; `parties-collees-v1` (parties PGN collées, Mes parties) ; **secrets** (jamais exportés) : `jeton-lichess`, `code-acces`, `cle-youtube`, `sync-cle`.
+`youtube-v1`, `rush-v1`, `xp-v1`, `depart-v1`, `pro` (formule, propre à l'appareil), `installation-v1` (propre à l'appareil), `problemes-v1`, `stockfish-v1`, `langue`, `sync-v1` (propre à l'appareil), `mon-repertoire` (ouvertures choisies), `parcours-v1` (parcours débutant), `objectif-v1` (objectif de cote), `rappels-v1` (rappel quotidien, propre à l'appareil) ; `demarrage-v1` (« Tes premiers pas » des nouveaux joueurs) ; `niveaux-v1` (niveau choisi des problèmes du parcours et des mats, `js/niveaux-core.js`) ; `bulles-v1` (bulles de 1re visite des pages) ; `suivi-v1` (journal de « Mes progrès ») ; `aide-moteur-v1` (phrase d'accueil de l'analyse refermée) ; `quota-v1` (limites par jour de la formule gratuite, `js/quota-core.js`) ; `milieu-v1` (« Milieu de partie : jouer le plan », `js/milieu-core.js`) ; `choix-brouillon-v1` (questionnaire de départ en cours) ; `parties-collees-v1` (parties PGN collées, Mes parties) ; `appareil` (identifiant pour les 3 appareils d'une licence, propre à l'appareil) ; **secrets** (jamais exportés) : `licence` (clé + jeton Pro), `jeton-lichess`, `code-acces`, `cle-youtube`, `sync-cle`.
 Ajouter ici toute nouvelle clé ; un secret n'est jamais exporté par « Mes données ».
 
 ## Commandes utiles
@@ -191,7 +193,7 @@ npm ci                         # dépendances + copie chess.js / Stockfish dans 
 npm test                       # tests unitaires (≈ 192)
 npm run build                  # dist/ (COACH_API_URL=... pour l'API Claude)
 node scripts/serve.mjs 4180 dist /coach-echecs/            # serveur local (port libre)
-BASE_URL=http://localhost:4180/coach-echecs/ npx playwright test   # e2e (≈ 116), WITH_WEBKIT=1 en CI
+FULL_CONTENT=1 npm run build && BASE_URL=http://localhost:4180/coach-echecs/ npx playwright test   # e2e (répertoire complet) (≈ 116), WITH_WEBKIT=1 en CI
 npm run verify:repertoire      # après modification d'une fiche (recalcule data/verification.json)
 node scripts/verify-repertoire.mjs --check
 cd worker && npm ci && npm test

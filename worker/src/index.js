@@ -7,6 +7,9 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { DurableObject } from 'cloudflare:workers';
 import { SYSTEM_PROMPT, buildUserMessage, validatePayload } from './prompt.js';
+import { licenceRoute } from './licences.js';
+
+export { LicenceStore } from './licences.js';
 
 const MAX_BODY = 16 * 1024;
 const EXPLORER_URL = 'https://explorer.lichess.org/lichess';
@@ -243,6 +246,8 @@ export default {
     if (url.pathname.startsWith('/v1/sync/')) return syncRoute(request, env, url, cors.headers);
     // Statistiques de visite par page : comptage anonyme (POST) et lecture des totaux (GET).
     if (url.pathname === '/v1/vue' || url.pathname === '/v1/vues') return vuesRoute(request, env, url, cors.headers);
+    // Verrou Pro : licences (achat Stripe, activation, administration) et contenu Pro (licences.js).
+    if (url.pathname.startsWith('/v1/licence/') || url.pathname === '/v1/pro-content') return licenceRoute(request, env, url, cors.headers, json);
     if (!['/v1/status', '/v1/explain', '/v1/explorer'].includes(url.pathname)) return json({ error: 'Introuvable' }, 404, cors.headers);
 
     if (!env.ACCESS_CODE || env.ACCESS_CODE.length < 8) {

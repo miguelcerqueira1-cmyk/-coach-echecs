@@ -12,6 +12,10 @@ DAILY_LIMIT = "100"
 PER_MINUTE_LIMIT = "8"
 # Remplacé au déploiement par l'origine GitHub Pages réelle.
 ALLOWED_ORIGINS = "http://localhost:4173"
+# Empreinte SHA-256 du code administratrice (la même que CODE_HASHES dans site/js/pro.js ; le code reste secret).
+ADMIN_HASHES = "96c385bdf2fc8a78972ab9b37af0d4375c2a459080f437b4a8002323adf10248"
+# Lien de paiement Stripe accepté (plink_…) ; vide = tout paiement de ce compte Stripe. Clé : secret STRIPE_SECRET_KEY.
+STRIPE_PAYMENT_LINK = ""
 
 [[durable_objects.bindings]]
 name = "GATE"
@@ -22,6 +26,11 @@ class_name = "Gate"
 name = "SYNC"
 class_name = "SyncStore"
 
+# Verrou Pro : licences (clés, appareils, sessions de paiement), un objet unique.
+[[durable_objects.bindings]]
+name = "LICENCES"
+class_name = "LicenceStore"
+
 # Durable Object à stockage SQLite : disponible sur l'offre gratuite.
 [[migrations]]
 tag = "v1"
@@ -30,3 +39,7 @@ new_sqlite_classes = ["Gate"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["SyncStore"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["LicenceStore"]

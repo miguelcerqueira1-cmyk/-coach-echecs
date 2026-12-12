@@ -2,10 +2,10 @@
 // - Gratuit : page Moteur, Mes parties, et 3 variantes par ouverture (fiches, leçons) ;
 // - Pro : encyclopédie complète, entraînement (lignes, révision espacée, anti-trash, séance du
 //   jour, mes vraies erreurs).
-// LIMITE ASSUMÉE : tout se passe sur l'appareil (site statique, aucun serveur de licences) ; le
-// drapeau Pro est dans localStorage et le contenu reste dans le code public. C'est un écran de
-// vente, pas une protection : une vraie vente exige une vérification côté serveur.
-// Le code d'accès n'est jamais écrit en clair ici : seule son empreinte SHA-256 est comparée.
+// Verrou côté serveur (2026-12) : le site public ne contient que les fiches gratuites complètes et un
+// aperçu des autres ; les fiches Pro viennent du Worker contre une licence (licence.js,
+// repertoire-data.js). Les fonctions (entraînement illimité…) restent réservées par l'appareil.
+// Le code administratrice n'est jamais écrit en clair ici : seule son empreinte SHA-256 est comparée.
 
 import { FICHES_GRATUITES, REPERTOIRES } from '../data/repertoires/meta.js';
 import { THEMES_PROBLEMES } from './problemes-core.js';
@@ -14,6 +14,8 @@ import FINALES_DATA from '../data/finales.js';
 import { LEGAL } from '../data/legal.js';
 import { choisis } from './mon-repertoire.js';
 import { langue } from './i18n.js';
+import { lireLicence, ressembleCle, activerCle, activerAchat, activerAdmin, oublierLicence } from './licence.js';
+import { chargerRepertoire, fichesApercu } from './repertoire-data.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const KEY = 'coach-echecs:pro';
@@ -62,7 +64,7 @@ let comptes = null;
 export async function chargerComptes() {
   if (comptes) return comptes;
   try {
-    const d = await (await fetch('./data/repertoire.json')).json();
+    const d = await chargerRepertoire();
     comptes = {};
     for (const e of d.entries) (comptes[e.rep] ||= []).push(e.id);
   } catch { comptes = null; }
@@ -89,28 +91,38 @@ export function comparatifHtml() {
 export function getPaymentUrl() { return PAYMENT_URL; }
 
 export function isPro() {
+  if (lireLicence()) return true;
   try { return !!JSON.parse(localStorage.getItem(KEY) || 'null')?.pro; } catch { return false; }
 }
 
 export const isFreeFiche = (id) => FREE_FICHES.includes(id);
-export const canOpenFiche = (id) => isPro() || isFreeFiche(id);
+export const canOpenFiche = (id) => !fichesApercu.has(id) && (isPro() || isFreeFiche(id));
 
 export async function sha256Hex(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-// Code saisi (administrateur, ou plus tard licence) : débloque Pro sur cet appareil.
+// Clé de licence (« BR-… », vérifiée par le serveur) ou code administratrice : débloque Pro sur cet
+// appareil. → { ok, message }.
 export async function unlockWithCode(code) {
-  const h = await sha256Hex(String(code || '').trim());
-  if (!CODE_HASHES.includes(h)) return false;
-  try { localStorage.setItem(KEY, JSON.stringify({ pro: true, via: 'code', at: new Date().toISOString() })); } catch { return false; }
+  const t = String(code || '').trim();
+  if (ressembleCle(t)) {
+    const r = await activerCle(t);
+    return r.ok ? { ok: true } : { ok: false, message: r.message };
+  }
+  const h = await sha256Hex(t);
+  if (!CODE_HASHES.includes(h)) return { ok: false, message: L('Clé ou code non reconnu. Une clé de licence commence par BR-.', 'Key or code not recognised. A licence key starts with BR-.') };
+  try { localStorage.setItem(KEY, JSON.stringify({ pro: true, via: 'code', at: new Date().toISOString() })); } catch { return { ok: false, message: L('Stockage impossible sur cet appareil.', 'Storage is not available on this device.') }; }
+  // Fiches Pro : licence administratrice auprès du serveur (sans connexion, les fonctions Pro marchent déjà).
+  await activerAdmin(t).catch(() => null);
   window.dispatchEvent(new CustomEvent('pro-change'));
-  return true;
+  return { ok: true };
 }
 
 export function lockPro() {
   try { localStorage.removeItem(KEY); } catch { /* rien */ }
+  oublierLicence();
   window.dispatchEvent(new CustomEvent('pro-change'));
 }
 
@@ -185,7 +197,7 @@ export function afficherBoutique(el) {
       <p class="bq-prix"><b>29 €</b> <span>${L('une seule fois · accès à vie · sans abonnement', 'one-off · lifetime access · no subscription')}</span></p>
     </section>
     <div class="bq-feuille">
-      ${pro ? `<p class="bq-actif ok-text" data-bq-actif>✔ ${L('BlitzRefute Pro est actif sur cet appareil.', 'BlitzRefute Pro is active on this device.')}</p>` : ''}
+      ${pro ? `<p class="bq-actif ok-text" data-bq-actif>✔ ${L('BlitzRefute Pro est actif sur cet appareil.', 'BlitzRefute Pro is active on this device.')}</p>${cleHtml()}` : ''}
       <div class="bq-corps">${corpsHtml()}</div>
       ${pro ? '' : `<div class="bq-actions">
         ${url ? `<a class="btn-like primary pro-cta" data-bq-acheter href="${esc(url)}" target="_blank" rel="noopener">${L('Passer Pro — 29 €', 'Go Pro — €29')}</a>`
@@ -194,9 +206,9 @@ export function afficherBoutique(el) {
       <h2 class="bq-titre">${L('Gratuit ou Pro : ce qui change', 'Free or Pro: what changes')}</h2>
       <div class="bq-compare">${comparatifHtml()}</div>
       <details class="pro-code bq-code">
-        <summary class="small">${L('J’ai un code d’accès', 'I have an access code')}</summary>
+        <summary class="small">${L('J’ai une clé de licence', 'I have a licence key')}</summary>
         <form data-bq-form class="pro-code-form">
-          <input data-bq-code type="password" autocomplete="off" spellcheck="false" placeholder="${L('Code d’accès', 'Access code')}" aria-label="${L('Code d’accès', 'Access code')}">
+          <input data-bq-code type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BR-XXXX-XXXX-XXXX-XXXX" aria-label="${L('Clé de licence', 'Licence key')}">
           <button type="submit">${L('Activer', 'Activate')}</button>
         </form>
         <p data-bq-msg class="small" role="status"></p>
@@ -204,14 +216,63 @@ export function afficherBoutique(el) {
       <p class="small muted bq-pied">${L('Paiement unique', 'One-off payment')} · <a href="#/legal/cgv">${L('Conditions de vente', 'Terms of sale')}</a> · <a href="#/legal/confidentialite">${L('Confidentialité', 'Privacy')}</a></p>
     </div>`;
   if (!comptes) chargerComptes().then(() => { if (!el.classList.contains('hidden')) el.querySelector('.bq-corps').innerHTML = corpsHtml(); });
+  brancherCopie(el);
   el.querySelector('[data-bq-form]').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const msg = el.querySelector('[data-bq-msg]');
-    const ok = await unlockWithCode(el.querySelector('[data-bq-code]').value);
-    msg.textContent = ok ? L('✔ BlitzRefute Pro est activé sur cet appareil.', '✔ BlitzRefute Pro is active on this device.') : L('Code non reconnu.', 'Code not recognised.');
+    const { ok, message } = await unlockWithCode(el.querySelector('[data-bq-code]').value);
+    msg.textContent = ok ? L('✔ BlitzRefute Pro est activé sur cet appareil.', '✔ BlitzRefute Pro is active on this device.') : message;
     msg.className = ok ? 'small ok-text' : 'small error-text';
     if (ok) setTimeout(() => afficherBoutique(el), 900);
   });
+}
+
+// Clé de licence de cet appareil, affichée pour l'activer ailleurs (3 appareils par clé).
+function cleHtml(cle = lireLicence()?.cle) {
+  if (!cle) return '';
+  return `<div class="bq-cle" data-cle-bloc>
+    <p class="small">${L('Ta clé de licence', 'Your licence key')}</p>
+    <p class="bq-cle-txt"><code data-cle>${esc(cle)}</code> <button type="button" class="small-btn" data-cle-copier>${L('Copier', 'Copy')}</button></p>
+    <p class="small muted">${L('Garde-la précieusement (capture d’écran, note) : elle active Pro sur 3 appareils.', 'Keep it safe (screenshot, note): it activates Pro on 3 devices.')}</p>
+  </div>`;
+}
+
+function brancherCopie(el) {
+  const b = el.querySelector('[data-cle-copier]');
+  if (!b) return;
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(el.querySelector('[data-cle]').textContent); b.textContent = L('✔ Copiée', '✔ Copied'); }
+    catch { b.textContent = L('Appui long sur la clé', 'Long-press the key'); }
+  });
+}
+
+// Retour de paiement (?session_id=… ajouté par le lien de paiement) : la clé est créée par le serveur
+// après contrôle du paiement, puis affichée ici (aucun e-mail).
+export async function recevoirAchat(session) {
+  const dlg = document.createElement('dialog');
+  dlg.className = 'dlg-cle';
+  dlg.setAttribute('data-dlg-achat', '');
+  dlg.innerHTML = `<h2>${L('Merci !', 'Thank you!')}</h2><div data-achat-corps><p>${L('Activation de BlitzRefute Pro…', 'Activating BlitzRefute Pro…')}</p></div>
+    <div class="pro-actions"><button type="button" data-achat-ok>${L('C’est noté', 'Got it')}</button></div>`;
+  document.body.append(dlg);
+  dlg.querySelector('[data-achat-ok]').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('close', () => dlg.remove());
+  try { dlg.showModal(); } catch { dlg.setAttribute('open', ''); }
+  const corps = dlg.querySelector('[data-achat-corps]');
+  const r = await activerAchat(session);
+  if (r.ok) {
+    corps.innerHTML = `<p class="ok-text">✔ ${L('BlitzRefute Pro est actif sur cet appareil.', 'BlitzRefute Pro is active on this device.')}</p>${cleHtml(r.cle)}`;
+    brancherCopie(corps);
+    renderPlan();
+    history.replaceState(null, '', location.pathname + location.hash); // plus de session dans l'adresse
+  } else {
+    // L'adresse garde la session : « Réessayer » (rechargement) redemande la même clé, sans double achat.
+    corps.innerHTML = `<p class="error-text">${esc(r.message)}</p>${r.cle ? cleHtml(r.cle) : ''}
+      <p class="small">${L('Si ton paiement est passé, réessaie dans un instant ; sinon écris-nous', 'If your payment went through, try again in a moment; otherwise write to us')}${SUPPORT_EMAIL ? ` (${esc(SUPPORT_EMAIL)})` : ''}.</p>
+      <p><button type="button" data-achat-reessayer>${L('Réessayer', 'Try again')}</button></p>`;
+    brancherCopie(corps);
+    corps.querySelector('[data-achat-reessayer]').addEventListener('click', () => location.reload());
+  }
 }
 
 // « Préviens-moi à l'ouverture » : e-mail préparé vers l'adresse de support (aucun serveur, aucune liste).
@@ -229,8 +290,8 @@ export function bindPaywall() {
   dlg.querySelector('[data-pro-form]').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const msg = dlg.querySelector('[data-pro-msg]');
-    const ok = await unlockWithCode(dlg.querySelector('[data-pro-code]').value);
-    msg.textContent = ok ? L('✔ BlitzRefute Pro est activé sur cet appareil.', '✔ BlitzRefute Pro is active on this device.') : L('Code non reconnu.', 'Code not recognised.');
+    const { ok, message } = await unlockWithCode(dlg.querySelector('[data-pro-code]').value);
+    msg.textContent = ok ? L('✔ BlitzRefute Pro est activé sur cet appareil.', '✔ BlitzRefute Pro is active on this device.') : message;
     msg.className = ok ? 'small ok-text' : 'small error-text';
     if (ok) setTimeout(() => dlg.close(), 900);
   });

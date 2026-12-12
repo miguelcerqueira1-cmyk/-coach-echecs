@@ -26,6 +26,7 @@ import { langue, pl } from './i18n.js';
 import { nomFr } from './lesson-core.js';
 import { texteSimple } from './lexique.js';
 import { plateauHtml, finDeLigne } from './vitrine-core.js';
+import { chargerRepertoire } from './repertoire-data.js';
 
 // Phrases en français ou en anglais selon la langue de l'interface.
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -172,7 +173,7 @@ export class RepertoirePage {
       this.el.innerHTML = `<p class="state pad"><span class="spinner"></span> ${L('Chargement du répertoire…', 'Loading the repertoire…')}</p>`;
       try {
         // Seulement les ouvertures choisies (Mon répertoire).
-        this.data = filtrerData(await (await fetch('./data/repertoire.json', { cache: 'no-cache' })).json());
+        this.data = filtrerData(await chargerRepertoire());
       } catch {
         this.el.innerHTML = `<p class="errbox pad">${L('Impossible de charger le répertoire (data/repertoire.json).', 'Could not load the repertoire (data/repertoire.json).')}</p>`;
         return;
@@ -549,10 +550,10 @@ export class RepertoirePage {
   // Ce que contient une fiche verrouillée, sans en dévoiler la solution (aperçu avant achat).
   teaser(e) {
     const t = [
-      e.piege && L('🪤 Un piège à connaître', '🪤 A trap to know'),
-      e.punition && L('⚔ Une punition vérifiée par Stockfish', '⚔ A Stockfish-verified punishment'),
+      (e.piege || e.aPiege) && L('🪤 Un piège à connaître', '🪤 A trap to know'),
+      (e.punition || e.aPunition) && L('⚔ Une punition vérifiée par Stockfish', '⚔ A Stockfish-verified punishment'),
       L('📖 Leçon pas à pas', '📖 Step-by-step lesson'),
-      e.video && L('🎬 Vidéo', '🎬 Video'),
+      (e.video || e.aVideo) && L('🎬 Vidéo', '🎬 Video'),
       e.freq && L(`📊 ${e.freq.n} ${pl(e.freq.n, 'partie', 'parties')} du top`, `📊 ${e.freq.n} top ${pl(e.freq.n, 'game', 'games')}`),
     ].filter(Boolean);
     return `<div class="locked-teaser">${t.map((x) => `<span class="badge">${esc(x)}</span>`).join('')}</div>`;
@@ -705,9 +706,9 @@ export class RepertoirePage {
 
   trashHtml(list) {
     const reps = this.data.repertoires;
-    const punitions = list.filter((e) => e.punition);
-    const loufoques = list.filter((e) => !e.punition && e.badge === 'loufoque');
-    const pieges = list.filter((e) => e.piege);
+    const punitions = list.filter((e) => e.punition || e.aPunition);
+    const loufoques = list.filter((e) => !e.punition && !e.aPunition && e.badge === 'loufoque');
+    const pieges = list.filter((e) => e.piege || e.aPiege);
     const lockedCard = (e) => `<article class="card trash-card locked-card">
         <div class="trash-top"><span class="badge">${esc(reps[e.rep].titre)}</span> <span class="badge eco">${esc(e.eco)}</span> <span class="lock-badge">🔒 Pro</span></div>
         <h3>${esc(e.nom)}</h3>
@@ -715,7 +716,7 @@ export class RepertoirePage {
         <button type="button" class="primary small-btn" data-unlock="${L(`La réfutation « ${esc(e.nom)} »`, `The refutation “${esc(e.nom)}”`)}">${L('Débloquer avec Pro', 'Unlock with Pro')}</button>
       </article>`;
     const card = (e, kind) => {
-      if (!canOpenFiche(e.id)) return lockedCard(e);
+      if (!canOpenFiche(e.id) || !e[kind]) return lockedCard(e);
       const c = e[kind];
       const v = e.verification?.[kind];
       const color = reps[e.rep].couleur;

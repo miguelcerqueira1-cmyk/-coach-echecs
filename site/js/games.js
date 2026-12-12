@@ -31,6 +31,7 @@ const dec = (x) => (langue() === 'en' ? x : x.replace('.', ','));
 const siteTxt = (site) => L(site, { 'PGN collé': 'Pasted PGN', 'Échiquier': 'Board' }[site] || site);
 import { resumePartie, pointsFaibles, besoinsDe } from './faiblesses-core.js';
 import { normaliserProfil, PROFIL_HISTORIQUE, BESOINS } from './routine-core.js';
+import { chargerRepertoire } from './repertoire-data.js';
 const PREFS = 'coach-echecs:mes-parties';
 const CACHE = 'coach-echecs:analyses-v1';
 // Parties collées (PGN) : gardées sur l'appareil (les parties Lichess / Chess.com se rechargent avec le pseudo).
@@ -67,7 +68,7 @@ export class GamesPage {
 
   async show() {
     if (!this.data) {
-      try { this.data = localiserData(await (await fetch('./data/repertoire.json', { cache: 'no-cache' })).json()); } catch { this.data = { entries: [] }; }
+      try { this.data = localiserData(await chargerRepertoire()); } catch { this.data = { entries: [] }; }
     }
     if (!this.collesVues) {
       this.collesVues = true;

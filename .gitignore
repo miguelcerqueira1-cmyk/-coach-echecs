@@ -14,3 +14,4 @@ site/data/joueurs.json
 # Copies de travail temporaires des agents
 .claude/worktrees/
 dist-gh/
+worker/src/pro-content.json

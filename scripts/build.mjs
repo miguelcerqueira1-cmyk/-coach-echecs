@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { genererPages, DOSSIERS } from './pages-publiques.mjs';
+import { separer } from './pro-content.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -27,6 +28,20 @@ const config = {
   builtAt: new Date().toISOString(),
 };
 writeFileSync(join(dist, 'config.json'), JSON.stringify(config, null, 2) + '\n');
+// Verrou Pro : le site publié ne contient que les fiches gratuites complètes et un aperçu des autres
+// (scripts/pro-content.mjs) ; le contenu Pro est servi par le Worker contre une licence. Les sources
+// des fiches (data/repertoires/<id>.js, en/, data/repertoire.js) ne sont pas publiées (meta.js reste).
+// FULL_CONTENT=1 : répertoire complet (tests e2e).
+if (process.env.FULL_CONTENT !== '1') {
+  const complet = JSON.parse(readFileSync(join(dist, 'data/repertoire.json'), 'utf8'));
+  const { publicData, proData } = separer(complet);
+  writeFileSync(join(dist, 'data/repertoire.json'), JSON.stringify(publicData));
+  rmSync(join(dist, 'data/repertoire.js'), { force: true });
+  rmSync(join(dist, 'data/repertoires/en'), { recursive: true, force: true });
+  for (const f of readdirSync(join(dist, 'data/repertoires'))) if (f !== 'meta.js') rmSync(join(dist, 'data/repertoires', f), { force: true });
+  console.log(`build: verrou Pro, ${Object.keys(proData.fiches).length} fiches réservées (version ${proData.version})`);
+}
+
 // Pages publiques par ouverture (référencement) + sitemap.xml + robots.txt, sur https://blitzrefute.com
 // (rebranchées le 2026-12-12 après le déménagement ; PAGES_PUBLIQUES=0 pour les couper).
 if (process.env.PAGES_PUBLIQUES !== '0') {

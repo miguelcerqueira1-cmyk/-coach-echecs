@@ -14,6 +14,7 @@ import { lire as lireRappels, ecrire as ecrireRappels, capacite, heureValide } f
 import { environnement, activerNotifications, synchroniser as synchroniserRappels } from './rappels.js';
 import { langue, pl } from './i18n.js';
 import { progresHtml } from './progres.js';
+import { chargerRepertoire } from './repertoire-data.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -37,7 +38,7 @@ export class ProgressionPage {
   show() {
     if (!this.data) {
       // Maîtrise par ouverture (même calcul que l'Entraînement) : répertoire des ouvertures choisies.
-      fetch('./data/repertoire.json', { cache: 'no-cache' }).then((r) => r.json()).then((j) => { this.data = filtrerData(j); this.render(); }).catch(() => {});
+      chargerRepertoire().then((j) => { this.data = filtrerData(j); this.render(); }).catch(() => {});
     }
     const { lichess, chesscom } = this.pseudos();
     if (lichess && this.lichess?.pseudo !== lichess) this.chargerLichess(lichess);

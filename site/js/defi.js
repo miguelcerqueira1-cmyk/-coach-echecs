@@ -10,6 +10,7 @@ import { sanFr } from './analysis.js';
 import { lireLien, defiDe, verdict, numerote } from './defi-core.js';
 import { partager, lienDuDefi, texteDuDefi, afficherResultat } from './partage.js';
 import { langue } from './i18n.js';
+import { chargerRepertoire } from './repertoire-data.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -27,7 +28,7 @@ export class DefiPage {
     const l = lireLien(location.hash);
     if (!this.data) {
       this.el.innerHTML = `<div class="defi"><p class="state small"><span class="spinner"></span> ${L('Chargement du défi…', 'Loading the challenge…')}</p></div>`;
-      try { this.data = localiserData(await (await fetch('./data/repertoire.json', { cache: 'no-cache' })).json()); } catch { this.data = { entries: [] }; }
+      try { this.data = localiserData(await chargerRepertoire()); } catch { this.data = { entries: [] }; }
     }
     const e = l && this.data.entries.find((x) => x.id === l.id);
     this.d = e ? defiDe(e, l.genre) : null;

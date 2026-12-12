@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "check": "wrangler deploy --dry-run --outdir .wrangler/dry",
+    "pretest": "node ../scripts/pro-content.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { writeFileSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,11 +25,27 @@ const payload = {
   engine: { bestMove: { san: 'e4' }, principalVariationSan: ['e4', 'c5'] },
 };
 
+// Sessions Stripe Checkout simulées (paiement réussi, pas encore payé, autre produit).
+const SESSIONS = {
+  cs_test_payee00000001: { id: 'cs_test_payee00000001', status: 'complete', payment_status: 'paid', payment_link: 'plink_bon', customer_details: { email: 'Acheteur@Exemple.fr' } },
+  cs_test_attente000001: { id: 'cs_test_attente000001', status: 'open', payment_status: 'unpaid', payment_link: 'plink_bon' },
+  cs_test_autrelien0001: { id: 'cs_test_autrelien0001', status: 'complete', payment_status: 'paid', payment_link: 'plink_autre' },
+};
+const ADMIN = 'code-admin-de-test';
+
 before(async () => {
   mock = createServer((req, res) => {
     let body = '';
     req.on('data', (c) => { body += c; });
     req.on('end', () => {
+      const stripe = req.url.match(/^\/v1\/checkout\/sessions\/([^?]+)/);
+      if (stripe) {
+        received.push({ url: req.url, headers: req.headers, stripe: true });
+        const s = SESSIONS[decodeURIComponent(stripe[1])];
+        res.writeHead(s ? 200 : 404, { 'content-type': 'application/json' });
+        res.end(JSON.stringify(s || { error: { message: 'No such checkout.session' } }));
+        return;
+      }
       if (req.url.startsWith('/lichess')) {
         received.push({ url: req.url, headers: req.headers, explorer: true });
         res.writeHead(200, { 'content-type': 'application/json' });
@@ -44,9 +61,11 @@ before(async () => {
       }));
     });
   }).listen(MOCK);
-  writeFileSync(join(dir, '.dev.vars'), `ACCESS_CODE=${CODE}\nANTHROPIC_API_KEY=sk-test-factice\nLICHESS_TOKEN=lip_relais\n`);
+  writeFileSync(join(dir, '.dev.vars'), `ACCESS_CODE=${CODE}\nANTHROPIC_API_KEY=sk-test-factice\nLICHESS_TOKEN=lip_relais\nSTRIPE_SECRET_KEY=sk_test_factice\n`);
+  const adminHash = createHash('sha256').update(ADMIN).digest('hex');
   wrangler = spawn(join(dir, 'node_modules/.bin/wrangler'), ['dev', '--show-interactive-dev-session=false', '--port', String(PORT), '--ip', '127.0.0.1',
     '--var', `ANTHROPIC_BASE_URL:http://127.0.0.1:${MOCK}`, '--var', `EXPLORER_URL:http://127.0.0.1:${MOCK}/lichess`, '--var', 'PER_MINUTE_LIMIT:3', '--var', `ALLOWED_ORIGINS:${ORIGIN}`,
+    '--var', `STRIPE_API:http://127.0.0.1:${MOCK}`, '--var', 'STRIPE_PAYMENT_LINK:plink_bon', '--var', `ADMIN_HASHES:${adminHash}`, '--var', 'LICENCE_ESSAIS_PAR_HEURE:200',
     '--persist-to', join(dir, '.wrangler/test-state')], { cwd: dir, stdio: 'pipe', detached: true });
   let log = '';
   wrangler.stdout.on('data', (d) => { log += d; });
@@ -181,4 +200,63 @@ test('statistiques de visite : page comptée, page inconnue refusée, totaux par
   assert.ok(aujourdhui.pages.entrainement >= 1);
   const autre = await fetch(BASE + '/v1/vues', { headers: { origin: 'https://exemple.com' } });
   assert.equal(autre.status, 403);
+});
+
+const post = (path, body) => fetch(BASE + path, { method: 'POST', headers: { origin: ORIGIN, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+const contenuPro = (jeton) => fetch(BASE + '/v1/pro-content', { headers: { origin: ORIGIN, ...(jeton ? { authorization: 'Licence ' + jeton } : {}) } });
+
+test('verrou Pro : achat Stripe → clé affichée, même clé si la page est rechargée, contenu Pro avec le jeton', async () => {
+  assert.equal((await contenuPro()).status, 401);
+  assert.equal((await contenuPro('faux.jeton')).status, 401);
+  let r = await post('/v1/licence/achat', { session: 'cs_test_attente000001', appareil: 'appareil-tel-1' });
+  assert.equal(r.status, 402);
+  r = await post('/v1/licence/achat', { session: 'cs_test_autrelien0001', appareil: 'appareil-tel-1' });
+  assert.equal(r.status, 403);
+  r = await post('/v1/licence/achat', { session: 'cs_test_inconnue00001', appareil: 'appareil-tel-1' });
+  assert.equal(r.status, 404);
+  assert.equal((await post('/v1/licence/achat', { session: 'pas-une-session', appareil: 'appareil-tel-1' })).status, 400);
+  r = await post('/v1/licence/achat', { session: 'cs_test_payee00000001', appareil: 'appareil-tel-1' });
+  assert.equal(r.status, 200);
+  const a = await r.json();
+  assert.match(a.cle, /^BR-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+  // Page rechargée : même clé, pas un 2e appareil.
+  const b = await (await post('/v1/licence/achat', { session: 'cs_test_payee00000001', appareil: 'appareil-tel-1' })).json();
+  assert.equal(b.cle, a.cle);
+  r = await contenuPro(a.jeton);
+  assert.equal(r.status, 200);
+  const c = await r.json();
+  assert.ok(Object.keys(c.fiches).length > 100);
+  assert.ok(Object.values(c.fiches).some((f) => f.plan));
+  // Jeton modifié : refusé.
+  const [corps, sig] = a.jeton.split('.');
+  assert.equal((await contenuPro(`${corps}x.${sig}`)).status, 401);
+});
+
+test('verrou Pro : clé sur 3 appareils au plus, saisie tolérante, clé inconnue, administratrice', async () => {
+  const { cle } = await (await post('/v1/licence/achat', { session: 'cs_test_payee00000001', appareil: 'appareil-tel-1' })).json();
+  const brouillee = cle.toLowerCase().replace(/-/g, ' ');
+  for (const app of ['appareil-pc-02', 'appareil-tab-03']) assert.equal((await post('/v1/licence/activer', { cle: brouillee, appareil: app })).status, 200);
+  let r = await post('/v1/licence/activer', { cle, appareil: 'appareil-ami-04' });
+  assert.equal(r.status, 403);
+  assert.match((await r.json()).error, /3 appareils/);
+  assert.equal((await post('/v1/licence/activer', { cle, appareil: 'appareil-pc-02' })).status, 200); // déjà activé
+  assert.equal((await post('/v1/licence/activer', { cle: 'BR-AAAA-BBBB-CCCC-DDDD', appareil: 'appareil-tel-1' })).status, 404);
+  assert.equal((await post('/v1/licence/activer', { cle: 'n’importe quoi', appareil: 'appareil-tel-1' })).status, 400);
+  // Administratrice : mauvais code refusé ; retrouver la clé par e-mail, libérer, révoquer.
+  assert.equal((await post('/v1/licence/admin', { code: 'faux', appareil: 'appareil-admin-1' })).status, 401);
+  r = await post('/v1/licence/admin', { code: ADMIN, appareil: 'appareil-admin-1' });
+  assert.equal(r.status, 200);
+  const moi = await r.json();
+  assert.equal((await contenuPro(moi.jeton)).status, 200);
+  const trouve = await (await post('/v1/licence/admin', { code: ADMIN, appareil: 'appareil-admin-1', action: 'chercher', email: 'acheteur@exemple.fr' })).json();
+  assert.deepEqual(trouve.cles.map((x) => x.cle), [cle]);
+  await post('/v1/licence/admin', { code: ADMIN, appareil: 'appareil-admin-1', action: 'liberer', cle });
+  assert.equal((await post('/v1/licence/activer', { cle, appareil: 'appareil-ami-04' })).status, 200);
+  const { jeton } = await (await post('/v1/licence/activer', { cle, appareil: 'appareil-ami-04' })).json();
+  assert.equal((await contenuPro(jeton)).status, 200);
+  await post('/v1/licence/admin', { code: ADMIN, appareil: 'appareil-admin-1', action: 'revoquer', cle });
+  assert.equal((await contenuPro(jeton)).status, 401);
+  assert.equal((await post('/v1/licence/activer', { cle, appareil: 'appareil-ami-04' })).status, 403);
+  const cadeau = await (await post('/v1/licence/admin', { code: ADMIN, appareil: 'appareil-admin-1', action: 'creer' })).json();
+  assert.equal((await post('/v1/licence/activer', { cle: cadeau.cle, appareil: 'appareil-ami-05' })).status, 200);
 });

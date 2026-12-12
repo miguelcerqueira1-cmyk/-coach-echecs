@@ -176,7 +176,7 @@ export function dashboard(data, revision, p, now = Date.now()) {
     const color = data.repertoires[e.rep].couleur;
     const m = mastery(e, color, revision[e.rep] || {}, p, now);
     const sorties = p.sorties.filter((x) => x.ficheId === e.id && x.kind !== 'punition').length;
-    return { id: e.id, rep: e.rep, nom: e.nom, eco: e.eco, badge: e.badge, punition: !!e.punition, sorties, cours: !!(p.cours || {})[e.id], ...m };
+    return { id: e.id, rep: e.rep, nom: e.nom, eco: e.eco, badge: e.badge, punition: !!(e.punition || e.aPunition), sorties, cours: !!(p.cours || {})[e.id], ...m };
   });
   const byRep = {};
   for (const rep of Object.keys(data.repertoires)) {

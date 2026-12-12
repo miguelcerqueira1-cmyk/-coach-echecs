@@ -1,6 +1,7 @@
 // Contrôleur principal. Principe : l'état de partie (game.js) est la source de vérité ;
 // Stockfish calcule ; chess.js valide ; Claude explique les résultats calculés.
-import { bindPaywall, renderPlan, openPaywall, setPaymentUrl, setSupportEmail, sha256Hex, afficherBoutique } from './pro.js';
+import { bindPaywall, renderPlan, openPaywall, setPaymentUrl, setSupportEmail, sha256Hex, afficherBoutique, recevoirAchat } from './pro.js';
+import { setLicenceApi } from './licence.js';
 import { initChoix, choisis, resume } from './mon-repertoire.js';
 import { MaisonPage } from './maison.js';
 import { DecouvrirPage } from './decouvrir.js';
@@ -172,6 +173,7 @@ async function init() {
     const cfg = await (await fetch('./config.json', { cache: 'no-cache' })).json();
     state.config = { ...state.config, ...cfg };
   } catch { /* pas de config publiée : pas d'API Claude */ }
+  setLicenceApi(state.config.apiUrl);
   // Arrivée depuis l'ancienne adresse avec ses données (#/demenagement/<code>) : import, puis rechargement.
   const dem = location.hash.match(/^#\/demenagement\/([0-9A-Za-z-]+)$/);
   if (dem) {
@@ -191,6 +193,9 @@ async function init() {
   setSupportEmail(state.config.supportEmail);
   bindPaywall();
   renderPlan();
+  // Retour du paiement Pro (lien de paiement → https://blitzrefute.com/?session_id=…) : clé affichée.
+  const sessionAchat = new URLSearchParams(location.search).get('session_id');
+  if (/^cs_[A-Za-z0-9_]{8,200}$/.test(sessionAchat || '')) recevoirAchat(sessionAchat);
   $('btn-pro').addEventListener('click', () => { location.hash = '#/boutique'; });
   $('btn-aide').addEventListener('click', () => window.dispatchEvent(new CustomEvent('ouvrir-aide')));
   // « Voir plus » du conseil : le choix (ouvert / fermé) suit d'un conseil à l'autre.

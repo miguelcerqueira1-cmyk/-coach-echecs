@@ -2163,6 +2163,11 @@ body[data-page="maison"]:has(.maison.vitrine) { background: var(--feuille); } /*
 .bq-compare { overflow-x: auto; }
 .bq-compare .pro-compare { width: 100%; }
 .bq-actif { font-weight: 600; margin: 0 0 8px; }
+.bq-cle { background: var(--surface-2); border-radius: 4px 14px 14px 4px; border-left: 3px solid var(--accent); padding: 10px 12px; margin: 0 0 14px; }
+.bq-cle p { margin: 4px 0; }
+.bq-cle-txt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bq-cle-txt code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 1.05rem; letter-spacing: .03em; user-select: all; overflow-wrap: anywhere; }
+.dlg-cle { max-width: min(460px, calc(100vw - 32px)); }
 .bq-pied { margin-top: 18px; }
 @media (min-width: 721px) { .boutique { padding-top: 28px; } .bq-haut { border-radius: 6px 22px 0 0; padding: 32px 32px 52px; } .bq-feuille { padding: 28px 32px 12px; border-radius: 22px; } }
 .maison.vitrine .vt-final .vt-essai { flex-basis: 100%; color: #CFDCCB; font-size: .9rem; }

@@ -84,6 +84,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          FULL_CONTENT: '1' # répertoire complet (tests des fiches Pro sans serveur de licences)
       - name: Tests de bout en bout
         run: npx playwright test
         env:
@@ -141,6 +143,9 @@ jobs:
       - run: npm ci
         if: steps.secrets.outputs.ok == 'true'
         working-directory: worker
+      - name: Contenu Pro servi par le Worker (worker/src/pro-content.json, généré)
+        if: steps.secrets.outputs.ok == 'true'
+        run: npm ci && node scripts/pro-content.mjs # npm ci : chess.js + site/data/repertoire.json
       - name: Déployer le Worker, puis ses secrets
         id: deploy
         if: steps.secrets.outputs.ok == 'true'

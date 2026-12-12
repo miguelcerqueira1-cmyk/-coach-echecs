@@ -17,6 +17,7 @@ import { ecrireNiveau } from './niveaux-core.js';
 import { lire as lireProblemes, ecrire as ecrireProblemes, partirDe } from './problemes-core.js';
 import { pourDebutant, lire as lireParcours, ecrire as ecrireParcours } from './parcours-core.js';
 import { charger as chargerRoutine, enregistrer as enregistrerRoutine, profilDe, normaliserProfil, OBJECTIFS, BESOINS, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES } from './routine-core.js';
+import { chargerRepertoire } from './repertoire-data.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -111,7 +112,7 @@ export class ChoixPage {
     this.render();
     if (this.counts) return;
     try {
-      const data = localiserData(await (await fetch('./data/repertoire.json', { cache: 'no-cache' })).json());
+      const data = localiserData(await chargerRepertoire());
       this.counts = {};
       for (const e of data.entries) this.counts[e.rep] = (this.counts[e.rep] || 0) + 1;
     } catch { this.counts = {}; }
