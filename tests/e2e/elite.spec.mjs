@@ -34,12 +34,12 @@ async function setup(page, { elite = 'ok', live = null, calls = [], index = 'liv
   await page.route(JOUEURS_LIVE_URL, (r) => (index === 'live'
     ? r.fulfill({ headers: CORS, contentType: 'application/json', body: joueurs })
     : r.fulfill({ status: 404, headers: CORS, body: '404: Not Found' })));
-  await page.route('**/data/joueurs.json', (r) => r.fulfill({ status: 404, body: 'absent' }));
+  await page.route((u) => u.pathname.endsWith('/data/joueurs.json') && u.href !== JOUEURS_LIVE_URL, (r) => r.fulfill({ status: 404, body: 'absent' }));
   await page.route(ELITE_LIVE_URL, (r) => {
     calls.push('live');
     return live ? r.fulfill({ headers: CORS, contentType: 'application/json', body: live }) : r.fulfill({ status: 404, headers: CORS, body: '404: Not Found' });
   });
-  await page.route('**/data/elite.json', (r) => {
+  await page.route((u) => u.pathname.endsWith('/data/elite.json') && u.href !== ELITE_LIVE_URL, (r) => {
     calls.push('site');
     return elite === 'ok' ? r.fulfill({ contentType: 'application/json', body: dataset }) : r.fulfill({ status: 404, body: 'absent' });
   });
