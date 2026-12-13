@@ -94,7 +94,17 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   (`CLASSIQUES` dans choix.js, choix éditorial : pas de statistique club disponible hors ligne) + « Voir toutes » ;
   leçon simple : « Ta mission » + lien leçon détaillée au-dessus de l'échiquier, masquée après le 1er coup ; pied de page
   légal seulement sur Accueil, Profil et pages légales ; titres de leçon sur 2 lignes, bulles plus petites, réglage
-  « Mode d'aide » raccourci, pas de cadre bleu sur le titre des fenêtres. À demander : quel piège elle ne comprenait pas.
+  « Mode d'aide » raccourci, pas de cadre bleu sur le titre des fenêtres.
+- **Pièges / punitions vérifiés « jusqu'au gain » (13 déc.)** — règle voulue par l'utilisatrice : une ligne rouge/verte doit
+  aller jusqu'à ce qu'on VOIE le gain (pièce prise ou mat), sinon elle n'a pas d'intérêt. Contrôle : matériel en fin de
+  ligne (chess.js) + suite Stockfish. Cambridge Springs (gd-orthodoxe, gdrn-cambridge) prolongé jusqu'à 10.Fxc4 Dxg5 ;
+  16 lignes prolongées de 1 à 4 coups (letton, Petrov, arche de Noé, Df3 du GDA…) ; 9 punitions faibles (< +1,5,
+  seulement « avance de développement ») remplacées par une erreur naturelle qui perd une pièce (vérifiées prof. 18) :
+  gd-gda-central (…De7 ? Dxb7), gd-marshall (…Ff5 ? exf5), gd-fg4 (2…Fg4 ? 3.Db3 Cc6 4.cxd5 Cxd4 5.Da4+ : la
+  punition attendue de 2…Fg4 est donc Db3), ita-deux-cavaliers-cg5 (4…d6 ? Cxf7), ita-df6 (…d6 ? Cxc7+), lon-d6
+  (…Fd6 ? Fxg7), ck-fd3 (5.Cf3 ? Cxe4), ck-gambit-f3 (7.Ce5 ? Fxd1), ck-cg5-ce6 (jusqu'à …fxe6 ?? Fg6#) ; gd-echange et
+  gd-polonaise : punition retirée (aucune erreur naturelle trouvée ; gd-echange garde le piège de l'Éléphant). Restent
+  ≈ 35 lignes à gros avantage sans gain de pièce immédiat (roi au centre, attaque) dont le texte explique pourquoi.
 - **Vidéos de pièges pour Instagram / TikTok (13 déc., à améliorer « au max » avec elle)** — `scripts/videos-pieges.mjs`
   (Playwright + ffmpeg, MP4 1080 × 1920, 30 i/s) rejoue la ligne `piege` d'une fiche vérifiée (chess.js contrôle le mat),
   titre en haut, coup fautif en rouge + phrase, « Échec et mat ! », écran final logo + blitzrefute.com. 4 faites (mat étouffé

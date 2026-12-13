@@ -144,7 +144,7 @@ export default {
     cases: 'e5 (controlled by the f4 bishop), d4, h2',
     echanger: 'The queens if Black plays …e5 too early',
     conserver: 'The f4 bishop, which restrains …e5',
-    punition: '…e5 straight away drops a pawn: after the queen trade, the f4 bishop takes e5 and Black can no longer castle.',
+    punition: '…e5 straight away drops a pawn: after the queen trade, the f4 bishop takes e5. And if …Bd6? to chase the bishop, Bxg7! takes the g7 pawn and attacks the h8 rook: Black loses the rook.',
   },
   'lon-c6': {
     famille: 'Against 1…c6',

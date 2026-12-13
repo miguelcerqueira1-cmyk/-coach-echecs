@@ -44,12 +44,12 @@ test('sortie du répertoire par le joueur, avec la fiche attendue', () => {
   assert.deepEqual(d.expected, ['c4']);
 });
 
-test('erreur adverse connue non punie (2…Fg4 ? 3.Db3 au lieu de cxd5)', () => {
-  const d = repertoireDeviation(game(['d4', 'd5', 'c4', 'Bg4', 'Qb3'], 'w'), data.entries);
+test('erreur adverse connue non punie (2…Fg4 ? 3.cxd5 au lieu de Db3)', () => {
+  const d = repertoireDeviation(game(['d4', 'd5', 'c4', 'Bg4', 'cxd5'], 'w'), data.entries);
   assert.equal(d.who, 'adversaire-erreur');
   assert.equal(d.err.id, 'gd-fg4');
   assert.equal(d.punished, false);
-  assert.deepEqual(d.expected, ['cxd5']);
+  assert.deepEqual(d.expected, ['Qb3']);
 });
 
 test('Caro-Kann : 1…e5 contre 1.e4 est une sortie du répertoire ; 1.d4 d5 avec les Noirs relève du GD refusé ; contre 1.c4, hors répertoire (sauf « Contre l’Anglaise »)', () => {
@@ -132,13 +132,13 @@ test('vraies erreurs : position à retravailler (sortie, punition manquée), enr
   const g1 = { ...game(['d4', 'd5', 'Nf3', 'Nf6'], 'w'), id: 'li-a', date: '2026-10-20T10:00:00Z' };
   const p1 = positionARevoir(g1, repertoireDeviation(g1, data.entries));
   assert.deepEqual(p1, { kind: 'sortie', moves: ['d2d4', 'd7d5'], expected: ['c2c4'], played: 'Nf3', ply: 2, color: 'w', texte: null, ficheNom: p1.ficheNom });
-  // Punition manquée : après 2…Fg4 ?, attendu cxd5 (1er coup de la punition vérifiée).
-  const g2 = { ...game(['d4', 'd5', 'c4', 'Bg4', 'Qb3'], 'w'), id: 'li-b', date: '2026-10-21T10:00:00Z' };
+  // Punition manquée : après 2…Fg4 ?, attendu Db3 (1er coup de la punition vérifiée).
+  const g2 = { ...game(['d4', 'd5', 'c4', 'Bg4', 'cxd5'], 'w'), id: 'li-b', date: '2026-10-21T10:00:00Z' };
   const p2 = positionARevoir(g2, repertoireDeviation(g2, data.entries));
   assert.equal(p2.kind, 'punition');
   assert.deepEqual(p2.moves, ['d2d4', 'd7d5', 'c2c4', 'c8g4']);
-  assert.deepEqual(p2.expected, ['c4d5']);
-  assert.equal(p2.played, 'Qb3');
+  assert.deepEqual(p2.expected, ['d1b3']);
+  assert.equal(p2.played, 'cxd5');
   assert.ok(p2.texte);
   // Caro-Kann : 1…e5 → attendu c7c6.
   const g3 = game(['e4', 'e5'], 'b');
@@ -163,10 +163,10 @@ test('vraies erreurs : position à retravailler (sortie, punition manquée), enr
 test('PGN collé : alerte de déviation (erreur adverse connue, sortie de théorie, hors répertoire)', async () => {
   const { alertePgn } = await import('../../site/js/games-core.js');
   const al = (san, color) => { const g = game(san, color); return alertePgn(g, repertoireDeviation(g, data.entries)); };
-  const a1 = al(['d4', 'd5', 'c4', 'Bg4', 'Qb3'], 'w');
+  const a1 = al(['d4', 'd5', 'c4', 'Bg4', 'cxd5'], 'w');
   assert.equal(a1.niveau, 'warn');
   assert.match(a1.texte, /^Au coup 2… Fg4, l’adversaire a joué une déviation connue \(fiche « .+ »\) ! Elle se punit/);
-  assert.deepEqual(a1.ligne.slice(0, 5), ['d4', 'd5', 'c4', 'Bg4', 'cxd5']);
+  assert.deepEqual(a1.ligne.slice(0, 5), ['d4', 'd5', 'c4', 'Bg4', 'Qb3']);
   const a2 = al(['d4', 'd5', 'Nf3'], 'w');
   assert.match(a2.texte, /^Au coup 2\. Cf3, tu sors de la théorie de tes fiches : le coup prévu était c4\./);
   assert.deepEqual(a2.ligne, ['d4', 'd5', 'c4']);

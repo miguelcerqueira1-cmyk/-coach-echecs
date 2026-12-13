@@ -197,21 +197,21 @@ test('Lignes : l’application joue l’adversaire, erreur refusée et expliqué
 test('Drill anti-trash : punition réussie dans le temps, puis ratée avec la solution affichée', async ({ page }) => {
   await setup(page, { prefs: { rep: 'gd', source: 'fiches' } });
   await page.goto('./#/entrainement');
-  await cliquerDash(page, '[data-dash-trash="gd-echange"]');
+  await cliquerDash(page, '[data-dash-trash="gd-orthodoxe"]');
   const log = page.locator('#page-entrainement [data-log]');
   await expect(log).toContainText('L’adversaire joue', { timeout: 10000 });
   await expect(page.locator('#page-entrainement [data-timer]')).toBeVisible();
-  for (const u of ['g5f6', 'd1b3', 'b3b7']) await ours(page, u);
+  for (const u of ['c4b5', 'g1f3']) await ours(page, u);
   await expect(page.locator('#page-entrainement [data-feedback]')).toContainText('+1 point');
   await page.click('[data-continue]');
   await expect(page.locator('.hub-result')).toContainText('1 / 1 punition réussie');
   // Deuxième essai : mauvais coup → solution complète.
-  await cliquerDash(page, '[data-dash-trash="gd-echange"]');
+  await cliquerDash(page, '[data-dash-trash="gd-orthodoxe"]');
   await expect(log).toContainText('L’adversaire joue', { timeout: 10000 });
   await ours(page, 'a2a3');
-  await expect(page.locator('#page-entrainement [data-feedback]')).toContainText('La punition : 7. Fxf6 Fxf6 8. Db3 c6 9. Dxb7');
+  await expect(page.locator('#page-entrainement [data-feedback]')).toContainText('La punition : 7. Fxb5+ Cbd7 8. Cf3');
   const prog = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:progression-v1')));
-  expect(prog.drills['gd-echange']).toMatchObject({ ok: 1, ko: 1 });
+  expect(prog.drills['gd-orthodoxe']).toMatchObject({ ok: 1, ko: 1 });
   expect(prog.jours.length).toBe(1);
 });
 

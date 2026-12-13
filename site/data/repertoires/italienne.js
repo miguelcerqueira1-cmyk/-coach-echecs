@@ -59,9 +59,8 @@ export default [
     plan: '4.Cg5 attaque f7 et force …d5. Après …Ca5, les Blancs gardent le pion de plus mais doivent se regrouper (Fe2, Cf3-e5). Viser une position saine avec un pion de plus ; les Noirs ont de l’activité en compensation.',
     structure: 'Pion de plus pour les Blancs, structure noire c6/e4 avancée et pions doublés à l’aile Dame après …bxc6.',
     punition: {
-      ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5? 6. Nxf7 Kxf7 7. Qf3+ Ke6 8. Nc3',
-      texte: 'Reprendre en d5 avec le Cavalier autorise l’attaque « Fried Liver » : Cxf7 ! puis Df3+ chasse le Roi noir au centre, sous le feu des pièces blanches (6.d4 ! est aussi très fort).',
-      minCp: 80,
+      ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d6? 5. Nxf7 Qe7 6. Nxh8',
+      texte: 'Après Cg5, le pion f7 est attaqué deux fois (Cavalier et Fou). …d6 ? ne le défend pas : Cxf7 attaque à la fois la Dame et la Tour h8, et les Blancs prennent la Tour. La bonne réponse est 4…d5 !',
     },
     piege: null,
     cases: 'f7 (cible au 4e coup), e5 (case centrale du Cavalier blanc), a5 (Cavalier noir loin du centre)',
@@ -162,9 +161,8 @@ export default [
     plan: 'La Dame en f6 bloque le Cavalier g8 et devient une cible. Développer avec gain de temps : Cc3 puis Cb5 vise c7 ; ensuite d4 ouvre le centre contre une position noire mal coordonnée.',
     structure: 'Développement noir désordonné, Dame exposée.',
     punition: {
-      ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Qf6? 4. Nc3 Nge7 5. Nb5',
-      texte: 'Cb5 menace Cxc7+ (fourchette Roi/Tour) : les Noirs doivent se défendre maladroitement (…Rd8) et les Blancs ouvrent le centre avec d4 avec un net avantage.',
-      minCp: 120,
+      ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Qf6 4. Nc3 Nge7 5. Nb5 d6? 6. Nxc7+ Kd8 7. Nxa8',
+      texte: 'La Dame en f6 prend la case du Cavalier. Après Cc3 puis Cb5, la menace est Cxc7+, qui attaque le Roi et la Tour a8. …d6 ? l’oublie : Cxc7+ puis Cxa8 gagne la Tour. Il fallait …Rd8.',
     },
     piege: null,
     cases: 'c7 (fourchette), d4 (rupture), d5',

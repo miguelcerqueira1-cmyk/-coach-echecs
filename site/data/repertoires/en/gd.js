@@ -30,7 +30,6 @@ export default {
     cases: 'b5 (lever), c5 (outpost), e5 (Black outpost to watch), c6 (target weakness)',
     echanger: 'Bishop g5 for the knight defending e4/d5; light-squared bishops if Black aims at h3',
     conserver: 'Rooks on b1/c1 for the minority attack, knight on c3 (pressure on d5)',
-    punition: 'The Black bishop leaves c8 and b7 is no longer defended. The exact order matters: first Bxf6 (the knight can no longer defend d5), then Qb3 and Qxb7 wins a pawn.',
     piege: 'Elephant Trap: the Nf6 looks pinned, but Nxd5?? loses a piece: …Nxd5! sacrifices the queen, then …Bb4+ wins White’s queen back.',
   },
   'gd-tarrasch': {
@@ -50,7 +49,7 @@ export default {
     cases: 'e4/d5 (centre), f7 (target of the c4 bishop), b7 (target of Qb3)',
     echanger: 'Light-squared bishop for the Be6 to double the e-pawns',
     conserver: 'e4 pawn (central control), active queen on b3',
-    punition: 'Keeping the c4 pawn with …b5 does not work: a4 then b3 undermine the chain. White wins the pawn back with clearly better development.',
+    punition: 'Qb3 attacks two pawns: e6 and b7. …Qe7? defends e6 but forgets b7: Qxb7 attacks the a8 rook, and Black loses it. …Qd7 was needed, defending both.',
   },
   'gd-gda-classique': {
     famille: 'Queen’s Gambit Accepted',
@@ -144,7 +143,7 @@ export default {
     cases: 'd4/e4 (centre), e5 (push that chases the Nf6)',
     echanger: 'Few exchanges: keep the centre',
     conserver: 'd4/e4 pawns',
-    punition: 'Recapturing with the queen gives away tempi: Nc3 chases it, then Bd2 and e4 give a huge centre.',
+    punition: 'A reflex to avoid: bringing the bishop out to f5 as usual. Here the e4 pawn controls f5: exf5 wins a piece. With a white pawn on e4, the bishop goes to g4 instead.',
   },
   'gd-autrichienne': {
     famille: 'Queen’s Gambit Declined',
@@ -204,7 +203,7 @@ export default {
     cases: 'b7 and d5 (double targets), a8',
     echanger: 'No hurry',
     conserver: 'Queen on b3',
-    punition: 'cxd5 forces the queen to recapture; Nc3 chases it at once and h3 questions the bishop: a clear lead in development.',
+    punition: 'Against Qb3, …Nc6? (to attack d4) does not work: cxd5 attacks the knight, and if it takes on d4, Qa4+! gives check and then takes the d4 knight. Black loses a piece.',
     piege: 'The reflex Qxb7? is a mistake: …Nxd4! threatens …Nc2+ and the d4 pawn; after Qxa8 Qxa8 Black wins a lot of material. After Qb3 Nc6, play cxd5 or e3, not Qxb7.',
   },
   'gd-ragozine': {
@@ -299,6 +298,5 @@ export default {
     cases: 'e4, c3 (knight that chases the e4 bishop)',
     echanger: 'e-pawn for b-pawn',
     conserver: 'Lead in development',
-    punition: 'Pawns are traded but White leads in development (Nf3, O-O, Nc3); the e4 bishop will become a target.',
   },
 };

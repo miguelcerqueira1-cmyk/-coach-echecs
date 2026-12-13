@@ -248,9 +248,8 @@ export default [
     plan: 'Le Fou f4 surveille e5 : …e5 tout de suite perd un pion (voir la punition). Mêmes coups que contre l’Indienne du Roi : e3, Cf3, h3, Fe2, c3 et O-O, puis Cbd2 et e4 au bon moment.',
     structure: 'Centre blanc d4 soutenu par c3 et e3 ; les Noirs visent …e5 ou …c5.',
     punition: {
-      ligne: '1. d4 d6 2. Bf4 e5? 3. dxe5 dxe5 4. Qxd8+ Kxd8 5. Bxe5',
-      texte: '…e5 tout de suite laisse un pion : après les échanges de Dames, le Fou f4 prend e5 et les Noirs ne peuvent plus roquer.',
-      minCp: 120,
+      ligne: '1. d4 d6 2. Bf4 e5 3. dxe5 dxe5 4. Qxd8+ Kxd8 5. Bxe5 Bd6? 6. Bxg7 f6 7. Bxh8',
+      texte: '…e5 tout de suite perd un pion : après l’échange des Dames, le Fou f4 prend e5. Et si …Fd6 ? pour chasser le Fou, Fxg7 ! prend le pion g7 et attaque la Tour h8 : les Noirs perdent la Tour.',
     },
     piege: null,
     cases: 'e5 (contrôlée par le Fou f4), d4, h2',

@@ -45,11 +45,7 @@ export default [
     ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 c6 6. e3 Be7 7. Bd3 O-O 8. Qc2 Nbd7 9. Nf3 Re8 10. O-O Nf8 11. Rab1',
     plan: 'Attaque de minorité : Tab1, b4-b5 et bxc6 pour laisser aux Noirs un pion c6 faible (ou d5 isolé). Garder les pièces, occuper c5, puis presser c6 sur la colonne c. Alternative : Cge2, f3 et e4 avec roque opposé.',
     structure: 'Structure Karlsbad : Blancs a2-b2-d4-e3 contre Noirs a7-b7-c6-d5. Faiblesse visée : c6 après b5.',
-    punition: {
-      ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 Be7 6. e3 Bf5? 7. Bxf6 Bxf6 8. Qb3 c6 9. Qxb7',
-      texte: 'Le Fou noir quitte c8 et b7 n’est plus défendu. L’ordre exact compte : d’abord Fxf6 (le Cavalier ne pourra plus défendre d5), puis Db3 et Dxb7 gagne un pion.',
-      minCp: 70,
-    },
+    punition: null,
     piege: {
       ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 Nbd7 6. Nxd5? Nxd5 7. Bxd8 Bb4+ 8. Qd2 Bxd2+ 9. Kxd2 Kxd8',
       texte: 'Piège de l’Éléphant : le Cf6 semble cloué, mais Cxd5 ?? perd une pièce : …Cxd5 ! sacrifie la Dame, puis …Fb4+ récupère la Dame blanche.',
@@ -88,9 +84,8 @@ export default [
     plan: 'Occuper immédiatement le centre avec e4, récupérer c4 avec gain de temps, roquer vite. Après …Fe6 Fxe6 fxe6, Db3 attaque b7 et e6 : jeu rapide contre le roi noir et les pions doublés.',
     structure: 'Centre e4 contre e5 ou pion d4 noir avancé ; pions e doublés noirs après Fxe6.',
     punition: {
-      ligne: '1. d4 d5 2. c4 dxc4 3. e4 b5? 4. a4 c6 5. axb5 cxb5 6. b3 cxb3 7. Bxb5+ Bd7 8. Qxb3',
-      texte: 'Garder le pion c4 avec …b5 ne marche pas : a4 puis b3 sapent la chaîne. Les Blancs récupèrent le pion avec un développement nettement supérieur.',
-      minCp: 80,
+      ligne: '1. d4 d5 2. c4 dxc4 3. e4 e5 4. Nf3 exd4 5. Bxc4 Nc6 6. O-O Be6 7. Bxe6 fxe6 8. Qb3 Qe7? 9. Qxb7 Kd7 10. Qxa8',
+      texte: 'Db3 attaque deux pions : e6 et b7. …De7 ? défend e6 mais oublie b7 : Dxb7 attaque la Tour a8, et les Noirs la perdent. Il fallait …Dd7, qui défend les deux.',
     },
     piege: null,
     cases: 'e4/d5 (centre), f7 (cible du Fou c4), b7 (cible de Db3)',
@@ -263,9 +258,8 @@ export default [
     plan: 'Prendre en d5 et chasser le Cavalier avec e4 : centre idéal d4/e4, développement rapide (Cc3, Fd3, Cf3).',
     structure: 'Grand centre blanc d4/e4 sans contrepartie noire.',
     punition: {
-      ligne: '1. d4 d5 2. c4 Nf6 3. cxd5 Qxd5? 4. Nc3 Qa5 5. Bd2 c6 6. e4',
-      texte: 'Reprendre avec la Dame offre des temps : Cc3 la chasse, puis Fd2 et e4 donnent un centre énorme.',
-      minCp: 80,
+      ligne: '1. d4 d5 2. c4 Nf6 3. cxd5 Nxd5 4. e4 Nf6 5. Nc3 Bf5? 6. exf5',
+      texte: 'Réflexe à éviter : sortir le Fou en f5 comme d’habitude. Ici, le pion e4 contrôle la case f5 : exf5 gagne une pièce. Avec un pion blanc en e4, le Fou se développe plutôt en g4.',
     },
     piege: null,
     cases: 'd4/e4 (centre), e5 (poussée qui chasse le Cf6)',
@@ -374,8 +368,8 @@ export default [
     plan: 'Le plus simple selon le moteur : cxd5 puis Cc3 avec gain de temps sur la Dame noire. Db3 est tentant (b7 et d5 attaqués) mais exige du calcul : la contre-attaque …Cc6 vise d4.',
     structure: 'Centre d4 contre une Dame noire exposée en d5/a5.',
     punition: {
-      ligne: '1. d4 d5 2. c4 Bg4? 3. cxd5 Qxd5 4. Nc3 Qa5 5. h3 Bh5',
-      texte: 'cxd5 oblige la Dame à reprendre ; Cc3 la chasse aussitôt et h3 interroge le Fou : avance de développement nette.',
+      ligne: '1. d4 d5 2. c4 Bg4? 3. Qb3 Nc6 4. cxd5 Nxd4 5. Qa4+ c6 6. Qxd4',
+      texte: 'Contre Db3, …Cc6 ? (pour attaquer d4) ne marche pas : cxd5 attaque le Cavalier, et s’il prend en d4, Da4+ ! fait échec et prend ensuite le Cavalier d4. Les Noirs perdent une pièce.',
       minCp: 80,
     },
     piege: {
@@ -528,11 +522,7 @@ export default [
     ligne: '1. d4 b5?! 2. e4 Bb7 3. Bxb5 Bxe4 4. Nf3',
     plan: 'Prendre le centre avec e4 ; si les Noirs prennent e4, Fxb5 et Cf3 donnent un développement rapide et le roque.',
     structure: 'Centre blanc, pion b noir disparu.',
-    punition: {
-      ligne: '1. d4 b5? 2. e4 Bb7 3. Bxb5 Bxe4 4. Nf3',
-      texte: 'Échange de pions mais avance de développement blanche (Cf3, O-O, Cc3) ; le Fou e4 deviendra une cible.',
-      minCp: 50,
-    },
+    punition: null,
     piege: null,
     cases: 'e4, c3 (Cavalier qui chasse le Fou e4)',
     echanger: 'Pion e contre pion b',

@@ -258,9 +258,8 @@ export default [
     plan: 'Prendre en e4 et chasser le Fou avec …Cf6. Si le Fou revient en d3, la défense de d4 par la Dame est coupée et …Dxd4 gagne un pion.',
     structure: 'Centre blanc disparu.',
     punition: {
-      ligne: '1. e4 c6 2. d4 d5 3. Bd3 dxe4 4. Bxe4 Nf6 5. Bd3? Qxd4',
-      texte: '3.Fd3 seul n’est pas une faute, mais le retour 5.Fd3 ? coupe la Dame d1 de d4 : …Dxd4 gagne un pion sain.',
-      minCp: 70,
+      ligne: '1. e4 c6 2. d4 d5 3. Bd3 dxe4 4. Bxe4 Nf6 5. Nf3? Nxe4',
+      texte: 'Après …dxe4 Fxe4 Cf6, le Fou e4 est attaqué par le Cavalier. 5.Cf3 ? l’oublie : …Cxe4 gagne une pièce. (Si le Fou recule en d3, …Dxd4 gagne un pion.)',
     },
     piege: null,
     cases: 'd4, e4',
@@ -274,9 +273,8 @@ export default [
     plan: 'Accepter le pion et développer solidement (…Cf6, …Fg4/…Ff5, …e6, …Cbd7) : la structure c6/e6 absorbe l’attaque. Rendre le pion si nécessaire pour finir le développement.',
     structure: 'Colonne f ouverte pour les Blancs ; pion de plus pour les Noirs.',
     punition: {
-      ligne: '1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. f3? exf3 5. Nxf3 Nf6 6. Bd3 Bg4 7. O-O e6',
-      texte: 'Développement simple et pion de plus : les Noirs n’ont rien à craindre s’ils ne précipitent pas …e5.',
-      minCp: 50,
+      ligne: '1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. f3 exf3 5. Nxf3 Nf6 6. Bd3 Bg4 7. Ne5? Bxd1 8. Kxd1',
+      texte: 'Après …Fg4, le Cavalier f3 est cloué : il cache la Dame d1. 7.Ce5 ? (pour attaquer le Fou) découvre la Dame : …Fxd1 et les Noirs gagnent la Dame contre un Fou, en gardant le pion du gambit.',
     },
     piege: null,
     cases: 'f7, e6, colonne f',
@@ -416,7 +414,7 @@ export default [
     structure: 'Structure Karpov : c6/e6 solides.',
     punition: null,
     piege: {
-      ligne: '1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 5. Ng5 Ngf6 6. Bd3 h6? 7. Ne6',
+      ligne: '1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 5. Ng5 Ngf6 6. Bd3 h6? 7. Ne6 fxe6 8. Bg6#',
       texte: 'Chasser le Cavalier avec …h6 avant …e6 permet Ce6 ! : le Cavalier ne peut pas être pris (…fxe6 ?? Fg6 est mat) et les Noirs doivent se défendre avec précision.',
       minCp: 70,
     },

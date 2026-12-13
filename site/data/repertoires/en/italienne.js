@@ -39,7 +39,7 @@ export default {
     cases: 'f7 (target on move 4), e5 (central square for the White knight), a5 (Black knight far from the centre)',
     echanger: 'Nothing: keep the extra pawn and finish developing',
     conserver: 'The won d5/c6 pawn, the active knight on e5',
-    punition: 'Taking back on d5 with the knight allows the “Fried Liver” attack: Nxf7! then Qf3+ drives the Black king into the centre, under fire from the White pieces (6.d4! is also very strong).',
+    punition: 'After Ng5, the f7 pawn is attacked twice (knight and bishop). …d6? does not defend it: Nxf7 attacks both the queen and the h8 rook, and White takes the rook. The right reply is 4…d5!',
   },
   'ita-deux-cavaliers-d4': {
     famille: 'Two Knights Defence',
@@ -96,7 +96,7 @@ export default {
     cases: 'c7 (fork), d4 (break), d5',
     echanger: 'Nothing: develop with tempo',
     conserver: 'The b5 knight, the initiative',
-    punition: 'Nb5 threatens Nxc7+ (king/rook fork): Black must defend awkwardly (…Kd8) and White opens the centre with d4 with a clear advantage.',
+    punition: 'The queen on f6 takes the knight’s square. After Nc3 then Nb5, the threat is Nxc7+, hitting the king and the a8 rook. …d6? forgets it: Nxc7+ then Nxa8 wins the rook. …Kd8 was needed.',
   },
   'ita-traxler': {
     famille: 'Two Knights Defence',

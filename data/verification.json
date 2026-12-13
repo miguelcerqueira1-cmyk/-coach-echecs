@@ -90,7 +90,7 @@
    }
   },
   "gd-echange": {
-   "fp": "a873a708",
+   "fp": "2a528c0c",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -104,31 +104,6 @@
      "Bxf6",
      "h3"
     ],
-    "pov": "w"
-   },
-   "punition": {
-    "ok": true,
-    "minCp": 70,
-    "errorPly": 11,
-    "errorSan": "Bf5",
-    "final": {
-     "type": "cp",
-     "value": 80,
-     "mated": null
-    },
-    "afterError": {
-     "type": "cp",
-     "value": 90,
-     "best": "Bxf6",
-     "pv": [
-      "Bxf6",
-      "Bxf6",
-      "Qb3",
-      "c6",
-      "Qxb7",
-      "Qb6"
-     ]
-    },
     "pov": "w"
    },
    "piege": {
@@ -176,7 +151,7 @@
    }
   },
   "gd-gda-central": {
-   "fp": "12c66f63",
+   "fp": "cd8fb303",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -194,25 +169,25 @@
    },
    "punition": {
     "ok": true,
-    "minCp": 80,
-    "errorPly": 5,
-    "errorSan": "b5",
+    "minCp": 150,
+    "errorPly": 15,
+    "errorSan": "Qe7",
     "final": {
      "type": "cp",
-     "value": 94,
+     "value": 517,
      "mated": null
     },
     "afterError": {
      "type": "cp",
-     "value": 46,
-     "best": "a4",
+     "value": 524,
+     "best": "Qxb7",
      "pv": [
-      "a4",
-      "c6",
-      "axb5",
-      "cxb5",
-      "Nc3",
-      "Bd7"
+      "Qxb7",
+      "Rb8",
+      "Qxc6+",
+      "Qd7",
+      "Qxd7+",
+      "Kxd7"
      ]
     },
     "pov": "w"
@@ -456,7 +431,7 @@
    }
   },
   "gd-marshall": {
-   "fp": "78cd49e5",
+   "fp": "6a5fb7b",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -474,25 +449,25 @@
    },
    "punition": {
     "ok": true,
-    "minCp": 80,
-    "errorPly": 5,
-    "errorSan": "Qxd5",
+    "minCp": 150,
+    "errorPly": 9,
+    "errorSan": "Bf5",
     "final": {
      "type": "cp",
-     "value": 94,
+     "value": 456,
      "mated": null
     },
     "afterError": {
      "type": "cp",
-     "value": 85,
-     "best": "Nc3",
+     "value": 475,
+     "best": "exf5",
      "pv": [
-      "Nc3",
-      "Qd8",
+      "exf5",
+      "g6",
       "Nf3",
-      "c5",
-      "e4",
-      "cxd4"
+      "gxf5",
+      "Bc4",
+      "Bg7"
      ]
     },
     "pov": "w"
@@ -714,7 +689,7 @@
    }
   },
   "gd-fg4": {
-   "fp": "e6f6435e",
+   "fp": "47f3862d",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -737,7 +712,7 @@
     "errorSan": "Bg4",
     "final": {
      "type": "cp",
-     "value": 116,
+     "value": 319,
      "mated": null
     },
     "afterError": {
@@ -1254,7 +1229,7 @@
    }
   },
   "ck-fd3": {
-   "fp": "87d32362",
+   "fp": "62345887",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -1272,32 +1247,32 @@
    },
    "punition": {
     "ok": true,
-    "minCp": 70,
+    "minCp": 150,
     "errorPly": 8,
-    "errorSan": "Bd3",
+    "errorSan": "Nf3",
     "final": {
      "type": "cp",
-     "value": 77,
+     "value": 331,
      "mated": null
     },
     "afterError": {
      "type": "cp",
-     "value": 83,
-     "best": "Qxd4",
+     "value": 353,
+     "best": "Nxe4",
      "pv": [
-      "Qxd4",
-      "Nf3",
-      "Qd6",
-      "O-O",
+      "Nxe4",
+      "Qe2",
+      "Nf6",
+      "Nc3",
       "Bg4",
-      "Re1"
+      "Bg5"
      ]
     },
     "pov": "b"
    }
   },
   "ck-gambit-f3": {
-   "fp": "64c5836c",
+   "fp": "ad5ff872",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -1315,25 +1290,25 @@
    },
    "punition": {
     "ok": true,
-    "minCp": 50,
-    "errorPly": 6,
-    "errorSan": "f3",
+    "minCp": 150,
+    "errorPly": 12,
+    "errorSan": "Ne5",
     "final": {
      "type": "cp",
-     "value": 66,
+     "value": 531,
      "mated": null
     },
     "afterError": {
      "type": "cp",
-     "value": 55,
-     "best": "exf3",
+     "value": 497,
+     "best": "Bxd1",
      "pv": [
-      "exf3",
-      "Nxf3",
-      "Nf6",
-      "Bd3",
-      "Bg4",
-      "h3"
+      "Bxd1",
+      "Nxd1",
+      "e6",
+      "Nxf7",
+      "Kxf7",
+      "O-O"
      ]
     },
     "pov": "b"
@@ -1595,7 +1570,7 @@
    }
   },
   "gd-polonaise": {
-   "fp": "979af85b",
+   "fp": "363d3821",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -1609,31 +1584,6 @@
      "Nf6",
      "O-O"
     ],
-    "pov": "w"
-   },
-   "punition": {
-    "ok": true,
-    "minCp": 50,
-    "errorPly": 1,
-    "errorSan": "b5",
-    "final": {
-     "type": "cp",
-     "value": 64,
-     "mated": null
-    },
-    "afterError": {
-     "type": "cp",
-     "value": 100,
-     "best": "Nd2",
-     "pv": [
-      "Nd2",
-      "Bb7",
-      "e4",
-      "a6",
-      "a4",
-      "b4"
-     ]
-    },
     "pov": "w"
    }
   },
@@ -1789,7 +1739,7 @@
    }
   },
   "ck-cg5-ce6": {
-   "fp": "2373d58a",
+   "fp": "c6aa9f4f",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -1811,9 +1761,9 @@
     "errorPly": 11,
     "errorSan": "h6",
     "final": {
-     "type": "cp",
-     "value": -73,
-     "mated": null
+     "type": "mate",
+     "value": 0,
+     "mated": "b"
     },
     "afterError": {
      "type": "cp",
@@ -1970,7 +1920,7 @@
    }
   },
   "ita-deux-cavaliers-cg5": {
-   "fp": "b1676c45",
+   "fp": "2b8ede8a",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -1988,25 +1938,25 @@
    },
    "punition": {
     "ok": true,
-    "minCp": 80,
-    "errorPly": 9,
-    "errorSan": "Nxd5",
+    "minCp": 150,
+    "errorPly": 7,
+    "errorSan": "d6",
     "final": {
      "type": "cp",
-     "value": 99,
+     "value": 350,
      "mated": null
     },
     "afterError": {
      "type": "cp",
-     "value": 96,
+     "value": 345,
      "best": "Nxf7",
      "pv": [
       "Nxf7",
-      "Kxf7",
-      "Qf3+",
-      "Ke6",
-      "Nc3",
-      "Nb4"
+      "Bg4",
+      "f3",
+      "Bxf3",
+      "Qxf3",
+      "Qd7"
      ]
     },
     "pov": "w"
@@ -2153,7 +2103,7 @@
    }
   },
   "ita-df6": {
-   "fp": "11ac214d",
+   "fp": "a9fd9bc6",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -2171,25 +2121,25 @@
    },
    "punition": {
     "ok": true,
-    "minCp": 120,
-    "errorPly": 5,
-    "errorSan": "Qf6",
+    "minCp": 150,
+    "errorPly": 9,
+    "errorSan": "d6",
     "final": {
      "type": "cp",
-     "value": 142,
+     "value": 403,
      "mated": null
     },
     "afterError": {
      "type": "cp",
-     "value": 107,
-     "best": "Nc3",
+     "value": 389,
+     "best": "Nxc7+",
      "pv": [
-      "Nc3",
-      "d6",
-      "d4",
-      "Nxd4",
-      "Nxd4",
-      "exd4"
+      "Nxc7+",
+      "Kd8",
+      "Nxa8",
+      "d5",
+      "exd5",
+      "Nd4"
      ]
     },
     "pov": "w"
@@ -7877,7 +7827,7 @@
    }
   },
   "lon-d6": {
-   "fp": "76592b46",
+   "fp": "198ec1aa",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -7895,25 +7845,25 @@
    },
    "punition": {
     "ok": true,
-    "minCp": 120,
-    "errorPly": 3,
-    "errorSan": "e5",
+    "minCp": 150,
+    "errorPly": 9,
+    "errorSan": "Bd6",
     "final": {
      "type": "cp",
-     "value": 143,
+     "value": 499,
      "mated": null
     },
     "afterError": {
      "type": "cp",
-     "value": 95,
-     "best": "dxe5",
+     "value": 481,
+     "best": "Bxg7",
      "pv": [
-      "dxe5",
-      "g5",
-      "Bg3",
-      "Bg7",
-      "Nc3",
-      "dxe5"
+      "Bxg7",
+      "Nc6",
+      "Bxh8",
+      "Nb4",
+      "Na3",
+      "f6"
      ]
     },
     "pov": "w"

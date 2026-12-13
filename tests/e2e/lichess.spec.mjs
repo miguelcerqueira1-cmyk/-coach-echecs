@@ -278,18 +278,18 @@ test('Répertoire : section Anti-trash Blitz et test d’une punition', async ({
   await expect(trash).toContainText('Pièges à ne pas commettre');
   expect(await trash.locator('.trash-card.punition').count()).toBeGreaterThan(10);
   expect(await trash.locator('.trash-card.piege').count()).toBeGreaterThan(3);
-  await trash.locator('[data-test-claim="gd-echange:punition"]').click();
+  await trash.locator('[data-test-claim="gd-orthodoxe:punition"]').click();
   await expect(page.locator('#page-moteur')).toBeVisible();
   const moves = await page.evaluate(() => window.__coach.state.game.moves.map((m) => m.san));
-  expect(moves.slice(14, 17)).toEqual(['Qb3', 'c6', 'Qxb7']);
+  expect(moves.slice(12, 15)).toEqual(['Bxb5+', 'Nbd7', 'Nf3']);
   // « ‹ Retour : Apprendre » ramène à l'onglet Anti-trash.
   await page.click('#page-moteur [data-moteur-retour]');
   await expect(page).toHaveURL(/#\/repertoire/);
   await expect(page.locator('.trash')).toBeVisible();
   await expect(page.locator('#page-moteur [data-moteur-retour]')).toBeHidden();
   // « Voir la fiche » ouvre la fiche (groupes rangés par ouverture), et son retour ramène à l'Anti-trash.
-  await page.locator('.trash [data-trash-groupe="gd"] [data-goto="gd-echange"]').first().click();
-  const fiche = page.locator('tr[data-id="gd-echange"].choisie');
+  await page.locator('.trash [data-trash-groupe="gd"] [data-goto="gd-orthodoxe"]').first().click();
+  const fiche = page.locator('tr[data-id="gd-orthodoxe"].choisie');
   await expect(fiche).toBeVisible();
   await fiche.locator('[data-retour]').click();
   await expect(page.locator('.trash')).toBeVisible();

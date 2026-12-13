@@ -25,7 +25,7 @@ const lichessGames = [
 const chessComMonth = { games: [{
   url: 'https://www.chess.com/game/live/999', rules: 'chess', time_class: 'blitz', rated: true, end_time: 1760700000,
   white: { username: 'QG_Miguel', rating: 870, result: 'win' }, black: { username: 'Inconnu', rating: 850, result: 'resigned' },
-  pgn: '[Event "Live Chess"]\n[White "QG_Miguel"]\n[Black "Inconnu"]\n[Result "1-0"]\n[ECO "D06"]\n\n1. d4 d5 2. c4 Bg4 3. cxd5 Qxd5 4. Nc3 1-0',
+  pgn: '[Event "Live Chess"]\n[White "QG_Miguel"]\n[Black "Inconnu"]\n[Result "1-0"]\n[ECO "D06"]\n\n1. d4 d5 2. c4 Bg4 3. Qb3 Nc6 4. cxd5 1-0',
 }] };
 
 async function setup(page, { token = 'lip_test' } = {}) {
@@ -65,7 +65,7 @@ test('Mes parties : import Lichess + Chess.com, sorties du répertoire, analyse 
   // Le jeton Lichess est utilisé pour l'export.
   expect(calls.find((c) => c.url.includes('/api/games/user/LeugiMC')).auth).toBe('Bearer lip_test');
   await expect(page.locator('.game-card')).toHaveCount(3);
-  // Sortie du répertoire détectée (2.Cf3 au lieu de 2.c4) et erreur adverse punie (2…Fg4 3.cxd5).
+  // Sortie du répertoire détectée (2.Cf3 au lieu de 2.c4) et erreur adverse punie (2…Fg4 3.Db3).
   await expect(page.locator('.games-summary')).toContainText('2. Cf3 au lieu de c4');
   await expect(page.locator('.game-card').filter({ hasText: 'Inconnu' })).toContainText('punie');
   // Analyse de la première partie avec Stockfish.
@@ -288,14 +288,14 @@ test('Mes parties : partie collée en PGN, déviation connue signalée, réfutat
   await page.goto('./#/parties');
   await expect(page.locator('.game-card').first()).toBeVisible({ timeout: 15000 });
   await page.locator('.pgn-paste summary').click();
-  await page.fill('[data-pgn]', '[Site "https://lichess.org/abcdEFGH"]\n[Date "2026.10.20"]\n[White "LeugiMC"]\n[Black "Adversaire9"]\n[Result "*"]\n\n1. d4 d5 2. c4 Bg4 3. Qb3 Nc6 *');
+  await page.fill('[data-pgn]', '[Site "https://lichess.org/abcdEFGH"]\n[Date "2026.10.20"]\n[White "LeugiMC"]\n[Black "Adversaire9"]\n[Result "*"]\n\n1. d4 d5 2. c4 Bg4 3. cxd5 Qxd5 *');
   await page.click('[data-pgn-go]');
   const alert = page.locator('[data-pgn-alert]');
   await expect(alert).toContainText('Au coup 2… Fg4, l’adversaire a joué une déviation connue');
   await expect(page.locator('.game-card').first()).toContainText('Adversaire9');
   // La punition manquée devient une position de « Mes vraies erreurs ».
   const rec = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:progression-v1')).sorties.find((x) => x.gameId.startsWith('pgn-')));
-  expect(rec).toMatchObject({ kind: 'punition', expected: ['c4d5'], opp: 'Adversaire9', url: 'https://lichess.org/abcdEFGH' });
+  expect(rec).toMatchObject({ kind: 'punition', expected: ['d1b3'], opp: 'Adversaire9', url: 'https://lichess.org/abcdEFGH' });
   await alert.locator('[data-pgn-line]').click();
   await expect(page.locator('#page-moteur')).toBeVisible();
   const g = await page.evaluate(() => window.__coach.state.game.record.moves?.length ?? window.__coach.state.game.ply);

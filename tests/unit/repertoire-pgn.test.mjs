@@ -19,11 +19,11 @@ test('chaque fiche exportée est un PGN valide qui rejoue la ligne principale', 
 });
 
 test('punitions et pièges présents en variantes, coup fautif annoté', () => {
-  const e = data.entries.find((x) => x.id === 'gd-echange');
+  const e = data.entries.find((x) => x.id === 'gd-orthodoxe');
   const pgn = entryToPgn(e, { repTitle: 'Gambit Dame', colorName: 'Blancs' });
   assert.match(pgn, /\{ Punition :/);
   assert.match(pgn, /\{ Piège à éviter :/);
-  assert.match(pgn, /Nxd5 \$2/);
+  assert.match(pgn, /Bd3 \$2/);
   assert.match(pgn, /\(/);
 });
 
