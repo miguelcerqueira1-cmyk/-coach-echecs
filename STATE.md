@@ -89,6 +89,8 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   Caro-Kann, Blackburne-Shilling, Englund, sibérien), sans musique (à ajouter dans l'appli). Idées gardées : version courte
   < 10 s, anglais, plus de pièges (88 vérifiés), accroche question (« Tu vois le mat ? ») avec pause, voix / sous-titres,
   flèches, compteur, variantes de fin. Pas de pub payante avant l'ouverture de la vente ; publier d'abord sans payer.
+  **Vidéos filmées (ses mains, échiquier en verre, montage par Claude) : plan complet dans `docs/videos-tournage.md`**
+  (à reprendre quand elle enverra ses vidéos).
 - **Référencement (13 déc.)** : Search Console fait. Plus tard : pages de pièges (option B conseillée : pièges Pro = nom +
   début seulement), guides « quelle ouverture choisir ».
 - **Fait le 6 déc. — retouches design** (maquette https://claude.ai/artifact/QDZmUegibd7U6faPdVwUqQ, toutes validées) :
