@@ -194,7 +194,7 @@ export default {
     cases: 'd5, b5 (knight jumps), c7',
     echanger: 'Nothing: chase the queen',
     conserver: 'Lead in development',
-    punition: 'Every queen move gives a tempo: Nc3 then Bd2 and Nd5! threaten the queen and c7.',
+    punition: 'Every queen move gives a tempo: Nc3 then Bd2 and Nd5! threaten the queen and c7. The queen has no square left: …Qxd5 Bxd5, and Black has given up the queen for a knight.',
   },
   'gd-fg4': {
     famille: 'Second-move sideline',

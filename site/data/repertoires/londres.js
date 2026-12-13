@@ -8,7 +8,7 @@ export default [
     plan: 'Toujours le même schéma : Ff4 avant e3 (sinon le Fou reste enfermé), puis e3, c3, Cbd2, Fd3 et O-O. Contre …Fd6, reculer en g3 plutôt que d’échanger, pour garder la diagonale b8-h2. Plans ensuite : Ce5 soutenu par f4, ou attaque à l’aile roi avec De2/Dc2 et h4 si les Noirs roquent tôt.',
     structure: 'Triangle de pions c3-d4-e3 très solide ; Fou f4 (ou g3) en dehors de la chaîne de pions.',
     punition: {
-      ligne: '1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. Nf3 Qb6 5. Nc3 Qxb2? 6. Nb5',
+      ligne: '1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. Nf3 Qb6 5. Nc3 Qxb2? 6. Nb5 Qb4+ 7. c3 Qb2 8. Rb1 Qxa2 9. Nc7+ Kd8 10. Nxa8',
       texte: 'Prendre en b2 est un réflexe gourmand : après 6.Cb5, la menace Cc7+ (fourchette Roi-Tour) et Tb1 qui chasse la Dame donnent une attaque décisive. Contre …Db6, Cc3 (au lieu de Db3 ou Dc1) tend justement ce piège.',
     },
     piege: {

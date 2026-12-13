@@ -17,7 +17,7 @@ export default {
     nom: 'Nimzo, Classical Variation (4.Qc2)',
     plan: 'Qc2 avoids the doubled pawn: Black gives up the bishop pair but gains time. Fianchetto with …b6/…Bb7, …h6 to question the g5 bishop, then …d5 or …c5 to open up.',
     structure: 'No doubled pawn; flexible centre, White’s bishop pair against quick Black development.',
-    piege: 'An over-optimistic Blitz reflex: …Qh4 eyes f2 and d4, but g3! chases the queen and the e4 knight lacks support. Black loses material. With …Ne4, first play …f5 or …d5 to support it.',
+    piege: 'An over-optimistic Blitz reflex: …Qh4 eyes f2 and d4, but g3! chases the queen and the e4 knight lacks support: it is lost, and …Nxg3 fxg3 Qxd4 only brings two pawns for the piece. With …Ne4, first play …f5 or …d5 to support it.',
     cases: 'e4 (the knight’s square, to support with …f5 or …d5), b7-h1 (the bishop’s diagonal)',
     echanger: 'The b4 bishop for the c3 knight (after a3)',
     conserver: 'b7 bishop on the long diagonal',

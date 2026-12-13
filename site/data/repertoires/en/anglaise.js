@@ -123,7 +123,7 @@ export default {
     cases: 'e5 (knight), a3, g7',
     echanger: 'Nothing urgent',
     conserver: 'The lead in development',
-    punition: 'Taking on f2 gives up the knight: the rook recaptures and White is a piece up.',
+    punition: 'Taking on f2 gives up the knight: the rook recaptures and White has a piece for two pawns.',
   },
   'ang-e6-fe7': {
     famille: 'Against 1…e6',

@@ -126,7 +126,7 @@ export default [
     plan: 'Ne jamais se précipiter pour reprendre c4 : a4 attaque la chaîne b5-c4. Si les Noirs soutiennent avec …c6, axb5 cxb5 ouvre la grande diagonale vers a8.',
     structure: 'Pions noirs a7-b5-c4 sans soutien de c6 après l’échange : pion c4 condamné.',
     punition: {
-      ligne: '1. d4 d5 2. c4 dxc4 3. e3 b5 4. a4 c6? 5. axb5 cxb5 6. Qf3',
+      ligne: '1. d4 d5 2. c4 dxc4 3. e3 b5 4. a4 c6? 5. axb5 cxb5 6. Qf3 Nc6 7. Qxc6+',
       texte: 'Après axb5 cxb5, Df3 ! attaque à la fois la Tour a8 et le Cavalier b8 par la grande diagonale : les Noirs perdent une pièce.',
     },
     piege: null,
@@ -356,8 +356,8 @@ export default [
     plan: 'Gagner des temps sur la Dame (Cc3, Fd2, Cf3) tout en récupérant le pion c4 : développement très supérieur.',
     structure: 'Centre d4/e3 classique, Dame noire décentrée.',
     punition: {
-      ligne: '1. d4 d5 2. c4 dxc4 3. e3 Qd5? 4. Nc3 Qa5 5. Bxc4 Nf6 6. Bd2 e6 7. Nd5',
-      texte: 'Chaque coup de Dame donne un temps : Cc3 puis Fd2 et Cd5 ! menacent la Dame et c7.',
+      ligne: '1. d4 d5 2. c4 dxc4 3. e3 Qd5? 4. Nc3 Qa5 5. Bxc4 Nf6 6. Bd2 e6 7. Nd5 Qxd5 8. Bxd5',
+      texte: 'Chaque coup de Dame donne un temps : Cc3 puis Fd2 et Cd5 ! menacent la Dame et c7. La Dame n’a plus de case : …Dxd5 Fxd5, et les Noirs ont donné leur Dame contre un Cavalier.',
     },
     piege: null,
     cases: 'd5, b5 (sauts du Cavalier), c7',

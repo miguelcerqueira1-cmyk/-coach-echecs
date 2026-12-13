@@ -239,7 +239,7 @@ export default [
       texte: 'Le Fou b2 prend g7 trop vite : le Fou f8 le reprend. Les Blancs perdent une pièce pour un pion.',
     },
     piege: {
-      ligne: '1. e4 c5 2. Nf3 e6 3. b3 Nc6 4. Bb2 d5 5. exd5 exd5 6. Bb5 Bd6? 7. Bxg7',
+      ligne: '1. e4 c5 2. Nf3 e6 3. b3 Nc6 4. Bb2 d5 5. exd5 exd5 6. Bb5 Bd6? 7. Bxg7 Qe7+ 8. Kf1 f6 9. Bxh8',
       texte: 'Le Fou f8 quitte la défense de g7 : Fxg7 prend le pion et attaque la Tour h8. Contre Fb5, jouer d’abord …De7+ ou …Cf6.',
     },
     cases: 'g7 et la grande diagonale, d5, e7',

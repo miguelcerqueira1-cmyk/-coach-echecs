@@ -237,7 +237,7 @@
    }
   },
   "gd-gda-b5": {
-   "fp": "5a4dac77",
+   "fp": "64ba2264",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -260,7 +260,7 @@
     "errorSan": "c6",
     "final": {
      "type": "cp",
-     "value": 268,
+     "value": 261,
      "mated": null
     },
     "afterError": {
@@ -671,7 +671,7 @@
    }
   },
   "gd-dame-precoce": {
-   "fp": "a4ff9ba9",
+   "fp": "b2da97ee",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -694,7 +694,7 @@
     "errorSan": "Qd5",
     "final": {
      "type": "cp",
-     "value": 342,
+     "value": 336,
      "mated": null
     },
     "afterError": {
@@ -2293,7 +2293,7 @@
    }
   },
   "esp-steinitz-differee": {
-   "fp": "43659b47",
+   "fp": "f664347e",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -2316,7 +2316,7 @@
     "errorSan": "Qxd4",
     "final": {
      "type": "cp",
-     "value": -251,
+     "value": -264,
      "mated": null
     },
     "afterError": {
@@ -2451,7 +2451,7 @@
    }
   },
   "lon-classique": {
-   "fp": "5454d945",
+   "fp": "c332ea69",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -2474,7 +2474,7 @@
     "errorSan": "Qxb2",
     "final": {
      "type": "cp",
-     "value": 206,
+     "value": 433,
      "mated": null
     },
     "afterError": {
@@ -2946,7 +2946,7 @@
    }
   },
   "ang-d5": {
-   "fp": "b5bdb2a4",
+   "fp": "6b404262",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -2969,7 +2969,7 @@
     "errorSan": "Nxe4",
     "final": {
      "type": "cp",
-     "value": 274,
+     "value": 276,
      "mated": null
     },
     "afterError": {
@@ -3506,7 +3506,7 @@
    }
   },
   "scan-da5-fc4": {
-   "fp": "3b951762",
+   "fp": "d9023a62",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -3529,7 +3529,7 @@
     "errorSan": "Bg4",
     "final": {
      "type": "cp",
-     "value": -429,
+     "value": -441,
      "mated": null
     },
     "afterError": {
@@ -4224,7 +4224,7 @@
    }
   },
   "nimzo-classique": {
-   "fp": "1a7549dc",
+   "fp": "45511972",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -4247,7 +4247,7 @@
     "errorSan": "Qh4",
     "final": {
      "type": "cp",
-     "value": -301,
+     "value": -282,
      "mated": null
     },
     "afterError": {
@@ -4357,7 +4357,7 @@
    }
   },
   "cat-ouverte": {
-   "fp": "bc0508b",
+   "fp": "a7e68a51",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -4380,7 +4380,7 @@
     "errorSan": "c6",
     "final": {
      "type": "cp",
-     "value": -170,
+     "value": -168,
      "mated": null
     },
     "afterError": {
@@ -4569,7 +4569,7 @@
    }
   },
   "e5-espagnole-fermee": {
-   "fp": "c7245608",
+   "fp": "83a11f",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -4592,7 +4592,7 @@
     "errorSan": "Qxd4",
     "final": {
      "type": "cp",
-     "value": 251,
+     "value": 264,
      "mated": null
     },
     "afterError": {
@@ -5817,7 +5817,7 @@
    }
   },
   "dragon-classique": {
-   "fp": "134f49a3",
+   "fp": "5b9b53de",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -5840,7 +5840,7 @@
     "errorSan": "Ng4",
     "final": {
      "type": "cp",
-     "value": -458,
+     "value": -441,
      "mated": null
     },
     "afterError": {
@@ -6514,7 +6514,7 @@
    }
   },
   "esp-arche": {
-   "fp": "5f1365a4",
+   "fp": "3a808729",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -6537,7 +6537,7 @@
     "errorSan": "Qxd4",
     "final": {
      "type": "cp",
-     "value": -251,
+     "value": -264,
      "mated": null
     },
     "afterError": {
@@ -6958,7 +6958,7 @@
    }
   },
   "phi-hanham": {
-   "fp": "d98501d5",
+   "fp": "43be4452",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -6981,7 +6981,7 @@
     "errorSan": "Be7",
     "final": {
      "type": "cp",
-     "value": -378,
+     "value": -382,
      "mated": null
     },
     "afterError": {
@@ -7490,7 +7490,7 @@
    }
   },
   "sic-b3": {
-   "fp": "f51465bf",
+   "fp": "82107b32",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -7538,7 +7538,7 @@
     "errorSan": "Bd6",
     "final": {
      "type": "cp",
-     "value": -355,
+     "value": -362,
      "mated": null
     },
     "afterError": {
@@ -8909,7 +8909,7 @@
    }
   },
   "naj-c3": {
-   "fp": "27e751fe",
+   "fp": "98f9365",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -8932,7 +8932,7 @@
     "errorSan": "Nxe4",
     "final": {
      "type": "cp",
-     "value": -246,
+     "value": -244,
      "mated": null
     },
     "afterError": {
@@ -9192,7 +9192,7 @@
    }
   },
   "ita-petrov": {
-   "fp": "b0304dfe",
+   "fp": "b46ae70d",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -9215,7 +9215,7 @@
     "errorSan": "Nf6",
     "final": {
      "type": "cp",
-     "value": 493,
+     "value": 470,
      "mated": null
     },
     "afterError": {
@@ -9371,7 +9371,7 @@
    }
   },
   "ita-letton": {
-   "fp": "209bf5fe",
+   "fp": "dfbb0b74",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -9394,7 +9394,7 @@
     "errorSan": "fxe4",
     "final": {
      "type": "cp",
-     "value": 267,
+     "value": 269,
      "mated": null
     },
     "afterError": {
@@ -9704,7 +9704,7 @@
    }
   },
   "esp-petrov": {
-   "fp": "b0304dfe",
+   "fp": "b46ae70d",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -9727,7 +9727,7 @@
     "errorSan": "Nf6",
     "final": {
      "type": "cp",
-     "value": 493,
+     "value": 470,
      "mated": null
     },
     "afterError": {
@@ -9883,7 +9883,7 @@
    }
   },
   "esp-letton": {
-   "fp": "209bf5fe",
+   "fp": "dfbb0b74",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -9906,7 +9906,7 @@
     "errorSan": "fxe4",
     "final": {
      "type": "cp",
-     "value": 267,
+     "value": 269,
      "mated": null
     },
     "afterError": {
@@ -11432,7 +11432,7 @@
    }
   },
   "gdrn-semi-slave": {
-   "fp": "87f110f3",
+   "fp": "241611a8",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -11455,7 +11455,7 @@
     "errorSan": "Nxb5",
     "final": {
      "type": "cp",
-     "value": 538,
+     "value": 525,
      "mated": null
     },
     "afterError": {
@@ -12011,7 +12011,7 @@
    }
   },
   "kid-h3-cf3": {
-   "fp": "75649e0a",
+   "fp": "1bee35cb",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -12034,7 +12034,7 @@
     "errorSan": "Nxe5",
     "final": {
      "type": "cp",
-     "value": 278,
+     "value": 269,
      "mated": null
     },
     "afterError": {
@@ -14374,7 +14374,7 @@
    }
   },
   "eco-petrov": {
-   "fp": "b0304dfe",
+   "fp": "b46ae70d",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -14397,7 +14397,7 @@
     "errorSan": "Nf6",
     "final": {
      "type": "cp",
-     "value": 493,
+     "value": 470,
      "mated": null
     },
     "afterError": {
@@ -14553,7 +14553,7 @@
    }
   },
   "eco-letton": {
-   "fp": "209bf5fe",
+   "fp": "dfbb0b74",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -14576,7 +14576,7 @@
     "errorSan": "fxe4",
     "final": {
      "type": "cp",
-     "value": 267,
+     "value": 269,
      "mated": null
     },
     "afterError": {
@@ -15662,7 +15662,7 @@
    }
   },
   "drg-c3": {
-   "fp": "27e751fe",
+   "fp": "98f9365",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -15685,7 +15685,7 @@
     "errorSan": "Nxe4",
     "final": {
      "type": "cp",
-     "value": -246,
+     "value": -244,
      "mated": null
     },
     "afterError": {

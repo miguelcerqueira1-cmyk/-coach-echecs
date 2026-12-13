@@ -225,7 +225,7 @@ export default [
     plan: 'Contre 6.h3, …e5 tout de suite. Après d5, …a5 et …Ca6 (vers c5) ; si le Fou vient en g5, …h6 le chasse.',
     structure: 'Centre fermé d5-e4 contre d6-e5 ; Cavalier noir vers c5.',
     punition: {
-      ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. h3 e5 7. Nxe5? dxe5 8. dxe5 Nfd7',
+      ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. h3 e5 7. Nxe5? dxe5 8. dxe5 Nfd7 9. Be3 Nxe5',
       texte: 'Prendre e5 ne marche pas : après …dxe5 et dxe5, le Cavalier d7 reprend le pion e5 et les Noirs ont une pièce de plus.',
     },
     piege: null,

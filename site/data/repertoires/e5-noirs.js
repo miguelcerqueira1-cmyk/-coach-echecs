@@ -60,7 +60,7 @@ export default [
     plan: 'Questionner le Fou (…a6, …b5), solidifier e5 (…Fe7, …d6), roquer. Plans noirs ensuite : …Ca5 pour éliminer le Fou b3, ou …Fb7 et …Te8 avant …d5.',
     structure: 'Espagnole fermée : centre e4/e5, espace noir à l’aile dame (…b5), Fou b3 blanc qui vise f7.',
     punition: {
-      ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 d6 5. d4 b5 6. Bb3 Nxd4 7. Nxd4 exd4 8. Qxd4? c5 9. Qd5 Be6 10. Qc6+ Bd7 11. Qd5 c4',
+      ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 d6 5. d4 b5 6. Bb3 Nxd4 7. Nxd4 exd4 8. Qxd4? c5 9. Qd5 Be6 10. Qc6+ Bd7 11. Qd5 c4 12. Bxc4 bxc4',
       texte: 'Le piège de « l’arche de Noé » : si les Blancs reprennent en d4 avec la Dame, …c5 puis …c4 enferment le Fou b3, qui est perdu.',
     },
     piege: null,

@@ -209,7 +209,7 @@ export default [
     plan: 'Contre la Petrov, prendre en e5 : les Noirs doivent d’abord chasser le Cavalier avec …d6 avant de reprendre e4. Ensuite d4, Fd3, O-O et Te1 contre le Cavalier e4, avec un petit avantage d’espace.',
     structure: 'Structure symétrique ; Cavalier noir avancé en e4, souvent chassé par Te1 ou c4.',
     punition: {
-      ligne: '1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Nf6? 5. Nc6+',
+      ligne: '1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Nf6? 5. Nc6+ Qe7 6. Nxe7',
       texte: 'Copier les Blancs avec …Cxe4 tout de suite est dangereux : après De2, …Cf6 ? permet Cc6+, échec à la découverte, et la Dame noire tombe.',
     },
     piege: null,
@@ -271,7 +271,7 @@ export default [
     plan: 'Contre le gambit letton, prendre en e5 : le Roi noir est déjà affaibli. Après …Df6, le Cavalier recule en c4, puis Cc3 et d3 attaquent le pion e4.',
     structure: 'Diagonale e8-h5 ouverte devant le Roi noir ; pion e4 noir avancé, attaqué par Cc3 et d3.',
     punition: {
-      ligne: '1. e4 e5 2. Nf3 f5 3. Nxe5 fxe4? 4. Qh5+ g6 5. Nxg6',
+      ligne: '1. e4 e5 2. Nf3 f5 3. Nxe5 fxe4? 4. Qh5+ g6 5. Nxg6 hxg6 6. Qxh8',
       texte: 'Prendre en e4 ouvre le Roi : Dh5+ puis Cxg6 attaque la Tour h8 et les Blancs gagnent du matériel.',
     },
     piege: {

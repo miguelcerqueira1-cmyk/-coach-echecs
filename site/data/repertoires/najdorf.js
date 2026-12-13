@@ -219,7 +219,7 @@ export default [
     structure: 'Les Blancs n’ont pas ouvert le centre ; jeu de manœuvre.',
     punition: null,
     piege: {
-      ligne: '1. e4 c5 2. Nf3 d6 3. c3 Nf6 4. Be2 Nxe4? 5. Qa4+',
+      ligne: '1. e4 c5 2. Nf3 d6 3. c3 Nf6 4. Be2 Nxe4? 5. Qa4+ Nc6 6. Qxe4',
       texte: 'Le pion e4 a l’air gratuit, mais Da4+ fait échec et attaque le Cavalier e4 : les Noirs perdent une pièce.',
     },
     cases: 'e4, d4, b5',

@@ -10,7 +10,7 @@ export default {
     cases: 'f7 (to protect), e5, d5',
     echanger: 'Nothing urgent',
     conserver: 'e5 pawn',
-    piege: 'With …Nd7 played BEFORE …Nf6, the f7 pawn is poorly protected: after dxe5, Qd5 attacks f7 with the queen and the c4 bishop. White wins at least a pawn with a crushing position.',
+    piege: 'With …Nd7 played BEFORE …Nf6, the f7 pawn is poorly protected: after dxe5, Qd5 attacks f7 with the queen and the c4 bishop. …Nh6 covers f7, but Bxh6 takes the knight: if …gxh6, Qxf7 is mate. Black loses a piece.',
   },
   'phi-exd4': {
     famille: 'Exchange Variation',

@@ -60,7 +60,7 @@ export default [
     structure: 'Roques du même côté : jeu positionnel, pression sur c3 et e4.',
     punition: null,
     piege: {
-      ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Bg7 7. Be2 Ng4? 8. Bxg4 Bxg4 9. Qxg4 Bxd4',
+      ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Bg7 7. Be2 Ng4? 8. Bxg4 Bxg4 9. Qxg4 Bxd4 10. Bxd4',
       texte: 'L’idée …Cg4 contre le Fou e3 ne marche PAS quand le Fou e2 couvre g4 : Fxg4 …Fxg4 Dxg4, et les Noirs ont perdu une pièce (…Fxd4 ne la récupère pas, le Fou e3 reprend).',
     },
     cases: 'd5, c4, g4',
@@ -230,7 +230,7 @@ export default [
     structure: 'Les Blancs n’ont pas ouvert le centre ; jeu de manœuvre.',
     punition: null,
     piege: {
-      ligne: '1. e4 c5 2. Nf3 d6 3. c3 Nf6 4. Be2 Nxe4? 5. Qa4+',
+      ligne: '1. e4 c5 2. Nf3 d6 3. c3 Nf6 4. Be2 Nxe4? 5. Qa4+ Nc6 6. Qxe4',
       texte: 'Le pion e4 a l’air gratuit, mais Da4+ fait échec et attaque le Cavalier e4 : les Noirs perdent une pièce.',
     },
     cases: 'e4, d4, b5',

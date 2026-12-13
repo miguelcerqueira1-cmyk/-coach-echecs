@@ -31,7 +31,7 @@ export default [
     structure: 'Structure c6/e6 solide ; le Fou c4 blanc se heurte à e6.',
     punition: null,
     piege: {
-      ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. Bc4 Nf6 5. Qf3 Bg4? 6. Qxb7',
+      ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. Bc4 Nf6 5. Qf3 Bg4? 6. Qxb7 Qb6 7. Qxa8',
       texte: 'Réflexe perdant : …Fg4 attaque la Dame mais quitte la défense de b7 : Dxb7 menace la Tour a8 et le Fou n’a rien gagné. Contre Df3, jouer …c6 d’abord.',
     },
     cases: 'b7 et f7 (pions cibles), c6',

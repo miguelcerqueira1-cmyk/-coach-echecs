@@ -12,8 +12,8 @@ export default [
     structure: 'Centre fermé solide (pions d6/e5) ; position resserrée mais sans faiblesse.',
     punition: null,
     piege: {
-      ligne: '1. e4 e5 2. Nf3 d6 3. d4 Nd7 4. Bc4 Be7? 5. dxe5 dxe5 6. Qd5',
-      texte: 'Avec …Cd7 joué AVANT …Cf6, le pion f7 est mal protégé : après dxe5, Dd5 attaque f7 avec la Dame et le Fou c4. Les Blancs gagnent au moins un pion avec une position écrasante.',
+      ligne: '1. e4 e5 2. Nf3 d6 3. d4 Nd7 4. Bc4 Be7? 5. dxe5 dxe5 6. Qd5 Nh6 7. Bxh6',
+      texte: 'Avec …Cd7 joué AVANT …Cf6, le pion f7 est mal protégé : après dxe5, Dd5 attaque f7 avec la Dame et le Fou c4. …Ch6 couvre f7, mais Fxh6 prend le Cavalier : si …gxh6, Dxf7 est mat. Les Noirs perdent une pièce.',
     },
     cases: 'f7 (à protéger), e5, d5',
     echanger: 'Rien de pressé',

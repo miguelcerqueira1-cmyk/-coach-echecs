@@ -276,7 +276,7 @@ export default [
     plan: 'Contre 4.e3, …e6 tient le centre (Semi-slave). Quand le Fou va en d3, prendre en c4 puis …b5 chasse le Fou avec gain de temps ; …Fb7 et plus tard …c5 libèrent le jeu.',
     structure: 'Pions noirs b5-c6-e6 ; Fou noir en b7, rupture …c5 en réserve.',
     punition: {
-      ligne: '1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. e3 e6 5. Nf3 Nbd7 6. Bd3 dxc4 7. Bxc4 b5 8. Nxb5? cxb5 9. Bxb5',
+      ligne: '1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. e3 e6 5. Nf3 Nbd7 6. Bd3 dxc4 7. Bxc4 b5 8. Nxb5? cxb5 9. Bxb5 Qa5+ 10. Bd2 Qxb5',
       texte: 'Le Cavalier ne peut pas prendre en b5 : le pion c6 reprend, et après Fxb5, …Da5+ prend aussi le Fou.',
     },
     piege: null,

@@ -110,7 +110,7 @@ export default [
     plan: 'Prendre en d5 : si la Dame reprend, Cc3 la chasse avec gain de temps (structure de Scandinave avec un temps de plus pour les Blancs) ; si les Noirs jouent …Cf6, e4 ! défend le pion avec un centre fort.',
     structure: 'Centre blanc d4 (et parfois e4) contre une Dame noire sortie trop tôt.',
     punition: {
-      ligne: '1. c4 d5 2. cxd5 Nf6 3. e4 Nxe4? 4. Qa4+',
+      ligne: '1. c4 d5 2. cxd5 Nf6 3. e4 Nxe4? 4. Qa4+ c6 5. Qxe4',
       texte: 'Reprendre le pion e4 avec le Cavalier perd une pièce : Da4+ fait échec et attaque en même temps le Cavalier e4.',
     },
     piege: null,
@@ -207,7 +207,7 @@ export default [
     structure: 'Les Blancs ont un pion de moins mais un centre c3-d4 et des pièces actives.',
     punition: {
       ligne: '1. c4 Nf6 2. Nc3 e6 3. Nf3 d5 4. d4 dxc4 5. e4 Bb4 6. Bxc4 Nxe4 7. O-O Nxf2? 8. Rxf2',
-      texte: 'Prendre en f2 donne le Cavalier : la Tour reprend et les Blancs ont une pièce de plus.',
+      texte: 'Prendre en f2 donne le Cavalier : la Tour reprend et les Blancs ont une pièce contre deux pions.',
     },
     piege: null,
     cases: 'e5 (Cavalier), a3, g7',

@@ -74,7 +74,7 @@ export default [
     structure: 'Centre e4/d4 contre e5/d6 ; espace blanc.',
     punition: null,
     piege: {
-      ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 d6 5. d4 b5 6. Bb3 Nxd4 7. Nxd4 exd4 8. Qxd4? c5 9. Qd5 Be6 10. Qc6+ Bd7 11. Qd5 c4',
+      ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 d6 5. d4 b5 6. Bb3 Nxd4 7. Nxd4 exd4 8. Qxd4? c5 9. Qd5 Be6 10. Qc6+ Bd7 11. Qd5 c4 12. Bxc4 bxc4',
       texte: 'Piège de l’Arche de Noé : reprendre en d4 avec la Dame permet …c5 puis …c4, et le Fou b3 est enfermé par la chaîne de pions noirs. Jouer 8.c3 (ou 5.c3 plus tôt).',
     },
     cases: 'd4 (centre), b3 (Fou à protéger d’un enfermement), c4',
@@ -172,7 +172,7 @@ export default [
     structure: 'Centre blanc c3/d4/e4 contre d6/e5 noir.',
     punition: null,
     piege: {
-      ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 d6 5. d4 b5 6. Bb3 Nxd4 7. Nxd4 exd4 8. Qxd4? c5 9. Qd5 Be6 10. Qc6+ Bd7 11. Qd5 c4',
+      ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 d6 5. d4 b5 6. Bb3 Nxd4 7. Nxd4 exd4 8. Qxd4? c5 9. Qd5 Be6 10. Qc6+ Bd7 11. Qd5 c4 12. Bxc4 bxc4',
       texte: 'L’arche de Noé : reprendre le pion d4 avec la Dame permet …c5 et …c4, qui enferment le Fou b3 (pions a6/b5/c4). Les Blancs perdent une pièce. Il fallait jouer 5.c3 ou 5.Fxc6+ d’abord.',
     },
     cases: 'b3 (Fou enfermé), c4, a4',
@@ -220,7 +220,7 @@ export default [
     plan: 'Contre la Petrov, prendre en e5 : les Noirs doivent d’abord chasser le Cavalier avec …d6 avant de reprendre e4. Ensuite d4, Fd3, O-O et Te1 contre le Cavalier e4, avec un petit avantage d’espace.',
     structure: 'Structure symétrique ; Cavalier noir avancé en e4, souvent chassé par Te1 ou c4.',
     punition: {
-      ligne: '1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Nf6? 5. Nc6+',
+      ligne: '1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Nf6? 5. Nc6+ Qe7 6. Nxe7',
       texte: 'Copier les Blancs avec …Cxe4 tout de suite est dangereux : après De2, …Cf6 ? permet Cc6+, échec à la découverte, et la Dame noire tombe.',
     },
     piege: null,
@@ -282,7 +282,7 @@ export default [
     plan: 'Contre le gambit letton, prendre en e5 : le Roi noir est déjà affaibli. Après …Df6, le Cavalier recule en c4, puis Cc3 et d3 attaquent le pion e4.',
     structure: 'Diagonale e8-h5 ouverte devant le Roi noir ; pion e4 noir avancé, attaqué par Cc3 et d3.',
     punition: {
-      ligne: '1. e4 e5 2. Nf3 f5 3. Nxe5 fxe4? 4. Qh5+ g6 5. Nxg6',
+      ligne: '1. e4 e5 2. Nf3 f5 3. Nxe5 fxe4? 4. Qh5+ g6 5. Nxg6 hxg6 6. Qxh8',
       texte: 'Prendre en e4 ouvre le Roi : Dh5+ puis Cxg6 attaque la Tour h8 et les Blancs gagnent du matériel.',
     },
     piege: {

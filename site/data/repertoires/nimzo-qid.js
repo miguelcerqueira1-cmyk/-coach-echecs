@@ -27,8 +27,8 @@ export default [
     structure: 'Pas de pion doublé ; centre souple, la paire de Fous blanche contre un développement noir rapide.',
     punition: null,
     piege: {
-      ligne: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 O-O 5. a3 Bxc3+ 6. Qxc3 Ne4 7. Qc2 Qh4? 8. g3',
-      texte: 'Réflexe de Blitz trop optimiste : …Dh4 vise f2 et d4, mais g3 ! chasse la Dame et le Cavalier e4 manque de soutien. Les Noirs perdent du matériel. Avec …Ce4, jouer d’abord …f5 ou …d5 pour le soutenir.',
+      ligne: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 O-O 5. a3 Bxc3+ 6. Qxc3 Ne4 7. Qc2 Qh4? 8. g3 Nxg3 9. fxg3 Qxd4',
+      texte: 'Réflexe de Blitz trop optimiste : …Dh4 vise f2 et d4, mais g3 ! chasse la Dame et le Cavalier e4 manque de soutien : il est perdu, …Cxg3 fxg3 Dxd4 ne rapporte que deux pions pour la pièce. Avec …Ce4, jouer d’abord …f5 ou …d5 pour le soutenir.',
     },
     cases: 'e4 (case du Cavalier, à soutenir par …f5 ou …d5), b7-h1 (diagonale du Fou)',
     echanger: 'Fou b4 contre le Cavalier c3 (après a3)',
@@ -123,7 +123,7 @@ export default [
     structure: 'Diagonale h1-a8 disputée entre le Fou g2 et le Fou b7 ; aile dame noire avancée (a6/b5).',
     punition: null,
     piege: {
-      ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O dxc4 7. Qc2 b5 8. a4 c6? 9. axb5 cxb5 10. Ng5',
+      ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O dxc4 7. Qc2 b5 8. a4 c6? 9. axb5 cxb5 10. Ng5 h6 11. Nxf7 Rxf7 12. Bxa8',
       texte: 'Défendre le pion c4 par …b5 sans …a6, puis …c6 ? contre a4 : après axb5 cxb5, Cg5 démasque le Fou g2 sur la Tour a8. Les Noirs perdent du matériel. D’abord …a6, puis …b5 ; après a4, …Fb7 couvre la diagonale.',
     },
     cases: 'c4 (pion du gambit), a8-h1 (grande diagonale), b5',
