@@ -113,6 +113,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   flèches, compteur, variantes de fin. Pas de pub payante avant l'ouverture de la vente ; publier d'abord sans payer.
   **Vidéos filmées (ses mains, échiquier en verre, montage par Claude) : plan complet dans `docs/videos-tournage.md`**
   (à reprendre quand elle enverra ses vidéos).
+  **Vidéo d'accueil en 3D (13 déc.)** : sa vidéo filmée (mat étouffé) reproduite à l'identique en 3D (mêmes plans, zooms,
+  rythme), rendue en vidéo muette en boucle ≈ 1 Mo ; plein écran ou cadre à choisir ensemble ; détail dans
+  `docs/videos-tournage.md`. En attente de sa vidéo.
+- **Code Pro (13 déc., publié)** : « c'est fait mais rien ne se débloque » → message clair si les variantes Pro n'ont pas pu
+  être téléchargées (`problemePro` dans repertoire-data.js, avertissements dans pro.js) ; CI « online » contrôle aussi
+  /v1/licence/admin et /v1/pro-content. Chez elle : réglé.
 - **Référencement (13 déc.)** : Search Console fait. Plus tard : pages de pièges (option B conseillée : pièges Pro = nom +
   début seulement), guides « quelle ouverture choisir ».
 - **Fait le 6 déc. — retouches design** (maquette https://claude.ai/artifact/QDZmUegibd7U6faPdVwUqQ, toutes validées) :

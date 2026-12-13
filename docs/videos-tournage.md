@@ -35,3 +35,21 @@ Noirs : Re8, Dd8, Ta8 Th8, Fc8 Ff8, Cd7 Cf6, pions a7 b7 c6 e7 f7 g7 h7.
 ## Ensuite
 Les autres pièges des vidéos animées (Blackburne-Shilling, Englund, sibérien) sur le même modèle ; versions courtes
 < 10 s et anglaises. Pas de pub payante avant l'ouverture de la vente ; publier d'abord sans payer, puis payer la meilleure.
+
+## Vidéo d'accueil en 3D (décidé le 13 déc. 2026)
+
+- **Principe** : elle filme d'abord sa vidéo (mat étouffé Caro-Kann, fiche `ck-karpov`) sur son vrai échiquier avec son
+  téléphone. Cette vidéo sert de **modèle** : Claude la reproduit **exactement** sur un échiquier en 3D (mêmes coups, même
+  ordre des plans, mêmes zooms et angles de caméra, même rythme). Ce n'est pas une conversion automatique : Claude découpe
+  la vidéo image par image, relève coup / cadrage / durée, puis refait chaque plan en 3D. Pas de mains en 3D (les pièces
+  glissent ou sautent seules ; main stylisée déconseillée).
+- **Rendu** : la scène 3D est enregistrée en **fichier vidéo** (pas de 3D calculée en direct sur l'accueil) : fluide sur
+  tous les téléphones, peu de batterie. Muette, **en boucle** (repart au début), ≈ 0,5–1,5 Mo, image fixe pendant le
+  chargement. Couleurs de l'appli (cases crème `#EFEBDD` / vert `#7A9A6C`, fond de l'accueil). Coups contrôlés par chess.js.
+- **À décider ensemble** : plein écran derrière les boutons ou cadre en haut de l'accueil (page de test avec les 2 versions).
+- **Conseils de tournage** : commencer par une vue de tout l'échiquier (repère caméra) ; zooms et mouvements lents et
+  réguliers ; main qui ne cache pas longtemps la pièce jouée ; envoyer la version montée finale ; garder le son pour la pub.
+- **Maquette 3D de départ** : https://claude.ai/artifact/UAJum8ou565W2FZS83n9Xx (three.js, pièces tournées, cavalier de
+  profil, arc de déplacement, son « toc »). Plus tard, éventuellement : option « Échiquier en relief » (3D pour les moments
+  spectacle, à plat pour jouer les exercices ; rendu seulement quand ça bouge, repli à plat si le téléphone rame).
+- **Statut** : en attente de sa vidéo filmée (pas encore tournée).
