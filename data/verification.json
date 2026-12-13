@@ -1,10 +1,10 @@
 {
  "engine": "Stockfish 18 Lite WASM",
  "depth": 18,
- "date": "2026-11-28",
+ "date": "2026-12-13",
  "entries": {
   "gd-orthodoxe": {
-   "fp": "8ba06a94",
+   "fp": "c86a2aab",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -52,7 +52,7 @@
     "errorSan": "Bd3",
     "final": {
      "type": "cp",
-     "value": -347,
+     "value": -357,
      "mated": null
     },
     "afterError": {
@@ -3919,7 +3919,7 @@
    }
   },
   "gdrn-cambridge": {
-   "fp": "2c51f5e1",
+   "fp": "635d77d0",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -3942,7 +3942,7 @@
     "errorSan": "Bd3",
     "final": {
      "type": "cp",
-     "value": 347,
+     "value": 357,
      "mated": null
     },
     "afterError": {

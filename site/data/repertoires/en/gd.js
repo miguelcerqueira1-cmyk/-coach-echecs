@@ -11,7 +11,7 @@ export default {
     echanger: 'Bishop g5 for the Nf6 if it weakens control of e4; dark-squared bishops after …Nd5',
     conserver: 'Light-squared bishop (pressure on h7 and d5), knight on f3',
     punition: 'Trying to keep the c4 pawn with …b5 leaves b5 without enough defence: Bxb5+ wins the pawn back with check and a clear lead in development.',
-    piege: 'Cambridge Springs: against …Qa5, Bd3? forgets that the Bg5 and the Nc3 are both pinned/attacked. …Ne4! then …dxc4 wins material. Play Nd2 or cxd5 instead.',
+    piege: 'Cambridge Springs: against …Qa5, Bd3? is a mistake. …Ne4! attacks the Bg5 and the Nc3, which is pinned by the queen on a5. After …Nxg5 Nxg5, material is level, but …dxc4! is a double attack: the pawn hits the Bd3, and the queen on a5 hits the Ng5 (the 5th rank has opened). White loses a piece: 10.Bxc4 Qxg5. Play Nd2 or cxd5 instead.',
   },
   'gd-ff4': {
     famille: 'Queen’s Gambit Declined',

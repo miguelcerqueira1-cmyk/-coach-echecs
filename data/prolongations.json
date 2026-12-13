@@ -1,7 +1,7 @@
 {
  "entries": {
   "gd-orthodoxe": {
-   "fp": "8ba06a94",
+   "fp": "c86a2aab",
    "uci": [
     "g5e7",
     "d8e7",
@@ -5012,7 +5012,7 @@
    ]
   },
   "gdrn-cambridge": {
-   "fp": "2c51f5e1",
+   "fp": "635d77d0",
    "uci": [
     "f3d2",
     "d5c4",
@@ -20832,5 +20832,5 @@
  "engine": "Stockfish 18 Lite WASM",
  "depth": 16,
  "cible": 30,
- "date": "2026-11-28"
+ "date": "2026-12-13"
 }

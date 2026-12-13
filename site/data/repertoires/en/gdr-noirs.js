@@ -19,7 +19,7 @@ export default {
     cases: 'a5-e1 (pin diagonal), e4 (knight square), c3',
     echanger: 'The f6 knight for the g5 bishop via …Ne4',
     conserver: 'Queen on a5 while the c3 knight is pinned',
-    punition: 'Bd3? develops naturally but forgets the pin: …Ne4! attacks the pinned c3 knight and the g5 bishop. After …Nxg5 and …dxc4, the d3 bishop is taken and Black wins a piece.',
+    punition: 'Bd3? develops naturally but forgets the pin: …Ne4! attacks the pinned c3 knight and the g5 bishop. After …Nxg5 Nxg5, …dxc4! is a double attack: the pawn hits the Bd3, and the queen on a5 hits the Ng5 (the 5th rank has opened). Black wins a piece: 10.Bxc4 Qxg5.',
   },
   'gdrn-elephant': {
     famille: 'Queen’s Gambit Declined',

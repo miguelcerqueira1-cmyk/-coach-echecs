@@ -12,8 +12,8 @@ export default [
       texte: 'Vouloir garder le pion c4 avec …b5 laisse b5 sans défense suffisante : Fxb5+ récupère le pion avec échec et un net avantage de développement.',
     },
     piege: {
-      ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7 5. e3 c6 6. Nf3 Qa5 7. Bd3? Ne4 8. Qc2 Nxg5 9. Nxg5 dxc4',
-      texte: 'Cambridge Springs : contre …Da5, Fd3 ? oublie que le Fg5 et le Cc3 sont tous deux cloués/attaqués. …Ce4 ! puis …dxc4 gagne du matériel. Jouer plutôt Cd2 ou cxd5.',
+      ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7 5. e3 c6 6. Nf3 Qa5 7. Bd3? Ne4 8. Qc2 Nxg5 9. Nxg5 dxc4 10. Bxc4 Qxg5',
+      texte: 'Cambridge Springs : contre …Da5, Fd3 ? est une erreur. …Ce4 ! attaque le Fou g5 et le Cavalier c3, cloué par la Dame a5. Après …Cxg5 Cxg5, le matériel est égal, mais …dxc4 ! fait une double attaque : le pion attaque le Fou d3, et la Dame a5 vise le Cavalier g5 (la 5e rangée s’est ouverte). Les Blancs perdent une pièce : 10.Fxc4 Dxg5. Jouer plutôt Cd2 ou cxd5.',
     },
     cases: 'e4 (poussée libératrice), c5/e5 (cases de libération noires), colonne c',
     echanger: 'Fou g5 contre Cf6 si cela affaiblit le contrôle de e4 ; Fous de cases noires après …Cd5',

@@ -326,26 +326,26 @@ test('Leçon détaillée (« En savoir plus ») : nom officiel à chaque étape,
   // Le piège, joué coup par coup : seul le coup de la séquence est accepté, le coup fautif est signalé.
   await page.click('[data-panel] [data-drill="piege"]');
   const card = page.locator('[data-drill-card="piege"]');
-  await expect(card).toContainText('coup 1 / 18');
+  await expect(card).toContainText('coup 1 / 20');
   await move(page, 'a2a3');
   await expect(card.locator('.drill-msg')).toContainText('1. d4');
   await expect(page.locator('#page-entrainement .board-bubble')).toContainText('Ici, on joue d4');
   await move(page, 'd2d4');
   // Les coups de l'adversaire (Noirs) se jouent tout seuls : on revient à mon coup.
-  await expect(card).toContainText('coup 3 / 18');
+  await expect(card).toContainText('coup 3 / 20');
   await card.locator('[data-drill-skip]').click();
   await expect(card).toContainText('C’est le coup fautif');
   await expect(card).toContainText('7. Fd3?');
   await move(page, 'f1d3');
   await expect(card.locator('.drill-msg')).toContainText('Voilà l’erreur');
-  // Je ne joue que les Blancs : 8. Dc2, 9. Cxg5 ; les réponses noires arrivent seules.
-  for (const [u, n] of [['d1c2', 'coup 15 / 18'], ['f3g5', 'coup 17 / 18']]) {
+  // Je ne joue que les Blancs : 8. Dc2, 9. Cxg5, 10. Fxc4 ; les réponses noires arrivent seules.
+  for (const [u, n] of [['d1c2', 'coup 15 / 20'], ['f3g5', 'coup 17 / 20'], ['d3c4', 'coup 19 / 20']]) {
     await expect(card).toContainText(n);
     await move(page, u);
   }
   await expect(card.locator('.drill-done')).toContainText('Séquence jouée');
   await card.locator('[data-drill-back]').click();
-  await expect(card).toContainText('coup 17 / 18');
+  await expect(card).toContainText('coup 19 / 20');
   await card.locator('[data-drill-quit]').click();
   await expect(card).toHaveCount(0);
   // Dernier bouton : rejouer la leçon (la leçon simple).
