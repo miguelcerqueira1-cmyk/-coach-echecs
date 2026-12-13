@@ -138,7 +138,7 @@ test('formule gratuite : de quoi essayer (S’entraîner sur les fiches gratuite
   await expect(dlg.locator('[data-pro-reason]')).toContainText('Plus de 3 parties de Rush par jour');
   // Fenêtre courte : mes ouvertures en chiffres réels, garantie, « Préviens-moi », comparatif replié.
   await expect(dlg.locator('.pro-perso')).toContainText('Gambit Dame, Défense Caro-Kann');
-  await expect(dlg.locator('.pro-perso')).toContainText(/6 fiches gratuites → \d+ avec Pro/);
+  await expect(dlg.locator('.pro-perso')).toContainText(/6 variantes gratuites → \d+ avec Pro/);
   await expect(dlg.locator('.pro-garantie')).toContainText('14 jours');
   await expect(dlg.locator('[data-pro-prevenir]')).toHaveAttribute('href', /^mailto:blitzrefute@gmail\.com\?subject=/);
   await expect(dlg.locator('[data-pro-comparatif]')).not.toHaveAttribute('open', '');

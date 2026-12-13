@@ -435,7 +435,7 @@ export class GamesPage {
     return `<details class="card pgn-paste" ${this.pgnOpen ? 'open' : ''}>
         <summary><strong>${L('📋 Coller une partie PGN', '📋 Paste a PGN game')}</strong> <span class="muted small">(Lichess, Chess.com…)</span></summary>
         <textarea data-pgn rows="5" spellcheck="false" ${''}placeholder="[White &quot;…&quot;] [Black &quot;…&quot;]&#10;1. d4 d5 2. c4 …" aria-label="${L('Partie au format PGN', 'Game in PGN format')}">${esc(this.pgnBrut || '')}</textarea>
-        <label class="row">${L('Je jouais', 'I was playing')} <select data-pgn-color><option value="auto">${L('Trouver tout seul (sinon on te demande)', 'Find it (or ask me)')}</option><option value="w">${L('les Blancs', 'White')}</option><option value="b">${L('les Noirs', 'Black')}</option></select></label>
+        <label class="row">${L('Je jouais', 'I was playing')} <select data-pgn-color><option value="auto">${L('Trouver tout seul (sinon on te demande)', 'Find it (or ask me)')}</option><option value="w">${L('Les Blancs', 'White')}</option><option value="b">${L('Les Noirs', 'Black')}</option></select></label>
         <div class="actions"><button type="button" class="primary" data-pgn-go>${L('Comparer avec mon répertoire', 'Compare with my repertoire')}</button></div>
         ${question}
         <p class="error-text small" data-pgn-err></p>
@@ -604,12 +604,26 @@ export class GamesPage {
     if (!this.games.length) return '';
     if (!list.length) return `<p class="muted pad">${L('Aucune partie pour cette cadence.', 'No games for this time control.')}</p>`;
     const aCorriger = new Set(vraiesErreurs(loadProgress()).map((x) => x.gameId));
-    return `${this.tempsResumeHtml(list)}<div class="games-list">${list.map((g) => {
+    // Onglets par résultat (retour du 13 déc. : ne plus faire défiler toutes les parties) + 10 parties à la fois.
+    const onglets = [
+      ['toutes', L('Toutes', 'All'), () => true],
+      ['victoire', L('Gagnées', 'Won'), (g) => g.outcome === 'victoire'],
+      ['défaite', L('Perdues', 'Lost'), (g) => g.outcome === 'défaite'],
+      ['nulle', L('Nulles', 'Drawn'), (g) => g.outcome === 'nulle'],
+      ['temps', L('Au temps', 'On time'), (g) => !!g.finTemps],
+    ].map(([id, lib, f]) => ({ id, lib, f, n: list.filter(f).length })).filter((o) => o.id === 'toutes' || o.n);
+    const actif = onglets.find((o) => o.id === this.onglet) || onglets[0];
+    const tous = list.filter(actif.f);
+    const montrees = tous.slice(0, this.nVus || 10);
+    const reste = tous.length - montrees.length;
+    const barre = onglets.length > 1 ? `<div class="parties-onglets" role="tablist" aria-label="${L('Trier mes parties', 'Sort my games')}">${onglets.map((o) => `<button type="button" role="tab" data-onglet="${o.id}" aria-selected="${o === actif}">${o.lib} <span class="nb">${o.n}</span></button>`).join('')}</div>` : '';
+    const plus = reste > 0 ? `<button type="button" class="parties-plus" data-parties-plus>${L(`Voir ${Math.min(reste, 10)} de plus (${reste} ${pl(reste, 'restante', 'restantes')})`, `Show ${Math.min(reste, 10)} more (${reste} left)`)}</button>` : '';
+    return `${this.tempsResumeHtml(list)}${barre}<div class="games-list" data-onglet-actif="${actif.id}">${montrees.map((g) => {
       const opp = g.color === 'w' ? `${g.black} (${g.blackElo ?? '?'})` : `${g.white} (${g.whiteElo ?? '?'})`;
       const done = this.cache[g.id];
       return `<article class="card game-card ${g.id === this.selected ? 'selected' : ''}">
         <div class="game-top">${g.isNew ? `<span class="badge ok">${L('Nouveau', 'New')}</span> ` : ''}<span class="badge">${esc(siteTxt(g.site))}</span> <span class="badge">${esc(L(g.speed, { Rapide: 'Rapid', Classique: 'Classical', Correspondance: 'Correspondence' }[g.speed] || g.speed))}</span>
-          <span class="res ${g.outcome === 'victoire' ? 'ok' : g.outcome === 'défaite' ? 'ko' : ''}">${esc(outcomeTxt(g.outcome))}</span>${g.finTemps === 'moi' ? L(' <span class="badge err" title="Partie perdue au temps">⌛ au temps</span>', ' <span class="badge err" title="Game lost on time">⌛ on time</span>') : g.finTemps === 'adversaire' ? L(' <span class="badge" title="L’adversaire a perdu au temps">⌛ gagnée au temps</span>', ' <span class="badge" title="The opponent lost on time">⌛ won on time</span>') : ''}
+          <span class="res ${g.outcome === 'victoire' ? 'ok' : g.outcome === 'défaite' ? 'ko' : ''}">${esc(outcomeTxt(g.outcome))}</span>${g.finTemps === 'moi' ? L(' <span class="badge err" title="Partie perdue au temps">⌛ Perdue au temps</span>', ' <span class="badge err" title="Game lost on time">⌛ Lost on time</span>') : g.finTemps === 'adversaire' ? L(' <span class="badge" title="L’adversaire a perdu au temps">⌛ Gagnée au temps</span>', ' <span class="badge" title="The opponent lost on time">⌛ Won on time</span>') : ''}
           <span class="muted small">${new Date(g.date).toLocaleDateString(L('fr-FR', 'en-GB'))}</span></div>
         <p><span class="dot ${g.color}"></span> ${L(`${g.color === 'w' ? 'Blancs' : 'Noirs'} contre <strong>${esc(opp)}</strong> · ${Math.ceil(g.san.length / 2)} coups`, `${g.color === 'w' ? 'White' : 'Black'} against <strong>${esc(opp)}</strong> · ${Math.ceil(g.san.length / 2)} moves`)}</p>
         <p class="small muted">${esc(g.opening)}</p>
@@ -621,7 +635,7 @@ export class GamesPage {
           ${/^https:\/\//.test(g.url || "") ? `<a class="btn-link" href="${esc(g.url)}" target="_blank" rel="noopener">${L('Sur', 'On')} ${esc(g.site)}</a>` : ''}
         </div>
       </article>`;
-    }).join('')}</div>`;
+    }).join('')}</div>${plus}`;
   }
 
   renderAnalysis() {
@@ -1006,6 +1020,15 @@ export class GamesPage {
       this.el.querySelectorAll('[data-p]').forEach((inp) => { this.prefs[inp.dataset.p] = inp.value.trim(); });
       save(PREFS, this.prefs);
       this.importAll();
+    });
+    this.el.querySelectorAll('[data-onglet]').forEach((b) => b.addEventListener('click', () => {
+      this.onglet = b.dataset.onglet; this.nVus = 10;
+      this.render();
+      this.el.querySelector(`[data-onglet="${b.dataset.onglet}"]`)?.focus({ preventScroll: true });
+    }));
+    this.el.querySelector('[data-parties-plus]')?.addEventListener('click', () => {
+      this.nVus = (this.nVus || 10) + 10;
+      const y = window.scrollY; this.render(); window.scrollTo(0, y);
     });
     this.el.querySelectorAll('[data-travailler]').forEach((b) => b.addEventListener('click', () => {
       if (!isPro()) { openPaywall({ reason: L('« Positions de mes parties »', '“Positions from my games”') }); return; }

@@ -752,10 +752,10 @@ function evalBlock(adv) {
   // Niveau « Débutant » : pas d'estimation victoire / nulle / défaite (peu parlante, souvent mal comprise).
   const wdl = state.settings.level === 'debutant' ? null : adv.wdlPlayer;
   const wdlHtml = wdl ? `
-    ${L(`<dt>Estimation V/N/D</dt><dd>victoire ${pct(wdl.win)} · nulle ${pct(wdl.draw)} · défaite ${pct(wdl.loss)} <span class="muted">(pour toi)</span>`, `<dt>W/D/L estimate</dt><dd>win ${pct(wdl.win)} · draw ${pct(wdl.draw)} · loss ${pct(wdl.loss)} <span class="muted">(for you)</span>`)}
+    ${L(`<dt>Estimation V/N/D</dt><dd>Victoire ${pct(wdl.win)} · nulle ${pct(wdl.draw)} · défaite ${pct(wdl.loss)} <span class="muted">(pour toi)</span>`, `<dt>W/D/L estimate</dt><dd>Win ${pct(wdl.win)} · draw ${pct(wdl.draw)} · loss ${pct(wdl.loss)} <span class="muted">(for you)</span>`)}
     <div class="wdl-bar" aria-hidden="true"><span style="width:${wdl.win / 10}%"></span><span style="width:${wdl.draw / 10}%"></span><span style="width:${wdl.loss / 10}%"></span></div>
     <span class="muted small">${L('Estimation issue du modèle interne du moteur (jeu de niveau moteur des deux côtés), pas une probabilité garantie contre ton adversaire.', 'Estimate from the engine’s internal model (engine-level play on both sides), not a guaranteed probability against your opponent.')}</span></dd>` : '';
-  return `<dt>${L('Évaluation', 'Evaluation')}</dt><dd><strong>${esc(adv.scoreText)}</strong> <span class="muted">${L(`(point de vue des Blancs${adv.scoreWhite?.type === 'cp' ? ', en pions' : ''})`, `(from White’s point of view${adv.scoreWhite?.type === 'cp' ? ', in pawns' : ''})`)}</span><br><span class="small">${esc(adv.verdict)}</span></dd>${wdlHtml}`;
+  return `<dt>${L('Évaluation', 'Evaluation')}</dt><dd><strong>${esc(adv.scoreText)}</strong> <span class="muted">${L(`(point de vue des Blancs${adv.scoreWhite?.type === 'cp' ? ', en pions' : ''})`, `(from White’s point of view${adv.scoreWhite?.type === 'cp' ? ', in pawns' : ''})`)}</span><br><span class="small">${esc((adv.verdict || '').charAt(0).toUpperCase() + (adv.verdict || '').slice(1))}</span></dd>${wdlHtml}`;
 }
 
 // Comparaison des meilleurs coups (MultiPV) : écart avec le premier, du point de vue du camp au trait.

@@ -2257,3 +2257,11 @@ body[data-page="maison"]:has(.maison.vitrine) { background: var(--feuille); } /*
 .choix-toutes > summary { cursor: pointer; list-style: none; padding: .7rem 1rem; border-radius: 14px; background: var(--sage, #E3EADF); color: var(--accent); font-weight: 700; text-align: center; }
 .choix-toutes > summary::-webkit-details-marker { display: none; }
 .choix-toutes[open] > summary { margin-bottom: .6rem; }
+
+/* Mes parties : onglets par résultat (13 déc.) */
+.parties-onglets { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 .8rem; }
+.parties-onglets button { min-height: 36px; padding: .3rem .85rem; border-radius: 999px; border: 0; background: var(--sage, var(--surface-2)); color: var(--text); font-weight: 600; font-size: .9rem; box-shadow: none; }
+.parties-onglets button .nb { font-family: var(--font-mono, monospace); font-variant-numeric: tabular-nums; opacity: .7; margin-left: .15rem; }
+.parties-onglets button[aria-selected="true"] { background: var(--accent); color: var(--accent-contrast, #fff); }
+.parties-onglets button[aria-selected="true"] .nb { opacity: .85; }
+.parties-plus { display: block; width: 100%; margin: .8rem 0; }

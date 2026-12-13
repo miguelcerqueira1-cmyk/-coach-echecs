@@ -46,13 +46,13 @@ export function comparatif() {
     [L('🌱 Parcours débutant (9 étapes)', '🌱 Beginner path (9 steps)'), '✔', '✔'],
     [L('Variantes de mes ouvertures (fiches)', 'Lines of my openings'), L('3 par ouverture', '3 per opening'), L('Toutes, et les nouvelles', 'All, and new ones')],
     [L('Leçons pas à pas', 'Step-by-step lessons'), L('3 par ouverture, sans limite', '3 per opening, unlimited'), L('Toutes', 'All')],
-    [L('S’entraîner (répétition espacée)', 'Practice (spaced repetition)'), L('fiches gratuites', 'free lines'), L('toutes mes fiches', 'all my lines')],
-    [L('Réflexes chronométrés (coups douteux)', 'Timed reflexes (dubious moves)'), L(`toutes mes ouvertures, ${LIMITES.reflexes} séries par jour`, `all my openings, ${LIMITES.reflexes} sets a day`), L('sans limite', 'unlimited')],
-    [L('⚡ Rush réfutations', '⚡ Refutation rush'), L(`${RUSH_GRATUITS} parties par jour`, `${RUSH_GRATUITS} games a day`), L('illimité', 'unlimited')],
+    [L('S’entraîner (répétition espacée)', 'Practice (spaced repetition)'), L('Variantes gratuites', 'Free lines'), L('Toutes mes variantes', 'All my lines')],
+    [L('Réflexes chronométrés (coups douteux)', 'Timed reflexes (dubious moves)'), L(`Toutes mes ouvertures, ${LIMITES.reflexes} séries par jour`, `All my openings, ${LIMITES.reflexes} sets a day`), L('Sans limite', 'Unlimited')],
+    [L('⚡ Rush réfutations', '⚡ Refutation rush'), L(`${RUSH_GRATUITS} parties par jour`, `${RUSH_GRATUITS} games a day`), L('Sans limite', 'Unlimited')],
     [L('Positions ratées de mes parties', 'Missed positions from my games'), '—', '✔'],
-    [L('Problèmes par thème', 'Puzzles by theme'), L(`${nTh} thèmes, ${LIMITES.problemes} par jour`, `${nTh} themes, ${LIMITES.problemes} a day`), L('sans limite', 'unlimited')],
-    [L('Finales essentielles', 'Essential endgames'), L(`${nFi}, ${LIMITES.finales} par jour`, `${nFi}, ${LIMITES.finales} a day`), L('sans limite', 'unlimited')],
-    [L('Partie contre Stockfish', 'Game against Stockfish'), L('niveaux 1 à 4, sans limite', 'levels 1 to 4, unlimited'), L('10 niveaux', '10 levels')],
+    [L('Problèmes par thème', 'Puzzles by theme'), L(`${nTh} thèmes, ${LIMITES.problemes} par jour`, `${nTh} themes, ${LIMITES.problemes} a day`), L('Sans limite', 'Unlimited')],
+    [L('Finales essentielles', 'Essential endgames'), L(`${nFi}, ${LIMITES.finales} par jour`, `${nFi}, ${LIMITES.finales} a day`), L('Sans limite', 'Unlimited')],
+    [L('Partie contre Stockfish', 'Game against Stockfish'), L('Niveaux 1 à 4, sans limite', 'Levels 1 to 4, unlimited'), L('10 niveaux', '10 levels')],
   ];
 }
 
@@ -152,7 +152,7 @@ export function setSupportEmail(e) { SUPPORT_EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[a
 function corpsHtml() {
   const m = fichesDeMesOuvertures();
   const perso = m && m.reps.length
-    ? `<p class="pro-perso">${L(`Pour tes ouvertures (${esc(m.reps.map((r) => REPERTOIRES[r]?.titre).join(', '))}) : <strong>${m.gratuites} fiches gratuites → ${m.toutes} avec Pro</strong>.`, `For your openings (${esc(m.reps.map((r) => REPERTOIRES[r]?.titre).join(', '))}): <strong>${m.gratuites} free lines → ${m.toutes} with Pro</strong>.`)}</p>` : '';
+    ? `<p class="pro-perso">${L(`Pour tes ouvertures (${esc(m.reps.map((r) => REPERTOIRES[r]?.titre).join(', '))}) : <strong>${m.gratuites} variantes gratuites → ${m.toutes} avec Pro</strong>.`, `For your openings (${esc(m.reps.map((r) => REPERTOIRES[r]?.titre).join(', '))}): <strong>${m.gratuites} free lines → ${m.toutes} with Pro</strong>.`)}</p>` : '';
   return `${perso}
     <ul class="pro-points">
       <li>📚 ${L('Toutes les variantes de tes ouvertures, avec leurs leçons, pièges et réfutations vérifiées par Stockfish', 'All the lines of your openings, with their lessons, traps and Stockfish-checked refutations')}</li>
@@ -204,7 +204,7 @@ export function afficherBoutique(el) {
     <section class="bq-haut">
       <p class="bq-sur">${L('Boutique', 'Shop')}</p>
       <h1>BlitzRefute Pro</h1>
-      <p class="bq-prix"><b>29 €</b> <span>${L('une seule fois · accès à vie · sans abonnement', 'one-off · lifetime access · no subscription')}</span></p>
+      <p class="bq-prix"><b>29 €</b> <span>${L('Une seule fois · accès à vie · sans abonnement', 'One-off · lifetime access · no subscription')}</span></p>
     </section>
     <div class="bq-feuille">
       ${pro ? `<p class="bq-actif ok-text" data-bq-actif>✔ ${L('BlitzRefute Pro est actif sur cet appareil.', 'BlitzRefute Pro is active on this device.')}</p>${autreAppareilHtml()}` : ''}
