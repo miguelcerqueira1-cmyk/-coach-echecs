@@ -30,8 +30,13 @@ async function setup(page, { existant = false } = {}) {
   }, existant);
 }
 
+// Une ouverture hors des 3 classiques est derrière « Voir toutes » (ou les débuts rares) : on l'ouvre d'abord.
 const choisir = async (page, ids) => {
-  for (const id of ids) await page.click(`#page-ouvertures [data-rep="${id}"]`);
+  for (const id of ids) {
+    const b = page.locator(`#page-ouvertures [data-rep="${id}"]`);
+    if (!(await b.isVisible())) await page.locator(`#page-ouvertures details:has([data-rep="${id}"]) > summary`).first().click();
+    await b.click();
+  }
 };
 
 test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indienne du Roi), ouvertures « bientôt »', async ({ page }) => {
@@ -74,7 +79,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   // « Conseillé pour débuter » (règles du conseiller) : le Système de Londres, pas l'Espagnole.
   await expect(ch.locator('[data-rep="londres"] [data-conseille]')).toBeVisible();
   await expect(ch.locator('[data-rep="espagnole"] [data-conseille]')).toHaveCount(0);
-  await expect(ch.locator('[data-rep="gd"]')).toContainText('31 fiches');
+  await expect(ch.locator('[data-rep="gd"]')).toContainText('31 variantes');
   // Rien choisi : la validation finale est refusée.
   await ch.locator('[data-choix-next]').click();
   await ch.locator('[data-choix-next]').click();
@@ -501,6 +506,7 @@ test('Partager un piège depuis une fiche (lien vers le défi) et donner son avi
   await expect(msg).toContainText(/Lien copié|Copie ce lien/);
   if (await msg.locator('input').count()) await expect(msg.locator('input')).toHaveValue(/#\/defi\/gd-orthodoxe\/g$/);
   // Avis : depuis le pied de page, note + texte, message préparé (e-mail ou copie).
+  await page.goto('./#/progression');
   await page.click('#foot-avis');
   const dlg = page.locator('#dlg-aide');
   await expect(dlg).toBeVisible();

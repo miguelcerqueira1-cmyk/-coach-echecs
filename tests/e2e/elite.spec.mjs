@@ -113,6 +113,7 @@ test('Élite : colonne Statistiques et arbre du Répertoire (présente, absente,
   await expect(page.locator(`tr[data-id="${absent.id}"] [data-label="Statistiques"] .elite-absent`)).toContainText('position absente');
 
   // Arbre : source Élite à la racine du Gambit Dame.
+  await page.locator('[data-plus-loin] > summary').click();
   const tree = page.locator('#rep-tree');
   await tree.locator('[data-tree-src=elite]').click();
   await tree.locator('[data-tree-root]').click();
@@ -199,6 +200,7 @@ test('Élite : « Nouvelles parties » du Répertoire ouvrables sur l’échiqui
   // Seules les parties des ouvertures choisies (ici Gambit Dame et Caro-Kann) sont listées.
   const recent = recentInfo(data).filter((g) => ['gd', 'ck'].includes(g.rep));
   expect(recent.length).toBeGreaterThan(1);
+  await page.locator('[data-plus-loin] > summary').click();
   const live = page.locator('#rep-live');
   await expect(live.locator('.live-list li')).toHaveCount(recent.length);
   const first = live.locator('.live-list li').first();

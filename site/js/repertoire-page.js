@@ -44,7 +44,7 @@ const p1 = (x) => L(x.toFixed(1).replace('.', ',') + ' %', x.toFixed(1) + '%');
 const SCORE_MIN_GAMES = 50; // en dessous, un % de score ne veut rien dire
 const VIDEO_KEY = 'coach-echecs:videos-perso';
 const BADGE_CLASS = { theorie: 'b-theorie', piege: 'b-piege', loufoque: 'b-loufoque' };
-const BADGE_LABEL = { theorie: L('Théorie', 'Theory'), piege: L('Piège Blitz', 'Blitz trap'), loufoque: L('Coup loufoque à réfuter', 'Odd move to refute') };
+const BADGE_LABEL = { theorie: L('Classique', 'Main line'), piege: L('Piège Blitz', 'Blitz trap'), loufoque: L('Coup loufoque à réfuter', 'Odd move to refute') };
 
 function sanLine(san, startFen = START_FEN) {
   const c = new Chess(startFen);
@@ -324,21 +324,21 @@ export class RepertoirePage {
     const titreVue = (id) => `${couleurDe(id) === 'w' ? '♙' : '♟'} ${REPERTOIRES[id].titre}${/\((Noirs|Blancs|Black|White)\)\s*$/.test(REPERTOIRES[id].titre) ? '' : ` (${camp(couleurDe(id))})`}`;
     // Sur téléphone : l'ouverture dans un menu, et « ⚙ Filtrer et trier » replié (ouvert d'office sur grand écran).
     const plusOuvert = this.plusOuvert ?? false;
-    const actifs = [this.badge && { theorie: L('Théorie', 'Theory'), piege: L('Piège Blitz', 'Blitz trap'), loufoque: L('Coup loufoque', 'Odd move') }[this.badge], this.sort && L('trié', 'sorted')].filter(Boolean);
+    const actifs = [this.badge && { theorie: L('Classique', 'Main line'), piege: L('Piège Blitz', 'Blitz trap'), loufoque: L('Coup loufoque', 'Odd move') }[this.badge], this.sort && L('trié', 'sorted')].filter(Boolean);
     this.el.innerHTML = `
       ${aChoisi() ? '' : `<p class="card small choix-dabord" data-choix-dabord>${L('👋 Tu vois ici deux ouvertures d’exemple (Gambit Dame, Caro-Kann).', '👋 You are seeing two example openings here (Queen’s Gambit, Caro-Kann).')} <a class="btn-like primary" href="#/ouvertures">${L('Choisir mes ouvertures →', 'Choose my openings →')}</a></p>`}
       <div class="rep-head">
         <div class="rep-titre"><h1>${L('Apprendre', 'Learn')}</h1><p>${L('Tes ouvertures, variante par variante. Choisis une ligne.', 'Your openings, line by line. Pick a line.')}</p></div>
         <label class="rep-view-select">${L('Ouverture', 'Opening')}
-          <select data-view-select>${d.choisis.map((id) => `<option value="${id}" ${this.view === id ? 'selected' : ''}>${esc(titreVue(id))} · ${count((e) => e.rep === id)} ${L('fiches', 'lines')}</option>`).join('')}
-            <option value="trash" ${this.view === 'trash' ? 'selected' : ''}>${L('🗑 Anti-trash Blitz · les coups douteux à punir', '🗑 Blitz anti-trash · dubious moves to punish')}</option></select>
+          <select data-view-select>${d.choisis.map((id) => `<option value="${id}" ${this.view === id ? 'selected' : ''}>${esc(titreVue(id))} · ${count((e) => e.rep === id)} ${L('variantes', 'lines')}</option>`).join('')}
+            <option value="trash" ${this.view === 'trash' ? 'selected' : ''}>${L('🗑 Coups douteux à punir', '🗑 Dubious moves to punish')}</option></select>
         </label>
         <div class="chips rep-ouvertures" aria-label="${L('Ouverture', 'Opening')}">
           ${d.choisis.map((id) => {
             const n = count((e) => e.rep === id);
             return chip('data-view', id, this.view, `${couleurDe(id) === 'w' ? '♙' : '♟'} ${esc(REPERTOIRES[id].titre)}${/\((Noirs|Blancs|Black|White)\)\s*$/.test(REPERTOIRES[id].titre) ? '' : ` <span class="muted small">(${camp(couleurDe(id))})</span>`}${n ? '' : ` <span class="badge soon-badge">${L('bientôt', 'soon')}</span>`}`, n || null);
           }).join('')}
-          ${chip('data-view', 'trash', this.view, L('🗑 Anti-trash Blitz <span class="chip-aide">· les coups douteux à punir</span>', '🗑 Blitz anti-trash <span class="chip-aide">· dubious moves to punish</span>'), count((e) => e.punition || e.piege || e.badge === 'loufoque'))}
+          ${chip('data-view', 'trash', this.view, L('🗑 Coups douteux <span class="chip-aide">· à punir en Blitz</span>', '🗑 Dubious moves <span class="chip-aide">· to punish in Blitz</span>'), count((e) => e.punition || e.piege || e.badge === 'loufoque'))}
           <a class="rep-changer" href="#/ouvertures">${L('+ Changer mes ouvertures', '+ Change my openings')}</a>
         </div>
         <div class="rep-filters">
@@ -348,7 +348,7 @@ export class RepertoirePage {
         <details class="rep-plus" data-rep-plus ${plusOuvert ? 'open' : ''}><summary>${L('Trier et filtrer', 'Sort and filter')}${actifs.length ? ` <span class="chip-aide">· ${esc(actifs.join(' · '))}</span>` : ''}</summary>
         <div class="chips" aria-label="${L('Type de ligne', 'Line type')}">
           ${chip('data-badge-chip', '', this.badge, L('Tous types', 'All types'))}
-          ${chip('data-badge-chip', 'theorie', this.badge, L('Théorie', 'Theory'))}
+          ${chip('data-badge-chip', 'theorie', this.badge, L('Classique', 'Main line'))}
           ${chip('data-badge-chip', 'piege', this.badge, L('Piège Blitz', 'Blitz trap'))}
           ${chip('data-badge-chip', 'loufoque', this.badge, L('Coup loufoque <span class="chip-aide">· coup bizarre</span>', 'Odd move <span class="chip-aide">· strange move</span>'))}
         </div>
@@ -358,16 +358,17 @@ export class RepertoirePage {
           </select>`}
         </div>
         </details>
-        <p class="small muted"><span data-count>${L(`${list.length} ${pl(list.length, 'fiche affichée', 'fiches affichées')}.`, `${list.length} ${pl(list.length, 'line', 'lines')} shown.`)}</span></p>
+        <p class="small muted"><span data-count>${L(`${list.length} ${pl(list.length, 'variante affichée', 'variantes affichées')}.`, `${list.length} ${pl(list.length, 'line', 'lines')} shown.`)}</span></p>
       </div>
       <div data-ranking>${this.rankingHtml(list)}</div>
       <section id="rep-players">${playersSectionHtml(this.joueurs, this.query, list.length)}</section>
       <div data-results>${this.resultsHtml(list)}</div>
+      <details class="plus-loin" data-plus-loin ${this.plusLoin ? 'open' : ''}><summary>${L('Pour aller plus loin', 'Going further')} <span class="chip-aide">· ${L('d’où viennent les chiffres, téléchargement, parties du top, coups joués', 'where the figures come from, download, top games, played moves')}</span></summary>
       <div class="rep-pied small muted">
         <details class="rep-sources small muted"><summary>${L('ℹ️ D’où viennent les chiffres ?', 'ℹ️ Where do the figures come from?')}</summary><p>${L(`Statistiques « mon niveau » : ${esc(filt)} (réglable dans « Coup optimal ») ; « maîtres » : joueurs titrés 2200+ FIDE ; « Élite » : parties blitz/rapide des meilleurs joueurs Lichess et Chess.com (fréquences observées, pas une évaluation). Évaluations vérifiées : ${esc(d.moteur.nom)}, profondeur ${d.moteur.profondeur}. Codes ECO et noms : base Lichess chess-openings (CC0) ; il n’existe pas de nomenclature FIDE officielle des variantes.`, `“My level” statistics: ${esc(filt)} (adjustable in “Best move”); “masters”: titled players 2200+ FIDE; “Elite”: blitz/rapid games of the best Lichess and Chess.com players (observed frequencies, not an evaluation). Verified evaluations: ${esc(d.moteur.nom)}, depth ${d.moteur.profondeur}. ECO codes and names: Lichess chess-openings database (CC0); there is no official FIDE nomenclature of variations.`)}</p></details>
           <details class="export-menu"><summary>⤓ ${L('Télécharger pour Lichess ou Chess.com', 'Download for Lichess or Chess.com')}</summary>
             <div class="export-box">
-              ${d.choisis.filter((id) => count((e) => e.rep === id)).map((id) => `<button type="button" data-export="${id}">${esc(REPERTOIRES[id].titre)} (${count((e) => e.rep === id)} ${L('fiches', 'lines')})</button>`).join('')}
+              ${d.choisis.filter((id) => count((e) => e.rep === id)).map((id) => `<button type="button" data-export="${id}">${esc(REPERTOIRES[id].titre)} (${count((e) => e.rep === id)} ${L('variantes', 'lines')})</button>`).join('')}
               <button type="button" data-export="all">${L('Tout le répertoire', 'Whole repertoire')}</button>
               <p class="muted tiny">${L('Lichess : Étude → « + » (nouveau chapitre) → onglet PGN → coller ou importer le fichier (64 chapitres max par étude : un fichier par ouverture). Chess.com : Analyse → Importer PGN. Les punitions et pièges sont inclus en variantes commentées.', 'Lichess: Study → “+” (new chapter) → PGN tab → paste or import the file (64 chapters max per study: one file per opening). Chess.com: Analysis → Import PGN. Punishments and traps are included as commented variations.')}</p>
             </div>
@@ -375,8 +376,10 @@ export class RepertoirePage {
       </div>
       <section class="card live-card" id="rep-live">${this.liveHtml()}</section>
       <section class="card tree-card" id="rep-tree">${this.treeHtml()}</section>
+      </details>
       <dialog class="video-dlg" data-video-dlg></dialog>
     `;
+    this.el.querySelector('[data-plus-loin]')?.addEventListener('toggle', (ev) => { this.plusLoin = ev.currentTarget.open; });
     this.bind();
     this.apresListe();
     this.observe();
@@ -387,7 +390,7 @@ export class RepertoirePage {
   // jamais recréée pendant la frappe (sinon Safari iPhone perd la saisie et se fige).
   renderResults() {
     const list = this.entries();
-    this.el.querySelector('[data-count]').textContent = L(`${list.length} ${pl(list.length, 'fiche affichée', 'fiches affichées')}.`, `${list.length} ${pl(list.length, 'line', 'lines')} shown.`);
+    this.el.querySelector('[data-count]').textContent = L(`${list.length} ${pl(list.length, 'variante affichée', 'variantes affichées')}.`, `${list.length} ${pl(list.length, 'line', 'lines')} shown.`);
     this.el.querySelector('[data-ranking]').innerHTML = this.rankingHtml(list);
     const sec = this.el.querySelector('#rep-players');
     sec.innerHTML = playersSectionHtml(this.joueurs, this.query, list.length);
@@ -560,14 +563,14 @@ export class RepertoirePage {
   }
 
   itemHtml(e, { verrou = false, choisie = false } = {}) {
-    return `<td class="rep-item-cell" data-label="ECO · Nom" data-l="${L('ECO · Nom', 'ECO · Name')}"><button type="button" class="rep-item" data-choisir="${e.id}" aria-current="${choisie}">
+    return `<td class="rep-item-cell" data-label="ECO · Nom" data-l="${L('Nom', 'Name')}"><button type="button" class="rep-item" data-choisir="${e.id}" aria-current="${choisie}">
         <span class="rep-item-eco">${esc(e.eco)}</span><span class="rep-name">${esc(e.nom)}</span>${verrou
           ? `<span class="lock-badge" title="Pro">🔒<span class="sr-only"> Pro</span></span>`
-          : `<span class="rep-item-type ${BADGE_CLASS[e.badge]}">${esc({ theorie: L('Théorie', 'Theory'), piege: L('Piège', 'Trap'), loufoque: L('Loufoque', 'Odd move') }[e.badge] || '')}</span>`}</button></td>`;
+          : `<span class="rep-item-type ${BADGE_CLASS[e.badge]}">${esc({ theorie: L('Classique', 'Main line'), piege: L('Piège', 'Trap'), loufoque: L('Loufoque', 'Odd move') }[e.badge] || '')}</span>`}</button></td>`;
   }
 
   retourHtml() {
-    return `<button type="button" class="rep-retour${this.retourTrash ? ' vers-trash' : ''}" data-retour>‹ ${this.retourTrash ? L('Retour à l’anti-trash', 'Back to anti-trash') : L('Toutes les variantes', 'All lines')}</button>`;
+    return `<button type="button" class="rep-retour${this.retourTrash ? ' vers-trash' : ''}" data-retour>‹ ${this.retourTrash ? L('Retour aux coups douteux', 'Back to dubious moves') : L('Toutes les variantes', 'All lines')}</button>`;
   }
 
   lockedRow(e, { groupe = null, cache = false, choisie = null } = {}) {
@@ -749,7 +752,7 @@ export class RepertoirePage {
         const libres = g.filter((e) => canOpenFiche(e.id));
         const pro = g.filter((e) => !canOpenFiche(e.id));
         const open = premier && libres.length; if (open) premier = false;
-        return `<details class="trash-groupe" data-trash-groupe="${esc(rep)}" ${open ? 'open' : ''}><summary><strong>${esc(reps[rep]?.titre || rep)}</strong> <span class="small muted">${L(`${g.length} ${pl(g.length, 'fiche', 'fiches')}`, `${g.length} ${pl(g.length, 'line', 'lines')}`)}</span></summary>
+        return `<details class="trash-groupe" data-trash-groupe="${esc(rep)}" ${open ? 'open' : ''}><summary><strong>${esc(reps[rep]?.titre || rep)}</strong> <span class="small muted">${L(`${g.length} ${pl(g.length, 'variante', 'variantes')}`, `${g.length} ${pl(g.length, 'line', 'lines')}`)}</span></summary>
           ${libres.length ? `<div class="trash-grid">${libres.map(rendu).join('')}</div>` : ''}
           ${pro.length ? `<details class="cours-pro"><summary>${L(`🔒 ${pro.length} ${pl(pro.length, 'autre', 'autres')} avec Pro`, `🔒 ${pro.length} more with Pro`)}</summary><div class="trash-grid">${pro.map(rendu).join('')}</div></details>` : ''}
         </details>`;
@@ -897,6 +900,8 @@ export class RepertoirePage {
   }
 
   openTree(path, rep = this.tree?.rep) {
+    const pl = this.el.querySelector('[data-plus-loin]');
+    if (pl && !pl.open) { pl.open = true; this.plusLoin = true; }
     const gen = this.generation;
     const src = this.treeSource;
     this.tree = { path, rep, source: src, node: { status: 'loading' } };

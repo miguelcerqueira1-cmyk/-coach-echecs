@@ -167,7 +167,7 @@ test('Répertoire : recherche par coup (français ou anglais) et par code ECO', 
   const total = await rows.count();
   // On attend que le filtre soit appliqué (compteur mis à jour), pas seulement des lignes visibles.
   await page.fill('[data-q]', '3...Fg4');
-  await expect(shown).not.toContainText(`${total} fiches`);
+  await expect(shown).not.toContainText(`${total} variantes`);
   const fr = await rows.count();
   expect(fr).toBeGreaterThan(0);
   const ids = await rows.evaluateAll((rs) => rs.map((r) => r.dataset.id));
@@ -299,6 +299,7 @@ test('Répertoire : export PGN importable (chess.js), annotations ?', async ({ p
   await mockLichess(page);
   await setup(page);
   await page.goto('./#/repertoire');
+  await page.locator('[data-plus-loin] > summary').click();
   await page.locator('.export-menu summary').click();
   const dl = page.waitForEvent('download');
   await page.click('[data-export=gd]');

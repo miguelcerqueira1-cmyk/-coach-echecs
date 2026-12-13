@@ -55,18 +55,17 @@ export class LeconSimple {
         <div class="ls-barre" aria-hidden="true"><span data-barre></span></div>
       </div>
       <div class="ls-feuille">
+        <div class="ls-coup ls-mission" data-mission><span class="ls-qui" data-mission-qui></span><p>${L('Joue cette ligne : à chacun de tes coups, choisis le bon parmi 3 (ou joue-le sur l’échiquier). L’appli joue l’adversaire.', 'Play this line: at each of your moves, pick the right one from 3 (or play it on the board). The app plays your opponent.')}</p>
+          <p class="small ls-detail" data-ls-detail>${L('Nouvelle ouverture pour toi ?', 'New opening for you?')} <button type="button" class="link-btn" data-detail>${L('Regarde d’abord la leçon détaillée', 'Watch the detailed lesson first')}</button></p></div>
         <div class="board-wrap" data-board></div>
         <p class="ls-msg" data-msg role="status" aria-live="polite"></p>
         <p class="ls-question" data-question hidden>${L('À toi : quel coup ?', 'Your turn: which move?')}</p>
         <div class="ls-choix" data-choix></div>
         <div class="ls-bulles" data-bulles></div>
-        <div class="ls-detail" data-ls-detail>
-          <p><strong>${L('Tu ne connais pas encore cette ouverture ?', 'Don’t know this opening yet?')}</strong> ${L('Regarde d’abord la leçon détaillée : les coups un par un, expliqués. Reviens ensuite ici pour la rejouer.', 'Watch the detailed lesson first: the moves one by one, explained. Then come back here to replay it.')}</p>
-          <button type="button" class="small-btn" data-detail>${L('Leçon détaillée', 'Detailed lesson')}</button>
-        </div>
       </div>
     </div>`;
     this.sousTitre = `${this.numero ? L(`Leçon ${this.numero} · `, `Lesson ${this.numero} · `) : ''}${L(`tu as ${camp}`, `you have ${camp}`)}`;
+    this.$('[data-mission-qui]').textContent = `${L('Ta mission', 'Your mission')} · ${this.sousTitre}`;
     // Ouverte depuis une liste (en bas de page) : l'écran remonte tout de suite sur la leçon.
     window.scrollTo(0, 0);
     requestAnimationFrame(() => { if (this.alive) this.el.querySelector('.lecon-simple')?.scrollIntoView({ block: 'start' }); });
@@ -91,7 +90,8 @@ export class LeconSimple {
     this.fini = false;
     this.board.setPosition(this.chess, {});
     this.board.setArrows([]);
-    this.$('[data-bulles]').innerHTML = `<div class="ls-coup ls-mission"><span class="ls-qui">${L('Ta mission', 'Your mission')} · ${esc(this.sousTitre)}</span><p>${L('Joue cette ligne. À chacun de tes coups, choisis le bon parmi 3 (ou joue-le sur l’échiquier) : l’appli joue l’adversaire.', 'Play this line. At each of your moves, pick the right one from 3 (or play it on the board): the app plays your opponent.')}</p></div>`;
+    this.$('[data-bulles]').innerHTML = '';
+    this.$('[data-mission]').hidden = false;
     this.barre();
     this.suite(this.steps[0] && !this.steps[0].ours ? this.pause : 0);
   }
@@ -126,6 +126,8 @@ export class LeconSimple {
     const bulle = `<div class="ls-coup ${s.ours ? '' : 'lui'}" data-ls-coup="${s.ply}"><span class="ls-qui">${s.ours ? L('Ton coup', 'Your move') : L('Il répond', 'They reply')}</span><b>${esc(s.label)}</b>${s.nom ? `<span class="ls-nom">${L('Tu entres dans : ', 'You are entering: ')}<strong>${esc(s.nom.fr)}</strong></span>` : ''}${phrase}</div>`;
     const b = this.$('[data-bulles]');
     if (s.ours) b.innerHTML = bulle; else b.insertAdjacentHTML('beforeend', bulle);
+    // La mission (au-dessus de l'échiquier) disparaît après mon premier coup : l'échiquier remonte.
+    if (s.ours) this.$('[data-mission]').hidden = true;
     this.barre();
   }
 

@@ -164,7 +164,7 @@ export class LessonView {
       const finalName = nomFr(e.ecoNom);
       panel.innerHTML = `<p class="muted small">${esc(e.famille)} · <span class="badge eco">${esc(e.eco)}</span> <span class="badge">${esc(BADGE()[e.badge] || e.badge)}</span> · ${L(`tu as les ${me}`, `you have ${this.color === 'w' ? 'White' : 'Black'}`)}</p>
         <h2>${esc(e.nom)}</h2>
-        <p class="lesson-official">${L('Nom officiel : ', 'Official name: ')}<strong>${esc(finalName)}</strong><br><span class="muted tiny">${langue() === 'en' ? `${esc(e.ecoNom)} ` : ''}(${L('code', 'code')} ${esc(e.eco)})</span></p>
+        <p class="lesson-official">${L('Nom officiel : ', 'Official name: ')}<strong>${esc(finalName)}</strong><br><span class="muted tiny">${langue() === 'en' ? `${esc(e.ecoNom)} ` : ''}<span class="eco-code">(${L('code', 'code')} ${esc(e.eco)})</span></span></p>
         ${langue() === 'en' || !e.ecoNom ? '' : `<details class="en-savoir-plus lesson-nom-en"><summary>Nom en anglais</summary><p class="small">${esc(e.ecoNom)} <span class="muted tiny">(c’est sous ce nom qu’on la trouve sur Lichess, Chess.com et dans les vidéos)</span></p></details>`}
         <h3>${L('L’idée', 'The idea')}</h3><p>${texteSimple(e.plan)}</p>
         <details class="en-savoir-plus"><summary>${L('En savoir plus', 'Learn more')}</summary>
@@ -195,7 +195,7 @@ export class LessonView {
         under.innerHTML = `<div class="card lesson-step"><p class="muted small">${L('Coup', 'Move')} ${this.ply + 1} / ${total} · ${s.ours ? L('<strong>ton coup</strong>', '<strong>your move</strong>') : L('coup de l’adversaire', 'opponent’s move')}</p>
           ${bravo ? `<p class="devine-bravo" data-bravo>${this.essais[this.ply] ? L('C’est ça !', 'That’s it!') : L('Bien vu !', 'Well spotted!')}</p>` : ''}
           <h2 class="lesson-move ${s.ours ? 'ours' : 'theirs'}">${esc(s.label)}</h2>
-          ${s.nom ? `<p class="lesson-newname">${L('📛 Tu entres dans : ', '📛 You are entering: ')}<strong>${esc(s.nom.fr)}</strong> <span class="muted tiny">(${esc(s.nom.eco)})</span></p>` : ''}
+          ${s.nom ? `<p class="lesson-newname">${L('📛 Tu entres dans : ', '📛 You are entering: ')}<strong>${esc(s.nom.fr)}</strong> <span class="muted tiny eco-code">(${esc(s.nom.eco)})</span></p>` : ''}
           ${this.cmpLigneHtml()}
           ${(() => { const q = !s.moteur && pourquoi(this.pq, s.fen, s.uci, langue()); return q ? `<p class="lesson-pourquoi" data-pourquoi><strong>${L('💡 Pourquoi ce coup ?', '💡 Why this move?')}</strong> ${texteSimple(q)}</p>` : ''; })()}
           ${s.notes.length ? `<details class="en-savoir-plus"><summary>${L('En savoir plus', 'Learn more')}</summary><ul class="lesson-notes">${s.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details>` : ''}
@@ -210,7 +210,7 @@ export class LessonView {
       panel.innerHTML = `<h2>${L('Les coups de la ligne', 'The moves of the line')}</h2><p class="small muted">${L('Touche un coup pour y aller. En vert : tes coups.', 'Tap a move to go there. In green: your moves.')}</p>
         <p class="moves-annot">${this.steps.map((x) => `${x.ply === this.nFiche ? L('<span class="suite-sep small muted" title="Au-delà de la fiche : meilleurs coups de Stockfish">🤖 suite Stockfish :</span> ', '<span class="suite-sep small muted" title="Beyond the line: Stockfish’s best moves">🤖 Stockfish continuation:</span> ') : ''}<button type="button" class="m ${x.ours ? 'mine' : ''} ${x.moteur ? 'moteur' : ''} ${x.ply === this.ply ? 'current' : ''}" data-ply="${x.ply}">${esc(x.label)}</button>`).join(' ')}</p>`;
       panel.insertAdjacentHTML('beforeend', this.cmpPanelHtml());
-      panel.querySelectorAll('[data-ply]').forEach((b) => b.addEventListener('click', () => { this.stop(); this.ply = Number(b.dataset.ply); this.render(); }));
+      panel.querySelectorAll('[data-ply]').forEach((b) => b.addEventListener('click', () => { this.stop(); this.ply = Number(b.dataset.ply); this.render(); this.voirPlateau(); }));
       panel.querySelector('[data-cmp-select]')?.addEventListener('change', (ev) => {
         const v = ev.target.value;
         this.cmp = v === '' ? null : { idx: Number(v), vue: this.cmp?.vue || 'partie' };
@@ -250,7 +250,7 @@ export class LessonView {
       <div class="actions"><button type="button" class="primary" data-next>${this.onRejouer ? L('Rejouer la leçon ▶', 'Replay the lesson ▶') : L('À toi de jouer la ligne →', 'Your turn to play the line →')}</button></div>`;
     panel.querySelector('[data-lesson-plus]')?.addEventListener('toggle', (ev) => { this.plusOuvert = ev.currentTarget.open; });
     panel.querySelector('[data-next]').addEventListener('click', () => { if (this.onRejouer) { this.alive = false; clearInterval(this.timer); this.onRejouer(this.e.id); } else this.go(3); });
-    panel.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => { this.drill = null; this.el.querySelector('[data-under]').innerHTML = ''; this.showClaim(e[b.dataset.show]); }));
+    panel.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => { this.drill = null; this.el.querySelector('[data-under]').innerHTML = ''; this.showClaim(e[b.dataset.show]); this.voirPlateau(); }));
     panel.querySelectorAll('[data-drill]').forEach((b) => b.addEventListener('click', () => this.startDrill(b.dataset.drill)));
   }
 
@@ -265,7 +265,7 @@ export class LessonView {
     this.stop();
     this.drill = { kind, c, i: 0, msg: null, hint: false };
     this.renderDrill();
-    this.el.querySelector('[data-board]').scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    this.voirPlateau();
   }
 
   // Étiquette d'un demi-coup de la séquence (« 4. Fg5 », « 4… Cf6? »).
@@ -419,7 +419,14 @@ export class LessonView {
     this.etoilesNotees = false;
     this.ply = -1;
     this.render();
-    this.el.querySelector('[data-board]')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    this.voirPlateau();
+  }
+  // Un bouton plus bas a changé l'échiquier : on le ramène en haut de l'écran (retour de l'utilisatrice, 13 déc.).
+  voirPlateau() {
+    const b = this.el.querySelector('[data-board]');
+    if (!b || b.getBoundingClientRect().top >= 0 && b.getBoundingClientRect().top < 120) return;
+    b.style.scrollMarginTop = '64px';
+    b.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
   }
   nbDevinettes() { return this.steps.filter((s) => s.ours && !s.moteur).length; }
 
@@ -446,7 +453,7 @@ export class LessonView {
     under.querySelector('[data-devine-passer]').addEventListener('click', () => this.reveler(false));
     panel.innerHTML = `<h2>${L('Les coups de la ligne', 'The moves of the line')}</h2><p class="small muted">${L('Les coups déjà vus ; à toi de deviner le suivant.', 'The moves seen so far; guess the next one.')}</p>
       <p class="moves-annot">${this.steps.slice(0, this.ply).map((x) => `<button type="button" class="m ${x.ours ? 'mine' : ''}" data-ply="${x.ply}">${esc(x.label)}</button>`).join(' ')}</p>`;
-    panel.querySelectorAll('[data-ply]').forEach((b) => b.addEventListener('click', () => { this.quiz = null; this.stop(); this.ply = Number(b.dataset.ply); this.render(); }));
+    panel.querySelectorAll('[data-ply]').forEach((b) => b.addEventListener('click', () => { this.quiz = null; this.stop(); this.ply = Number(b.dataset.ply); this.render(); this.voirPlateau(); }));
     nav.innerHTML = `<button type="button" data-prev aria-label="${L('Coup précédent', 'Previous move')}" ${this.ply < 0 ? 'disabled' : ''}>◀</button>
       <span class="small muted devine-score">${L(`Trouvés : ${this.bons}`, `Found: ${this.bons}`)}</span>
       <button type="button" data-step aria-label="${L('Coup suivant', 'Next move')}">${L('Passer ▶', 'Skip ▶')}</button>`;

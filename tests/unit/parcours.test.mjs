@@ -2,7 +2,7 @@
 // (avec ou sans aide), 3 finales de mat, ouvertures choisies + 1re leçon ; textes FR + EN.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ETAPES, OBJECTIF, FINALES_PARCOURS, FINALES_BONUS, etat, enCours, noter, pourDebutant } from '../../site/js/parcours-core.js';
+import { ETAPES, OBJECTIF, FINALES_PARCOURS, FINALES_BONUS, etat, enCours, noter, pourDebutant, parcoursPour } from '../../site/js/parcours-core.js';
 import { THEMES_PROBLEMES } from '../../site/js/problemes-core.js';
 import FINALES from '../../site/data/finales.js';
 
@@ -57,4 +57,14 @@ test('proposé d’office aux débutants seulement', () => {
   assert.equal(pourDebutant('inconnu'), true);
   assert.equal(pourDebutant('1000-1400'), false);
   assert.equal(pourDebutant('plus1400'), false);
+});
+
+test('parcours proposé selon l’objectif : pas pour « gagner des points » ni « préparer un tournoi »', () => {
+  assert.equal(parcoursPour({ objectif: 'bases', cote: '1000-1400' }), true);
+  assert.equal(parcoursPour({ objectif: 'bases', cote: 'plus1400' }), false);
+  assert.equal(parcoursPour({ objectif: 'points', cote: 'moins1000' }), false);
+  assert.equal(parcoursPour({ objectif: 'tournoi', cote: 'inconnu' }), false);
+  assert.equal(parcoursPour({ objectif: 'amuser', cote: 'moins1000' }), true);
+  assert.equal(parcoursPour({ objectif: 'amuser', cote: '1000-1400' }), false);
+  assert.equal(parcoursPour(null), false);
 });

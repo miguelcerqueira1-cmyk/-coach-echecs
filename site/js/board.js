@@ -119,13 +119,14 @@ export class Board {
     if (text) this.showBubble(text, 'error');
   }
 
-  // Bulle au-dessus de l'échiquier (erreur en rouge, réussite en vert) ; un toucher la ferme.
+  // Bulle au-dessus de l'échiquier (erreur en rouge, réussite en vert). Elle ne bloque jamais l'échiquier
+  // (les touchers passent au travers, retour de l'utilisatrice, 13 déc.) et le premier toucher la ferme.
   showBubble(text, kind = 'error') {
     if (!this.bubble) {
       this.bubble = document.createElement('div');
       this.bubble.setAttribute('role', 'status');
-      this.bubble.addEventListener('click', () => this.hideBubble());
       this.el.append(this.bubble);
+      this.el.addEventListener('pointerdown', () => this.hideBubble(), true);
     }
     this.bubble.className = `board-bubble ${kind}`;
     this.bubble.textContent = text;

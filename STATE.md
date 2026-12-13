@@ -83,6 +83,18 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 
 ## Prochaines étapes possibles (à décider avec elle)
 
+- **Simplification après le tour de l'appli (13 déc., publié)** — retours de l'utilisatrice + revue : leçon détaillée,
+  « Voir défiler » / coups / piège joué ramènent l'échiquier à l'écran (`voirPlateau`, cours.js) ; bulle « Bien joué »
+  sur l'échiquier ne bloque plus les touchers (board.js, pointer-events none) ; problèmes du parcours débutant hors limite
+  du jour tant que l'étape n'est pas faite ; parcours débutant seulement selon le questionnaire (`parcoursPour` :
+  pas pour « Gagner des points » / « Préparer un tournoi ») ; S'entraîner : cases « Mes leçons · De mémoire · Réflexes ·
+  Problèmes », routine repliée avec « Voir ▾ » ; Apprendre : « Pour aller plus loin » replié (chiffres, téléchargement,
+  parties du top, arbre ; s'ouvre seul pour l'arbre) ; codes ECO masqués partout (CSS) ; « anti-trash » → « coups douteux »,
+  « Théorie » → « Classique », « fiches » → « variantes » (textes visibles) ; questionnaire : 3 classiques par groupe
+  (`CLASSIQUES` dans choix.js, choix éditorial : pas de statistique club disponible hors ligne) + « Voir toutes » ;
+  leçon simple : « Ta mission » + lien leçon détaillée au-dessus de l'échiquier, masquée après le 1er coup ; pied de page
+  légal seulement sur Accueil, Profil et pages légales ; titres de leçon sur 2 lignes, bulles plus petites, réglage
+  « Mode d'aide » raccourci, pas de cadre bleu sur le titre des fenêtres. À demander : quel piège elle ne comprenait pas.
 - **Vidéos de pièges pour Instagram / TikTok (13 déc., à améliorer « au max » avec elle)** — `scripts/videos-pieges.mjs`
   (Playwright + ffmpeg, MP4 1080 × 1920, 30 i/s) rejoue la ligne `piege` d'une fiche vérifiée (chess.js contrôle le mat),
   titre en haut, coup fautif en rouge + phrase, « Échec et mat ! », écran final logo + blitzrefute.com. 4 faites (mat étouffé

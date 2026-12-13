@@ -42,7 +42,7 @@ import { courseOrder, courseOrderFreq, premierePhrase } from './lesson-core.js';
 import { filtrerData, REPERTOIRES, aChoisi } from './mon-repertoire.js';
 import { lireNiveaux, ecrireNiveau, NIVEAUX_PROBLEMES, nomNiveau } from './niveaux-core.js';
 import { meilleurNiveau } from './finales-core.js';
-import { ETAPES as ETAPES_PARCOURS, FINALES_PARCOURS, FINALES_BONUS, OBJECTIF as OBJECTIF_PARCOURS, etat as etatParcours, enCours as etapeEnCours, etapeDe, lire as lireParcours, ecrire as ecrireParcours, noter as noterParcours } from './parcours-core.js';
+import { ETAPES as ETAPES_PARCOURS, FINALES_PARCOURS, FINALES_BONUS, OBJECTIF as OBJECTIF_PARCOURS, etat as etatParcours, enCours as etapeEnCours, etapeDe, VISE_RESULTAT, lire as lireParcours, ecrire as ecrireParcours, noter as noterParcours } from './parcours-core.js';
 import { couleurDe } from '../data/repertoires/meta.js';
 import { defiDe } from './defi-core.js';
 import { lire as lireDemarrage, etat as etatDemarrage, marquer as marquerDemarrage, PAS as PAS_DEMARRAGE } from './demarrage-core.js';
@@ -503,14 +503,14 @@ export class TrainingPage {
       </section>`}
       <div class="hub-head" data-resultats></div>
       <nav class="tuiles" aria-label="${L('Sections de l’entraînement', 'Training sections')}">
-        ${tuile('apprendre', '📖', L('Apprendre', 'Learn'), L('leçons pas à pas', 'step-by-step lessons'))}
-        ${tuile('entrainer', '📚', L('S’entraîner', 'Practise'), L('de mémoire, mes erreurs', 'from memory, my mistakes'))}
-        ${tuile('reflexes', '⚡', L('Réflexes', 'Reflexes'), L('Rush et anti-trash (coups douteux à punir)', 'Rush and anti-trash (dubious moves to punish)'))}
-        ${tuile('plus', '🧩', L('Plus', 'More'), L('problèmes, finales, milieu de partie', 'puzzles, endgames, middlegame'))}
+        ${tuile('apprendre', '📖', L('Mes leçons', 'My lessons'), L('une ouverture, coup par coup', 'an opening, move by move'))}
+        ${tuile('entrainer', '📚', L('De mémoire', 'From memory'), L('rejouer mes lignes, revoir mes erreurs', 'replay my lines, review my mistakes'))}
+        ${tuile('reflexes', '⚡', L('Réflexes', 'Reflexes'), L('punir les coups douteux, vite', 'punish dubious moves, fast'))}
+        ${tuile('plus', '🧩', L('Problèmes', 'Puzzles'), L('tactique, finales, milieu de partie', 'tactics, endgames, middlegame'))}
       </nav>
       <div class="hub-grid">
         <section class="card hub-card hub-learn" data-zone="apprendre">
-          <h2>${L('📖 Apprendre', '📖 Learn')}</h2>
+          <h2>${L('📖 Mes leçons', '📖 My lessons')}</h2>
           ${isPro() ? '' : L('<p class="small"><strong>Gratuit :</strong> 3 leçons par ouverture, sans limite. Les autres leçons sont dans BlitzRefute Pro.</p>', '<p class="small"><strong>Free:</strong> 3 lessons per opening, unlimited. The other lessons are in BlitzRefute Pro.</p>')}
           <p class="small">${L('Des leçons pas à pas : le nom de chaque variante, les coups expliqués un par un, ce qu’il faut retenir, puis tu rejoues la ligne avec des indices.', 'Step-by-step lessons: the name of each line, the moves explained one by one, what to remember, then you replay the line with hints.')}</p>
           <div class="hub-courses">
@@ -526,8 +526,8 @@ export class TrainingPage {
           </div>
         </section>
         <section class="card hub-card" data-zone="entrainer">
-          <h2>${L('📚 S’entraîner', '📚 Practise')}</h2>
-          ${isPro() ? '' : `<p class="small gratuit-note">${L('Gratuit : sur les 3 fiches gratuites de chaque ouverture. Pro : toutes tes fiches.', 'Free: on the 3 free lines of each opening. Pro: all your lines.')}</p>`}
+          <h2>${L('📚 De mémoire', '📚 From memory')}</h2>
+          ${isPro() ? '' : `<p class="small gratuit-note">${L('Gratuit : sur les 3 variantes gratuites de chaque ouverture. Pro : toutes tes variantes.', 'Free: on the 3 free lines of each opening. Pro: all your lines.')}</p>`}
           <p class="small">${L('L’application joue l’adversaire, tu joues la théorie de mémoire. Erreur : le plan et le bon coup, et la position revient en fin de séance.', 'The app plays the opponent, you play the theory from memory. Mistake: the plan and the right move, and the position comes back at the end of the session.')}</p>
           <div class="actions"><button type="button" class="primary" data-lines>${L('Commencer', 'Start')}</button></div>
           <details class="hub-reglages"><summary class="small">${L(`⚙ Réglages : ${p.lN} lignes`, `⚙ Settings: ${p.lN} lines`)} · ${p.complet === '0' ? L('fiche seule', 'line only') : L('ligne complète', 'full line')} · ${Number(p.lTemps) ? L(`${p.lTemps} s par coup`, `${p.lTemps} s per move`) : L('temps libre', 'no time limit')}${Number(p.lRepet) > 1 ? ` · ${L(`${p.lRepet} fois sans faute`, `${p.lRepet} times without a mistake`)}` : ''}</summary>
@@ -546,7 +546,7 @@ export class TrainingPage {
           <div class="actions"><button type="button" class="primary" data-rush>${L('⚡ Jouer', '⚡ Play')}</button></div>
         </section>
         <section class="card hub-card" data-zone="reflexes">
-          <h2>${L('⏱ Réflexes anti-trash', '⏱ Anti-trash reflexes')}</h2>
+          <h2>${L('⏱ Réflexes : coups douteux à punir', '⏱ Reflexes: dubious moves to punish')}</h2>
           ${isPro() ? '' : `<p class="small gratuit-note">${L(`Gratuit : ${LIMITES.reflexes} séries par jour, chacune différente (encore ${resteQuota('reflexes')} aujourd’hui). Pro : sans limite.`, `Free: ${LIMITES.reflexes} sets a day, each one different (${resteQuota('reflexes')} left today). Pro: unlimited.`)}</p>`}
           <p class="small">${L(`Un coup douteux de blitz est joué : enchaîne la punition avant la fin du chrono. ${nTrash} exercices.`, `A dubious blitz move is played: find the punishment before the clock runs out. ${nTrash} exercises.`)}</p>
           <div class="actions"><button type="button" class="primary" data-trash>${L('Commencer', 'Start')}</button></div>
@@ -654,7 +654,7 @@ export class TrainingPage {
     const ouvertes = { fiches: board.fiches.filter((f) => canOpenFiche(f.id)) };
     this.el.querySelector('[data-lines]').addEventListener('click', () => {
       const ids = pickFiches(ouvertes, { rep: this.prefs.lRep || null, n: Number(this.prefs.lN) || 3 });
-      if (!ids.length) { openPaywall({ reason: L('L’entraînement sur toutes tes fiches', 'Practice on all your lines') }); return; }
+      if (!ids.length) { openPaywall({ reason: L('L’entraînement sur toutes tes variantes', 'Practice on all your lines') }); return; }
       this.runDrill('lignes', ids);
     });
     // Réflexes anti-trash : punitions de TOUTES les fiches de mes ouvertures (formule gratuite : 3 séries par jour,
@@ -668,7 +668,7 @@ export class TrainingPage {
         this.prefs.tVus = [...vus.filter((id) => !ids.includes(id)), ...ids].slice(-200);
         try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ }
       }
-      if (!ids.length) { openPaywall({ reason: L('Les Réflexes anti-trash sur toutes tes fiches', 'Anti-trash reflexes on all your lines') }); return; }
+      if (!ids.length) { openPaywall({ reason: L('Les réflexes sur toutes tes variantes', 'Reflexes on all your lines') }); return; }
       this.runDrill('trash', ids, { timeLimit: Number(this.prefs.tTime) || 10 });
     });
     const siOuverte = (id, quoi, fn) => () => (canOpenFiche(id) ? fn() : openPaywall({ reason: quoi }));
@@ -1370,7 +1370,9 @@ export class TrainingPage {
 
   // ---------- 🌱 Parcours débutant 0 → 1200 (parcours-core.js), entièrement gratuit ----------
   parcoursEtat() {
-    const d = lireParcours();
+    const lu = lireParcours();
+    // Pas de parcours débutant pour qui veut gagner des points ou préparer un tournoi (13 déc.).
+    const d = { ...lu, propose: lu.propose && !VISE_RESULTAT.includes(profilDe(charger())?.objectif) };
     const etats = etatParcours(d, { finales: chargerFinales(), aChoisi: aChoisi(), lecons: Object.keys(loadProgress().cours || {}).length });
     const cur = etapeEnCours(etats);
     return { d, etats, cur, fini: !cur, faits: etats.filter((e) => e.fait).length };
@@ -1430,9 +1432,12 @@ export class TrainingPage {
 
   runParcours(etape) {
     if (!etape) return;
-    // Formule gratuite : les problèmes du parcours comptent aussi dans la limite du jour (sinon, en relançant
-    // l'étape, les problèmes devenaient sans limite).
-    const reste = resteQuota('problemes', { pro: isPro() });
+    // Formule gratuite : tant que l'étape n'est pas faite (démarrage d'un nouveau joueur), ses problèmes ne sont
+    // ni bloqués ni comptés dans la limite du jour (retour de l'utilisatrice, 13 déc.). Une étape déjà faite et
+    // relancée compte, sinon les problèmes deviendraient sans limite.
+    const enRoute = () => (lireParcours().etapes[etape.id]?.n || 0) < OBJECTIF_PARCOURS;
+    const libre = enRoute();
+    const reste = libre ? OBJECTIF_PARCOURS : resteQuota('problemes', { pro: isPro() });
     if (!reste) { this.doseFinie('problemes'); return; }
     this.s = null;
     window.scrollTo(0, 0);
@@ -1446,7 +1451,7 @@ export class TrainingPage {
       parcours: true,
       niveaux: { liste: NIVEAUX_PROBLEMES, valeur: () => lireNiveaux().problemes, onChange: (n) => ecrireNiveau('problemes', n) },
       onResultat: (p, reussi) => {
-        compterQuota('problemes', { pro: isPro() });
+        if (!enRoute()) compterQuota('problemes', { pro: isPro() });
         ecrireParcours(noterParcours(lireParcours(), etape.id, reussi));
         const r = noterProbleme(lireProblemes(), { id: p.id, theme: etape.theme, difficulte: Number(p.rating), reussi });
         ecrireProblemes(r.data);
@@ -1825,7 +1830,7 @@ export class TrainingPage {
     return `
       <div class="chips">${actifs.map(tab).join('')}</div>
       <p class="small">${L(`Maîtrise moyenne <strong>${r.pct} %</strong> · ${r.maitrisees} / ${r.total} ${pl(r.total, 'variante maîtrisée', 'variantes maîtrisées')} (≥ 80 %) · ${r.due} ${pl(r.due, 'position', 'positions')} à revoir.`, `Average mastery <strong>${r.pct}%</strong> · ${r.maitrisees} / ${r.total} ${pl(r.total, 'line', 'lines')} mastered (≥ 80%) · ${r.due} ${pl(r.due, 'position', 'positions')} to review.`)}
-        ${board.bestDrill ? L(` · Record anti-trash : ${(board.bestDrill / 1000).toFixed(1).replace('.', ',')} s`, ` · Anti-trash record: ${(board.bestDrill / 1000).toFixed(1)} s`) : ''}</p>
+        ${board.bestDrill ? L(` · Record réflexes : ${(board.bestDrill / 1000).toFixed(1).replace('.', ',')} s`, ` · Anti-trash record: ${(board.bestDrill / 1000).toFixed(1)} s`) : ''}</p>
       <p class="muted tiny">${L('Maîtrise = positions révisées avec succès (70 %) + réussite aux exercices de la fiche (30 %). Les variantes les plus faibles sont en haut ; ⚠ = tu en es sorti dans une vraie partie (Mes parties).', 'Mastery = positions reviewed successfully (70%) + success in the line’s exercises (30%). The weakest lines are at the top; ⚠ = you left it in a real game (My games).')}</p>
       ${(() => {
     const row = (f) => `<li class="dash-row">

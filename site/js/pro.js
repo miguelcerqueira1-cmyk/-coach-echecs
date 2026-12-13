@@ -28,7 +28,7 @@ export const FREE_FICHES = FICHES_GRATUITES;
 
 export const PRO_FEATURES = [
   ['📚', L('L’encyclopédie complète', 'The complete encyclopedia'), L('Toutes les variantes de tes ouvertures : plans, pièges, réfutations vérifiées par Stockfish, vidéos', 'All the lines of your openings: plans, traps, refutations checked by Stockfish, videos')],
-  ['⏱', L('Réflexes anti-trash', 'Anti-trash reflexes'), L('Punitions chronométrées des coups douteux du Blitz et du Rapide', 'Timed punishments of dubious Blitz and Rapid moves')],
+  ['⏱', L('Réflexes : coups douteux à punir', 'Reflexes: dubious moves to punish'), L('Punitions chronométrées des coups douteux du Blitz et du Rapide', 'Timed punishments of dubious Blitz and Rapid moves')],
   ['🧠', L('Répétition espacée', 'Spaced repetition'), L('Les lignes reviennent juste avant que tu les oublies', 'Lines come back just before you forget them')],
   ['🎯', L('Positions de mes parties', 'Positions from my games'), L('Tes sorties de répertoire Lichess / Chess.com transformées en exercices', 'Your Lichess / Chess.com repertoire deviations turned into exercises')],
   ['📖', L('Tous les cours', 'All the lessons'), L('Chaque variante en leçon pas à pas, piège et punition à jouer', 'Each line as a step-by-step lesson, with a trap and a punishment to play')],
@@ -47,7 +47,7 @@ export function comparatif() {
     [L('Variantes de mes ouvertures (fiches)', 'Lines of my openings'), L('3 par ouverture', '3 per opening'), L('Toutes, et les nouvelles', 'All, and new ones')],
     [L('Leçons pas à pas', 'Step-by-step lessons'), L('3 par ouverture, sans limite', '3 per opening, unlimited'), L('Toutes', 'All')],
     [L('S’entraîner (répétition espacée)', 'Practice (spaced repetition)'), L('fiches gratuites', 'free lines'), L('toutes mes fiches', 'all my lines')],
-    [L('Réflexes anti-trash chronométrés', 'Timed anti-trash reflexes'), L(`toutes mes ouvertures, ${LIMITES.reflexes} séries par jour`, `all my openings, ${LIMITES.reflexes} sets a day`), L('sans limite', 'unlimited')],
+    [L('Réflexes chronométrés (coups douteux)', 'Timed reflexes (dubious moves)'), L(`toutes mes ouvertures, ${LIMITES.reflexes} séries par jour`, `all my openings, ${LIMITES.reflexes} sets a day`), L('sans limite', 'unlimited')],
     [L('⚡ Rush réfutations', '⚡ Refutation rush'), L(`${RUSH_GRATUITS} parties par jour`, `${RUSH_GRATUITS} games a day`), L('illimité', 'unlimited')],
     [L('Positions ratées de mes parties', 'Missed positions from my games'), '—', '✔'],
     [L('Problèmes par thème', 'Puzzles by theme'), L(`${nTh} thèmes, ${LIMITES.problemes} par jour`, `${nTh} themes, ${LIMITES.problemes} a day`), L('sans limite', 'unlimited')],
@@ -146,7 +146,7 @@ function corpsHtml() {
   return `${perso}
     <ul class="pro-points">
       <li>📚 ${L('Toutes les variantes de tes ouvertures, avec leurs leçons, pièges et réfutations vérifiées par Stockfish', 'All the lines of your openings, with their lessons, traps and Stockfish-checked refutations')}</li>
-      <li>🧠 ${L('S’entraîner, Réflexes anti-trash et Rush sans limite, sur toutes tes fiches', 'Practice, anti-trash reflexes and the rush without limits, on all your lines')}</li>
+      <li>🧠 ${L('Entraînement, réflexes et Rush sans limite, sur toutes tes variantes', 'Practice, reflexes and the rush without limits, on all your lines')}</li>
       <li>🎯 ${L('Tes erreurs de partie (Lichess, Chess.com) transformées en exercices', 'Your game mistakes (Lichess, Chess.com) turned into exercises')}</li>
     </ul>
     <p class="pro-prix"><strong>${L('29 € une seule fois', '€29 one-off')}</strong> · ${L('accès à vie, sans abonnement, nouvelles variantes comprises', 'lifetime access, no subscription, new lines included')}</p>

@@ -35,7 +35,7 @@ test('formule gratuite : marque, 3 variantes ouvertes, contenu Pro verrouillé, 
   const dlg = page.locator('#dlg-pro');
   await expect(dlg).toBeVisible();
   await expect(dlg).toContainText('fait partie de BlitzRefute Pro');
-  await expect(dlg).toContainText('Réflexes anti-trash');
+  await expect(dlg).toContainText('Réflexes : coups douteux à punir');
   await expect(dlg.locator('[data-pro-soon]')).toContainText('Le paiement en ligne ouvre bientôt');
   // Code d'accès inconnu : refusé, rien n'est débloqué.
   await dlg.locator('.pro-code summary').click();
@@ -80,7 +80,7 @@ test('formule gratuite : comparatif Gratuit / Pro dans la fenêtre Pro et aperç
   await locked.locator('.unlock-btn').click();
   const dlg = page.locator('#dlg-pro');
   await expect(dlg).toBeVisible();
-  await expect(dlg.locator('.pro-compare')).toContainText('Réflexes anti-trash chronométrés');
+  await expect(dlg.locator('.pro-compare')).toContainText('Réflexes chronométrés (coups douteux)');
   await expect(dlg.locator('.pro-compare tfoot')).toContainText('29 €');
   await expect(dlg).toContainText('sans abonnement');
 });
@@ -100,6 +100,7 @@ test('accueil : le panier ouvre la boutique (comparatif Gratuit / Pro)', async (
 test('pages légales : mentions, conditions de vente, confidentialité (brouillon tant qu’une info de l’éditeur manque)', async ({ page }) => {
   await setup(page);
   await page.goto('./#/moteur');
+  await page.goto('./#/progression');
   await page.locator('footer a[href="#/legal/cgv"]').click();
   await expect(page.locator('#page-legal')).toContainText('Conditions générales de vente');
   await expect(page.locator('#page-legal')).toContainText('Stripe');
@@ -115,7 +116,7 @@ test('formule gratuite : de quoi essayer (S’entraîner sur les fiches gratuite
   await page.goto('./#/entrainement');
   // S'entraîner : ouvert sur les fiches gratuites (pas de fenêtre Pro).
   await page.click('[data-tuile="entrainer"]');
-  await expect(page.locator('[data-zone="entrainer"] .gratuit-note').first()).toContainText('3 fiches gratuites de chaque ouverture');
+  await expect(page.locator('[data-zone="entrainer"] .gratuit-note').first()).toContainText('3 variantes gratuites de chaque ouverture');
   await page.click('[data-lines]');
   await expect(page.locator('#dlg-pro')).toBeHidden();
   await expect(page.locator('#page-entrainement [data-quit]')).toBeVisible();

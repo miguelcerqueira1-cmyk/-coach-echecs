@@ -317,7 +317,7 @@ export class OptimalPanel {
     }
     if (src !== 'niveau') e.filter = { minGames: 1 };
     const elite = src === 'elite';
-    const opening = e.opening ? `<p class="small"><span class="badge">${esc(e.opening.eco)}</span> ${esc(e.opening.name)}</p>` : '';
+    const opening = e.opening ? `<p class="small"><span class="badge eco">${esc(e.opening.eco)}</span> ${esc(e.opening.name)}</p>` : '';
     const rows = e.moves.map((m) => {
       const s = m.stats;
       const isBest = e.best && m.uci === e.best.uci;

@@ -15,7 +15,7 @@ const CONSEILLES = conseillesDebut();
 import { loadSettings, saveSettings } from './storage.js';
 import { ecrireNiveau } from './niveaux-core.js';
 import { lire as lireProblemes, ecrire as ecrireProblemes, partirDe } from './problemes-core.js';
-import { pourDebutant, lire as lireParcours, ecrire as ecrireParcours } from './parcours-core.js';
+import { parcoursPour, lire as lireParcours, ecrire as ecrireParcours } from './parcours-core.js';
 import { charger as chargerRoutine, enregistrer as enregistrerRoutine, profilDe, normaliserProfil, OBJECTIFS, BESOINS, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES } from './routine-core.js';
 import { chargerRepertoire } from './repertoire-data.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -25,6 +25,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 // selon le premier coup adverse, expliqué sans notation (pion du roi / pion de la dame), débuts rares repliés.
 const ETAPES = ['blancs', 'noirs'];
 const TITRES_OUVERTURES = { blancs: L('Avec les Blancs', 'With White'), noirs: L('Avec les Noirs', 'With Black') };
+// Questionnaire allégé (13 déc.) : 3 ouvertures très répandues par groupe d'abord, les autres derrière « Voir toutes ».
+const CLASSIQUES = { blancs: ['italienne', 'londres', 'gd'], 'contre-e4': ['sicilienne', 'e5-noirs', 'ck'], 'contre-d4': ['gdr-noirs', 'indienne-roi', 'contre-londres'] };
 const BLOCS_NOIRS = [
   { id: 'contre-e4', coup: 'e2e4', titre: L('Si l’adversaire avance le pion devant son roi', 'If your opponent pushes the pawn in front of their king'), sous: L('Le début le plus fréquent (on l’écrit 1.e4).', 'The most common start (written 1.e4).') },
   { id: 'contre-d4', coup: 'd2d4', titre: L('Si l’adversaire avance le pion devant sa dame', 'If your opponent pushes the pawn in front of their queen'), sous: L('Le deuxième début le plus fréquent (on l’écrit 1.d4).', 'The second most common start (written 1.d4).') },
@@ -173,7 +175,7 @@ export class ChoixPage {
           <strong>${p.reps.map((r) => `${REPERTOIRES[r].couleur === 'w' ? '♙' : '♟'} ${esc(REPERTOIRES[r].titre)}`).join(' + ')}</strong>
           <span class="small">${esc(L(...p.texte))}</span></li>`).join('')}</ul>
         ${this.unique ? `<p class="small">${L('Pour bien démarrer : une ouverture avec les Blancs, une avec les Noirs. Tu pourras en ajouter d’autres plus tard (par exemple contre 1.d4).', 'To get started: one opening with White, one with Black. You can add more later (for example against 1.d4).')}</p>` : Object.keys(res).length < Object.keys(GROUPES).length ? `<p class="small">${L('Pour bien démarrer, 3 ouvertures suffisent. Contre 1.c4 ou 1.Cf3 (plus rares à ton niveau), tu pourras en ajouter plus tard.', 'To get started, 3 openings are enough. Against 1.c4 or 1.Nf3 (rarer at your level), you can add some later.')}</p>` : ''}
-        <p class="small muted">${L('Choisies selon tes réponses parmi les ouvertures de l’appli ; chacune a des fiches gratuites pour essayer.', 'Picked from the app’s openings according to your answers; each has free lines to try.')}</p>
+        <p class="small muted">${L('Choisies selon tes réponses parmi les ouvertures de l’appli ; chacune a des variantes gratuites pour essayer.', 'Picked from the app’s openings according to your answers; each has free lines to try.')}</p>
       </section>` : ''}
       <p class="error-text small" data-choix-err role="alert">${esc(this.error)}</p>
       <div class="actions choix-nav">
@@ -242,11 +244,22 @@ export class ChoixPage {
       const n = this.counts?.[r.id] || 0;
       const on = this.sel.has(r.id);
       return `<button type="button" class="choix-card" data-rep="${esc(r.id)}" aria-pressed="${on}">
-        <span class="choix-top"><strong>${r.couleur === 'w' ? '♙' : '♟'} ${esc(r.titre)}</strong>${this.counts ? (n ? `<span class="badge ok">${n} ${L('fiches', 'lines')}</span>` : `<span class="badge soon-badge">${L('bientôt', 'soon')}</span>`) : ''}</span>
+        <span class="choix-top"><strong>${r.couleur === 'w' ? '♙' : '♟'} ${esc(r.titre)}</strong>${this.counts ? (n ? `<span class="badge ok">${n} ${L('variantes', 'lines')}</span>` : `<span class="badge soon-badge">${L('bientôt', 'soon')}</span>`) : ''}</span>
         <span class="small muted">${esc(r.sousTitre)}</span>
         ${CONSEILLES.has(r.id) ? `<span class="badge conseil-debut" data-conseille>${L('Conseillé pour débuter', 'Recommended for beginners')}</span>` : ''}
         <span class="choix-check" aria-hidden="true">${on ? '✔' : ''}</span>
       </button>`;
+    };
+    // Les 3 classiques du groupe, puis « Voir toutes » (ouvert si une ouverture cachée est choisie).
+    this.toutes ??= new Set();
+    const grille = (gid) => {
+      const reps = parGroupe(gid);
+      const top = CLASSIQUES[gid] ? reps.filter((r) => CLASSIQUES[gid].includes(r.id)).sort((x, y) => CLASSIQUES[gid].indexOf(x.id) - CLASSIQUES[gid].indexOf(y.id)) : reps;
+      const reste = reps.filter((r) => !top.includes(r));
+      if (!reste.length) return `<div class="choix-grid">${top.map(card).join('')}</div>`;
+      const ouvert = this.toutes.has(gid) || reste.some((r) => this.sel.has(r.id));
+      return `<div class="choix-grid">${top.map(card).join('')}</div>
+        <details class="choix-toutes" data-toutes="${gid}" ${ouvert ? 'open' : ''}><summary>${L(`Voir toutes les ouvertures (${reste.length} de plus)`, `See all openings (${reste.length} more)`)}</summary><div class="choix-grid">${reste.map(card).join('')}</div></details>`;
     };
     const resume = [...this.sel].map((id) => REPERTOIRES[id]?.titre).filter(Boolean);
     this.el.innerHTML = `<div class="choix">
@@ -255,11 +268,11 @@ export class ChoixPage {
       ${this.info && g ? `<p class="small choix-info" data-choix-info role="status">${esc(this.info)}</p>` : ''}
       ${g === 'blancs' ? `<h2 data-choix-q>${L('Avec les Blancs, je joue…', 'With White, I play…')}</h2>
       <p class="small muted">${this.unique ? L('Avec les Blancs, c’est toi qui commences : choisis <strong>une</strong> ouverture (tu pourras en ajouter d’autres plus tard). Ou aucune : passe l’étape.', 'With White, you move first: choose <strong>one</strong> opening (you can add more later). Or none: skip the step.') : L('Avec les Blancs, c’est toi qui commences : une ouverture suffit. Un ou plusieurs choix, ou aucun : passe l’étape.', 'With White, you move first: one opening is enough. One or more choices, or none: skip the step.')}</p>
-      <div class="choix-grid">${parGroupe('blancs').map(card).join('')}</div>` : ''}
+      ${grille('blancs')}` : ''}
       ${g === 'noirs' ? `<h2 data-choix-q>${L('Avec les Noirs, je joue…', 'With Black, I play…')}</h2>
       <p class="small muted">${this.unique ? L('Avec les Noirs, c’est l’adversaire qui commence, et ta défense dépend de son premier coup. Pour démarrer, choisis <strong>une seule défense</strong> (le plus souvent, contre le pion du roi) ; tu pourras en ajouter une contre l’autre début plus tard.', 'With Black, your opponent moves first, and your defence depends on their first move. To start, choose <strong>a single defence</strong> (usually against the king’s pawn); you can add one against the other start later.') : L('Avec les Noirs, c’est l’adversaire qui commence, et ta défense dépend de son premier coup. <strong>Choisis une défense dans chacun des deux premiers blocs</strong> pour être prêt dans la plupart des parties.', 'With Black, your opponent moves first, and your defence depends on their first move. <strong>Choose a defence in each of the first two blocks</strong> to be ready in most games.')}</p>
       ${BLOCS_NOIRS.map((b) => {
-        const corps = `<div class="choix-grid">${parGroupe(b.id).map(card).join('')}</div>`;
+        const corps = b.rare ? `<div class="choix-grid">${parGroupe(b.id).map(card).join('')}</div>` : grille(b.id);
         const tete = `${b.coup ? miniPlateau(b.coup) : ''}<span><strong>${esc(b.titre)}</strong><br><span class="small muted">${esc(b.sous)}</span></span>`;
         return b.rare
           ? `<details class="choix-bloc rare" data-bloc="${b.id}" ${parGroupe(b.id).some((r) => this.sel.has(r.id)) ? 'open' : ''}><summary class="choix-bloc-tete">${tete}</summary>${corps}</details>`
@@ -273,6 +286,7 @@ export class ChoixPage {
         <button type="button" class="primary" data-choix-next>${last ? (this.avecRoutine ? L('C’est parti', 'Let’s go') : L('Valider mes ouvertures', 'Confirm my openings')) : L('Suivant →', 'Next →')}</button>
       </div>
     </div>`;
+    this.el.querySelectorAll('[data-toutes]').forEach((d) => d.addEventListener('toggle', () => { if (d.open) this.toutes.add(d.dataset.toutes); else this.toutes.delete(d.dataset.toutes); }));
     this.el.querySelectorAll('[data-rep]').forEach((b) => b.addEventListener('click', () => {
       const id = b.dataset.rep;
       if (this.sel.has(id)) this.sel.delete(id);
@@ -356,7 +370,7 @@ export class ChoixPage {
           } catch { /* stockage bloqué : niveaux par défaut */ }
           // Débutant (moins de 1000 ou « je ne sais pas », ou « apprendre les bases » sauf au-dessus de 1400) : le parcours
           // débutant est proposé d'office.
-          if (pourDebutant(this.profil.cote) || (this.profil.objectif === 'bases' && this.profil.cote !== 'plus1400')) { ecrireParcours({ ...lireParcours(), propose: true }); this.debutant = true; saveSettings({ ...loadSettings(), level: 'debutant' }); }
+          if (parcoursPour(this.profil)) { ecrireParcours({ ...lireParcours(), propose: true }); this.debutant = true; saveSettings({ ...loadSettings(), level: 'debutant' }); }
         }
         if (premierChoix) { activerBulles(); commencerPremiersPas(); } // nouvel utilisateur : une bulle à la 1re visite de chaque page, puis « Tes premiers pas »
       } catch (e) {
