@@ -15,7 +15,7 @@ import { LEGAL } from '../data/legal.js';
 import { choisis } from './mon-repertoire.js';
 import { langue } from './i18n.js';
 import { lireLicence, ressembleCle, activerCle, activerAchat, activerAdmin, oublierLicence, actionAdmin } from './licence.js';
-import { chargerRepertoire, fichesApercu } from './repertoire-data.js';
+import { chargerRepertoire, fichesApercu, problemePro } from './repertoire-data.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const KEY = 'coach-echecs:pro';
@@ -115,9 +115,19 @@ export async function unlockWithCode(code) {
   if (!CODE_HASHES.includes(h)) return { ok: false, message: L('Code non reconnu. Un code d’activation commence par BR-.', 'Code not recognised. An activation code starts with BR-.') };
   try { localStorage.setItem(KEY, JSON.stringify({ pro: true, via: 'code', at: new Date().toISOString() })); } catch { return { ok: false, message: L('Stockage impossible sur cet appareil.', 'Storage is not available on this device.') }; }
   // Fiches Pro : licence administratrice auprès du serveur (sans connexion, les fonctions Pro marchent déjà).
-  await activerAdmin(t).catch(() => null);
+  const r = await activerAdmin(t).catch(() => ({ ok: false, message: L('Pas de connexion.', 'No connection.') }));
   window.dispatchEvent(new CustomEvent('pro-change'));
-  return { ok: true };
+  // L'échec du serveur n'est plus caché : sans licence, les variantes Pro restent fermées.
+  return r?.ok ? { ok: true } : { ok: true, avert: r?.message || L('Serveur injoignable.', 'Server unreachable.') };
+}
+
+// Pro activé mais variantes Pro non reçues du serveur : message clair (avec la raison technique).
+export const messageAvert = (raison) => L(`Pro est activé, mais les variantes Pro n’ont pas pu être téléchargées (${raison}). Réessaie dans un moment en entrant de nouveau ton code.`, `Pro is active, but the Pro lines could not be downloaded (${raison}). Try again in a moment by entering your code again.`);
+function manqueHtml() {
+  const r = (!lireLicence() || problemePro === 'licence') ? L('pas de licence sur cet appareil', 'no licence on this device')
+    : problemePro === 'reseau' ? L('pas de connexion', 'no connection')
+    : problemePro === 'serveur' ? L('serveur injoignable', 'server unreachable') : (problemePro || L('raison inconnue', 'unknown reason'));
+  return L(`Les variantes Pro ne sont pas encore sur cet appareil (${r}). Entre de nouveau ton code ci-dessous.`, `The Pro lines are not on this device yet (${r}). Enter your code again below.`);
 }
 
 export function lockPro() {
@@ -217,14 +227,19 @@ export function afficherBoutique(el) {
       <p class="small muted bq-pied">${L('Paiement unique', 'One-off payment')} · <a href="#/legal/cgv">${L('Conditions de vente', 'Terms of sale')}</a> · <a href="#/legal/confidentialite">${L('Confidentialité', 'Privacy')}</a></p>
     </div>`;
   if (!comptes) chargerComptes().then(() => { if (!el.classList.contains('hidden')) el.querySelector('.bq-corps').innerHTML = corpsHtml(); });
+  if (pro) chargerRepertoire().then(() => {
+    const actif = el.querySelector('[data-bq-actif]');
+    if (!actif || !fichesApercu.size) return;
+    actif.insertAdjacentHTML('afterend', `<p class="small error-text" data-bq-manque>${esc(manqueHtml())}</p>`);
+  }).catch(() => null);
   brancherAdmin(el);
   el.querySelector('[data-bq-form]').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const msg = el.querySelector('[data-bq-msg]');
-    const { ok, message } = await unlockWithCode(el.querySelector('[data-bq-code]').value);
-    msg.textContent = ok ? L('✔ BlitzRefute Pro est activé sur cet appareil.', '✔ BlitzRefute Pro is active on this device.') : message;
-    msg.className = ok ? 'small ok-text' : 'small error-text';
-    if (ok) setTimeout(() => afficherBoutique(el), 900);
+    const { ok, message, avert } = await unlockWithCode(el.querySelector('[data-bq-code]').value);
+    msg.textContent = !ok ? message : avert ? messageAvert(avert) : L('✔ BlitzRefute Pro est activé sur cet appareil.', '✔ BlitzRefute Pro is active on this device.');
+    msg.className = ok && !avert ? 'small ok-text' : 'small error-text';
+    if (ok && !avert) setTimeout(() => afficherBoutique(el), 900);
   });
 }
 
@@ -324,10 +339,10 @@ export function bindPaywall() {
   dlg.querySelector('[data-pro-form]').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const msg = dlg.querySelector('[data-pro-msg]');
-    const { ok, message } = await unlockWithCode(dlg.querySelector('[data-pro-code]').value);
-    msg.textContent = ok ? L('✔ BlitzRefute Pro est activé sur cet appareil.', '✔ BlitzRefute Pro is active on this device.') : message;
-    msg.className = ok ? 'small ok-text' : 'small error-text';
-    if (ok) setTimeout(() => dlg.close(), 900);
+    const { ok, message, avert } = await unlockWithCode(dlg.querySelector('[data-pro-code]').value);
+    msg.textContent = !ok ? message : avert ? messageAvert(avert) : L('✔ BlitzRefute Pro est activé sur cet appareil.', '✔ BlitzRefute Pro is active on this device.');
+    msg.className = ok && !avert ? 'small ok-text' : 'small error-text';
+    if (ok && !avert) setTimeout(() => dlg.close(), 900);
   });
 }
 

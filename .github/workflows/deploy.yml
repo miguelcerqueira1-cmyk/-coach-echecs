@@ -314,6 +314,13 @@ jobs:
             const sy = await fetch(process.env.API + "/v1/sync/" + "0".repeat(64), { headers: { origin } });
             console.log("Synchronisation (code inconnu) :", sy.status);
             if (sy.status !== 404) process.exit(1);
+            // Licences Pro : route joignable depuis le site (CORS), mauvais code refusé, contenu Pro fermé sans jeton.
+            const ad = await fetch(process.env.API + "/v1/licence/admin", { method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify({ code: "mauvais-code-ci", appareil: "verification-ci" }) });
+            console.log("Licence (mauvais code) :", ad.status, "CORS :", ad.headers.get("access-control-allow-origin"));
+            if (![401, 429].includes(ad.status) || ad.headers.get("access-control-allow-origin") !== origin) process.exit(1);
+            const pc = await fetch(process.env.API + "/v1/pro-content", { headers: { origin } });
+            console.log("Contenu Pro sans jeton :", pc.status);
+            if (pc.status !== 401) process.exit(1);
           })();'
       - name: Liens vidéo du répertoire (oEmbed YouTube ; avertissements seulement, jamais bloquant)
         continue-on-error: true

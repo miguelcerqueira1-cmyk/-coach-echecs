@@ -32,20 +32,25 @@ async function garderCopie(version, texte) {
   } catch { /* pas de Cache API (navigation privée) */ }
 }
 
+// Pourquoi le contenu Pro n'a pas été reçu (affiché dans la boutique) : null si tout va bien.
+export let problemePro = null;
+
 async function contenuPro(version) {
+  problemePro = null;
   const deja = await copieLocale(version);
   if (deja) return deja;
   const jeton = await jetonValide();
   const api = await licenceApi();
-  if (!jeton || !api) return null;
+  if (!api) { problemePro = 'serveur'; return null; }
+  if (!jeton) { problemePro = 'licence'; return null; }
   try {
     const r = await fetch(`${api}/v1/pro-content`, { headers: { authorization: `Licence ${jeton}` }, cache: 'no-store' });
-    if (!r.ok) return null;
+    if (!r.ok) { problemePro = `erreur ${r.status}`; return null; }
     const texte = await r.text();
     const d = JSON.parse(texte);
     if (d.version === version) await garderCopie(version, texte);
     return d;
-  } catch { return null; }
+  } catch { problemePro = 'reseau'; return null; }
 }
 
 // Fiches encore à l'état d'aperçu (contenu Pro non chargé) : jamais ouvertes, même en Pro (pro.js).
