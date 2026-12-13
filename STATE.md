@@ -83,6 +83,14 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 
 ## Prochaines étapes possibles (à décider avec elle)
 
+- **Vidéos de pièges pour Instagram / TikTok (13 déc., à améliorer « au max » avec elle)** — `scripts/videos-pieges.mjs`
+  (Playwright + ffmpeg, MP4 1080 × 1920, 30 i/s) rejoue la ligne `piege` d'une fiche vérifiée (chess.js contrôle le mat),
+  titre en haut, coup fautif en rouge + phrase, « Échec et mat ! », écran final logo + blitzrefute.com. 4 faites (mat étouffé
+  Caro-Kann, Blackburne-Shilling, Englund, sibérien), sans musique (à ajouter dans l'appli). Idées gardées : version courte
+  < 10 s, anglais, plus de pièges (88 vérifiés), accroche question (« Tu vois le mat ? ») avec pause, voix / sous-titres,
+  flèches, compteur, variantes de fin. Pas de pub payante avant l'ouverture de la vente ; publier d'abord sans payer.
+- **Référencement (13 déc.)** : Search Console fait. Plus tard : pages de pièges (option B conseillée : pièges Pro = nom +
+  début seulement), guides « quelle ouverture choisir ».
 - **Fait le 6 déc. — retouches design** (maquette https://claude.ai/artifact/QDZmUegibd7U6faPdVwUqQ, toutes validées) :
   en-tête identique partout, 4 boutons ronds EN · ? · panier · ⚙ (le panier remplace « ⚡ Pro » et ouvre la boutique ;
   `#btn-aide` → événement `ouvrir-aide` ; Accueil : `data-m-langue` / `data-m-reglages` cliquent les boutons du haut ;
