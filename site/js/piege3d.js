@@ -161,7 +161,7 @@ export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre
   const n = san.length;
   // etape = nombre de coups joués ; lecture = film en cours ; accel = une action attend : tout est instantané.
   let anims = [], idRendu = 0, glisse = false, accel = false, lecture = false, gen = 0, etape = 0, roiTombe = null;
-  let file = Promise.resolve(), attente = 0, reveilPause = null;
+  let file = Promise.resolve(), attente = 0, reveilPause = null, tourne = false;
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
   const placer = () => { camera.position.set(cam.cible.x + Math.sin(cam.theta) * Math.sin(cam.phi) * cam.dist, cam.cible.y + Math.cos(cam.phi) * cam.dist, cam.cible.z + Math.cos(cam.theta) * Math.sin(cam.phi) * cam.dist); camera.lookAt(cam.cible); };
   const reveiller = () => { if (!idRendu && !fini) idRendu = requestAnimationFrame(boucle); };
@@ -252,7 +252,20 @@ export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre
     const roi = sq && pieces.get(sq);
     if (!roi) return;
     roiTombe = roi; teinte(roi, '#C0392B', 0.4);
-    await animer(700, (t) => { const e = ease(t); roi.rotation.z = -e * 1.3; roi.position.y = 0.01 + e * 0.18; });
+    // Il ne tombe que vers une case voisine vide (jamais à travers une pièce) : d'abord en ligne droite, en diagonale
+    // seulement si les deux cases qui la bordent sont vides. Sinon (mat étouffé) il vacille et penche à peine.
+    const f = 'abcdefgh'.indexOf(sq[0]), rg = Number(sq[1]);
+    const libre = (dx, dz) => { const ff = f + dx, rr = rg - dz; return ff >= 0 && ff < 8 && rr >= 1 && rr <= 8 && !jeu.get('abcdefgh'[ff] + rr); };
+    const centre = (dx, dz) => Math.abs(f + dx - 3.5) + Math.abs(rg - dz - 4.5);
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([x, z]) => libre(x, z))
+      .concat([[1, 1], [1, -1], [-1, 1], [-1, -1]].filter(([x, z]) => libre(x, z) && libre(x, 0) && libre(0, z)))
+      .sort((a, b) => centre(...a) - centre(...b));
+    if (dirs.length) {
+      const [dx, dz] = dirs[0]; const k = dx && dz ? Math.SQRT1_2 : 1;
+      await animer(800, (t) => { const e = ease(t) * 1.3; roi.rotation.z = -dx * k * e; roi.rotation.x = dz * k * e; roi.position.y = 0.01 + (e / 1.3) * 0.2; });
+    } else {
+      await animer(900, (t) => { const v = Math.sin(t * Math.PI * 4) * (1 - t) * 0.12 + ease(t) * 0.12; roi.rotation.z = v; });
+    }
   }
   async function avancer() {
     if (etape >= n) return;
@@ -263,7 +276,7 @@ export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre
   }
   async function reculer() {
     if (etape <= 0) return;
-    if (roiTombe) { roiTombe.rotation.z = 0; roiTombe.position.y = 0.01; roiTombe = null; }
+    if (roiTombe) { roiTombe.rotation.set(0, 0, 0); roiTombe.position.y = 0.01; roiTombe = null; }
     const r = jeu.undo();
     etape--;
     let g = pieces.get(r.to); pieces.delete(r.to);
@@ -298,6 +311,8 @@ export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre
     accel = attente > 0;
     anims.splice(0).forEach((a) => { if (!a.cam) a.pas(1); a.fin(); });
     enFile(f);
+    // Vue d'ensemble bien centrée (garde l'angle choisi au doigt).
+    bouger({ theta: tourne ? cam.theta : sens + 0.3, phi: 0.78, dist: cam.base, c: new T.Vector3(0, -0.3, 0) }, 700);
   }
   async function pasLecture() {
     const i = etape; if (i >= n) return;
@@ -311,7 +326,7 @@ export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre
   async function lire() {
     const id = ++gen;
     if (etape >= n) { await enFile(() => allerA(0)); if (id !== gen) return; Object.assign(cam, { theta: sens - 0.25, phi: 0.82, dist: cam.base }); cam.cible.set(0, -0.3, 0); }
-    lecture = true; maj();
+    lecture = true; tourne = false; maj();
     if (etape === 0) bouger({ theta: sens + 0.3, phi: 0.78, dist: cam.base }, 6000);
     while (lecture && id === gen && etape < n && !fini) {
       await enFile(pasLecture);
@@ -320,13 +335,13 @@ export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre
     }
     if (lecture && id === gen && !fini) {
       lecture = false; maj();
-      bouger({ theta: cam.theta + Math.PI * 1.1, phi: 0.8, dist: cam.base * 0.8, c: cam.cible.clone().setY(-0.2) }, 6000);
+      bouger({ theta: sens + 0.45, phi: 0.74, dist: cam.base * 0.92, c: new T.Vector3(0, -0.3, 0) }, 3500);
     }
   }
 
   // Glisser pour tourner autour (après le film)
   let depart = null;
-  el.addEventListener('pointerdown', (e) => { if (lecture || e.target.closest('button, .p3d-bas, .p3d-haut')) return; stopCamera(); depart = { x: e.clientX, y: e.clientY, theta: cam.theta, phi: cam.phi }; glisse = true; reveiller(); });
+  el.addEventListener('pointerdown', (e) => { if (lecture || e.target.closest('button, .p3d-bas, .p3d-haut')) return; stopCamera(); tourne = true; depart = { x: e.clientX, y: e.clientY, theta: cam.theta, phi: cam.phi }; glisse = true; reveiller(); });
   el.addEventListener('pointermove', (e) => { if (!depart) return; cam.theta = depart.theta - (e.clientX - depart.x) * 0.008; cam.phi = Math.min(1.3, Math.max(0.35, depart.phi - (e.clientY - depart.y) * 0.006)); });
   const lacher = () => { depart = null; glisse = false; };
   el.addEventListener('pointerup', lacher); el.addEventListener('pointercancel', lacher);

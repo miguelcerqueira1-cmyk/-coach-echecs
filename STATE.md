@@ -125,7 +125,8 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   Fin de leçon avec piège/punition : bouton « Voir le piège en 3D » → `js/piege3d.js` (three.js 0.160 chargé à la demande,
   `data/pieces-3d.json` 545 Ko, hors précache), rendu seulement quand ça bouge, « Passer », orbite au doigt, repli sans
   WebGL ; réglage « Moments en 3D » (`reglages.moments3d`). Lecteur (retour du 14 déc.) : lecture / pause, coup
-  précédent / suivant (vrai retour en arrière), début / fin, bande des coups qui défile, texte à chaque coup. Maquettes : 3D https://claude.ai/artifact/DTmUvajyLpxseqJe9kka2L,
+  précédent / suivant (vrai retour en arrière), début / fin, bande des coups qui défile, texte à chaque coup ; vue
+  recentrée à chaque bouton ; le Roi mat ne tombe que vers une case vide (sinon il vacille, rouge). Maquettes : 3D https://claude.ai/artifact/DTmUvajyLpxseqJe9kka2L,
   2D https://claude.ai/artifact/MbyScWcXVSjH1nTxqVp3Sw. À adapter quand elle montrera en vidéo le rendu voulu.
 - **Mes parties en onglets (14 déc.)** : Gagnées / Perdues / Nulles / Au temps, 10 par 10 ; boutique : majuscules côté Gratuit.
 - **Référencement (13 déc.)** : Search Console fait. Plus tard : pages de pièges (option B conseillée : pièges Pro = nom +
