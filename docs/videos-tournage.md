@@ -36,6 +36,10 @@ Noirs : Re8, Dd8, Ta8 Th8, Fc8 Ff8, Cd7 Cf6, pions a7 b7 c6 e7 f7 g7 h7.
 Les autres pièges des vidéos animées (Blackburne-Shilling, Englund, sibérien) sur le même modèle ; versions courtes
 < 10 s et anglaises. Pas de pub payante avant l'ouverture de la vente ; publier d'abord sans payer, puis payer la meilleure.
 
+## Fait le 14 déc. 2026
+Piège filmé finalement : ck-cg5-ce6 (16 vidéos IMG_5374–5389). Version 7 validée ; scripts et réglages dans
+`docs/montage-filme/` (coupes calées sur les temps de la musique).
+
 ## Vidéo d'accueil en 3D (décidé le 13 déc. 2026)
 
 - **Principe** : elle filme d'abord sa vidéo (mat étouffé Caro-Kann, fiche `ck-karpov`) sur son vrai échiquier avec son

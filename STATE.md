@@ -116,6 +116,15 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   **Vidéo d'accueil en 3D (13 déc.)** : sa vidéo filmée (mat étouffé) reproduite à l'identique en 3D (mêmes plans, zooms,
   rythme), rendue en vidéo muette en boucle ≈ 1 Mo ; plein écran ou cadre à choisir ensemble ; détail dans
   `docs/videos-tournage.md`. En attente de sa vidéo.
+  **Montage filmé FAIT (14 déc.)** : piège ck-cg5-ce6 (…h6 ? Ce6 ! fxe6 ?? Fg6#), version 7 validée : éclair du Roi qui
+  tombe + « Mat en 8 coups. Comment ? », ouverture en accéléré (phrase fixe), piège à vitesse normale calé sur « My Time »
+  (134,95 bpm), « Tu le prends ? », logo. Publier sans son + musique ajoutée dans TikTok/Instagram. Scripts : `docs/montage-filme/`.
+  **Comptes TikTok + Instagram (idée gardée le 14 déc., PAS ENCORE — « prochainement »)** : elle est prête à y passer du
+  temps ; voix générée par ordinateur (ou la sienne, pas sûr) ; sous-titres FR + anglais ; 1 semaine de pub (≈ 35 €)
+  après des publications gratuites (payer la vidéo qui a le mieux marché). Format repéré (vidéo d'un autre compte) :
+  échiquier 2D animé, zoom sur la case clé, flèches, étiquettes (« Cf3 ? », « Joue Ce2 ! »), sous-titres mot à mot
+  + voix off. À faire : faire évoluer `scripts/videos-pieges.mjs` vers ce format aux couleurs BlitzRefute (verre en option),
+  1 vidéo par piège vérifié, 3–5 vidéos / semaine ; s'inspirer du format, jamais copier le style d'un autre compte.
 - **Code Pro (13 déc., publié)** : « c'est fait mais rien ne se débloque » → message clair si les variantes Pro n'ont pas pu
   être téléchargées (`problemePro` dans repertoire-data.js, avertissements dans pro.js) ; CI « online » contrôle aussi
   /v1/licence/admin et /v1/pro-content. Chez elle : réglé.
