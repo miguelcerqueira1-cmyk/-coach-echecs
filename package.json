@@ -19,6 +19,7 @@
   "devDependencies": {
     "@playwright/test": "1.56.1",
     "chess.js": "1.4.0",
-    "stockfish": "18.0.8"
+    "stockfish": "18.0.8",
+    "three": "0.160.0"
   }
 }

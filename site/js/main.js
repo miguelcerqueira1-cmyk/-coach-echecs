@@ -1776,6 +1776,7 @@ function openSettings() {
   $('set-opp-arrow').checked = s.showOpponentArrow;
   $('set-sons').checked = s.sons !== false;
   $('set-vibrations').checked = s.vibrations !== false;
+  $('set-3d').checked = s.moments3d !== false;
   $('set-ouvertures').textContent = L(`Ton répertoire : ${resume(choisis())}.`, `Your repertoire: ${resume(choisis())}.`);
   $('set-elite-camp').checked = !!s.eliteCamp;
   $('set-api').value = s.apiUrl;
@@ -1811,6 +1812,7 @@ function saveSettingsFromForm() {
   s.showOpponentArrow = $('set-opp-arrow').checked;
   s.sons = $('set-sons').checked;
   s.vibrations = $('set-vibrations').checked;
+  s.moments3d = $('set-3d').checked;
   const campChanged = !!s.eliteCamp !== $('set-elite-camp').checked;
   s.eliteCamp = $('set-elite-camp').checked;
   s.apiUrl = $('set-api').value.trim();

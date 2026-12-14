@@ -15,6 +15,7 @@ export const THEMES = {
 export const BOARDS = {
   auto: 'Assorti au thème',
   foret: 'Forêt (crème et vert)',
+  verre: 'Verre (pièces sculptées)',
   neon: 'Néon',
   erable: 'Érable',
   noyer: 'Noyer',

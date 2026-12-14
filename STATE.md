@@ -119,6 +119,14 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 - **Code Pro (13 déc., publié)** : « c'est fait mais rien ne se débloque » → message clair si les variantes Pro n'ont pas pu
   être téléchargées (`problemePro` dans repertoire-data.js, avertissements dans pro.js) ; CI « online » contrôle aussi
   /v1/licence/admin et /v1/pro-content. Chez elle : réglé.
+- **Échiquier en verre + piège en 3D (14 déc.)** — comme son vrai échiquier en verre. Réglages → Échiquier « Verre (pièces
+  sculptées) » : images `site/pieces/verre/*.webp` rendues depuis « A Beautiful Game » (Khronos glTF samples, CC BY 4.0,
+  crédit dans LICENSE.txt, index.html, legal.js), blancs pleins, noirs fumés, pièces élargies (Fou/Roi/Dame bien distincts).
+  Fin de leçon avec piège/punition : bouton « Voir le piège en 3D » → `js/piege3d.js` (three.js 0.160 chargé à la demande,
+  `data/pieces-3d.json` 545 Ko, hors précache), rendu seulement quand ça bouge, « Passer », orbite au doigt, repli sans
+  WebGL ; réglage « Moments en 3D » (`reglages.moments3d`). Maquettes : 3D https://claude.ai/artifact/DTmUvajyLpxseqJe9kka2L,
+  2D https://claude.ai/artifact/MbyScWcXVSjH1nTxqVp3Sw. À adapter quand elle montrera en vidéo le rendu voulu.
+- **Mes parties en onglets (14 déc.)** : Gagnées / Perdues / Nulles / Au temps, 10 par 10 ; boutique : majuscules côté Gratuit.
 - **Référencement (13 déc.)** : Search Console fait. Plus tard : pages de pièges (option B conseillée : pièges Pro = nom +
   début seulement), guides « quelle ouverture choisir ».
 - **Fait le 6 déc. — retouches design** (maquette https://claude.ai/artifact/QDZmUegibd7U6faPdVwUqQ, toutes validées) :

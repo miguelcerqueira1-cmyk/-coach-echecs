@@ -2,6 +2,7 @@
 // le coup de son répertoire. Coups adverses tirés des parties Lichess du niveau choisi
 // (fréquences réelles, coups loufoques compris) ou, à défaut, des fiches du répertoire.
 // Les coups hors répertoire sont jugés par Stockfish (perte d'évaluation).
+import { disponible3D, rejouer3D } from './piege3d.js';
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
 import { START_FEN } from './lines.js';
@@ -892,7 +893,11 @@ export class TrainingPage {
       const debut = c.san.slice(0, k).map((m, i) => (i % 2 === 0 ? `${ply(i)}${sanFr(m)}` : sanFr(m))).join(' ');
       return k >= c.san.length ? '' : `<p class="small bravo-ecart">${k ? L(`Après ${esc(debut)}, si la partie continue`, `After ${esc(debut)}, if the game goes`) : L('Si la partie commence par', 'If the game starts with')} <strong class="coups">${esc(coups.join(' '))}</strong> :</p>`;
     })();
-    const retenir = c ? `<div class="bravo-retenir" data-bravo-retenir><h3>${e2.piege ? L('Le piège à éviter', 'The trap to avoid') : L('La punition à connaître', 'The punishment to know')}</h3>${ecart}<p>${esc(premierePhrase(c.texte))}</p></div>` : '';
+    // Moment en 3D (14 déc.) : le piège / la punition rejoué sur l'échiquier en verre (js/piege3d.js), si le
+    // réglage « Moments en 3D » est actif et que l'appareil affiche la 3D.
+    const voir3d = c?.san?.length && disponible3D()
+      ? `<p><button type="button" class="primary p3d-lancer" data-bravo-3d>${e2.piege ? L('Voir le piège en 3D', 'See the trap in 3D') : L('Voir la punition en 3D', 'See the punishment in 3D')}</button></p>` : '';
+    const retenir = c ? `<div class="bravo-retenir" data-bravo-retenir><h3>${e2.piege ? L('Le piège à éviter', 'The trap to avoid') : L('La punition à connaître', 'The punishment to know')}</h3>${ecart}<p>${esc(premierePhrase(c.texte))}</p>${voir3d}</div>` : '';
     this.renderBravo({
       titre: L('Leçon terminée !', 'Lesson completed!'),
       texte: L(`Tu sais maintenant jouer « ${e2.nom} ». Tu as trouvé ${bons} ${pl(bons, 'coup', 'coups')} sur ${total} du premier coup.`, `You can now play “${e2.nom}”. You found ${bons} ${pl(bons, 'move', 'moves')} out of ${total} on the first try.`),
@@ -900,6 +905,11 @@ export class TrainingPage {
       etoiles: (p.etoiles || {})[fid] || 0,
       avant: retenir,
       extra: `<p class="small bravo-apprendre" data-bravo-apprendre>${L('Envie d’une autre variante ? Toutes tes ouvertures et leurs variantes sont dans', 'Want another line? All your openings and their lines are in')} <button type="button" class="link-btn" data-bravo-zone-apprendre>${L('« Apprendre »', '“Learn”')}</button>.</p><p class="small"><button type="button" class="small-btn" data-bravo-detail>${L('En savoir plus : le plan, le piège coup par coup, les vidéos', 'Learn more: the plan, the trap move by move, videos')}</button>${drill ? ` <button type="button" class="small-btn" data-after-drill="${fid}">${L('⏱ Tester la punition', '⏱ Test the punishment')}</button>` : ''}</p>`,
+    });
+    this.el.querySelector('[data-bravo-3d]')?.addEventListener('click', () => {
+      let k = 0;
+      while (k < c.san.length && c.san[k] === e2.san?.[k]) k++;
+      rejouer3D({ san: c.san, marked: c.marked ?? -1, debut: Math.min(k, c.marked ?? k), camp: this.data.repertoires[e2.rep]?.couleur === 'b' ? 'b' : 'w', titre: e2.nom, piege: !!e2.piege, texte: premierePhrase(c.texte) });
     });
     this.el.querySelector('[data-bravo-detail]')?.addEventListener('click', () => this.openLessonDetail(fid));
     this.el.querySelector('[data-bravo-zone-apprendre]')?.addEventListener('click', () => { this.view = null; this.renderSetup(); this.montrerZone('apprendre'); });

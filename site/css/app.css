@@ -2265,3 +2265,53 @@ body[data-page="maison"]:has(.maison.vitrine) { background: var(--feuille); } /*
 .parties-onglets button[aria-selected="true"] { background: var(--accent); color: var(--accent-contrast, #fff); }
 .parties-onglets button[aria-selected="true"] .nb { opacity: .85; }
 .parties-plus { display: block; width: 100%; margin: .8rem 0; }
+
+/* Échiquier « Verre » (14 déc.) : comme l'échiquier en verre de l'utilisatrice — tissu sombre vu à travers les cases
+   transparentes, cases dépolies laiteuses ; pièces sculptées « A Beautiful Game » (MaterialX Project / ASWF, Ed Mackey,
+   CC BY 4.0) en verre blanc plein et verre fumé, rendues une fois en images (site/pieces/verre/, scripts/pieces-verre.mjs). */
+:root[data-board="verre"] { --light-sq: #ECEEEA; --dark-sq: #34463B; --last: rgba(200, 224, 130, .38); }
+:root[data-board="verre"] .board { background: radial-gradient(130% 100% at 30% 0%, #2A3D31, #101A14 75%); box-shadow: 0 0 0 2px rgba(240, 242, 238, .55), var(--shadow); }
+:root[data-board="verre"] .sq.dark { background: linear-gradient(150deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .03) 60%), #34463B; }
+:root[data-board="verre"] .sq.light { background: linear-gradient(150deg, #F7F8F5, #E2E5E0); }
+:root[data-board="verre"] .sq.light .coord { color: #76817A; }
+:root[data-board="verre"] .sq.dark .coord { color: rgba(240, 242, 238, .75); }
+:root[data-board="verre"] .sq.target::after { background: rgba(127, 196, 154, .7); }
+:root[data-board="verre"] .sq.capture::after { background: transparent; border-color: rgba(127, 196, 154, .8); }
+:root[data-board="verre"] .piece:not(.ghost) { inset: 0 -12% 1%; }
+:root[data-board="verre"] .piece { background-size: auto 104%; background-position: center bottom; background-repeat: no-repeat; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
+:root[data-board="verre"] .piece[data-key^="w"] { filter: drop-shadow(0 0 .6px rgba(16, 40, 28, .9)) drop-shadow(0 0 .6px rgba(16, 40, 28, .6)) drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
+:root[data-board="verre"] .piece[data-key="wK"] { background-image: url(../pieces/verre/wK.webp) !important; }
+:root[data-board="verre"] .piece[data-key="wQ"] { background-image: url(../pieces/verre/wQ.webp) !important; }
+:root[data-board="verre"] .piece[data-key="wR"] { background-image: url(../pieces/verre/wR.webp) !important; }
+:root[data-board="verre"] .piece[data-key="wB"] { background-image: url(../pieces/verre/wB.webp) !important; }
+:root[data-board="verre"] .piece[data-key="wN"] { background-image: url(../pieces/verre/wN.webp) !important; }
+:root[data-board="verre"] .piece[data-key="wP"] { background-image: url(../pieces/verre/wP.webp) !important; }
+:root[data-board="verre"] .piece[data-key="bK"] { background-image: url(../pieces/verre/bK.webp) !important; }
+:root[data-board="verre"] .piece[data-key="bQ"] { background-image: url(../pieces/verre/bQ.webp) !important; }
+:root[data-board="verre"] .piece[data-key="bR"] { background-image: url(../pieces/verre/bR.webp) !important; }
+:root[data-board="verre"] .piece[data-key="bB"] { background-image: url(../pieces/verre/bB.webp) !important; }
+:root[data-board="verre"] .piece[data-key="bN"] { background-image: url(../pieces/verre/bN.webp) !important; }
+:root[data-board="verre"] .piece[data-key="bP"] { background-image: url(../pieces/verre/bP.webp) !important; }
+
+/* Moments en 3D (14 déc., js/piege3d.js) : plein écran sur tissu sombre, rendu seulement quand ça bouge. */
+.p3d { position: fixed; inset: 0; z-index: 200; background: radial-gradient(120% 80% at 50% 40%, #22382C, #0B1510 70%); color: #F5F1E8; touch-action: none; overscroll-behavior: contain; }
+.p3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
+.p3d-haut { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: calc(.8rem + env(safe-area-inset-top, 0px)) max(4vw, 16px) 0; }
+.p3d-titre { font-family: var(--font-titre, Fraunces, Georgia, serif); font-weight: 600; font-size: 1.1rem; line-height: 1.15; }
+.p3d-haut button { min-height: 40px; padding: .45rem .9rem; border: 0; border-radius: 999px; background: rgba(245, 241, 232, .14); color: #F5F1E8; box-shadow: none; font-weight: 600; }
+.p3d-haut button[hidden] { display: none; }
+.p3d-charge { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(245, 241, 232, .8); }
+.p3d-bas { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 max(5vw, 16px) calc(1.1rem + env(safe-area-inset-bottom, 0px)); text-align: center; }
+.p3d-bulle { display: inline-block; max-width: 440px; background: rgba(11, 21, 16, .74); border-radius: 16px; padding: .75rem 1rem; }
+.p3d-bulle:empty { display: none; }
+.p3d-bulle b { display: block; font-size: 1.15rem; }
+.p3d-bulle b.err { color: #FF8A7A; }
+.p3d-bulle b.ok { color: #9BE0B4; }
+.p3d-bulle span { font-size: .95rem; opacity: .92; }
+.p3d-fin { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin-top: .7rem; }
+.p3d-fin[hidden] { display: none; }
+.p3d-fin button { min-height: 46px; padding: .6rem 1.2rem; border: 0; border-radius: 16px; background: #F5F1E8; color: #1B4332; box-shadow: 0 4px 0 #8FA493; font-weight: 600; }
+.p3d-fin button[hidden] { display: none; }
+.p3d-fin button.p3d-second { background: rgba(245, 241, 232, .14); color: #F5F1E8; box-shadow: none; }
+.p3d-lancer { margin-top: .3rem; }

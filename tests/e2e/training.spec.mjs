@@ -976,3 +976,33 @@ test('Aide : « ? » de l’Accueil → « Bien démarrer », « Y aller » ouvr
   await expect(dlg).toContainText('Bien démarrer');
 });
 
+
+test('Échiquier « Verre » (pièces sculptées) et piège rejoué en 3D en fin de leçon', async ({ page }) => {
+  await setup(page, { prefs: { rep: 'gd', source: 'fiches' } });
+  await page.addInitScript(() => {
+    const r = JSON.parse(localStorage.getItem('coach-echecs:reglages:v1') || '{}');
+    localStorage.setItem('coach-echecs:reglages:v1', JSON.stringify({ ...r, design: 2, theme: 'foret', board: 'verre' }));
+  });
+  await page.goto('./#/entrainement');
+  await expect(page.locator('html')).toHaveAttribute('data-board', 'verre');
+  await page.click('[data-tuile="apprendre"]');
+  await page.click('[data-course="gd"]');
+  await page.click('[data-lesson="gd-orthodoxe"]');
+  const img = await page.locator('.piece[data-key="wK"]').first().evaluate((p) => getComputedStyle(p).backgroundImage);
+  expect(img).toContain('pieces/verre/wK.webp');
+  await finirLecon(page);
+  const fin = page.locator('[data-ecran-bravo]');
+  const bouton = fin.locator('[data-bravo-3d]');
+  const webgl = await page.evaluate(() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } });
+  if (!webgl) { await expect(bouton).toHaveCount(0); return; }
+  await expect(bouton).toContainText('Voir le piège en 3D');
+  await bouton.click();
+  const p3d = page.locator('.p3d');
+  await expect(p3d).toBeVisible();
+  await expect(p3d.locator('.p3d-titre')).toContainText('Variante orthodoxe');
+  await p3d.locator('[data-p3d-passer]').click();
+  await expect(p3d.locator('[data-p3d-fin]')).toBeVisible({ timeout: 20000 });
+  await p3d.locator('[data-p3d-fermer]').click();
+  await expect(p3d).toHaveCount(0);
+  await expect(fin).toBeVisible();
+});

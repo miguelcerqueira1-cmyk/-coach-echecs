@@ -847,6 +847,19 @@ export const EXACT = {
   "Sombre classique": "Classic dark",
   "Clair": "Light",
   "Assorti au thème": "Matching the theme",
+  "Moments en 3D : le piège rejoué en relief": "3D moments: the trap replayed in relief",
+  "Pièces en verre : « A Beautiful Game » de MaterialX Project / ASWF et Ed Mackey (": "Glass pieces: “A Beautiful Game” by MaterialX Project / ASWF and Ed Mackey (",
+  "), passées en verre.": "), turned into glass.",
+  "Forêt (crème et vert)": "Forest (cream and green)",
+  "Verre (pièces sculptées)": "Glass (sculpted pieces)",
+  "Érable": "Maple",
+  "Noyer": "Walnut",
+  "Marbre": "Marble",
+  "Ardoise bleue": "Blue slate",
+  "Sapin": "Fir",
+  "Corail": "Coral",
+  "Encre et papier": "Ink and paper",
+  "Classique (vert)": "Classic (green)",
 };
 
 const virgule = (s) => s.replace(/(\d),(\d)/g, '$1.$2');

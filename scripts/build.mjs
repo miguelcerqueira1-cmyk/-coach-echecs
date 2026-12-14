@@ -67,7 +67,9 @@ if (process.env.PAGES_PUBLIQUES !== '0') {
 // cache), les gros jeux Élite (relus en ligne, mis en cache à l'usage), la source du répertoire,
 // et fc-creations/ (redirection vers le site FC Créations, qui a son propre dépôt).
 const NOT_PRECACHED = new Set(['sw.js', 'config.json', '.nojekyll', 'engine/stockfish.wasm', 'engine/COPYING.txt',
-  'data/elite.json', 'data/joueurs.json', 'data/repertoire.js', 'sitemap.xml', 'robots.txt']);
+  'data/elite.json', 'data/joueurs.json', 'data/repertoire.js', 'sitemap.xml', 'robots.txt',
+  // Moments en 3D : chargés à la première utilisation (puis gardés en cache par sw.js), pas au premier lancement.
+  'vendor/three.module.js', 'vendor/three-LICENSE.txt', 'data/pieces-3d.json']);
 const publique = (f) => Object.values(DOSSIERS).some((d) => f.startsWith(`${d}/`));
 const files = (function walk(d) {
   return readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));

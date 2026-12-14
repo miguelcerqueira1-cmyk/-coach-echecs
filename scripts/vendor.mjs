@@ -16,6 +16,9 @@ mkdirSync(join(root, 'site/vendor'), { recursive: true });
 mkdirSync(join(root, 'site/engine'), { recursive: true });
 
 copyFileSync(join(nm, 'chess.js/dist/esm/chess.js'), join(root, 'site/vendor/chess.js'));
+// three.js (moments en 3D, chargé seulement à la demande : js/piege3d.js).
+copyFileSync(join(nm, 'three/build/three.module.min.js'), join(root, 'site/vendor/three.module.js'));
+copyFileSync(join(nm, 'three/LICENSE'), join(root, 'site/vendor/three-LICENSE.txt'));
 copyFileSync(join(nm, `stockfish/bin/${flavor}.js`), join(root, 'site/engine/stockfish.js'));
 copyFileSync(join(nm, `stockfish/bin/${flavor}.wasm`), join(root, 'site/engine/stockfish.wasm'));
 copyFileSync(join(nm, 'stockfish/Copying.txt'), join(root, 'site/engine/COPYING.txt'));

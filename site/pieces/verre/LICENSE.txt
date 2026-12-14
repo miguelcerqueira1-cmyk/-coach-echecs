@@ -1,0 +1,13 @@
+Pièces « Verre » de BlitzRefute / BlitzRefute "Glass" pieces
+
+D'après / Based on: "A Beautiful Game"
+  Modèle original / Original model: MaterialX Project, ASWF (2020) — CC BY 4.0
+  Conversion glTF / glTF conversion: Ed Mackey (2022) — CC BY 4.0
+  Source: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ABeautifulGame
+
+Modifications : textures retirées, formes simplifiées et élargies, matériaux remplacés par du verre
+(blanc plein / fumé), rendues en images (pieces/verre/*.webp) et en géométrie allégée (data/pieces-3d.json).
+Changes: textures removed, shapes simplified and widened, materials replaced with glass (solid white / smoked),
+rendered as images (pieces/verre/*.webp) and as lightweight geometry (data/pieces-3d.json).
+
+Licence : Creative Commons Attribution 4.0 International — https://creativecommons.org/licenses/by/4.0/legalcode
