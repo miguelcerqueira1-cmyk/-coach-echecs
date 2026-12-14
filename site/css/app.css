@@ -2309,9 +2309,22 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 .p3d-bulle b.err { color: #FF8A7A; }
 .p3d-bulle b.ok { color: #9BE0B4; }
 .p3d-bulle span { font-size: .95rem; opacity: .92; }
-.p3d-fin { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin-top: .7rem; }
-.p3d-fin[hidden] { display: none; }
-.p3d-fin button { min-height: 46px; padding: .6rem 1.2rem; border: 0; border-radius: 16px; background: #F5F1E8; color: #1B4332; box-shadow: 0 4px 0 #8FA493; font-weight: 600; }
-.p3d-fin button[hidden] { display: none; }
-.p3d-fin button.p3d-second { background: rgba(245, 241, 232, .14); color: #F5F1E8; box-shadow: none; }
+.p3d-coups { position: relative; display: flex; gap: .15rem; overflow-x: auto; scrollbar-width: none; max-width: 520px; margin: .55rem auto 0; padding: .15rem 30%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
+.p3d-coups::-webkit-scrollbar { display: none; }
+.p3d-coups[hidden], .p3d-ctrl[hidden] { display: none; }
+.p3d-coups button { flex: none; min-height: 34px; padding: .25rem .5rem; border: 0; border-radius: 10px; background: transparent; color: rgba(245, 241, 232, .72); box-shadow: none; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.p3d-coups button i { font-style: normal; opacity: .6; margin-right: .1rem; }
+.p3d-coups button.err { color: #FF8A7A; }
+.p3d-coups button.ok { color: #9BE0B4; }
+.p3d-coups button.actuel { background: #F5F1E8; color: #1B4332; }
+.p3d-coups button.actuel.err { background: #FF8A7A; color: #2A0E0A; }
+.p3d-coups button.actuel.ok { background: #9BE0B4; color: #0D2A18; }
+.p3d-ctrl { display: flex; justify-content: center; align-items: center; gap: .55rem; margin-top: .6rem; }
+.p3d-ctrl button { width: 46px; height: 46px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: rgba(245, 241, 232, .14); color: #F5F1E8; box-shadow: none; display: grid; place-items: center; }
+.p3d-ctrl button.p3d-jouer { width: 60px; height: 60px; background: #F5F1E8; color: #1B4332; box-shadow: 0 4px 0 #8FA493; }
+.p3d-ctrl button.p3d-jouer:active { transform: translateY(3px); box-shadow: 0 1px 0 #8FA493; }
+.p3d-ctrl button:disabled { opacity: .35; }
+.p3d-ctrl svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.p3d-ctrl svg .plein { fill: currentColor; }
+.p3d-ctrl .p3d-jouer svg { width: 26px; height: 26px; }
 .p3d-lancer { margin-top: .3rem; }

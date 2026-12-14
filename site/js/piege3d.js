@@ -2,7 +2,9 @@
 // de l'utilisatrice (cases dépolies et transparentes sur tissu sombre ; pièces sculptées « A Beautiful Game »,
 // MaterialX Project / ASWF, Ed Mackey, CC BY 4.0, en verre blanc plein et verre fumé : data/pieces-3d.json).
 // - three.js et les pièces ne sont chargés qu'à la première utilisation (exclus du pré-cache, puis gardés par sw.js).
-// - Aucune image n'est dessinée quand rien ne bouge (batterie) ; « Passer » saute à la fin ; glisser = tourner.
+// - Aucune image n'est dessinée quand rien ne bouge (batterie) ; glisser = tourner (à l'arrêt).
+// - Lecteur (retour de l'utilisatrice) : lecture / pause, coup précédent / suivant (la pièce revient vraiment en
+//   arrière), début / fin, bande des coups qui défile (fautif en rouge, suite en vert) ; le texte change à chaque coup.
 // - Repli : sans WebGL, ou si le réglage « Moments en 3D » est coupé, le bouton n'apparaît pas (disponible3D).
 // - Les coups viennent de la fiche (vérifiée par Stockfish) et sont rejoués par chess.js ; rien n'est inventé.
 
@@ -39,10 +41,26 @@ export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', titre || L('Le piège en 3D', 'The trap in 3D'));
-  el.innerHTML = `<div class="p3d-haut"><div class="p3d-titre"></div><button type="button" class="p3d-passer" data-p3d-passer>${L('Passer', 'Skip')}</button></div>
+  const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const ICO = {
+    debut: ico('<path d="M6 5v14"/><path class="plein" d="M19 5l-9 7 9 7z"/>'),
+    prec: ico('<path d="M15 5l-7 7 7 7"/>'),
+    jouer: ico('<path class="plein" d="M8 5l11 7-11 7z"/>'),
+    pause: ico('<path d="M8 5v14M16 5v14"/>'),
+    suiv: ico('<path d="M9 5l7 7-7 7"/>'),
+    fin: ico('<path d="M18 5v14"/><path class="plein" d="M5 5l9 7-9 7z"/>'),
+  };
+  el.innerHTML = `<div class="p3d-haut"><div class="p3d-titre"></div><button type="button" data-p3d-fermer>${L('Fermer', 'Close')}</button></div>
     <div class="p3d-charge" data-p3d-charge>${L('Préparation du plateau…', 'Setting up the board…')}</div>
     <div class="p3d-bas"><div class="p3d-bulle" data-p3d-bulle aria-live="polite"></div>
-      <div class="p3d-fin" data-p3d-fin hidden><button type="button" data-p3d-revoir>${L('Revoir', 'Replay')}</button><button type="button" class="p3d-second" data-p3d-fermer>${L('Fermer', 'Close')}</button></div></div>`;
+      <div class="p3d-coups" data-p3d-coups></div>
+      <div class="p3d-ctrl" data-p3d-ctrl>
+        <button type="button" data-p3d-debut aria-label="${L('Au début', 'To the start')}">${ICO.debut}</button>
+        <button type="button" data-p3d-prec aria-label="${L('Coup précédent', 'Previous move')}">${ICO.prec}</button>
+        <button type="button" class="p3d-jouer" data-p3d-lecture></button>
+        <button type="button" data-p3d-suiv aria-label="${L('Coup suivant', 'Next move')}">${ICO.suiv}</button>
+        <button type="button" data-p3d-der aria-label="${L('À la fin', 'To the end')}">${ICO.fin}</button>
+      </div></div>`;
   el.querySelector('.p3d-titre').textContent = titre;
   document.body.append(el);
   document.documentElement.classList.add('p3d-ouvert');
@@ -51,13 +69,18 @@ export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre
   const dire = (t, s = '', cls = '') => { bulle.innerHTML = ''; const b = document.createElement('b'); b.textContent = t; if (cls) b.className = cls; const p = document.createElement('span'); p.textContent = s; bulle.append(b, p); };
   let fini = false;
   const fermer = () => { if (fini) return; fini = true; arreter(); el.remove(); document.documentElement.classList.remove('p3d-ouvert'); removeEventListener('keydown', clavier); };
-  const clavier = (e) => { if (e.key === 'Escape') fermer(); };
+  const clavier = (e) => {
+    if (e.key === 'Escape') fermer();
+    else if (e.key === 'ArrowLeft') el.querySelector('[data-p3d-prec]:not([hidden])')?.click();
+    else if (e.key === 'ArrowRight') el.querySelector('[data-p3d-suiv]:not([hidden])')?.click();
+  };
   addEventListener('keydown', clavier);
   q('[data-p3d-fermer]').addEventListener('click', fermer);
   let arreter = () => {};
 
   let T, GEO;
-  try { [T, GEO] = await charger(); } catch { dire(L('3D indisponible', '3D unavailable'), L('Le plateau en 3D n’a pas pu être chargé (connexion ?).', 'The 3D board could not be loaded (connection?).')); q('[data-p3d-fin]').hidden = false; q('[data-p3d-revoir]').hidden = true; q('[data-p3d-passer]').hidden = true; q('[data-p3d-charge]').remove(); return false; }
+  const sansLecteur = () => { q('[data-p3d-ctrl]').hidden = true; q('[data-p3d-coups]').hidden = true; };
+  try { [T, GEO] = await charger(); } catch { dire(L('3D indisponible', '3D unavailable'), L('Le plateau en 3D n’a pas pu être chargé (connexion ?).', 'The 3D board could not be loaded (connection?).')); sansLecteur(); q('[data-p3d-charge]').remove(); return false; }
   if (fini) return true;
   q('[data-p3d-charge]').remove();
 
@@ -135,7 +158,10 @@ export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre
   // Rendu à la demande
   const cam = { theta: 0, phi: 0.8, dist: 14, cible: new T.Vector3(0, -0.3, 0), base: 14 };
   const sens = camp === 'b' ? Math.PI : 0;
-  let anims = [], idRendu = 0, glisse = false, saut = false, enCours = false;
+  const n = san.length;
+  // etape = nombre de coups joués ; lecture = film en cours ; accel = une action attend : tout est instantané.
+  let anims = [], idRendu = 0, glisse = false, accel = false, lecture = false, gen = 0, etape = 0, roiTombe = null;
+  let file = Promise.resolve(), attente = 0, reveilPause = null;
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
   const placer = () => { camera.position.set(cam.cible.x + Math.sin(cam.theta) * Math.sin(cam.phi) * cam.dist, cam.cible.y + Math.cos(cam.phi) * cam.dist, cam.cible.z + Math.cos(cam.theta) * Math.sin(cam.phi) * cam.dist); camera.lookAt(cam.cible); };
   const reveiller = () => { if (!idRendu && !fini) idRendu = requestAnimationFrame(boucle); };
@@ -145,12 +171,20 @@ export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre
     placer(); renderer.render(scene, camera);
     if (anims.length || glisse) reveiller();
   }
-  const animer = (duree, pas) => new Promise((fin) => { if (saut || fini) { pas(1); fin(); return; } anims.push({ t0: performance.now(), duree: reduit ? duree * 0.5 : duree, pas, fin }); reveiller(); });
-  const pause = (ms) => (saut || fini ? Promise.resolve() : new Promise((r) => setTimeout(r, reduit ? ms * 0.5 : ms)));
+  const animer = (duree, pas) => new Promise((fin) => { if (accel || fini) { pas(1); fin(); return; } anims.push({ t0: performance.now(), duree: reduit ? duree * 0.5 : duree, pas, fin }); reveiller(); });
+  // Pause du film, interrompue dès qu'on appuie sur un bouton.
+  const pause = (ms) => new Promise((r) => {
+    if (!lecture || fini) { r(); return; }
+    const t = setTimeout(() => { reveilPause = null; r(); }, reduit ? ms * 0.5 : ms);
+    reveilPause = () => { clearTimeout(t); reveilPause = null; r(); };
+  });
+  const stopCamera = () => { anims = anims.filter((a) => { if (!a.cam) return true; a.fin(); return false; }); };
   function bouger(vers, ms) {
+    stopCamera();
     const de = { theta: cam.theta, phi: cam.phi, dist: cam.dist, c: cam.cible.clone() };
     if (reduit) { Object.assign(cam, { theta: vers.theta, phi: vers.phi, dist: vers.dist }); if (vers.c) cam.cible.copy(vers.c); reveiller(); return Promise.resolve(); }
-    return animer(ms, (t) => { const e = ease(t); cam.theta = de.theta + (vers.theta - de.theta) * e; cam.phi = de.phi + (vers.phi - de.phi) * e; cam.dist = de.dist + (vers.dist - de.dist) * e; if (vers.c) cam.cible.lerpVectors(de.c, vers.c, e); });
+    if (fini) return Promise.resolve();
+    return new Promise((fin) => { anims.push({ t0: performance.now(), duree: ms, cam: true, fin, pas: (t) => { const e = ease(t); cam.theta = de.theta + (vers.theta - de.theta) * e; cam.phi = de.phi + (vers.phi - de.phi) * e; cam.dist = de.dist + (vers.dist - de.dist) * e; if (vers.c) cam.cible.lerpVectors(de.c, vers.c, e); } }); reveiller(); });
   }
   arreter = () => { anims = []; if (idRendu) cancelAnimationFrame(idRendu); idRendu = 0; ro.disconnect(); renderer.dispose(); pm.dispose(); };
 
@@ -174,51 +208,125 @@ export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre
     if (r.promotion) { scene.remove(g); const n = piece(r.promotion, r.color); n.position.copy(pos(r.to)); scene.add(n); pieces.set(r.to, n); }
     return r;
   }
-  function teinte(g, couleur, force) { const m = g?.userData.mesh; if (!m) return; if (!m.userData.propre) { m.material = m.material.clone(); m.userData.propre = true; } m.material.emissive = lin(couleur); m.material.emissiveIntensity = force; }
+  function teinte(g, couleur, force) { const m = g?.userData.mesh; if (!m) return; if (!force && !m.userData.propre) return; if (!m.userData.propre) { m.material = m.material.clone(); m.userData.propre = true; } m.material.emissive = lin(couleur); m.material.emissiveIntensity = force; }
 
-  async function film() {
-    enCours = true; saut = false; q('[data-p3d-fin]').hidden = true; q('[data-p3d-passer]').hidden = false;
-    installer();
-    Object.assign(cam, { theta: sens - 0.25, phi: 0.82, dist: cam.base }); cam.cible.set(0, -0.3, 0);
-    dire(titre, L('Regarde bien.', 'Watch closely.')); reveiller();
-    bouger({ theta: sens + 0.3, phi: 0.78, dist: cam.base }, 6000);
-    const n = san.length;
-    for (let i = 0; i < n; i++) {
-      if (fini) return;
-      const vite = i < debut;
-      if (i === marked) {
-        await bouger({ theta: sens + 0.5, phi: 0.66, dist: cam.base * 0.8, c: pos(jeu.moves({ verbose: true }).find((m) => m.san === san[i])?.to || 'e4').setY(0) }, 800);
-        const r = await jouer(san[i]);
-        teinte(pieces.get(r.to), '#C0392B', 0.55);
-        dire(L(`${plyTxt(i)}${sanFr(san[i])} ? Erreur !`, `${plyTxt(i)}${san[i]}? Mistake!`), '', 'err');
-        await pause(1300);
-        if (i < n - 1) { dire(piege ? L('Tu vois le piège ?', 'Can you see the trap?') : L('Tu vois la punition ?', 'Can you see the punishment?'), L('Regarde la suite.', 'Watch what follows.')); await pause(1500); }
-        teinte(pieces.get(r.to), '#C0392B', 0);
-        continue;
-      }
-      await pause(vite ? 120 : 280);
-      const dernier = i === n - 1;
-      if (dernier && i > marked) { const to = jeu.moves({ verbose: true }).find((m) => m.san === san[i])?.to; if (to) await bouger({ theta: sens + 1.05, phi: 0.95, dist: cam.base * 0.55, c: pos(to).setY(0.3) }, 900); }
-      const r = await jouer(san[i], dernier ? 1.4 : undefined);
-      if (i > marked && marked >= 0) teinte(pieces.get(r.to), '#7FC49A', 0.3);
-      if (!dernier && i > marked && marked >= 0) dire(`${plyTxt(i)}${L(sanFr(san[i]), san[i])}`, '');
+  // --- Lecteur : un état par nombre de coups joués (etape), une file d'actions (jamais deux coups à la fois).
+  const coups = q('[data-p3d-coups]');
+  coups.innerHTML = san.map((s, i) => `<button type="button" data-p3d-coup="${i + 1}" class="${i === marked ? 'err' : marked >= 0 && i > marked ? 'ok' : ''}">${i % 2 === 0 ? `<i>${i / 2 + 1}.</i>` : ''}${L(sanFr(s), s)}</button>`).join('');
+  const coupTxt = (i) => `${plyTxt(i)}${L(sanFr(san[i]), san[i])}`;
+  function legende() {
+    if (!etape) return [titre, L('Regarde bien.', 'Watch closely.'), ''];
+    const i = etape - 1;
+    const voir = piege ? L('Tu vois le piège ? Regarde la suite.', 'Can you see the trap? Watch what follows.') : L('Tu vois la punition ? Regarde la suite.', 'Can you see the punishment? Watch what follows.');
+    if (etape === n) {
+      if (jeu.isCheckmate()) return [L('Échec et mat !', 'Checkmate!'), texte, 'ok'];
+      if (i === marked) return [L(`${coupTxt(i)} ? Erreur !`, `${coupTxt(i)}? Mistake!`), texte, 'err'];
+      return [piege ? L('Le piège', 'The trap') : L('La punition', 'The punishment'), texte, 'ok'];
     }
-    if (jeu.isCheckmate()) {
-      const tr = jeu.turn();
-      const sqRoi = jeu.board().flat().find((c) => c && c.type === 'k' && c.color === tr)?.square;
-      const roi = sqRoi && pieces.get(sqRoi);
-      if (roi) { teinte(roi, '#C0392B', 0.4); await animer(700, (t) => { const e = ease(t); roi.rotation.z = -e * 1.3; roi.position.y = 0.01 + e * 0.18; }); }
-      dire(L('Échec et mat !', 'Checkmate!'), texte, 'ok');
-    } else {
-      dire(piege ? L('Le piège', 'The trap') : L('La punition', 'The punishment'), texte, 'ok');
+    if (i === marked) return [L(`${coupTxt(i)} ? Erreur !`, `${coupTxt(i)}? Mistake!`), voir, 'err'];
+    if (marked >= 0 && i > marked) return [coupTxt(i), '', 'ok'];
+    return [coupTxt(i), '', ''];
+  }
+  function maj() {
+    const [t, s, c] = legende(); dire(t, s, c);
+    coups.querySelectorAll('.actuel').forEach((b) => b.classList.remove('actuel'));
+    const b = coups.querySelector(`[data-p3d-coup="${etape}"]`);
+    if (b) { b.classList.add('actuel'); coups.scrollTo({ left: b.offsetLeft - coups.clientWidth / 2 + b.offsetWidth / 2, behavior: reduit ? 'auto' : 'smooth' }); } else coups.scrollTo({ left: 0 });
+    q('[data-p3d-debut]').disabled = q('[data-p3d-prec]').disabled = etape === 0;
+    q('[data-p3d-suiv]').disabled = q('[data-p3d-der]').disabled = etape === n;
+    const lb = q('[data-p3d-lecture]');
+    lb.innerHTML = lecture ? ICO.pause : ICO.jouer;
+    lb.setAttribute('aria-label', lecture ? L('Pause', 'Pause') : etape === n ? L('Rejouer', 'Replay') : L('Lecture', 'Play'));
+  }
+  function teintes() {
+    for (const g of pieces.values()) teinte(g, '#000000', 0);
+    if (!etape) return;
+    const der = jeu.history({ verbose: true }).at(-1);
+    const i = etape - 1;
+    if (i === marked) teinte(pieces.get(der.to), '#C0392B', 0.55);
+    else if (marked >= 0 && i > marked) teinte(pieces.get(der.to), '#7FC49A', 0.3);
+  }
+  async function tomber() {
+    const tr = jeu.turn();
+    const sq = jeu.board().flat().find((c) => c && c.type === 'k' && c.color === tr)?.square;
+    const roi = sq && pieces.get(sq);
+    if (!roi) return;
+    roiTombe = roi; teinte(roi, '#C0392B', 0.4);
+    await animer(700, (t) => { const e = ease(t); roi.rotation.z = -e * 1.3; roi.position.y = 0.01 + e * 0.18; });
+  }
+  async function avancer() {
+    if (etape >= n) return;
+    const dernier = etape === n - 1;
+    await jouer(san[etape], dernier ? 1.4 : undefined);
+    etape++; teintes(); maj();
+    if (dernier && jeu.isCheckmate()) await tomber();
+  }
+  async function reculer() {
+    if (etape <= 0) return;
+    if (roiTombe) { roiTombe.rotation.z = 0; roiTombe.position.y = 0.01; roiTombe = null; }
+    const r = jeu.undo();
+    etape--;
+    let g = pieces.get(r.to); pieces.delete(r.to);
+    if (r.promotion) { scene.remove(g); g = piece('p', r.color); g.position.copy(pos(r.to)); scene.add(g); }
+    pieces.set(r.from, g);
+    const tout = [deplacer(g, pos(r.to), pos(r.from), 0.55 + pos(r.from).distanceTo(pos(r.to)) * 0.1)];
+    if (r.isKingsideCastle?.() || r.isQueensideCastle?.()) {
+      const rg = r.from[1]; const [de, vers] = r.isKingsideCastle() ? ['h' + rg, 'f' + rg] : ['a' + rg, 'd' + rg];
+      const t = pieces.get(vers); pieces.delete(vers); pieces.set(de, t); tout.push(deplacer(t, pos(vers), pos(de), 0.4));
     }
-    await bouger({ theta: cam.theta + Math.PI * 1.1, phi: 0.8, dist: cam.base * 0.8, c: cam.cible.clone().setY(-0.2) }, 6000);
-    q('[data-p3d-fin]').hidden = false; q('[data-p3d-passer]').hidden = true; enCours = false;
+    const priseSq = r.isEnPassant?.() ? r.to[0] + r.from[1] : r.captured ? r.to : null;
+    if (priseSq) {
+      const p = piece(r.captured, r.color === 'w' ? 'b' : 'w'); p.position.copy(pos(priseSq)); p.scale.setScalar(0.001); scene.add(p); pieces.set(priseSq, p);
+      tout.push(animer(520, (t) => p.scale.setScalar(Math.max(0.001, ease(t)))));
+    }
+    teintes(); maj();
+    await Promise.all(tout);
+  }
+  async function allerA(k) { // sans animation (début, fin, appui sur un coup)
+    const avant = accel; accel = true;
+    installer(); roiTombe = null; etape = 0;
+    for (let i = 0; i < k; i++) await jouer(san[i]);
+    etape = k; teintes(); maj();
+    if (k === n && jeu.isCheckmate()) await tomber();
+    accel = avant; reveiller();
+  }
+  const enFile = (f) => { attente++; file = file.then(f).catch(() => {}).finally(() => { attente--; if (!attente) accel = false; }); return file; };
+  function arreterLecture() { lecture = false; gen++; reveilPause?.(); maj(); }
+  // Action de l'utilisateur : le film s'arrête, ce qui bouge encore se termine tout de suite.
+  function manuel(f) {
+    arreterLecture();
+    accel = attente > 0;
+    anims.splice(0).forEach((a) => { if (!a.cam) a.pas(1); a.fin(); });
+    enFile(f);
+  }
+  async function pasLecture() {
+    const i = etape; if (i >= n) return;
+    const to = jeu.moves({ verbose: true }).find((m) => m.san === san[i])?.to;
+    if (i === marked && to) await bouger({ theta: sens + 0.5, phi: 0.66, dist: cam.base * 0.8, c: pos(to).setY(0) }, 800);
+    else if (i === n - 1 && i > marked && to) await bouger({ theta: sens + 1.05, phi: 0.95, dist: cam.base * 0.55, c: pos(to).setY(0.3) }, 900);
+    await avancer();
+  }
+  // Temps de lecture après le coup i (plus long sur l'erreur, rapide sur les coups déjà vus dans la leçon).
+  const delai = (i) => (i === marked ? 3200 : i < debut ? 500 : 1300);
+  async function lire() {
+    const id = ++gen;
+    if (etape >= n) { await enFile(() => allerA(0)); if (id !== gen) return; Object.assign(cam, { theta: sens - 0.25, phi: 0.82, dist: cam.base }); cam.cible.set(0, -0.3, 0); }
+    lecture = true; maj();
+    if (etape === 0) bouger({ theta: sens + 0.3, phi: 0.78, dist: cam.base }, 6000);
+    while (lecture && id === gen && etape < n && !fini) {
+      await enFile(pasLecture);
+      if (!lecture || id !== gen) return;
+      if (etape < n) await pause(delai(etape - 1));
+    }
+    if (lecture && id === gen && !fini) {
+      lecture = false; maj();
+      bouger({ theta: cam.theta + Math.PI * 1.1, phi: 0.8, dist: cam.base * 0.8, c: cam.cible.clone().setY(-0.2) }, 6000);
+    }
   }
 
   // Glisser pour tourner autour (après le film)
   let depart = null;
-  el.addEventListener('pointerdown', (e) => { if (enCours || e.target.closest('button')) return; depart = { x: e.clientX, y: e.clientY, theta: cam.theta, phi: cam.phi }; glisse = true; reveiller(); });
+  el.addEventListener('pointerdown', (e) => { if (lecture || e.target.closest('button, .p3d-bas, .p3d-haut')) return; stopCamera(); depart = { x: e.clientX, y: e.clientY, theta: cam.theta, phi: cam.phi }; glisse = true; reveiller(); });
   el.addEventListener('pointermove', (e) => { if (!depart) return; cam.theta = depart.theta - (e.clientX - depart.x) * 0.008; cam.phi = Math.min(1.3, Math.max(0.35, depart.phi - (e.clientY - depart.y) * 0.006)); });
   const lacher = () => { depart = null; glisse = false; };
   el.addEventListener('pointerup', lacher); el.addEventListener('pointercancel', lacher);
@@ -226,13 +334,19 @@ export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre
     const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     cam.base = Math.max(14, 5.4 / (Math.tan(18 * Math.PI / 180) * (w / h)));
-    if (!enCours) cam.dist = Math.min(cam.dist, cam.base);
+    if (!lecture) cam.dist = Math.min(cam.dist, cam.base);
     reveiller();
   }
   const ro = new ResizeObserver(taille); ro.observe(el);
   taille();
-  q('[data-p3d-passer]').addEventListener('click', () => { saut = true; anims.splice(0).forEach((a) => { a.pas(1); a.fin(); }); });
-  q('[data-p3d-revoir]').addEventListener('click', () => film());
-  film().catch(() => { dire(L('3D indisponible', '3D unavailable'), ''); q('[data-p3d-fin]').hidden = false; });
+  q('[data-p3d-debut]').addEventListener('click', () => manuel(() => allerA(0)));
+  q('[data-p3d-prec]').addEventListener('click', () => manuel(reculer));
+  q('[data-p3d-suiv]').addEventListener('click', () => manuel(avancer));
+  q('[data-p3d-der]').addEventListener('click', () => manuel(() => allerA(n)));
+  q('[data-p3d-lecture]').addEventListener('click', () => { if (lecture) arreterLecture(); else lire(); });
+  coups.addEventListener('click', (e) => { const b = e.target.closest('[data-p3d-coup]'); if (b) manuel(() => allerA(Number(b.dataset.p3dCoup))); });
+  installer(); maj();
+  Object.assign(cam, { theta: sens - 0.25, phi: 0.82, dist: cam.base }); cam.cible.set(0, -0.3, 0); reveiller();
+  lire().catch(() => { dire(L('3D indisponible', '3D unavailable'), ''); sansLecteur(); });
   return true;
 }

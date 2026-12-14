@@ -1000,8 +1000,18 @@ test('Échiquier « Verre » (pièces sculptées) et piège rejoué en 3D en fin
   const p3d = page.locator('.p3d');
   await expect(p3d).toBeVisible();
   await expect(p3d.locator('.p3d-titre')).toContainText('Variante orthodoxe');
-  await p3d.locator('[data-p3d-passer]').click();
-  await expect(p3d.locator('[data-p3d-fin]')).toBeVisible({ timeout: 20000 });
+  // Lecteur : pause, fin, coup précédent (la bande des coups suit), puis fermer.
+  await expect(p3d.locator('[data-p3d-lecture]')).toHaveAttribute('aria-label', 'Pause', { timeout: 20000 });
+  await p3d.locator('[data-p3d-lecture]').click();
+  await expect(p3d.locator('[data-p3d-lecture]')).toHaveAttribute('aria-label', /Lecture|Rejouer/);
+  const n = await p3d.locator('[data-p3d-coup]').count();
+  await p3d.locator('[data-p3d-der]').click();
+  await expect(p3d.locator(`[data-p3d-coup="${n}"]`)).toHaveClass(/actuel/);
+  await expect(p3d.locator('[data-p3d-suiv]')).toBeDisabled();
+  await p3d.locator('[data-p3d-prec]').click();
+  await expect(p3d.locator(`[data-p3d-coup="${n - 1}"]`)).toHaveClass(/actuel/);
+  await p3d.locator('[data-p3d-debut]').click();
+  await expect(p3d.locator('[data-p3d-prec]')).toBeDisabled();
   await p3d.locator('[data-p3d-fermer]').click();
   await expect(p3d).toHaveCount(0);
   await expect(fin).toBeVisible();
