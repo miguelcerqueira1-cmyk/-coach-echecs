@@ -1168,7 +1168,7 @@ export class TrainingPage {
     try { pct = planAujourdhui().pct; } catch { /* stockage illisible */ }
     // Une question rapide en attente : ouverte, pour qu'on la voie.
     const question = questionHtml();
-    return `<details class="card routine" data-routine ${question || this.routineFermee === false ? 'open' : ''}>
+    return `<details class="card routine" data-routine ${(question && !debutant) || this.routineFermee === false ? 'open' : ''}>
       <summary><h2>${L('📅 Mon plan du jour', '📅 My plan for today')}</h2> <span class="routine-mini-barre" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="routine-pct">${pct} %</span> <span class="routine-prog">${faits} / ${blocs.length}</span>${s ? ` <span class="badge ok">🔥 ${L(`${s} ${pl(s, 'jour complet', 'jours complets')}`, `${s} full ${pl(s, 'day', 'days')}`)}</span>` : ''}</summary>
       ${debutant ? `<p class="small routine-debutant" data-routine-debutant>${L('🌱 Commence par l’étape en cours du <strong>parcours débutant</strong> (juste en dessous) ; la routine vient en plus, quand tu as le temps.', '🌱 Start with the current step of the <strong>beginner path</strong> (just below); the routine comes on top, when you have time.')}</p>` : ''}
       ${question}

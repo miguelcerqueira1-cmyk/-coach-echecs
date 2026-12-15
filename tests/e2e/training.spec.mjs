@@ -421,6 +421,7 @@ test('Ma routine du jour : blocs à cocher (gardés), suivi du soir, théorie pr
   await q.locator('input[name="rp-cadences"][value="blitz"]').check();
   await q.locator('[data-profil-ok]').click();
   const r = page.locator('[data-routine]');
+  if ((await r.getAttribute('open')) === null) await r.locator('summary').first().click();
   await expect(r).toContainText('Ma routine : 20 min par jour · Lichess · Blitz');
   // 20 min : tactique (5 problèmes) + théorie, tous les jours.
   expect(await r.locator('[data-bloc]').count()).toBe(2);
@@ -491,7 +492,8 @@ test('Routine : 10 problèmes Lichess dans l’appli (dernier coup adverse, coup
   });
   await page.goto('./#/entrainement');
   const btn = page.locator('[data-routine-problemes]');
-  // Niveau et chrono : dans « Détails » du bloc (liste courte).
+  // Niveau et chrono : dans « Détails » du bloc (liste courte). La routine est repliée par défaut.
+  await page.click('[data-routine] > summary');
   await page.click('[data-routine-infos] > summary');
   await page.click('[data-routine-detail="tactique"] > summary');
   await page.selectOption('[data-routine-niveau]', 'easier');

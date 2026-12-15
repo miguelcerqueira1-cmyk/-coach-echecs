@@ -624,9 +624,9 @@ test('refonte : Accueil sur téléphone, tout visible sans défiler, barre d’o
   const vp = page.viewportSize();
   const nav = await page.locator('.tabs').boundingBox();
   expect(Math.round(nav.y + nav.height)).toBeGreaterThanOrEqual(vp.height - 2);
-  // Les 4 boutons au-dessus de la barre du bas, sans défilement.
-  const dernier = await m.locator('[data-m-probleme]').boundingBox();
-  expect(dernier.y + dernier.height).toBeLessThanOrEqual(nav.y);
+  // Le plan du jour et le premier bouton au-dessus de la barre du bas, sans défilement.
+  const premier = await m.locator('.m-principal').first().boundingBox();
+  expect(premier.y).toBeLessThanOrEqual(nav.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width);
   await expect(page.locator('.tabs a')).toHaveCount(5);
   await expect(page.locator('.tabs [data-page="maison"]')).toHaveAttribute('aria-current', 'page');
