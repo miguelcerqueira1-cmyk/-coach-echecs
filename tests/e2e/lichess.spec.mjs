@@ -373,8 +373,9 @@ test('Répertoire sur téléphone @mobile : cartes lisibles, pas de défilement 
   await expect(page.locator('#page-repertoire .rep-ouvertures')).toBeHidden();
   await expect(page.locator('#page-repertoire [data-rep-plus]')).not.toHaveAttribute('open', '');
   await expect(page.locator('#page-repertoire [data-sort]')).toBeHidden();
-  const y = (await page.locator('.rep-table tbody tr').first().boundingBox()).y;
-  expect(y).toBeLessThan(page.viewportSize().height);
+  // Les 3 onglets (Leçons · Pièges · Variantes) sont visibles sans défiler.
+  const onglets = (await page.locator('#page-repertoire [data-rep-onglets]').boundingBox());
+  expect(onglets.y + onglets.height).toBeLessThan(page.viewportSize().height);
   await page.locator('#page-repertoire [data-view-select]').selectOption('ck');
   await expect(page.locator('#page-repertoire .rep-table tbody tr[data-id^="ck-"]').first()).toBeVisible();
   await page.locator('#page-repertoire [data-rep-plus] > summary').click();
