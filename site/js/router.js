@@ -22,7 +22,10 @@ export function initRouter({ onShow }) {
   let avant = null;
   const show = () => {
     const page = currentPage();
-    if (avant && avant !== page) animerEntree(document.getElementById(`page-${page}`));
+    if (avant && avant !== page) {
+      animerEntree(document.getElementById(`page-${page}`));
+      window.scrollTo(0, 0); // une nouvelle page s'ouvre en haut (sinon elle gardait le défilement de la précédente)
+    }
     avant = page;
     for (const p of PAGES) {
       document.getElementById(`page-${p}`).classList.toggle('hidden', p !== page);
