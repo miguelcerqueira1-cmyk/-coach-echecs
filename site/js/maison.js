@@ -15,6 +15,8 @@ import { bilanSemaine, lire as lireSuivi } from './progres-core.js';
 import { charger as chargerRoutine } from './routine-core.js';
 import { sanFr } from './analysis.js';
 import { pl } from './i18n.js';
+import { planAujourdhui } from './plan-core.js';
+import { profHtml } from './prof.js';
 
 // Échiquier de l'appli en petit (classes .board / .sq / .piece / .coord) ; `span` pour pouvoir le mettre dans un bouton.
 
@@ -52,9 +54,10 @@ export class MaisonPage {
     clearInterval(this.minuterie);
     // Nouveau visiteur (aucune ouverture choisie) : la page vitrine ; sinon l'accueil « Ta prochaine étape ».
     if (!aChoisi()) { this.showVitrine(); return; }
+    const plan = this.planHtml();
     this.el.innerHTML = `<div class="maison">
       ${this.entete()}
-      <div class="m-feuille"><span class="m-sur" aria-hidden="true">${L('Que veux-tu faire ?', 'What do you want to do?')}</span><nav class="m-boutons" aria-label="${L('Que veux-tu faire ?', 'What do you want to do?')}">
+      <div class="m-feuille">${plan || `<span class="m-sur" aria-hidden="true">${L('Que veux-tu faire ?', 'What do you want to do?')}</span>`}<nav class="m-boutons" aria-label="${L('Que veux-tu faire ?', 'What do you want to do?')}">
         ${aChoisi()
     // Ouvertures déjà choisies : le bouton principal devient « Ta prochaine étape » (une seule action, qui change toute seule).
     ? `<button type="button" class="m-bouton m-principal m-suite" data-m-commencer data-m-suite><span class="m-suite-txt"><span class="m-suite-sur">${L('Ta prochaine étape', 'Your next step')}</span><span class="m-suite-titre" data-m-titre>${L('Continuer', 'Continue')}</span><span class="m-suite-sous" data-m-sous></span><span class="m-suite-go" aria-hidden="true">${L('C’est parti', 'Let’s go')}</span></span><span class="m-plateau" data-m-plateau hidden></span></button>`
@@ -74,6 +77,9 @@ export class MaisonPage {
         // Journée faite (« Ta journée est faite ✔ ») ou pratique à refaire (« ↺ Rejouer ») : autre sur-titre.
         if (a.sur) q('.m-suite-sur').textContent = a.sur;
         q('[data-m-sous]').textContent = a.sous || '';
+        // Plan du jour : l'étape surlignée est celle que lance le bouton (une leçon → l'étape « leçon »).
+        const etape = a.fiche ? q('[data-plan-etape="theorie"]:not(.fait)') : null;
+        if (etape) { q('.m-plan-etapes li.suivant')?.classList.remove('suivant'); etape.classList.add('suivant'); }
         // Nouveau joueur : « Tes premiers pas » (repliés) juste sous la carte.
         if (a.premiersPas) commencer.insertAdjacentHTML('afterend', a.premiersPas);
         // Problème tiré des ouvertures choisies (sinon celui de la Partie viennoise).
@@ -89,6 +95,32 @@ export class MaisonPage {
         commencer.setAttribute('aria-label', `${L('Ta prochaine étape', 'Your next step')} : ${a.titre}`);
       }).catch(() => { /* titre générique gardé */ });
     }
+  }
+
+  // « Mon plan du jour » (15 déc.) : Miguel qui encourage, la barre du jour, les étapes avec compteur.
+  // Le bouton « Ta prochaine étape » juste dessous lance la suite.
+  planHtml() {
+    let p;
+    try { p = planAujourdhui(); } catch { return ''; }
+    if (!p.etapes.length) return '';
+    const reste = p.etapes.filter((e) => e.fait < e.total);
+    const phrase = p.fini
+      ? L('Journée faite ! Reviens demain pour garder ta série.', 'Day done! Come back tomorrow to keep your streak.')
+      : !p.commence
+        ? L('On s’y met ? Commence par le bouton juste en dessous.', 'Shall we start? Begin with the button just below.')
+        : reste.length === 1
+          ? L(`Bien joué ! Plus qu’une étape : ${reste[0].titre}.`, `Well done! Just one step left: ${reste[0].titre}.`)
+          : L(`Bien joué ! Encore ${reste.length} étapes aujourd’hui.`, `Well done! ${reste.length} more steps today.`);
+    const li = p.etapes.map((e) => {
+      const ok = e.fait >= e.total;
+      return `<li class="${ok ? 'fait' : e === p.prochaine ? 'suivant' : ''}" data-plan-etape="${esc(e.id)}"><span class="m-plan-ico" aria-hidden="true">${ok ? '✓' : ''}</span><span class="m-plan-nom">${esc(e.titre)}</span><span class="m-plan-n">${e.fait}/${e.total}</span></li>`;
+    }).join('');
+    return `${profHtml(`<p class="m-plan-phrase">${phrase}</p>`)}
+      <section class="m-plan" data-m-plan aria-label="${L('Mon plan du jour', 'My plan for today')}">
+        <div class="m-plan-haut"><span>${L('Mon plan du jour', 'My plan for today')}</span><span data-m-plan-pct>${p.pct} %</span></div>
+        <div class="m-plan-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}"><i style="width:${p.pct}%"></i></div>
+        <ul class="m-plan-etapes">${li}</ul>
+      </section>`;
   }
 
   // Ordinateur : « Ta semaine » (mêmes chiffres que Mes progrès, 7 derniers jours) sous les boutons.

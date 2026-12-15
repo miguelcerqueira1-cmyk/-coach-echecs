@@ -52,7 +52,8 @@ test('formule gratuite : marque, 3 variantes ouvertes, contenu Pro verrouillé, 
   await expect(page.locator('#page-entrainement [data-quit]')).toBeVisible();
   await expect(dlg).toBeHidden();
   await page.click('#page-entrainement [data-quit]');
-  await page.click('[data-tuile="apprendre"]');
+  await page.goto('./#/repertoire');
+  await page.click('[data-mes-lecons]');
   await page.click('[data-course="gd"]');
   // Formule gratuite : les leçons gratuites d'abord, la ligne principale en tête.
   await expect(page.locator('.course-item [data-lesson]').first()).toHaveAttribute('data-lesson', 'gd-orthodoxe');

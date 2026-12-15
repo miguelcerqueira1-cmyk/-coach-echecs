@@ -123,7 +123,8 @@ test('Mes parties : import Lichess + Chess.com, sorties du répertoire, analyse 
   const left = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:progression-v1')).sorties.filter((x) => x.corrige).length);
   expect(left).toBe(1);
   // Apprendre : bilan de mes vraies parties par variante (sortie 2.Cf3 → variante à revoir).
-  await page.click('[data-tuile="apprendre"]');
+  await page.goto('./#/repertoire');
+  await page.click('[data-mes-lecons]');
   await page.click('[data-course="gd"]');
   const mv = page.locator('[data-mes-variantes]');
   await expect(mv).toContainText('D’après mes');

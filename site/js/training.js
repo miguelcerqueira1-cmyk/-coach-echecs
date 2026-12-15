@@ -51,6 +51,7 @@ import { animerEntree } from './router.js';
 import { jour, blocsDuJour, charger, enregistrer, cocher, noter, historique, serie, SUIVI, NIVEAUX, niveauProblemes, CHRONOS, chronoProblemes, profilDe, normaliserProfil, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES, OBJECTIFS, BESOINS, pourquoiRoutine } from './routine-core.js';
 import { chargerRepertoire } from './repertoire-data.js';
 import { questionHtml, brancherQuestion } from './questions.js';
+import { planAujourdhui } from './plan-core.js';
 import { nouveauDepart } from './questions-core.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -404,7 +405,7 @@ export class TrainingPage {
     this.progress = loadProgress();
     const a = this.prochaineAction();
     // Une seule « prochaine étape » (2026-12-04) : plus de liste « Tes premiers pas » sous la carte.
-    return { sur: a.sur || '', titre: a.titre || a.label, sous: a.sous || '', probleme: this.problemeDuJour(), premiersPas: '', ligne: a.fiche?.ligne || '' };
+    return { sur: a.sur || '', titre: a.titre || a.label, sous: a.sous || '', probleme: this.problemeDuJour(), premiersPas: '', ligne: a.fiche?.ligne || '', fiche: !!a.fiche };
   }
 
   // « Le problème du jour » (Accueil) : une punition vérifiée d'une des ouvertures choisies, qui change chaque
@@ -514,7 +515,6 @@ export class TrainingPage {
       </section>`}
       <div class="hub-head" data-resultats></div>
       <nav class="tuiles" aria-label="${L('Sections de l’entraînement', 'Training sections')}">
-        ${tuile('apprendre', '📖', L('Mes leçons', 'My lessons'), L('une ouverture, coup par coup', 'an opening, move by move'))}
         ${tuile('entrainer', '📚', L('De mémoire', 'From memory'), L('rejouer mes lignes, revoir mes erreurs', 'replay my lines, review my mistakes'))}
         ${tuile('reflexes', '⚡', L('Réflexes', 'Reflexes'), L('punir les coups douteux, vite', 'punish dubious moves, fast'))}
         ${tuile('plus', '🧩', L('Problèmes', 'Puzzles'), L('tactique, finales, milieu de partie', 'tactics, endgames, middlegame'))}
@@ -1162,10 +1162,16 @@ export class TrainingPage {
     const total = blocs.reduce((a, b) => a + b.min, 0);
     const pop = this.routinePop;
     this.routinePop = null;
-    return `<details class="card routine" data-routine ${this.routineFermee ?? debutant ? '' : 'open'}>
-      <summary><h2>${L('📅 Ma routine du jour', '📅 My daily routine')}</h2> <span class="routine-prog">${faits} / ${blocs.length}</span>${s ? ` <span class="badge ok">🔥 ${L(`${s} ${pl(s, 'jour complet', 'jours complets')}`, `${s} full ${pl(s, 'day', 'days')}`)}</span>` : ''}</summary>
+    // Plan du jour (15 déc.) : le plan complet est sur l'Accueil ; ici, une fine ligne (barre + %) repliée par
+    // défaut, qu'on ouvre pour le détail de la routine.
+    let pct = 0;
+    try { pct = planAujourdhui().pct; } catch { /* stockage illisible */ }
+    // Une question rapide en attente : ouverte, pour qu'on la voie.
+    const question = questionHtml();
+    return `<details class="card routine" data-routine ${question || this.routineFermee === false ? 'open' : ''}>
+      <summary><h2>${L('📅 Mon plan du jour', '📅 My plan for today')}</h2> <span class="routine-mini-barre" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="routine-pct">${pct} %</span> <span class="routine-prog">${faits} / ${blocs.length}</span>${s ? ` <span class="badge ok">🔥 ${L(`${s} ${pl(s, 'jour complet', 'jours complets')}`, `${s} full ${pl(s, 'day', 'days')}`)}</span>` : ''}</summary>
       ${debutant ? `<p class="small routine-debutant" data-routine-debutant>${L('🌱 Commence par l’étape en cours du <strong>parcours débutant</strong> (juste en dessous) ; la routine vient en plus, quand tu as le temps.', '🌱 Start with the current step of the <strong>beginner path</strong> (just below); the routine comes on top, when you have time.')}</p>` : ''}
-      ${questionHtml()}
+      ${question}
       <ol class="routine-list">${blocs.map((b) => {
         const ok = j.faits.includes(b.id);
         const principal = b.action === 'problemes'

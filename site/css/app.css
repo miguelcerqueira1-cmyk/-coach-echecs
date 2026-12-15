@@ -2279,8 +2279,9 @@ body[data-page="maison"]:has(.maison.vitrine) { background: var(--feuille); } /*
 :root[data-board="verre"] .sq.capture::after { background: transparent; border-color: rgba(127, 196, 154, .8); }
 :root[data-board="verre"] .piece:not(.ghost) { inset: 0 -12% 1%; }
 :root[data-board="verre"] .piece { background-size: auto 104%; background-position: center bottom; background-repeat: no-repeat; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
-/* Pièces blanches détourées de noir (demande du 15 déc.) : elles ressortent sur les cases claires. */
-:root[data-board="verre"] .piece[data-key^="w"] { filter: drop-shadow(1px 0 0 #111) drop-shadow(-1px 0 0 #111) drop-shadow(0 1px 0 #111) drop-shadow(0 -1px 0 #111) drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
+/* Pièces détourées de noir, blanches et noires (demande du 15 déc.) : elles ressortent sur toutes les cases. */
+:root[data-board="verre"] .piece[data-key^="w"] { filter: drop-shadow(.5px 0 0 rgba(40, 40, 40, .7)) drop-shadow(-.5px 0 0 rgba(40, 40, 40, .7)) drop-shadow(0 .5px 0 rgba(40, 40, 40, .7)) drop-shadow(0 -.5px 0 rgba(40, 40, 40, .7)) drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
+:root[data-board="verre"] .piece[data-key^="b"] { filter: drop-shadow(.5px 0 0 rgba(40, 40, 40, .7)) drop-shadow(-.5px 0 0 rgba(40, 40, 40, .7)) drop-shadow(0 .5px 0 rgba(40, 40, 40, .7)) drop-shadow(0 -.5px 0 rgba(40, 40, 40, .7)) drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
 :root[data-board="verre"] .piece[data-key="wK"] { background-image: url(../pieces/verre/wK.webp) !important; }
 :root[data-board="verre"] .piece[data-key="wQ"] { background-image: url(../pieces/verre/wQ.webp) !important; }
 :root[data-board="verre"] .piece[data-key="wR"] { background-image: url(../pieces/verre/wR.webp) !important; }
@@ -2360,3 +2361,35 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 .choix-pour-moi { display: grid; gap: 2px; width: 100%; text-align: left; padding: .8rem 1rem; }
 .choix-pour-moi strong { font-size: 1.05rem; }
 .choix-pour-moi span { font-weight: 400; font-size: .85rem; opacity: .9; }
+
+/* « Mon plan du jour » sur l'Accueil (15 déc., maquette https://claude.ai/artifact/DLzEypZ5hDEikE4yiuCyvu). */
+.m-feuille > .prof { margin: 0 0 10px; }
+.m-plan-phrase { margin: 0; font-size: .95rem; }
+.m-plan { background: var(--bande, #1B4332); color: #F5F1E8; border-radius: 6px 22px 22px 6px; padding: 14px; display: grid; gap: 10px; margin: 0 0 16px; box-shadow: 0 4px 0 var(--vert-ombre, #10291F); }
+.m-plan-haut { display: flex; justify-content: space-between; gap: 8px; font-family: var(--font-mono, ui-monospace, monospace); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: #B9D3B4; }
+.m-plan-barre { height: 9px; border-radius: 9px; background: #2D5A45; overflow: hidden; }
+.m-plan-barre i { display: block; height: 100%; background: #B9D3B4; border-radius: 9px; transition: width .4s; }
+.m-plan-etapes { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.m-plan-etapes li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 12px; background: rgba(245, 241, 232, .08); font-size: .92rem; }
+.m-plan-etapes li.suivant { background: rgba(245, 241, 232, .18); font-weight: 600; }
+.m-plan-etapes li.fait { opacity: .72; }
+.m-plan-etapes li.fait .m-plan-nom { text-decoration: line-through; }
+.m-plan-nom { overflow-wrap: anywhere; }
+.m-plan-ico { width: 20px; height: 20px; border-radius: 50%; border: 1.6px solid #B9D3B4; display: grid; place-items: center; font-size: .75rem; }
+.m-plan-etapes li.fait .m-plan-ico { background: #B9D3B4; color: #1B4332; }
+.m-plan-n { font-family: var(--font-mono, ui-monospace, monospace); font-size: .8rem; font-variant-numeric: tabular-nums; }
+
+/* S'entraîner : le plan du jour en une fine ligne (le plan complet est sur l'Accueil). */
+.routine > summary .routine-mini-barre { flex: 1 1 60px; min-width: 40px; max-width: 200px; height: 8px; border-radius: 9px; background: var(--sage, #E3EADF); overflow: hidden; align-self: center; }
+.routine > summary .routine-mini-barre i { display: block; height: 100%; background: var(--accent); border-radius: 9px; }
+.routine > summary .routine-pct { font-family: var(--font-mono, ui-monospace, monospace); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.routine > summary .routine-prog { display: none; }
+
+/* Apprendre : « Mes leçons » en haut (15 déc.) — la prochaine leçon de chaque ouverture. */
+.rep-lecons { grid-column: 1 / -1; display: grid; gap: 8px; margin: 4px 0 8px; }
+.rep-lecons h2 { margin: 0; font-size: 1.15rem; }
+.rep-lecons-liste { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.rep-lecon { position: relative; display: grid; gap: 2px; text-align: left; padding: 12px 40px 12px 14px; border: 0; border-radius: 4px 16px 16px 4px; background: var(--surface, #fff); color: var(--text); border-left: 4px solid var(--accent); cursor: pointer; font: inherit; box-shadow: 0 2px 0 rgba(0, 0, 0, .06); }
+.rep-lecon strong { font-family: var(--font-title, Fraunces, serif); font-size: 1rem; overflow-wrap: anywhere; }
+.rep-lecon-go { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--accent); font-weight: 700; }
+.rep-lecons .link-btn { justify-self: start; }

@@ -23,7 +23,7 @@ import { filtrerData, REPERTOIRES, aChoisi } from './mon-repertoire.js';
 import { couleurDe } from '../data/repertoires/meta.js';
 import { partager, lienDuDefi, texteDuDefi, afficherResultat } from './partage.js';
 import { langue, pl } from './i18n.js';
-import { nomFr } from './lesson-core.js';
+import { nomFr, courseOrder } from './lesson-core.js';
 import { texteSimple } from './lexique.js';
 import { plateauHtml, finDeLigne } from './vitrine-core.js';
 import { chargerRepertoire } from './repertoire-data.js';
@@ -312,6 +312,19 @@ export class RepertoirePage {
     return `<span class="badge etat-${st.etat}" title="${L('Maîtrise', 'Mastery')} ${st.pct} %">${lab}</span>`;
   }
 
+  // « Mes leçons » (15 déc.) : les leçons sont rangées dans Apprendre (S'entraîner = répéter ce qu'on sait).
+  // Pour chaque ouverture choisie, la prochaine leçon pas encore suivie ; « Toutes mes leçons » ouvre la liste.
+  mesLeconsHtml(d) {
+    const p = loadProgress();
+    const lignes = d.choisis.map((id) => {
+      const e = courseOrder(d.entries, id).find((x) => !p.cours?.[x.id] && canOpenFiche(x.id));
+      return e ? `<button type="button" class="rep-lecon" data-ma-lecon="${esc(e.id)}"><span class="small muted">${esc(REPERTOIRES[id]?.titre || '')}</span><strong>${esc(e.nom)}</strong><span class="rep-lecon-go" aria-hidden="true">→</span></button>` : '';
+    }).filter(Boolean);
+    return `<section class="rep-lecons" data-rep-lecons><h2>${L('📖 Mes leçons', '📖 My lessons')}</h2>
+      ${lignes.length ? `<div class="rep-lecons-liste">${lignes.join('')}</div>` : `<p class="small">${L('Toutes les leçons de tes ouvertures sont faites. Bravo !', 'All the lessons of your openings are done. Well done!')}</p>`}
+      <button type="button" class="link-btn" data-mes-lecons>${L('Toutes mes leçons →', 'All my lessons →')}</button></section>`;
+  }
+
   render() {
     this._etats = null;
     const d = this.data;
@@ -329,6 +342,7 @@ export class RepertoirePage {
       ${aChoisi() ? '' : `<p class="card small choix-dabord" data-choix-dabord>${L('👋 Tu vois ici deux ouvertures d’exemple (Gambit Dame, Caro-Kann).', '👋 You are seeing two example openings here (Queen’s Gambit, Caro-Kann).')} <a class="btn-like primary" href="#/ouvertures">${L('Choisir mes ouvertures →', 'Choose my openings →')}</a></p>`}
       <div class="rep-head">
         <div class="rep-titre"><h1>${L('Apprendre', 'Learn')}</h1><p>${L('Tes ouvertures, variante par variante. Choisis une ligne.', 'Your openings, line by line. Pick a line.')}</p></div>
+        ${aChoisi() ? this.mesLeconsHtml(d) : ''}
         <label class="rep-view-select">${L('Ouverture', 'Opening')}
           <select data-view-select>${d.choisis.map((id) => `<option value="${id}" ${this.view === id ? 'selected' : ''}>${esc(titreVue(id))} · ${count((e) => e.rep === id)} ${L('variantes', 'lines')}</option>`).join('')}
             <option value="trash" ${this.view === 'trash' ? 'selected' : ''}>${L('🗑 Coups douteux à punir', '🗑 Dubious moves to punish')}</option></select>
@@ -1080,6 +1094,8 @@ export class RepertoirePage {
 
   bind() {
     this.el.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { this.retourTrash = false; this.view = b.dataset.view; this.render(); }));
+    this.el.querySelectorAll('[data-ma-lecon]').forEach((b) => b.addEventListener('click', () => demanderEntrainement({ type: 'fiche', id: b.dataset.maLecon })));
+    this.el.querySelector('[data-mes-lecons]')?.addEventListener('click', () => demanderEntrainement({ type: 'zone', zone: 'apprendre' }));
     this.el.querySelector('[data-view-select]')?.addEventListener('change', (ev) => { this.retourTrash = false; this.view = ev.target.value; this.render(); });
     this.el.querySelector('[data-rep-plus]')?.addEventListener('toggle', (ev) => { this.plusOuvert = ev.target.open; });
     this.el.querySelectorAll('[data-badge-chip]').forEach((b) => b.addEventListener('click', () => { this.badge = b.dataset.badgeChip; this.render(); }));

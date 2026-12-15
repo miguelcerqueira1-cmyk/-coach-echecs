@@ -380,7 +380,8 @@ test('Répertoire sur téléphone @mobile : cartes lisibles, pas de défilement 
   await expect(page.locator('#page-repertoire [data-sort]')).toBeVisible();
   // Leçons : même menu d'ouverture, explication du classement repliée.
   await page.goto('./#/entrainement');
-  await page.click('[data-tuile="apprendre"]');
+  await page.goto('./#/repertoire');
+  await page.click('[data-mes-lecons]');
   await page.locator('[data-course]').first().click();
   await expect(page.locator('[data-crep-select]')).toBeVisible();
   await expect(page.locator('.course .rep-ouvertures')).toBeHidden();
