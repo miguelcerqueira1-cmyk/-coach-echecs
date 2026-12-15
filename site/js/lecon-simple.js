@@ -192,6 +192,7 @@ export class LeconSimple {
     this.$('[data-question]').hidden = true;
     this.$('[data-choix]').innerHTML = '';
     this.$('[data-barre]').style.width = '100%';
+    this.later(() => sons.fin?.(), 450);
     this.later(() => { this.alive = false; this.onFini?.({ entry: this.e, bons: this.bons, total: this.total }); }, this.pause);
   }
 }
