@@ -2266,7 +2266,7 @@ body[data-page="maison"]:has(.maison.vitrine) { background: var(--feuille); } /*
 .parties-onglets button[aria-selected="true"] .nb { opacity: .85; }
 .parties-plus { display: block; width: 100%; margin: .8rem 0; }
 
-/* Échiquier « Verre » (14 déc.) : comme l'échiquier en verre de l'utilisatrice — tissu sombre vu à travers les cases
+/* Échiquier « Verre » (14 déc.) : comme l'échiquier en verre de l'utilisateur — tissu sombre vu à travers les cases
    transparentes, cases dépolies laiteuses ; pièces sculptées « A Beautiful Game » (MaterialX Project / ASWF, Ed Mackey,
    CC BY 4.0) en verre blanc plein et verre fumé, rendues une fois en images (site/pieces/verre/, scripts/pieces-verre.mjs). */
 :root[data-board="verre"] { --light-sq: #ECEEEA; --dark-sq: #34463B; --last: rgba(200, 224, 130, .38); }
