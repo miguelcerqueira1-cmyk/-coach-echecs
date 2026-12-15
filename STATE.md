@@ -84,11 +84,16 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 ## Prochaines étapes possibles (à décider avec lui)
 
 - **Feuille de route après l'étude des concurrents (15 déc. ; détail `docs/concurrents.md`)** — ordre conseillé :
-  1) premier lancement court (niveau + ouvertures → 1er coup de la 1re leçon tout de suite ; site/cadence/temps demandés
-  plus tard) ; 2) « petit prof » dessiné maison avec bulle au-dessus de l'échiquier dans leçons et problèmes + barre
-  « Coup 3/10 » (MAQUETTE d'abord) ; 3) plan du jour visuel (barre %, compteurs, un bouton « Continuer ») ; 4) essai Pro
-  7 jours ; 5) ton positif sur les erreurs. Correctif router.js (page ouverte en haut) sur la branche, à publier avec 1).
-
+  1) ✔ premier lancement court (fait, voir ci-dessous) ; 2) « petit prof » dessiné maison avec bulle au-dessus de
+  l'échiquier dans leçons et problèmes + barre « Coup 3/10 » (MAQUETTE d'abord) ; 3) plan du jour visuel (barre %,
+  compteurs, un bouton « Continuer ») ; 4) essai Pro 7 jours ; 5) ton positif sur les erreurs.
+- **Premier lancement raccourci (15 déc.)** — questionnaire : niveau (avec « Je ne connais pas encore les règles » →
+  Lichess) et objectif en un toucher chacun, puis une ouverture Blancs + une Noirs → « C'est parti : ma 1re leçon » ouvre
+  la leçon tout de suite (`#/entrainement/lecon`). Temps par jour, ce qui fait perdre et lieu de jeu : demandés plus tard,
+  une « question rapide » à la fois (écran « Bravo » de fin de leçon, routine du jour ; « Plus tard » = demain) :
+  `js/questions-core.js` / `js/questions.js`, clé `questions-v1`. Routine provisoire : 15 min, contre l'ordinateur.
+  Tant qu'aucune leçon n'est suivie, « Ta prochaine étape » = la 1re leçon. Correctif : une page ouverte par onglet
+  s'affiche en haut (router.js).
 - **Simplification après le tour de l'appli (13 déc., publié)** — retours de l'utilisateur + revue : leçon détaillée,
   « Voir défiler » / coups / piège joué ramènent l'échiquier à l'écran (`voirPlateau`, cours.js) ; bulle « Bien joué »
   sur l'échiquier ne bloque plus les touchers (board.js, pointer-events none) ; problèmes du parcours débutant hors limite

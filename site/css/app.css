@@ -2328,3 +2328,14 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 .p3d-ctrl svg .plein { fill: currentColor; }
 .p3d-ctrl .p3d-jouer svg { width: 26px; height: 26px; }
 .p3d-lancer { margin-top: .3rem; }
+
+/* Question rapide posée plus tard (temps, besoins, lieu de jeu) : écran « Bravo », routine du jour. */
+.question-rapide { margin: .8rem 0; text-align: left; display: grid; gap: .45rem; }
+.question-rapide h3 { margin: 0; font-size: 1.05rem; }
+.question-rapide .question-sur { margin: 0; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; color: var(--accent); }
+.question-rapide .actions { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
+.question-merci { margin: 0; }
+.question-rapide .choix-grid-mini { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.question-rapide .choix-card.choix-mini { min-height: 44px; padding: .5rem .6rem; align-items: center; }
+.question-rapide .choix-mini .choix-check { display: none; }
+.question-rapide .choix-mini[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); }

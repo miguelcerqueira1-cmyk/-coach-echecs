@@ -50,6 +50,8 @@ import { lire as lireDemarrage, etat as etatDemarrage, marquer as marquerDemarra
 import { animerEntree } from './router.js';
 import { jour, blocsDuJour, charger, enregistrer, cocher, noter, historique, serie, SUIVI, NIVEAUX, niveauProblemes, CHRONOS, chronoProblemes, profilDe, normaliserProfil, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES, OBJECTIFS, BESOINS, pourquoiRoutine } from './routine-core.js';
 import { chargerRepertoire } from './repertoire-data.js';
+import { questionHtml, brancherQuestion } from './questions.js';
+import { nouveauDepart } from './questions-core.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PREFS = 'coach-echecs:entrainement';
@@ -155,6 +157,8 @@ export class TrainingPage {
     }
     // Lien « ♟ Jouer contre l'ordinateur » (#/entrainement/jouer : accueil, Moteur, routine) : même sans ouvertures choisies.
     if (location.hash.startsWith('#/entrainement/jouer')) { history.replaceState(null, '', '#/entrainement'); this.arreterEnCours(); this.jouerOrdi(); return; }
+    // Fin du questionnaire de départ (#/entrainement/lecon) : la 1re leçon s'ouvre tout de suite.
+    if (location.hash.startsWith('#/entrainement/lecon')) { history.replaceState(null, '', '#/entrainement'); this.arreterEnCours(); this.executerDemande({ type: 'lecon' }); return; }
     const d = prendreDemande();
     if (d) { this.executerDemande(d); return; }
     if (!this.s && !this.drill && !this.lesson) { this.depuisAccueil = false; this.renderSetup(); }
@@ -230,6 +234,11 @@ export class TrainingPage {
     const actifs = this.actifs();
     const pro = isPro();
     const reelles = vraiesErreurs(p);
+    // Nouveau joueur (aucune leçon suivie, 2026-12-15) : la 1re leçon de son ouverture d'abord, avant la routine.
+    if (nouveauDepart() && !Object.keys(p.cours || {}).length) {
+      const e = this.premiereLecon();
+      if (e) return { fiche: e, label: L(`Ta première leçon : ${nomLecon(e)}`, `Your first lesson: ${nomLecon(e)}`), titre: nomLecon(e), sous: L('Ta première leçon · tu joues tout de suite', 'Your first lesson · you play right away'), run: () => this.openLesson(e.id) };
+    }
     // Débutant (parcours proposé, pas fini) : un seul point de départ, l'étape en cours du parcours.
     const pc = this.parcoursEtat();
     if (pc.d.propose && pc.cur) {
@@ -377,12 +386,13 @@ export class TrainingPage {
         <span class="m-etape-titre">${esc(suite.titre || suite.label)}</span>
         <span class="m-etape-sous">${esc(suite.sous || '')}</span>
       </button>
-
+      ${questionHtml()}
       ${extra}
       <p class="small bravo-liens">${entry ? `<button type="button" class="link-btn" data-bravo-refaire>${L('↺ Refaire la leçon', '↺ Redo the lesson')}</button> · <button type="button" class="link-btn" data-bravo-cours>${L('Toutes les leçons', 'All lessons')}</button> · ` : ''}<a href="#/maison">${L('Revenir à l’Accueil', 'Back to Home')}</a>${suite.gratuit && !isPro() ? ` · <button type="button" class="link-btn" data-bravo-pro>${L('Toutes les leçons avec Pro', 'Every lesson with Pro')}</button>` : ''}</p>
     </section>`;
     const q = (sel) => this.el.querySelector(sel);
     q('[data-bravo-suite]').addEventListener('click', () => { this.arreterEnCours(); suite.run(); });
+    brancherQuestion(this.el);
     q('[data-bravo-refaire]')?.addEventListener('click', () => this.openLesson(entry.id));
     q('[data-bravo-cours]')?.addEventListener('click', () => this.renderCourse(entry.rep));
     q('[data-bravo-pro]')?.addEventListener('click', () => openPaywall());
@@ -1155,6 +1165,7 @@ export class TrainingPage {
     return `<details class="card routine" data-routine ${this.routineFermee ?? debutant ? '' : 'open'}>
       <summary><h2>${L('📅 Ma routine du jour', '📅 My daily routine')}</h2> <span class="routine-prog">${faits} / ${blocs.length}</span>${s ? ` <span class="badge ok">🔥 ${L(`${s} ${pl(s, 'jour complet', 'jours complets')}`, `${s} full ${pl(s, 'day', 'days')}`)}</span>` : ''}</summary>
       ${debutant ? `<p class="small routine-debutant" data-routine-debutant>${L('🌱 Commence par l’étape en cours du <strong>parcours débutant</strong> (juste en dessous) ; la routine vient en plus, quand tu as le temps.', '🌱 Start with the current step of the <strong>beginner path</strong> (just below); the routine comes on top, when you have time.')}</p>` : ''}
+      ${questionHtml()}
       <ol class="routine-list">${blocs.map((b) => {
         const ok = j.faits.includes(b.id);
         const principal = b.action === 'problemes'
@@ -1203,6 +1214,8 @@ export class TrainingPage {
     const el = this.el.querySelector('[data-routine]');
     if (!el) return;
     el.querySelector('[data-routine-edit]')?.addEventListener('click', (ev) => { ev.preventDefault(); this.editRoutine = true; this.renderSetup(); });
+    // Question en attente (temps, besoins, lieu de jeu) : la routine se remet à jour après la réponse.
+    brancherQuestion(el, () => setTimeout(() => { if (!this.lesson && !this.drill && !this.s) this.renderSetup(); }, 1500));
     const date = jour();
     el.addEventListener('toggle', (ev) => { if (ev.target === el) this.routineFermee = !el.open; });
     this.detailsOuverts ??= new Set();

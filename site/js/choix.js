@@ -18,6 +18,7 @@ import { lire as lireProblemes, ecrire as ecrireProblemes, partirDe } from './pr
 import { parcoursPour, lire as lireParcours, ecrire as ecrireParcours } from './parcours-core.js';
 import { charger as chargerRoutine, enregistrer as enregistrerRoutine, profilDe, normaliserProfil, OBJECTIFS, BESOINS, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES } from './routine-core.js';
 import { chargerRepertoire } from './repertoire-data.js';
+import { initialiser as initialiserQuestions, PROVISOIRE } from './questions-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -79,7 +80,15 @@ const Q_THEORIE = [
   ['beaucoup', L('📚 J’aime apprendre des variantes', '📚 I like learning lines')],
 ];
 
-const TITRES_ROUTINE = { objectif: L('Mon objectif', 'My goal'), besoins: L('Ce qui me fait perdre', 'What makes me lose'), jeu: L('Où je joue', 'Where I play'), temps: L('Mon temps', 'My time') };
+// Premier écran (2026-12-15, inspiré de l'accueil des grandes applis) : le niveau, règles comprises, en un toucher.
+const NIVEAUX_DEPART = [
+  { id: 'regles', nom: L('Je ne connais pas encore les règles', 'I don’t know the rules yet'), sous: L('Comment bougent les pièces, le mat…', 'How the pieces move, checkmate…') },
+  { id: 'moins1000', nom: L('Je connais les règles', 'I know the rules'), sous: L('Je débute (moins de 1000 environ)', 'I’m a beginner (under 1000 or so)') },
+  { id: '1000-1400', nom: L('Je joue régulièrement', 'I play regularly'), sous: L('En ligne ou en club, 1000 à 1400 environ', 'Online or at a club, about 1000 to 1400') },
+  { id: 'plus1400', nom: L('Je joue bien', 'I play well'), sous: L('Plus de 1400', 'Over 1400') },
+];
+
+const TITRES_ROUTINE = { niveau: L('Mon niveau', 'My level'), objectif: L('Mon objectif', 'My goal'), besoins: L('Ce qui me fait perdre', 'What makes me lose'), jeu: L('Où je joue', 'Where I play'), temps: L('Mon temps', 'My time') };
 
 export class ChoixPage {
   constructor({ el, onSaved }) {
@@ -99,13 +108,15 @@ export class ChoixPage {
     // étapes « jeu » et « temps » en plus. « Modifier mes ouvertures » ensuite : ouvertures seules.
     this.avecRoutine = !aChoisi() && !profilDe(chargerRoutine());
     // Routine sur mesure (2026-12-03) : d'abord l'objectif et ce qui fait perdre, puis les ouvertures.
-    this.etapes = this.avecRoutine ? ['objectif', 'besoins', ...ETAPES, 'jeu', 'temps'] : [...ETAPES];
+    // Premier lancement raccourci (2026-12-15) : niveau, objectif, puis une ouverture par couleur ; le temps par jour,
+    // ce qui fait perdre et où l'on joue sont demandés plus tard (questions-core.js).
+    this.etapes = this.avecRoutine ? ['niveau', 'objectif', ...ETAPES] : [...ETAPES];
     this.profil ??= { temps: null, sites: [], cadences: [], cote: null, objectif: null, besoins: [] };
     this.error = '';
     this.info = '';
     this.conseil = null; // { style, theorie, niveau } pendant le conseiller
-    // Premier lancement : d'abord « Tu connais les règles ? » (non → leçons gratuites de Lichess, sans bloquer).
-    this.regles ??= this.avecRoutine ? 'question' : 'ok';
+    // « Je ne connais pas encore les règles » (1er écran) → leçons gratuites de Lichess, sans bloquer.
+    this.regles ??= 'ok';
     // Questionnaire quitté en cours de route : on reprend là où on s'était arrêté (brouillon local).
     if (this.avecRoutine) {
       const b = lireBrouillon();
@@ -126,9 +137,14 @@ export class ChoixPage {
     const p = this.profil;
     const puce = (groupe, val, label, on) => `<button type="button" class="choix-card choix-mini" data-rt="${groupe}" data-val="${esc(val)}" aria-pressed="${on}"><strong>${esc(label)}</strong><span class="choix-check" aria-hidden="true">${on ? '✔' : ''}</span></button>`;
     const option = (groupe, val, o, on) => `<button type="button" class="choix-card choix-besoin" data-rt="${groupe}" data-val="${esc(val)}" aria-pressed="${on}"><strong>${esc(o.nom)}</strong><span class="small muted">${esc(o.sous)}</span><span class="choix-check" aria-hidden="true">${on ? '✔' : ''}</span></button>`;
+    if (id === 'niveau') {
+      return `<h2 data-choix-q>${L('Où en es-tu aux échecs ?', 'Where are you at with chess?')}</h2>
+        <p class="small muted">${L('Un toucher suffit : l’appli s’adapte à ton niveau.', 'One tap is enough: the app adapts to your level.')}</p>
+        <div class="choix-grid choix-grid-besoins">${NIVEAUX_DEPART.map((o) => option('cote', o.id, o, p.cote === o.id)).join('')}</div>`;
+    }
     if (id === 'objectif') {
       return `<h2 data-choix-q>${L('Qu’est-ce que tu veux, d’abord ?', 'What do you want, first?')}</h2>
-        <p class="small muted">${L('Un seul choix : il règle le dosage de ta routine.', 'One choice: it sets the balance of your routine.')}</p>
+        <p class="small muted">${L('Un seul choix : l’appli te propose ce qui sert ton projet.', 'One choice: the app suggests what serves your goal.')}</p>
         <div class="choix-grid choix-grid-besoins">${Object.entries(OBJECTIFS).map(([k, o]) => option('objectif', k, o, p.objectif === k)).join('')}</div>`;
     }
     if (id === 'besoins') {
@@ -283,7 +299,7 @@ export class ChoixPage {
       <p class="error-text small" data-choix-err role="alert">${esc(this.error)}</p>
       <div class="actions choix-nav">
         ${this.step ? `<button type="button" data-choix-prev>${L('← Retour', '← Back')}</button>` : ''}
-        <button type="button" class="primary" data-choix-next>${last ? (this.avecRoutine ? L('C’est parti', 'Let’s go') : L('Valider mes ouvertures', 'Confirm my openings')) : L('Suivant →', 'Next →')}</button>
+        ${etape === 'niveau' || etape === 'objectif' ? '' : `<button type="button" class="primary" data-choix-next>${last ? (this.avecRoutine ? L('C’est parti : ma 1re leçon', 'Let’s go: my first lesson') : L('Valider mes ouvertures', 'Confirm my openings')) : L('Suivant →', 'Next →')}</button>`}
       </div>
     </div>`;
     this.el.querySelectorAll('[data-toutes]').forEach((d) => d.addEventListener('toggle', () => { if (d.open) this.toutes.add(d.dataset.toutes); else this.toutes.delete(d.dataset.toutes); }));
@@ -304,8 +320,16 @@ export class ChoixPage {
       if (rt === 'horsligne') { p.horsLigne = !p.horsLigne; if (p.horsLigne) { p.sites = []; p.cadences = []; } }
       else if (rt === 'sites' || rt === 'cadences') { p.horsLigne = false; p[rt] = p[rt].includes(val) ? p[rt].filter((x) => x !== val) : [...p[rt], val]; }
       else if (rt === 'temps') { p.temps = Number(val); this.erreurTemps = false; this.tempsTape = ''; }
-      else if (rt === 'cote') p.cote = val;
-      else if (rt === 'objectif') p.objectif = val;
+      else if (rt === 'cote' && val === 'regles') { this.regles = 'non'; this.render(); window.scrollTo(0, 0); return; }
+      else if (rt === 'cote' || rt === 'objectif') {
+        // Une seule réponse : on passe tout de suite à l'écran suivant.
+        p[rt === 'cote' ? 'cote' : 'objectif'] = val;
+        this.error = '';
+        this.step++;
+        this.render();
+        window.scrollTo(0, 0);
+        return;
+      }
       // « Je ne sais pas » exclut les autres réponses (et inversement).
       else if (rt === 'besoins') p.besoins = p.besoins.includes(val) ? p.besoins.filter((x) => x !== val) : val === 'inconnu' ? ['inconnu'] : [...p.besoins.filter((x) => x !== 'inconnu'), val];
       else p[rt] = p[rt].includes(val) ? p[rt].filter((x) => x !== val) : [...p[rt], val];
@@ -332,14 +356,14 @@ export class ChoixPage {
       if (err) err.textContent = '';
     });
     this.el.querySelector('[data-conseil-ouvrir]')?.addEventListener('click', () => {
-      this.conseil = { style: null, theorie: null, niveau: null };
+      this.conseil = { style: null, theorie: null, niveau: COTES.some((c) => c.id === this.profil.cote) ? this.profil.cote : null };
       this.error = '';
       this.info = '';
       this.render();
       window.scrollTo(0, 0);
     });
     this.el.querySelector('[data-choix-prev]')?.addEventListener('click', () => { this.step--; this.error = ''; this.render(); });
-    this.el.querySelector('[data-choix-next]').addEventListener('click', () => {
+    this.el.querySelector('[data-choix-next]')?.addEventListener('click', () => {
       if (derniereOuverture && !this.sel.size) { this.error = L('Choisis au moins une ouverture.', 'Choose at least one opening.'); this.render(); return; }
       if (etape === 'objectif' && !this.profil.objectif) { this.error = L('Choisis ce que tu veux, d’abord.', 'Choose what you want first.'); this.render(); return; }
       if (etape === 'besoins' && !this.profil.besoins.length) { this.error = L('Choisis au moins une réponse (ou « Je ne sais pas »).', 'Choose at least one answer (or “I don’t know”).'); this.render(); return; }
@@ -354,7 +378,8 @@ export class ChoixPage {
         enregistrer([...this.sel]);
         if (this.avecRoutine) {
           const d = chargerRoutine();
-          d.profil = normaliserProfil(this.profil);
+          // Temps et lieu de jeu provisoires : demandés plus tard, une question à la fois (questions-core.js).
+          d.profil = normaliserProfil({ ...PROVISOIRE, objectif: this.profil.objectif });
           const cote = COTES.find((c) => c.id === this.profil.cote) || COTES[0];
           d.niveau = cote.niveau;
           enregistrerRoutine(d);
@@ -372,6 +397,7 @@ export class ChoixPage {
           // débutant est proposé d'office.
           if (parcoursPour(this.profil)) { ecrireParcours({ ...lireParcours(), propose: true }); this.debutant = true; saveSettings({ ...loadSettings(), level: 'debutant' }); }
         }
+        if (this.avecRoutine) initialiserQuestions();
         if (premierChoix) { activerBulles(); commencerPremiersPas(); } // nouvel utilisateur : une bulle à la 1re visite de chaque page, puis « Tes premiers pas »
       } catch (e) {
         this.error = e.message;
@@ -379,7 +405,7 @@ export class ChoixPage {
         return;
       }
       effacerBrouillon();
-      this.onSaved?.({ debutant: !!this.debutant });
+      this.onSaved?.({ debutant: !!this.debutant, premiereLecon: this.avecRoutine });
     });
   }
 }

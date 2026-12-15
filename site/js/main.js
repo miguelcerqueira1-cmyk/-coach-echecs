@@ -243,7 +243,7 @@ async function init() {
       if (page === 'progression') { progressionPage ??= new ProgressionPage({ el: $('page-progression'), client: lichess }); progressionPage.show(); }
       if (page === 'ouvertures') {
         // Choix enregistré : rechargement, pour que toutes les pages suivent les nouvelles ouvertures.
-        choixPage ??= new ChoixPage({ el: $('page-ouvertures'), onSaved: () => { location.hash = '#/maison'; location.reload(); } /* tout le monde : l'Accueil et sa carte « Ta prochaine étape » */ });
+        choixPage ??= new ChoixPage({ el: $('page-ouvertures'), onSaved: ({ premiereLecon } = {}) => { location.hash = premiereLecon ? '#/entrainement/lecon' : '#/maison'; location.reload(); } /* premier lancement : la 1re leçon tout de suite ; sinon l'Accueil et « Ta prochaine étape » */ });
         choixPage.show();
       }
       // Le moteur est partagé : en revenant sur la page Moteur, on relance le calcul si

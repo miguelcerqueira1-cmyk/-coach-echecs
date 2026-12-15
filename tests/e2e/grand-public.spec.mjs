@@ -5,18 +5,11 @@ import { test, expect } from '@playwright/test';
 const KEY = 'coach-echecs:mon-repertoire';
 
 // existant : données d'avant le passage grand public (réglages enregistrés) ; sinon visiteur neuf.
-// Premier lancement : « Tu connais les règles ? » → Oui.
-async function passerRegles(page) {
-  await page.locator('#page-ouvertures [data-regles-oui]').click();
-}
-
-// Premier lancement : objectif puis ce qui fait perdre (routine sur mesure), avant les ouvertures.
-async function besoins(page, objectif = 'points', liste = ['pieces']) {
+// Premier lancement raccourci (2026-12-15) : le niveau puis l'objectif, un toucher chacun, avant les ouvertures.
+async function depart(page, { cote = '1000-1400', objectif = 'points' } = {}) {
   const ch = page.locator('#page-ouvertures');
+  await ch.locator(`[data-rt="cote"][data-val="${cote}"]`).click();
   await ch.locator(`[data-rt="objectif"][data-val="${objectif}"]`).click();
-  await ch.locator('[data-choix-next]').click();
-  for (const b of liste) await ch.locator(`[data-rt="besoins"][data-val="${b}"]`).click();
-  await ch.locator('[data-choix-next]').click();
 }
 
 async function setup(page, { existant = false } = {}) {
@@ -56,25 +49,14 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   // Pas de bloc « Mes ouvertures » sur l'Accueil : « Commencer » mène au questionnaire.
   await expect(acc.locator('[data-m-ouvertures]')).toHaveCount(0);
   await acc.locator('[data-m-commencer]').click();
-  await passerRegles(page);
   const ch = page.locator('#page-ouvertures');
-  // Routine sur mesure : d'abord l'objectif (un choix) et ce qui fait perdre (plusieurs), puis les ouvertures.
-  await expect(ch.locator('.choix-steps li')).toHaveText(['1. Mon objectif', '2. Ce qui me fait perdre', '3. Avec les Blancs', '4. Avec les Noirs', '5. Où je joue', '6. Mon temps']);
+  // Premier lancement raccourci : niveau et objectif (un toucher chacun, sans « Suivant »), puis les ouvertures.
+  await expect(ch.locator('.choix-steps li')).toHaveText(['1. Mon niveau', '2. Mon objectif', '3. Avec les Blancs', '4. Avec les Noirs']);
+  await expect(ch.locator('[data-choix-q]')).toHaveText('Où en es-tu aux échecs ?');
+  await expect(ch.locator('[data-choix-next]')).toHaveCount(0);
+  await ch.locator('[data-rt="cote"][data-val="1000-1400"]').click();
   await expect(ch.locator('[data-choix-q]')).toHaveText('Qu’est-ce que tu veux, d’abord ?');
-  await ch.locator('[data-choix-next]').click();
-  await expect(ch.locator('[data-choix-err]')).toHaveText('Choisis ce que tu veux, d’abord.');
   await ch.locator('[data-rt="objectif"][data-val="points"]').click();
-  await ch.locator('[data-choix-next]').click();
-  await expect(ch.locator('[data-choix-q]')).toHaveText('Tu perds surtout à cause de…');
-  await ch.locator('[data-rt="besoins"][data-val="pieges"]').click();
-  await ch.locator('[data-rt="besoins"][data-val="pieces"]').click();
-  // « Je ne sais pas » remplace les autres réponses (et inversement).
-  await ch.locator('[data-rt="besoins"][data-val="inconnu"]').click();
-  await expect(ch.locator('[data-rt="besoins"][aria-pressed="true"]')).toHaveCount(1);
-  await ch.locator('[data-rt="besoins"][data-val="pieges"]').click();
-  await ch.locator('[data-rt="besoins"][data-val="pieces"]').click();
-  await expect(ch.locator('[data-rt="besoins"][data-val="inconnu"]')).toHaveAttribute('aria-pressed', 'false');
-  await ch.locator('[data-choix-next]').click();
   await expect(ch.locator('[data-choix-q]')).toHaveText('Avec les Blancs, je joue…');
   // « Conseillé pour débuter » (règles du conseiller) : le Système de Londres, pas l'Espagnole.
   await expect(ch.locator('[data-rep="londres"] [data-conseille]')).toBeVisible();
@@ -99,40 +81,49 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await choisir(page, ['indienne-roi', 'sicilienne']);
   await expect(ch.locator('[data-rep="indienne-roi"]')).toHaveAttribute('aria-pressed', 'false');
   await expect(ch.locator('.choix-recap')).toHaveText(/Système de Londres · Défense sicilienne$/);
+  await expect(ch.locator('[data-choix-next]')).toHaveText('C’est parti : ma 1re leçon');
   await ch.locator('[data-choix-next]').click();
-  // Accueil unique : où et à quelle cadence je joue (au moins un site et une cadence), puis temps et niveau.
-  await expect(ch.locator('[data-choix-q]')).toHaveText('Où et à quelle cadence joues-tu ?');
-  await ch.locator('[data-choix-next]').click();
-  await expect(ch.locator('[data-choix-err]')).toHaveText('Choisis au moins un site et une cadence.');
-  await ch.locator('[data-rt="sites"][data-val="lichess"]').click();
-  await ch.locator('[data-rt="cadences"][data-val="blitz"]').click();
-  await ch.locator('[data-choix-next]').click();
-  await expect(ch.locator('[data-choix-q]')).toHaveText('Combien de temps par jour, et quel est ton niveau ?');
-  // Temps tapé (hors des boutons) : refusé hors de 5 à 240 min, sinon pris en compte.
-  await ch.locator('[data-temps-libre]').fill('300');
-  await ch.locator('[data-choix-next]').click();
-  await expect(ch.locator('[data-choix-err]')).toContainText('entre 5 et 240');
-  await ch.locator('[data-temps-libre]').fill('25');
-  await expect(ch.locator('.choix-recap')).toContainText('25 min par jour');
-  await ch.locator('[data-rt="temps"][data-val="20"]').click();
-  await expect(ch.locator('[data-temps-libre]')).toHaveValue('');
-  await ch.locator('[data-rt="cote"][data-val="1000-1400"]').click();
-  await expect(ch.locator('.choix-recap')).toContainText('Système de Londres · Défense sicilienne · 20 min par jour · Lichess · Blitz');
-  await expect(ch.locator('[data-choix-next]')).toHaveText('C’est parti');
-  await ch.locator('[data-choix-next]').click();
+  // La 1re leçon s'ouvre tout de suite ; temps, besoins et lieu de jeu seront demandés plus tard.
+  await expect(page).toHaveURL(/#\/entrainement$/);
+  await expect(page.locator('#page-entrainement [data-lecon-simple]')).toContainText('Système de Londres');
+  expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:questions-v1'))).aDemander).toEqual(['temps', 'besoins', 'jeu']);
   // Nouvel utilisateur : plus de visite guidée, une bulle à la 1re visite de chaque page (une seule fois).
-  await expect(page).toHaveURL(/#\/maison$/);
+  await page.goto('./#/maison');
+  await page.reload();
   const bulle = page.locator('.tour-bulle[data-bulle-page]');
   await expect(bulle).toHaveAttribute('data-bulle-page', 'maison');
   await expect(bulle).toContainText('Ta prochaine étape');
   await expect(page.locator('.tour-cible')).toHaveCount(1);
   await bulle.locator('[data-bulle-ok]').click();
   await expect(bulle).toHaveCount(0);
-  // S'entraîner : la routine sur mesure en haut (pourquoi ces blocs, « ton besoin », Continuer).
+  // Aucune leçon suivie : « Ta prochaine étape » est la 1re leçon.
+  await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Ta première leçon');
+  // S'entraîner : les questions rapides, une à la fois, puis la routine sur mesure (pourquoi ces blocs, « ton besoin »).
   await page.click('.tabs [data-page="entrainement"]');
   await expect(bulle).toContainText('Ta routine du jour');
   await bulle.locator('[data-bulle-ok]').click();
   const routine = page.locator('[data-routine]');
+  await expect(routine.locator('[data-question]')).toHaveAttribute('data-question', 'temps');
+  await routine.locator('[data-qr="temps"][data-val="20"]').click();
+  await expect(routine.locator('[data-question]')).toHaveAttribute('data-question', 'besoins');
+  await routine.locator('[data-qr-ok]').click();
+  await expect(routine.locator('[data-qr-err]')).toContainText('Choisis au moins une réponse');
+  await routine.locator('[data-qr="besoins"][data-val="pieges"]').click();
+  await routine.locator('[data-qr="besoins"][data-val="pieces"]').click();
+  // « Je ne sais pas » remplace les autres réponses (et inversement).
+  await routine.locator('[data-qr="besoins"][data-val="inconnu"]').click();
+  await expect(routine.locator('[data-qr="besoins"][aria-pressed="true"]')).toHaveCount(1);
+  await routine.locator('[data-qr="besoins"][data-val="pieges"]').click();
+  await routine.locator('[data-qr="besoins"][data-val="pieces"]').click();
+  await expect(routine.locator('[data-qr="besoins"][data-val="inconnu"]')).toHaveAttribute('aria-pressed', 'false');
+  await routine.locator('[data-qr-ok]').click();
+  await expect(routine.locator('[data-question]')).toHaveAttribute('data-question', 'jeu');
+  await routine.locator('[data-qr-ok]').click();
+  await expect(routine.locator('[data-qr-err]')).toHaveText('Choisis au moins un site et une cadence.');
+  await routine.locator('[data-qr="sites"][data-val="lichess"]').click();
+  await routine.locator('[data-qr="cadences"][data-val="blitz"]').click();
+  await routine.locator('[data-qr-ok]').click();
+  await expect(routine.locator('[data-question]')).toHaveCount(0);
   await expect(routine.locator('[data-routine-pourquoi]')).toContainText('Faite pour toi : tu veux gagner des points, et tu perds surtout sur les pièges d’ouverture et les pièces oubliées');
   await expect(routine.locator('[data-routine-item]')).toHaveCount(3);
   await expect(routine.locator('[data-routine-item="piege"]')).toContainText('1 piège à éviter');
@@ -152,12 +143,12 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   // Accueil : UNE seule « Ta prochaine étape » = le prochain exercice de la routine (plus de liste « premiers pas »).
   await page.goto('./#/maison');
   await expect(page.locator('[data-m-suite]')).toContainText('Ta prochaine étape');
-  await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Ma routine du jour · 1 sur');
+  await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Ta première leçon');
   await expect(page.locator('#page-maison [data-premiers-pas]')).toHaveCount(0);
   // Problèmes faits : la prochaine étape est la leçon de la routine (la même leçon que dans S'entraîner).
   await page.evaluate(async () => { const m = await import('./js/routine-core.js'); m.enregistrer(m.cocher(m.charger(), m.jour(), 'tactique', true)); });
   await page.reload();
-  await expect(page.locator('[data-m-suite] [data-m-titre]')).toContainText('1 leçon : Système de Londres');
+  await expect(page.locator('[data-m-suite] [data-m-titre]')).toContainText('Système de Londres');
   // Leçon 1 du Londres suivie : la leçon suivante passe à l'ouverture des Noirs (alternance), une variante « théorie ».
   await page.evaluate(() => localStorage.setItem('coach-echecs:progression-v1', JSON.stringify({ lignes: {}, drills: {}, jours: [], sorties: [], cours: { 'lon-classique': { vue: Date.now(), n: 1 } } })));
   await page.reload();
@@ -245,10 +236,11 @@ test('utilisateur existant : Gambit Dame + Caro-Kann gardés, choix modifié dan
 test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation, cochées dans le choix', async ({ page }) => {
   await setup(page);
   await page.goto('./#/ouvertures');
-  await passerRegles(page);
-  await besoins(page, 'bases', ['inconnu']);
+  await depart(page, { cote: 'moins1000', objectif: 'bases' });
   const ch = page.locator('#page-ouvertures');
   await ch.locator('[data-conseil-ouvrir]').click();
+  // Le niveau donné au 1er écran est déjà coché.
+  await expect(ch.locator('[data-cs="niveau"][data-val="moins1000"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(ch.locator('[data-choix-q]')).toHaveText('Je ne sais pas quoi jouer : 3 questions');
   await expect(ch.locator('[data-conseil-res]')).toHaveCount(0);
   await ch.locator('[data-cs="style"][data-val="solide"]').click();
@@ -268,22 +260,12 @@ test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation
   await ch.locator('[data-choix-next]').click();
   await expect(ch.locator('.choix-recap')).toHaveText(/Système de Londres · Défense scandinave$/);
   await expect(ch.locator('.choix-recap')).not.toContainText('Réti');
-  // La cote donnée au conseiller est reprise dans l'étape « Mon temps » du premier lancement.
+  // Débutant : la 1re leçon tout de suite, puis l'Accueil propose encore cette leçon ; S'entraîner montre le parcours débutant.
   await ch.locator('[data-choix-next]').click();
-  await ch.locator('[data-rt="sites"][data-val="lichess"]').click();
-  await ch.locator('[data-rt="cadences"][data-val="blitz"]').click();
-  await ch.locator('[data-choix-next]').click();
-  await expect(ch.locator('[data-rt="cote"][data-val="moins1000"]')).toHaveAttribute('aria-pressed', 'true');
-  // Rien n'est coché d'avance : sans temps choisi, on ne passe pas.
-  await expect(ch.locator('[data-rt="temps"][aria-pressed="true"]')).toHaveCount(0);
-  await ch.locator('[data-choix-next]').click();
-  await expect(ch.locator('[data-choix-err]')).toContainText('Choisis ton temps par jour');
-  await ch.locator('[data-rt="temps"][data-val="15"]').click();
-  // Débutant : après la création, l'Accueil (comme tout le monde) avec l'étape en cours du parcours ;
-  // S'entraîner montre le parcours débutant.
-  await ch.locator('[data-choix-next]').click();
-  await expect(page).toHaveURL(/#\/maison$/);
-  await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Parcours débutant');
+  await expect(page.locator('#page-entrainement [data-lecon-simple]')).toBeVisible();
+  await page.goto('./#/maison');
+  await page.reload();
+  await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Ta première leçon');
   await page.click('.tour-bulle [data-bulle-ok]');
   await page.click('.tabs [data-page="entrainement"]');
   await expect(page.locator('.train-hub > [data-parcours]')).toContainText('Parcours débutant (0 → 1200)');
@@ -322,33 +304,34 @@ test('nouveau visiteur arrivé sur une adresse de page (« #/moteur ») : accuei
   await page.click('.tabs [data-page="repertoire"]');
   await expect(page.locator('#page-repertoire [data-choix-dabord]')).toContainText('ouvertures d’exemple');
   await page.locator('#page-repertoire [data-choix-dabord] a').click();
-  await passerRegles(page);
-  await expect(page.locator('#page-ouvertures [data-choix-q]')).toHaveText('Qu’est-ce que tu veux, d’abord ?');
+  await expect(page.locator('#page-ouvertures [data-choix-q]')).toHaveText('Où en es-tu aux échecs ?');
 });
 
-test('jouer contre l’ordinateur depuis l’accueil, et « Je ne joue pas encore en ligne » dans le questionnaire', async ({ page }) => {
+test('jouer contre l’ordinateur depuis l’accueil, et « Je ne joue pas encore en ligne » (question posée plus tard)', async ({ page }) => {
   await setup(page);
   await page.goto('./#/ouvertures');
-  await passerRegles(page);
-  await besoins(page, 'amuser', ['finales']);
+  await depart(page, { objectif: 'amuser' });
   const ch = page.locator('#page-ouvertures');
   await ch.locator('[data-rep="londres"]').click();
   await ch.locator('[data-choix-next]').click();
   await ch.locator('[data-rep="ck"]').click();
   await ch.locator('[data-choix-next]').click();
-  await ch.locator('[data-rt="horsligne"]').click();
-  await expect(ch).toContainText('jouer contre l’ordinateur, ici dans l’appli');
-  await expect(ch.locator('[data-rt="cadences"]')).toHaveCount(0);
-  await ch.locator('[data-choix-next]').click();
-  await ch.locator('[data-rt="temps"][data-val="45"]').click();
-  await ch.locator('[data-rt="cote"][data-val="1000-1400"]').click();
-  await expect(ch.locator('.choix-recap')).toContainText('parties contre l’ordinateur');
-  await ch.locator('[data-choix-next]').click();
-  await expect(page).toHaveURL(/#\/maison$/);
+  await expect(page.locator('#page-entrainement [data-lecon-simple]')).toBeVisible();
+  await page.goto('./#/maison');
+  await page.reload();
   await page.click('.tour-bulle [data-bulle-ok]');
-  await expect(page.locator('[data-m-suite]')).toContainText('Ma routine du jour');
   await page.click('.tabs a[href="#/entrainement"]');
+  await page.click('.tour-bulle [data-bulle-ok]');
   const routine = page.locator('[data-routine]');
+  await routine.evaluate((d) => { d.open = true; });
+  await routine.locator('[data-qr="temps"][data-val="45"]').click();
+  await routine.locator('[data-qr="besoins"][data-val="finales"]').click();
+  await routine.locator('[data-qr-ok]').click();
+  // « Je ne joue pas encore en ligne » : plus de cadence à choisir.
+  await routine.locator('[data-qr="horsligne"]').click();
+  await expect(routine.locator('[data-qr-cadences]')).toBeHidden();
+  await routine.locator('[data-qr-ok]').click();
+  await expect(routine.locator('[data-question]')).toHaveCount(0);
   await expect(routine).toContainText('1 partie contre l’ordinateur');
   await expect(routine.locator('a[href="#/entrainement/jouer"]')).toBeVisible();
   await expect(routine).not.toContainText('Blitz (récompense)');
@@ -371,9 +354,8 @@ test('accueil et choix des ouvertures sur téléphone @mobile : pas de défileme
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(await overflow()).toBeLessThanOrEqual(0);
   await page.locator('#page-maison [data-m-commencer]').click();
-  await passerRegles(page);
   expect(await overflow()).toBeLessThanOrEqual(0);
-  await besoins(page);
+  await depart(page);
   await expect(page.locator('#page-ouvertures [data-rep="gd"]')).toBeVisible();
   expect(await overflow()).toBeLessThanOrEqual(0);
   await page.locator('#page-ouvertures [data-conseil-ouvrir]').click();
@@ -596,7 +578,7 @@ test('Accueil nouveau visiteur (vitrine) : en-tête, promesse, piège joué tout
   // « Commencer », nouveau visiteur : le questionnaire (après l'animation échiquier).
   await m.locator('[data-m-commencer]').click();
   await expect(page).toHaveURL(/#\/ouvertures$/);
-  await expect(page.locator('#page-ouvertures [data-regles-q]')).toBeVisible();
+  await expect(page.locator('#page-ouvertures [data-choix-q]')).toHaveText('Où en es-tu aux échecs ?');
 });
 
 test('Accueil : « Commencer » (animation échiquier) mène à la prochaine étape ; animations réduites respectées', async ({ page, browser }) => {
@@ -683,17 +665,17 @@ test('Je découvre : depuis l’Accueil de l’appli, « Apprendre » ouvre la l
   await expect(page.locator('#page-entrainement [data-lecon-simple]')).toBeVisible();
 });
 
-test('premier lancement : « Tu connais les règles ? », non → leçons gratuites de Lichess, puis continuer', async ({ page }) => {
+test('premier lancement : « Je ne connais pas encore les règles » → leçons gratuites de Lichess, puis continuer', async ({ page }) => {
   await setup(page);
   await page.goto('./#/maison');
   await page.click('#page-maison [data-m-commencer]');
   const ch = page.locator('#page-ouvertures');
-  await expect(ch.locator('[data-regles-q]')).toHaveText('Tu connais déjà les règles des échecs ?');
-  await ch.locator('[data-regles-non]').click();
+  await expect(ch.locator('[data-choix-q]')).toHaveText('Où en es-tu aux échecs ?');
+  await ch.locator('[data-rt="cote"][data-val="regles"]').click();
   await expect(ch).toContainText('Commence par les règles');
   await expect(ch.locator('[data-regles-lichess]')).toHaveAttribute('href', 'https://lichess.org/learn');
   await ch.locator('[data-regles-oui]').click();
-  await expect(ch.locator('[data-choix-q]')).toHaveText('Qu’est-ce que tu veux, d’abord ?');
+  await expect(ch.locator('[data-choix-q]')).toHaveText('Où en es-tu aux échecs ?');
 });
 
 test('routine juste : hors ligne + « je perds au temps » → Rush dans l’appli ; 4 h → blocs réalistes et temps libre affiché', async ({ page }) => {
@@ -719,23 +701,17 @@ test('routine juste : hors ligne + « je perds au temps » → Rush dans l’app
   await expect(r.locator('[data-routine-libre]')).toContainText('temps libre');
 });
 
-test('« apprendre les bases » au-dessus de 1400 : pas de parcours débutant ; tout le monde arrive sur l’Accueil', async ({ page }) => {
+test('« apprendre les bases » au-dessus de 1400 : pas de parcours débutant ; la 1re leçon tout de suite', async ({ page }) => {
   await setup(page);
   await page.goto('./#/ouvertures');
-  await passerRegles(page);
-  await besoins(page, 'bases', ['finales']);
+  await depart(page, { cote: 'plus1400', objectif: 'bases' });
   const ch = page.locator('#page-ouvertures');
   await choisir(page, ['italienne']);
   await ch.locator('[data-choix-next]').click();
   await choisir(page, ['francaise']);
   await ch.locator('[data-choix-next]').click();
-  await ch.locator('[data-rt="horsligne"]').click();
-  await ch.locator('[data-choix-next]').click();
-  await ch.locator('[data-rt="temps"][data-val="30"]').click();
-  await ch.locator('[data-rt="cote"][data-val="plus1400"]').click();
-  await ch.locator('[data-choix-next]').click();
-  await expect(page).toHaveURL(/#\/maison$/);
-  await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Ma routine du jour');
+  await expect(page).toHaveURL(/#\/entrainement$/);
+  await expect(page.locator('#page-entrainement [data-lecon-simple]')).toBeVisible();
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:parcours-v1')) || '{}').propose).not.toBe(true);
   // La cote règle aussi l'ordinateur (Difficile = niveau 4) et les mats (Difficile).
   const st = await page.evaluate(() => ({ e: JSON.parse(localStorage.getItem('coach-echecs:entrainement') || '{}'), n: JSON.parse(localStorage.getItem('coach-echecs:niveaux-v1') || '{}') }));
