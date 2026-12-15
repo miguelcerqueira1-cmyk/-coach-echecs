@@ -320,9 +320,9 @@ export class RepertoirePage {
       const e = courseOrder(d.entries, id).find((x) => !p.cours?.[x.id] && canOpenFiche(x.id));
       return e ? `<button type="button" class="rep-lecon" data-ma-lecon="${esc(e.id)}"><span class="small muted">${esc(REPERTOIRES[id]?.titre || '')}</span><strong>${esc(e.nom)}</strong><span class="rep-lecon-go" aria-hidden="true">→</span></button>` : '';
     }).filter(Boolean);
-    return `<section class="rep-lecons" data-rep-lecons><h2>${L('📖 Mes leçons', '📖 My lessons')}</h2>
+    return `<section class="rep-lecons" data-rep-lecons><div class="rep-lecons-tete"><h2>${L('📖 Mes leçons', '📖 My lessons')}</h2><button type="button" class="link-btn" data-mes-lecons>${L('Toutes mes leçons →', 'All my lessons →')}</button></div>
       ${lignes.length ? `<div class="rep-lecons-liste">${lignes.join('')}</div>` : `<p class="small">${L('Toutes les leçons de tes ouvertures sont faites. Bravo !', 'All the lessons of your openings are done. Well done!')}</p>`}
-      <button type="button" class="link-btn" data-mes-lecons>${L('Toutes mes leçons →', 'All my lessons →')}</button></section>`;
+      </section>`;
   }
 
   render() {

@@ -90,8 +90,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   (« Mon plan du jour » + mini barre ; ouverte seulement si une question rapide attend, sauf débutants) + tuiles
   De mémoire / Réflexes / Problèmes. La tuile « Mes leçons » est passée dans Apprendre (carte « Mes leçons » : la
   prochaine leçon de chaque ouverture choisie + « Toutes mes leçons → »). Pièces en verre : fin contour gris
-  (drop-shadow 0,5 px) sur blancs et noirs pour les détacher du fond. Prochain chantier prévu : les sons (page
-  d'écoute d'abord, Web Audio, coupables dans Réglages).
+  (drop-shadow 0,5 px) sur blancs et noirs pour les détacher du fond. Sons (15 déc., validés sur https://claude.ai/artifact/LATSf1xgYy8otjh3zttsqy) :
+  `js/sons.js` — ambiance verre par défaut (petit choc sourd, sans clochette), bois avec Érable / Noyer
+  (`matiereSons`), sortie adoucie (passe-bas), fanfare `sons.fin` en fin de leçon simple ; seulement des sons d'actions,
+  activés par défaut, interrupteur « Sons » dans Réglages. Carte « Mes leçons » compacte (lien dans l'en-tête : iPhone).
 - **Retours du 15 déc. (soir)** — échiquier « Verre » par défaut des thèmes Forêt et Vert nuit (réglage « Assorti au
   thème » ; style et couleurs toujours au choix dans Réglages) ; bouton « Choisis pour moi » en haut des écrans Blancs /
   Noirs du choix des ouvertures (prend l'ouverture « Conseillé pour débuter » de la couleur, puis passe à la suite).

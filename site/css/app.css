@@ -2392,4 +2392,5 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 .rep-lecon { position: relative; display: grid; gap: 2px; text-align: left; padding: 12px 40px 12px 14px; border: 0; border-radius: 4px 16px 16px 4px; background: var(--surface, #fff); color: var(--text); border-left: 4px solid var(--accent); cursor: pointer; font: inherit; box-shadow: 0 2px 0 rgba(0, 0, 0, .06); }
 .rep-lecon strong { font-family: var(--font-title, Fraunces, serif); font-size: 1rem; overflow-wrap: anywhere; }
 .rep-lecon-go { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--accent); font-weight: 700; }
-.rep-lecons .link-btn { justify-self: start; }
+.rep-lecons-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.rep-lecon { padding-block: 10px; }
