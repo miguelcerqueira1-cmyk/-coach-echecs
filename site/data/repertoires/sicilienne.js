@@ -9,7 +9,7 @@
 export default [
   {
     id: 'sic-taimanov', rep: 'sicilienne', famille: 'Sicilienne ouverte (Taimanov)', nom: 'Taimanov 5.Cc3 Dc7 6.Fe2', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nc6 5. Nc3 Qc7 6. Be2 a6 7. O-O Nf6 8. Be3 Bb4 9. Na4 Be7',
+    ligne: '1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nc6 5. Nc3 Qc7 6. Be2 a6 7. O-O Nf6 8. Be3 Bb4 9. Na4 Be7 10. Nxc6 bxc6 11. Bb6 Qf4 12. f3 d5',
     plan: 'Jeu souple : …a6 enlève b5 aux Cavaliers blancs, …Dc7 surveille e5 et la colonne c, …Cf6 et …Fb4 mettent la pression sur e4. Roquer puis préparer la rupture …d5 (ou …b5 et …Fb7).',
     structure: 'Sicilienne ouverte : majorité de pions centraux noirs (d7/e6) contre le pion e4 ; colonne c semi-ouverte pour les Noirs.',
     punition: null,
@@ -28,7 +28,7 @@ export default [
   },
   {
     id: 'sic-taimanov-anglaise', rep: 'sicilienne', famille: 'Sicilienne ouverte (Taimanov)', nom: 'Attaque anglaise 6.Fe3 a6 7.Dd2', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nc6 5. Nc3 Qc7 6. Be3 a6 7. Qd2 Nf6 8. O-O-O Bb4 9. f3 Ne5 10. Nb3 b5',
+    ligne: '1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nc6 5. Nc3 Qc7 6. Be3 a6 7. Qd2 Nf6 8. O-O-O Bb4 9. f3 Ne5 10. Nb3 b5 11. Qd4 Nc6 12. Qb6 Qxb6 13. Bxb6',
     plan: 'Les Blancs roquent du grand côté et poussent g4-g5 : contre-attaquer vite sur l’aile dame avec …b5, …Fb7, …Cc4 et la colonne c. Le Fou b4 cloue le Cavalier c3, qui défend e4 : le pion e4 devient plus fragile.',
     structure: 'Roques opposés : course à l’attaque ; chaque temps compte.',
     punition: null,
@@ -63,7 +63,7 @@ export default [
   },
   {
     id: 'sic-alapin', rep: 'sicilienne', famille: 'Anti-sicilienne', nom: 'Alapin 2.c3 Cf6', badge: 'theorie',
-    ligne: '1. e4 c5 2. c3 Nf6 3. e5 Nd5 4. d4 cxd4 5. Nf3 Nc6 6. Bc4 Nb6 7. Bb3 d5 8. exd6 Qxd6',
+    ligne: '1. e4 c5 2. c3 Nf6 3. e5 Nd5 4. d4 cxd4 5. Nf3 Nc6 6. Bc4 Nb6 7. Bb3 d5 8. exd6 Qxd6 9. O-O Be6 10. Bxe6 Qxe6 11. Nxd4 Nxd4 12. cxd4 Rd8',
     plan: 'Contre c3, …Cf6 attaque e4 tout de suite. Après e5 Cd5, échanger en d4 puis frapper la pointe e5 avec …d5 : développement rapide, Dame active en d6.',
     structure: 'Le centre blanc se dissout souvent en un pion isolé d4 ; les Noirs le bloquent en d5.',
     punition: null,
@@ -97,7 +97,7 @@ export default [
   },
   {
     id: 'sic-grand-prix', rep: 'sicilienne', famille: 'Anti-sicilienne', nom: 'Attaque Grand Prix (2.Cc3 et f4)', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nc3 Nc6 3. f4 e6 4. Nf3 d5 5. Bb5 Nge7 6. exd5 exd5 7. O-O a6 8. Bxc6+ Nxc6',
+    ligne: '1. e4 c5 2. Nc3 Nc6 3. f4 e6 4. Nf3 d5 5. Bb5 Nge7 6. exd5 exd5 7. O-O a6 8. Bxc6+ Nxc6 9. d4 Be7 10. dxc5 Bxc5+ 11. Kh1 O-O',
     plan: 'Contre f4, frapper au centre avec …e6 et …d5 avant que l’attaque à l’aile roi ne démarre. Le Cavalier g8 passe par e7 pour pouvoir reprendre en c6 sans abîmer la structure.',
     structure: 'Centre ouvert, pion f4 blanc qui affaiblit e3 et la diagonale g1-a7.',
     punition: null,
@@ -162,7 +162,7 @@ export default [
   },
   {
     id: 'sic-c3', rep: 'sicilienne', famille: 'Anti-sicilienne', nom: '2.Cf3 e6 3.c3 d5 4.e5 d4', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 e6 3. c3 d5 4. e5 d4 5. cxd4 cxd4 6. Bd3 Nc6 7. O-O Nge7',
+    ligne: '1. e4 c5 2. Nf3 e6 3. c3 d5 4. e5 d4 5. cxd4 cxd4 6. Bd3 Nc6 7. O-O Nge7 8. Na3 Ng6 9. Re1 Be7 10. b3 O-O',
     plan: 'Contre 3.c3 (qui prépare d4), …d5 frappe tout de suite le centre. Si e5, …d4 prend de l’espace ; après cxd4 cxd4, le Cavalier g8 passe par e7 vers g6 ou f5 pour attaquer e5, puis le Fou f8 sort.',
     structure: 'Pion noir avancé en d4 contre le pion blanc e5 : structure de française inversée, cases f5 et g6 pour le Cavalier noir.',
     punition: {
@@ -183,7 +183,7 @@ export default [
   },
   {
     id: 'sic-dame', rep: 'sicilienne', famille: 'Anti-sicilienne', nom: '2.d4 cxd4 3.Dxd4 Cc6', badge: 'theorie',
-    ligne: '1. e4 c5 2. d4 cxd4 3. Qxd4 Nc6 4. Qd3 Nf6 5. Nf3 e6 6. Nc3 d5',
+    ligne: '1. e4 c5 2. d4 cxd4 3. Qxd4 Nc6 4. Qd3 Nf6 5. Nf3 e6 6. Nc3 d5 7. exd5 Nb4 8. Qd2 Nbxd5 9. Nxd5 Qxd5 10. Qxd5 Nxd5 11. Bb5+ Bd7 12. Bxd7+ Kxd7',
     plan: 'La Dame blanche sort tôt : …Cc6 la chasse avec gain de temps. Se développer vite (…Cf6, …e6), puis …d5 ouvre le centre ; si exd5, …Cb4 attaque encore la Dame.',
     structure: 'Centre ouvert sans pion d blanc : les pièces noires se développent librement.',
     punition: null,
@@ -198,7 +198,7 @@ export default [
   },
   {
     id: 'sic-fb5', rep: 'sicilienne', famille: 'Anti-sicilienne', nom: '2.Cc3 Cc6 3.Fb5 Cd4', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nc3 Nc6 3. Bb5 Nd4 4. Bc4 e6 5. Nf3 Nf6 6. O-O a6',
+    ligne: '1. e4 c5 2. Nc3 Nc6 3. Bb5 Nd4 4. Bc4 e6 5. Nf3 Nf6 6. O-O a6 7. d3 b5 8. Bb3 Nxf3+ 9. Qxf3 Bb7 10. a4 c4 11. Ba2 Qa5 12. Bd2 Be7',
     plan: 'Contre 3.Fb5, …Cd4 attaque le Fou et évite l’échange en c6 qui doublerait les pions. Après Fc4, …e6 ferme la diagonale vers f7, puis …Cf6, …a6 et …b5 pour gagner de l’espace et chasser le Fou.',
     structure: 'Cavalier noir très actif en d4 ; …d5 plus tard pour prendre le centre.',
     punition: null,
@@ -216,7 +216,7 @@ export default [
   },
   {
     id: 'sic-g3', rep: 'sicilienne', famille: 'Anti-sicilienne', nom: '2.Cf3 e6 3.g3 (fianchetto)', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 e6 3. g3 Nc6 4. Bg2 d5 5. exd5 exd5 6. O-O Nf6 7. d4 Be7',
+    ligne: '1. e4 c5 2. Nf3 e6 3. g3 Nc6 4. Bg2 d5 5. exd5 exd5 6. O-O Nf6 7. d4 Be7 8. dxc5 Bxc5 9. a3 O-O 10. b4 Bb6 11. Nc3',
     plan: 'Contre le fianchetto, prendre le centre avec …d5. Après exd5 exd5, développer …Cf6, …Fe7, …O-O et …Fe6 pour bien soutenir d5. Si d4, la position ressemble à un pion isolé : pièces actives et case e4 pour le Cavalier.',
     structure: 'Pion d5 noir face au Fou g2 : il doit rester bien soutenu (…Cf6, …Fe6).',
     punition: null,
@@ -231,7 +231,7 @@ export default [
   },
   {
     id: 'sic-b3', rep: 'sicilienne', famille: 'Anti-sicilienne', nom: '2.Cf3 e6 3.b3 (fianchetto à l’aile dame)', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 e6 3. b3 Nc6 4. Bb2 d5 5. exd5 exd5 6. Bb5 Qe7+ 7. Be2 Nf6',
+    ligne: '1. e4 c5 2. Nf3 e6 3. b3 Nc6 4. Bb2 d5 5. exd5 exd5 6. Bb5 Qe7+ 7. Be2 Nf6 8. O-O Qd8 9. d4 Be7 10. c4 O-O',
     plan: 'Le Fou b2 vise g7 par la grande diagonale : …d5 prend le centre et laisse les Noirs se développer vite. Après exd5 exd5 et Fb5, …De7+ oblige les Blancs à bloquer, puis …Cf6 ; le Fou f8 reste en f8 tant qu’il défend g7.',
     structure: 'Pion d5 noir ; grande diagonale du Fou b2 à surveiller (g7).',
     punition: {
@@ -265,7 +265,7 @@ export default [
   },
   {
     id: 'sic-alapin-cf3', rep: 'sicilienne', famille: 'Anti-sicilienne', nom: 'Alapin 2.c3 Cf6 avec 4.Cf3', badge: 'theorie',
-    ligne: '1. e4 c5 2. c3 Nf6 3. e5 Nd5 4. Nf3 Nc6 5. Bc4 Nb6 6. Bb3 d5 7. exd6 Qxd6',
+    ligne: '1. e4 c5 2. c3 Nf6 3. e5 Nd5 4. Nf3 Nc6 5. Bc4 Nb6 6. Bb3 d5 7. exd6 Qxd6 8. Na3 Qd3 9. Bc2 Qd8 10. h3 g6 11. d3 Nd5 12. Ba4 Bg7',
     plan: 'Quand les Blancs retardent d4, même idée : …Cc6 se développe, …Cb6 chasse le Fou c4, puis …d5 frappe la pointe e5. La Dame reprend en d6, active, et le Fou c8 sort ensuite.',
     structure: 'Le pion e5 disparaît : jeu ouvert avec des pièces noires actives.',
     punition: {
@@ -283,7 +283,7 @@ export default [
   },
   {
     id: 'sic-cc3-fb5', rep: 'sicilienne', famille: 'Anti-sicilienne', nom: '2.Cf3 e6 3.Cc3 Cc6 4.Fb5', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 e6 3. Nc3 Nc6 4. Bb5 Nge7 5. O-O a6 6. Bxc6 Nxc6 7. d4 cxd4 8. Nxd4 Qc7',
+    ligne: '1. e4 c5 2. Nf3 e6 3. Nc3 Nc6 4. Bb5 Nge7 5. O-O a6 6. Bxc6 Nxc6 7. d4 cxd4 8. Nxd4 Qc7 9. Re1 Bd6 10. Nxc6 dxc6 11. Qh5 e5 12. Be3 b5',
     plan: 'Après 3.Cc3 Cc6, 4.d4 retombe dans notre Taimanov. Contre 4.Fb5, …Cge7 permet de reprendre en c6 avec le Cavalier, sans pions doublés ; …a6 demande au Fou de se décider, et les Noirs gardent la paire de Fous.',
     structure: 'Paire de Fous noire ; centre souple (…d6, …e5 ou …d5 selon le moment).',
     punition: {
@@ -301,7 +301,7 @@ export default [
   },
   {
     id: 'sic-taimanov-cxc6', rep: 'sicilienne', famille: 'Sicilienne ouverte (Taimanov)', nom: 'Taimanov 5.Cxc6 bxc6', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nc6 5. Nxc6 bxc6 6. Bd3 d5 7. O-O Nf6',
+    ligne: '1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nc6 5. Nxc6 bxc6 6. Bd3 d5 7. O-O Nf6 8. Nc3 Be7 9. Re1 O-O',
     plan: 'Reprendre en c6 avec le pion b : il renforce d5 et ouvre la colonne b. Ensuite …d5 prend le centre, puis …Cf6, …Fe7 et …O-O ; la Tour viendra en b8 contre b2.',
     structure: 'Centre noir solide c6-d5-e6 ; colonne b semi-ouverte pour les Noirs.',
     punition: null,
@@ -317,7 +317,7 @@ export default [
   },
   {
     id: 'sic-taimanov-g3', rep: 'sicilienne', famille: 'Sicilienne ouverte (Taimanov)', nom: 'Taimanov 6.g3', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nc6 5. Nc3 Qc7 6. g3 a6 7. Bg2 Nf6 8. O-O Nxd4 9. Qxd4 Bc5',
+    ligne: '1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nc6 5. Nc3 Qc7 6. g3 a6 7. Bg2 Nf6 8. O-O Nxd4 9. Qxd4 Bc5 10. Bf4 d6 11. Qd2 h6 12. Rad1 e5',
     plan: 'Contre le fianchetto, les mêmes coups (…a6, …Cf6), puis l’échange en d4 : …Fc5 se développe avec gain de temps sur la Dame blanche. Ensuite …d6, …O-O et …Fd7.',
     structure: 'Fou g2 braqué sur l’aile dame ; les Noirs gardent un centre souple (d7/e6).',
     punition: null,
@@ -336,7 +336,7 @@ export default [
   },
   {
     id: 'sic-taimanov-df3', rep: 'sicilienne', famille: 'Sicilienne ouverte (Taimanov)', nom: 'Attaque anglaise 6.Fe3 a6 7.Df3', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nc6 5. Nc3 Qc7 6. Be3 a6 7. Qf3 b5 8. Nxc6 Qxc6 9. Bd3 Bb7',
+    ligne: '1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nc6 5. Nc3 Qc7 6. Be3 a6 7. Qf3 b5 8. Nxc6 Qxc6 9. Bd3 Bb7 10. Qg3 Rc8 11. f3 h5 12. h4 Qc7',
     plan: 'Contre 7.Df3, …b5 gagne de l’espace et prépare …Fb7 sur la grande diagonale, qui vise la Dame f3 et le pion e4. Après Cxc6 Dxc6, la Dame noire est très active.',
     structure: 'Aile dame noire avancée (a6-b5) ; grande diagonale pour le Fou b7.',
     punition: {

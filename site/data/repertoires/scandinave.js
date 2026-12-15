@@ -6,7 +6,7 @@
 export default [
   {
     id: 'scan-da5', rep: 'scandinave', famille: 'Scandinave 2…Dxd5', nom: '2…Dxd5 3.Cc3 Da5', badge: 'theorie',
-    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 c6 6. Bc4 Bf5 7. Bd2 e6',
+    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 c6 6. Bc4 Bf5 7. Bd2 e6 8. Qe2 Bb4 9. a3 Nbd7 10. O-O Bxc3 11. Bxc3 Qc7 12. Nh4 O-O',
     plan: 'Reprendre en d5, replier la Dame en a5 (hors des attaques du Cavalier), puis structure solide …c6, …Ff5 et …e6 : le Fou c8 sort AVANT …e6. Toujours garder c7 protégé contre Cd5/Cb5.',
     structure: 'Structure de Caro-Kann : pions c6/e6, Fou actif en f5, Dame en a5 qui cloue parfois le Cavalier c3.',
     punition: {
@@ -26,7 +26,7 @@ export default [
   },
   {
     id: 'scan-da5-fc4', rep: 'scandinave', famille: 'Scandinave 2…Dxd5', nom: '3…Da5 4.Fc4 Cf6 5.d3', badge: 'theorie',
-    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. Bc4 Nf6 5. d3 c6 6. Bd2 Bf5 7. Nge2 e6',
+    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. Bc4 Nf6 5. d3 c6 6. Bd2 Bf5 7. Nge2 e6 8. Nd5 Qd8 9. Nxf6+ Qxf6 10. Bc3 Qh4 11. h3 Nd7 12. Qd2 b5',
     plan: 'Même schéma : …Cf6, …c6, …Ff5, …e6. Le Fou c4 vise f7 : ne pas sortir le Fou c8 en laissant b7 sans défense si la Dame blanche peut venir en f3.',
     structure: 'Structure c6/e6 solide ; le Fou c4 blanc se heurte à e6.',
     punition: null,
@@ -46,7 +46,7 @@ export default [
   },
   {
     id: 'scan-dd6', rep: 'scandinave', famille: 'Scandinave 2…Dxd5', nom: '3.Cc3 Dd6 (moderne)', badge: 'theorie',
-    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qd6 4. d4 Nf6 5. Nf3 a6 6. g3 Bg4 7. Bg2 Nc6',
+    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qd6 4. d4 Nf6 5. Nf3 a6 6. g3 Bg4 7. Bg2 Nc6 8. O-O e6 9. Bf4 Qd7 10. h3 Bxf3 11. Qxf3 Qxd4 12. Rad1 Qb6',
     plan: 'Dame en d6 : …a6 enlève b5 au Cavalier, puis développement rapide (…Fg4, …Cc6, …O-O-O ou …e6). Si le Fou blanc va en c4, …b5 gagne du temps.',
     structure: 'Pas de pion e4 blanc : centre ouvert, pièces noires actives.',
     punition: {
@@ -66,7 +66,7 @@ export default [
   },
   {
     id: 'scan-cf3', rep: 'scandinave', famille: 'Scandinave 2…Dxd5', nom: '3.Cf3 Fg4', badge: 'theorie',
-    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nf3 Bg4 4. Be2 Nc6 5. d4 O-O-O 6. Be3 Nf6',
+    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nf3 Bg4 4. Be2 Nc6 5. d4 O-O-O 6. Be3 Nf6 7. c4 Qf5 8. Nc3 e5 9. d5 e4 10. Nd4 Nxd4 11. Bxd4 Bd6 12. Qa4 Bxe2 13. Nxe2',
     plan: 'Sans Cc3, la Dame reste en d5. Clouer le Cavalier f3 (…Fg4), mettre la pression sur d4 avec …Cc6 et le grand roque.',
     structure: 'Pion d4 blanc au centre, ciblé par la Dame, le Cavalier c6 et la Tour d8.',
     punition: null,
@@ -83,7 +83,7 @@ export default [
   },
   {
     id: 'scan-cf6', rep: 'scandinave', famille: 'Scandinave 2…Cf6', nom: '2…Cf6 3.d4 Cxd5', badge: 'theorie',
-    ligne: '1. e4 d5 2. exd5 Nf6 3. d4 Nxd5 4. Nf3 g6 5. c4 Nb6 6. Nc3 Bg7',
+    ligne: '1. e4 d5 2. exd5 Nf6 3. d4 Nxd5 4. Nf3 g6 5. c4 Nb6 6. Nc3 Bg7 7. c5 Nd5 8. Bc4 c6 9. O-O Be6 10. Bb3 O-O',
     plan: 'Reprendre en d5 avec le Cavalier plutôt qu’avec la Dame. Si les Blancs chassent le Cavalier (c4), il recule en b6 et le Fou en fianchetto g7 met la pression sur d4.',
     structure: 'Centre blanc c4/d4 ciblé par le Fou g7 et les Cavaliers.',
     punition: null,
@@ -100,7 +100,7 @@ export default [
   },
   {
     id: 'scan-cf6-c4', rep: 'scandinave', famille: 'Scandinave 2…Cf6', nom: '2…Cf6 3.c4 c6', badge: 'theorie',
-    ligne: '1. e4 d5 2. exd5 Nf6 3. c4 c6 4. d4 cxd5 5. Nc3 Nc6',
+    ligne: '1. e4 d5 2. exd5 Nf6 3. c4 c6 4. d4 cxd5 5. Nc3 Nc6 6. Nf3 a6 7. cxd5 Nxd5 8. Bc4 Be6 9. Bb3 Nxc3 10. bxc3 Bxb3 11. axb3 e6 12. O-O Be7',
     plan: 'Si les Blancs défendent d5 avec c4, …c6 attaque d5 (si dxc6, les Noirs ont donné un pion contre un développement rapide) ; après 4.d4 cxd5, on rejoint l’attaque Panov de la Caro-Kann.',
     structure: 'Structure Panov : le pion d4 blanc devient souvent isolé après les échanges en d5 ; bloquer en d5, échanger les pièces.',
     punition: null,
@@ -117,7 +117,7 @@ export default [
   },
   {
     id: 'scan-e5', rep: 'scandinave', famille: 'Déviations', nom: 'Avance 2.e5 Ff5', badge: 'theorie',
-    ligne: '1. e4 d5 2. e5 Bf5 3. d4 e6 4. Nf3 c5 5. c3 Nc6',
+    ligne: '1. e4 d5 2. e5 Bf5 3. d4 e6 4. Nf3 c5 5. c3 Nc6 6. Be2 Bg4 7. O-O cxd4 8. Nxd4 Bxe2 9. Qxe2 Nxd4 10. cxd4 Ne7 11. Nc3 Nf5 12. Bg5 Qd7',
     plan: 'Comme dans une Caro-Kann d’avance : sortir le Fou en f5 avant …e6, puis attaquer d4 avec …c5 et …Cc6.',
     structure: 'Chaîne blanche d4-e5 ; Fou f5 noir actif hors de la chaîne.',
     punition: null,
@@ -151,7 +151,7 @@ export default [
   },
   {
     id: 'scan-cf3-da5', rep: 'scandinave', famille: 'Scandinave 2…Dxd5', nom: '3.Cc3 Da5 4.Cf3 Cf6 5.d4', badge: 'theorie',
-    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. Nf3 Nf6 5. d4 c6 6. Bc4 Bf5 7. Bd2 e6',
+    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. Nf3 Nf6 5. d4 c6 6. Bc4 Bf5 7. Bd2 e6 8. Qe2 Bb4 9. a3 Nbd7 10. O-O Bxc3 11. Bxc3 Qc7 12. Nh4 O-O',
     plan: 'Même schéma que la ligne principale : …Da5, …Cf6, …c6 et …Ff5 avant …e6. La Dame en a5 cloue souvent le Cavalier c3 ; le Fou f5 sort de la chaîne de pions.',
     structure: 'Pions noirs c6-e6 solides ; Dame noire en a5, Fou en f5.',
     punition: null,
@@ -167,7 +167,7 @@ export default [
   },
   {
     id: 'scan-g3', rep: 'scandinave', famille: 'Scandinave 2…Dxd5', nom: '3.Cc3 Da5 4.g3', badge: 'theorie',
-    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. g3 Nf6 5. Bg2 c6 6. Nge2 e5 7. O-O Bd6',
+    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. g3 Nf6 5. Bg2 c6 6. Nge2 e5 7. O-O Bd6 8. d4 O-O 9. h3 h6 10. Be3 Be6',
     plan: 'Contre le fianchetto (g3, Fg2), …c6 ferme la grande diagonale, puis …e5 prend le centre ; …Fd6 et roque.',
     structure: 'Pions noirs c6-e5 ; Fou blanc en g2 freiné par c6.',
     punition: null,
@@ -183,7 +183,7 @@ export default [
   },
   {
     id: 'scan-5fc4', rep: 'scandinave', famille: 'Scandinave 2…Dxd5', nom: '5.Fc4 c6 6.Fd2', badge: 'theorie',
-    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Bc4 c6 6. Bd2 Bf5 7. Nge2 e6',
+    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Bc4 c6 6. Bd2 Bf5 7. Nge2 e6 8. Ng3 Nbd7 9. Nce4 Qd8 10. Nxf6+ Qxf6 11. Nxf5 Qxf5 12. O-O Nf6',
     plan: 'Même schéma que la ligne principale : …Da5, …Cf6, …c6 et …Ff5 avant …e6. La Dame en a5 cloue souvent le Cavalier c3 ; le Fou f5 sort de la chaîne de pions.',
     structure: 'Pions noirs c6-e6 solides ; Dame noire en a5, Fou en f5.',
     punition: null,
@@ -199,7 +199,7 @@ export default [
   },
   {
     id: 'scan-5fd2', rep: 'scandinave', famille: 'Scandinave 2…Dxd5', nom: '5.Fd2 c6 6.Fc4', badge: 'theorie',
-    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Bd2 c6 6. Bc4 Bf5 7. Nf3 e6',
+    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Bd2 c6 6. Bc4 Bf5 7. Nf3 e6 8. Qe2 Bb4 9. a3 Nbd7 10. O-O Bxc3 11. Bxc3 Qc7 12. Nh4 O-O',
     plan: 'Contre 5.Fd2 (qui défait le clouage), même schéma : …c6, …Ff5 et …e6. Attention au Cavalier c3 qui peut sauter en d5 ou b5 : …c6 le surveille.',
     structure: 'Pions noirs c6-e6 solides ; Dame noire en a5, Fou en f5.',
     punition: null,
@@ -215,7 +215,7 @@ export default [
   },
   {
     id: 'scan-6fd2', rep: 'scandinave', famille: 'Scandinave 2…Dxd5', nom: '6.Fd2 Ff5 7.Fc4', badge: 'theorie',
-    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 c6 6. Bd2 Bf5 7. Bc4 e6',
+    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 c6 6. Bd2 Bf5 7. Bc4 e6 8. Qe2 Bb4 9. a3 Nbd7 10. O-O Bxc3 11. Bxc3 Qc7 12. Nh4 O-O',
     plan: 'Même schéma que la ligne principale : …Da5, …Cf6, …c6 et …Ff5 avant …e6. La Dame en a5 cloue souvent le Cavalier c3 ; le Fou f5 sort de la chaîne de pions.',
     structure: 'Pions noirs c6-e6 solides ; Dame noire en a5, Fou en f5.',
     punition: null,
@@ -231,7 +231,7 @@ export default [
   },
   {
     id: 'scan-ce5', rep: 'scandinave', famille: 'Scandinave 2…Dxd5', nom: '6.Ce5 Fe6', badge: 'theorie',
-    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 c6 6. Ne5 Be6 7. Bd3 Nbd7 8. f4 g6',
+    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 c6 6. Ne5 Be6 7. Bd3 Nbd7 8. f4 g6 9. O-O Bf5 10. a4 e6 11. h3 Rd8 12. Be2 h5',
     plan: 'Contre 6.Ce5, …Fe6 garde le Fou à l’abri de g4. …Cbd7 propose l’échange du Cavalier e5 ; …g6 et …Fg7 préparent le roque.',
     structure: 'Cavalier blanc fort en e5 soutenu par f4 ; pions noirs c6-e7.',
     punition: null,
@@ -247,7 +247,7 @@ export default [
   },
   {
     id: 'scan-cf6-fb5', rep: 'scandinave', famille: 'Scandinave 2…Cf6', nom: '2…Cf6 3.Fb5+ Fd7', badge: 'theorie',
-    ligne: '1. e4 d5 2. exd5 Nf6 3. Bb5+ Bd7 4. Bc4 Bg4 5. f3 Bf5 6. Nc3 Nbd7',
+    ligne: '1. e4 d5 2. exd5 Nf6 3. Bb5+ Bd7 4. Bc4 Bg4 5. f3 Bf5 6. Nc3 Nbd7 7. Qe2 Nb6 8. d4 Nbxd5 9. Nxd5 Nxd5 10. g4 Bc8 11. Bd2 c6 12. O-O-O b5',
     plan: 'Contre 3.Fb5+, …Fd7 pare l’échec. Si le Fou recule en c4 pour garder d5, …Fg4 puis …Ff5 et …Cbd7 : les Noirs récupèrent le pion d5 avec un bon développement.',
     structure: 'Pion blanc en d5 à récupérer ; Fou noir actif en f5.',
     punition: null,
@@ -263,7 +263,7 @@ export default [
   },
   {
     id: 'scan-2cf3', rep: 'scandinave', famille: 'Déviations', nom: '2.Cf3 dxe4 3.Cg5 Ff5', badge: 'theorie',
-    ligne: '1. e4 d5 2. Nf3 dxe4 3. Ng5 Bf5 4. d3 exd3 5. Bxd3 Bxd3 6. Qxd3 Qxd3 7. cxd3 Nc6',
+    ligne: '1. e4 d5 2. Nf3 dxe4 3. Ng5 Bf5 4. d3 exd3 5. Bxd3 Bxd3 6. Qxd3 Qxd3 7. cxd3 Nc6 8. Be3 h6 9. Nf3 O-O-O 10. d4 e6 11. Nc3 Nf6 12. Ke2',
     plan: 'Contre 2.Cf3, prendre le pion e4. Si Cg5 l’attaque, …Ff5 le défend ; après les échanges, échanger aussi les Dames : les Noirs gardent un pion de plus.',
     structure: 'Finale sans Dames ; les Noirs ont un pion de plus.',
     punition: {
@@ -282,7 +282,7 @@ export default [
   },
   {
     id: 'scan-dd6-cf3', rep: 'scandinave', famille: 'Scandinave 2…Dxd5', nom: '3…Dd6 4.Cf3 Cf6 5.d4 a6', badge: 'theorie',
-    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qd6 4. Nf3 Nf6 5. d4 a6 6. g3 Bg4 7. Bg2 Nc6',
+    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qd6 4. Nf3 Nf6 5. d4 a6 6. g3 Bg4 7. Bg2 Nc6 8. O-O e6 9. Bf4 Qd7 10. h3 Bxf3 11. Qxf3 Qxd4 12. Rad1 Qb6',
     plan: 'Même plan que contre 4.d4 : …a6 empêche Cb5 (qui attaquerait la Dame), …Fg4 et …Cc6 mettent la pression sur d4.',
     structure: 'Dame noire en d6 ; pression noire sur d4.',
     punition: null,
@@ -298,7 +298,7 @@ export default [
   },
   {
     id: 'scan-cf6-cf3', rep: 'scandinave', famille: 'Scandinave 2…Cf6', nom: '2…Cf6 3.Cf3 Cxd5 4.d4 g6', badge: 'theorie',
-    ligne: '1. e4 d5 2. exd5 Nf6 3. Nf3 Nxd5 4. d4 g6 5. c4 Nb6 6. Nc3 Bg7',
+    ligne: '1. e4 d5 2. exd5 Nf6 3. Nf3 Nxd5 4. d4 g6 5. c4 Nb6 6. Nc3 Bg7 7. c5 Nd5 8. Bc4 c6 9. O-O Be6 10. Bb3 O-O',
     plan: 'Contre 3.Cf3, reprendre en d5 avec le Cavalier, puis …g6 et …Fg7 : le Fou vise d4. Si c4 chasse le Cavalier, il recule en b6.',
     structure: 'Centre blanc c4-d4 contre le Fou g7 et le Cavalier b6.',
     punition: null,
@@ -314,7 +314,7 @@ export default [
   },
   {
     id: 'scan-d3', rep: 'scandinave', famille: 'Déviations', nom: '2.d3 dxe4 3.dxe4 Dxd1+', badge: 'theorie',
-    ligne: '1. e4 d5 2. d3 dxe4 3. dxe4 Qxd1+ 4. Kxd1 e5 5. Be3 Nc6',
+    ligne: '1. e4 d5 2. d3 dxe4 3. dxe4 Qxd1+ 4. Kxd1 e5 5. Be3 Nc6 6. Bb5 Bd7 7. Nd2 h5 8. Ngf3 f6 9. c3 h4 10. h3 Nge7 11. a4 g5 12. a5 Ng6',
     plan: 'Contre 2.d3, prendre en e4 et échanger les Dames : le roi blanc perd le roque. …e5 et …Cc6 : finale égale et simple.',
     structure: 'Finale sans Dames symétrique ; roi blanc en d1.',
     punition: null,
@@ -330,7 +330,7 @@ export default [
   },
   {
     id: 'scan-7ce5', rep: 'scandinave', famille: 'Scandinave 2…Dxd5', nom: '7.Ce5 e6 8.g4', badge: 'theorie',
-    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 c6 6. Bc4 Bf5 7. Ne5 e6 8. g4 Bg6 9. h4 Nbd7 10. Nxg6 hxg6',
+    ligne: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 c6 6. Bc4 Bf5 7. Ne5 e6 8. g4 Bg6 9. h4 Nbd7 10. Nxg6 hxg6 11. Qf3 Qb4 12. Be2 O-O-O',
     plan: 'Contre l’attaque g4-h4, le Fou recule en g6 ; …Cbd7 attaque le Cavalier e5. Après Cxg6 hxg6, la colonne h s’ouvre pour la Tour noire et les pions blancs avancés deviennent des cibles.',
     structure: 'Pions blancs avancés g4-h4 ; colonne h semi-ouverte pour les Noirs.',
     punition: null,
@@ -346,7 +346,7 @@ export default [
   },
   {
     id: 'scan-cf6-cc3', rep: 'scandinave', famille: 'Scandinave 2…Cf6', nom: '2…Cf6 3.Cc3 Cxd5 4.Fc4', badge: 'theorie',
-    ligne: '1. e4 d5 2. exd5 Nf6 3. Nc3 Nxd5 4. Bc4 Nb6 5. Bb3 Nc6 6. Nf3 e5',
+    ligne: '1. e4 d5 2. exd5 Nf6 3. Nc3 Nxd5 4. Bc4 Nb6 5. Bb3 Nc6 6. Nf3 e5 7. O-O Be7 8. h3 O-O',
     plan: 'Contre 3.Cc3, reprendre en d5 ; si le Fou attaque le Cavalier, il recule en b6. Puis …Cc6 et …e5 prennent le centre.',
     structure: 'Pion noir e5 au centre ; Fou blanc en b3 qui vise f7.',
     punition: {

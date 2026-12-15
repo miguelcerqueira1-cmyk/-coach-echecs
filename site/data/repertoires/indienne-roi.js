@@ -23,7 +23,7 @@ export default [
   },
   {
     id: 'kid-echange', rep: 'indienne-roi', famille: 'Variante classique', nom: 'Variante d’échange (7.dxe5 dxe5 8.Dxd8)', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. dxe5 dxe5 8. Qxd8 Rxd8 9. Bg5 Re8 10. Nd5 Nxd5 11. cxd5 c6',
+    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. dxe5 dxe5 8. Qxd8 Rxd8 9. Bg5 Re8 10. Nd5 Nxd5 11. cxd5 c6 12. Bc4 b5',
     plan: 'Les Blancs échangent les Dames pour une partie calme. Ne pas s’affoler : …Te8 protège e5 et libère f8 pour le Fou ; échanger le Cavalier d5 puis …c6 neutralise le pion d5. Finale égale où le Fou g7 bien placé compte.',
     structure: 'Centre symétrique e4/e5 sans Dames ; case d5 et cases d4/d6 importantes.',
     punition: {
@@ -58,7 +58,7 @@ export default [
   },
   {
     id: 'kid-samisch', rep: 'indienne-roi', famille: 'Variante Sämisch', nom: 'Sämisch (5.f3 O-O 6.Fe3 e5)', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 e5 7. Nge2 c6 8. Qd2 Nbd7',
+    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 e5 7. Nge2 c6 8. Qd2 Nbd7 9. d5 Nc5 10. h4 h5 11. b4 cxd5 12. cxd5 Ncd7',
     plan: 'Les Blancs préparent g4-h4 et le grand Roque. Réagir au centre : …e5, …c6 et …Cbd7, puis …exd4 et …d5 ou …b5 pour ouvrir l’aile dame où le Roi blanc va se réfugier.',
     structure: 'Bloc blanc c4-d4-e4-f3 ; jeu noir par les ruptures …c6/…d5 ou …b5.',
     punition: null,
@@ -74,7 +74,7 @@ export default [
   },
   {
     id: 'kid-quatre-pions', rep: 'indienne-roi', famille: 'Attaque des quatre pions', nom: 'Quatre pions (5.f4) : …c5 et Benoni', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f4 O-O 6. Nf3 c5 7. d5 e6 8. Be2 exd5 9. cxd5 Re8 10. Nd2',
+    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f4 O-O 6. Nf3 c5 7. d5 e6 8. Be2 exd5 9. cxd5 Re8 10. Nd2 c4 11. a4 Na6 12. O-O',
     plan: 'Le centre blanc est énorme mais fragile : le frapper tout de suite par …c5 puis …e6. Après l’échange en d5, la Tour en e8 vise e4 et la colonne e ; …Ca6-c7 et …b5 animent l’aile dame.',
     structure: 'Structure Benoni : pions blancs d5/e4/f4 contre d6/c5 ; majorité noire à l’aile dame.',
     punition: null,
@@ -90,7 +90,7 @@ export default [
   },
   {
     id: 'kid-averbakh', rep: 'indienne-roi', famille: 'Variante Averbakh', nom: 'Averbakh (5.Fe2 O-O 6.Fg5)', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Be2 O-O 6. Bg5 c5 7. d5 h6 8. Be3 e6 9. dxe6 Bxe6',
+    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Be2 O-O 6. Bg5 c5 7. d5 h6 8. Be3 e6 9. dxe6 Bxe6 10. h3 Qa5 11. Qd2 Nc6 12. Nf3 Nd4',
     plan: 'Le Fou g5 empêche …e5 : jouer …c5 à la place, demander au Fou de se décider par …h6, puis …e6 pour ouvrir. Le développement noir est rapide et le Fou g7 devient très fort.',
     structure: 'Structure Benoni ou centre ouvert après …exd5 / dxe6.',
     punition: null,
@@ -141,7 +141,7 @@ export default [
   },
   {
     id: 'kid-cf3-cc3', rep: 'indienne-roi', famille: 'Variante classique', nom: 'Par 3.Cf3 Fg7 4.Cc3', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 4. Nc3 O-O 5. e4 d6 6. Be2 e5',
+    ligne: '1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 4. Nc3 O-O 5. e4 d6 6. Be2 e5 7. O-O Nc6',
     plan: 'Avec 3.Cf3 puis 4.Cc3, même schéma : …Fg7, roque, …d6 et …e5, la poussée clé de l’Indienne du Roi. On retombe dans la variante classique.',
     structure: 'Pions noirs d6-e5 contre c4-d4-e4 ; Fou noir en g7 sur la grande diagonale.',
     punition: null,
@@ -157,7 +157,7 @@ export default [
   },
   {
     id: 'kid-makogonov', rep: 'indienne-roi', famille: 'Variante classique', nom: 'Makogonov 5.h3 O-O 6.Fe3 e5', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. h3 O-O 6. Be3 e5 7. d5 a5 8. g4 Na6',
+    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. h3 O-O 6. Be3 e5 7. d5 a5 8. g4 Na6 9. Qd2 c6 10. f3 Bd7 11. Nge2 cxd5 12. cxd5 b5',
     plan: 'Contre 5.h3 (qui empêche …Cg4 et …Fg4), jouer quand même …e5. Si d5 ferme le centre, …a5 prend la case b4 et le Cavalier vient en a6 puis c5.',
     structure: 'Centre fermé d5-e4 contre d6-e5 ; Cavalier noir en route vers c5.',
     punition: null,
@@ -189,7 +189,7 @@ export default [
   },
   {
     id: 'kid-be2-fe3', rep: 'indienne-roi', famille: 'Variante Averbakh', nom: '5.Fe2 O-O 6.Fe3 c5', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Be2 O-O 6. Be3 c5 7. d5 e6 8. Nf3 exd5 9. exd5',
+    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Be2 O-O 6. Be3 c5 7. d5 e6 8. Nf3 exd5 9. exd5 Re8 10. O-O Bf5',
     plan: 'Contre 6.Fe3, …c5 attaque d4 tout de suite. Après d5, …e6 ouvre le centre : les Noirs ont une majorité à l’aile dame et la colonne e pour la Tour.',
     structure: 'Structure Benoni : pion blanc d5, pions noirs c5-d6 ; colonne e ouverte.',
     punition: null,
@@ -221,7 +221,7 @@ export default [
   },
   {
     id: 'kid-h3-cf3', rep: 'indienne-roi', famille: 'Variante classique', nom: '5.Cf3 O-O 6.h3 e5', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. h3 e5 7. d5 a5 8. Bg5 h6 9. Be3 Na6',
+    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. h3 e5 7. d5 a5 8. Bg5 h6 9. Be3 Na6 10. g4 Bd7 11. Nd2 Nc5 12. Be2 a4',
     plan: 'Contre 6.h3, …e5 tout de suite. Après d5, …a5 et …Ca6 (vers c5) ; si le Fou vient en g5, …h6 le chasse.',
     structure: 'Centre fermé d5-e4 contre d6-e5 ; Cavalier noir vers c5.',
     punition: {
@@ -240,7 +240,7 @@ export default [
   },
   {
     id: 'kid-gligoric-direct', rep: 'indienne-roi', famille: 'Variante classique', nom: 'Gligoric 7.Fe3 Cg4', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. Be3 Ng4 8. Bg5 f6 9. Bh4 Nc6 10. d5 Ne7',
+    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. Be3 Ng4 8. Bg5 f6 9. Bh4 Nc6 10. d5 Ne7 11. h3 Nh6 12. g4 Nf7',
     plan: 'Contre 7.Fe3, …Cg4 attaque le Fou. Après Fg5, …f6 le chasse encore, puis …Cc6 et, contre d5, …Ce7 : l’attaque …f5 reste possible.',
     structure: 'Centre fermé d5-e4 contre d6-e5 ; pion noir en f6.',
     punition: {
@@ -259,7 +259,7 @@ export default [
   },
   {
     id: 'kid-petrosian', rep: 'indienne-roi', famille: 'Variante classique', nom: 'Petrosian 7.d5 a5', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. d5 a5 8. Bg5 h6 9. Bh4 Na6 10. Nd2 Qe8',
+    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. d5 a5 8. Bg5 h6 9. Bh4 Na6 10. Nd2 Qe8 11. O-O',
     plan: 'Contre 7.d5, …a5 empêche b4 ; …h6 chasse le Fou g5, …Ca6 vise c5 et …De8 défait le clouage du Cavalier f6.',
     structure: 'Centre fermé d5-e4 contre d6-e5 ; Fou blanc en h4 qui cloue le Cavalier f6.',
     punition: {
@@ -297,7 +297,7 @@ export default [
   },
   {
     id: 'kid-f3', rep: 'indienne-roi', famille: 'Variante Sämisch', nom: 'Sämisch par 3.f3', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. f3 Bg7 4. e4 d6 5. Nc3 O-O 6. Be3 e5 7. Nge2 c6',
+    ligne: '1. d4 Nf6 2. c4 g6 3. f3 Bg7 4. e4 d6 5. Nc3 O-O 6. Be3 e5 7. Nge2 c6 8. d5 a6 9. g4 h5 10. g5 Nh7 11. h4 f6 12. f4 exf4 13. Nxf4',
     plan: 'Contre 3.f3, …Fg7, …d6 et roque : on retrouve la Sämisch. …e5 frappe au centre, …c6 prépare …b5 ou …Db6.',
     structure: 'Pions blancs c4-d4-e4-f3 ; pions noirs c6-d6-e5.',
     punition: null,
@@ -329,7 +329,7 @@ export default [
   },
   {
     id: 'kid-samisch-fg5', rep: 'indienne-roi', famille: 'Variante Sämisch', nom: 'Sämisch 6.Fg5 c5', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Bg5 c5 7. d5 e6 8. Qd2 exd5 9. cxd5 h6',
+    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Bg5 c5 7. d5 e6 8. Qd2 exd5 9. cxd5 h6 10. Bf4 a6 11. h4 h5 12. a4 Qe7',
     plan: 'Contre 6.Fg5, …c5 attaque d4. Après d5, …e6 ouvre le centre, puis …h6 questionne le Fou g5.',
     structure: 'Structure Benoni : pion blanc d5, pions noirs c5-d6 ; colonne e ouverte.',
     punition: null,
@@ -345,7 +345,7 @@ export default [
   },
   {
     id: 'kid-cf3-c4', rep: 'indienne-roi', famille: 'Déviations', nom: '2.Cf3 g6 3.c4', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. Nf3 g6 3. c4 Bg7 4. Nc3 O-O 5. e4 d6 6. Be2 e5',
+    ligne: '1. d4 Nf6 2. Nf3 g6 3. c4 Bg7 4. Nc3 O-O 5. e4 d6 6. Be2 e5 7. O-O Nc6',
     plan: 'Contre 2.Cf3, …g6 garde le schéma de l’Indienne du Roi : après 3.c4, …Fg7, roque, …d6 et …e5.',
     structure: 'Pions noirs d6-e5 contre c4-d4-e4.',
     punition: null,
@@ -361,7 +361,7 @@ export default [
   },
   {
     id: 'kid-londres', rep: 'indienne-roi', famille: 'Déviations', nom: 'Londres 2.Cf3 g6 3.Ff4', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. Nf3 g6 3. Bf4 Bg7 4. e3 d6 5. h3 O-O 6. Be2 c5 7. c3 Nc6',
+    ligne: '1. d4 Nf6 2. Nf3 g6 3. Bf4 Bg7 4. e3 d6 5. h3 O-O 6. Be2 c5 7. c3 Nc6 8. dxc5 dxc5 9. Nbd2 Bf5 10. Bh2 Qc8 11. Qb3 Rd8 12. Ng5 e6',
     plan: 'Contre le Londres, …Fg7, …d6 et roque, puis …c5 et …Cc6 attaquent d4. Plus tard, …Db6 vise b2 ou …e5 frappe au centre.',
     structure: 'Pions noirs c5-d6 contre c3-d4-e3 ; Fou noir en g7 contre d4.',
     punition: {
@@ -396,7 +396,7 @@ export default [
   },
   {
     id: 'kid-trompowsky', rep: 'indienne-roi', famille: 'Déviations', nom: 'Trompowsky 2.Fg5 g6 3.Fxf6', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. Bg5 g6 3. Bxf6 exf6 4. e3 Bg7 5. c4 O-O 6. Nc3 d6',
+    ligne: '1. d4 Nf6 2. Bg5 g6 3. Bxf6 exf6 4. e3 Bg7 5. c4 O-O 6. Nc3 d6 7. g3 Re8 8. Nge2 c6 9. Bg2 f5 10. O-O Nd7',
     plan: 'Contre 2.Fg5, …g6 garde le plan. Si le Fou prend en f6, reprendre avec le pion e : la paire de Fous noire compense les pions doublés. Puis …Fg7, roque et …f5.',
     structure: 'Pions noirs doublés f6-f7 ; paire de Fous noire, Fou g7 actif.',
     punition: null,
@@ -412,7 +412,7 @@ export default [
   },
   {
     id: 'kid-150', rep: 'indienne-roi', famille: 'Déviations', nom: '2.Ff4 g6 3.Cc3 Fg7 4.e4 d6', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. Bf4 g6 3. Nc3 Bg7 4. e4 d6 5. Qd2 O-O 6. O-O-O c6',
+    ligne: '1. d4 Nf6 2. Bf4 g6 3. Nc3 Bg7 4. e4 d6 5. Qd2 O-O 6. O-O-O c6 7. Bh6 b5 8. f3 Qa5 9. h4 b4 10. Nb1 Nh5 11. Bxg7 Kxg7 12. Bd3 Ba6',
     plan: 'Contre Ff4, Cc3 et Dd2 (attaque à l’aile roi), …Fg7, …d6 et roque, puis …c6 et …b5 pour attaquer le roi blanc grand-roqué.',
     structure: 'Roques opposés : course entre l’attaque blanche (h4-h5) et l’attaque noire (…b5).',
     punition: {

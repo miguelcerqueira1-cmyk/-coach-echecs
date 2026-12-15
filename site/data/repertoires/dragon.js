@@ -124,7 +124,7 @@ export default [
   },
   {
     id: 'drg-moscou', rep: 'dragon', famille: 'Anti-sicilienne', nom: '3.Fb5+ Fd7 (Moscou)', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. Bb5+ Bd7 4. Bxd7+ Qxd7 5. O-O Nc6 6. c3 Nf6 7. Re1 e6 8. d4',
+    ligne: '1. e4 c5 2. Nf3 d6 3. Bb5+ Bd7 4. Bxd7+ Qxd7 5. O-O Nc6 6. c3 Nf6 7. Re1 e6 8. d4 cxd4 9. cxd4 d5 10. e5 Ne4 11. Nbd2 Nxd2 12. Bxd2 Be7',
     plan: 'Contre l’échec en b5, interposer le Fou et l’échanger : …Dxd7, …Cc6, …Cf6 et …e6. Les Noirs n’ont plus de « mauvais Fou » et visent …d5 ou …cxd4 suivi de …d5.',
     structure: 'Fous de cases blanches échangés ; centre blanc c3/d4/e4 contre pions noirs c5/d6/e6.',
     punition: null,
@@ -139,7 +139,7 @@ export default [
   },
   {
     id: 'drg-grand-prix', rep: 'dragon', famille: 'Sans 2.Cf3', nom: 'Grand Prix 2.Cc3 d6 3.f4 g6', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nc3 d6 3. f4 g6 4. Nf3 Bg7 5. Bc4 Nc6 6. O-O e6',
+    ligne: '1. e4 c5 2. Nc3 d6 3. f4 g6 4. Nf3 Bg7 5. Bc4 Nc6 6. O-O e6 7. d3 Nge7 8. Qe1 O-O',
     plan: 'Contre l’attaque Grand Prix, le fianchetto du Fou en g7 tient la grande diagonale ; …e6 ferme la diagonale du Fou c4 vers f7. Ensuite …Cge7, …O-O, puis …a6 et …b5 à l’aile dame.',
     structure: 'Pion f4 blanc et attaque à l’aile roi ; les Noirs jouent au centre et à l’aile dame.',
     punition: null,
@@ -170,7 +170,7 @@ export default [
   },
   {
     id: 'drg-alapin', rep: 'dragon', famille: 'Sans 2.Cf3', nom: 'Alapin 2.c3 d5', badge: 'theorie',
-    ligne: '1. e4 c5 2. c3 d5 3. exd5 Qxd5 4. d4 Nf6 5. Nf3 e6 6. Be2 Nc6 7. O-O cxd4 8. cxd4 Be7',
+    ligne: '1. e4 c5 2. c3 d5 3. exd5 Qxd5 4. d4 Nf6 5. Nf3 e6 6. Be2 Nc6 7. O-O cxd4 8. cxd4 Be7 9. Bf4 Qd8 10. Nc3 O-O',
     plan: 'Contre l’Alapin, …d5 frappe tout de suite : la Dame reprend en d5, car le Cavalier b1 ne peut plus la chasser par c3. Développement simple (…Cf6, …e6, …Cc6, …Fe7), puis jeu contre le pion d4 isolé.',
     structure: 'Pion d4 blanc isolé après …cxd4 cxd4 ; les Noirs le bloquent et l’attaquent.',
     punition: {
@@ -191,7 +191,7 @@ export default [
   },
   {
     id: 'drg-morra', rep: 'dragon', famille: 'Sans 2.Cf3', nom: 'Gambit Morra refusé 2.d4 cxd4 3.c3 Cf6', badge: 'theorie',
-    ligne: '1. e4 c5 2. d4 cxd4 3. c3 Nf6 4. e5 Nd5 5. Nf3 Nc6 6. cxd4 d6',
+    ligne: '1. e4 c5 2. d4 cxd4 3. c3 Nf6 4. e5 Nd5 5. Nf3 Nc6 6. cxd4 d6 7. Bc4 Nb6 8. Bb5 dxe5 9. Nxe5 Bd7 10. Nxd7 Qxd7 11. Nc3 e6 12. O-O Be7',
     plan: 'Contre le gambit Morra, …Cf6 refuse le pion et attaque e4 : après e5 Cd5, les Noirs se retrouvent dans une Alapin favorable. …Cc6 et …d6 attaquent ensuite le pion e5.',
     structure: 'Pions blancs d4-e5 à attaquer ; Cavalier noir bien placé en d5.',
     punition: {
@@ -213,7 +213,7 @@ export default [
   },
   {
     id: 'drg-cc3', rep: 'dragon', famille: 'Sans 3.d4', nom: '2.Cf3 d6 3.Cc3 Cf6 4.e5', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. Nc3 Nf6 4. e5 dxe5 5. Nxe5 Nbd7',
+    ligne: '1. e4 c5 2. Nf3 d6 3. Nc3 Nf6 4. e5 dxe5 5. Nxe5 Nbd7 6. d4 e6 7. Bf4 cxd4 8. Qxd4 Bc5 9. Qc4 Qa5 10. Nd3 Be7 11. Qb5 Qxb5 12. Nxb5 O-O',
     plan: 'Après 3.Cc3, 4.d4 cxd4 5.Cxd4 retombe dans le Dragon (…g6). Contre 4.e5, prendre en e5 puis proposer l’échange du Cavalier avec …Cbd7 ; ensuite …e6 ou …g6 et un développement rapide.',
     structure: 'Centre ouvert ; les Noirs gardent un pion c5 contre d4.',
     punition: null,
@@ -225,7 +225,7 @@ export default [
   },
   {
     id: 'drg-c3', rep: 'dragon', famille: 'Sans 3.d4', nom: '2.Cf3 d6 3.c3 Cf6 4.Fe2 g6', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. c3 Nf6 4. Be2 g6 5. O-O Bg7 6. d3 O-O',
+    ligne: '1. e4 c5 2. Nf3 d6 3. c3 Nf6 4. Be2 g6 5. O-O Bg7 6. d3 O-O 7. a3 e5 8. c4 Nc6 9. Nc3',
     plan: 'Contre le système calme c3 et Fe2, le fianchetto suffit : …g6, …Fg7 et …O-O. Ensuite …Cc6, …e5 ou …b5 selon la position.',
     structure: 'Les Blancs n’ont pas ouvert le centre ; jeu de manœuvre.',
     punition: null,
@@ -240,7 +240,7 @@ export default [
   },
   {
     id: 'drg-dxd4', rep: 'dragon', famille: 'Sans 3.d4', nom: '4.Dxd4 Cc6 5.Fb5 Fd7', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Qxd4 Nc6 5. Bb5 Bd7 6. Bxc6 Bxc6 7. Nc3 Nf6 8. Bg5 e6 9. O-O-O Be7',
+    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Qxd4 Nc6 5. Bb5 Bd7 6. Bxc6 Bxc6 7. Nc3 Nf6 8. Bg5 e6 9. O-O-O Be7 10. Rhe1 O-O',
     plan: 'Contre la reprise avec la Dame, …Cc6 la chasse ; après Fb5 Fd7 Fxc6 Fxc6, les Noirs ont la paire de Fous. Développement …Cf6, …e6, …Fe7 et …O-O.',
     structure: 'Paire de Fous noire contre une avance de développement blanche.',
     punition: {
@@ -258,7 +258,7 @@ export default [
   },
   {
     id: 'drg-fc4', rep: 'dragon', famille: 'Sans 3.d4', nom: '2.Cf3 d6 3.Fc4 Cf6 4.d3', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. Bc4 Nf6 4. d3 e6 5. O-O Be7 6. Bb3 O-O',
+    ligne: '1. e4 c5 2. Nf3 d6 3. Bc4 Nf6 4. d3 e6 5. O-O Be7 6. Bb3 O-O 7. c4 Nc6 8. Nc3',
     plan: 'Contre le Fou c4, …e6 ferme la diagonale vers f7. Développement tranquille (…Fe7, …O-O, …Cc6) puis …b5 ou …d5 pour gagner de l’espace.',
     structure: 'Les Blancs gardent leur pion en d3 : jeu lent, sans ouverture du centre.',
     punition: null,
@@ -273,7 +273,7 @@ export default [
   },
   {
     id: 'drg-dd2-cg4', rep: 'dragon', famille: 'Attaque yougoslave', nom: '6.Fe3 Fg7 7.Dd2 Cg4', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Bg7 7. Qd2 Ng4 8. Bg5 h6 9. Bh4 Nc6 10. Nxc6 bxc6',
+    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Bg7 7. Qd2 Ng4 8. Bg5 h6 9. Bh4 Nc6 10. Nxc6 bxc6 11. Bc4 Rb8 12. Bb3 Qb6',
     plan: 'Sans f3, la case g4 est libre : …Cg4 attaque tout de suite le Fou e3. Après Fg5, …h6 le chasse encore, puis …Cc6 attaque le Cavalier d4 ; après Cxc6 bxc6, la colonne b s’ouvre pour la Tour.',
     structure: 'Pions noirs c6/d6 et Fou g7 sur la grande diagonale ; colonne b semi-ouverte.',
     punition: {
@@ -311,7 +311,7 @@ export default [
   },
   {
     id: 'drg-5f3-fb5', rep: 'dragon', famille: 'Déviations', nom: '5.f3 e5 6.Fb5+', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. f3 e5 6. Bb5+ Nbd7 7. Nf5 d5 8. exd5 a6 9. Bxd7+ Bxd7',
+    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. f3 e5 6. Bb5+ Nbd7 7. Nf5 d5 8. exd5 a6 9. Bxd7+ Bxd7 10. Qd3 Nxd5 11. Qxd5 Bxf5 12. Qxe5+ Qe7',
     plan: '5.f3 prépare c4 et bloque le jeu. …e5 chasse aussitôt le Cavalier d4 ; contre Fb5+, …Cbd7 puis …d5 libère le centre. Après …a6 et l’échange en d7, les Noirs ont la paire de Fous.',
     structure: 'Pion blanc avancé en d5 contre la paire de Fous noire.',
     punition: {
@@ -329,7 +329,7 @@ export default [
   },
   {
     id: 'drg-5f3-cb3', rep: 'dragon', famille: 'Déviations', nom: '5.f3 e5 6.Cb3 d5', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. f3 e5 6. Nb3 d5 7. Bg5 Be6 8. Bxf6 gxf6',
+    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. f3 e5 6. Nb3 d5 7. Bg5 Be6 8. Bxf6 gxf6 9. Bb5+ Nc6 10. exd5 Bxd5 11. Nc3 Be6 12. Qe2 Be7',
     plan: 'Le Cavalier recule sans échec : …d5 frappe tout de suite le pion e4. Contre Fg5, …Fe6 soutient d5 ; après Fxf6 gxf6, les Noirs gardent la paire de Fous et un centre solide e5/d5.',
     structure: 'Pions noirs d5/e5/f6 : grand centre, roi noir à mettre à l’abri au centre ou à l’aile dame.',
     punition: null,
@@ -344,7 +344,7 @@ export default [
   },
   {
     id: 'drg-5fd3', rep: 'dragon', famille: 'Déviations', nom: '5.Fd3 Cc6', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Bd3 Nc6 6. Nxc6 bxc6 7. O-O e5 8. c4 Be7',
+    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Bd3 Nc6 6. Nxc6 bxc6 7. O-O e5 8. c4 Be7 9. Nc3 O-O',
     plan: 'Le Fou d3 défend e4 à la place du Cavalier c3. …Cc6 attaque le Cavalier d4 ; après Cxc6 bxc6, …e5 prend le centre et …Fe7 prépare le roque.',
     structure: 'Pions noirs c6/d6/e5 contre c4/e4 : centre noir compact.',
     punition: null,

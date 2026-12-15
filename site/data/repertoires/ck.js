@@ -4,7 +4,7 @@
 export default [
   {
     id: 'ck-avance-short', rep: 'ck', famille: 'Variante d’avance', nom: 'Avance 3…Ff5, système Short (4.Cf3 e6 5.Fe2)', badge: 'theorie',
-    ligne: '1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5 6. Be3 cxd4 7. Nxd4 Ne7 8. O-O Nbc6',
+    ligne: '1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5 6. Be3 cxd4 7. Nxd4 Ne7 8. O-O Nbc6 9. Bb5 Bg6 10. c4 a6 11. Bxc6+ Nxc6 12. Nxc6 bxc6',
     plan: 'Sortir le Fou en f5 AVANT …e6, puis attaquer la base de la chaîne d4 avec …c5, …Cc6 et …Db6. Le Cavalier g8 passe par e7 (ou h6-f5 si le Fou est échangé).',
     structure: 'Variante d’avance : chaîne blanche d4-e5 contre d5-e6 ; les Noirs frappent la base d4 par …c5.',
     punition: {
@@ -27,7 +27,7 @@ export default [
   },
   {
     id: 'ck-avance-tal', rep: 'ck', famille: 'Variante d’avance', nom: 'Variante Tal (4.h4)', badge: 'theorie',
-    ligne: '1. e4 c6 2. d4 d5 3. e5 Bf5 4. h4 h5 5. c4 e6 6. Nc3 Ne7 7. Nge2 Nd7',
+    ligne: '1. e4 c6 2. d4 d5 3. e5 Bf5 4. h4 h5 5. c4 e6 6. Nc3 Ne7 7. Nge2 Nd7 8. Ng3 Bg6 9. Bg5 Qb6 10. Na4 Qc7 11. Nc3 Qb6 12. Rc1 Qxb2',
     plan: 'Répondre à h4 par …h5 (ou …h6) pour garder une case de retraite au Fou f5 et bloquer l’avance g4-h5. Puis jeu classique : …e6, …Ce7, …c5.',
     structure: 'Pions h4/h5 bloqués : la case g5 devient un avant-poste blanc, g4 est affaiblie.',
     punition: null,
@@ -45,7 +45,7 @@ export default [
   },
   {
     id: 'ck-avance-cc3', rep: 'ck', famille: 'Variante d’avance', nom: 'Avance avec 4.Cc3 e6 5.g4', badge: 'theorie',
-    ligne: '1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nc3 e6 5. g4 Bg6 6. Nge2 c5 7. h4 h5 8. Nf4 Bh7',
+    ligne: '1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nc3 e6 5. g4 Bg6 6. Nge2 c5 7. h4 h5 8. Nf4 Bh7 9. Nxh5 cxd4 10. Nb5 Nc6 11. Nxd4 Nge7 12. c3 Nxe5',
     plan: 'Contre l’attaque à l’aile roi, contre-attaquer immédiatement au centre avec …c5 et …Cc6. Le Fou se replie en h7 où il reste actif sur la diagonale b1-h7.',
     structure: 'Chaîne d4-e5 attaquée par …c5 ; aile roi blanche très avancée.',
     punition: null,
@@ -75,7 +75,7 @@ export default [
   },
   {
     id: 'ck-echange', rep: 'ck', famille: 'Variante d’échange', nom: 'Échange (3.exd5 cxd5 4.Fd3)', badge: 'theorie',
-    ligne: '1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6 5. c3 Nf6 6. Bf4 Bg4 7. Qb3 Qd7 8. Nd2 e6 9. Ngf3 Bd6',
+    ligne: '1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6 5. c3 Nf6 6. Bf4 Bg4 7. Qb3 Qd7 8. Nd2 e6 9. Ngf3 Bd6 10. Bxd6 Qxd6 11. O-O O-O',
     plan: 'Structure Karlsbad inversée : les Noirs mènent l’attaque de minorité (…b5-b4). Sortir le Fou c8 avant …e6 (en g4), échanger les Fous de cases noires avec …Fd6.',
     structure: 'Karlsbad inversée : pions noirs a7-b7-d5-e6 contre a2-b2-c3-d4 ; cible blanche à créer : c3.',
     punition: null,
@@ -95,7 +95,7 @@ export default [
   },
   {
     id: 'ck-panov', rep: 'ck', famille: 'Variante d’échange', nom: 'Attaque Panov (4.c4)', badge: 'theorie',
-    ligne: '1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 e6 6. Nf3 Bb4 7. cxd5 Nxd5 8. Bd2 Nc6 9. Bd3 O-O',
+    ligne: '1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 e6 6. Nf3 Bb4 7. cxd5 Nxd5 8. Bd2 Nc6 9. Bd3 O-O 10. O-O',
     plan: 'Jouer contre le pion d4 isolé : bloquer en d5, échanger les pièces mineures, attaquer d4 avec …Cc6, …Fb4 et les Tours sur la colonne d.',
     structure: 'Pion d isolé (Blancs) : d4 sans pions c et e ; d5 est la case de blocage noire.',
     punition: {
@@ -137,7 +137,7 @@ export default [
   },
   {
     id: 'ck-karpov', rep: 'ck', famille: 'Variante classique', nom: 'Variante moderne / Karpov (4…Cd7)', badge: 'theorie',
-    ligne: '1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 5. Nf3 Ngf6 6. Ng3 e6 7. Bd3 c5 8. O-O cxd4 9. Nxd4 Bc5',
+    ligne: '1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 5. Nf3 Ngf6 6. Ng3 e6 7. Bd3 c5 8. O-O cxd4 9. Nxd4 Bc5 10. c3 O-O',
     plan: 'Préparer …Cgf6 sans accepter les pions doublés, puis …e6 et …c5 pour libérer le jeu. Position solide, idéale pour jouer sur des petits avantages.',
     structure: 'Après …c5 et l’échange en d4, structure ouverte et symétrique.',
     punition: null,
@@ -157,7 +157,7 @@ export default [
   },
   {
     id: 'ck-tartakower', rep: 'ck', famille: 'Variante classique', nom: '4…Cf6 5.Cxf6+ exf6 (Tartakower)', badge: 'theorie',
-    ligne: '1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nf6 5. Nxf6+ exf6 6. c3 Bd6 7. Bd3 O-O 8. Qc2 Re8+ 9. Ne2',
+    ligne: '1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nf6 5. Nxf6+ exf6 6. c3 Bd6 7. Bd3 O-O 8. Qc2 Re8+ 9. Ne2 h5 10. O-O h4 11. Bd2 Nd7',
     plan: 'Accepter les pions doublés en échange d’un jeu de pièces rapide : Fous actifs (…Fd6, …Fg4/…Fe6), Tour en e8, roque rapide. Viser l’attaque sur l’aile roi blanche.',
     structure: 'Majorité blanche à l’aile dame ; pions noirs f6/f7 doublés mais roi noir bien protégé.',
     punition: null,
@@ -173,7 +173,7 @@ export default [
   },
   {
     id: 'ck-fantaisie', rep: 'ck', famille: 'Attaque Fantaisie', nom: 'Variante Fantaisie (3.f3)', badge: 'theorie',
-    ligne: '1. e4 c6 2. d4 d5 3. f3 e6 4. Nc3 Bb4 5. Bf4 Ne7 6. Qd3',
+    ligne: '1. e4 c6 2. d4 d5 3. f3 e6 4. Nc3 Bb4 5. Bf4 Ne7 6. Qd3 O-O 7. O-O-O Nd7 8. Kb1 c5 9. Nge2',
     plan: 'Profiter de l’affaiblissement de la diagonale e1-h4 et des cases noires : …e6, …Fb4, …c5 et pression sur d4. Éviter l’ouverture prématurée du jeu quand les Blancs sont mieux développés.',
     structure: 'Centre blanc d4/e4 soutenu par f3 ; les Noirs visent d4 et les cases noires.',
     punition: null,
@@ -193,7 +193,7 @@ export default [
   },
   {
     id: 'ck-deux-cavaliers', rep: 'ck', famille: 'Deux Cavaliers', nom: 'Variante des deux Cavaliers (2.Cc3 d5 3.Cf3)', badge: 'theorie',
-    ligne: '1. e4 c6 2. Nc3 d5 3. Nf3 Bg4 4. h3 Bxf3 5. Qxf3 e6 6. d3 Nf6 7. Bd2 Nbd7',
+    ligne: '1. e4 c6 2. Nc3 d5 3. Nf3 Bg4 4. h3 Bxf3 5. Qxf3 e6 6. d3 Nf6 7. Bd2 Nbd7 8. g4 h6 9. O-O-O Bb4 10. a3 Ba5 11. h4 d4 12. Ne2 Bxd2+ 13. Rxd2',
     plan: 'Céder la paire de Fous contre un développement sûr : …e6, …Cf6, …Cbd7, …Fe7/…Fc5. Structure solide, contre-jeu par …d4 ou …e5. Garder le Fou par 4…Fh5 est jouable mais plus délicat (exd5, Fb5+ et g4 mettent de la pression).',
     structure: 'Centre noir d5/e6 contre e4/d3 ; Dame blanche active en f3.',
     punition: null,
@@ -209,7 +209,7 @@ export default [
   },
   {
     id: 'ck-panov-acceleree', rep: 'ck', famille: 'Variante d’échange', nom: 'Panov accélérée (2.c4)', badge: 'theorie',
-    ligne: '1. e4 c6 2. c4 d5 3. exd5 cxd5 4. cxd5 Nf6 5. Nc3 Nxd5 6. Nf3 Nc6 7. Bb5 e6',
+    ligne: '1. e4 c6 2. c4 d5 3. exd5 cxd5 4. cxd5 Nf6 5. Nc3 Nxd5 6. Nf3 Nc6 7. Bb5 e6 8. O-O Bd6 9. d4 O-O',
     plan: 'Récupérer d5 avec le Cavalier, développer rapidement (…Cc6, …e6, …Fe7) ; souvent transposition vers des structures de pion isolé ou une position ouverte symétrique.',
     structure: 'Centre ouvert ; pion d blanc parfois isolé selon les transpositions.',
     punition: null,
@@ -224,7 +224,7 @@ export default [
   },
   {
     id: 'ck-kia', rep: 'ck', famille: 'Systèmes fermés', nom: 'Attaque est-indienne (2.d3)', badge: 'theorie',
-    ligne: '1. e4 c6 2. d3 d5 3. Nd2 e5 4. Ngf3 Bd6 5. g3 Nf6 6. Bg2 O-O 7. O-O Re8',
+    ligne: '1. e4 c6 2. d3 d5 3. Nd2 e5 4. Ngf3 Bd6 5. g3 Nf6 6. Bg2 O-O 7. O-O Re8 8. Re1 Bc7 9. d4 exd4 10. exd5 Rxe1+ 11. Qxe1 Qxd5 12. Nb3 d3',
     plan: 'Prendre le centre avec …d5/…e5, développer naturellement et ne pas craindre le fianchetto blanc : plan …a5-a4 à l’aile dame.',
     structure: 'Centre noir d5/e5 contre la structure lente d3/e4/g3.',
     punition: null,
@@ -302,7 +302,7 @@ export default [
   },
   {
     id: 'ck-avance-fe3', rep: 'ck', famille: 'Variante d’avance', nom: 'Avance avec 4.Fe3', badge: 'theorie',
-    ligne: '1. e4 c6 2. d4 d5 3. e5 Bf5 4. Be3 e6 5. Nd2 Nd7 6. Ngf3 Ne7',
+    ligne: '1. e4 c6 2. d4 d5 3. e5 Bf5 4. Be3 e6 5. Nd2 Nd7 6. Ngf3 Ne7 7. Be2 Qb6 8. Qc1 Ng6 9. h3 c5 10. c3 Be7 11. g4 Be4 12. Nxe4 dxe4',
     plan: 'Les Blancs freinent …c5 avec Fe3. Développer …e6, …Cd7, …Ce7 puis préparer …c5 ou …f6 ; contre g4/h4, garder une case de retraite au Fou (…h6).',
     structure: 'Chaîne d4-e5 contre d5-e6 ; rupture …c5 retardée.',
     punition: null, piege: null,
@@ -316,7 +316,7 @@ export default [
   },
   {
     id: 'ck-avance-c5', rep: 'ck', famille: 'Variante d’avance', nom: 'Avance avec 3…c5 (Botvinnik-Carls)', badge: 'theorie',
-    ligne: '1. e4 c6 2. d4 d5 3. e5 c5 4. dxc5 Nc6 5. Bb5 e6 6. Be3 Nge7',
+    ligne: '1. e4 c6 2. d4 d5 3. e5 c5 4. dxc5 Nc6 5. Bb5 e6 6. Be3 Nge7 7. Nf3 Nf5 8. b4 Bd7 9. Bxc6 Bxc6 10. O-O a5 11. c3 axb4 12. cxb4 b6',
     plan: 'Frapper tout de suite la chaîne par …c5 (deux temps pour le pion c, mais ouverture immédiate). Récupérer c5, puis développer …Cf5 et viser e5.',
     structure: 'Centre ouvert ; pion e5 blanc privé de son soutien d4.',
     punition: null, piege: null,
@@ -330,7 +330,7 @@ export default [
   },
   {
     id: 'ck-panov-cc6', rep: 'ck', famille: 'Variante d’échange', nom: 'Panov avec 5…Cc6 et 6.Fg5', badge: 'theorie',
-    ligne: '1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 Nc6 6. Bg5 e6 7. Nf3 Be7 8. c5 O-O 9. Bb5',
+    ligne: '1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 Nc6 6. Bg5 e6 7. Nf3 Be7 8. c5 O-O 9. Bb5 Ne4 10. Bxe7 Nxe7 11. Rc1 b6 12. c6 a6',
     plan: 'Contre c5 (majorité à l’aile dame), réagir au centre par …Ce4 et …b6 pour casser la chaîne ; échanger le Fou g5 pour soulager la position.',
     structure: 'Pions blancs c5-d4 avancés contre d5-e6 : le levier …b6 est la clé.',
     punition: null, piege: null,
@@ -346,7 +346,7 @@ export default [
   },
   {
     id: 'ck-classique-cc5', rep: 'ck', famille: 'Variante classique', nom: 'Classique 5.Cc5', badge: 'theorie',
-    ligne: '1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Nc5 e5 6. Nxb7 Qb6 7. Nc5 Bxc5 8. dxc5 Qxc5',
+    ligne: '1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Nc5 e5 6. Nxb7 Qb6 7. Nc5 Bxc5 8. dxc5 Qxc5 9. Nf3 Nf6 10. c3 Nbd7 11. Be2 O-O 12. h3 Qe7',
     plan: 'Contre le saut Cc5 (qui vise b7), le contre-coup central …e5 ! est la réponse principale : après Cxb7 Db6, le Cavalier doit revenir et les Noirs récupèrent le pion avec un bon jeu.',
     structure: 'Centre ouvert ; développement noir rapide.',
     punition: null, piege: null,
@@ -360,7 +360,7 @@ export default [
   },
   {
     id: 'ck-deux-cavaliers-cf6', rep: 'ck', famille: 'Deux Cavaliers', nom: 'Deux Cavaliers 3…dxe4 4.Cxe4 Cf6', badge: 'theorie',
-    ligne: '1. e4 c6 2. Nc3 d5 3. Nf3 dxe4 4. Nxe4 Nf6 5. Nxf6+ exf6 6. d4 Bd6',
+    ligne: '1. e4 c6 2. Nc3 d5 3. Nf3 dxe4 4. Nxe4 Nf6 5. Nxf6+ exf6 6. d4 Bd6 7. Bd3 O-O 8. O-O Bg4',
     plan: 'Alternative à 3…Fg4 : prendre en e4 et accepter …exf6 pour un développement rapide (…Fd6, …O-O, …Te8) ; structure solide autour du roi.',
     structure: 'Pions f doublés noirs mais roi bien protégé ; colonne e semi-ouverte.',
     punition: null, piege: null,
@@ -375,7 +375,7 @@ export default [
   },
   {
     id: 'ck-cd2', rep: 'ck', famille: 'Variante classique', nom: 'Classique par 3.Cd2', badge: 'theorie',
-    ligne: '1. e4 c6 2. d4 d5 3. Nd2 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. Bc4 e6 7. N1e2 Nf6 8. Nf4 Bd6',
+    ligne: '1. e4 c6 2. d4 d5 3. Nd2 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. Bc4 e6 7. N1e2 Nf6 8. Nf4 Bd6 9. O-O O-O',
     plan: 'Même idée que 3.Cc3 : …dxe4 puis …Ff5. Contre Fc4/Cf4 visant le Fou g6, …Fd6 propose l’échange ; roque rapide et rupture …c5.',
     structure: 'c6/e6 solides ; pièces blanches actives mais sans faiblesse noire.',
     punition: null, piege: null,

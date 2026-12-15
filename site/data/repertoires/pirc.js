@@ -39,7 +39,7 @@ export default [
   },
   {
     id: 'pirc-150', rep: 'pirc', famille: 'Attaque 150', nom: '4.Fe3 Fg7 5.Dd2 c6', badge: 'theorie',
-    ligne: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Be3 Bg7 5. Qd2 c6 6. f3 b5 7. Nge2 Nbd7 8. Bh6 Bxh6 9. Qxh6 Bb7',
+    ligne: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Be3 Bg7 5. Qd2 c6 6. f3 b5 7. Nge2 Nbd7 8. Bh6 Bxh6 9. Qxh6 Bb7 10. a4 a6 11. h4 b4 12. Nd1 Qc7',
     plan: 'Les Blancs veulent Fh6 et h4-h5 contre le roque : ne pas roquer trop tôt. …c6 et …b5 donnent du jeu à l’aile dame, le roi noir peut rester au centre ou partir à l’aile dame.',
     structure: 'Fous de cases noires échangés : cases noires faibles autour d’un éventuel roque noir, mais attaque blanche moins forte si le roi n’y est pas.',
     punition: null,
@@ -74,7 +74,7 @@ export default [
   },
   {
     id: 'pirc-fc4', rep: 'pirc', famille: 'Déviations', nom: '4.Fc4 Fg7 5.De2 c6', badge: 'theorie',
-    ligne: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Bc4 Bg7 5. Qe2 c6 6. e5 dxe5 7. dxe5 Nd5 8. Bd2 O-O',
+    ligne: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Bc4 Bg7 5. Qe2 c6 6. e5 dxe5 7. dxe5 Nd5 8. Bd2 O-O 9. h4 h5 10. O-O-O b5 11. Bxd5 cxd5 12. Bg5 d4',
     plan: 'Le Fou c4 et la Dame e2 visent f7 et préparent e5. …c6 donne la case d5 au Cavalier : après e5, …dxe5 dxe5 …Cd5, puis roque. Ne pas prendre en e4 sans calcul : Fxf7+ arrive souvent.',
     structure: 'Pion blanc e5 sans pion d pour le soutenir, Cavalier noir bien placé en d5.',
     punition: null,
@@ -154,7 +154,7 @@ export default [
   },
   {
     id: 'pirc-fd3', rep: 'pirc', famille: 'Déviations', nom: '3.Fd3 e5 4.c3 d5', badge: 'theorie',
-    ligne: '1. e4 d6 2. d4 Nf6 3. Bd3 e5 4. c3 d5 5. dxe5 Nxe4 6. Nf3 Bc5',
+    ligne: '1. e4 d6 2. d4 Nf6 3. Bd3 e5 4. c3 d5 5. dxe5 Nxe4 6. Nf3 Bc5 7. O-O O-O 8. Nbd2 f5 9. b4 Be7 10. Qb3 Kh8 11. c4 c6 12. a3 a5',
     plan: 'Contre 3.Fd3 (qui défend e4 sans Cc3), …e5 frappe tout de suite. Après c3, …d5 ouvre le centre : le Cavalier s’installe en e4 et …Fc5 vise f2.',
     structure: 'Centre ouvert : Cavalier noir actif en e4, pion blanc en e5.',
     punition: null,
@@ -189,7 +189,7 @@ export default [
   },
   {
     id: 'pirc-f3', rep: 'pirc', famille: 'Déviations', nom: '3.f3 e5 4.d5', badge: 'theorie',
-    ligne: '1. e4 d6 2. d4 Nf6 3. f3 e5 4. d5 Be7 5. c4 O-O 6. Nc3 c6',
+    ligne: '1. e4 d6 2. d4 Nf6 3. f3 e5 4. d5 Be7 5. c4 O-O 6. Nc3 c6 7. Bd3 b5 8. cxb5 cxd5 9. exd5 a6 10. a4 Bb7 11. Nge2 axb5 12. Bxb5 Na6',
     plan: 'Contre 3.f3, …e5 frappe au centre. Si d5 ferme le centre, …Fe7 et roque, puis …c6 attaque la pointe d5 de la chaîne.',
     structure: 'Centre fermé d5-e4 contre d6-e5 ; pions blancs c4-f3.',
     punition: null,
@@ -205,7 +205,7 @@ export default [
   },
   {
     id: 'pirc-fe3', rep: 'pirc', famille: 'Attaque 150', nom: '5.Fe3 c6 6.Dd2 b5', badge: 'theorie',
-    ligne: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. Be3 c6 6. Qd2 b5 7. Bd3 Nbd7',
+    ligne: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. Be3 c6 6. Qd2 b5 7. Bd3 Nbd7 8. Bh6 Bxh6 9. Qxh6 e5 10. h3 Ng8 11. Qe3 Ngf6 12. dxe5 dxe5',
     plan: 'Contre Fe3 et Dd2 (qui préparent Fh6), …c6 et …b5 lancent tout de suite l’attaque à l’aile dame ; …Cbd7 garde le roi au centre souple.',
     structure: 'Pions noirs b5-c6-d6 à l’aile dame ; Blancs prêts à jouer Fh6.',
     punition: {
@@ -224,7 +224,7 @@ export default [
   },
   {
     id: 'pirc-4f3', rep: 'pirc', famille: 'Attaque 150', nom: '4.f3 c6 5.Fe3 Fg7', badge: 'theorie',
-    ligne: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. f3 c6 5. Be3 Bg7 6. Qd2 b5 7. Nge2 Nbd7',
+    ligne: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. f3 c6 5. Be3 Bg7 6. Qd2 b5 7. Nge2 Nbd7 8. Bh6 Bxh6 9. Qxh6 a5 10. h4 Qb6 11. b3 a4 12. h5 axb3',
     plan: 'Contre 4.f3 (schéma Fe3, Dd2, grand roque), même riposte : …c6 et …b5 à l’aile dame, …Cbd7, puis …Fb7 et …Tc8.',
     structure: 'Pions noirs b5-c6-d6 ; Blancs prêts au grand roque.',
     punition: null,
@@ -240,7 +240,7 @@ export default [
   },
   {
     id: 'pirc-h3', rep: 'pirc', famille: 'Système classique', nom: '5.h3 O-O 6.Fe3 c6', badge: 'theorie',
-    ligne: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. h3 O-O 6. Be3 c6 7. a4 a5',
+    ligne: '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. h3 O-O 6. Be3 c6 7. a4 a5 8. Qd2 Na6 9. Rd1 Nb4 10. Be2 Re8 11. O-O',
     plan: 'Contre 5.h3 (qui empêche …Fg4), roquer puis …c6. Si a4 bloque …b5, …a5 prend la case b4 pour le Cavalier.',
     structure: 'Pions noirs a5-c6-d6 ; case b4 pour un Cavalier noir.',
     punition: null,
@@ -256,7 +256,7 @@ export default [
   },
   {
     id: 'pirc-fc4-2', rep: 'pirc', famille: 'Déviations', nom: '2.Fc4 Cf6 3.d3 e5', badge: 'theorie',
-    ligne: '1. e4 d6 2. Bc4 Nf6 3. d3 e5 4. Nf3 Be7 5. O-O O-O',
+    ligne: '1. e4 d6 2. Bc4 Nf6 3. d3 e5 4. Nf3 Be7 5. O-O O-O 6. Nc3 c6 7. a4 Re8 8. a5 h6 9. Re1 Bf8 10. h3 Na6 11. d4 exd4 12. Nxd4 Nc5',
     plan: 'Contre 2.Fc4 puis d3 (jeu lent), prendre le centre avec …e5, puis …Fe7 et roque : position solide, avec …c6 et …d5 plus tard.',
     structure: 'Centre symétrique e4/e5 fermé par d3/d6.',
     punition: {

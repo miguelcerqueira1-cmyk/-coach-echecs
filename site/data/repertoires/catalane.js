@@ -39,7 +39,7 @@ export default [
   },
   {
     id: 'cat-ouverte-c5', rep: 'catalane', famille: 'Catalane ouverte', nom: '4…dxc4 5.Cf3 c5 6.O-O Cc6 7.Da4', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Nf3 c5 6. O-O Nc6 7. Qa4 cxd4 8. Nxd4 Qxd4 9. Bxc6+ Bd7 10. Rd1 Qxd1+ 11. Qxd1 Bxc6',
+    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Nf3 c5 6. O-O Nc6 7. Qa4 cxd4 8. Nxd4 Qxd4 9. Bxc6+ Bd7 10. Rd1 Qxd1+ 11. Qxd1 Bxc6 12. Qc2 Be7',
     plan: 'Contre …c5 et …Cc6, Da4 cloue le Cavalier c6 et récupère le pion c4. Après …cxd4 Cxd4 …Dxd4 Fxc6+ …Fd7 Td1, les Blancs gagnent la Dame noire contre Tour et Fou.',
     structure: 'Position ouverte, Dame blanche contre deux pièces noires ; le pion c4 tombera.',
     punition: null,
@@ -74,7 +74,7 @@ export default [
   },
   {
     id: 'cat-da4', rep: 'catalane', famille: 'Catalane ouverte', nom: '4…dxc4 5.Da4+ Fd7', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Qa4+ Bd7 6. Qxc4 Bc6 7. Nf3 Bd5 8. Qd3',
+    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Qa4+ Bd7 6. Qxc4 Bc6 7. Nf3 Bd5 8. Qd3 Be4 9. Qc4 Bd5 10. Qd3 Be4 11. Qc4 Bd5',
     plan: 'Échec en a4 pour reprendre le pion c4 tout de suite. Le Fou noir vient contester la grande diagonale (…Fc6, …Fd5) : garder la Dame active (Dd3) et le roque, puis Cc3 chasse le Fou d5.',
     structure: 'Position ouverte, les Blancs ont récupéré le pion ; bataille pour la diagonale h1-a8.',
     punition: null,
@@ -90,7 +90,7 @@ export default [
   },
   {
     id: 'cat-fb4', rep: 'catalane', famille: 'Déviations', nom: '3…Fb4+ 4.Fd2 Fe7', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. g3 Bb4+ 4. Bd2 Be7 5. Bg2 d5 6. Nf3 O-O 7. O-O',
+    ligne: '1. d4 Nf6 2. c4 e6 3. g3 Bb4+ 4. Bd2 Be7 5. Bg2 d5 6. Nf3 O-O 7. O-O Nbd7',
     plan: 'Contre l’échec en b4 (style Bogo-indienne), interposer le Fou en d2. Si le Fou noir recule en e7, on retrouve la Catalane avec Fd2 déjà développé : Dc2, Fg2, roque.',
     structure: 'Catalane classique, Fou blanc en d2 au lieu de c1.',
     punition: null,
@@ -106,7 +106,7 @@ export default [
   },
   {
     id: 'cat-c5', rep: 'catalane', famille: 'Déviations', nom: '3…c5 4.d5 (Benoni)', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. g3 c5 4. d5 exd5 5. cxd5 d6 6. Nc3 g6 7. Bg2 Bg7 8. Nf3 O-O 9. O-O',
+    ligne: '1. d4 Nf6 2. c4 e6 3. g3 c5 4. d5 exd5 5. cxd5 d6 6. Nc3 g6 7. Bg2 Bg7 8. Nf3 O-O 9. O-O Re8 10. Nd2 Nbd7',
     plan: 'Contre …c5, avancer d5 et reprendre en d5 avec le pion c : structure Benoni où le Fou g2 soutient d5. Plan : Cd2-c4, a4 contre …b5, puis la poussée e4-e5.',
     structure: 'Majorité blanche au centre (d5, e2) contre majorité noire à l’aile dame (a7, b7, c5).',
     punition: null,
@@ -154,7 +154,7 @@ export default [
   },
   {
     id: 'cat-fb4-5', rep: 'catalane', famille: 'Catalane ouverte', nom: 'Ouverte 5…Fb4+ 6.Fd2 a5', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Nf3 Bb4+ 6. Bd2 a5 7. Qc2 Bxd2+ 8. Qxd2 c6 9. a4 b5 10. axb5 cxb5 11. Qg5 O-O 12. Qxb5',
+    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Nf3 Bb4+ 6. Bd2 a5 7. Qc2 Bxd2+ 8. Qxd2 c6 9. a4 b5 10. axb5 cxb5 11. Qg5 O-O 12. Qxb5 Nbd7',
     plan: 'Contre 5…Fb4+, Fd2 propose l’échange ; Dc2 puis a4 attaque le pion c4 et ses défenseurs. Après …b5, axb5 puis Dg5 ! vise g7 et b5 en même temps.',
     structure: 'Pions noirs a5-c4 à l’aile dame ; Dame blanche active.',
     punition: null,
@@ -186,7 +186,7 @@ export default [
   },
   {
     id: 'cat-fb4-4', rep: 'catalane', famille: 'Déviations', nom: '4…Fb4+ 5.Cd2', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Bb4+ 5. Nd2 O-O 6. Ngf3 c5 7. O-O cxd4 8. Nxd4',
+    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Bb4+ 5. Nd2 O-O 6. Ngf3 c5 7. O-O cxd4 8. Nxd4 Re8 9. N2f3 e5 10. Nc2 Bf8 11. cxd5 Qxd5 12. Qxd5 Nxd5',
     plan: 'Contre 4…Fb4+, Cd2 pare l’échec et garde la paire de Fous. Cgf3 et roque ; si …c5 et …cxd4, le Cavalier reprend au centre avec un bon jeu.',
     structure: 'Jeu ouvert au centre ; Cavalier blanc en d4, Fou g2 sur la grande diagonale.',
     punition: null,
@@ -202,7 +202,7 @@ export default [
   },
   {
     id: 'cat-dc2-b5', rep: 'catalane', famille: 'Catalane ouverte', nom: 'Ouverte 7.Dc2 b5 8.a4', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O dxc4 7. Qc2 b5 8. a4 b4 9. Nfd2 c6 10. Nxc4',
+    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O dxc4 7. Qc2 b5 8. a4 b4 9. Nfd2 c6 10. Nxc4 Qxd4 11. Rd1 Qc5 12. Be3 Qh5',
     plan: 'Si les Noirs gardent le pion c4 avec …b5, a4 attaque tout de suite la chaîne. Après …b4, le Cavalier passe par d2 et reprend en c4 : les Blancs récupèrent le pion avec un bon jeu.',
     structure: 'Pion noir avancé en b4 ; Cavalier blanc actif en c4.',
     punition: null,
@@ -218,7 +218,7 @@ export default [
   },
   {
     id: 'cat-fd7', rep: 'catalane', famille: 'Catalane ouverte', nom: 'Ouverte 5…Fd7 6.Ce5', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Nf3 Bd7 6. Ne5 Bc6 7. Nxc6 Nxc6 8. O-O Qd7 9. e3',
+    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Nf3 Bd7 6. Ne5 Bc6 7. Nxc6 Nxc6 8. O-O Qd7 9. e3 a6 10. Qe2 b5 11. b3 cxb3 12. axb3 Be7',
     plan: 'Contre 5…Fd7 (qui veut …Fc6), Ce5 attaque c4 et f7 et force l’échange du Fou c6. Ensuite roque, e3 et Dc2 ou Da4 pour reprendre le pion c4.',
     structure: 'Les Blancs ont la paire de Fous ; pion noir en c4 à récupérer.',
     punition: null,
@@ -234,7 +234,7 @@ export default [
   },
   {
     id: 'cat-cc6', rep: 'catalane', famille: 'Catalane ouverte', nom: 'Ouverte 5…Cc6 6.Da4', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Nf3 Nc6 6. Qa4 Bb4+ 7. Bd2 Nd5 8. Bxb4 Ndxb4 9. O-O a6 10. Ne5',
+    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Nf3 Nc6 6. Qa4 Bb4+ 7. Bd2 Nd5 8. Bxb4 Ndxb4 9. O-O a6 10. Ne5 Rb8 11. Nxc6 Nxc6 12. Rd1 O-O',
     plan: 'Contre 5…Cc6, Da4 cloue le Cavalier et attaque c4. Après les échanges en b4, roque puis Ce5 : le Cavalier c6, cloué, est attaqué plusieurs fois et le pion c4 tombera.',
     structure: 'Cavalier noir cloué en c6 ; pion noir c4 mal défendu.',
     punition: null,
@@ -266,7 +266,7 @@ export default [
   },
   {
     id: 'cat-cbd7', rep: 'catalane', famille: 'Catalane ouverte', nom: 'Ouverte 5…Cbd7 6.O-O Tb8', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Nf3 Nbd7 6. O-O Rb8 7. a4 b6 8. Na3',
+    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Nf3 Nbd7 6. O-O Rb8 7. a4 b6 8. Na3 Bxa3 9. Rxa3 O-O',
     plan: 'Contre 5…Cbd7, roquer simplement. Si les Noirs préparent …b5 avec …Tb8, a4 l’empêche et Ca3 va reprendre le pion c4.',
     structure: 'Pion noir en c4 bientôt repris ; Fou g2 sur la grande diagonale.',
     punition: null,
@@ -282,7 +282,7 @@ export default [
   },
   {
     id: 'cat-c5-6', rep: 'catalane', famille: 'Catalane fermée', nom: '6…c5 7.dxc5 Fxc5', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O c5 7. dxc5 Bxc5 8. cxd5 exd5 9. Nc3',
+    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O c5 7. dxc5 Bxc5 8. cxd5 exd5 9. Nc3 h6 10. a3 a5 11. Nd4 Nc6',
     plan: 'Contre 6…c5, prendre en c5 puis en d5 : les Noirs ont un pion d5 isolé. Cc3, Fg5 et Td1 mettent la pression sur d5.',
     structure: 'Pion noir isolé en d5 ; Fou g2 qui le vise.',
     punition: {

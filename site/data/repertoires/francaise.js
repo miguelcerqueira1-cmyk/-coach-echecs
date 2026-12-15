@@ -7,7 +7,7 @@
 export default [
   {
     id: 'fr-avance', rep: 'francaise', famille: 'Variante d’avance', nom: 'Avance 3.e5 c5 4.c3 Cc6 5.Cf3 Db6', badge: 'theorie',
-    ligne: '1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. a3 c4 7. Nbd2 Na5',
+    ligne: '1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. a3 c4 7. Nbd2 Na5 8. Be2 Bd7 9. h4 Be7 10. Rb1 Qc7 11. Nf1 Nb3 12. Bf4 Ba4',
     plan: 'Attaquer la base de la chaîne d4 avec …c5, …Cc6 et …Db6 (pression aussi sur b2). Si les Blancs jouent a3 et b4, bloquer avec …c4 et installer un Cavalier en b3 ou c4.',
     structure: 'Chaîne blanche d4-e5 contre d5-e6 : les Blancs ont l’espace à l’aile roi, les Noirs jouent à l’aile dame.',
     punition: null,
@@ -41,7 +41,7 @@ export default [
   },
   {
     id: 'fr-tarrasch', rep: 'francaise', famille: 'Variante Tarrasch', nom: 'Tarrasch 3.Cd2 c5 4.exd5 Dxd5', badge: 'theorie',
-    ligne: '1. e4 e6 2. d4 d5 3. Nd2 c5 4. exd5 Qxd5 5. Ngf3 cxd4 6. Bc4 Qd6 7. O-O Nf6 8. Nb3 Nc6 9. Nbxd4 Nxd4 10. Nxd4 a6',
+    ligne: '1. e4 e6 2. d4 d5 3. Nd2 c5 4. exd5 Qxd5 5. Ngf3 cxd4 6. Bc4 Qd6 7. O-O Nf6 8. Nb3 Nc6 9. Nbxd4 Nxd4 10. Nxd4 a6 11. Re1 Qc7 12. Qe2 h6',
     plan: 'Échanger le centre avec …c5 et …cxd4, reprendre avec la Dame puis la replier en d6. Développement simple (…Cf6, …Cc6, …a6, …Dc7) : position ouverte et saine.',
     structure: 'Centre ouvert sans pion d : jeu de pièces, majorité noire à l’aile roi.',
     punition: null,
@@ -57,7 +57,7 @@ export default [
   },
   {
     id: 'fr-steinitz', rep: 'francaise', famille: 'Variante classique', nom: 'Classique 3.Cc3 Cf6 4.e5 (Steinitz)', badge: 'theorie',
-    ligne: '1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7 5. f4 c5 6. Nf3 Nc6 7. Be3 cxd4 8. Nxd4 Bc5 9. Qd2 O-O',
+    ligne: '1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7 5. f4 c5 6. Nf3 Nc6 7. Be3 cxd4 8. Nxd4 Bc5 9. Qd2 O-O 10. O-O-O',
     plan: 'Contre e5 et f4, attaquer la chaîne par …c5 et …Cc6, échanger en d4 puis développer le Fou en c5 sur la diagonale du roi blanc. Roquer et préparer …f6 ou …a6-b5.',
     structure: 'Chaîne blanche e5/f4 : espace à l’aile roi pour les Blancs, contre-jeu noir au centre et à l’aile dame.',
     punition: null,
@@ -72,7 +72,7 @@ export default [
   },
   {
     id: 'fr-fg5', rep: 'francaise', famille: 'Variante classique', nom: 'Classique 4.Fg5 Fe7', badge: 'theorie',
-    ligne: '1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. Bg5 Be7 5. e5 Nfd7 6. Bxe7 Qxe7 7. f4 a6 8. Nf3 c5 9. Qd2 Nc6',
+    ligne: '1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. Bg5 Be7 5. e5 Nfd7 6. Bxe7 Qxe7 7. f4 a6 8. Nf3 c5 9. Qd2 Nc6 10. h4 cxd4 11. Nxd4 Nxd4 12. Qxd4 Qc5',
     plan: 'Défaire le clouage avec …Fe7. Après e5 et l’échange des Fous, la Dame noire est bien en e7 : …c5, …Cc6 et …a6-b5 donnent le contre-jeu.',
     structure: 'Les Fous de cases noires sont échangés ; la Dame noire en e7 surveille les cases noires d6 et f6.',
     punition: null,
@@ -135,7 +135,7 @@ export default [
   },
   {
     id: 'fr-cf3', rep: 'francaise', famille: 'Déviations', nom: '2.Cf3 d5 3.Cc3 Cf6 4.e5', badge: 'theorie',
-    ligne: '1. e4 e6 2. Nf3 d5 3. Nc3 Nf6 4. e5 Nfd7 5. d4 c5 6. dxc5 Nc6 7. Bf4 Bxc5 8. Bd3 f6',
+    ligne: '1. e4 e6 2. Nf3 d5 3. Nc3 Nf6 4. e5 Nfd7 5. d4 c5 6. dxc5 Nc6 7. Bf4 Bxc5 8. Bd3 f6 9. exf6 Qxf6 10. Bg3 O-O 11. O-O',
     plan: 'Contre 2.Cf3, jouer …d5 comme d’habitude. Après e5, le Cavalier recule en d7, puis …c5 attaque la chaîne de pions. Si les Blancs prennent en c5, le Fou reprend et …f6 attaque e5.',
     structure: 'Chaîne blanche e5 contre pions noirs e6-d5 ; après dxc5, jeu ouvert où les Noirs attaquent e5 avec …f6.',
     punition: {
@@ -153,7 +153,7 @@ export default [
   },
   {
     id: 'fr-cf3-e5', rep: 'francaise', famille: 'Variante d’avance', nom: 'Avance par 2.Cf3 d5 3.e5', badge: 'theorie',
-    ligne: '1. e4 e6 2. Nf3 d5 3. e5 c5 4. c3 Nc6 5. d4 Qb6 6. Bd3 cxd4 7. cxd4 Bd7 8. O-O Nxd4 9. Nxd4 Qxd4',
+    ligne: '1. e4 e6 2. Nf3 d5 3. e5 c5 4. c3 Nc6 5. d4 Qb6 6. Bd3 cxd4 7. cxd4 Bd7 8. O-O Nxd4 9. Nxd4 Qxd4 10. Qe2 Ne7 11. Nd2 Nc6 12. Nf3 Qb6',
     plan: 'Contre l’avance par 2.Cf3, même plan que contre 3.e5 : …c5, …Cc6 et …Db6 mettent la pression sur d4. Si les Blancs laissent d4 sans défense, le prendre : c’est le gambit Milner-Barry, il faut ensuite finir son développement.',
     structure: 'Chaîne blanche d4-e5 contre e6-d5 ; après …Cxd4, les Noirs ont un pion de plus mais doivent se développer.',
     punition: {
@@ -172,7 +172,7 @@ export default [
   },
   {
     id: 'fr-cf3-echange', rep: 'francaise', famille: 'Variante d’échange', nom: 'Échange par 2.Cf3 d5 3.exd5', badge: 'theorie',
-    ligne: '1. e4 e6 2. Nf3 d5 3. exd5 exd5 4. d4 Nf6 5. Bd3 Bd6 6. O-O O-O',
+    ligne: '1. e4 e6 2. Nf3 d5 3. exd5 exd5 4. d4 Nf6 5. Bd3 Bd6 6. O-O O-O 7. Bg5 Bg4',
     plan: 'Reprendre avec le pion e6 : on retombe dans la variante d’échange. Développer simplement (…Cf6, …Fd6, roque), puis …Fg4 et …Cbd7.',
     structure: 'Structure symétrique : pions d4 et d5, colonne e ouverte.',
     punition: null,
@@ -187,7 +187,7 @@ export default [
   },
   {
     id: 'fr-cc3', rep: 'francaise', famille: 'Déviations', nom: '2.Cc3 d5 3.Cf3 Cf6 4.e5', badge: 'theorie',
-    ligne: '1. e4 e6 2. Nc3 d5 3. Nf3 Nf6 4. e5 Nfd7 5. d4 c5 6. dxc5 Nc6 7. Bf4 Bxc5 8. Bd3 f6',
+    ligne: '1. e4 e6 2. Nc3 d5 3. Nf3 Nf6 4. e5 Nfd7 5. d4 c5 6. dxc5 Nc6 7. Bf4 Bxc5 8. Bd3 f6 9. exf6 Qxf6 10. Bg3 O-O 11. O-O',
     plan: 'Contre 2.Cc3, …d5 attaque e4. Si les Blancs avancent en e5, même plan que contre 2.Cf3 : …Cfd7, …c5, puis …f6 contre le pion e5.',
     structure: 'Chaîne blanche e5 contre e6-d5 ; jeu ouvert si les Blancs prennent en c5.',
     punition: {
@@ -205,7 +205,7 @@ export default [
   },
   {
     id: 'fr-echange-fd3', rep: 'francaise', famille: 'Variante d’échange', nom: 'Échange 4.Fd3 Cc6', badge: 'theorie',
-    ligne: '1. e4 e6 2. d4 d5 3. exd5 exd5 4. Bd3 Nc6 5. c3 Bd6 6. Nf3 Nge7 7. O-O Bg4',
+    ligne: '1. e4 e6 2. d4 d5 3. exd5 exd5 4. Bd3 Nc6 5. c3 Bd6 6. Nf3 Nge7 7. O-O Bg4 8. h3 Bh5 9. Re1 f6 10. Nbd2 O-O',
     plan: 'Contre 4.Fd3, …Cc6 attaque d4 tout de suite. …Fd6 et …Cge7 (pour ne pas bloquer le pion f) préparent le roque, puis …Fg4 cloue le Cavalier f3.',
     structure: 'Pions d4 et d5 symétriques ; les Noirs peuvent roquer d’un côté ou de l’autre.',
     punition: {
@@ -223,7 +223,7 @@ export default [
   },
   {
     id: 'fr-echange-c4', rep: 'francaise', famille: 'Variante d’échange', nom: 'Échange 4.c4 Cf6', badge: 'theorie',
-    ligne: '1. e4 e6 2. d4 d5 3. exd5 exd5 4. c4 Nf6 5. Nc3 Bb4 6. Bd3 O-O 7. Nge2 dxc4 8. Bxc4 Nbd7',
+    ligne: '1. e4 e6 2. d4 d5 3. exd5 exd5 4. c4 Nf6 5. Nc3 Bb4 6. Bd3 O-O 7. Nge2 dxc4 8. Bxc4 Nbd7 9. Bg5 Nb6 10. Bd3 h6 11. Bh4 Re8 12. O-O',
     plan: 'Contre 4.c4, développer avec …Cf6 et …Fb4 (clouage du Cavalier c3), roquer, puis prendre en c4 : le pion d4 blanc devient isolé. …Cbd7 et …Cb6 viseront la case d5.',
     structure: 'Pion d4 blanc isolé après …dxc4 ; la case d5 devant lui est une bonne case pour les Noirs.',
     punition: {
@@ -241,7 +241,7 @@ export default [
   },
   {
     id: 'fr-tarrasch-cgf3', rep: 'francaise', famille: 'Variante Tarrasch', nom: 'Tarrasch 3.Cd2 c5 4.Cgf3 cxd4', badge: 'theorie',
-    ligne: '1. e4 e6 2. d4 d5 3. Nd2 c5 4. Ngf3 cxd4 5. Nxd4 Nf6 6. exd5 Nxd5 7. N2f3 Be7 8. Bd3 O-O',
+    ligne: '1. e4 e6 2. d4 d5 3. Nd2 c5 4. Ngf3 cxd4 5. Nxd4 Nf6 6. exd5 Nxd5 7. N2f3 Be7 8. Bd3 O-O 9. O-O Nb4 10. Be4 f5 11. Bd3 Nxd3 12. Qxd3 Bf6',
     plan: 'Contre 4.Cgf3, prendre en d4 puis développer : …Cf6, et après exd5 le Cavalier reprend en d5, au centre. …Fe7 et roque ; ensuite …Cc6 et …Fd7 ou …b6 et …Fb7.',
     structure: 'Jeu ouvert sans pions d : Cavalier noir en d5, Cavalier blanc en d4.',
     punition: {
@@ -260,7 +260,7 @@ export default [
   },
   {
     id: 'fr-steinitz-ce2', rep: 'francaise', famille: 'Variante classique', nom: 'Steinitz 5.Cce2 c5', badge: 'theorie',
-    ligne: '1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7 5. Nce2 c5 6. c3 Nc6 7. f4 Qb6 8. Nf3 f6 9. a3 Be7',
+    ligne: '1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7 5. Nce2 c5 6. c3 Nc6 7. f4 Qb6 8. Nf3 f6 9. a3 Be7 10. b4 cxd4 11. cxd4 O-O 12. Qd3 Qc7',
     plan: 'Contre 5.Cce2 (le Cavalier libère c3 pour le pion), attaquer d4 comme dans l’avance : …c5, …Cc6, …Db6. Puis …f6 attaque e5 par l’autre côté ; …Fe7 et roque.',
     structure: 'Chaîne blanche c3-d4-e5 soutenue par f4 ; les Noirs attaquent la base (…c5) et la pointe (…f6).',
     punition: {
@@ -294,7 +294,7 @@ export default [
   },
   {
     id: 'fr-fg5-h4', rep: 'francaise', famille: 'Variante classique', nom: 'Attaque Alekhine-Chatard 6.h4 c5', badge: 'theorie',
-    ligne: '1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. Bg5 Be7 5. e5 Nfd7 6. h4 c5 7. Bxe7 Kxe7 8. f4 Qb6',
+    ligne: '1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. Bg5 Be7 5. e5 Nfd7 6. h4 c5 7. Bxe7 Kxe7 8. f4 Qb6 9. Na4 Qa5+ 10. c3 Nc6 11. a3 c4 12. Nf3 b5',
     plan: 'Contre 6.h4, …c5 ! attaque d4 tout de suite, sans s’occuper du Fou g5. Après l’échange des Fous, le roi reste en e7, protégé par ses pions, et …Db6 attaque b2.',
     structure: 'Chaîne blanche d4-e5-f4 ; roi noir en e7 derrière ses pions, attaque noire sur d4.',
     punition: {
@@ -312,7 +312,7 @@ export default [
   },
   {
     id: 'fr-b3', rep: 'francaise', famille: 'Déviations', nom: '2.b3 d5 3.Fb2', badge: 'theorie',
-    ligne: '1. e4 e6 2. b3 d5 3. Bb2 Nf6 4. e5 Nfd7 5. f4 c5 6. Nf3 Nc6',
+    ligne: '1. e4 e6 2. b3 d5 3. Bb2 Nf6 4. e5 Nfd7 5. f4 c5 6. Nf3 Nc6 7. Be2 Be7 8. O-O O-O',
     plan: 'Contre 2.b3, jouer …d5 et …Cf6 pour attaquer e4. Si e5, le Cavalier recule en d7, puis …c5 et …Cc6 prennent les cases noires du centre.',
     structure: 'Pion blanc e5 sans pion d4 pour le soutenir ; les Noirs contrôlent d4 avec le pion c5.',
     punition: null,
@@ -327,7 +327,7 @@ export default [
   },
   {
     id: 'fr-d3-de2', rep: 'francaise', famille: 'Déviations', nom: '2.d3 d5 3.De2', badge: 'theorie',
-    ligne: '1. e4 e6 2. d3 d5 3. Qe2 Nf6 4. Nf3 Be7 5. g3 O-O 6. Bg2 c5',
+    ligne: '1. e4 e6 2. d3 d5 3. Qe2 Nf6 4. Nf3 Be7 5. g3 O-O 6. Bg2 c5 7. c4 Nc6 8. e5 Nd7 9. O-O h6 10. Re1 Re8 11. h4 a6 12. Bf4',
     plan: 'Contre 3.De2, développer simplement : …Cf6, …Fe7, roque, puis …c5 et …Cc6 prennent de l’espace à l’aile dame, où les Noirs jouent.',
     structure: 'Schéma est-indien blanc (d3, g3, Fg2) contre pions noirs e6-d5-c5.',
     punition: null,
@@ -342,7 +342,7 @@ export default [
   },
   {
     id: 'fr-steinitz-dxc5', rep: 'francaise', famille: 'Variante classique', nom: 'Steinitz 5.f4 c5 6.dxc5', badge: 'theorie',
-    ligne: '1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7 5. f4 c5 6. dxc5 Nc6 7. a3 Bxc5 8. Qg4 O-O 9. Nf3 Qb6',
+    ligne: '1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7 5. f4 c5 6. dxc5 Nc6 7. a3 Bxc5 8. Qg4 O-O 9. Nf3 Qb6 10. Qg3 Be7 11. b4 f6 12. Qh3 Nxb4',
     plan: 'Contre 6.dxc5, se développer avec …Cc6 et reprendre en c5 avec le Fou. Roquer même si la Dame blanche vient en g4, puis …Db6 vise b2 et soutient le Fou c5.',
     structure: 'Pions blancs e5-f4 sans pion d4 ; Fou noir actif en c5 sur la diagonale de g1.',
     punition: null,

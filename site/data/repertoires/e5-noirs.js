@@ -7,7 +7,7 @@
 export default [
   {
     id: 'e5-italienne', rep: 'e5-noirs', famille: 'Partie italienne', nom: '3.Fc4 Fc5 4.c3 Cf6 5.d3', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O O-O 7. Re1 a6',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O O-O 7. Re1 a6 8. Bb3 Ba7 9. h3 h6 10. Nbd2',
     plan: 'Développer vite (…Fc5, …Cf6, …d6, …O-O), puis …a6 pour garder le Fou c5 face à Cb5 ou b4. Le plan classique : …Fe6 pour échanger le Fou c4, ou …h6 et …Te8 avant toute rupture.',
     structure: 'Centre symétrique e4/e5 fermé par d3/d6 : partie lente, manœuvres de Cavaliers (Cbd2-f1-g3 côté blanc).',
     punition: null,
@@ -22,7 +22,7 @@ export default [
   },
   {
     id: 'e5-deux-cavaliers', rep: 'e5-noirs', famille: 'Partie italienne', nom: 'Deux Cavaliers 4.Cg5 d5 5.exd5 Ca5', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Be2 h6 9. Nf3 e4',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Be2 h6 9. Nf3 e4 10. Ne5 Bd6 11. d4 Qc7 12. Bd2 c5',
     plan: 'Contre 4.Cg5, le pion est rendu pour une grande avance de développement : …Ca5 chasse le Fou, …c6 et …h6 repoussent les pièces blanches, …e4 gagne de l’espace. Ne jamais reprendre en d5 avec le Cavalier.',
     structure: 'Les Noirs ont un pion de moins mais une forte initiative : pion e4 avancé, Fous actifs, Cavalier blanc renvoyé.',
     punition: null,
@@ -40,7 +40,7 @@ export default [
   },
   {
     id: 'e5-berlin', rep: 'e5-noirs', famille: 'Partie espagnole', nom: 'Berlinoise 3…Cf6 4.O-O Cxe4', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. d4 Nd6 6. Bxc6 dxc6 7. dxe5 Nf5 8. Qxd8+ Kxd8',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. d4 Nd6 6. Bxc6 dxc6 7. dxe5 Nf5 8. Qxd8+ Kxd8 9. h3 h6 10. Nc3 Bd7',
     plan: 'Prendre le pion e4, puis rejoindre la finale berlinoise : sans Dames, la paire de Fous noire compense le roi resté au centre. Plan : …Re8, …h6, …Fe6, et coordonner les Tours.',
     structure: 'Finale sans Dames : majorité blanche à l’aile roi (e5), paire de Fous et pions doublés c noirs.',
     punition: null,
@@ -56,7 +56,7 @@ export default [
   },
   {
     id: 'e5-espagnole-fermee', rep: 'e5-noirs', famille: 'Partie espagnole', nom: 'Morphy 3…a6, système fermé', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Bc2 c5 11. d4 Qc7 12. d5 Nc4',
     plan: 'Questionner le Fou (…a6, …b5), solidifier e5 (…Fe7, …d6), roquer. Plans noirs ensuite : …Ca5 pour éliminer le Fou b3, ou …Fb7 et …Te8 avant …d5.',
     structure: 'Espagnole fermée : centre e4/e5, espace noir à l’aile dame (…b5), Fou b3 blanc qui vise f7.',
     punition: {
@@ -75,7 +75,7 @@ export default [
   },
   {
     id: 'e5-ecossaise', rep: 'e5-noirs', famille: 'Partie écossaise', nom: 'Écossaise 4…Fc5', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Be3 Qf6 6. c3 Nge7 7. Bc4 O-O',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Be3 Qf6 6. c3 Nge7 7. Bc4 O-O 8. O-O',
     plan: 'Après l’échange en d4, …Fc5 attaque tout de suite le Cavalier centralisé. …Df6 et …Cge7 renforcent la pression sur d4 et f2, puis roque rapide.',
     structure: 'Centre ouvert : pion e4 blanc contre pièces noires actives ; pas de pion e5 noir.',
     punition: null,
@@ -91,7 +91,7 @@ export default [
   },
   {
     id: 'e5-viennoise', rep: 'e5-noirs', famille: 'Partie viennoise', nom: 'Viennoise 2.Cc3 Cf6 3.f4 d5', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 Nxe4 5. Nf3 Be7 6. d3 Nxc3 7. bxc3 O-O',
+    ligne: '1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 Nxe4 5. Nf3 Be7 6. d3 Nxc3 7. bxc3 O-O 8. d4 f6 9. exf6 Bxf6 10. Be2 Bh4+ 11. g3 Bf6 12. O-O Bh3',
     plan: 'Contre le gambit viennois, la riposte centrale …d5 est la plus sûre : le Cavalier s’installe en e4, puis s’échange en c3 ; roque et …c5 ou …f6 pour ouvrir le jeu.',
     structure: 'Pion e5 blanc avancé, pions c blancs doublés ; les Noirs visent le centre avec …c5 et …f6.',
     punition: null,
@@ -108,7 +108,7 @@ export default [
   },
   {
     id: 'e5-gambit-roi', rep: 'e5-noirs', famille: 'Gambit du Roi', nom: 'Gambit du Roi accepté 3…d5', badge: 'theorie',
-    ligne: '1. e4 e5 2. f4 exf4 3. Nf3 d5 4. exd5 Nf6 5. Bb5+ c6 6. dxc6 bxc6 7. Bc4 Nd5',
+    ligne: '1. e4 e5 2. f4 exf4 3. Nf3 d5 4. exd5 Nf6 5. Bb5+ c6 6. dxc6 bxc6 7. Bc4 Nd5 8. Nc3 Be7 9. O-O Be6 10. Bb3 Nd7 11. d3 N7f6 12. Nxd5 Nxd5',
     plan: 'Accepter le pion f4 puis rendre la monnaie au centre avec …d5 : développement rapide, Cavalier en d5 qui protège f4, et le roi blanc reste exposé.',
     structure: 'Pion f4 noir de plus, colonne f ouverte pour les Blancs ; centre noir actif.',
     punition: null,
@@ -176,7 +176,7 @@ export default [
   },
   {
     id: 'e5-dc-d3', rep: 'e5-noirs', famille: 'Partie italienne', nom: 'Deux Cavaliers 4.d3 Fe7', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7 5. O-O O-O 6. Re1 d6 7. c3 Na5 8. Bb5 a6 9. Ba4 b5 10. Bc2 c5',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7 5. O-O O-O 6. Re1 d6 7. c3 Na5 8. Bb5 a6 9. Ba4 b5 10. Bc2 c5 11. h3 Qc7 12. d4 Bd7',
     plan: 'Contre le calme 4.d3, jouer solide : …Fe7, roque, …d6. Puis …Ca5 chasse le Fou blanc, …a6 et …b5 gagnent de l’espace à l’aile dame, et …c5 complète le plan.',
     structure: 'Centre fermé e4/e5 avec d3/d6 ; espace noir à l’aile dame (…b5, …c5).',
     punition: {
@@ -194,7 +194,7 @@ export default [
   },
   {
     id: 'e5-ita-d3', rep: 'e5-noirs', famille: 'Partie italienne', nom: 'Italienne lente 4.d3 Cf6 5.O-O', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d3 Nf6 5. O-O d6 6. c3 O-O 7. Re1 a6 8. Bb3 Ba7',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d3 Nf6 5. O-O d6 6. c3 O-O 7. Re1 a6 8. Bb3 Ba7 9. h3 h6 10. Nbd2',
     plan: 'Même plan que contre 4.c3 : …Cf6, …d6, roque, puis …a6 et …Fa7 pour garder le Fou sur la diagonale de f2 même après d4 ou b4. Ensuite …Fe6 ou …h6 et …Te8.',
     structure: 'Italienne lente : centre symétrique e4/e5 fermé par d3/d6, manœuvres de pièces derrière les pions.',
     punition: {
@@ -232,7 +232,7 @@ export default [
   },
   {
     id: 'e5-fou-c4', rep: 'e5-noirs', famille: 'Partie du Fou', nom: '2.Fc4 Cf6 3.d3 c6', badge: 'theorie',
-    ligne: '1. e4 e5 2. Bc4 Nf6 3. d3 c6 4. Nf3 d5 5. Bb3 Bd6 6. Nc3 O-O 7. O-O Bc7',
+    ligne: '1. e4 e5 2. Bc4 Nf6 3. d3 c6 4. Nf3 d5 5. Bb3 Bd6 6. Nc3 O-O 7. O-O Bc7 8. exd5 cxd5 9. Bg5 Be6',
     plan: 'Contre la partie du Fou, …Cf6 attaque e4, puis …c6 prépare …d5 pour prendre le centre. Le Fou va en d6 puis en c7 pour soutenir e5 et laisser la Dame défendre d5.',
     structure: 'Centre noir c6-d5-e5 contre pions blancs d3-e4 : les Noirs ont plus d’espace.',
     punition: {
@@ -250,7 +250,7 @@ export default [
   },
   {
     id: 'e5-berlin-d3', rep: 'e5-noirs', famille: 'Partie espagnole', nom: 'Berlinoise 4.d3 Fc5', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3 Bc5 5. c3 O-O 6. O-O d6 7. h3 Ne7 8. d4 Bb6',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3 Bc5 5. c3 O-O 6. O-O d6 7. h3 Ne7 8. d4 Bb6 9. Re1 Ng6 10. Bf1 c6 11. Nbd2 Re8 12. a4 exd4 13. cxd4',
     plan: 'Contre l’anti-berlinoise 4.d3, développer le Fou en c5, roquer et jouer …d6. Le Cavalier c6 peut passer par e7 et g6 ; si d4 arrive, le Fou recule en b6 et garde la pression sur d4.',
     structure: 'Centre fermé e4/e5 avec d3/d6 ; Fou noir sur la diagonale a7-g1.',
     punition: null,
@@ -267,7 +267,7 @@ export default [
   },
   {
     id: 'e5-berlin-te1', rep: 'e5-noirs', famille: 'Partie espagnole', nom: 'Berlinoise 5.Te1 Cd6', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. Re1 Nd6 6. Nxe5 Be7 7. Bf1 Nxe5 8. Rxe5 O-O 9. d4 Bf6 10. Re1 Re8',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. Re1 Nd6 6. Nxe5 Be7 7. Bf1 Nxe5 8. Rxe5 O-O 9. d4 Bf6 10. Re1 Re8 11. c3 Rxe1 12. Qxe1 Nf5',
     plan: 'Après 5.Te1, le Cavalier recule en d6 (il attaque le Fou b5). Contre Cxe5, …Fe7 couvre la colonne e, puis on échange en e5, on roque et …Ff6 chasse la Tour : position solide et égale.',
     structure: 'Jeu ouvert : plus de pions e, pièces actives ; le Cavalier noir d6 peut revenir par f5.',
     punition: null,
@@ -287,7 +287,7 @@ export default [
   },
   {
     id: 'e5-esp-echange', rep: 'e5-noirs', famille: 'Partie espagnole', nom: 'Variante d’échange 4.Fxc6 dxc6', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O f6 6. d4 exd4 7. Nxd4 c5 8. Nb3 Qxd1 9. Rxd1 Bg4 10. f3 Be6',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O f6 6. d4 exd4 7. Nxd4 c5 8. Nb3 Qxd1 9. Rxd1 Bg4 10. f3 Be6 11. Nc3 Bd6 12. Be3 b6',
     plan: 'Reprendre vers le centre (…dxc6) : la paire de Fous compense les pions doublés. …f6 tient e5, puis après d4, prendre et chasser le Cavalier avec …c5, échanger les Dames et développer les Fous.',
     structure: 'Pions doublés c noirs contre majorité blanche à l’aile roi ; paire de Fous noire.',
     punition: null,
@@ -303,7 +303,7 @@ export default [
   },
   {
     id: 'e5-esp-d3', rep: 'e5-noirs', famille: 'Partie espagnole', nom: 'Morphy 6.d3 (espagnole lente)', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. d3 b5 7. Bb3 d6 8. c3 O-O 9. Re1 Na5 10. Bc2 c5',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. d3 b5 7. Bb3 d6 8. c3 O-O 9. Re1 Na5 10. Bc2 c5 11. h3 Qc7 12. d4 Bd7',
     plan: 'Contre 6.d3, même schéma que l’espagnole fermée : …b5 chasse le Fou, …d6 et roque, puis …Ca5 et …c5 prennent de l’espace à l’aile dame.',
     structure: 'Espagnole fermée avec d3 au lieu de d4 : jeu lent, espace noir à l’aile dame.',
     punition: null,
@@ -320,7 +320,7 @@ export default [
   },
   {
     id: 'e5-centre', rep: 'e5-noirs', famille: 'Partie du centre', nom: '2.d4 exd4 3.Dxd4 Cc6', badge: 'theorie',
-    ligne: '1. e4 e5 2. d4 exd4 3. Qxd4 Nc6 4. Qe3 Nf6 5. Nc3 Bb4 6. Bd2 O-O 7. O-O-O Re8',
+    ligne: '1. e4 e5 2. d4 exd4 3. Qxd4 Nc6 4. Qe3 Nf6 5. Nc3 Bb4 6. Bd2 O-O 7. O-O-O Re8 8. Bc4',
     plan: 'Prendre en d4, puis …Cc6 gagne un temps sur la Dame sortie trop tôt. …Cf6, …Fb4 et roque : tout le jeu vise e4, avec …Te8 qui ajoute la Tour sur la colonne e.',
     structure: 'Centre ouvert : pion e4 blanc seul, attaqué par les pièces noires ; roques souvent opposés.',
     punition: null,
@@ -335,7 +335,7 @@ export default [
   },
   {
     id: 'e5-vienne-fc4', rep: 'e5-noirs', famille: 'Partie viennoise', nom: '2.Cc3 Cf6 3.Fc4 Cc6', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nc3 Nf6 3. Bc4 Nc6 4. d3 Bb4 5. Nf3 d5 6. exd5 Nxd5 7. Bd2 Nb6',
+    ligne: '1. e4 e5 2. Nc3 Nf6 3. Bc4 Nc6 4. d3 Bb4 5. Nf3 d5 6. exd5 Nxd5 7. Bd2 Nb6 8. Bb3 O-O 9. O-O',
     plan: 'Contre la viennoise avec Fc4, développer simplement (…Cc6, …Fb4) puis frapper au centre avec …d5. Après les échanges, le Cavalier recule en b6 et chasse le Fou c4.',
     structure: 'Centre ouvert : pion e5 noir contre d3 blanc ; pièces actives des deux côtés.',
     punition: {
@@ -354,7 +354,7 @@ export default [
   },
   {
     id: 'e5-gambit-ecossais', rep: 'e5-noirs', famille: 'Partie écossaise', nom: 'Gambit écossais 4.Fc4 Cf6 5.e5 d5', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 Nf6 5. e5 d5 6. Bb5 Ne4 7. Nxd4 Bd7 8. Bxc6 bxc6 9. O-O Bc5',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 Nf6 5. e5 d5 6. Bb5 Ne4 7. Nxd4 Bd7 8. Bxc6 bxc6 9. O-O Bc5 10. Be3 Bb6 11. a4 a5 12. Nd2 Nxd2 13. Qxd2',
     plan: 'Contre le gambit, développer en attaquant : …Cf6, et contre e5 la riposte …d5 ! attaque le Fou. Le Cavalier saute en e4, …Fd7 défend c6, puis …Fc5 et roque.',
     structure: 'Pion e5 blanc avancé contre Cavalier noir actif en e4 et pions c6-d5.',
     punition: {
@@ -373,7 +373,7 @@ export default [
   },
   {
     id: 'e5-goring', rep: 'e5-noirs', famille: 'Partie écossaise', nom: 'Gambit Göring 4.c3 d5', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. c3 d5 5. exd5 Qxd5 6. cxd4 Bg4 7. Be2 Bb4+ 8. Nc3 Bxf3 9. Bxf3 Qc4',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. c3 d5 5. exd5 Qxd5 6. cxd4 Bg4 7. Be2 Bb4+ 8. Nc3 Bxf3 9. Bxf3 Qc4 10. Qb3 Qxb3 11. axb3 Nge7 12. O-O O-O-O',
     plan: 'Refuser le gambit avec …d5 ! : les Noirs ouvrent le jeu avant les Blancs. La Dame reprend en d5, …Fg4 cloue le Cavalier, …Fb4+ puis …Dc4 empêche le roque blanc.',
     structure: 'Pion d4 blanc isolé ; jeu ouvert où la Dame noire est active.',
     punition: {

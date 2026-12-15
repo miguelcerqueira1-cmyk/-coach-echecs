@@ -4,7 +4,7 @@
 export default [
   {
     id: 'esp-fermee', rep: 'espagnole', famille: 'Défense Morphy (3…a6)', nom: 'Espagnole fermée (5.O-O Fe7 6.Te1)', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Bc2 c5 11. d4 Qc7 12. d5 Nc4',
     plan: 'Pression durable sur e5 : roquer, Te1 protège e4, c3 et h3 préparent d4 sans laisser …Fg4. Le Fou recule en b3 puis c2 ; ensuite Cbd2-f1-g3 et d4. Jeu lent, à base d’espace au centre.',
     structure: 'Centre e4/d4 (après d4) contre e5/d6 ; tension centrale longue.',
     punition: null,
@@ -19,7 +19,7 @@ export default [
   },
   {
     id: 'esp-ouverte', rep: 'espagnole', famille: 'Défense Morphy (3…a6)', nom: 'Espagnole ouverte (5…Cxe4)', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Nxe4 6. d4 b5 7. Bb3 d5 8. dxe5 Be6 9. c3',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Nxe4 6. d4 b5 7. Bb3 d5 8. dxe5 Be6 9. c3 Bc5 10. Nbd2 O-O',
     plan: 'Les Noirs prennent e4 mais doivent rendre de l’espace : d4, dxe5 et c3 donnent aux Blancs un pion e5 avancé. Plan : Cbd2 pour attaquer le Cavalier e4, Fc2, puis pression à l’aile Roi.',
     structure: 'Pion e5 blanc contre le duo d5/b5 noir ; Cavalier noir actif mais exposé en e4.',
     punition: {
@@ -38,7 +38,7 @@ export default [
   },
   {
     id: 'esp-berlinoise', rep: 'espagnole', famille: 'Défense berlinoise', nom: 'Défense berlinoise et sa finale', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. d4 Nd6 6. Bxc6 dxc6 7. dxe5 Nf5 8. Qxd8+ Kxd8 9. Nc3',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. d4 Nd6 6. Bxc6 dxc6 7. dxe5 Nf5 8. Qxd8+ Kxd8 9. Nc3 Bd7',
     plan: 'Dans la finale berlinoise, les Blancs ont une majorité à l’aile Roi (e5, f, g, h) et les Noirs la paire de Fous. Plan : h3, Td1+, Fg5 ou Ff4, roi au centre, puis avancer les pions f et g ; ne pas se presser.',
     structure: 'Pas de Dames ; pion e5 blanc, pions c doublés noirs, Roi noir au centre.',
     punition: null,
@@ -54,7 +54,7 @@ export default [
   },
   {
     id: 'esp-echange', rep: 'espagnole', famille: 'Variante d’échange', nom: 'Variante d’échange (4.Fxc6)', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O f6 6. d4 exd4 7. Nxd4 c5 8. Nb3 Qxd1 9. Rxd1',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O f6 6. d4 exd4 7. Nxd4 c5 8. Nb3 Qxd1 9. Rxd1 Bg4 10. f3 Be6 11. Nc3 Bd6 12. Be3 b6',
     plan: 'Échanger tout de suite pour obtenir une majorité saine à l’aile Roi (4 pions contre 3) face aux pions c doublés. Simplifier : d4, échange des Dames, puis créer un pion passé à l’aile Roi en finale.',
     structure: 'Majorité blanche e/f/g/h contre majorité noire « doublée » à l’aile Dame ; paire de Fous noire en compensation.',
     punition: null,
@@ -69,7 +69,7 @@ export default [
   },
   {
     id: 'esp-steinitz-differee', rep: 'espagnole', famille: 'Défense Morphy (3…a6)', nom: 'Steinitz différée (4…d6)', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 d6 5. c3 Bd7 6. d4 Nf6 7. O-O Be7 8. Re1 O-O',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 d6 5. c3 Bd7 6. d4 Nf6 7. O-O Be7 8. Re1 O-O 9. h3 exd4 10. cxd4 d5 11. e5 Ne4 12. Nc3',
     plan: 'Contre …d6, c3 et d4 construisent le centre ; roquer, Te1, puis h3 et Cbd2. Attention à ne pas réclamer de pion en d4 trop vite : les Noirs ont des pièges basés sur …b5 et …c5.',
     structure: 'Centre e4/d4 contre e5/d6 ; espace blanc.',
     punition: null,
@@ -103,7 +103,7 @@ export default [
   },
   {
     id: 'esp-cordel', rep: 'espagnole', famille: 'Défense classique', nom: 'Défense classique (3…Fc5)', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 Bc5 4. c3 Nf6 5. d4 exd4 6. e5 Ne4 7. O-O d5 8. exd6',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 Bc5 4. c3 Nf6 5. d4 exd4 6. e5 Ne4 7. O-O d5 8. exd6 O-O 9. Bxc6 bxc6 10. dxc7 Qxc7 11. cxd4 Bd6 12. Re1 Bf5',
     plan: 'c3 puis d4 chasse le Fou c5 et prend le centre avec gain de temps. Après …exd4 e5, le Cavalier noir est délogé ; les Blancs ouvrent le jeu avec une meilleure coordination.',
     structure: 'Centre ouvert après d4 ; Fou noir c5 souvent repoussé en b6.',
     punition: null,
@@ -118,7 +118,7 @@ export default [
   },
   {
     id: 'esp-bird', rep: 'espagnole', famille: 'Défense Bird', nom: 'Défense Bird (3…Cd4)', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 Nd4 4. Nxd4 exd4 5. O-O c6 6. Ba4 Nf6 7. Re1 d6 8. c3',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 Nd4 4. Nxd4 exd4 5. O-O c6 6. Ba4 Nf6 7. Re1 d6 8. c3 Qb6 9. d3 Be7 10. h3 d5 11. Bb3 Be6 12. Nd2 O-O',
     plan: 'Échanger en d4, roquer, puis c3 pour attaquer le pion d4 avancé. Les Noirs ont perdu du temps : développer vite et ouvrir le centre.',
     structure: 'Pion noir avancé en d4 après l’échange, facile à attaquer par c3.',
     punition: null,
@@ -133,7 +133,7 @@ export default [
   },
   {
     id: 'esp-schliemann', rep: 'espagnole', famille: 'Gambit Schliemann', nom: 'Gambit Schliemann (3…f5) : la réponse sûre 4.d3', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 f5 4. d3 fxe4 5. dxe4 Nf6 6. O-O',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 f5 4. d3 fxe4 5. dxe4 Nf6 6. O-O d6 7. Bc4 Bg4 8. h3 Bh5 9. Nc3 Qd7 10. Be2 O-O-O',
     plan: 'Éviter la théorie tranchante de 4.Cc3 : d3 tient le centre, dxe4 puis O-O. Le Roi noir est affaibli par …f5 ; viser e5 et la diagonale a2-g8 (Fc4).',
     structure: 'Colonne f ouverte pour les Noirs, diagonale a2-g8 affaiblie.',
     punition: null,
@@ -216,7 +216,7 @@ export default [
   },
   {
     id: 'esp-petrov', rep: 'espagnole', famille: 'Sans 2…Cc6', nom: 'Défense Petrov 2…Cf6 3.Cxe5', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. d4 d5 6. Bd3 Nc6 7. O-O Be7',
+    ligne: '1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. d4 d5 6. Bd3 Nc6 7. O-O Be7 8. c4 Nb4 9. cxd5 Nxd3 10. Qxd3 Qxd5 11. Re1 Bf5 12. Nc3 Nxc3 13. Qxc3',
     plan: 'Contre la Petrov, prendre en e5 : les Noirs doivent d’abord chasser le Cavalier avec …d6 avant de reprendre e4. Ensuite d4, Fd3, O-O et Te1 contre le Cavalier e4, avec un petit avantage d’espace.',
     structure: 'Structure symétrique ; Cavalier noir avancé en e4, souvent chassé par Te1 ou c4.',
     punition: {
@@ -234,7 +234,7 @@ export default [
   },
   {
     id: 'esp-philidor', rep: 'espagnole', famille: 'Sans 2…Cc6', nom: 'Défense Philidor 2…d6 3.d4', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. Bc4 O-O 7. O-O',
+    ligne: '1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. Bc4 O-O 7. O-O Nxe4 8. Nxe4 d5 9. Bd3 dxe4 10. Bxe4 Nd7',
     plan: 'Contre la Philidor, 3.d4 prend tout de suite le centre. Après …exd4, reprendre avec le Cavalier : développement rapide (Cc3, Fc4, O-O) et plus d’espace.',
     structure: 'Les Blancs ont le pion e4 contre le pion d6 : plus d’espace au centre.',
     punition: {
@@ -300,7 +300,7 @@ export default [
   },
   {
     id: 'esp-arkhangelsk', rep: 'espagnole', famille: 'Défense Morphy (3…a6)', nom: 'Arkhangelsk 5…b5 6.Fb3 Fb7', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O b5 6. Bb3 Bb7 7. Re1 Bc5 8. c3 d6 9. d4 Bb6',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O b5 6. Bb3 Bb7 7. Re1 Bc5 8. c3 d6 9. d4 Bb6 10. Be3 O-O',
     plan: 'Contre l’Arkhangelsk, les deux Fous noirs visent e4 et f2. Te1 protège e4, puis c3 et d4 prennent le centre ; ensuite Fe3 ou Fg5 et Cbd2.',
     structure: 'Centre blanc c3-d4-e4 contre deux Fous noirs actifs en b7 et b6.',
     punition: {
@@ -321,7 +321,7 @@ export default [
   },
   {
     id: 'esp-moller', rep: 'espagnole', famille: 'Défense Morphy (3…a6)', nom: 'Møller 5…Fc5', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Bc5 6. c3 b5 7. Bb3 d6 8. a4 Bb7 9. d3',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Bc5 6. c3 b5 7. Bb3 d6 8. a4 Bb7 9. d3 h6 10. Re1 O-O 11. Nbd2',
     plan: 'Contre …Fc5, c3 prépare d4 et limite le Cavalier c6 ; après …b5 Fb3, a4 attaque la chaîne b5 et ouvre la colonne a. Plan calme : d3, Cbd2 et Te1.',
     structure: 'Fou noir actif en c5 ; colonne a qui peut s’ouvrir pour la Tour a1.',
     punition: null,
@@ -339,7 +339,7 @@ export default [
   },
   {
     id: 'esp-cozio-differee', rep: 'espagnole', famille: 'Défense Morphy (3…a6)', nom: '4.Fa4 Cge7 (Cozio différée)', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nge7 5. c3 g6 6. d4 exd4 7. cxd4 b5 8. Bb3 Bg7',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nge7 5. c3 g6 6. d4 exd4 7. cxd4 b5 8. Bb3 Bg7 9. O-O Na5 10. Bd2 Nxb3 11. Qxb3 d6 12. Bc3 d5',
     plan: 'Contre …Cge7 et …g6, prendre le centre avec c3 et d4 ; après …exd4, reprendre avec le pion c. Le grand centre d4-e4 et le roque viennent ensuite.',
     structure: 'Grand centre blanc d4-e4 contre le fianchetto noir.',
     punition: {
@@ -360,7 +360,7 @@ export default [
   },
   {
     id: 'esp-d6-fg4', rep: 'espagnole', famille: 'Défense Morphy (3…a6)', nom: '5.O-O d6 6.c3 Fg4', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O d6 6. c3 Bg4 7. h3 Bh5 8. d4',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O d6 6. c3 Bg4 7. h3 Bh5 8. d4 b5 9. Bc2 exd4 10. cxd4 Bxf3 11. gxf3 Qd7 12. Kg2 d5',
     plan: 'Contre …d6 et …Fg4, c3 puis h3 posent la question au Fou ; d4 prend ensuite le centre. Si le Fou reste en h5, g4 peut le chasser au bon moment.',
     structure: 'Centre blanc c3-d4-e4 ; le Fou noir cloue le Cavalier f3.',
     punition: {
@@ -379,7 +379,7 @@ export default [
   },
   {
     id: 'esp-echange-df6', rep: 'espagnole', famille: 'Variante d’échange', nom: 'Échange 4.Fxc6 dxc6 5.O-O Df6', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O Qf6 6. d4 exd4 7. Bg5 Qd6 8. Nxd4',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O Qf6 6. d4 exd4 7. Bg5 Qd6 8. Nxd4 Be7 9. Be3 Nf6 10. f3 c5 11. Ne2 Be6 12. Nf4 h6',
     plan: 'Contre …Df6, qui défend e5, d4 ouvre le centre ; Fg5 chasse la Dame avec gain de temps, puis le Cavalier reprend en d4. Les Blancs visent la finale avec la majorité à l’aile roi.',
     structure: 'Majorité blanche 4 contre 3 à l’aile roi ; pions doublés noirs en c6-c7.',
     punition: {
@@ -397,7 +397,7 @@ export default [
   },
   {
     id: 'esp-anti-marshall-b4', rep: 'espagnole', famille: 'Défense Morphy (3…a6)', nom: 'Anti-Marshall 8.a4 b4', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 O-O 8. a4 b4 9. d3 d6 10. a5',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 O-O 8. a4 b4 9. d3 d6 10. a5 Be6 11. Bxe6 fxe6 12. Nbd2',
     plan: 'Contre 8…b4, le pion a5 fixe l’aile dame noire et la case b6 ; d3 tient e4. Ensuite Cbd2-c4 ou Fe3 et le jeu au centre.',
     structure: 'Pions a5 (blanc) et b4 (noir) : aile dame bloquée, case c4 pour le Cavalier blanc.',
     punition: {
@@ -434,7 +434,7 @@ export default [
   },
   {
     id: 'esp-smyslov', rep: 'espagnole', famille: 'Défense classique', nom: 'Smyslov 3…g6', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 g6 4. c3 a6 5. Ba4 d6 6. d4 Bd7 7. O-O Bg7',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 g6 4. c3 a6 5. Ba4 d6 6. d4 Bd7 7. O-O Bg7 8. d5 Nce7 9. c4 b5 10. Bc2 bxc4 11. Nc3 f5 12. Qe2 Nf6',
     plan: 'Contre le fianchetto, c3 puis d4 prennent le centre avant que le Fou g7 ne pèse sur d4. Ensuite O-O, puis d5 pour gagner de l’espace ou Fe3.',
     structure: 'Centre blanc c3-d4-e4 face au Fou g7.',
     punition: {
@@ -452,7 +452,7 @@ export default [
   },
   {
     id: 'esp-cozio', rep: 'espagnole', famille: 'Défense classique', nom: 'Cozio 3…Cge7', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 Nge7 4. c3 d6 5. d4 Bd7 6. O-O g6',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bb5 Nge7 4. c3 d6 5. d4 Bd7 6. O-O g6 7. d5 Nb8 8. a4 Bg7 9. Bxd7+ Nxd7 10. a5 h6 11. c4 f5 12. Nc3 O-O',
     plan: 'Contre la Cozio, c3 et d4 prennent le centre ; le roque suit. Ensuite d5 pour gagner de l’espace ou Fg5 contre le Cavalier e7.',
     structure: 'Centre blanc c3-d4-e4 ; Cavalier noir passif en e7.',
     punition: {

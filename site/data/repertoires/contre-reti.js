@@ -6,7 +6,7 @@
 export default [
   {
     id: 'cr-kia', rep: 'contre-reti', famille: 'Attaque est-indienne (KIA)', nom: '2.g3 Cf6 3.Fg2 c6 4.O-O Fg4', badge: 'theorie',
-    ligne: '1. Nf3 d5 2. g3 Nf6 3. Bg2 c6 4. O-O Bg4 5. d3 Nbd7 6. Nbd2 e5 7. e4 dxe4 8. dxe4 Be7',
+    ligne: '1. Nf3 d5 2. g3 Nf6 3. Bg2 c6 4. O-O Bg4 5. d3 Nbd7 6. Nbd2 e5 7. e4 dxe4 8. dxe4 Be7 9. Nc4 O-O',
     plan: 'Contre le système fianchetto + d3 + e4, construire un centre solide (…c6, …d5, …e5), sortir le Fou en g4 avant de fermer avec …e6, puis roquer.',
     structure: 'Centre noir c6/e5 contre e4 blanc ; le Fou g4 gêne le Cavalier f3.',
     punition: null,
@@ -22,7 +22,7 @@ export default [
   },
   {
     id: 'cr-reti-b3', rep: 'contre-reti', famille: 'Réti 2.c4', nom: '2.c4 c6 3.b3 Cf6 4.g3 Ff5', badge: 'theorie',
-    ligne: '1. Nf3 d5 2. c4 c6 3. b3 Nf6 4. g3 Bf5 5. Bg2 e6 6. O-O Nbd7 7. Bb2 Be7',
+    ligne: '1. Nf3 d5 2. c4 c6 3. b3 Nf6 4. g3 Bf5 5. Bg2 e6 6. O-O Nbd7 7. Bb2 Be7 8. d3 h6 9. cxd5 cxd5 10. Nc3 O-O',
     plan: 'Contre le Réti avec double fianchetto : la structure …c6/…d5, le Fou c8 sorti en f5 AVANT …e6, puis …Cbd7, …Fe7 et roque. Position solide et sans risque.',
     structure: 'Structure Slave ; Fou f5 actif, pas de mauvais Fou.',
     punition: null,
@@ -38,7 +38,7 @@ export default [
   },
   {
     id: 'cr-echange', rep: 'contre-reti', famille: 'Réti 2.c4', nom: '2.c4 c6 3.cxd5 cxd5', badge: 'theorie',
-    ligne: '1. Nf3 d5 2. c4 c6 3. cxd5 cxd5 4. d4 Nf6 5. Nc3 Nc6',
+    ligne: '1. Nf3 d5 2. c4 c6 3. cxd5 cxd5 4. d4 Nf6 5. Nc3 Nc6 6. Bf4 Bf5 7. Qb3 Na5 8. Qd1 e6 9. e3 Bb4 10. Bb5+ Kf8 11. Nd2 Bxc3 12. bxc3 Rc8',
     plan: 'Après l’échange en d5, on obtient une Slave d’échange : développement symétrique (…Cf6, …Cc6, …Ff5 ou …Fg4, …e6), position équilibrée.',
     structure: 'Structure symétrique, colonne c ouverte.',
     punition: null,
@@ -54,7 +54,7 @@ export default [
   },
   {
     id: 'cr-e3', rep: 'contre-reti', famille: 'Réti 2.c4', nom: '2.c4 c6 3.e3 Cf6 4.Cc3 e6', badge: 'theorie',
-    ligne: '1. Nf3 d5 2. c4 c6 3. e3 Nf6 4. Nc3 e6 5. b3 Nbd7 6. Bb2 Bd6',
+    ligne: '1. Nf3 d5 2. c4 c6 3. e3 Nf6 4. Nc3 e6 5. b3 Nbd7 6. Bb2 Bd6 7. d4 O-O 8. Be2 Ne4 9. O-O',
     plan: 'Contre le Réti avec e3, structure semi-slave : …Cf6, …e6, …Cbd7, …Fd6, puis roque et …e5 pour libérer le jeu.',
     structure: 'Pions noirs c6/d5/e6 ; la rupture …e5 est le plan principal.',
     punition: null,
@@ -70,7 +70,7 @@ export default [
   },
   {
     id: 'cr-d4', rep: 'contre-reti', famille: 'Déviations', nom: '2.d4 Cf6 3.e3 Ff5', badge: 'theorie',
-    ligne: '1. Nf3 d5 2. d4 Nf6 3. e3 Bf5 4. Bd3 e6 5. Bxf5 exf5',
+    ligne: '1. Nf3 d5 2. d4 Nf6 3. e3 Bf5 4. Bd3 e6 5. Bxf5 exf5 6. Qd3 Qc8 7. b3 c6 8. O-O Qe6 9. c4 Na6 10. Nc3 Bd6 11. Bd2 O-O',
     plan: 'Contre le système Colle (e3, Fd3), sortir le Fou en f5 pour l’échanger contre le Fou d3 : le meilleur attaquant blanc disparaît.',
     structure: 'Pions doublés en f mais contrôle de e4 ; position solide.',
     punition: null,
@@ -86,7 +86,7 @@ export default [
   },
   {
     id: 'cr-b3', rep: 'contre-reti', famille: 'Déviations', nom: '2.b3 Fg4 (Nimzo-Larsen)', badge: 'theorie',
-    ligne: '1. Nf3 d5 2. b3 Bg4 3. Bb2 Nd7 4. e3 Ngf6 5. h3 Bh5 6. Be2 e6',
+    ligne: '1. Nf3 d5 2. b3 Bg4 3. Bb2 Nd7 4. e3 Ngf6 5. h3 Bh5 6. Be2 e6 7. d3 h6 8. Nh4 Bxe2 9. Qxe2 Bd6 10. Nd2 c6 11. O-O Qe7 12. e4 g5',
     plan: 'Contre le fianchetto aile dame, le Fou g4 met la pression sur le Cavalier f3 ; …Cbd7, …Cgf6 et …e6 : centre solide, puis …c6 et …Fd6.',
     structure: 'Pion d5 noir, Fou blanc b2 qui vise e5 : les Noirs surveillent e5 avec …Cd7.',
     punition: null,
@@ -132,7 +132,7 @@ export default [
   },
   {
     id: 'cr-slave-e3', rep: 'contre-reti', famille: 'Défense slave', nom: 'Slave 4.e3 Ff5', badge: 'theorie',
-    ligne: '1. Nf3 d5 2. d4 Nf6 3. c4 c6 4. e3 Bf5 5. Nc3 e6 6. Nh4 Bg6 7. Nxg6 hxg6',
+    ligne: '1. Nf3 d5 2. d4 Nf6 3. c4 c6 4. e3 Bf5 5. Nc3 e6 6. Nh4 Bg6 7. Nxg6 hxg6 8. Qb3 Qc7 9. g3 a5 10. Bg2 a4 11. Qc2 dxc4 12. O-O Nbd7',
     plan: 'Contre 4.e3, sortir le Fou c8 en f5 avant de jouer …e6 : c’est l’idée de la slave. Si Ch4 chasse le Fou, il recule en g6 et après l’échange, la colonne h s’ouvre pour la Tour.',
     structure: 'Pions noirs c6-d5-e6 ; après Cxg6 hxg6, colonne h semi-ouverte et pions g6-g7 doublés mais solides.',
     punition: null,
@@ -162,7 +162,7 @@ export default [
   },
   {
     id: 'cr-slave-cxd5', rep: 'contre-reti', famille: 'Défense slave', nom: 'Échange par 4.cxd5 cxd5 5.Cc3 Cc6', badge: 'theorie',
-    ligne: '1. Nf3 d5 2. d4 Nf6 3. c4 c6 4. cxd5 cxd5 5. Nc3 Nc6 6. Bf4 Bf5 7. e3 e6',
+    ligne: '1. Nf3 d5 2. d4 Nf6 3. c4 c6 4. cxd5 cxd5 5. Nc3 Nc6 6. Bf4 Bf5 7. e3 e6 8. Bb5 Nd7 9. O-O Be7 10. Bg3 Rc8 11. Qb3 h5 12. h3 O-O',
     plan: 'Dans la slave d’échange, copier simplement : …Cc6, …Ff5 avant …e6, puis …Fd6 ou …Fe7 et roque. Position symétrique et égale.',
     structure: 'Pions d4 et d5 symétriques, colonne c ouverte des deux côtés.',
     punition: null,
@@ -178,7 +178,7 @@ export default [
   },
   {
     id: 'cr-slave-dc2', rep: 'contre-reti', famille: 'Défense slave', nom: 'Slave 4.Dc2 g6', badge: 'theorie',
-    ligne: '1. Nf3 d5 2. d4 Nf6 3. c4 c6 4. Qc2 g6 5. Bf4 Bg7 6. e3 O-O',
+    ligne: '1. Nf3 d5 2. d4 Nf6 3. c4 c6 4. Qc2 g6 5. Bf4 Bg7 6. e3 O-O 7. Nbd2 a5 8. Rc1 Na6 9. a3 Nh5 10. Be5 f6 11. Bg3 e5 12. cxd5 cxd5',
     plan: 'Contre 4.Dc2, le Fou c8 ne peut pas sortir en f5 (la Dame le garde) : …g6 et …Fg7 développent l’autre Fou, puis roque et …Ff5 ou …Cbd7 plus tard.',
     structure: 'Schéma slave avec fianchetto …g6 / …Fg7 ; pions c6-d5 solides.',
     punition: null,
@@ -193,7 +193,7 @@ export default [
   },
   {
     id: 'cr-londres', rep: 'contre-reti', famille: 'Systèmes sans c4', nom: 'Londres 2.d4 Cf6 3.Ff4 c5', badge: 'theorie',
-    ligne: '1. Nf3 d5 2. d4 Nf6 3. Bf4 c5 4. e3 Nc6 5. c3 Qb6 6. Qb3 c4 7. Qc2 Bf5 8. Qc1 e6',
+    ligne: '1. Nf3 d5 2. d4 Nf6 3. Bf4 c5 4. e3 Nc6 5. c3 Qb6 6. Qb3 c4 7. Qc2 Bf5 8. Qc1 e6 9. Nbd2 Nh5 10. Nh4 Nxf4 11. Nxf5 Nd3+ 12. Bxd3 cxd3',
     plan: 'Contre le Londres, attaquer tout de suite avec …c5 et …Db6 (pression sur b2). Si la Dame vient en b3, …c4 la chasse et …Ff5 la poursuit ; puis …e6 et développement.',
     structure: 'Pion noir avancé en c4 qui bloque l’aile dame blanche ; Fou noir actif en f5.',
     punition: {
@@ -212,7 +212,7 @@ export default [
   },
   {
     id: 'cr-c3', rep: 'contre-reti', famille: 'Systèmes sans c4', nom: '2.d4 Cf6 3.c3 Ff5', badge: 'theorie',
-    ligne: '1. Nf3 d5 2. d4 Nf6 3. c3 Bf5 4. Bf4 e6 5. e3 Bd6 6. Bxd6 Qxd6',
+    ligne: '1. Nf3 d5 2. d4 Nf6 3. c3 Bf5 4. Bf4 e6 5. e3 Bd6 6. Bxd6 Qxd6 7. Qb3 b6 8. Nbd2 O-O 9. Nh4 c5 10. Nxf5 exf5 11. g3 Nbd7 12. Bg2 g6',
     plan: 'Contre 3.c3, développer le Fou c8 en f5 avant …e6. Contre Ff4, …Fd6 propose l’échange des Fous : la Dame reprend en d6, bien placée.',
     structure: 'Pions symétriques : d5-e6 contre d4-e3 ; le Fou noir de cases blanches est actif en f5.',
     punition: null,
@@ -228,7 +228,7 @@ export default [
   },
   {
     id: 'cr-torre', rep: 'contre-reti', famille: 'Systèmes sans c4', nom: 'Torre 2.d4 Cf6 3.Fg5 Ce4', badge: 'theorie',
-    ligne: '1. Nf3 d5 2. d4 Nf6 3. Bg5 Ne4 4. Bf4 c5 5. e3 Nc6 6. Nbd2 Qb6',
+    ligne: '1. Nf3 d5 2. d4 Nf6 3. Bg5 Ne4 4. Bf4 c5 5. e3 Nc6 6. Nbd2 Qb6 7. Nxe4 dxe4 8. d5 exf3 9. dxc6 f6 10. Qxf3 Qb4+ 11. c3 Qxb2 12. Rd1 Qxc3+',
     plan: 'Contre 3.Fg5, …Ce4 chasse le Fou avec gain de temps. Puis …c5, …Cc6 et …Db6 mettent la pression sur d4 et b2.',
     structure: 'Cavalier noir actif en e4 ; pions noirs c5-d5 contre d4-e3.',
     punition: null,
@@ -244,7 +244,7 @@ export default [
   },
   {
     id: 'cr-e3-direct', rep: 'contre-reti', famille: 'Réti 2.c4', nom: '2.e3 Cf6 3.c4 c6', badge: 'theorie',
-    ligne: '1. Nf3 d5 2. e3 Nf6 3. c4 c6 4. Nc3 e6 5. b3 Nbd7 6. Bb2 Bd6',
+    ligne: '1. Nf3 d5 2. e3 Nf6 3. c4 c6 4. Nc3 e6 5. b3 Nbd7 6. Bb2 Bd6 7. d4 O-O 8. Be2 Ne4 9. O-O',
     plan: 'Contre 2.e3, …Cf6 puis …c6 quand c4 arrive : on retrouve le schéma solide c6-d5-e6. Ensuite …Cbd7, …Fd6 et roque, avec …e5 comme rupture.',
     structure: 'Pions noirs c6-d5-e6 contre e3-c4 ; Fou blanc en b2 sur la grande diagonale.',
     punition: null,
@@ -260,7 +260,7 @@ export default [
   },
   {
     id: 'cr-g3', rep: 'contre-reti', famille: 'Déviations', nom: '2.d4 Cf6 3.g3 Ff5', badge: 'theorie',
-    ligne: '1. Nf3 d5 2. d4 Nf6 3. g3 Bf5 4. Bg2 e6 5. O-O Be7 6. c4 c6',
+    ligne: '1. Nf3 d5 2. d4 Nf6 3. g3 Bf5 4. Bg2 e6 5. O-O Be7 6. c4 c6 7. Qb3 Qb6 8. c5 Qxb3 9. axb3 Nbd7 10. Nc3 h6 11. b4 a6 12. Be3 O-O-O',
     plan: 'Contre 3.g3, sortir le Fou c8 en f5 avant …e6, puis …Fe7 et roque. Si c4 arrive, …c6 tient d5 : schéma slave solide.',
     structure: 'Pions noirs c6-d5-e6 ; Fou noir en f5 hors de la chaîne, Fou blanc en g2.',
     punition: null,
@@ -276,7 +276,7 @@ export default [
   },
   {
     id: 'cr-reti-g3', rep: 'contre-reti', famille: 'Réti 2.c4', nom: '2.c4 c6 3.g3 Cf6 4.Fg2 Fg4', badge: 'theorie',
-    ligne: '1. Nf3 d5 2. c4 c6 3. g3 Nf6 4. Bg2 Bg4 5. O-O Nbd7 6. d3 e6 7. Nbd2 Be7',
+    ligne: '1. Nf3 d5 2. c4 c6 3. g3 Nf6 4. Bg2 Bg4 5. O-O Nbd7 6. d3 e6 7. Nbd2 Be7 8. b3 Bh5 9. Qc2 h6 10. Bb2 O-O',
     plan: 'Contre la Réti avec g3, …Fg4 sort le Fou c8 et met la pression sur le Cavalier f3. Puis …Cbd7, …e6, …Fe7 et roque : position solide, avec …e5 plus tard.',
     structure: 'Pions noirs c6-d5-e6 ; Fou noir en g4 actif ; Fou blanc en g2 freiné par c6-d5.',
     punition: null,
@@ -292,7 +292,7 @@ export default [
   },
   {
     id: 'cr-e3-b3', rep: 'contre-reti', famille: 'Réti 2.c4', nom: '2.c4 c6 3.e3 Cf6 4.b3 Ff5', badge: 'theorie',
-    ligne: '1. Nf3 d5 2. c4 c6 3. e3 Nf6 4. b3 Bf5 5. Bb2 e6 6. Be2 h6 7. O-O Nbd7',
+    ligne: '1. Nf3 d5 2. c4 c6 3. e3 Nf6 4. b3 Bf5 5. Bb2 e6 6. Be2 h6 7. O-O Nbd7 8. d4 Bd6 9. c5 Bc7 10. b4 Ne4 11. Ne5 O-O',
     plan: 'Contre 4.b3, le Fou c8 sort en f5 avant …e6. …h6 garde une case de repli au Fou (h7) contre Ch4, puis …Cbd7, …Fd6 ou …Fe7 et roque.',
     structure: 'Pions noirs c6-d5-e6 contre e3-c4-b3 ; Fou noir actif en f5.',
     punition: null,

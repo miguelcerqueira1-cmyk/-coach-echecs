@@ -61,7 +61,7 @@ export default [
   },
   {
     id: 'ang-cf6-g6', rep: 'anglaise', famille: 'Contre 1…Cf6', nom: 'Contre le schéma indienne du Roi (…g6, …Fg7, …d6, …e5)', badge: 'theorie',
-    ligne: '1. c4 Nf6 2. Nc3 g6 3. g3 Bg7 4. Bg2 O-O 5. Nf3 d6 6. O-O e5 7. d3',
+    ligne: '1. c4 Nf6 2. Nc3 g6 3. g3 Bg7 4. Bg2 O-O 5. Nf3 d6 6. O-O e5 7. d3 Nc6',
     plan: 'Garder le fianchetto et jouer à l’aile dame : Tb1, b4-b5, a4, pendant que les Noirs cherchent …f5 à l’aile roi. Ne pas se précipiter au centre ; le Fou g2 vise la grande diagonale.',
     structure: 'Structure fermée ; les Blancs jouent à l’aile dame (b4), les Noirs à l’aile roi (f5).',
     punition: null,
@@ -76,7 +76,7 @@ export default [
   },
   {
     id: 'ang-gd', rep: 'anglaise', famille: 'Contre 1…Cf6', nom: '…e6 et …d5 : transposition au Gambit Dame', badge: 'theorie',
-    ligne: '1. c4 Nf6 2. Nc3 e6 3. Nf3 d5 4. d4 Be7 5. Bf4 O-O 6. e3',
+    ligne: '1. c4 Nf6 2. Nc3 e6 3. Nf3 d5 4. d4 Be7 5. Bf4 O-O 6. e3 c5 7. dxc5 Bxc5 8. a3 Nc6 9. Qc2 Qa5 10. Rd1 Rd8 11. Be2 Ne4 12. Ng5 Nxg5 13. Bxg5',
     plan: 'Contre …e6 et …d5, le plus simple est de jouer d4 et d’entrer dans un Gambit Dame refusé avec Ff4 : schéma clair (e3, Dc2, Td1, Fe2) et pression sur d5.',
     structure: 'Gambit Dame refusé (Ff4) ; possible pion d5 isolé après …c5 et les échanges.',
     punition: null,
@@ -91,7 +91,7 @@ export default [
   },
   {
     id: 'ang-e6-echange', rep: 'anglaise', famille: 'Contre 1…e6', nom: '1…e6 et 2…d5 : structure d’échange', badge: 'theorie',
-    ligne: '1. c4 e6 2. Nc3 d5 3. d4 Nf6 4. cxd5 exd5 5. Bg5',
+    ligne: '1. c4 e6 2. Nc3 d5 3. d4 Nf6 4. cxd5 exd5 5. Bg5 c6 6. e3 h6 7. Bh4 Be7 8. Bd3 O-O 9. Nge2 Ne8 10. Bg3 Nd6 11. Qc2 Re8 12. O-O Bf8',
     plan: 'Contre 1…e6, d4 transpose aussi au Gambit Dame ; l’échange cxd5 donne la structure Karlsbad : clouer le Cf6, développer (e3, Fd3, Dc2) puis attaque de minorité (Tb1, b4-b5).',
     structure: 'Structure Karlsbad : pion d5 noir soutenu par c6, levier b4-b5 pour les Blancs.',
     punition: null,
@@ -139,7 +139,7 @@ export default [
   },
   {
     id: 'ang-ragozine', rep: 'anglaise', famille: 'Contre 1…Cf6', nom: 'Ragozine 4…Fb4 5.Fg5', badge: 'theorie',
-    ligne: '1. c4 Nf6 2. Nc3 e6 3. Nf3 d5 4. d4 Bb4 5. Bg5 h6 6. Bxf6 Qxf6 7. e3 O-O 8. Rc1',
+    ligne: '1. c4 Nf6 2. Nc3 e6 3. Nf3 d5 4. d4 Bb4 5. Bg5 h6 6. Bxf6 Qxf6 7. e3 O-O 8. Rc1 dxc4 9. Bxc4 c5 10. O-O cxd4 11. Nxd4 Bd7',
     plan: 'Après 4.d4, on est dans le Gambit Dame. Contre …Fb4 (Ragozine), clouer avec Fg5, échanger en f6 puis e3 et Tc1 : pression sur c7 et sur d5, développement simple.',
     structure: 'Gambit Dame : pions blancs c4-d4-e3 contre d5-e6 ; les Noirs ont la paire de Fous.',
     punition: null,
@@ -155,7 +155,7 @@ export default [
   },
   {
     id: 'ang-semi-slave', rep: 'anglaise', famille: 'Contre 1…Cf6', nom: 'Semi-slave 4…c6 5.e3', badge: 'theorie',
-    ligne: '1. c4 Nf6 2. Nc3 e6 3. Nf3 d5 4. d4 c6 5. e3 Nbd7 6. Bd3 dxc4 7. Bxc4 b5 8. Bd3 Bb7 9. O-O a6 10. e4 c5 11. d5',
+    ligne: '1. c4 Nf6 2. Nc3 e6 3. Nf3 d5 4. d4 c6 5. e3 Nbd7 6. Bd3 dxc4 7. Bxc4 b5 8. Bd3 Bb7 9. O-O a6 10. e4 c5 11. d5 Qc7 12. dxe6 fxe6',
     plan: 'Contre la Semi-slave, e3 et Fd3 ; si les Noirs prennent en c4 et jouent …b5 (Meran), le Fou recule en d3, puis e4 et d5 ouvrent le centre au bon moment.',
     structure: 'Pions blancs e4-d5 avancés contre pions noirs a6-b5-c5 ; centre ouvert.',
     punition: null,
@@ -171,7 +171,7 @@ export default [
   },
   {
     id: 'ang-cbd7', rep: 'anglaise', famille: 'Contre 1…Cf6', nom: '4…Cbd7 5.Fg5 Fe7', badge: 'theorie',
-    ligne: '1. c4 Nf6 2. Nc3 e6 3. Nf3 d5 4. d4 Nbd7 5. Bg5 Be7 6. e3 O-O 7. Rc1 c6 8. Bd3 dxc4 9. Bxc4 Nd5',
+    ligne: '1. c4 Nf6 2. Nc3 e6 3. Nf3 d5 4. d4 Nbd7 5. Bg5 Be7 6. e3 O-O 7. Rc1 c6 8. Bd3 dxc4 9. Bxc4 Nd5 10. Bxe7 Qxe7 11. O-O',
     plan: 'Contre 4…Cbd7, Fg5 cloue le Cavalier f6 : on retrouve la défense orthodoxe. e3, Tc1 et Fd3 ; quand les Noirs prennent en c4, le Fou reprend avec un temps.',
     structure: 'Gambit Dame orthodoxe : pions blancs d4-e3, pions noirs c6-e6.',
     punition: null,
@@ -186,7 +186,7 @@ export default [
   },
   {
     id: 'ang-semi-tarrasch', rep: 'anglaise', famille: 'Contre 1…Cf6', nom: 'Semi-Tarrasch 4…c5 5.cxd5', badge: 'theorie',
-    ligne: '1. c4 Nf6 2. Nc3 e6 3. Nf3 d5 4. d4 c5 5. cxd5 Nxd5 6. e4 Nxc3 7. bxc3 cxd4 8. cxd4 Bb4+ 9. Bd2 Bxd2+ 10. Qxd2 O-O 11. Bc4',
+    ligne: '1. c4 Nf6 2. Nc3 e6 3. Nf3 d5 4. d4 c5 5. cxd5 Nxd5 6. e4 Nxc3 7. bxc3 cxd4 8. cxd4 Bb4+ 9. Bd2 Bxd2+ 10. Qxd2 O-O 11. Bc4 b6 12. O-O Bb7',
     plan: 'Contre …c5, prendre en d5 puis e4 : les Blancs gagnent un grand centre d4-e4. Après les échanges, Fc4 et roque, puis d5 ou une attaque à l’aile roi.',
     structure: 'Centre blanc d4-e4 sans pions c ; les Noirs ont une majorité à l’aile dame.',
     punition: null,
@@ -202,7 +202,7 @@ export default [
   },
   {
     id: 'ang-dxc4', rep: 'anglaise', famille: 'Contre 1…Cf6', nom: '4…dxc4 5.e4 Fb4', badge: 'theorie',
-    ligne: '1. c4 Nf6 2. Nc3 e6 3. Nf3 d5 4. d4 dxc4 5. e4 Bb4 6. Bxc4 Nxe4 7. O-O Nxc3 8. bxc3 Be7',
+    ligne: '1. c4 Nf6 2. Nc3 e6 3. Nf3 d5 4. d4 dxc4 5. e4 Bb4 6. Bxc4 Nxe4 7. O-O Nxc3 8. bxc3 Be7 9. Ne5 O-O 10. Re1 Nc6',
     plan: 'Contre …dxc4, e4 prend tout le centre. Après …Fb4 et …Cxe4, les Blancs donnent un pion pour une grande avance de développement : roque, puis Ce5, Dg4 ou Fa3.',
     structure: 'Les Blancs ont un pion de moins mais un centre c3-d4 et des pièces actives.',
     punition: {
@@ -221,7 +221,7 @@ export default [
   },
   {
     id: 'ang-e6-fe7', rep: 'anglaise', famille: 'Contre 1…e6', nom: '3…Fe7 4.cxd5 exd5 5.Ff4', badge: 'theorie',
-    ligne: '1. c4 e6 2. Nc3 d5 3. d4 Be7 4. cxd5 exd5 5. Bf4 c6 6. e3 Bf5 7. Nge2 Nd7 8. Ng3 Bg6',
+    ligne: '1. c4 e6 2. Nc3 d5 3. d4 Be7 4. cxd5 exd5 5. Bf4 c6 6. e3 Bf5 7. Nge2 Nd7 8. Ng3 Bg6 9. Be2 Ngf6 10. h4 h5 11. a3 Nb6 12. O-O Qd7',
     plan: 'Contre …Fe7, échanger en d5 puis Ff4 : le Fou sort avant e3. Le Cavalier va en e2 puis g3 pour chasser le Fou f5, puis Fd3 pour l’échanger.',
     structure: 'Structure d’échange : pions d4 et d5, colonne c semi-ouverte pour les Blancs.',
     punition: null,
@@ -236,7 +236,7 @@ export default [
   },
   {
     id: 'ang-e6-c6', rep: 'anglaise', famille: 'Contre 1…e6', nom: '3…c6 4.e4 (gambit Marshall)', badge: 'theorie',
-    ligne: '1. c4 e6 2. Nc3 d5 3. d4 c6 4. e4 dxe4 5. Nxe4 Bb4+ 6. Bd2 Qxd4 7. Bxb4 Qxe4+ 8. Be2 Na6',
+    ligne: '1. c4 e6 2. Nc3 d5 3. d4 c6 4. e4 dxe4 5. Nxe4 Bb4+ 6. Bd2 Qxd4 7. Bxb4 Qxe4+ 8. Be2 Na6 9. Ba5 b6 10. Qd6 e5 11. Rd1 Bf5 12. Bc3 Ne7',
     plan: 'Contre …c6, 4.e4 ! : si les Noirs prennent le pion d4, les Blancs ont une grosse avance de développement et attaquent les cases noires (Fc3, Cf3, Fxg7).',
     structure: 'Pions blancs a-b-c contre la Dame noire active ; Fou blanc fort sur les cases noires.',
     punition: null,
@@ -267,7 +267,7 @@ export default [
   },
   {
     id: 'ang-e6-a6', rep: 'anglaise', famille: 'Contre 1…e6', nom: '3…a6 4.cxd5 exd5 5.Ff4', badge: 'theorie',
-    ligne: '1. c4 e6 2. Nc3 d5 3. d4 a6 4. cxd5 exd5 5. Bf4 Nf6 6. e3 Bd6 7. Bxd6 Qxd6 8. Bd3',
+    ligne: '1. c4 e6 2. Nc3 d5 3. d4 a6 4. cxd5 exd5 5. Bf4 Nf6 6. e3 Bd6 7. Bxd6 Qxd6 8. Bd3 O-O 9. Nge2 Nbd7 10. h3 Re8 11. Qc2 Nf8 12. Rb1 Ne6',
     plan: 'Contre …a6 (qui prépare …dxc4 et …b5), échanger tout de suite en d5. Puis Ff4, e3 et Fd3 : structure d’échange simple et confortable.',
     structure: 'Structure d’échange : pions d4 et d5, colonne c semi-ouverte.',
     punition: null,
@@ -282,7 +282,7 @@ export default [
   },
   {
     id: 'ang-e6-cxd5', rep: 'anglaise', famille: 'Contre 1…e6', nom: '3…Cf6 4.cxd5 Cxd5 5.e4', badge: 'theorie',
-    ligne: '1. c4 e6 2. Nc3 d5 3. d4 Nf6 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 c5 7. Nf3 cxd4 8. cxd4 Bb4+ 9. Bd2 Bxd2+ 10. Qxd2 O-O 11. Bc4',
+    ligne: '1. c4 e6 2. Nc3 d5 3. d4 Nf6 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 c5 7. Nf3 cxd4 8. cxd4 Bb4+ 9. Bd2 Bxd2+ 10. Qxd2 O-O 11. Bc4 b6 12. O-O Bb7',
     plan: 'Si les Noirs reprennent en d5 avec le Cavalier, e4 le chasse et prend le centre. On retombe dans la Semi-Tarrasch : centre d4-e4, Fc4 et roque.',
     structure: 'Centre blanc d4-e4 sans pions c ; majorité noire à l’aile dame.',
     punition: null,
@@ -297,7 +297,7 @@ export default [
   },
   {
     id: 'ang-c6', rep: 'anglaise', famille: 'Autres premiers coups noirs', nom: '1…c6 2.Cf3 d5 3.e3', badge: 'theorie',
-    ligne: '1. c4 c6 2. Nf3 d5 3. e3 Nf6 4. Nc3 e6 5. d4 Nbd7 6. Bd3 dxc4 7. Bxc4 b5 8. Bd3 Bb7 9. O-O a6 10. e4 c5 11. d5',
+    ligne: '1. c4 c6 2. Nf3 d5 3. e3 Nf6 4. Nc3 e6 5. d4 Nbd7 6. Bd3 dxc4 7. Bxc4 b5 8. Bd3 Bb7 9. O-O a6 10. e4 c5 11. d5 Qc7 12. dxe6 fxe6',
     plan: 'Contre 1…c6, Cf3 et e3 gardent la position souple. Après …Cf6 et …e6, d4 mène à la Semi-slave : même plan que contre la Meran (Fd3, roque, e4 et d5).',
     structure: 'Pions blancs avancés e4-d5 contre a6-b5-c5 ; centre ouvert.',
     punition: null,
@@ -327,7 +327,7 @@ export default [
   },
   {
     id: 'ang-e5-fb4', rep: 'anglaise', famille: 'Contre 1…e5', nom: '2…Fb4 3.Cd5', badge: 'theorie',
-    ligne: '1. c4 e5 2. Nc3 Bb4 3. Nd5 Be7 4. d4 d6 5. e4 Nf6 6. Nxe7 Qxe7',
+    ligne: '1. c4 e5 2. Nc3 Bb4 3. Nd5 Be7 4. d4 d6 5. e4 Nf6 6. Nxe7 Qxe7 7. f3 exd4 8. Qxd4 O-O 9. Ne2 Nc6 10. Qe3 Nd7 11. Nf4 f5 12. exf5 Nde5',
     plan: 'Contre 2…Fb4, Cd5 attaque le Fou et l’oblige à se décider. Après …Fe7, d4 et e4 prennent le centre, puis Cxe7 prend la paire de Fous.',
     structure: 'Centre blanc c4-d4-e4 ; les Blancs ont la paire de Fous.',
     punition: {
@@ -345,7 +345,7 @@ export default [
   },
   {
     id: 'ang-b6', rep: 'anglaise', famille: 'Autres premiers coups noirs', nom: '1…b6 2.Cc3 Fb7 3.e4', badge: 'theorie',
-    ligne: '1. c4 b6 2. Nc3 Bb7 3. e4 e6 4. d4 Bb4 5. Bd3 Nf6 6. Qe2',
+    ligne: '1. c4 b6 2. Nc3 Bb7 3. e4 e6 4. d4 Bb4 5. Bd3 Nf6 6. Qe2 d6 7. Nf3 Nbd7 8. O-O Bxc3 9. bxc3 O-O',
     plan: 'Contre 1…b6, e4 et d4 prennent tout le centre. Fd3 et De2 défendent e4 contre le Fou b7 et le Cavalier f6.',
     structure: 'Grand centre blanc c4-d4-e4 contre le fianchetto noir …Fb7.',
     punition: {
@@ -393,7 +393,7 @@ export default [
   },
   {
     id: 'ang-f5', rep: 'anglaise', famille: 'Autres premiers coups noirs', nom: '1…f5 2.Cc3 Cf6 3.g3', badge: 'theorie',
-    ligne: '1. c4 f5 2. Nc3 Nf6 3. g3 g6 4. Bg2 Bg7 5. d3 O-O 6. e4',
+    ligne: '1. c4 f5 2. Nc3 Nf6 3. g3 g6 4. Bg2 Bg7 5. d3 O-O 6. e4 fxe4 7. dxe4 d6 8. Nge2 c5 9. O-O Nc6',
     plan: 'Contre 1…f5 (schéma hollandais), développer avec Cc3, g3 et Fg2, puis d3 et e4 pour attaquer le pion f5 et ouvrir la grande diagonale.',
     structure: 'Pions blancs c4-d3-e4 contre f5 noir ; deux Fous en fianchetto.',
     punition: null,

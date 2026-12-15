@@ -23,7 +23,7 @@ export default [
   },
   {
     id: 'ben-fianchetto', rep: 'benoni', famille: 'Benoni moderne', nom: '6.Cf3 g6 7.g3 (fianchetto)', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. Nf3 g6 7. g3 Bg7 8. Bg2 O-O 9. O-O Re8',
+    ligne: '1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. Nf3 g6 7. g3 Bg7 8. Bg2 O-O 9. O-O Re8 10. Nd2 Nbd7',
     plan: 'Contre le fianchetto blanc, même développement ; …Ce4 (si possible) échange un Cavalier, puis …Cbd7, …a6 et …b5 à l’aile dame.',
     structure: 'Pion d5 blanc soutenu par le Fou g2 ; jeu noir à l’aile dame.',
     punition: null,
@@ -55,7 +55,7 @@ export default [
   },
   {
     id: 'ben-cf3', rep: 'benoni', famille: 'Déviations', nom: '3.Cf3 cxd4 4.Cxd4 e6', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 c5 3. Nf3 cxd4 4. Nxd4 e6 5. Nc3 Bb4',
+    ligne: '1. d4 Nf6 2. c4 c5 3. Nf3 cxd4 4. Nxd4 e6 5. Nc3 Bb4 6. g3 O-O 7. Bg2 d5 8. cxd5 Nxd5 9. Qb3 Qb6 10. Nc2 Bxc3+ 11. bxc3 Qxb3 12. axb3 Nxc3',
     plan: 'Si les Blancs n’avancent pas d5, échanger en d4 puis …e6 et …Fb4 : on obtient une position d’Anglaise symétrique, avec le clouage du Cavalier c3.',
     structure: 'Centre ouvert, pions noirs d7/e6 souples.',
     punition: null,
@@ -87,7 +87,7 @@ export default [
   },
   {
     id: 'benko-refuse', rep: 'benoni', famille: 'Gambit Benko', nom: '4.cxb5 a6 5.e3 (pion rendu)', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 c5 3. d5 b5 4. cxb5 a6 5. e3 g6 6. Nc3 Bg7 7. a4 O-O',
+    ligne: '1. d4 Nf6 2. c4 c5 3. d5 b5 4. cxb5 a6 5. e3 g6 6. Nc3 Bg7 7. a4 O-O 8. e4 d6 9. Nf3 e6 10. dxe6 Bxe6 11. Be3 Qa5 12. Ng5 Bd7',
     plan: 'Si les Blancs ne prennent pas en a6, fianchetto et roque, puis …axb5 et …Fa6 : les Noirs récupèrent le pion ou gardent l’initiative à l’aile dame.',
     structure: 'Pion blanc avancé en b5 ; Fou g7 actif sur la grande diagonale.',
     punition: null,
@@ -103,7 +103,7 @@ export default [
   },
   {
     id: 'benko-5b6', rep: 'benoni', famille: 'Gambit Benko', nom: '4.cxb5 a6 5.b6', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 c5 3. d5 b5 4. cxb5 a6 5. b6 e6 6. Nc3 Nxd5 7. Nxd5 exd5 8. Qxd5 Nc6',
+    ligne: '1. d4 Nf6 2. c4 c5 3. d5 b5 4. cxb5 a6 5. b6 e6 6. Nc3 Nxd5 7. Nxd5 exd5 8. Qxd5 Nc6 9. Nf3 Rb8 10. e4 Be7 11. Bc4 O-O 12. Qh5 d6',
     plan: 'Les Blancs rendent le pion en b6 pour garder la colonne a fermée. …e6 attaque le pion d5 ; après les échanges en d5, …Cc6 se développe et la Dame d8 vise déjà le pion b6, que les Noirs reprendront.',
     structure: 'Centre ouvert, pion blanc b6 très avancé et loin de ses pièces : une cible.',
     punition: {
@@ -122,7 +122,7 @@ export default [
   },
   {
     id: 'benko-cd2', rep: 'benoni', famille: 'Gambit Benko', nom: '4.Cd2 bxc4 5.e4', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 c5 3. d5 b5 4. Nd2 bxc4 5. e4 d6 6. Bxc4 g6 7. Ngf3 Bg7 8. O-O O-O',
+    ligne: '1. d4 Nf6 2. c4 c5 3. d5 b5 4. Nd2 bxc4 5. e4 d6 6. Bxc4 g6 7. Ngf3 Bg7 8. O-O O-O 9. Rb1 Re8 10. b3 Nbd7',
     plan: 'Le Cavalier d2 se prépare à reprendre en c4. Les Noirs prennent quand même, puis jouent le Benoni avec fianchetto : …d6, …g6, …Fg7 et roque ; la colonne b est déjà semi-ouverte pour la Tour.',
     structure: 'Pions blancs d5/e4 contre c5/d6, Fou g7 sur la grande diagonale, colonne b semi-ouverte.',
     punition: null,
@@ -138,7 +138,7 @@ export default [
   },
   {
     id: 'benko-cf3', rep: 'benoni', famille: 'Gambit Benko', nom: '4.Cf3 bxc4 5.Cc3', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 c5 3. d5 b5 4. Nf3 bxc4 5. Nc3 d6 6. e4 g6 7. Bxc4 Bg7 8. O-O O-O',
+    ligne: '1. d4 Nf6 2. c4 c5 3. d5 b5 4. Nf3 bxc4 5. Nc3 d6 6. e4 g6 7. Bxc4 Bg7 8. O-O O-O 9. h3 Ba6',
     plan: 'Contre 4.Cf3, prendre en c4 : les Blancs récupèrent le pion avec Fxc4, mais les Noirs obtiennent un Benoni avec la colonne b ouverte : …d6, …g6, …Fg7 et roque, puis …Cbd7 et …Tb8.',
     structure: 'Pions blancs d5/e4 contre c5/d6 ; plus de pion b noir, colonne b semi-ouverte.',
     punition: null,
@@ -154,7 +154,7 @@ export default [
   },
   {
     id: 'benko-a4', rep: 'benoni', famille: 'Gambit Benko', nom: '4.a4 b4', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 c5 3. d5 b5 4. a4 b4 5. Nf3 d6 6. Nbd2 g6 7. e4 Bg7',
+    ligne: '1. d4 Nf6 2. c4 c5 3. d5 b5 4. a4 b4 5. Nf3 d6 6. Nbd2 g6 7. e4 Bg7 8. a5 O-O 9. Bd3 e6 10. O-O Re8 11. h3 Nbd7',
     plan: 'Contre a4, …b4 garde le pion et gagne de l’espace à l’aile dame. Ensuite Benoni classique : …d6, …g6, …Fg7 ; la rupture …e6 ou …a5 et …Ca6 viendront plus tard.',
     structure: 'Chaîne noire b4/c5/d6 contre d5/e4 : jeu fermé.',
     punition: null,
@@ -186,7 +186,7 @@ export default [
   },
   {
     id: 'ben-h3', rep: 'benoni', famille: 'Benoni moderne', nom: '6.Cf3 g6 7.h3 Fg7 8.e4 O-O 9.Fd3 b5', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. Nf3 g6 7. h3 Bg7 8. e4 O-O 9. Bd3 b5 10. Nxb5 Re8 11. O-O Nxe4',
+    ligne: '1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. Nf3 g6 7. h3 Bg7 8. e4 O-O 9. Bd3 b5 10. Nxb5 Re8 11. O-O Nxe4 12. Re1 a6',
     plan: 'h3 empêche …Fg4, mais il prend un temps : …b5 ! frappe tout de suite. Après Cxb5, …Te8 attaque le pion e4 et …Cxe4 le reprend : les Noirs récupèrent le pion avec un jeu actif.',
     structure: 'Centre ouvert sur la colonne e ; Fou g7 actif.',
     punition: {
@@ -221,7 +221,7 @@ export default [
   },
   {
     id: 'ben-2cf3', rep: 'benoni', famille: 'Déviations', nom: '2.Cf3 c5 3.d5 b5 4.Fg5', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. Nf3 c5 3. d5 b5 4. Bg5 Bb7 5. Bxf6 exf6 6. e4 a6',
+    ligne: '1. d4 Nf6 2. Nf3 c5 3. d5 b5 4. Bg5 Bb7 5. Bxf6 exf6 6. e4 a6 7. Be2 g6 8. a4 Bg7 9. axb5 f5 10. exf5 Bxb2 11. Ra2 Bg7 12. O-O O-O',
     plan: 'Sans c4, …b5 gagne de l’espace et le Fou b7 attaque d5. Après Fxf6 exf6, les Noirs ont la paire de Fous ; …a6 soutient le pion b5.',
     structure: 'Pions noirs doublés f6/f7 mais paire de Fous ; pion blanc d5 attaqué.',
     punition: null,
@@ -237,7 +237,7 @@ export default [
   },
   {
     id: 'ben-fg5-ce4', rep: 'benoni', famille: 'Déviations', nom: '2.Fg5 c5 3.d5 Ce4', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. Bg5 c5 3. d5 Ne4 4. Bf4 Qb6 5. Qc1 g5 6. Bg3 Bg7',
+    ligne: '1. d4 Nf6 2. Bg5 c5 3. d5 Ne4 4. Bf4 Qb6 5. Qc1 g5 6. Bg3 Bg7 7. c3 Qh6 8. Nh3 d6 9. Na3 Qf6 10. f3 Nxc3 11. e4 Bxh3 12. e5 dxe5',
     plan: 'Contre le Trompowsky, …c5 puis …Ce4 chasse le Fou. …Db6 vise b2 et oblige la Dame à le défendre ; …g5 et …Fg7 gagnent de l’espace et activent le Fou sur la grande diagonale.',
     structure: 'Pion blanc d5 avancé, Cavalier noir actif en e4.',
     punition: {
@@ -256,7 +256,7 @@ export default [
   },
   {
     id: 'ben-fxf6', rep: 'benoni', famille: 'Déviations', nom: '2.Fg5 c5 3.Fxf6 gxf6', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. Bg5 c5 3. Bxf6 gxf6 4. d5 Qb6 5. Qc1 f5 6. c3 Bg7',
+    ligne: '1. d4 Nf6 2. Bg5 c5 3. Bxf6 gxf6 4. d5 Qb6 5. Qc1 f5 6. c3 Bg7 7. e3 Qh6 8. Ne2 d6 9. Ng3 Rg8 10. Qc2 f4 11. Qa4+ Nd7 12. exf4 Kf8',
     plan: 'Après Fxf6, les Noirs ont la paire de Fous ; reprendre avec le pion g ouvre la colonne g. …Db6 vise b2, puis …f5 contrôle e4 et …Fg7 ouvre la grande diagonale.',
     structure: 'Pions noirs f5/f7 doublés mais paire de Fous et colonne g ouverte.',
     punition: null,
@@ -272,7 +272,7 @@ export default [
   },
   {
     id: 'ben-ff4-dc1', rep: 'benoni', famille: 'Déviations', nom: '2.Ff4 c5 3.e3 Db6 4.Dc1 cxd4', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. Bf4 c5 3. e3 Qb6 4. Qc1 cxd4 5. exd4 Nc6 6. c3 d5 7. Nf3 Bf5',
+    ligne: '1. d4 Nf6 2. Bf4 c5 3. e3 Qb6 4. Qc1 cxd4 5. exd4 Nc6 6. c3 d5 7. Nf3 Bf5 8. Be2 e6 9. O-O h6 10. a4 g5 11. Be5 Be7 12. h3 Rc8',
     plan: 'Contre le Londres sans c4, …c5 puis …Db6 vise b2 : la Dame blanche doit le défendre. Ensuite …cxd4 exd4, puis …Cc6, …d5 et …Ff5 : les Noirs sortent leur Fou avant de jouer …e6.',
     structure: 'Structure d’échange : pions blancs c3/d4 sans pion e contre le pion d5 noir, colonne e semi-ouverte pour les Blancs.',
     punition: null,
@@ -288,7 +288,7 @@ export default [
   },
   {
     id: 'ben-ff4-cc3', rep: 'benoni', famille: 'Déviations', nom: '2.Ff4 c5 3.e3 Db6 4.Cc3', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. Bf4 c5 3. e3 Qb6 4. Nc3 cxd4 5. exd4 e6 6. Nf3 Be7 7. Bd3 O-O',
+    ligne: '1. d4 Nf6 2. Bf4 c5 3. e3 Qb6 4. Nc3 cxd4 5. exd4 e6 6. Nf3 Be7 7. Bd3 O-O 8. O-O d5 9. Nb5 Ne8 10. Re1 Nc6',
     plan: 'Contre 4.Cc3, ne pas prendre en b2 tout de suite : …cxd4 puis …e6 ouvre la diagonale du Fou f8. Après …Fe7 et roque, la Dame b6 garde un œil sur b2 et d4.',
     structure: 'Pion blanc d4 sans pion e : colonne c semi-ouverte pour les Noirs, colonne e pour les Blancs.',
     punition: {

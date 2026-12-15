@@ -3,6 +3,7 @@
 // atteints, plan de la fiche, et Stockfish (profondeur 16) : meilleur coup avant le coup, écart.
 // Un coup partagé par plusieurs fiches (même position, même coup) n'apparaît qu'une fois.
 //   node scripts/pourquoi-faits.mjs ck > faits.json
+//   node scripts/pourquoi-faits.mjs ck --manquants > faits.json   (seulement les coups sans explication)
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,6 +33,12 @@ for (const e of fiches) {
     if (!x.plan) x.plan = e.plan;
     c.move(san);
   });
+}
+if (process.argv.includes('--manquants')) {
+  const f = join(root, `site/data/pourquoi/${rep}.json`);
+  let deja = {};
+  try { deja = JSON.parse(readFileSync(f, 'utf8')); } catch { /* aucun fichier */ }
+  for (const k of [...coups.keys()]) if (deja[k]) coups.delete(k);
 }
 const eng = await new NodeEngine().init();
 for (const x of coups.values()) {

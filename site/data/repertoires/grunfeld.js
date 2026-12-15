@@ -7,7 +7,7 @@
 export default [
   {
     id: 'grun-echange', rep: 'grunfeld', famille: 'Variante d’échange', nom: '4.cxd5 Cxd5 5.e4 Cxc3 6.bxc3 Fg7 7.Cf3 c5 8.Tb1', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Nf3 c5 8. Rb1 O-O 9. Be2 cxd4 10. cxd4 Qa5+ 11. Bd2 Qxa2 12. O-O',
+    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Nf3 c5 8. Rb1 O-O 9. Be2 cxd4 10. cxd4 Qa5+ 11. Bd2 Qxa2 12. O-O b6',
     plan: 'Le grand centre blanc (c3/d4/e4) est une cible : Fou g7, …c5 et …Cc6 attaquent d4. Contre Tb1, prendre le pion a2 avec la Dame est la ligne principale : les Blancs ont de l’activité en échange.',
     structure: 'Centre blanc d4/e4 contre Fou g7 ; pion a noir passé une fois a2 pris.',
     punition: null,
@@ -42,7 +42,7 @@ export default [
   },
   {
     id: 'grun-russe', rep: 'grunfeld', famille: 'Système russe', nom: '4.Cf3 Fg7 5.Db3 dxc4 6.Dxc4 O-O 7.e4 a6', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 5. Qb3 dxc4 6. Qxc4 O-O 7. e4 a6 8. Be2 b5 9. Qb3 c5',
+    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 5. Qb3 dxc4 6. Qxc4 O-O 7. e4 a6 8. Be2 b5 9. Qb3 c5 10. dxc5 Bb7 11. e5 Nfd7 12. Be3 Nxe5 13. Nxe5 Bxe5',
     plan: 'Prendre en c4 puis laisser la Dame blanche s’installer : …a6 et …b5 la chassent avec gain de temps, puis …c5 attaque le centre (variante hongroise).',
     structure: 'Grand centre blanc d4/e4 ; aile dame noire avancée (a6/b5) et Fou g7 sur la grande diagonale.',
     punition: null,
@@ -112,7 +112,7 @@ export default [
   },
   {
     id: 'grun-f3', rep: 'grunfeld', famille: 'Déviations', nom: '3.f3 d5 4.cxd5 Cxd5 5.e4 Cb6', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. f3 d5 4. cxd5 Nxd5 5. e4 Nb6 6. Nc3 Bg7 7. Be3 O-O 8. Qd2 Nc6',
+    ligne: '1. d4 Nf6 2. c4 g6 3. f3 d5 4. cxd5 Nxd5 5. e4 Nb6 6. Nc3 Bg7 7. Be3 O-O 8. Qd2 Nc6 9. Rd1 e5 10. d5 Nd4 11. Nb5 f5 12. Nxd4 exd4 13. Bxd4 Bxd4',
     plan: 'Contre 3.f3 (qui empêche …Ce4), jouer quand même …d5 : après le grand centre, le Cavalier va en b6, puis …Fg7, roque et …Cc6 ; la rupture …e5 ou …f5 attaque le centre.',
     structure: 'Centre blanc d4/e4/f3, Cavalier noir c6 qui vise d4, Cavalier b6 qui vise c4.',
     punition: null,
@@ -128,7 +128,7 @@ export default [
   },
   {
     id: 'grun-g3', rep: 'grunfeld', famille: 'Déviations', nom: '3.g3 Fg7 4.Fg2 d5 (fianchetto)', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. g3 Bg7 4. Bg2 d5 5. cxd5 Nxd5 6. Nf3 O-O 7. O-O Nb6',
+    ligne: '1. d4 Nf6 2. c4 g6 3. g3 Bg7 4. Bg2 d5 5. cxd5 Nxd5 6. Nf3 O-O 7. O-O Nb6 8. Nc3 Nc6',
     plan: 'Contre le fianchetto blanc, …d5 quand même : après l’échange, le Cavalier recule en b6 et les Noirs préparent …Cc6 et …e5 ou …c5.',
     structure: 'Fous en fianchetto des deux côtés ; bataille pour d4 et la grande diagonale.',
     punition: null,
@@ -182,7 +182,7 @@ export default [
   },
   {
     id: 'grun-fe2', rep: 'grunfeld', famille: 'Variante d’échange', nom: '7.Cf3 c5 8.Fe2 Cc6 9.d5', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Nf3 c5 8. Be2 Nc6 9. d5 Bxc3+ 10. Bd2 Bxa1 11. Qxa1 Nd4',
+    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Nf3 c5 8. Be2 Nc6 9. d5 Bxc3+ 10. Bd2 Bxa1 11. Qxa1 Nd4 12. Nxd4 cxd4 13. Qxd4',
     plan: 'Contre Fe2, …Cc6 attaque d4. Si d5, …Fxc3+ et …Fxa1 gagnent la qualité ; …Cd4 bloque ensuite le centre. Attention : sans le Fou g7, les cases noires autour du roi noir sont faibles.',
     structure: 'Qualité de plus pour les Noirs, Cavalier bloqueur en d4.',
     punition: null,
@@ -198,7 +198,7 @@ export default [
   },
   {
     id: 'grun-cf3-fg5', rep: 'grunfeld', famille: 'Déviations', nom: '4.Cf3 Fg7 5.Fg5 Ce4', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 5. Bg5 Ne4 6. cxd5 Nxg5 7. Nxg5 e6 8. Nf3 exd5',
+    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 5. Bg5 Ne4 6. cxd5 Nxg5 7. Nxg5 e6 8. Nf3 exd5 9. e3 c6 10. h3 O-O 11. Bd3 Re8 12. O-O Bf8',
     plan: 'Contre Fg5, …Ce4 attaque le Fou et le Cavalier c3. Après cxd5 Cxg5 Cxg5, …e6 attaque le pion d5 et ouvre la diagonale de la Dame vers le Cavalier g5 ; les Noirs récupèrent le pion : les Noirs ont la paire de Fous.',
     structure: 'Pion noir d5 contre d4 ; paire de Fous noire.',
     punition: {
@@ -217,7 +217,7 @@ export default [
   },
   {
     id: 'grun-cf3-fd2', rep: 'grunfeld', famille: 'Variante d’échange', nom: '4.Cf3 Fg7 5.cxd5 Cxd5 6.Fd2', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 5. cxd5 Nxd5 6. Bd2 O-O 7. e4 Nb6 8. Be2 Bg4',
+    ligne: '1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 5. cxd5 Nxd5 6. Bd2 O-O 7. e4 Nb6 8. Be2 Bg4 9. e5 c5 10. dxc5 N6d7 11. Be3 Nc6 12. O-O',
     plan: 'Fd2 permet de reprendre en c3 avec le Fou. Les Noirs roquent, …Cb6 recule devant e4, puis …Fg4 attaque le Cavalier f3, défenseur de d4, que le Fou g7 vise déjà.',
     structure: 'Centre blanc d4/e4 sans pion c ; pression noire sur d4.',
     punition: null,

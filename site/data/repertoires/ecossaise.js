@@ -6,7 +6,7 @@
 export default [
   {
     id: 'eco-fc5', rep: 'ecossaise', famille: 'Écossaise 4.Cxd4', nom: '4…Fc5 5.Fe3 Df6', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Be3 Qf6 6. c3 Nge7 7. Bc4 Ne5 8. Be2 Qg6 9. O-O',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Be3 Qf6 6. c3 Nge7 7. Bc4 Ne5 8. Be2 Qg6 9. O-O d6 10. f3 O-O',
     plan: 'Protéger le Cavalier d4 (Fe3, c3), développer vite le Fou f1 et roquer. Ensuite f4 ou Cd2 pour chasser les pièces noires du centre.',
     structure: 'Centre ouvert, pion e4 blanc contre pièces noires actives ; avance d’espace blanche.',
     punition: null,
@@ -22,7 +22,7 @@ export default [
   },
   {
     id: 'eco-cf6', rep: 'ecossaise', famille: 'Écossaise 4.Cxd4', nom: '4…Cf6 5.Cxc6 (Mieses)', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nf6 5. Nxc6 bxc6 6. e5 Qe7 7. Qe2 Nd5 8. c4 Ba6',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nf6 5. Nxc6 bxc6 6. e5 Qe7 7. Qe2 Nd5 8. c4 Ba6 9. Nd2 O-O-O 10. a3 f6 11. Qe4 Nb6 12. Nf3 Qe6',
     plan: 'Échanger en c6 puis gagner de l’espace avec e5 et c4 : le Cavalier noir n’a plus de bonne case. Développer ensuite b3, Fb2 et Cd2, en gardant le pion e5.',
     structure: 'Pions noirs doublés en c, pion e5 blanc qui gêne le Cavalier et le Fou f8.',
     punition: null,
@@ -38,7 +38,7 @@ export default [
   },
   {
     id: 'eco-dh4', rep: 'ecossaise', famille: 'Écossaise 4.Cxd4', nom: '4…Dh4 (Steinitz)', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Qh4 5. Nc3 Bb4 6. Be2 Qxe4 7. Nb5 Bxc3+ 8. bxc3 Kd8 9. O-O',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Qh4 5. Nc3 Bb4 6. Be2 Qxe4 7. Nb5 Bxc3+ 8. bxc3 Kd8 9. O-O Nf6',
     plan: 'La Dame noire prend le pion e4 mais retarde son développement : les Blancs sacrifient le pion pour une grosse avance (Cb5, roque, Te1) et attaquent le roi resté au centre.',
     structure: 'Roi noir bloqué en d8, Dame noire exposée au centre ; pions c blancs doublés mais colonnes ouvertes.',
     punition: null,
@@ -54,7 +54,7 @@ export default [
   },
   {
     id: 'eco-gambit', rep: 'ecossaise', famille: 'Gambit écossais 4.Fc4', nom: 'Gambit écossais 4.Fc4 Fc5', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 Bc5 5. c3 Nf6 6. e5 d5 7. Bb5 Ne4 8. cxd4 Bb6',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 Bc5 5. c3 Nf6 6. e5 d5 7. Bb5 Ne4 8. cxd4 Bb6 9. Nc3 O-O 10. Be3 Bg4 11. h3 Bh5 12. O-O',
     plan: 'Laisser le pion d4 pour développer le Fou en c4 et viser f7 ; avec c3 et e5, les Blancs gagnent l’espace et reprennent le pion plus tard.',
     structure: 'Pion e5 blanc avancé, centre d4/e5 reconstitué après cxd4.',
     punition: null,
@@ -71,7 +71,7 @@ export default [
   },
   {
     id: 'eco-d6', rep: 'ecossaise', famille: 'Déviations', nom: '3…d6 (Philidor tardive)', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 d6 4. Bb5 Bd7 5. Nc3 exd4 6. Nxd4 Nf6 7. O-O Be7',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 d6 4. Bb5 Bd7 5. Nc3 exd4 6. Nxd4 Nf6 7. O-O Be7 8. Nf5 Bxf5 9. exf5 d5 10. Re1 O-O',
     plan: 'Contre …d6, le clouage Fb5 met la pression sur e5 ; après l’échange en d4, développement simple, roque et Te1, avec plus d’espace au centre.',
     structure: 'Centre e4 blanc contre petit centre noir d6 : avantage d’espace blanc.',
     punition: null,
@@ -87,7 +87,7 @@ export default [
   },
   {
     id: 'eco-cb3', rep: 'ecossaise', famille: 'Écossaise 4.Cxd4', nom: '4…Fc5 5.Cb3 Fb6 6.a4', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Nb3 Bb6 6. a4 a6 7. Nc3 d6 8. Nd5 Ba7',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Nb3 Bb6 6. a4 a6 7. Nc3 d6 8. Nd5 Ba7 9. Be3 Bxe3 10. Nxe3 Be6 11. Nd4 Nf6 12. g3 Nxd4 13. Qxd4',
     plan: 'Contre le Fou c5, reculer le Cavalier en b3 avec gain de temps, puis a4-a5 menace d’enfermer le Fou b6. Cc3-d5 installe un Cavalier fort au centre.',
     structure: 'Pion e4 blanc contre d6 noir ; case d5 forte pour les Blancs.',
     punition: null,
@@ -103,7 +103,7 @@ export default [
   },
   {
     id: 'eco-cxc6-fc5', rep: 'ecossaise', famille: 'Écossaise 4.Cxd4', nom: '4…Fc5 5.Cxc6 Df6 6.Dd2', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Nxc6 Qf6 6. Qd2 dxc6 7. Nc3 Be6 8. Na4 Rd8 9. Bd3 Bd4 10. O-O',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Nxc6 Qf6 6. Qd2 dxc6 7. Nc3 Be6 8. Na4 Rd8 9. Bd3 Bd4 10. O-O a6 11. Qa5 b5 12. Nc3 Bb6',
     plan: 'Échanger en c6 puis Dd2 défend f2 et b2. Cc3-a4 chasse le Fou c5, Fd3 et roque : les Blancs ont une meilleure structure (majorité à l’aile roi).',
     structure: 'Pions noirs doublés en c ; majorité blanche à l’aile roi (e4, f2, g2, h2).',
     punition: null,
@@ -202,7 +202,7 @@ export default [
   },
   {
     id: 'eco-df6', rep: 'ecossaise', famille: 'Écossaise 4.Cxd4', nom: '4…Df6 5.Cb5', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Qf6 5. Nb5 Bc5 6. Qe2 Kd8 7. N1c3 Nge7 8. Na4',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Qf6 5. Nb5 Bc5 6. Qe2 Kd8 7. N1c3 Nge7 8. Na4 Bb4+ 9. c3 Ba5 10. Na3 d6 11. Be3 Bd7 12. O-O-O',
     plan: 'Contre 4…Df6 (qui attaque d4), Cb5 menace Cxc7+. Après …Fc5, De2 défend f2 ; le roi noir doit bouger, puis Ca4 chasse le Fou c5.',
     structure: 'Roi noir privé du roque en d8 ; Cavaliers blancs actifs en b5 et a4.',
     punition: null,
@@ -218,7 +218,7 @@ export default [
   },
   {
     id: 'eco-cxe4', rep: 'ecossaise', famille: 'Écossaise 4.Cxd4', nom: 'Quatre Cavaliers 5…Cxe4 ?!', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Nxe4 6. Nxe4 Qe7 7. f3 d5 8. Bb5 dxe4 9. Nxc6 bxc6 10. Bxc6+ Bd7 11. Bxa8',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Nxe4 6. Nxe4 Qe7 7. f3 d5 8. Bb5 dxe4 9. Nxc6 bxc6 10. Bxc6+ Bd7 11. Bxa8 exf3+ 12. Kf1 Qe6',
     plan: 'Contre 5…Cxe4 (le Cavalier prend e4 en comptant sur …De7), reprendre puis f3 défend le Cavalier. Après …d5, Fb5 ! cloue le Cavalier c6 : les Blancs gagnent du matériel.',
     structure: 'Les Blancs ont gagné la Tour a8 : gros avantage matériel ; roi noir au centre.',
     punition: null,
@@ -234,7 +234,7 @@ export default [
   },
   {
     id: 'eco-dxc6', rep: 'ecossaise', famille: 'Écossaise 4.Cxd4', nom: '4…Cf6 5.Cxc6 dxc6', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nf6 5. Nxc6 dxc6 6. Qxd8+ Kxd8 7. Nc3 Bd6 8. Bg5',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nf6 5. Nxc6 dxc6 6. Qxd8+ Kxd8 7. Nc3 Bd6 8. Bg5 h6 9. Be3 Re8 10. f3 Nd5 11. Bd2 Nxc3 12. Bxc3 f6',
     plan: 'Si les Noirs reprennent avec le pion d, échanger les Dames : le roi noir perd le roque. Cc3 et Fg5 développent avec gain de temps ; finale agréable.',
     structure: 'Finale sans Dames ; majorité blanche à l’aile roi, roi noir en d8.',
     punition: {
@@ -288,7 +288,7 @@ export default [
   },
   {
     id: 'eco-gambit-cf6', rep: 'ecossaise', famille: 'Gambit écossais 4.Fc4', nom: 'Gambit 4.Fc4 Cf6 5.O-O', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 Nf6 5. O-O Nxe4 6. Re1 d5 7. Bxd5 Qxd5 8. Nc3 Qa5 9. Nxe4 Be6',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 Nf6 5. O-O Nxe4 6. Re1 d5 7. Bxd5 Qxd5 8. Nc3 Qa5 9. Nxe4 Be6 10. Neg5 O-O-O',
     plan: 'Contre 4…Cf6, roquer en laissant e4 : après …Cxe4, Te1 cloue le Cavalier ; Fxd5 et Cc3 récupèrent le matériel avec une grande avance de développement.',
     structure: 'Jeu ouvert : Dame noire en a5, roi noir encore au centre.',
     punition: null,
@@ -305,7 +305,7 @@ export default [
   },
   {
     id: 'eco-petrov', rep: 'ecossaise', famille: 'Sans 2…Cc6', nom: 'Défense Petrov 2…Cf6 3.Cxe5', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. d4 d5 6. Bd3 Nc6 7. O-O Be7',
+    ligne: '1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. d4 d5 6. Bd3 Nc6 7. O-O Be7 8. c4 Nb4 9. cxd5 Nxd3 10. Qxd3 Qxd5 11. Re1 Bf5 12. Nc3 Nxc3 13. Qxc3',
     plan: 'Contre la Petrov, prendre en e5 : les Noirs doivent d’abord chasser le Cavalier avec …d6 avant de reprendre e4. Ensuite d4, Fd3, O-O et Te1 contre le Cavalier e4, avec un petit avantage d’espace.',
     structure: 'Structure symétrique ; Cavalier noir avancé en e4, souvent chassé par Te1 ou c4.',
     punition: {
@@ -325,7 +325,7 @@ export default [
   },
   {
     id: 'eco-philidor', rep: 'ecossaise', famille: 'Sans 2…Cc6', nom: 'Défense Philidor 2…d6 3.d4', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. Bc4 O-O 7. O-O',
+    ligne: '1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. Bc4 O-O 7. O-O Nxe4 8. Nxe4 d5 9. Bd3 dxe4 10. Bxe4 Nd7',
     plan: 'Contre la Philidor, 3.d4 prend tout de suite le centre. Après …exd4, reprendre avec le Cavalier : développement rapide (Cc3, Fc4, O-O) et plus d’espace.',
     structure: 'Les Blancs ont le pion e4 contre le pion d6 : plus d’espace au centre.',
     punition: {

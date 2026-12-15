@@ -6,7 +6,7 @@
 export default [
   {
     id: 'cl-c5-db6', rep: 'contre-londres', famille: 'Londres 2.Ff4 c5', nom: '2…c5 3.e3 Cc6 4.c3 Db6', badge: 'theorie',
-    ligne: '1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. c3 Qb6 5. Qb3 c4 6. Qc2 e5 7. dxe5 Bf5 8. Qc1 f6',
+    ligne: '1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. c3 Qb6 5. Qb3 c4 6. Qc2 e5 7. dxe5 Bf5 8. Qc1 f6 9. Nf3 g5 10. Bg3 h5 11. h4 g4 12. Nd4 Bg6',
     plan: 'Frapper d4 tout de suite (…c5, …Cc6) et viser b2, la faiblesse laissée par le Fou parti en f4 (…Db6). Si les Blancs proposent l’échange des Dames en b3, …c4 gagne de l’espace et chasse la Dame. Quand elle est en c2, pas …Ff5 tout de suite (Dxf5) : …e5 ! d’abord, puis …Ff5 et …f6.',
     structure: 'Avance noire à l’aile dame (…c4), Fou f5 actif ; les Blancs ont un pion e3 solide mais passif.',
     punition: null,
@@ -22,7 +22,7 @@ export default [
   },
   {
     id: 'cl-classique', rep: 'contre-londres', famille: 'Londres 2.Ff4 Cf6', nom: '2…Cf6 3.e3 e6 4.Cf3 c5', badge: 'theorie',
-    ligne: '1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 c5 5. c3 Nc6 6. Nbd2 Bd6 7. Bg3 O-O 8. Bd3 b6',
+    ligne: '1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 c5 5. c3 Nc6 6. Nbd2 Bd6 7. Bg3 O-O 8. Bd3 b6 9. e4 Be7 10. e5 Nh5 11. Ng5 Bxg5 12. Qxh5 g6',
     plan: 'Structure solide, puis …Fd6 pour échanger le Fou du Londres, son meilleur. Ensuite …b6 et …Fb7 ou …Fa6 pour échanger le Fou d3 blanc, et …Ce4 au bon moment.',
     structure: 'Centre d4/d5 fermé ; les Noirs échangent les Fous actifs blancs et gardent un jeu égal.',
     punition: null,
@@ -38,7 +38,7 @@ export default [
   },
   {
     id: 'cl-ff5', rep: 'contre-londres', famille: 'Londres 2.Ff4 Ff5', nom: '2…Ff5 (symétrique) 3.e3 e6 4.c4', badge: 'theorie',
-    ligne: '1. d4 d5 2. Bf4 Bf5 3. e3 e6 4. c4 Bb4+ 5. Nc3 Nf6 6. Qb3 Nc6',
+    ligne: '1. d4 d5 2. Bf4 Bf5 3. e3 e6 4. c4 Bb4+ 5. Nc3 Nf6 6. Qb3 Nc6 7. c5 O-O 8. Nf3 Ne4 9. Bb5 g5 10. Bg3 h5 11. Bxc6 Bxc3+ 12. bxc3 bxc6',
     plan: 'Sortir son Fou c8 avant …e6, comme les Blancs. Contre c4, l’échec …Fb4+ cloue le Cavalier ; si Db3, le développement …Cc6 et …O-O suffit, b7 étant souvent empoisonné.',
     structure: 'Structure symétrique ; les deux Fous de cases blanches sont actifs.',
     punition: null,
@@ -73,7 +73,7 @@ export default [
   },
   {
     id: 'cl-dxc5', rep: 'contre-londres', famille: 'Londres 2.Ff4 c5', nom: '2…c5 3.dxc5 Cc6', badge: 'theorie',
-    ligne: '1. d4 d5 2. Bf4 c5 3. dxc5 Nc6 4. Nf3 e6 5. e3 Bxc5',
+    ligne: '1. d4 d5 2. Bf4 c5 3. dxc5 Nc6 4. Nf3 e6 5. e3 Bxc5 6. c4 Nf6 7. Nc3 O-O 8. Be2 dxc4 9. Bxc4 Qxd1+ 10. Rxd1 Bb4 11. O-O',
     plan: 'Si les Blancs prennent en c5, ne pas se précipiter : …Cc6 et …e6, puis le Fou f8 reprend en c5 en se développant. Les Noirs ont le centre (d5) et un jeu facile.',
     structure: 'Pion d5 noir central, Fou c5 actif ; les Blancs n’ont plus de pion d.',
     punition: null,
@@ -89,7 +89,7 @@ export default [
   },
   {
     id: 'cl-fg4', rep: 'contre-londres', famille: 'Londres 2.Ff4 c5', nom: '2…c5 3.e3 Cc6 4.Cf3 Fg4', badge: 'theorie',
-    ligne: '1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. Nf3 Bg4 5. Be2 e6 6. c3 Qb6 7. Qb3 c4 8. Qxb6 axb6',
+    ligne: '1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. Nf3 Bg4 5. Be2 e6 6. c3 Qb6 7. Qb3 c4 8. Qxb6 axb6 9. a4 Nf6 10. O-O b5 11. b3 Be7 12. Na3 Bxa3 13. Rxa3',
     plan: 'Le Fou c8 sort en g4 avant …e6 (il n’est pas enfermé), puis …Db6 attaque b2. Si les Dames s’échangent en b6, la colonne a s’ouvre pour la Tour noire et …b5-b4 suit.',
     structure: 'Pions noirs doublés en b mais colonne a ouverte ; …c4 gagne de l’espace à l’aile dame.',
     punition: null,
@@ -105,7 +105,7 @@ export default [
   },
   {
     id: 'cl-cd2', rep: 'contre-londres', famille: 'Londres 2.Ff4 Cf6', nom: '2…Cf6 3.e3 c5 4.c3 Cc6 5.Cd2', badge: 'theorie',
-    ligne: '1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Nd2 e6 6. Ngf3 Bd6 7. Bg3 O-O 8. Bd3 b6',
+    ligne: '1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Nd2 e6 6. Ngf3 Bd6 7. Bg3 O-O 8. Bd3 b6 9. e4 Be7 10. e5 Nh5 11. Ng5 Bxg5 12. Qxh5 g6',
     plan: 'Contre le Londres classique avec Cd2, opposer le Fou d6 au Fou f4 ; après Fg3, roque puis …b6 et …Fb7 : le Fou c8 trouve une bonne diagonale.',
     structure: 'Structure symétrique au centre ; les Noirs visent e4 avec …Ce4 et …f5 plus tard.',
     punition: null,
@@ -137,7 +137,7 @@ export default [
   },
   {
     id: 'cl-cbd2', rep: 'contre-londres', famille: 'Londres 2.Ff4 Cf6', nom: '4.Cf3 c5 5.Cbd2 Cc6', badge: 'theorie',
-    ligne: '1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 c5 5. Nbd2 Nc6 6. c3 Bd6 7. Bg3 O-O 8. Bd3 b6',
+    ligne: '1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 c5 5. Nbd2 Nc6 6. c3 Bd6 7. Bg3 O-O 8. Bd3 b6 9. e4 Be7 10. e5 Nh5 11. Ng5 Bxg5 12. Qxh5 g6',
     plan: 'Contre le schéma Cbd2 / c3 / Fd3, jouer la position « Londres contre Londres » : …e6, …c5, …Cc6 et …Fd6 pour échanger le Fou f4, puis roque et …b6 avec …Fb7.',
     structure: 'Structures symétriques : pions c5-d5-e6 contre c3-d4-e3.',
     punition: null,
@@ -153,7 +153,7 @@ export default [
   },
   {
     id: 'cl-e3c5-cf3', rep: 'contre-londres', famille: 'Londres 2.Ff4 Cf6', nom: '3.e3 c5 4.Cf3 Cc6 5.c3 Db6', badge: 'theorie',
-    ligne: '1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. Nf3 Nc6 5. c3 Qb6 6. Qb3 c4 7. Qc2 Bf5 8. Qc1 e6',
+    ligne: '1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. Nf3 Nc6 5. c3 Qb6 6. Qb3 c4 7. Qc2 Bf5 8. Qc1 e6 9. Nbd2 Nh5 10. Nh4 Nxf4 11. Nxf5 Nd3+ 12. Bxd3 cxd3',
     plan: 'Contre le Londres, …c5 et …Cc6 attaquent d4, puis …Db6 vise b2, que le Fou f4 ne défend plus. Si la Dame vient en b3, …c4 la chasse et …Ff5 la poursuit ; puis …e6.',
     structure: 'Pion noir avancé en c4 ; Fou noir actif en f5 ; pression sur b2.',
     punition: {
@@ -172,7 +172,7 @@ export default [
   },
   {
     id: 'cl-cbd2-db6', rep: 'contre-londres', famille: 'Londres 2.Ff4 Cf6', nom: '4.Cf3 Cc6 5.Cbd2 Db6 6.Tb1', badge: 'theorie',
-    ligne: '1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. Nf3 Nc6 5. Nbd2 Qb6 6. Rb1 cxd4 7. exd4 Bf5 8. Bd3 Bxd3 9. cxd3 e6',
+    ligne: '1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. Nf3 Nc6 5. Nbd2 Qb6 6. Rb1 cxd4 7. exd4 Bf5 8. Bd3 Bxd3 9. cxd3 e6 10. Qa4 Qb4 11. Qb3 a5 12. a3 Qxb3 13. Nxb3',
     plan: 'Contre 5.Cbd2, …Db6 attaque b2 et oblige Tb1. Puis …cxd4 et …Ff5 : le Fou vise la Tour b1, cachée derrière le pion c2 ; après l’échange des Fous, …e6 et développement.',
     structure: 'Pions blancs doublés d3-d4 après les échanges ; colonne c ouverte.',
     punition: {
@@ -192,7 +192,7 @@ export default [
   },
   {
     id: 'cl-cd2-e6', rep: 'contre-londres', famille: 'Londres 2.Ff4 Cf6', nom: '3.e3 e6 4.Cd2 c5', badge: 'theorie',
-    ligne: '1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nd2 c5 5. c3 Nc6 6. Ngf3 Bd6 7. Bg3 O-O 8. Bd3 b6',
+    ligne: '1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nd2 c5 5. c3 Nc6 6. Ngf3 Bd6 7. Bg3 O-O 8. Bd3 b6 9. e4 Be7 10. e5 Nh5 11. Ng5 Bxg5 12. Qxh5 g6',
     plan: 'Contre le schéma Cbd2 / c3 / Fd3, jouer la position « Londres contre Londres » : …e6, …c5, …Cc6 et …Fd6 pour échanger le Fou f4, puis roque et …b6 avec …Fb7.',
     structure: 'Structures symétriques : pions c5-d5-e6 contre c3-d4-e3.',
     punition: null,
@@ -208,7 +208,7 @@ export default [
   },
   {
     id: 'cl-3cf3', rep: 'contre-londres', famille: 'Londres 2.Ff4 Cf6', nom: '2…Cf6 3.Cf3 c5', badge: 'theorie',
-    ligne: '1. d4 d5 2. Bf4 Nf6 3. Nf3 c5 4. e3 Nc6 5. c3 Qb6 6. Qb3 c4 7. Qc2 Bf5 8. Qc1 e6',
+    ligne: '1. d4 d5 2. Bf4 Nf6 3. Nf3 c5 4. e3 Nc6 5. c3 Qb6 6. Qb3 c4 7. Qc2 Bf5 8. Qc1 e6 9. Nbd2 Nh5 10. Nh4 Nxf4 11. Nxf5 Nd3+ 12. Bxd3 cxd3',
     plan: 'Contre le Londres, …c5 et …Cc6 attaquent d4, puis …Db6 vise b2, que le Fou f4 ne défend plus. Si la Dame vient en b3, …c4 la chasse et …Ff5 la poursuit ; puis …e6.',
     structure: 'Pion noir avancé en c4 ; Fou noir actif en f5 ; pression sur b2.',
     punition: {
@@ -246,7 +246,7 @@ export default [
   },
   {
     id: 'cl-2cf3', rep: 'contre-londres', famille: 'Autres ordres de coups', nom: 'Par 2.Cf3 Cf6 3.Ff4 c5', badge: 'theorie',
-    ligne: '1. d4 d5 2. Nf3 Nf6 3. Bf4 c5 4. e3 Nc6 5. c3 Qb6 6. Qb3 c4 7. Qc2 Bf5 8. Qc1 e6',
+    ligne: '1. d4 d5 2. Nf3 Nf6 3. Bf4 c5 4. e3 Nc6 5. c3 Qb6 6. Qb3 c4 7. Qc2 Bf5 8. Qc1 e6 9. Nbd2 Nh5 10. Nh4 Nxf4 11. Nxf5 Nd3+ 12. Bxd3 cxd3',
     plan: 'Contre le Londres, …c5 et …Cc6 attaquent d4, puis …Db6 vise b2, que le Fou f4 ne défend plus. Si la Dame vient en b3, …c4 la chasse et …Ff5 la poursuit ; puis …e6.',
     structure: 'Pion noir avancé en c4 ; Fou noir actif en f5 ; pression sur b2.',
     punition: {
@@ -265,7 +265,7 @@ export default [
   },
   {
     id: 'cl-jobava', rep: 'contre-londres', famille: 'Autres ordres de coups', nom: 'Jobava 2.Cc3 Cf6 3.Ff4 e6', badge: 'theorie',
-    ligne: '1. d4 d5 2. Nc3 Nf6 3. Bf4 e6 4. Nb5 Na6 5. e3 Be7 6. Nf3 O-O',
+    ligne: '1. d4 d5 2. Nc3 Nf6 3. Bf4 e6 4. Nb5 Na6 5. e3 Be7 6. Nf3 O-O 7. h3 Ne4 8. Nd2 Nxd2 9. Qxd2 c6 10. Nc3 c5 11. Be2 Bd7 12. O-O',
     plan: 'Contre le Jobava, …e6 ouvre la diagonale du Fou f8. Si le Cavalier saute en b5 (menace sur c7), …Ca6 défend c7 ; puis …Fe7 et roque.',
     structure: 'Centre d5-e6 solide ; Cavalier noir en a6 qui garde c7.',
     punition: {

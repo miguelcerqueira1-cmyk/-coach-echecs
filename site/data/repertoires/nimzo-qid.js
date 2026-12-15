@@ -22,7 +22,7 @@ export default [
   },
   {
     id: 'nimzo-classique', rep: 'nimzo-qid', famille: 'Défense nimzo-indienne', nom: 'Nimzo, variante classique (4.Dc2)', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 O-O 5. a3 Bxc3+ 6. Qxc3 b6 7. Bg5 Bb7 8. f3 h6 9. Bh4 d5',
+    ligne: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 O-O 5. a3 Bxc3+ 6. Qxc3 b6 7. Bg5 Bb7 8. f3 h6 9. Bh4 d5 10. cxd5 exd5 11. e3 Re8 12. Bd3 Rxe3+',
     plan: 'Dc2 évite le pion doublé : les Noirs cèdent la paire de Fous mais gagnent du temps. Fianchetto …b6/…Fb7, …h6 pour questionner le Fou g5, puis …d5 ou …c5 pour ouvrir.',
     structure: 'Pas de pion doublé ; centre souple, la paire de Fous blanche contre un développement noir rapide.',
     punition: null,
@@ -41,7 +41,7 @@ export default [
   },
   {
     id: 'nimzo-samisch', rep: 'nimzo-qid', famille: 'Défense nimzo-indienne', nom: 'Nimzo, Sämisch (4.a3 Fxc3+ 5.bxc3)', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. a3 Bxc3+ 5. bxc3 c5 6. e3 Nc6 7. Bd3 O-O 8. Ne2 b6 9. e4 Ne8',
+    ligne: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. a3 Bxc3+ 5. bxc3 c5 6. e3 Nc6 7. Bd3 O-O 8. Ne2 b6 9. e4 Ne8 10. O-O',
     plan: 'Prendre en c3 tout de suite, puis viser le pion c4 doublé : …c5, …Cc6, …b6 et …Fa6. Si les Blancs poussent e4-e5, le Cavalier se replie en e8 pour parer f4-f5.',
     structure: 'Pions blancs doublés c3/c4 (c4 faible) ; centre blanc mobile d4/e4.',
     punition: null,
@@ -56,7 +56,7 @@ export default [
   },
   {
     id: 'nimzo-leningrad', rep: 'nimzo-qid', famille: 'Défense nimzo-indienne', nom: 'Nimzo, variante Leningrad (4.Fg5)', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Bg5 h6 5. Bh4 c5 6. d5 d6 7. e3 exd5 8. cxd5 Nbd7',
+    ligne: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Bg5 h6 5. Bh4 c5 6. d5 d6 7. e3 exd5 8. cxd5 Nbd7 9. Bd3 Qa5 10. Ne2 Nxd5 11. O-O Bxc3 12. bxc3 O-O',
     plan: 'Contre Fg5, …h6 puis …c5 : si d5, structure Benoni avec …d6 et …exd5. Le Fou b4 peut prendre en c3 pour doubler les pions blancs.',
     structure: 'Benoni : pion blanc d5 contre d6/c5 ; colonne e ouverte pour les Noirs.',
     punition: null,
@@ -71,7 +71,7 @@ export default [
   },
   {
     id: 'nimzo-cf3', rep: 'nimzo-qid', famille: 'Défense nimzo-indienne', nom: 'Nimzo avec 4.Cf3 : …b6 et …Fb7', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Nf3 b6 5. Bg5 Bb7 6. e3 h6 7. Bh4 g5 8. Bg3 Ne4 9. Qc2',
+    ligne: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Nf3 b6 5. Bg5 Bb7 6. e3 h6 7. Bh4 g5 8. Bg3 Ne4 9. Qc2 Bxc3+ 10. bxc3 Nxg3 11. hxg3 g4 12. Nh4 d6',
     plan: 'Mélange Nimzo / Indienne de la Dame : fianchetto du Fou c8, …h6 et …g5 pour chasser le Fou g5, puis …Ce4 qui s’appuie sur le Fou b7. Le Roi noir reste souvent au centre un moment : ne pas ouvrir trop tôt.',
     structure: 'Pions g5/h6 avancés ; contrôle noir de e4.',
     punition: null,
@@ -86,7 +86,7 @@ export default [
   },
   {
     id: 'qid-principale', rep: 'nimzo-qid', famille: 'Défense indienne de la Dame', nom: 'Indienne de la Dame, 4.g3 Fa6', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. g3 Ba6 5. b3 Bb4+ 6. Bd2 Be7 7. Bg2 c6 8. Bc3 d5 9. Ne5 Nfd7',
+    ligne: '1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. g3 Ba6 5. b3 Bb4+ 6. Bd2 Be7 7. Bg2 c6 8. Bc3 d5 9. Ne5 Nfd7 10. Nxd7 Nxd7 11. Nd2 Rc8 12. O-O O-O',
     plan: 'Contre 3.Cf3 (qui évite la Nimzo), …b6 : le Fou va en a6 attaquer c4, puis …Fb4+ dérange le Fou c1. Ensuite …c6, …d5 : solide, et le Cavalier f6 se replace en d7 pour échanger le Cavalier e5.',
     structure: 'Pions c6/d5/e6 solides ; Fou a6 sur la diagonale a6-f1.',
     punition: null,
@@ -102,7 +102,7 @@ export default [
   },
   {
     id: 'qid-petrossian', rep: 'nimzo-qid', famille: 'Défense indienne de la Dame', nom: 'Indienne de la Dame, système Petrossian (4.a3)', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. a3 Bb7 5. Nc3 d5 6. cxd5 Nxd5 7. Qc2 Nxc3 8. bxc3 Be7 9. e4 O-O',
+    ligne: '1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. a3 Bb7 5. Nc3 d5 6. cxd5 Nxd5 7. Qc2 Nxc3 8. bxc3 Be7 9. e4 O-O 10. Bd3 c5 11. O-O',
     plan: 'a3 empêche …Fb4 : répondre par …Fb7 et …d5. Après l’échange en c3, les Blancs ont un grand centre ; les Noirs le minent par …c5 et …Cd7, le Fou b7 visant e4.',
     structure: 'Centre blanc c3-d4-e4 contre …b6/…e6 souples ; ruptures noires …c5.',
     punition: null,
@@ -118,7 +118,7 @@ export default [
   },
   {
     id: 'cat-ouverte', rep: 'nimzo-qid', famille: 'Catalane', nom: 'Catalane ouverte (3.g3 d5 4.Fg2 … 6…dxc4)', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O dxc4 7. Qc2 a6 8. Qxc4 b5 9. Qc2 Bb7',
+    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O dxc4 7. Qc2 a6 8. Qxc4 b5 9. Qc2 Bb7 10. Bd2',
     plan: 'Contre 3.g3, …d5 puis prise en c4 : avant de défendre le pion, jouer …a6 pour préparer …b5 avec gain de temps sur la Dame. Puis …Fb7 neutralise le Fou g2 sur la grande diagonale.',
     structure: 'Diagonale h1-a8 disputée entre le Fou g2 et le Fou b7 ; aile dame noire avancée (a6/b5).',
     punition: null,
@@ -136,7 +136,7 @@ export default [
   },
   {
     id: 'nq-trompowsky', rep: 'nimzo-qid', famille: 'Sans 2.c4', nom: 'Trompowsky 2.Fg5 e6 3.e4 h6', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. Bg5 e6 3. e4 h6 4. Bxf6 Qxf6 5. Nc3 Bb4 6. Nge2 d6',
+    ligne: '1. d4 Nf6 2. Bg5 e6 3. e4 h6 4. Bxf6 Qxf6 5. Nc3 Bb4 6. Nge2 d6 7. Qd3 O-O 8. a3 Ba5 9. f4 e5 10. O-O-O c6 11. Qf3 Nd7',
     plan: 'Contre 2.Fg5, …e6 permet de reprendre en f6 avec la Dame. Après 3.e4 h6 Fxf6 Dxf6, les Noirs ont la paire de Fous : …Fb4 cloue le Cavalier c3 et …d6, …Cd7, …e5 complètent le développement.',
     structure: 'Centre blanc d4-e4 contre la paire de Fous noire ; les Noirs visent …e5 ou …c5.',
     punition: null,
@@ -154,7 +154,7 @@ export default [
   },
   {
     id: 'nq-londres', rep: 'nimzo-qid', famille: 'Sans 2.c4', nom: 'Londres 2.Ff4 e6 3.e3 c5 4.c3 Db6', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. Bf4 e6 3. e3 c5 4. c3 Qb6 5. Qb3 d5 6. Nd2 Nc6',
+    ligne: '1. d4 Nf6 2. Bf4 e6 3. e3 c5 4. c3 Qb6 5. Qb3 d5 6. Nd2 Nc6 7. Be2 Bd7 8. h3 Be7 9. Ngf3 O-O 10. Qc2 Rac8 11. Qb1 h6 12. O-O',
     plan: 'Contre le Londres, …c5 et …Db6 visent tout de suite b2, que le Fou f4 ne défend plus. Si Db3, garder la tension avec …d5 et …Cc6 ; plus tard …Fd7 et …Fe7, avec la colonne c.',
     structure: 'Triangle blanc c3-d4-e3 contre c5-d5-e6 ; pression noire sur b2 et d4.',
     punition: {
@@ -173,7 +173,7 @@ export default [
   },
   {
     id: 'nq-torre', rep: 'nimzo-qid', famille: 'Sans 2.c4', nom: 'Attaque Torre 2.Cf3 e6 3.Fg5', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. Nf3 e6 3. Bg5 c5 4. e3 h6 5. Bh4 b6 6. Nbd2 Bb7 7. c3 Be7 8. Bd3',
+    ligne: '1. d4 Nf6 2. Nf3 e6 3. Bg5 c5 4. e3 h6 5. Bh4 b6 6. Nbd2 Bb7 7. c3 Be7 8. Bd3 d6 9. O-O O-O',
     plan: 'Contre la Torre, …c5 attaque d4 et …h6 pose la question au Fou. Puis le fianchetto …b6 et …Fb7, qui contrôle e4, comme dans l’Indienne de la Dame.',
     structure: 'Fianchetto noir à l’aile dame ; le Fou h4 cloue parfois le Cavalier f6.',
     punition: {
@@ -192,7 +192,7 @@ export default [
   },
   {
     id: 'nq-jobava', rep: 'nimzo-qid', famille: 'Sans 2.c4', nom: 'Jobava 2.Cc3 d5 3.Ff4 c5', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. Nc3 d5 3. Bf4 c5 4. e3 cxd4 5. exd4 a6',
+    ligne: '1. d4 Nf6 2. Nc3 d5 3. Bf4 c5 4. e3 cxd4 5. exd4 a6 6. Nf3 Nc6 7. Ne5 e6 8. Nxc6 bxc6 9. Na4 Bd6 10. Bxd6 Qxd6 11. Be2 O-O 12. O-O',
     plan: 'Contre la Jobava, …c5 frappe d4 tout de suite. Après …cxd4 exd4, …a6 enlève la case b5 au Cavalier c3 (sinon Cb5 vise c7) ; ensuite …Cc6, …Ff5 ou …Fg4 et …e6.',
     structure: 'Pion blanc d4 sans pion c pour le soutenir ; le Cavalier c3 bloque le pion c2.',
     punition: {
@@ -232,7 +232,7 @@ export default [
   },
   {
     id: 'nimzo-f3', rep: 'nimzo-qid', famille: 'Défense nimzo-indienne', nom: 'Nimzo 4.f3 d5 5.a3 Fxc3+', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. f3 d5 5. a3 Bxc3+ 6. bxc3 c5 7. cxd5 exd5 8. e3 O-O 9. Bd3',
+    ligne: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. f3 d5 5. a3 Bxc3+ 6. bxc3 c5 7. cxd5 exd5 8. e3 O-O 9. Bd3 b6 10. Ne2 Re8 11. O-O Ba6',
     plan: 'Contre 4.f3, …d5 empêche e4. Après a3, prendre en c3 pour doubler les pions blancs, puis …c5, …O-O et le jeu contre le pion c3 (…Fa6, …Cc6).',
     structure: 'Pions doublés blancs en c3 ; les Blancs ont la paire de Fous et préparent e4.',
     punition: null,
@@ -250,7 +250,7 @@ export default [
   },
   {
     id: 'nimzo-fd2', rep: 'nimzo-qid', famille: 'Défense nimzo-indienne', nom: 'Rubinstein 5.Fd2', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. e3 O-O 5. Bd2 d5 6. Nf3 c5 7. a3 Bxc3 8. Bxc3 Ne4 9. Rc1 Nxc3 10. Rxc3',
+    ligne: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. e3 O-O 5. Bd2 d5 6. Nf3 c5 7. a3 Bxc3 8. Bxc3 Ne4 9. Rc1 Nxc3 10. Rxc3 cxd4 11. Nxd4 e5 12. Nb3 dxc4',
     plan: 'Contre 5.Fd2, jouer au centre avec …d5 et …c5. Après a3, échanger en c3 puis …Ce4 pour prendre le Fou c3 : les Blancs perdent leur paire de Fous et les Noirs jouent …cxd4 et …dxc4.',
     structure: 'Centre ouvert après les échanges ; développement facile pour les Noirs.',
     punition: {
@@ -268,7 +268,7 @@ export default [
   },
   {
     id: 'nimzo-rub-a3', rep: 'nimzo-qid', famille: 'Défense nimzo-indienne', nom: 'Rubinstein 5.Fd3 d5 6.a3', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. e3 O-O 5. Bd3 d5 6. a3 Bxc3+ 7. bxc3 dxc4 8. Bxc4 c5 9. Nf3 Qc7',
+    ligne: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. e3 O-O 5. Bd3 d5 6. a3 Bxc3+ 7. bxc3 dxc4 8. Bxc4 c5 9. Nf3 Qc7 10. Be2 b6 11. O-O Bb7',
     plan: 'Contre 6.a3, prendre en c3 pour doubler les pions, puis …dxc4 gagne un temps sur le Fou. …c5 et …Dc7 contrôlent e5 et visent le pion c3 ; ensuite …b6 et …Fb7.',
     structure: 'Pions doublés blancs c3-c4 (après Fxc4) ; les Noirs empêchent e4-e5.',
     punition: {
@@ -324,7 +324,7 @@ export default [
   },
   {
     id: 'nq-cat-ce5', rep: 'nimzo-qid', famille: 'Catalane', nom: 'Catalane ouverte 7.Ce5', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O dxc4 7. Ne5 Nc6 8. Bxc6 bxc6 9. Nxc6 Qe8 10. Nxe7+ Qxe7',
+    ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O dxc4 7. Ne5 Nc6 8. Bxc6 bxc6 9. Nxc6 Qe8 10. Nxe7+ Qxe7 11. Qa4 e5 12. dxe5 Qxe5',
     plan: 'Contre 7.Ce5, …Cc6 propose l’échange. Après Fxc6 bxc6 Cxc6 De8 Cxe7+ Dxe7, les Noirs gardent pour l’instant le pion c4 de plus, et les Blancs ont abandonné leur Fou g2, qui protégeait leur Roi.',
     structure: 'Fou g2 échangé : les cases blanches du Roi blanc sont affaiblies ; pions noirs abîmés à l’aile dame.',
     punition: {
@@ -343,7 +343,7 @@ export default [
   },
   {
     id: 'nimzo-e4', rep: 'nimzo-qid', famille: 'Défense nimzo-indienne', nom: 'Classique 4.Dc2 O-O 5.e4 d5', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 O-O 5. e4 d5 6. e5 Ne4 7. a3 Bxc3+ 8. bxc3 c5',
+    ligne: '1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 O-O 5. e4 d5 6. e5 Ne4 7. a3 Bxc3+ 8. bxc3 c5 9. Ne2 cxd4 10. Nxd4 Qc7 11. Bd3 Qxe5 12. O-O Nc6',
     plan: 'Contre 5.e4, …d5 frappe tout de suite le centre. Après e5, le Cavalier s’installe en e4 ; échanger en c3 puis …c5 attaque la base de la chaîne blanche (d4).',
     structure: 'Chaîne blanche c3-d4-e5 ; Cavalier noir actif en e4, rupture …c5 et …f6.',
     punition: {

@@ -26,7 +26,7 @@ export default [
   },
   {
     id: 'ca-fermee', rep: 'contre-anglaise', famille: 'Anglaise fermée', nom: '2.Cc3 Cc6 3.g3 g6', badge: 'theorie',
-    ligne: '1. c4 e5 2. Nc3 Nc6 3. g3 g6 4. Bg2 Bg7 5. d3 d6 6. Rb1 f5 7. b4 Nf6 8. b5 Ne7',
+    ligne: '1. c4 e5 2. Nc3 Nc6 3. g3 g6 4. Bg2 Bg7 5. d3 d6 6. Rb1 f5 7. b4 Nf6 8. b5 Ne7 9. e3 O-O 10. a4 a6 11. b6 cxb6 12. Nf3 Nc6',
     plan: 'Position fermée : les Blancs attaquent à l’aile dame (Tb1, b4-b5), les Noirs à l’aile roi (…f5, …Cf6, roque, puis …f4 ou …g5).',
     structure: 'Pions noirs d6/e5/f5 : espace à l’aile roi ; la case d4 est souvent occupée par un Cavalier.',
     punition: null,
@@ -58,7 +58,7 @@ export default [
   },
   {
     id: 'ca-g3', rep: 'contre-anglaise', famille: 'Dragon inversé', nom: '2.g3 Cf6 3.Fg2 d5', badge: 'theorie',
-    ligne: '1. c4 e5 2. g3 Nf6 3. Bg2 d5 4. cxd5 Nxd5 5. Nc3 Nb6 6. Nf3 Nc6',
+    ligne: '1. c4 e5 2. g3 Nf6 3. Bg2 d5 4. cxd5 Nxd5 5. Nc3 Nb6 6. Nf3 Nc6 7. O-O Be7 8. d3 Be6 9. Be3 O-O',
     plan: 'Même plan contre le fianchetto immédiat : …Cf6 et …d5, reculer en b6, puis …Cc6, …Fe7 et roque.',
     structure: 'Pion e5 noir contre Fou g2 ; les Noirs ont un centre agréable.',
     punition: null,
@@ -74,7 +74,7 @@ export default [
   },
   {
     id: 'ca-cf3', rep: 'contre-anglaise', famille: 'Déviations', nom: '2.Cf3 e4 3.Cd4 Cc6', badge: 'theorie',
-    ligne: '1. c4 e5 2. Nf3 e4 3. Nd4 Nc6 4. Nxc6 dxc6',
+    ligne: '1. c4 e5 2. Nf3 e4 3. Nd4 Nc6 4. Nxc6 dxc6 5. Nc3 Nf6 6. d4 exd3 7. Qxd3 Bd6 8. g3 Be6 9. Bg2 Be5 10. Be3 Qe7 11. O-O Qb4 12. Ne4 Qxc4 13. Qxc4 Bxc4',
     plan: 'Contre 2.Cf3, avancer …e4 pour chasser le Cavalier ; après l’échange en c6, les Noirs ont des pièces actives et la colonne d semi-ouverte.',
     structure: 'Pion e4 noir avancé, pions doublés en c mais développement facile.',
     punition: null,
@@ -128,7 +128,7 @@ export default [
   },
   {
     id: 'ca-4cav-e3', rep: 'contre-anglaise', famille: 'Quatre Cavaliers', nom: 'Quatre Cavaliers 4.e3 Fb4 5.Dc2', badge: 'theorie',
-    ligne: '1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. e3 Bb4 5. Qc2 O-O 6. Nd5 Re8 7. Qf5 d6 8. Nxf6+ gxf6 9. Qh5',
+    ligne: '1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. e3 Bb4 5. Qc2 O-O 6. Nd5 Re8 7. Qf5 d6 8. Nxf6+ gxf6 9. Qh5 e4 10. a3 exf3 11. gxf3 Re5 12. Qh6 Rg5',
     plan: 'Contre 4.e3 et 5.Dc2, roquer puis …Te8 pour soutenir e5. Si la Dame blanche attaque l’aile roi, …d6 libère le Fou c8 ; le centre et les Fous actifs compensent les pions f doublés.',
     structure: 'Pions noirs doublés f6-f7 ; centre noir e5-d6, Fous actifs.',
     punition: {
@@ -147,7 +147,7 @@ export default [
   },
   {
     id: 'ca-d3', rep: 'contre-anglaise', famille: 'Déviations', nom: '2.d3 Cf6 3.Cf3 Cc6', badge: 'theorie',
-    ligne: '1. c4 e5 2. d3 Nf6 3. Nf3 Nc6 4. Nc3 d5 5. cxd5 Nxd5',
+    ligne: '1. c4 e5 2. d3 Nf6 3. Nf3 Nc6 4. Nc3 d5 5. cxd5 Nxd5 6. e4 Nf6 7. Be2 Bg4 8. Be3 Bxf3 9. Bxf3 Nd4 10. O-O c6 11. Rc1 Qd7 12. Bxd4 Qxd4',
     plan: 'Contre 2.d3, développer simplement les Cavaliers ; après Cc3, …d5 prend le centre comme contre 4.d3.',
     structure: 'Pion noir e5 contre d3 ; Cavalier noir centralisé en d5.',
     punition: {
@@ -182,7 +182,7 @@ export default [
   },
   {
     id: 'ca-3e3', rep: 'contre-anglaise', famille: 'Déviations', nom: '2…Cf6 3.e3 Fb4', badge: 'theorie',
-    ligne: '1. c4 e5 2. Nc3 Nf6 3. e3 Bb4 4. Nge2 O-O 5. a3 Be7 6. d4 exd4',
+    ligne: '1. c4 e5 2. Nc3 Nf6 3. e3 Bb4 4. Nge2 O-O 5. a3 Be7 6. d4 exd4 7. Qxd4 Re8 8. Qd1 b6 9. Nf4 Bd6 10. Be2 Be5 11. Bd2 Nc6 12. Nd3 Bd6',
     plan: 'Contre 3.e3, …Fb4 vise le Cavalier c3 ; après a3, le Fou recule en e7. Si d4 arrive, prendre en d4 et jouer …d5 ou …Te8 contre le centre blanc.',
     structure: 'Centre ouvert après …exd4 ; Fou noir en e7.',
     punition: null,
@@ -198,7 +198,7 @@ export default [
   },
   {
     id: 'ca-b3', rep: 'contre-anglaise', famille: 'Déviations', nom: '2.b3 Cf6 3.Fb2 Cc6', badge: 'theorie',
-    ligne: '1. c4 e5 2. b3 Nf6 3. Bb2 Nc6 4. e3 d5 5. cxd5 Nxd5',
+    ligne: '1. c4 e5 2. b3 Nf6 3. Bb2 Nc6 4. e3 d5 5. cxd5 Nxd5 6. a3 Be6 7. Nf3 f6 8. b4 Qd7 9. Nc3 O-O-O 10. Ne4 Nb6 11. Rc1 Qf7 12. Qc2 Bb3',
     plan: 'Contre 2.b3 (le Fou ira en b2 contre e5), …Cf6 et …Cc6 défendent e5 en se développant. Puis …d5 prend le centre.',
     structure: 'Pions noirs e5 au centre, Cavalier en d5 ; Fou blanc en b2 contre e5.',
     punition: null,

@@ -27,7 +27,7 @@ export default [
   },
   {
     id: 'naj-fg5', rep: 'najdorf', famille: 'Variante principale 6.Fg5', nom: '6.Fg5 e6 7.f4 Fe7', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bg5 e6 7. f4 Be7 8. Qf3 Qc7 9. O-O-O Nbd7',
+    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bg5 e6 7. f4 Be7 8. Qf3 Qc7 9. O-O-O Nbd7 10. g4 b5 11. Bxf6 gxf6 12. h4 b4',
     plan: 'Contre Fg5 et f4, la défense solide : …e6, …Fe7, …Dc7 et …Cbd7, puis …b5 et …Fb7. Garder le roi au centre tant que les Blancs n’ont pas montré leur plan.',
     structure: 'Structure sicilienne souple : pions a6/d6/e6, très souple ; les Blancs attaquent avec e5 ou f5.',
     punition: {
@@ -81,7 +81,7 @@ export default [
   },
   {
     id: 'naj-h3', rep: 'najdorf', famille: 'Déviations', nom: '6.h3 e5 7.Cde2 h5', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. h3 e5 7. Nde2 h5 8. g3 Be6',
+    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. h3 e5 7. Nde2 h5 8. g3 Be6 9. Bg2 b5 10. a4 b4 11. Nd5 a5 12. Be3 Nxd5 13. exd5',
     plan: 'Contre h3 (qui prépare g4), …e5 puis …h5 empêche g4. Ensuite …Fe6, …Cbd7 et …b5 comme d’habitude.',
     structure: 'Pions e5/h5 : g4 est empêché, la case g4 devient même utilisable par les Noirs.',
     punition: null,
@@ -97,7 +97,7 @@ export default [
   },
   {
     id: 'naj-f4', rep: 'najdorf', famille: 'Déviations', nom: '6.f4 e5 7.Cf3 Cbd7', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. f4 e5 7. Nf3 Nbd7 8. a4 Be7 9. Bd3 O-O',
+    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. f4 e5 7. Nf3 Nbd7 8. a4 Be7 9. Bd3 O-O 10. O-O',
     plan: 'Contre f4, …e5 attaque tout de suite : le Cavalier recule, …Cbd7 surveille e5 et c5, puis roque et …exf4 au bon moment pour obtenir la case e5.',
     structure: 'Tension e5/f4 : après …exf4, case e5 pour les pièces noires.',
     punition: null,
@@ -113,7 +113,7 @@ export default [
   },
   {
     id: 'naj-moscou', rep: 'najdorf', famille: 'Anti-sicilienne', nom: '3.Fb5+ Fd7 (Moscou)', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. Bb5+ Bd7 4. Bxd7+ Qxd7 5. O-O Nc6 6. c3 Nf6 7. Re1 e6 8. d4',
+    ligne: '1. e4 c5 2. Nf3 d6 3. Bb5+ Bd7 4. Bxd7+ Qxd7 5. O-O Nc6 6. c3 Nf6 7. Re1 e6 8. d4 cxd4 9. cxd4 d5 10. e5 Ne4 11. Nbd2 Nxd2 12. Bxd2 Be7',
     plan: 'Contre l’échec en b5, interposer le Fou et l’échanger : …Dxd7, …Cc6, …Cf6 et …e6. Les Noirs n’ont plus de « mauvais Fou » et visent …d5 ou …cxd4 suivi de …d5.',
     structure: 'Fous de cases blanches échangés ; centre blanc c3/d4/e4 contre pions noirs c5/d6/e6.',
     punition: null,
@@ -128,7 +128,7 @@ export default [
   },
   {
     id: 'naj-grand-prix', rep: 'najdorf', famille: 'Sans 2.Cf3', nom: 'Grand Prix 2.Cc3 d6 3.f4 g6', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nc3 d6 3. f4 g6 4. Nf3 Bg7 5. Bc4 Nc6 6. O-O e6',
+    ligne: '1. e4 c5 2. Nc3 d6 3. f4 g6 4. Nf3 Bg7 5. Bc4 Nc6 6. O-O e6 7. d3 Nge7 8. Qe1 O-O',
     plan: 'Contre l’attaque Grand Prix, le fianchetto du Fou en g7 tient la grande diagonale ; …e6 ferme la diagonale du Fou c4 vers f7. Ensuite …Cge7, …O-O, puis …a6 et …b5 à l’aile dame.',
     structure: 'Pion f4 blanc et attaque à l’aile roi ; les Noirs jouent au centre et à l’aile dame.',
     punition: null,
@@ -159,7 +159,7 @@ export default [
   },
   {
     id: 'naj-alapin', rep: 'najdorf', famille: 'Sans 2.Cf3', nom: 'Alapin 2.c3 d5', badge: 'theorie',
-    ligne: '1. e4 c5 2. c3 d5 3. exd5 Qxd5 4. d4 Nf6 5. Nf3 e6 6. Be2 Nc6 7. O-O cxd4 8. cxd4 Be7',
+    ligne: '1. e4 c5 2. c3 d5 3. exd5 Qxd5 4. d4 Nf6 5. Nf3 e6 6. Be2 Nc6 7. O-O cxd4 8. cxd4 Be7 9. Bf4 Qd8 10. Nc3 O-O',
     plan: 'Contre l’Alapin, …d5 frappe tout de suite : la Dame reprend en d5, car le Cavalier b1 ne peut plus la chasser par c3. Développement simple (…Cf6, …e6, …Cc6, …Fe7), puis jeu contre le pion d4 isolé.',
     structure: 'Pion d4 blanc isolé après …cxd4 cxd4 ; les Noirs le bloquent et l’attaquent.',
     punition: {
@@ -180,7 +180,7 @@ export default [
   },
   {
     id: 'naj-morra', rep: 'najdorf', famille: 'Sans 2.Cf3', nom: 'Gambit Morra refusé 2.d4 cxd4 3.c3 Cf6', badge: 'theorie',
-    ligne: '1. e4 c5 2. d4 cxd4 3. c3 Nf6 4. e5 Nd5 5. Nf3 Nc6 6. cxd4 d6',
+    ligne: '1. e4 c5 2. d4 cxd4 3. c3 Nf6 4. e5 Nd5 5. Nf3 Nc6 6. cxd4 d6 7. Bc4 Nb6 8. Bb5 dxe5 9. Nxe5 Bd7 10. Nxd7 Qxd7 11. Nc3 e6 12. O-O Be7',
     plan: 'Contre le gambit Morra, …Cf6 refuse le pion et attaque e4 : après e5 Cd5, les Noirs se retrouvent dans une Alapin favorable. …Cc6 et …d6 attaquent ensuite le pion e5.',
     structure: 'Pions blancs d4-e5 à attaquer ; Cavalier noir bien placé en d5.',
     punition: {
@@ -202,7 +202,7 @@ export default [
   },
   {
     id: 'naj-cc3', rep: 'najdorf', famille: 'Sans 3.d4', nom: '2.Cf3 d6 3.Cc3 Cf6 4.e5', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. Nc3 Nf6 4. e5 dxe5 5. Nxe5 Nbd7',
+    ligne: '1. e4 c5 2. Nf3 d6 3. Nc3 Nf6 4. e5 dxe5 5. Nxe5 Nbd7 6. d4 e6 7. Bf4 cxd4 8. Qxd4 Bc5 9. Qc4 Qa5 10. Nd3 Be7 11. Qb5 Qxb5 12. Nxb5 O-O',
     plan: 'Après 3.Cc3, 4.d4 retombe dans la Najdorf. Contre 4.e5, prendre en e5 puis proposer l’échange du Cavalier avec …Cbd7 ; ensuite …e6 ou …g6 et un développement rapide.',
     structure: 'Centre ouvert : le pion e blanc et le pion d noir ont disparu ; les Noirs gardent leur pion c5.',
     punition: null,
@@ -214,7 +214,7 @@ export default [
   },
   {
     id: 'naj-c3', rep: 'najdorf', famille: 'Sans 3.d4', nom: '2.Cf3 d6 3.c3 Cf6 4.Fe2 g6', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. c3 Nf6 4. Be2 g6 5. O-O Bg7 6. d3 O-O',
+    ligne: '1. e4 c5 2. Nf3 d6 3. c3 Nf6 4. Be2 g6 5. O-O Bg7 6. d3 O-O 7. a3 e5 8. c4 Nc6 9. Nc3',
     plan: 'Contre le système calme c3 et Fe2, le fianchetto suffit : …g6, …Fg7 et …O-O. Ensuite …Cc6, …e5 ou …b5 selon la position.',
     structure: 'Les Blancs n’ont pas ouvert le centre ; jeu de manœuvre.',
     punition: null,
@@ -229,7 +229,7 @@ export default [
   },
   {
     id: 'naj-dxd4', rep: 'najdorf', famille: 'Sans 3.d4', nom: '4.Dxd4 Cc6 5.Fb5 Fd7', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Qxd4 Nc6 5. Bb5 Bd7 6. Bxc6 Bxc6 7. Nc3 Nf6 8. Bg5 e6 9. O-O-O Be7',
+    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Qxd4 Nc6 5. Bb5 Bd7 6. Bxc6 Bxc6 7. Nc3 Nf6 8. Bg5 e6 9. O-O-O Be7 10. Rhe1 O-O',
     plan: 'Contre la reprise avec la Dame, …Cc6 la chasse ; après Fb5 Fd7 Fxc6 Fxc6, les Noirs ont la paire de Fous. Développement …Cf6, …e6, …Fe7 et …O-O.',
     structure: 'Paire de Fous noire contre une avance de développement blanche.',
     punition: {
@@ -247,7 +247,7 @@ export default [
   },
   {
     id: 'naj-fc4', rep: 'najdorf', famille: 'Sans 3.d4', nom: '2.Cf3 d6 3.Fc4 Cf6 4.d3', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. Bc4 Nf6 4. d3 e6 5. O-O Be7 6. Bb3 O-O',
+    ligne: '1. e4 c5 2. Nf3 d6 3. Bc4 Nf6 4. d3 e6 5. O-O Be7 6. Bb3 O-O 7. c4 Nc6 8. Nc3',
     plan: 'Contre le Fou c4, …e6 ferme la diagonale vers f7. Développement tranquille (…Fe7, …O-O, …Cc6) puis …b5 ou …d5 pour gagner de l’espace.',
     structure: 'Les Blancs gardent leur pion en d3 : jeu lent, sans ouverture du centre.',
     punition: null,
@@ -262,7 +262,7 @@ export default [
   },
   {
     id: 'naj-f3', rep: 'najdorf', famille: 'Najdorf 5…a6', nom: '6.f3 e5 7.Cb3 Fe6', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. f3 e5 7. Nb3 Be6 8. Be3 Be7 9. Qd2 O-O',
+    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. f3 e5 7. Nb3 Be6 8. Be3 Be7 9. Qd2 O-O 10. O-O-O',
     plan: 'Contre 6.f3, les mêmes coups que contre l’attaque anglaise : …e5 chasse le Cavalier, …Fe6 contrôle d5, …Fe7 et …O-O, puis …b5 et …Cbd7.',
     structure: 'Structure Najdorf …e5 : case d5 à surveiller, colonne c pour les Noirs.',
     punition: null,
@@ -281,7 +281,7 @@ export default [
   },
   {
     id: 'naj-g3', rep: 'najdorf', famille: 'Najdorf 5…a6', nom: '6.g3 e5 7.Cde2', badge: 'theorie',
-    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. g3 e5 7. Nde2 Be7 8. Bg2 O-O 9. O-O b5',
+    ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. g3 e5 7. Nde2 Be7 8. Bg2 O-O 9. O-O b5 10. Nd5 Nbd7',
     plan: 'Contre le fianchetto, …e5 chasse le Cavalier ; …Fe7, …O-O puis …b5 et …Fb7 pour contester la grande diagonale du Fou g2.',
     structure: 'Fou g2 braqué sur d5 ; les Noirs gagnent de l’espace à l’aile dame.',
     punition: null,

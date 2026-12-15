@@ -42,7 +42,7 @@ export default [
   },
   {
     id: 'sm-e6-a6', rep: 'smith-morra', famille: 'Gambit accepté', nom: '5…e6 6.Fc4 a6 7.O-O Cge7', badge: 'theorie',
-    ligne: '1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 Nc6 5. Nf3 e6 6. Bc4 a6 7. O-O Nge7 8. Bg5',
+    ligne: '1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 Nc6 5. Nf3 e6 6. Bc4 a6 7. O-O Nge7 8. Bg5 h6 9. Be3 Ng6 10. Bb3 Bb4 11. Ne1 O-O',
     plan: 'Contre le développement …e6, …a6 et …Cge7, Fg5 cloue le Cavalier e7 sur la Dame ; De2, Tad1 et Tfd1 visent d7 et la colonne d.',
     structure: 'Pions noirs a6/e6 ; case d6 faible et colonne d ouverte.',
     punition: null,
@@ -58,7 +58,7 @@ export default [
   },
   {
     id: 'sm-cf6', rep: 'smith-morra', famille: 'Gambit refusé', nom: '3…Cf6 4.e5 Cd5', badge: 'theorie',
-    ligne: '1. e4 c5 2. d4 cxd4 3. c3 Nf6 4. e5 Nd5 5. Qxd4 e6 6. Nf3 Nc6 7. Qe4',
+    ligne: '1. e4 c5 2. d4 cxd4 3. c3 Nf6 4. e5 Nd5 5. Qxd4 e6 6. Nf3 Nc6 7. Qe4 f5 8. Qe2 b5 9. Qd1 b4 10. Bc4 Nb6 11. Be2 Bb7 12. a3 a5',
     plan: 'Refus par …Cf6 : avancer e5 et reprendre en d4 avec la Dame. On obtient une Alapin avec de l’espace (pion e5) ; Cf3, Fc4 ou Fd3 et roque.',
     structure: 'Pion blanc e5 : espace et case d6 contrôlée.',
     punition: null,
@@ -74,7 +74,7 @@ export default [
   },
   {
     id: 'sm-d5', rep: 'smith-morra', famille: 'Gambit refusé', nom: '3…d5 4.exd5 Dxd5 5.cxd4', badge: 'theorie',
-    ligne: '1. e4 c5 2. d4 cxd4 3. c3 d5 4. exd5 Qxd5 5. cxd4 Nc6 6. Nf3 Bg4 7. Nc3 Qa5',
+    ligne: '1. e4 c5 2. d4 cxd4 3. c3 d5 4. exd5 Qxd5 5. cxd4 Nc6 6. Nf3 Bg4 7. Nc3 Qa5 8. d5 Rd8 9. Bd2 Nd4 10. Nb5 Qb6 11. Nbxd4 Rxd5 12. h3 Bd7',
     plan: 'Refus par …d5 : après les échanges, les Blancs ont un pion isolé en d4 mais un développement facile (Cf3, Cc3, Fe2, roque). Cc3 et d5 menacent souvent la Dame noire.',
     structure: 'Pion dame isolé blanc : actif en milieu de partie, faible en finale.',
     punition: {
@@ -93,7 +93,7 @@ export default [
   },
   {
     id: 'sm-d3', rep: 'smith-morra', famille: 'Gambit refusé', nom: '3…d3 4.Fxd3', badge: 'theorie',
-    ligne: '1. e4 c5 2. d4 cxd4 3. c3 d3 4. Bxd3 Nc6 5. Nf3 d6 6. O-O Nf6 7. h3',
+    ligne: '1. e4 c5 2. d4 cxd4 3. c3 d3 4. Bxd3 Nc6 5. Nf3 d6 6. O-O Nf6 7. h3 g6 8. Re1 Bg7 9. Na3 O-O',
     plan: 'Si les Noirs rendent le pion par …d3, reprendre avec le Fou : on a un beau centre (e4) et un développement facile. Plan : c4, Cc3, Fe3, Td1.',
     structure: 'Pion blanc e4 seul au centre, Fou d3 actif.',
     punition: null,
@@ -109,7 +109,7 @@ export default [
   },
   {
     id: 'sm-d6-e5', rep: 'smith-morra', famille: 'Gambit accepté', nom: '4…d6 5.Fc4 Cf6 6.e5', badge: 'theorie',
-    ligne: '1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 d6 5. Bc4 Nf6 6. e5 Nfd7 7. Nf3 Nb6 8. Bb3 d5 9. Nxd5 Nxd5 10. Qxd5 Qxd5 11. Bxd5',
+    ligne: '1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 d6 5. Bc4 Nf6 6. e5 Nfd7 7. Nf3 Nb6 8. Bb3 d5 9. Nxd5 Nxd5 10. Qxd5 Qxd5 11. Bxd5 Nc6 12. O-O Bd7',
     plan: 'Contre …d6 et …Cf6, e5 ! chasse le Cavalier. Après …Cfd7, Cf3 soutient e5 ; si …Cb6 puis …d5, Cxd5 ! récupère le pion : la Dame d1 soutient le Cavalier par la colonne d.',
     structure: 'Pion blanc e5 avancé, matériel égal, Fou blanc actif en d5.',
     punition: {
@@ -128,7 +128,7 @@ export default [
   },
   {
     id: 'sm-cf6-e5', rep: 'smith-morra', famille: 'Gambit accepté', nom: '4…Cc6 5.Cf3 d6 6.Fc4 Cf6 7.e5', badge: 'theorie',
-    ligne: '1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 Nc6 5. Nf3 d6 6. Bc4 Nf6 7. e5 dxe5 8. Qxd8+ Nxd8 9. Nb5',
+    ligne: '1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 Nc6 5. Nf3 d6 6. Bc4 Nf6 7. e5 dxe5 8. Qxd8+ Nxd8 9. Nb5 Rb8 10. Nxe5 e6 11. Nc7+ Ke7 12. Be3 Nc6',
     plan: '…Cf6 avant …e6 permet e5 !. Après …dxe5 et l’échange des Dames, Cb5 menace Cc7+, une fourchette du roi et de la Tour a8 : les Noirs doivent se défendre au lieu de se développer.',
     structure: 'Finale sans Dames : le pion de gambit compensé par l’activité des pièces blanches.',
     punition: {
@@ -147,7 +147,7 @@ export default [
   },
   {
     id: 'sm-e6-b5', rep: 'smith-morra', famille: 'Gambit accepté', nom: '4…e6 5.Cf3 a6 6.Fc4 b5', badge: 'theorie',
-    ligne: '1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 e6 5. Nf3 a6 6. Bc4 b5 7. Bb3 Bb7 8. O-O Ne7 9. Be3',
+    ligne: '1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 e6 5. Nf3 a6 6. Bc4 b5 7. Bb3 Bb7 8. O-O Ne7 9. Be3 Ng6 10. Ng5 Be7 11. Qh5 Nc6 12. Rad1 Bxg5 13. Bxg5',
     plan: 'Contre …a6 et …b5, le Fou recule en b3, d’où il vise e6 et f7. Roque, puis Fe3 et les Tours en c1 et d1 : la colonne c ouverte et la case d5 sont les cibles.',
     structure: 'Pas de pions c : colonne c ouverte, avance de développement blanche.',
     punition: null,
@@ -163,7 +163,7 @@ export default [
   },
   {
     id: 'sm-a6', rep: 'smith-morra', famille: 'Gambit accepté', nom: '4…a6 5.Fc4 e6', badge: 'theorie',
-    ligne: '1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 a6 5. Bc4 e6 6. Nf3 b5 7. Bb3 Bb7 8. O-O',
+    ligne: '1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 a6 5. Bc4 e6 6. Nf3 b5 7. Bb3 Bb7 8. O-O Nc6 9. Re1 Rc8 10. Be3 Bb4 11. a4 Nf6 12. axb5 axb5',
     plan: 'Même idée que contre …e6 : développement rapide, Fou en b3, roque, puis De2 et Td1 pour ouvrir le centre avant que les Noirs ne finissent leur développement.',
     structure: 'Colonne c ouverte, pions noirs a6/b5/e6.',
     punition: null,
@@ -179,7 +179,7 @@ export default [
   },
   {
     id: 'sm-g6', rep: 'smith-morra', famille: 'Gambit accepté', nom: '4…g6 5.Fc4 Fg7 6.Db3', badge: 'theorie',
-    ligne: '1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 g6 5. Bc4 Bg7 6. Qb3 Nh6 7. Bxh6 Bxh6 8. Bxf7+ Kf8 9. Rd1 Nc6 10. Be6',
+    ligne: '1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 g6 5. Bc4 Bg7 6. Qb3 Nh6 7. Bxh6 Bxh6 8. Bxf7+ Kf8 9. Rd1 Nc6 10. Be6 Qc7 11. Bg4 Kg7 12. Nf3 d6',
     plan: 'Contre le fianchetto, Db3 et le Fou c4 attaquent f7 tout de suite. …Ch6 le défend, mais Fxh6 Fxh6 et Fxf7+ récupèrent le pion : le roi noir ne peut plus roquer, puis Td1 et Fe6 gênent tout le développement.',
     structure: 'Roi noir en f8, Fou blanc fort en e6.',
     punition: null,
@@ -195,7 +195,7 @@ export default [
   },
   {
     id: 'sm-e5', rep: 'smith-morra', famille: 'Gambit refusé', nom: '3…e5 4.Cf3 Cc6 5.Fc4', badge: 'theorie',
-    ligne: '1. e4 c5 2. d4 cxd4 3. c3 e5 4. Nf3 Nc6 5. Bc4 Nf6 6. Ng5 d5 7. exd5 Na5 8. Qa4+',
+    ligne: '1. e4 c5 2. d4 cxd4 3. c3 e5 4. Nf3 Nc6 5. Bc4 Nf6 6. Ng5 d5 7. exd5 Na5 8. Qa4+ Bd7 9. Bb5 Be7 10. cxd4 O-O 11. dxe5 Bxb5 12. Qxb5 Qxd5 13. Qxd5 Nxd5',
     plan: 'Contre 3…e5, se développer en visant f7 : Cf3 attaque e5, Fc4, puis Cg5 : f7 est attaqué deux fois (Fou et Cavalier). Après …d5 exd5 …Ca5, Da4+ donne échec et attaque le Cavalier a5.',
     structure: 'Pion noir d4 avancé, jeu ouvert autour de f7.',
     punition: {
@@ -214,7 +214,7 @@ export default [
   },
   {
     id: 'sm-g6-refuse', rep: 'smith-morra', famille: 'Gambit refusé', nom: '3…g6 4.cxd4 d5', badge: 'theorie',
-    ligne: '1. e4 c5 2. d4 cxd4 3. c3 g6 4. cxd4 d5 5. exd5 Nf6 6. Bb5+ Nbd7 7. Nc3 Bg7',
+    ligne: '1. e4 c5 2. d4 cxd4 3. c3 g6 4. cxd4 d5 5. exd5 Nf6 6. Bb5+ Nbd7 7. Nc3 Bg7 8. Nf3 O-O 9. O-O',
     plan: 'Contre 3…g6, prendre en d4 pour avoir un grand centre. Après …d5 exd5 …Cf6, les Blancs ont un pion de plus : Fb5+ gêne le développement et Cc3 soutient d5.',
     structure: 'Pions blancs d4/d5 : un pion de plus, à garder.',
     punition: {
@@ -233,7 +233,7 @@ export default [
   },
   {
     id: 'sm-e6-refuse', rep: 'smith-morra', famille: 'Gambit refusé', nom: '3…e6 4.cxd4 d5 5.e5', badge: 'theorie',
-    ligne: '1. e4 c5 2. d4 cxd4 3. c3 e6 4. cxd4 d5 5. e5 Nc6 6. Nf3 Qb6 7. Nc3 Bd7 8. a3 Nge7 9. Na4 Qc7 10. b4',
+    ligne: '1. e4 c5 2. d4 cxd4 3. c3 e6 4. cxd4 d5 5. e5 Nc6 6. Nf3 Qb6 7. Nc3 Bd7 8. a3 Nge7 9. Na4 Qc7 10. b4 Nf5 11. Bb2 b5 12. Nc5 Bxc5 13. dxc5',
     plan: 'Contre 3…e6 et …d5, e5 donne une Française avance où les Blancs ont déjà échangé le pion c. Cc3 se développe, a3 et b4 gagnent de l’espace, et Ca4 chasse la Dame et vise c5.',
     structure: 'Chaîne blanche d4/e5 contre e6/d5, colonne c ouverte.',
     punition: {
@@ -252,7 +252,7 @@ export default [
   },
   {
     id: 'sm-2d5', rep: 'smith-morra', famille: 'Sans 2…cxd4', nom: '2…d5 3.exd5 Dxd5 4.Cf3', badge: 'theorie',
-    ligne: '1. e4 c5 2. d4 d5 3. exd5 Qxd5 4. Nf3 cxd4 5. Nxd4 e5 6. Nb5 Qxd1+ 7. Kxd1 Kd8 8. Bc4 a6 9. N5c3',
+    ligne: '1. e4 c5 2. d4 d5 3. exd5 Qxd5 4. Nf3 cxd4 5. Nxd4 e5 6. Nb5 Qxd1+ 7. Kxd1 Kd8 8. Bc4 a6 9. N5c3 f5 10. Nd5 b5 11. Bb3 Nd7 12. Ke2 Ngf6',
     plan: 'Contre 2…d5, prendre puis développer avec gain de temps sur la Dame. Après …e5, Cb5 menace Cc7+ ; après l’échange des Dames, le roi noir ne peut plus roquer et Fc4 vise f7.',
     structure: 'Finale sans Dames, rois au centre, avance de développement blanche.',
     punition: {
@@ -271,7 +271,7 @@ export default [
   },
   {
     id: 'sm-2e6', rep: 'smith-morra', famille: 'Sans 2…cxd4', nom: '2…e6 3.Cf3 cxd4 4.Cxd4', badge: 'theorie',
-    ligne: '1. e4 c5 2. d4 e6 3. Nf3 cxd4 4. Nxd4 Nf6 5. Nc3 Nc6 6. Ndb5 d6 7. Bf4 e5 8. Bg5 a6 9. Na3',
+    ligne: '1. e4 c5 2. d4 e6 3. Nf3 cxd4 4. Nxd4 Nf6 5. Nc3 Nc6 6. Ndb5 d6 7. Bf4 e5 8. Bg5 a6 9. Na3 b5 10. Nd5 Be7 11. Bxf6 Bxf6 12. c3 Rb8',
     plan: 'Contre 2…e6, Cf3 et Cxd4 donnent une Sicilienne ouverte. Cdb5 menace Cd6+ ; après …d6, Ff4 attaque d6 et force …e5 ; Fg5 cloue le Cavalier f6, et le Cavalier a3 ira en c4, ou en d5 par c2 et e3.',
     structure: 'Structure Sveshnikov : pions noirs d6/e5, case d5 affaiblie.',
     punition: {

@@ -22,7 +22,7 @@ export default [
   },
   {
     id: 'hol-stonewall', rep: 'hollandaise', famille: 'Stonewall', nom: 'Stonewall …e6, …d5, …c6', badge: 'theorie',
-    ligne: '1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6 6. O-O Bd6 7. b3 Qe7',
+    ligne: '1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6 6. O-O Bd6 7. b3 Qe7 8. Ne5 Nbd7 9. Bb2 O-O',
     plan: 'Mur de pions c6/d5/e6/f5 : le Cavalier s’installe en e4, le Fou d6 vise h2, puis attaque à l’aile roi (…g5, …Th6). Faiblesse à surveiller : la case e5 et le Fou c8.',
     structure: 'Stonewall : case e4 forte pour les Noirs, case e5 faible ; Fou c8 souvent ressorti par …b6/…Fb7 ou …Fd7-e8-h5.',
     punition: null,
@@ -38,7 +38,7 @@ export default [
   },
   {
     id: 'hol-staunton', rep: 'hollandaise', famille: 'Gambit Staunton', nom: 'Gambit Staunton 2.e4 fxe4', badge: 'theorie',
-    ligne: '1. d4 f5 2. e4 fxe4 3. Nc3 Nf6 4. Bg5 Nc6 5. d5 Ne5 6. Qd4 Nf7',
+    ligne: '1. d4 f5 2. e4 fxe4 3. Nc3 Nf6 4. Bg5 Nc6 5. d5 Ne5 6. Qd4 Nf7 7. Bxf6 exf6 8. Nxe4 Be7 9. O-O-O O-O 10. d6 Nxd6 11. Nxd6 Bxd6 12. Nf3',
     plan: 'Prendre le pion e4 et le garder avec les pièces (…Cf6, …Cc6) ; contre d5, le Cavalier passe par e5 et f7 pour protéger le roi et e5.',
     structure: 'Pion e4 noir de plus ; les Blancs ont du développement et visent l’aile roi.',
     punition: null,
@@ -71,7 +71,7 @@ export default [
   },
   {
     id: 'hol-cc3', rep: 'hollandaise', famille: 'Déviations', nom: '2.Cc3 d5 3.Ff4', badge: 'theorie',
-    ligne: '1. d4 f5 2. Nc3 d5 3. Bf4 Nf6 4. e3 e6 5. Nf3 Bd6',
+    ligne: '1. d4 f5 2. Nc3 d5 3. Bf4 Nf6 4. e3 e6 5. Nf3 Bd6 6. Bd3 Nc6 7. Ne2 h6 8. O-O g5 9. Bxd6 Qxd6 10. b3 Bd7 11. c4 e5 12. c5 Qe7',
     plan: 'Contre 2.Cc3 qui prépare e4, bloquer avec …d5 et entrer dans un Stonewall : …Cf6, …e6, …Fd6 pour échanger le Fou f4.',
     structure: 'Structure Stonewall (d5/e6/f5) : e4 tenu par les Noirs.',
     punition: null,
@@ -121,7 +121,7 @@ export default [
   },
   {
     id: 'hol-cf3-b3', rep: 'hollandaise', famille: 'Leningrad', nom: '2.Cf3 Cf6 3.g3 g6 … 6.b3', badge: 'theorie',
-    ligne: '1. d4 f5 2. Nf3 Nf6 3. g3 g6 4. Bg2 Bg7 5. O-O O-O 6. b3 d6 7. Bb2 Qe8 8. c4 a5',
+    ligne: '1. d4 f5 2. Nf3 Nf6 3. g3 g6 4. Bg2 Bg7 5. O-O O-O 6. b3 d6 7. Bb2 Qe8 8. c4 a5 9. Re1 a4 10. Nbd2 e5 11. dxe5 Ng4 12. h3 Nxe5',
     plan: 'Même schéma Leningrad : …g6, …Fg7, roque, …d6. Contre le fianchetto b3/Fb2, …De8 prépare …e5 et …a5 menace …a4 contre le pion b3.',
     structure: 'Deux fianchettos blancs contre la Leningrad.',
     punition: null,
@@ -137,7 +137,7 @@ export default [
   },
   {
     id: 'hol-c4-cc3', rep: 'hollandaise', famille: 'Leningrad', nom: '2.c4 Cf6 3.Cc3 g6 4.Cf3', badge: 'theorie',
-    ligne: '1. d4 f5 2. c4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. g3 O-O 6. Bg2 d6 7. O-O Qe8',
+    ligne: '1. d4 f5 2. c4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. g3 O-O 6. Bg2 d6 7. O-O Qe8 8. b3 e5 9. dxe5 dxe5 10. e4 Nxe4 11. Nxe4 fxe4 12. Qd5+ Kh8',
     plan: 'Autre ordre de coups vers la Leningrad principale : …g6, …Fg7, roque et …d6, puis …De8 pour préparer …e5.',
     structure: 'Structure Leningrad : pions noirs d6/f5/g6.',
     punition: null,
@@ -190,7 +190,7 @@ export default [
   },
   {
     id: 'hol-cc3-fg5', rep: 'hollandaise', famille: 'Déviations', nom: '2.Cc3 Cf6 3.Fg5 d5', badge: 'theorie',
-    ligne: '1. d4 f5 2. Nc3 Nf6 3. Bg5 d5 4. Bxf6 exf6 5. e3 c6 6. Bd3 Be6',
+    ligne: '1. d4 f5 2. Nc3 Nf6 3. Bg5 d5 4. Bxf6 exf6 5. e3 c6 6. Bd3 Be6 7. h4 g6 8. Nce2 Bd6 9. c3 Nd7 10. h5 Rg8 11. Nf4 Bf7 12. Qc2 Qe7',
     plan: 'Contre Cc3 et Fg5, …d5 bloque le Cavalier c3. Après Fxf6 exf6, les Noirs ont la paire de Fous ; …c6 et …Fe6 soutiennent d5, et le pion f6 contrôle e5.',
     structure: 'Pions noirs c6/d5/f5/f6 : structure solide, paire de Fous.',
     punition: {
@@ -208,7 +208,7 @@ export default [
   },
   {
     id: 'hol-staunton-f3', rep: 'hollandaise', famille: 'Gambit Staunton', nom: '2.e4 fxe4 3.Cc3 Cf6 4.f3 d5', badge: 'theorie',
-    ligne: '1. d4 f5 2. e4 fxe4 3. Nc3 Nf6 4. f3 d5 5. fxe4 dxe4 6. Bg5 Bf5 7. Bc4 Nc6 8. Nge2 e6 9. O-O Be7',
+    ligne: '1. d4 f5 2. e4 fxe4 3. Nc3 Nf6 4. f3 d5 5. fxe4 dxe4 6. Bg5 Bf5 7. Bc4 Nc6 8. Nge2 e6 9. O-O Be7 10. Bb3 Ng4 11. Bf4 g5 12. h3 gxf4',
     plan: 'Contre 4.f3, …d5 garde le pion e4. Après fxe4 dxe4, …Ff5 le soutient, …Cc6 se développe, …e6 ferme la diagonale du Fou c4 et …Fe7 défait le clouage du Cavalier f6.',
     structure: 'Pion noir e4 de plus ; colonne f ouverte pour les Blancs.',
     punition: {
@@ -226,7 +226,7 @@ export default [
   },
   {
     id: 'hol-cf3-fg5', rep: 'hollandaise', famille: 'Déviations', nom: '2.Cf3 Cf6 3.Fg5 e6', badge: 'theorie',
-    ligne: '1. d4 f5 2. Nf3 Nf6 3. Bg5 e6 4. Nbd2 Be7 5. e3 O-O 6. Bd3 d6',
+    ligne: '1. d4 f5 2. Nf3 Nf6 3. Bg5 e6 4. Nbd2 Be7 5. e3 O-O 6. Bd3 d6 7. e4 fxe4 8. Nxe4 Nxe4 9. Bxe7 Qxe7 10. Bxe4 d5 11. Bd3 c5 12. c3 cxd4 13. cxd4',
     plan: 'Contre Fg5, la Hollandaise classique : …e6 et …Fe7 neutralisent le Fou g5, puis roque et …d6, qui prépare …e5.',
     structure: 'Pions noirs d6/e6/f5 contre d4/e3 : centre souple.',
     punition: null,

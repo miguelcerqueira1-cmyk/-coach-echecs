@@ -6,7 +6,7 @@
 export default [
   {
     id: 'bogo-de7', rep: 'bogo', famille: '4.Fd2', nom: '4.Fd2 De7 5.g3 Cc6', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Bd2 Qe7 5. g3 Nc6 6. Bg2 Bxd2+ 7. Nbxd2 d6 8. O-O a5 9. e4 e5 10. d5 Nb8',
+    ligne: '1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Bd2 Qe7 5. g3 Nc6 6. Bg2 Bxd2+ 7. Nbxd2 d6 8. O-O a5 9. e4 e5 10. d5 Nb8 11. b3 Na6 12. a3 O-O',
     plan: 'La Dame protège le Fou b4 ; …Cc6, …d6 et …e5 construisent un centre solide. Après d5, le Cavalier recule en b8 pour revenir par a6 ou d7 ; …a5 fixe l’aile dame.',
     structure: 'Centre fermé (d5/e5) ; Fous de cases noires échangés, bons Cavaliers noirs.',
     punition: null,
@@ -57,7 +57,7 @@ export default [
   },
   {
     id: 'bogo-cbd2', rep: 'bogo', famille: '4.Cbd2', nom: '4.Cbd2 b6 5.a3 Fxd2+', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Nbd2 b6 5. a3 Bxd2+ 6. Bxd2 Bb7 7. g3 O-O 8. Bg2 d6',
+    ligne: '1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Nbd2 b6 5. a3 Bxd2+ 6. Bxd2 Bb7 7. g3 O-O 8. Bg2 d6 9. O-O',
     plan: 'Contre Cbd2 (qui garde la paire de Fous), …b6 et …Fb7 contrôlent e4 ; après a3, échanger en d2 et jouer …d6, …Cbd7 et …e5 contre les deux Fous blancs.',
     structure: 'Paire de Fous blanche ; les Noirs ferment le centre pour la neutraliser.',
     punition: null,
@@ -73,7 +73,7 @@ export default [
   },
   {
     id: 'bogo-fe7', rep: 'bogo', famille: '4.Fd2', nom: '4.Fd2 Fe7 (repli)', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Bd2 Be7 5. Nc3 d5 6. Bf4 O-O 7. e3',
+    ligne: '1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Bd2 Be7 5. Nc3 d5 6. Bf4 O-O 7. e3 c5 8. dxc5 Bxc5 9. a3 Nc6 10. Qc2 Qa5 11. Rd1 Rd8 12. Be2 Ne4',
     plan: 'Reculer le Fou en e7 : le Fou d2 blanc est mal placé et doit rejouer. On retrouve un Gambit Dame refusé où les Noirs ont gagné un temps.',
     structure: 'Gambit Dame refusé ; Fou blanc qui a perdu un temps (d2 puis f4).',
     punition: null,
@@ -89,7 +89,7 @@ export default [
   },
   {
     id: 'bogo-7a3', rep: 'bogo', famille: '4.Fd2', nom: '4…Fe7 5.Cc3 d5 6.Ff4 O-O 7.a3', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Bd2 Be7 5. Nc3 d5 6. Bf4 O-O 7. a3 c5 8. dxc5 Bxc5 9. e3',
+    ligne: '1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Bd2 Be7 5. Nc3 d5 6. Bf4 O-O 7. a3 c5 8. dxc5 Bxc5 9. e3 Nc6 10. Qc2 Qa5 11. Rd1 Rd8 12. Be2 Ne4',
     plan: 'Contre 7.a3 (qui prépare b4), …c5 attaque d4 tout de suite ; après dxc5, le Fou reprend en c5 avec un bon développement.',
     structure: 'Pions noirs d5-e6 ; Fou noir actif en c5.',
     punition: {
@@ -124,7 +124,7 @@ export default [
   },
   {
     id: 'bogo-de7-cc3', rep: 'bogo', famille: '4.Fd2', nom: '4…De7 5.Cc3 Fxc3', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Bd2 Qe7 5. Nc3 Bxc3 6. Bxc3 Ne4 7. Rc1 O-O 8. g3 d6',
+    ligne: '1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Bd2 Qe7 5. Nc3 Bxc3 6. Bxc3 Ne4 7. Rc1 O-O 8. g3 d6 9. Bg2 Nxc3 10. Rxc3 e5 11. Re3 e4 12. d5 f5',
     plan: 'Contre 5.Cc3, échanger en c3 puis …Ce4 attaque le Fou c3. Après Tc1, roque et …d6 pour soutenir le Cavalier e4, puis …Cxc3 au bon moment.',
     structure: 'Cavalier noir actif en e4 ; les Blancs ont la paire de Fous.',
     punition: null,
@@ -140,7 +140,7 @@ export default [
   },
   {
     id: 'bogo-de7-e3', rep: 'bogo', famille: '4.Fd2', nom: '4…De7 5.e3 Fxd2+', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Bd2 Qe7 5. e3 Bxd2+ 6. Nbxd2 d6 7. Be2 O-O 8. O-O e5',
+    ligne: '1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Bd2 Qe7 5. e3 Bxd2+ 6. Nbxd2 d6 7. Be2 O-O 8. O-O e5 9. Nb1 c5 10. Nc3 Bf5',
     plan: 'Contre 5.e3, échanger les Fous, puis …d6 et roque : la Dame e7 soutient la rupture …e5, qui prend le centre.',
     structure: 'Pions noirs d6-e5 contre c4-d4-e3.',
     punition: null,
@@ -156,7 +156,7 @@ export default [
   },
   {
     id: 'bogo-fe7-dc2', rep: 'bogo', famille: '4.Fd2', nom: '4…Fe7 5.Dc2 d5', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Bd2 Be7 5. Qc2 d5 6. Bf4 O-O 7. e3 c5',
+    ligne: '1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Bd2 Be7 5. Qc2 d5 6. Bf4 O-O 7. e3 c5 8. dxc5 Na6 9. Be2 Nxc5 10. O-O',
     plan: 'Contre 5.Dc2, …d5 tient le centre ; après Ff4, roquer puis …c5 attaque d4 : structure de Gambit Dame refusé active.',
     structure: 'Pions noirs c5-d5-e6 contre c4-d4-e3.',
     punition: null,
@@ -172,7 +172,7 @@ export default [
   },
   {
     id: 'bogo-g3', rep: 'bogo', famille: 'Autres ordres de coups', nom: '3.g3 Fb4+ 4.Fd2 Fe7', badge: 'theorie',
-    ligne: '1. d4 Nf6 2. c4 e6 3. g3 Bb4+ 4. Bd2 Be7 5. Bg2 d5 6. Nf3 O-O 7. O-O c6',
+    ligne: '1. d4 Nf6 2. c4 e6 3. g3 Bb4+ 4. Bd2 Be7 5. Bg2 d5 6. Nf3 O-O 7. O-O c6 8. Qc2 Nbd7',
     plan: 'Contre 3.g3 (Catalane), l’échec en b4 dérange le Fou c1 ; après Fd2, le Fou recule en e7. Puis …d5, roque et …c6 : Catalane fermée solide.',
     structure: 'Pions noirs c6-d5-e6 ; Fou blanc en g2 freiné par c6-d5.',
     punition: null,

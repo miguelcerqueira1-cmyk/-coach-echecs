@@ -4,7 +4,7 @@
 export default [
   {
     id: 'gdrn-orthodoxe', rep: 'gdr-noirs', famille: 'Gambit Dame refusé', nom: 'Défense orthodoxe, système Tartakover (…h6, …b6)', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 h6 7. Bh4 b6 8. Rc1 Bb7',
+    ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 h6 7. Bh4 b6 8. Rc1 Bb7 9. Be2 dxc4 10. Bxc4 Nbd7 11. O-O',
     plan: 'Tenir d5 avec …e6 et …Cf6, roquer vite, demander au Fou g5 de se décider par …h6, puis développer le Fou c8 en fianchetto (…b6, …Fb7). Libération ensuite par …c5 ou …Ce4.',
     structure: 'Centre classique d5/e6 contre d4/e3 ; le Fou b7 vise le centre en attendant la poussée …c5.',
     punition: null,
@@ -74,7 +74,7 @@ export default [
   },
   {
     id: 'gdrn-dc2-c5', rep: 'gdr-noirs', famille: 'Gambit Dame refusé', nom: 'Classique avec 7.Dc2 c5 : libération du centre', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 Nbd7 7. Qc2 c5 8. cxd5 Nxd5 9. Bxe7 Qxe7 10. Nxd5 exd5',
+    ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 Nbd7 7. Qc2 c5 8. cxd5 Nxd5 9. Bxe7 Qxe7 10. Nxd5 exd5 11. dxc5 Nxc5 12. Be2 Bg4',
     plan: 'Contre Dc2, frapper tout de suite au centre par …c5 et échanger des pièces (Cavaliers et Fous de cases noires). Les Noirs obtiennent un jeu libre ; le pion d5 isolé ou pendant est compensé par l’activité.',
     structure: 'Après les échanges : pion d5 face à d4 ou centre c5/d5 ; colonnes c et e ouvertes.',
     punition: {
@@ -108,7 +108,7 @@ export default [
   },
   {
     id: 'gdrn-slave-echange', rep: 'gdr-noirs', famille: 'Défense slave', nom: 'Slave, variante d’échange (3.cxd5 cxd5)', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Bf4 Nc6 6. e3 Bf5 7. Nf3 e6',
+    ligne: '1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Bf4 Nc6 6. e3 Bf5 7. Nf3 e6 8. Bb5 Nd7 9. O-O Be7 10. Bg3 Rc8 11. Qb3 h5 12. h3 O-O',
     plan: 'Structure symétrique : copier le développement blanc, sortir le Fou c8 avant …e6, puis …Fd6 ou …Fe7 et roque. La position est égale ; en Blitz, éviter de rester passif et viser la colonne c.',
     structure: 'Pions symétriques (d5/e6 contre d4/e3), colonne c ouverte des deux côtés.',
     punition: null,
@@ -124,7 +124,7 @@ export default [
   },
   {
     id: 'gdrn-londres', rep: 'gdr-noirs', famille: 'Systèmes sans c4', nom: 'Contre le Londres (2.Ff4) : …c5 et …Db6', badge: 'theorie',
-    ligne: '1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. c3 Qb6 5. Qb3 c4 6. Qc2 e5 7. dxe5 Bf5 8. Qc1 f6',
+    ligne: '1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. c3 Qb6 5. Qb3 c4 6. Qc2 e5 7. dxe5 Bf5 8. Qc1 f6 9. Nf3 g5 10. Bg3 h5 11. h4 g4 12. Nd4 Bg6',
     plan: 'Le Fou f4 a quitté c1 : b2 devient une cible. …c5 puis …Db6 attaque b2 ; …c4 gagne de l’espace et chasse la Dame. Quand elle est en c2, ne pas jouer …Ff5 tout de suite (Dxf5) : …e5 ! d’abord, puis …Ff5 chasse la Dame et …f6 attaque e5.',
     structure: 'Chaîne noire c4-d5 contre c3-d4-e3 ; jeu noir à l’aile dame.',
     punition: null,
@@ -143,7 +143,7 @@ export default [
   },
   {
     id: 'gdrn-colle', rep: 'gdr-noirs', famille: 'Systèmes sans c4', nom: 'Contre le Colle (2.Cf3, 3.e3, 4.Fd3) : …Ff5', badge: 'theorie',
-    ligne: '1. d4 d5 2. Nf3 Nf6 3. e3 Bf5 4. Bd3 e6 5. Bxf5 exf5 6. Qd3 Qc8 7. c4 c6',
+    ligne: '1. d4 d5 2. Nf3 Nf6 3. e3 Bf5 4. Bd3 e6 5. Bxf5 exf5 6. Qd3 Qc8 7. c4 c6 8. cxd5 Nxd5 9. Nc3 Qe6 10. O-O Be7 11. Re1 O-O',
     plan: 'Contre le Colle, sortir le Fou c8 en f5 avant …e6 : le Fou d3 blanc, pièce clé du système, s’échange ou doit reculer. Après Fxf5 exf5, le pion f5 contrôle e4 ; la Dame c8 défend.',
     structure: 'Pions doublés f5/f7 mais solides ; e4 sous contrôle noir.',
     punition: null,
@@ -173,7 +173,7 @@ export default [
   },
   {
     id: 'gdrn-cf3-orthodoxe', rep: 'gdr-noirs', famille: 'Gambit Dame refusé', nom: 'Par 3.Cf3 Cf6 4.Cc3 Fe7 5.Fg5', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 e6 3. Nf3 Nf6 4. Nc3 Be7 5. Bg5 O-O 6. e3 h6 7. Bh4 b6',
+    ligne: '1. d4 d5 2. c4 e6 3. Nf3 Nf6 4. Nc3 Be7 5. Bg5 O-O 6. e3 h6 7. Bh4 b6 8. Bd3 dxc4 9. Bxc4 Bb7 10. O-O',
     plan: 'Avec 3.Cf3, on retrouve la défense orthodoxe : …Cf6, …Fe7, roque, …h6 pour questionner le Fou, puis …b6 et …Fb7 pour développer le Fou c8, le plus difficile à sortir.',
     structure: 'Centre d5-e6 solide contre d4-c4 ; Fou noir en b7 sur la grande diagonale.',
     punition: null,
@@ -189,7 +189,7 @@ export default [
   },
   {
     id: 'gdrn-cf3-cf6', rep: 'gdr-noirs', famille: 'Gambit Dame refusé', nom: 'Par 2.Cf3 Cf6 3.c4 e6', badge: 'theorie',
-    ligne: '1. d4 d5 2. Nf3 Nf6 3. c4 e6 4. Nc3 Be7 5. Bg5 O-O 6. e3 h6 7. Bh4 b6',
+    ligne: '1. d4 d5 2. Nf3 Nf6 3. c4 e6 4. Nc3 Be7 5. Bg5 O-O 6. e3 h6 7. Bh4 b6 8. Bd3 dxc4 9. Bxc4 Bb7 10. O-O',
     plan: 'Contre 2.Cf3 puis 3.c4, …e6 ramène au Gambit Dame refusé : même plan orthodoxe avec …Fe7, roque, …h6 et …b6 suivi de …Fb7.',
     structure: 'Centre d5-e6 solide contre d4-c4 ; Fou noir en b7 sur la grande diagonale.',
     punition: null,
@@ -205,7 +205,7 @@ export default [
   },
   {
     id: 'gdrn-cc3-ff4', rep: 'gdr-noirs', famille: 'Gambit Dame refusé', nom: 'GD refusé 5.Ff4 O-O 6.e3 c5', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 Be7 5. Bf4 O-O 6. e3 c5 7. dxc5 Bxc5',
+    ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 Be7 5. Bf4 O-O 6. e3 c5 7. dxc5 Bxc5 8. a3 Nc6 9. Qc2 Qa5 10. Rd1 Rd8 11. Be2 Ne4 12. Ng5 Nxg5 13. Bxg5',
     plan: 'Contre 5.Ff4, roquer puis frapper avec …c5 : après dxc5, le Fou reprend en c5 avec un temps. Ensuite …Cc6, …Da5 ou …dxc4 pour activer les pièces.',
     structure: 'Centre ouvert : pions noirs d5-e6 contre e3 et c4 ; Fou noir actif en c5.',
     punition: null,
@@ -221,7 +221,7 @@ export default [
   },
   {
     id: 'gdrn-cf3-ff4', rep: 'gdr-noirs', famille: 'Gambit Dame refusé', nom: 'Par 3.Cf3 : 5.Ff4 O-O 6.e3 c5', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 e6 3. Nf3 Nf6 4. Nc3 Be7 5. Bf4 O-O 6. e3 c5 7. dxc5 Bxc5',
+    ligne: '1. d4 d5 2. c4 e6 3. Nf3 Nf6 4. Nc3 Be7 5. Bf4 O-O 6. e3 c5 7. dxc5 Bxc5 8. a3 Nc6 9. Qc2 Qa5 10. Rd1 Rd8 11. Be2 Ne4 12. Ng5 Nxg5 13. Bxg5',
     plan: 'Même position par un autre ordre de coups : roque, puis …c5 ! ; le Fou reprend en c5 avec un temps et les Noirs ont un jeu actif.',
     structure: 'Centre ouvert : pions noirs d5-e6 contre e3 et c4 ; Fou noir actif en c5.',
     punition: null,
@@ -237,7 +237,7 @@ export default [
   },
   {
     id: 'gdrn-catalane', rep: 'gdr-noirs', famille: 'Gambit Dame refusé', nom: 'Catalane 4.g3 Fe7 5.Fg2 O-O', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 e6 3. Nf3 Nf6 4. g3 Be7 5. Bg2 O-O 6. O-O dxc4 7. Qc2 a6 8. Qxc4 b5 9. Qc2 Bb7',
+    ligne: '1. d4 d5 2. c4 e6 3. Nf3 Nf6 4. g3 Be7 5. Bg2 O-O 6. O-O dxc4 7. Qc2 a6 8. Qxc4 b5 9. Qc2 Bb7 10. Bd2',
     plan: 'Contre la Catalane, roquer puis prendre en c4. Quand la Dame reprend, …a6 et …b5 la chassent en gagnant de l’espace, et …Fb7 s’oppose au Fou g2 sur la grande diagonale.',
     structure: 'Pions noirs a6-b5 à l’aile dame ; deux Fous face à face sur la grande diagonale.',
     punition: null,
@@ -253,7 +253,7 @@ export default [
   },
   {
     id: 'gdrn-londres-cf3', rep: 'gdr-noirs', famille: 'Systèmes sans c4', nom: 'Londres par 2.Cf3 Cf6 3.Ff4 c5', badge: 'theorie',
-    ligne: '1. d4 d5 2. Nf3 Nf6 3. Bf4 c5 4. e3 Nc6 5. c3 Qb6 6. Qb3 c4 7. Qc2 Bf5 8. Qc1 e6',
+    ligne: '1. d4 d5 2. Nf3 Nf6 3. Bf4 c5 4. e3 Nc6 5. c3 Qb6 6. Qb3 c4 7. Qc2 Bf5 8. Qc1 e6 9. Nbd2 Nh5 10. Nh4 Nxf4 11. Nxf5 Nd3+ 12. Bxd3 cxd3',
     plan: 'Contre le Londres, attaquer tout de suite avec …c5 et …Db6 (pression sur b2). Si la Dame vient en b3, …c4 la chasse et …Ff5 la poursuit ; puis …e6 et développement.',
     structure: 'Pion noir avancé en c4 qui bloque l’aile dame blanche ; Fou noir actif en f5.',
     punition: {
@@ -272,7 +272,7 @@ export default [
   },
   {
     id: 'gdrn-semi-slave', rep: 'gdr-noirs', famille: 'Défense slave', nom: 'Semi-slave Meran 4.e3 e6', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. e3 e6 5. Nf3 Nbd7 6. Bd3 dxc4 7. Bxc4 b5 8. Bd3 Bb7',
+    ligne: '1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. e3 e6 5. Nf3 Nbd7 6. Bd3 dxc4 7. Bxc4 b5 8. Bd3 Bb7 9. e4 b4 10. Na4 c5 11. e5 Nd5 12. O-O cxd4',
     plan: 'Contre 4.e3, …e6 tient le centre (Semi-slave). Quand le Fou va en d3, prendre en c4 puis …b5 chasse le Fou avec gain de temps ; …Fb7 et plus tard …c5 libèrent le jeu.',
     structure: 'Pions noirs b5-c6-e6 ; Fou noir en b7, rupture …c5 en réserve.',
     punition: {
@@ -290,7 +290,7 @@ export default [
   },
   {
     id: 'gdrn-slave-e3', rep: 'gdr-noirs', famille: 'Défense slave', nom: 'Slave 4.e3 Ff5', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. e3 Bf5 5. Nc3 e6 6. Nh4 Bg6 7. Nxg6 hxg6',
+    ligne: '1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. e3 Bf5 5. Nc3 e6 6. Nh4 Bg6 7. Nxg6 hxg6 8. Qb3 Qc7 9. g3 a5 10. Bg2 a4 11. Qc2 dxc4 12. O-O Nbd7',
     plan: 'Contre 4.e3, sortir le Fou c8 en f5 avant de jouer …e6 : c’est l’idée de la slave. Si Ch4 chasse le Fou, il recule en g6 et après l’échange, la colonne h s’ouvre pour la Tour.',
     structure: 'Pions noirs c6-d5-e6 ; après Cxg6 hxg6, colonne h semi-ouverte et pions g6-g7 doublés mais solides.',
     punition: null,
@@ -305,7 +305,7 @@ export default [
   },
   {
     id: 'gdrn-jobava', rep: 'gdr-noirs', famille: 'Systèmes sans c4', nom: 'Londres-Jobava 2.Cc3 Cf6 3.Ff4 e6', badge: 'theorie',
-    ligne: '1. d4 d5 2. Nc3 Nf6 3. Bf4 e6 4. Nb5 Na6 5. e3 Be7 6. Nf3 O-O',
+    ligne: '1. d4 d5 2. Nc3 Nf6 3. Bf4 e6 4. Nb5 Na6 5. e3 Be7 6. Nf3 O-O 7. h3 Ne4 8. Nd2 Nxd2 9. Qxd2 c6 10. Nc3 c5 11. Be2 Bd7 12. O-O',
     plan: 'Contre le Jobava, …e6 ouvre la diagonale du Fou f8. Si le Cavalier saute en b5 (menace sur c7), …Ca6 défend c7 ; puis …Fe7 et roque.',
     structure: 'Centre d5-e6 solide ; Cavalier noir en a6 qui garde c7.',
     punition: {
@@ -324,7 +324,7 @@ export default [
   },
   {
     id: 'gdrn-c3', rep: 'gdr-noirs', famille: 'Systèmes sans c4', nom: '2.Cf3 Cf6 3.c3 Ff5', badge: 'theorie',
-    ligne: '1. d4 d5 2. Nf3 Nf6 3. c3 Bf5 4. Bf4 e6 5. e3 Bd6 6. Bxd6 Qxd6',
+    ligne: '1. d4 d5 2. Nf3 Nf6 3. c3 Bf5 4. Bf4 e6 5. e3 Bd6 6. Bxd6 Qxd6 7. Qb3 b6 8. Nbd2 O-O 9. Nh4 c5 10. Nxf5 exf5 11. g3 Nbd7 12. Bg2 g6',
     plan: 'Contre 3.c3, développer le Fou c8 en f5 avant …e6. Contre Ff4, …Fd6 propose l’échange des Fous : la Dame reprend en d6, bien placée.',
     structure: 'Positions symétriques : pions d5-e6 contre d4-e3, Fous de cases blanches actifs.',
     punition: null,
@@ -351,7 +351,7 @@ export default [
   },
   {
     id: 'gdrn-fg5', rep: 'gdr-noirs', famille: 'Systèmes sans c4', nom: '2.Fg5 h6 3.Fh4 c6', badge: 'theorie',
-    ligne: '1. d4 d5 2. Bg5 h6 3. Bh4 c6 4. e3 Qb6 5. b3 Bf5 6. Nf3 Nd7',
+    ligne: '1. d4 d5 2. Bg5 h6 3. Bh4 c6 4. e3 Qb6 5. b3 Bf5 6. Nf3 Nd7 7. Bd3 Bxd3 8. Qxd3 e6 9. Nbd2 Be7 10. Bg3 Ngf6 11. c4 c5 12. O-O Qa6',
     plan: 'Contre 2.Fg5, …h6 demande au Fou de se décider. Quand il recule en h4, …c6 et …Db6 visent b2 ; après b3, …Ff5 sort le Fou c8 et …Cd7 se développe.',
     structure: 'Pions noirs c6-d5 ; Fou blanc en h4 éloigné de l’aile dame.',
     punition: null,
@@ -363,7 +363,7 @@ export default [
   },
   {
     id: 'gdrn-torre', rep: 'gdr-noirs', famille: 'Systèmes sans c4', nom: 'Torre 2.Cf3 Cf6 3.Fg5 Ce4', badge: 'theorie',
-    ligne: '1. d4 d5 2. Nf3 Nf6 3. Bg5 Ne4 4. Bf4 c5 5. e3 Nc6 6. Nbd2 Qb6',
+    ligne: '1. d4 d5 2. Nf3 Nf6 3. Bg5 Ne4 4. Bf4 c5 5. e3 Nc6 6. Nbd2 Qb6 7. Nxe4 dxe4 8. d5 exf3 9. dxc6 f6 10. Qxf3 Qb4+ 11. c3 Qxb2 12. Rd1 Qxc3+',
     plan: 'Contre 3.Fg5, …Ce4 chasse le Fou avec gain de temps. Puis …c5, …Cc6 et …Db6 mettent la pression sur d4 et b2.',
     structure: 'Cavalier noir actif en e4 ; pions noirs c5-d5 contre d4-e3.',
     punition: null,
@@ -379,7 +379,7 @@ export default [
   },
   {
     id: 'gdrn-slave-cxd5', rep: 'gdr-noirs', famille: 'Défense slave', nom: 'Échange par 4.cxd5 cxd5 5.Cc3 Cc6', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. cxd5 cxd5 5. Nc3 Nc6 6. Bf4 Bf5 7. e3 e6',
+    ligne: '1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. cxd5 cxd5 5. Nc3 Nc6 6. Bf4 Bf5 7. e3 e6 8. Qb3 Bb4 9. Bb5 Bxc3+ 10. Qxc3 O-O 11. O-O',
     plan: 'Dans la slave d’échange, copier simplement : …Cc6, …Ff5 avant …e6, puis …Fd6 ou …Fe7 et roque. Position symétrique et égale.',
     structure: 'Pions d4 et d5 symétriques, colonne c ouverte des deux côtés.',
     punition: null,
@@ -395,7 +395,7 @@ export default [
   },
   {
     id: 'gdrn-cf3-g3', rep: 'gdr-noirs', famille: 'Systèmes sans c4', nom: '2.Cf3 Cf6 3.g3 e6 4.Fg2 c5', badge: 'theorie',
-    ligne: '1. d4 d5 2. Nf3 Nf6 3. g3 e6 4. Bg2 c5 5. O-O Nc6 6. c4 dxc4',
+    ligne: '1. d4 d5 2. Nf3 Nf6 3. g3 e6 4. Bg2 c5 5. O-O Nc6 6. c4 dxc4 7. Ne5 Bd7 8. Nd2 cxd4 9. Ndxc4 Be7 10. Qb3 Qc8 11. Bd2 Nd5 12. Rac1 Qc7',
     plan: 'Contre 3.g3, …e6 et …c5 prennent le centre. Après …Cc6, si c4 arrive, prendre en c4 : les Noirs ont un pion de plus pour un temps, puis …Fe7 et roque.',
     structure: 'Pions noirs c5-e6 ; Fou blanc en g2 sur la grande diagonale.',
     punition: null,
@@ -407,7 +407,7 @@ export default [
   },
   {
     id: 'gdrn-slave-dc2', rep: 'gdr-noirs', famille: 'Défense slave', nom: 'Slave 4.Dc2 g6', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Qc2 g6 5. Bf4 Bg7 6. e3 O-O',
+    ligne: '1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Qc2 g6 5. Bf4 Bg7 6. e3 O-O 7. Nbd2 a5 8. Rc1 Na6 9. a3 Nh5 10. Be5 f6 11. Bg3 e5 12. cxd5 cxd5',
     plan: 'Contre 4.Dc2, le Fou c8 ne peut pas sortir en f5 (la Dame le garde) : …g6 et …Fg7 développent l’autre Fou, puis roque et …Ff5 ou …Cbd7 plus tard.',
     structure: 'Schéma slave avec fianchetto …g6 / …Fg7 ; pions c6-d5 solides.',
     punition: null,

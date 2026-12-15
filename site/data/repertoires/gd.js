@@ -4,7 +4,7 @@
 export default [
   {
     id: 'gd-orthodoxe', rep: 'gd', famille: 'Gambit Dame Refusé', nom: 'Variante orthodoxe (4.Fg5) et libération de Capablanca', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 Nbd7 7. Rc1 c6 8. Bd3 dxc4 9. Bxc4 Nd5',
+    ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 Nbd7 7. Rc1 c6 8. Bd3 dxc4 9. Bxc4 Nd5 10. Bxe7 Qxe7 11. O-O',
     plan: 'Clouer le Cf6 pour freiner …e5/…c5, développer Tc1 et Fd3, laisser les Noirs prendre en c4 pour récupérer un temps. Après la manœuvre libératrice …Cd5, échanger les Fous de cases noires puis jouer O-O et e4 pour un léger avantage d’espace.',
     structure: 'Centre classique d4/e3 contre d5/e6 ; après …dxc4, centre blanc mobile (e3-e4) contre le duo c6/e6.',
     punition: {
@@ -27,7 +27,7 @@ export default [
   },
   {
     id: 'gd-ff4', rep: 'gd', famille: 'Gambit Dame Refusé', nom: 'Système avec 5.Ff4', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 Be7 5. Bf4 O-O 6. e3 c5 7. dxc5 Bxc5 8. Qc2 Nc6 9. a3 Qa5',
+    ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 Be7 5. Bf4 O-O 6. e3 c5 7. dxc5 Bxc5 8. Qc2 Nc6 9. a3 Qa5 10. Rd1 Rd8 11. Be2 Ne4 12. O-O',
     plan: 'Le Fou f4 contrôle e5 et c7 sans être exposé à …h6. Après …c5, prendre en c5 puis jouer Dc2, a3, Td1 et Fe2 : pression sur d5 et sur la colonne d, roque souvent du même côté. Viser l’isolement du pion d5 si les Noirs reprennent mal.',
     structure: 'Après dxc5 et cxd5, les Noirs héritent souvent d’un pion d5 isolé ; sinon tension symétrique c4/d5.',
     punition: null,
@@ -80,7 +80,7 @@ export default [
   },
   {
     id: 'gd-gda-central', rep: 'gd', famille: 'Gambit Dame Accepté', nom: 'Variante centrale 3.e4', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 dxc4 3. e4 e5 4. Nf3 exd4 5. Bxc4 Nc6 6. O-O Be6 7. Bxe6 fxe6 8. Qb3',
+    ligne: '1. d4 d5 2. c4 dxc4 3. e4 e5 4. Nf3 exd4 5. Bxc4 Nc6 6. O-O Be6 7. Bxe6 fxe6 8. Qb3 Qd7 9. Qxb7 Rb8 10. Qa6 Bd6 11. Nbd2 Nf6 12. Qd3 O-O',
     plan: 'Occuper immédiatement le centre avec e4, récupérer c4 avec gain de temps, roquer vite. Après …Fe6 Fxe6 fxe6, Db3 attaque b7 et e6 : jeu rapide contre le roi noir et les pions doublés.',
     structure: 'Centre e4 contre e5 ou pion d4 noir avancé ; pions e doublés noirs après Fxe6.',
     punition: {
@@ -100,7 +100,7 @@ export default [
   },
   {
     id: 'gd-gda-classique', rep: 'gd', famille: 'Gambit Dame Accepté', nom: 'Variante classique (3.Cf3 et 5.Fxc4)', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 dxc4 3. Nf3 Nf6 4. e3 e6 5. Bxc4 c5 6. O-O a6 7. Qe2 b5 8. Bd3 cxd4 9. exd4',
+    ligne: '1. d4 d5 2. c4 dxc4 3. Nf3 Nf6 4. e3 e6 5. Bxc4 c5 6. O-O a6 7. Qe2 b5 8. Bd3 cxd4 9. exd4 Be7 10. Nc3 Bb7 11. a4 b4 12. Ne4 Bd5',
     plan: 'Récupérer le pion tranquillement, roquer, puis jouer Td1, Cc3 et la poussée d5 si possible. Après …cxd4 exd4, accepter un pion d isolé actif : attaque sur l’aile roi grâce au Fd3 et à la Dame e2.',
     structure: 'Souvent pion d4 isolé (Blancs) : dynamique, appuie la case e5 et c5.',
     punition: null,
@@ -157,7 +157,7 @@ export default [
   },
   {
     id: 'gd-slave-echange', rep: 'gd', famille: 'Défense slave', nom: 'Slave, variante d’échange', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Bf4 Nc6 6. e3 Bf5 7. Nf3 e6 8. Qb3 Bb4',
+    ligne: '1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Bf4 Nc6 6. e3 Bf5 7. Nf3 e6 8. Qb3 Bb4 9. Bb5 Bxc3+ 10. Qxc3 O-O 11. O-O',
     plan: 'Structure symétrique : petit avantage de trait. Pression immédiate sur b7 avec Db3, occupation de la colonne c (Tc1), Cavalier en e5 et Fb5 pour clouer le Cc6.',
     structure: 'Symétrie d4/d5 avec colonne c ouverte : la Tour qui arrive la première en c gagne souvent.',
     punition: null,
@@ -172,7 +172,7 @@ export default [
   },
   {
     id: 'gd-meran', rep: 'gd', famille: 'Semi-Slave', nom: 'Semi-Slave, variante Meran', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6 5. e3 Nbd7 6. Bd3 dxc4 7. Bxc4 b5 8. Bd3 Bb7 9. O-O a6 10. e4 c5 11. d5',
+    ligne: '1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6 5. e3 Nbd7 6. Bd3 dxc4 7. Bxc4 b5 8. Bd3 Bb7 9. O-O a6 10. e4 c5 11. d5 Qc7 12. dxe6 fxe6',
     plan: 'Laisser les Noirs gagner de l’espace à l’aile dame, roquer et frapper au centre avec e4 puis d5 pour ouvrir les lignes contre le roi noir encore au centre.',
     structure: 'Centre ouvert après e4-d5 : pions noirs b5/c5 avancés, pion blanc passé potentiel en d5.',
     punition: null,
@@ -188,7 +188,7 @@ export default [
   },
   {
     id: 'gd-moscou', rep: 'gd', famille: 'Semi-Slave', nom: 'Semi-Slave, variante de Moscou (5.Fg5 h6 6.Fxf6)', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6 5. Bg5 h6 6. Bxf6 Qxf6 7. e3 Nd7 8. Bd3 dxc4 9. Bxc4 g6 10. O-O Bg7',
+    ligne: '1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6 5. Bg5 h6 6. Bxf6 Qxf6 7. e3 Nd7 8. Bd3 dxc4 9. Bxc4 g6 10. O-O Bg7 11. a4 a5 12. Qc2 O-O',
     plan: 'Céder la paire de Fous contre une avance de développement et un centre solide. Jouer e4, Te1 et e5 pour enfermer le Fou g7 et gagner de l’espace.',
     structure: 'Centre blanc d4/e4 contre la chaîne noire c6/e6 ; paire de Fous noire.',
     punition: null,
@@ -203,7 +203,7 @@ export default [
   },
   {
     id: 'gd-albin', rep: 'gd', famille: 'Contre-gambit Albin', nom: 'Contre-gambit Albin (2…e5)', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 e5 3. dxe5 d4 4. Nf3 Nc6 5. g3 Be6 6. Nbd2 Qd7 7. Bg2',
+    ligne: '1. d4 d5 2. c4 e5 3. dxe5 d4 4. Nf3 Nc6 5. g3 Be6 6. Nbd2 Qd7 7. Bg2 Bh3 8. O-O O-O-O 9. e6 Bxe6 10. Ng5 Nf6',
     plan: 'Garder le pion e5, développer par g3/Fg2 et Cbd2 (jamais e3 trop tôt), puis attaquer le pion d4 avancé. Les Noirs roquent souvent grand : préparer b4-b5.',
     structure: 'Pion noir d4 en coin dans le camp blanc ; pion blanc supplémentaire en e5.',
     punition: null,
@@ -224,7 +224,7 @@ export default [
   },
   {
     id: 'gd-chigorine', rep: 'gd', famille: 'Défense Tchigorine', nom: 'Défense Tchigorine (2…Cc6)', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 Nc6 3. Nf3 Bg4 4. cxd5 Bxf3 5. gxf3 Qxd5 6. e3 e5 7. Nc3 Bb4 8. Bd2 Bxc3 9. bxc3',
+    ligne: '1. d4 d5 2. c4 Nc6 3. Nf3 Bg4 4. cxd5 Bxf3 5. gxf3 Qxd5 6. e3 e5 7. Nc3 Bb4 8. Bd2 Bxc3 9. bxc3 Qd6 10. Rb1 b6 11. Rg1 g6 12. f4 exf4',
     plan: 'Accepter les pions doublés en échange de la paire de Fous et du centre. Jouer c4, Tb1 et Fe2 ; ouvrir le jeu pour les Fous.',
     structure: 'Pions f doublés (f2/f3) mais centre blanc compact ; les Noirs comptent sur leurs Cavaliers.',
     punition: null,
@@ -383,7 +383,7 @@ export default [
   },
   {
     id: 'gd-ragozine', rep: 'gd', famille: 'Gambit Dame Refusé', nom: 'Défense Ragozine (4…Fb4)', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 Bb4 5. Bg5 h6 6. Bxf6 Qxf6 7. e3 O-O 8. Rc1',
+    ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 Bb4 5. Bg5 h6 6. Bxf6 Qxf6 7. e3 O-O 8. Rc1 dxc4 9. Bxc4 c5 10. O-O cxd4 11. Nxd4 Bd7',
     plan: 'Les Noirs mélangent Gambit Dame Refusé et Nimzo-indienne. Prendre la paire de Fous en échange d’un centre solide : Fxf6, e3, Tc1 et pression sur la colonne c ; ne pas craindre …dxc4, récupéré par Fxc4.',
     structure: 'Centre d4/e3 contre d5/e6 ; les Noirs ont la paire de Fous, les Blancs une avance de développement.',
     punition: null, piege: null,
@@ -397,7 +397,7 @@ export default [
   },
   {
     id: 'gd-semi-tarrasch', rep: 'gd', famille: 'Gambit Dame Refusé', nom: 'Semi-Tarrasch (4…c5) avec 6.e4', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 c5 5. cxd5 Nxd5 6. e4 Nxc3 7. bxc3 cxd4 8. cxd4 Bb4+ 9. Bd2 Bxd2+ 10. Qxd2 O-O 11. Bc4',
+    ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 c5 5. cxd5 Nxd5 6. e4 Nxc3 7. bxc3 cxd4 8. cxd4 Bb4+ 9. Bd2 Bxd2+ 10. Qxd2 O-O 11. Bc4 b6 12. O-O Bb7',
     plan: 'Grand centre d4/e4 en échange des pièces mineures : roquer, placer les Tours sur d1/c1 et préparer d5 pour ouvrir le jeu, ou attaquer à l’aile roi.',
     structure: 'Centre blanc d4/e4 face à la majorité noire à l’aile dame (a7-b7 contre a2).',
     punition: null, piege: null,
@@ -411,7 +411,7 @@ export default [
   },
   {
     id: 'gd-lasker', rep: 'gd', famille: 'Gambit Dame Refusé', nom: 'Défense Lasker (7…Ce4)', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 h6 7. Bh4 Ne4 8. Bxe7 Qxe7 9. Rc1 c6 10. Bd3 Nxc3 11. Rxc3',
+    ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 h6 7. Bh4 Ne4 8. Bxe7 Qxe7 9. Rc1 c6 10. Bd3 Nxc3 11. Rxc3 dxc4 12. Rxc4 Nd7',
     plan: 'Les Noirs simplifient par échanges. Garder un petit avantage d’espace : Tc3, Fd3, O-O puis jeu sur la colonne c ou poussée e4 si les Noirs jouent …e5 trop tôt.',
     structure: 'Structure symétrique simplifiée ; pression blanche sur c6 et sur la colonne c.',
     punition: null, piege: null,
@@ -425,7 +425,7 @@ export default [
   },
   {
     id: 'gd-gda-cf6', rep: 'gd', famille: 'Gambit Dame Accepté', nom: 'GDA 3.e4 Cf6 4.e5', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 dxc4 3. e4 Nf6 4. e5 Nd5 5. Bxc4 Nb6 6. Bb3 Nc6 7. Ne2',
+    ligne: '1. d4 d5 2. c4 dxc4 3. e4 Nf6 4. e5 Nd5 5. Bxc4 Nb6 6. Bb3 Nc6 7. Ne2 Bf5 8. Nbc3 e6 9. O-O Qd7 10. Be3 Be7 11. h3 O-O-O',
     plan: 'Gagner de l’espace avec e5, récupérer c4 avec gain de temps sur le Cavalier, puis développer par Ce2/Cbc3, O-O et Fe3 ; attaque possible par f4-f5.',
     structure: 'Chaîne d4-e5 qui prive les Noirs de f6 et d6.',
     punition: null, piege: null,
@@ -440,7 +440,7 @@ export default [
   },
   {
     id: 'gd-tchebanenko', rep: 'gd', famille: 'Défense slave', nom: 'Slave Tchébanenko (4…a6)', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 a6 5. e3 b5 6. b3 Bg4 7. h3',
+    ligne: '1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 a6 5. e3 b5 6. b3 Bg4 7. h3 Bxf3 8. Qxf3 e6 9. Bd2 b4 10. Na4 Ne4 11. Rd1 Nd7 12. Bd3 f5',
     plan: 'Contre …a6 et …b5, garder la tension avec b3 : la prise en c4 ne gagne rien. Puis h3, Fd2/Fd3 et jeu au centre ; viser la case c5 et les faiblesses de l’aile dame noire.',
     structure: 'Pions noirs a6-b5-c6 avancés : cases c5 et c6 à surveiller.',
     punition: null, piege: null,
@@ -455,7 +455,7 @@ export default [
   },
   {
     id: 'gd-marshall-gambit', rep: 'gd', famille: 'Semi-Slave', nom: 'Gambit Marshall de la Semi-Slave (4.e4)', badge: 'theorie',
-    ligne: '1. d4 d5 2. c4 e6 3. Nc3 c6 4. e4 dxe4 5. Nxe4 Bb4+ 6. Bd2 Qxd4 7. Bxb4 Qxe4+ 8. Be2 Na6',
+    ligne: '1. d4 d5 2. c4 e6 3. Nc3 c6 4. e4 dxe4 5. Nxe4 Bb4+ 6. Bd2 Qxd4 7. Bxb4 Qxe4+ 8. Be2 Na6 9. Ba5 b6 10. Qd6 e5 11. Rd1 Bf5 12. Bc3 Ne7',
     plan: 'Gambit du pion d4 contre la triangulation noire : développement très rapide et cases noires affaiblies autour du roi noir (Fc3/Fd6). Ligne tranchante, à jouer si tu aimes l’initiative.',
     structure: 'Centre ouvert ; pion de moins mais pression sur les cases noires (d6, f6, g7).',
     punition: null, piege: null,

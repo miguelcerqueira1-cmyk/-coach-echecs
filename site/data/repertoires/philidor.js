@@ -26,7 +26,7 @@ export default [
   },
   {
     id: 'phi-exd4', rep: 'philidor', famille: 'Variante d’échange', nom: '3.d4 exd4 4.Cxd4 Cf6', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. Bf4 O-O 7. Qd2 a6 8. O-O-O',
+    ligne: '1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. Bf4 O-O 7. Qd2 a6 8. O-O-O b5 9. g4 b4 10. Nd5 Nxd5 11. exd5 Bxg4',
     plan: 'Céder le centre pour un jeu actif : …Cf6, …Fe7, roque, puis …Te8, …Ff8 et la rupture …d5 ou …b5 contre le grand roque blanc.',
     structure: 'Pion d6 noir contre e4 blanc ; colonne e semi-ouverte pour les Noirs.',
     punition: null,
@@ -61,7 +61,7 @@ export default [
   },
   {
     id: 'phi-dxe5', rep: 'philidor', famille: 'Déviations', nom: '3.d4 Cf6 4.dxe5 Cxe4 5.Dd5', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 d6 3. d4 Nf6 4. dxe5 Nxe4 5. Qd5 Nc5 6. Bg5 Be7 7. exd6 Qxd6 8. Nc3',
+    ligne: '1. e4 e5 2. Nf3 d6 3. d4 Nf6 4. dxe5 Nxe4 5. Qd5 Nc5 6. Bg5 Be7 7. exd6 Qxd6 8. Nc3 Bg4 9. Be3 c6 10. Qxd6 Bxd6 11. Nd4 Ne6 12. Ne4 Be5',
     plan: 'Si les Blancs prennent tout de suite en e5, …Cxe4 récupère le pion ; contre Dd5, qui attaque le Cavalier e4, il recule en c5 (protégé par le pion d6), puis …Fe7 et …Dxd6. Les Blancs gardent une petite avance de développement : jouer simplement.',
     structure: 'Centre ouvert ; Dames souvent échangées tôt.',
     punition: null,
@@ -112,7 +112,7 @@ export default [
   },
   {
     id: 'phi-g3', rep: 'philidor', famille: 'Variante d’échange', nom: 'Échange 6.g3 O-O', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. g3 O-O 7. Bg2 Re8 8. O-O Bf8',
+    ligne: '1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. g3 O-O 7. Bg2 Re8 8. O-O Bf8 9. b3 c6 10. Bb2 Nbd7 11. Qd2 Nc5 12. Rae1 Bd7',
     plan: 'Après …exd4, développer vite : …Cf6, …Fe7 et roque, puis …Te8 et …Ff8 pour mettre la pression sur e4.',
     structure: 'Pion blanc e4 contre pion noir d6 ; colonne e semi-ouverte pour les Noirs.',
     punition: null,
@@ -144,7 +144,7 @@ export default [
   },
   {
     id: 'phi-6fc4', rep: 'philidor', famille: 'Variante d’échange', nom: 'Échange 6.Fc4 O-O 7.O-O Cxe4', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. Bc4 O-O 7. O-O Nxe4 8. Nxe4 d5 9. Bd3 dxe4 10. Bxe4 Bf6',
+    ligne: '1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. Bc4 O-O 7. O-O Nxe4 8. Nxe4 d5 9. Bd3 dxe4 10. Bxe4 Bf6 11. c3 Bxd4 12. cxd4 Nd7',
     plan: 'Contre 6.Fc4 et 7.O-O, le « coup de fourchette » …Cxe4 ! puis …d5 rend le Cavalier et récupère la pièce : le centre blanc disparaît et les Noirs se libèrent.',
     structure: 'Plus de pions centraux blancs ; jeu ouvert et pièces actives.',
     punition: null,
@@ -176,7 +176,7 @@ export default [
   },
   {
     id: 'phi-6fe2', rep: 'philidor', famille: 'Variante d’échange', nom: 'Échange 6.Fe2 O-O', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. Be2 O-O 7. O-O Re8 8. f3 c6',
+    ligne: '1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. Be2 O-O 7. O-O Re8 8. f3 c6 9. a4 a5 10. Be3 Bf8 11. Bf2 d5 12. exd5 Nxd5 13. Nxd5 Qxd5',
     plan: 'Après …exd4, développer vite : …Cf6, …Fe7 et roque, puis …Te8 et …Ff8 pour mettre la pression sur e4.',
     structure: 'Pion blanc e4 contre pion noir d6 ; colonne e semi-ouverte pour les Noirs.',
     punition: null,
@@ -192,7 +192,7 @@ export default [
   },
   {
     id: 'phi-cc3-fc4', rep: 'philidor', famille: 'Déviations', nom: '3.Cc3 Cf6 4.Fc4 Fe7', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 d6 3. Nc3 Nf6 4. Bc4 Be7 5. d3 O-O 6. O-O c6',
+    ligne: '1. e4 e5 2. Nf3 d6 3. Nc3 Nf6 4. Bc4 Be7 5. d3 O-O 6. O-O c6 7. a4 Re8 8. a5 h6 9. Re1 Bf8 10. h3 Na6 11. d4 exd4 12. Nxd4 Nc5',
     plan: 'Contre le jeu lent Cc3, Fc4 et d3, développer simplement : …Cf6, …Fe7, roque, puis …c6 et …b5 ou …d5 pour gagner de l’espace.',
     structure: 'Centre fermé e4/e5 avec d3/d6 ; …c6 prépare …d5 ou …b5.',
     punition: {
@@ -211,7 +211,7 @@ export default [
   },
   {
     id: 'phi-viennoise', rep: 'philidor', famille: 'Partie viennoise', nom: 'Viennoise 2.Cc3 Cf6 3.f4 d5', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 Nxe4 5. Nf3 Be7 6. d3 Nxc3 7. bxc3 O-O',
+    ligne: '1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 Nxe4 5. Nf3 Be7 6. d3 Nxc3 7. bxc3 O-O 8. d4 f6 9. exf6 Bxf6 10. Be2 Bh4+ 11. g3 Bf6 12. O-O Bh3',
     plan: 'Contre le gambit viennois, la riposte centrale …d5 est la plus sûre : le Cavalier s’installe en e4, puis s’échange en c3 ; roque et …c5 ou …f6 pour ouvrir le jeu.',
     structure: 'Pion e5 blanc avancé, pions c blancs doublés ; les Noirs visent le centre avec …c5 et …f6.',
     punition: null,
@@ -228,7 +228,7 @@ export default [
   },
   {
     id: 'phi-fou-c4', rep: 'philidor', famille: 'Partie du Fou', nom: '2.Fc4 Cf6 3.d3 c6', badge: 'theorie',
-    ligne: '1. e4 e5 2. Bc4 Nf6 3. d3 c6 4. Nf3 d5 5. Bb3 Bd6 6. Nc3 O-O 7. O-O Bc7',
+    ligne: '1. e4 e5 2. Bc4 Nf6 3. d3 c6 4. Nf3 d5 5. Bb3 Bd6 6. Nc3 O-O 7. O-O Bc7 8. exd5 cxd5 9. Bg5 Be6',
     plan: 'Contre la partie du Fou, …Cf6 attaque e4, puis …c6 prépare …d5 pour prendre le centre. Le Fou va en d6 puis en c7 pour soutenir e5 et laisser la Dame défendre d5.',
     structure: 'Centre noir c6-d5-e5 contre pions blancs d3-e4 : les Noirs ont plus d’espace.',
     punition: {
@@ -247,7 +247,7 @@ export default [
   },
   {
     id: 'phi-gambit-roi', rep: 'philidor', famille: 'Gambit du Roi', nom: 'Gambit du Roi accepté 3…d5', badge: 'theorie',
-    ligne: '1. e4 e5 2. f4 exf4 3. Nf3 d5 4. exd5 Nf6 5. Bb5+ c6 6. dxc6 bxc6 7. Bc4 Nd5',
+    ligne: '1. e4 e5 2. f4 exf4 3. Nf3 d5 4. exd5 Nf6 5. Bb5+ c6 6. dxc6 bxc6 7. Bc4 Nd5 8. Nc3 Be7 9. O-O Be6 10. Bb3 Nd7 11. d3 N7f6 12. Nxd5 Nxd5',
     plan: 'Accepter le pion f4 puis rendre la monnaie au centre avec …d5 : développement rapide, Cavalier en d5 qui protège f4, et le roi blanc reste exposé.',
     structure: 'Matériel égal ; pion noir avancé en f4, colonne f ouverte pour les Blancs ; centre noir actif.',
     punition: null,
@@ -262,7 +262,7 @@ export default [
   },
   {
     id: 'phi-centre', rep: 'philidor', famille: 'Partie du centre', nom: '2.d4 exd4 3.Dxd4 Cc6', badge: 'theorie',
-    ligne: '1. e4 e5 2. d4 exd4 3. Qxd4 Nc6 4. Qe3 Nf6 5. Nc3 Bb4 6. Bd2 O-O 7. O-O-O Re8',
+    ligne: '1. e4 e5 2. d4 exd4 3. Qxd4 Nc6 4. Qe3 Nf6 5. Nc3 Bb4 6. Bd2 O-O 7. O-O-O Re8 8. Bc4',
     plan: 'Prendre en d4, puis …Cc6 gagne un temps sur la Dame sortie trop tôt. …Cf6, …Fb4 et roque : tout le jeu vise e4, avec …Te8 qui ajoute la Tour sur la colonne e.',
     structure: 'Centre ouvert : pion e4 blanc seul, attaqué par les pièces noires ; roques souvent opposés.',
     punition: null,

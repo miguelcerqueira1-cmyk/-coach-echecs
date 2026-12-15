@@ -7,7 +7,7 @@
 export default [
   {
     id: 'vie-gambit', rep: 'viennoise', famille: 'Gambit viennois', nom: '2…Cf6 3.f4 d5', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 Nxe4 5. Nf3 Be7 6. d4 O-O 7. Bd3 f5',
+    ligne: '1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 Nxe4 5. Nf3 Be7 6. d4 O-O 7. Bd3 f5 8. exf6 Bxf6 9. O-O Nc6',
     plan: 'f4 attaque e5 ; après …d5 et …Cxe4, le pion e5 donne de l’espace : Cf3, d4, Fd3 et roque, puis attaque à l’aile roi (le Cavalier e4 est la cible à chasser).',
     structure: 'Pion blanc e5 avancé, colonne f semi-ouverte pour les Blancs.',
     punition: null,
@@ -23,7 +23,7 @@ export default [
   },
   {
     id: 'vie-fc4-cxe4', rep: 'viennoise', famille: 'Variante Fc4', nom: '2…Cf6 3.Fc4 Cxe4 4.Dh5', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nc3 Nf6 3. Bc4 Nxe4 4. Qh5 Nd6 5. Bb3 Nc6 6. Nb5 g6 7. Qf3 f5 8. Qd5 Qe7 9. Nxc7+ Kd8 10. Nxa8 b6',
+    ligne: '1. e4 e5 2. Nc3 Nf6 3. Bc4 Nxe4 4. Qh5 Nd6 5. Bb3 Nc6 6. Nb5 g6 7. Qf3 f5 8. Qd5 Qe7 9. Nxc7+ Kd8 10. Nxa8 b6 11. Qd3 Bb7 12. Nxb6 axb6',
     plan: 'Contre la prise en e4, Dh5 menace mat en f7 : le Cavalier noir recule en d6. Puis Fb3, Cb5 et Df3-d5 visent f7 et c7 ; les Blancs gagnent la Tour a8, les Noirs piègent ensuite le Cavalier a8 (position très tranchante).',
     structure: 'Partie ouverte et sauvage : matériel blanc de plus, développement noir en avance.',
     punition: {
@@ -41,7 +41,7 @@ export default [
   },
   {
     id: 'vie-dg4', rep: 'viennoise', famille: 'Variante Fc4', nom: '2…Cc6 3.Fc4 Fc5 4.Dg4', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. Qg4 Qf6 5. Nd5 Qxf2+ 6. Kd1 Kf8 7. Nh3 Qd4 8. d3',
+    ligne: '1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. Qg4 Qf6 5. Nd5 Qxf2+ 6. Kd1 Kf8 7. Nh3 Qd4 8. d3 Nf6',
     plan: 'Dg4 attaque g7 ; si …Df6, Cd5 attaque c7 et la Dame. Prendre en f2 coûte cher aux Noirs : Rd1, Ch3 et Tf1 chassent la Dame et les Blancs ont une forte avance de développement.',
     structure: 'Roi blanc en d1 mais pièces très actives ; Dame noire exposée.',
     punition: {
@@ -59,7 +59,7 @@ export default [
   },
   {
     id: 'vie-fc5', rep: 'viennoise', famille: 'Variante Fc4', nom: '2…Fc5 3.Fc4 Cf6 4.d3', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nc3 Bc5 3. Bc4 Nf6 4. d3 d6 5. Na4 Bb6 6. Nxb6 axb6 7. Nf3 O-O 8. O-O',
+    ligne: '1. e4 e5 2. Nc3 Bc5 3. Bc4 Nf6 4. d3 d6 5. Na4 Bb6 6. Nxb6 axb6 7. Nf3 O-O 8. O-O Be6',
     plan: 'Contre le Fou c5, d3 puis Ca4 ! : le Cavalier attaque le Fou et prend la paire de Fous. Ensuite Cf3, roque, et plus tard f4 pour attaquer e5.',
     structure: 'Pions blancs d3/e4 ; les Blancs ont la paire de Fous, pions noirs doublés en b.',
     punition: null,
@@ -74,7 +74,7 @@ export default [
   },
   {
     id: 'vie-cf6-cc6', rep: 'viennoise', famille: 'Variante Fc4', nom: '2…Cf6 3.Fc4 Cc6 4.d3', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nc3 Nf6 3. Bc4 Nc6 4. d3 Bb4 5. Bg5 h6 6. Bxf6 Bxc3+ 7. bxc3 Qxf6',
+    ligne: '1. e4 e5 2. Nc3 Nf6 3. Bc4 Nc6 4. d3 Bb4 5. Bg5 h6 6. Bxf6 Bxc3+ 7. bxc3 Qxf6 8. Qf3 Qxf3 9. Nxf3 d6 10. Kd2 Rf8 11. Bb5 f5 12. exf5 Rxf5',
     plan: 'Jeu tranquille : d3, Fg5 (clouage) et Ce2 ou Cf3 ; plus tard f4. Après les échanges, structure de pions doublés mais Fou c4 actif.',
     structure: 'Pions blancs doublés en c ; centre fermé.',
     punition: null,
@@ -89,7 +89,7 @@ export default [
   },
   {
     id: 'vie-g3', rep: 'viennoise', famille: 'Variante fianchetto', nom: '2…Cf6 3.g3 d5', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nc3 Nf6 3. g3 d5 4. exd5 Nxd5 5. Bg2 Nxc3 6. bxc3 Bd6 7. Nf3 O-O 8. O-O',
+    ligne: '1. e4 e5 2. Nc3 Nf6 3. g3 d5 4. exd5 Nxd5 5. Bg2 Nxc3 6. bxc3 Bd6 7. Nf3 O-O 8. O-O Bg4',
     plan: 'Fianchetto du Fou roi : après …d5 et les échanges, le Fou g2 vise l’aile dame ; Tb1, d3 et Cd2-c4 contre e5.',
     structure: 'Pions blancs doublés en c mais colonne b semi-ouverte et Fou g2 actif.',
     punition: null,
@@ -104,7 +104,7 @@ export default [
   },
   {
     id: 'vie-cc6-cf6', rep: 'viennoise', famille: 'Variante Fc4', nom: '2…Cc6 3.Fc4 Cf6 4.d3 Fb4', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nc3 Nc6 3. Bc4 Nf6 4. d3 Bb4 5. Bg5 h6 6. Bxf6 Bxc3+ 7. bxc3 Qxf6',
+    ligne: '1. e4 e5 2. Nc3 Nc6 3. Bc4 Nf6 4. d3 Bb4 5. Bg5 h6 6. Bxf6 Bxc3+ 7. bxc3 Qxf6 8. Qf3 Qxf3 9. Nxf3 d6 10. Kd2 Rf8 11. Bb5 f5 12. exf5 Rxf5',
     plan: 'Contre 2…Cc6 puis …Cf6, on retrouve la variante Fc4 : d3, puis Fg5 cloue le Cavalier f6 ; après les échanges, Ce2 et roque.',
     structure: 'Pions blancs doublés c2-c3 mais centre solide ; chaque camp a échangé un Fou contre un Cavalier.',
     punition: null,
@@ -137,7 +137,7 @@ export default [
   },
   {
     id: 'vie-ca5', rep: 'viennoise', famille: 'Variante Fc4', nom: '3…Cc6 4.d3 Ca5 5.Cge2', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nc3 Nf6 3. Bc4 Nc6 4. d3 Na5 5. Nge2 Nxc4 6. dxc4 Bc5 7. O-O d6',
+    ligne: '1. e4 e5 2. Nc3 Nf6 3. Bc4 Nc6 4. d3 Na5 5. Nge2 Nxc4 6. dxc4 Bc5 7. O-O d6 8. Qd3 a5 9. h3 b6 10. b3 Bb7 11. Be3 Nd7 12. Rad1 O-O',
     plan: 'Contre 4…Ca5 (qui veut le Fou c4), Cge2 laisse l’échange ; après dxc4, les Blancs ont la colonne d et la case d5. Roque, puis Ca4 ou f4.',
     structure: 'Pions blancs doublés c2-c4 mais contrôle de d5 ; colonne d semi-ouverte.',
     punition: {
@@ -155,7 +155,7 @@ export default [
   },
   {
     id: 'vie-fc5-c6', rep: 'viennoise', famille: 'Variante Fc4', nom: '2…Fc5 3.Fc4 Cf6 4.d3 c6', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nc3 Bc5 3. Bc4 Nf6 4. d3 c6 5. Nf3 d6 6. O-O O-O',
+    ligne: '1. e4 e5 2. Nc3 Bc5 3. Bc4 Nf6 4. d3 c6 5. Nf3 d6 6. O-O O-O 7. a3 Bb6 8. Ba2 h6 9. h3 Nbd7',
     plan: 'Contre …c6 (qui prépare …d5), Cf3 et roque ; si …d5 arrive, le Fou recule en b3 et les Blancs gardent un centre solide.',
     structure: 'Centre fermé e4/e5 avec d3/d6 ; Fous actifs des deux côtés.',
     punition: null,
@@ -170,7 +170,7 @@ export default [
   },
   {
     id: 'vie-fc5-oo', rep: 'viennoise', famille: 'Variante Fc4', nom: '2…Fc5 3.Fc4 Cf6 4.d3 O-O 5.f4', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nc3 Bc5 3. Bc4 Nf6 4. d3 O-O 5. f4 d6 6. Nf3',
+    ligne: '1. e4 e5 2. Nc3 Bc5 3. Bc4 Nf6 4. d3 O-O 5. f4 d6 6. Nf3 Nbd7 7. fxe5 Nxe5 8. Nxe5 dxe5 9. Qf3 c6 10. Bg5 b5 11. Bb3 Kh8 12. a4 b4',
     plan: 'Contre un roque rapide, f4 ! attaque e5 et ouvre la colonne f vers le roi noir. Cf3 soutient, puis Ca4, ou la Dame vers g3 (De1-g3) après le roque.',
     structure: 'Pion f4 blanc contre e5 ; colonne f prête à s’ouvrir.',
     punition: null,
@@ -185,7 +185,7 @@ export default [
   },
   {
     id: 'vie-cf6-fc5', rep: 'viennoise', famille: 'Variante Fc4', nom: '3.Fc4 Fc5 4.d3 d6 5.Cf3', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nc3 Nf6 3. Bc4 Bc5 4. d3 d6 5. Nf3 c6 6. O-O O-O 7. Bb3',
+    ligne: '1. e4 e5 2. Nc3 Nf6 3. Bc4 Bc5 4. d3 d6 5. Nf3 c6 6. O-O O-O 7. Bb3 a5 8. h3 Nbd7',
     plan: 'Schéma lent avec Fc4 et d3 : Cf3, roque, puis Fg5 pour clouer le Cavalier f6 ou Ca4 contre le Fou c5. Le Fou c4 vise f7.',
     structure: 'Centre fermé e4/e5 avec d3/d6 ; Fous actifs des deux côtés.',
     punition: null,
@@ -200,7 +200,7 @@ export default [
   },
   {
     id: 'vie-fb4', rep: 'viennoise', famille: 'Variante Fc4', nom: '3.Fc4 Fb4 4.Cf3', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nc3 Nf6 3. Bc4 Bb4 4. Nf3 d6 5. O-O O-O 6. d3',
+    ligne: '1. e4 e5 2. Nc3 Nf6 3. Bc4 Bb4 4. Nf3 d6 5. O-O O-O 6. d3 c6 7. Bg5 h6 8. Bh4 Nbd7',
     plan: 'Contre 3…Fb4 (pression sur e4), Cf3 et roque : si …Fxc3, bxc3 renforce le centre ; d3 soutient e4 et ouvre le Fou c1.',
     structure: 'Centre fermé e4/e5 avec d3/d6 ; Fous actifs des deux côtés.',
     punition: null,
@@ -215,7 +215,7 @@ export default [
   },
   {
     id: 'vie-dxf6', rep: 'viennoise', famille: 'Variante Fc4', nom: '6.Fxf6 Dxf6 7.Ce2', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nc3 Nf6 3. Bc4 Nc6 4. d3 Bb4 5. Bg5 h6 6. Bxf6 Qxf6 7. Ne2 d6 8. O-O',
+    ligne: '1. e4 e5 2. Nc3 Nf6 3. Bc4 Nc6 4. d3 Bb4 5. Bg5 h6 6. Bxf6 Qxf6 7. Ne2 d6 8. O-O Bxc3 9. bxc3 Na5 10. Bb3 g5 11. d4 Bd7 12. dxe5 Qxe5',
     plan: 'Si la Dame reprend en f6, le Cavalier c3 reste sur place : Ce2 puis roque, et c3 chasse le Fou b4. Les Blancs ont une structure saine.',
     structure: 'Structure blanche intacte ; Dame noire active en f6.',
     punition: null,

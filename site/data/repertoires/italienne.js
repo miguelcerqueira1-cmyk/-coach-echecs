@@ -25,7 +25,7 @@ export default [
   },
   {
     id: 'ita-pianissimo', rep: 'italienne', famille: 'Giuoco Piano', nom: 'Giuoco Pianissimo (d3, c3, a4)', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d3 Nf6 5. O-O d6 6. c3 a6 7. a4 O-O 8. Re1 Ba7 9. h3',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d3 Nf6 5. O-O d6 6. c3 a6 7. a4 O-O 8. Re1 Ba7 9. h3 Ne7 10. d4 Ng6 11. Nbd2',
     plan: 'Jeu lent et solide : d3 protège e4, c3 prépare d4 plus tard, a4 gagne de l’espace à l’aile Dame et donne une case au Fou. h3 empêche …Fg4. Ensuite Cbd2-f1-g3, Fe3 ou b4 selon la position.',
     structure: 'Centre fermé e4/d3 contre e5/d6 ; manœuvres de pièces, rupture d4 au bon moment.',
     punition: null,
@@ -40,7 +40,7 @@ export default [
   },
   {
     id: 'ita-evans', rep: 'italienne', famille: 'Gambit Evans', nom: 'Gambit Evans (4.b4)', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 exd4 7. O-O Nge7 8. cxd4 d5 9. exd5 Nxd5 10. Ba3',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 exd4 7. O-O Nge7 8. cxd4 d5 9. exd5 Nxd5 10. Ba3 Be6 11. Nbd2 Bb4 12. Bxb4 Ncxb4',
     plan: 'Donner le pion b4 pour gagner deux temps (c3 et d4) et ouvrir le centre. Roquer vite, prendre en d4, puis Fa3 empêche le roque noir. Le Fou c4 et les Tours sur les colonnes centrales font le reste.',
     structure: 'Centre ouvert, pion de moins mais avance de développement ; le Roi noir est souvent retenu au centre.',
     punition: null,
@@ -55,7 +55,7 @@ export default [
   },
   {
     id: 'ita-deux-cavaliers-cg5', rep: 'italienne', famille: 'Défense des deux Cavaliers', nom: 'Deux Cavaliers avec 4.Cg5 (défense Polerio 5…Ca5)', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Be2 h6 9. Nf3 e4 10. Ne5',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Be2 h6 9. Nf3 e4 10. Ne5 Bd6 11. d4 Qc7 12. Bd2 c5',
     plan: '4.Cg5 attaque f7 et force …d5. Après …Ca5, les Blancs gardent le pion de plus mais doivent se regrouper (Fe2, Cf3-e5). Viser une position saine avec un pion de plus ; les Noirs ont de l’activité en compensation.',
     structure: 'Pion de plus pour les Blancs, structure noire c6/e4 avancée et pions doublés à l’aile Dame après …bxc6.',
     punition: {
@@ -89,7 +89,7 @@ export default [
   },
   {
     id: 'ita-deux-cavaliers-d3', rep: 'italienne', famille: 'Défense des deux Cavaliers', nom: 'Deux Cavaliers avec 4.d3 (jeu tranquille)', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7 5. O-O O-O 6. Re1 d6 7. c3',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7 5. O-O O-O 6. Re1 d6 7. c3 Na5 8. Bb5 a6 9. Ba4 c5 10. h3 Nc6 11. d4 cxd4 12. Bxc6 bxc6',
     plan: 'Éviter la théorie tranchante : d3 protège e4, roque, Te1, c3 et manœuvre Cbd2-f1-g3. On retrouve les plans du Pianissimo (h3, a4, d4 plus tard).',
     structure: 'Centre fermé e4/d3 contre e5/d6 ; jeu de manœuvres.',
     punition: null,
@@ -104,7 +104,7 @@ export default [
   },
   {
     id: 'ita-hongroise', rep: 'italienne', famille: 'Défense hongroise', nom: 'Défense hongroise (3…Fe7)', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Be7 4. d4 d6 5. d5 Nb8 6. Bd3 Nf6 7. c4 O-O 8. Nc3',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Be7 4. d4 d6 5. d5 Nb8 6. Bd3 Nf6 7. c4 O-O 8. Nc3 g6 9. Bh6 Re8 10. h3 a5 11. Bc2 Na6 12. a3 Bd7',
     plan: 'Contre ce développement passif, prendre l’espace : d4 puis d5 chasse le Cavalier, c4 et Cc3 verrouillent le centre. Les Blancs jouent ensuite à l’aile Dame (b4, c5) avec plus d’espace.',
     structure: 'Centre fermé d5/e4 contre d6/e5 : avantage d’espace blanc.',
     punition: null,
@@ -172,7 +172,7 @@ export default [
   },
   {
     id: 'ita-traxler', rep: 'italienne', famille: 'Défense des deux Cavaliers', nom: 'Contre-attaque Traxler (4.Cg5 Fc5 5.Fxf7+)', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 Bc5 5. Bxf7+ Ke7 6. Bd5 d6 7. c3 Rf8 8. d4',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 Bc5 5. Bxf7+ Ke7 6. Bd5 d6 7. c3 Rf8 8. d4 exd4 9. Bxc6 bxc6 10. cxd4 Bb6 11. O-O h6 12. Nf3 Kf7',
     plan: 'Contre …Fc5 (qui ignore la menace sur f7), le plus sûr est Fxf7+ : le roi noir perd le roque. Le Fou revient en d5, puis c3 et d4 ouvrent le centre contre le roi en e7.',
     structure: 'Roi noir en e7, sans roque ; pion de plus pour les Blancs.',
     punition: null,
@@ -203,7 +203,7 @@ export default [
   },
   {
     id: 'ita-petrov', rep: 'italienne', famille: 'Sans 2…Cc6', nom: 'Défense Petrov 2…Cf6 3.Cxe5', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. d4 d5 6. Bd3 Nc6 7. O-O Be7',
+    ligne: '1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. d4 d5 6. Bd3 Nc6 7. O-O Be7 8. c4 Nb4 9. cxd5 Nxd3 10. Qxd3 Qxd5 11. Re1 Bf5 12. Nc3 Nxc3 13. Qxc3',
     plan: 'Contre la Petrov, prendre en e5 : les Noirs doivent d’abord chasser le Cavalier avec …d6 avant de reprendre e4. Ensuite d4, Fd3, O-O et Te1 contre le Cavalier e4, avec un petit avantage d’espace.',
     structure: 'Structure symétrique ; Cavalier noir avancé en e4, souvent chassé par Te1 ou c4.',
     punition: {
@@ -221,7 +221,7 @@ export default [
   },
   {
     id: 'ita-philidor', rep: 'italienne', famille: 'Sans 2…Cc6', nom: 'Défense Philidor 2…d6 3.d4', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. Bc4 O-O 7. O-O',
+    ligne: '1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. Bc4 O-O 7. O-O Nxe4 8. Nxe4 d5 9. Bd3 dxe4 10. Bxe4 Nd7',
     plan: 'Contre la Philidor, 3.d4 prend tout de suite le centre. Après …exd4, reprendre avec le Cavalier : développement rapide (Cc3, Fc4, O-O) et plus d’espace.',
     structure: 'Les Blancs ont le pion e4 contre le pion d6 : plus d’espace au centre.',
     punition: {
@@ -287,7 +287,7 @@ export default [
   },
   {
     id: 'ita-dc-d3-fc5', rep: 'italienne', famille: 'Défense des deux Cavaliers', nom: '3…Cf6 4.d3 Fc5 (retour au Giuoco)', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Bc5 5. O-O d6 6. c3 a6 7. a4 O-O 8. Re1 Ba7 9. h3',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Bc5 5. O-O d6 6. c3 a6 7. a4 O-O 8. Re1 Ba7 9. h3 Ne7 10. d4 Ng6 11. Nbd2',
     plan: 'Après 4.d3 Fc5, on retrouve le Giuoco Pianissimo : O-O, c3, a4 contre …b5, Te1 puis h3 et Cbd2-f1-g3 pour préparer d4.',
     structure: 'Centre fermé d3-e4 contre d6-e5 ; manœuvres lentes avant d4.',
     punition: {
@@ -341,7 +341,7 @@ export default [
   },
   {
     id: 'ita-dc-cg5-fd7', rep: 'italienne', famille: 'Défense des deux Cavaliers', nom: '4.Cg5 d5 5.exd5 Ca5 6.Fb5+ Fd7', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ Bd7 7. Qe2 Be7 8. Nc3 O-O',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ Bd7 7. Qe2 Be7 8. Nc3 O-O 9. Bxd7 Qxd7 10. O-O',
     plan: 'Contre 6…Fd7 (au lieu de …c6), De2 attaque e5 et protège le Fou b5, qui cloue le Fou d7 ; Cc3 puis O-O : les Blancs gardent le pion d5 de plus.',
     structure: 'Pion blanc en d5 ; les Noirs cherchent à le récupérer avec …Fxb5 et …Cxd5.',
     punition: {
@@ -362,7 +362,7 @@ export default [
   },
   {
     id: 'ita-giuoco-d6', rep: 'italienne', famille: 'Giuoco Piano', nom: '4.c3 d6 5.d4', badge: 'theorie',
-    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 d6 5. d4 exd4 6. cxd4 Bb6 7. Nc3 Nf6 8. O-O',
+    ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 d6 5. d4 exd4 6. cxd4 Bb6 7. Nc3 Nf6 8. O-O Bg4 9. Be3 O-O',
     plan: 'Contre 4…d6, d4 prend tout le centre ; après …exd4 cxd4, les Blancs ont les pions d4 et e4. Cc3 et O-O, puis Fe3 ou h3 contre …Fg4.',
     structure: 'Grand centre blanc d4-e4 ; le Fou b6 noir vise d4.',
     punition: {
