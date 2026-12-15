@@ -32,8 +32,11 @@ Remettre la position juste avant le coup, puis filmer :
 - Compter 1 seconde avant le coup suivant
 - Ne pas toucher les autres pièces, ne pas cacher la pièce jouée
 - **Seule** : jouer les Blancs depuis le bas, puis **faire le tour de la table** pour jouer les Noirs depuis le haut
-  (vue du dessus). On ne voit pas le déplacement : je coupe pendant la seconde d'attente. Garder la même tenue.
-- Vue de biais : les deux camps joués depuis le côté opposé au téléphone (la main ne passe jamais devant l'objectif)
+  (vue du dessus). On ne voit pas le déplacement : je coupe pendant la seconde d'attente.
+- Deux « joueurs » sans se changer : un haut sombre à manches longues, **manche droite remontée** (bras nu) pour
+  les Blancs, **manche gauche baissée** pour les Noirs. Toujours la même main pour le même camp.
+- Vue de biais : téléphone bas côté Blancs ; s'asseoir **sur le côté** de l'échiquier (à gauche ou à droite),
+  pas en face du téléphone (sinon on voit le visage et le corps derrière l'échiquier). La main arrive par le côté.
 
 ## Le support
 - Bras articulé ou trépied « vue de dessus », réglable en **vertical**, assez haut pour voir tout l'échiquier en zoom
