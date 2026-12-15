@@ -550,7 +550,7 @@ test('première visite : choisir l’anglais sur l’accueil ne compte pas comme
   await page.click('#btn-langue');
   await page.goto('./#/maison');
   await expect(page.locator('#page-maison [data-m-commencer]')).toHaveText('Start for free');
-  await expect(page.locator('#page-maison .vt-titre')).toHaveText('Win your blitz and rapid games.');
+  await expect(page.locator('#page-maison .vt-titre')).toHaveText('The traps that win blitz games.');
   await expect(page.locator('#page-maison .vt-pro .vt-offre-tete strong')).toHaveText('€29');
   expect(await page.evaluate(() => localStorage.getItem('coach-echecs:mon-repertoire'))).toBeNull();
 });
@@ -561,7 +561,7 @@ test('Accueil nouveau visiteur (vitrine) : en-tête, promesse, piège joué tout
   const m = page.locator('#page-maison');
   await expect(m.locator('.m-nom')).toHaveText('BlitzRefute');
   await expect(m.locator('.m-slogan')).toHaveText('Ouvertures & pièges · Blitz et Rapide');
-  await expect(m.locator('.vt-titre')).toHaveText('Gagne tes parties en blitz et en rapide.');
+  await expect(m.locator('.vt-titre')).toHaveText('Les pièges qui font gagner en blitz.');
   await expect(m.locator('[data-m-commencer]')).toHaveText('Commencer gratuitement');
   // Le piège de Légal : échiquier de l'appli (64 cases), un coup après l'autre jusqu'au mat.
   await expect(m.locator('[data-vt-grille] .sq')).toHaveCount(64);

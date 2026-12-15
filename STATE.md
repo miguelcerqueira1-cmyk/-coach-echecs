@@ -87,6 +87,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   1) ✔ premier lancement court (fait, voir ci-dessous) ; 2) ✔ petit prof « Miguel » (fait, voir ci-dessous) ; 3) ✔ plan du jour visuel (fait, voir ci-dessous) ; 4) essai Pro 7 jours (REPORTÉ : d'abord finir la mise en vente et avoir du trafic) ; 5) ✔ ton positif sur les erreurs
   (`js/ton-core.js` : phrases variées FR/EN, indice VRAI de la pièce / prise / échec / roque via chess.js, séries 3-5-10 ;
   leçon simple et problèmes).
+- **Vitrine des nouveaux visiteurs (15 déc., maquette https://claude.ai/artifact/2L4d6UQ7GEbxJDDgjHmyxV)** — Miguel et sa
+  bulle, titre « Les pièges qui font gagner en blitz. », échiquier en verre (piège de Légal) dès le premier écran du
+  téléphone, un seul gros bouton + « Sans compte · 5 minutes par jour », liens discrets ; toucher l'échiquier = coup
+  suivant avec le son. Prochaine étape côté utilisateur : mise en vente (lien Stripe réel, domiciliation, médiateur).
 - **Plan du jour (15 déc.)** — Accueil : bulle de Miguel + « Mon plan du jour » (barre %, étapes cochées avec fait/total,
   `js/plan-core.js` : `planDuJour`, `planAujourdhui`). S'entraîner : le plan n'est plus qu'une ligne fine repliée
   (« Mon plan du jour » + mini barre ; ouverte seulement si une question rapide attend, sauf débutants) + tuiles

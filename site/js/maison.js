@@ -17,6 +17,7 @@ import { sanFr } from './analysis.js';
 import { pl } from './i18n.js';
 import { planAujourdhui } from './plan-core.js';
 import { profHtml } from './prof.js';
+import { sons } from './sons.js';
 
 // Échiquier de l'appli en petit (classes .board / .sq / .piece / .coord) ; `span` pour pouvoir le mettre dans un bouton.
 
@@ -166,13 +167,14 @@ export class MaisonPage {
         ${this.entete()}
         <div class="vt-hero">
           <div class="vt-texte">
-            <h1 class="vt-titre">${L('Gagne tes parties en blitz et en rapide.', 'Win your blitz and rapid games.')}</h1>
+            <div class="vt-prof">${profHtml(`<p>${L('Salut ! Je t’apprends les pièges qui font gagner.', 'Hi! I teach you the traps that win games.')}</p>`)}</div>
+            <h1 class="vt-titre">${L('Les pièges qui font gagner en blitz.', 'The traps that win blitz games.')}</h1>
             <p class="vt-sous">${L('Apprends les pièges d’ouverture qui font gagner, et la réponse quand on te les tend. Chaque ligne est vérifiée par Stockfish.', 'Learn the opening traps that win games, and the answer when someone sets one for you. Every line is checked by Stockfish.')}</p>
             <div class="vt-actions">
               <button type="button" class="vt-cta" data-m-commencer>${L('Commencer gratuitement', 'Start for free')}</button>
-              <button type="button" class="vt-lien" data-m-decouvrir>${L('Parcourir les ouvertures', 'Browse the openings')} →</button>
+              <span class="vt-sans">${L('Sans compte · 5 minutes par jour', 'No account · 5 minutes a day')}</span>
             </div>
-            <p class="vt-essai">${L('Ou essaie sans rien choisir :', 'Or try it without choosing anything:')} <button type="button" class="vt-mini" data-m-jouer>${L('Jouer contre l’ordinateur', 'Play the computer')}</button> <button type="button" class="vt-mini" data-m-probleme>${L('Le problème du jour', 'Today’s puzzle')}</button></p>
+            <p class="vt-essai"><button type="button" class="vt-mini" data-m-jouer>${L('Jouer contre l’ordinateur', 'Play the computer')}</button> <button type="button" class="vt-mini" data-m-probleme>${L('Le problème du jour', 'Today’s puzzle')}</button> <button type="button" class="vt-mini" data-m-decouvrir>${L('Les ouvertures', 'The openings')}</button></p>
           </div>
           <figure class="vt-piege" data-vt-piege>
             <figcaption class="vt-piege-tete"><span class="vt-piege-txt"><span class="vt-surtitre">${L('Piège à connaître', 'Trap to know')}</span><span class="vt-piege-nom">${L('Le mat de Légal', 'Légal’s mate')}</span></span><span class="vt-verifie">${L('Vérifié par Stockfish', 'Checked by Stockfish')}</span></figcaption>
@@ -260,6 +262,14 @@ export class MaisonPage {
       }, 1900);
     };
     q('[data-vt-rejouer]').addEventListener('click', () => { i = 0; dessiner(); lancer(); });
+    // Toucher l'échiquier : coup suivant, avec le son (le navigateur n'autorise le son qu'après un geste).
+    q('.vt-plateau').addEventListener('click', () => {
+      i = i >= etapes.length - 1 ? 0 : i + 1;
+      dessiner();
+      const e = etapes[i];
+      if (/x/.test(e.fr)) sons.prise(); else sons.coup();
+      lancer();
+    });
     dessiner();
     lancer();
   }
