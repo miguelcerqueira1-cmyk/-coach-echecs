@@ -407,6 +407,12 @@ test('Cours : variantes classées de la plus jouée à la moins jouée (données
   expect(prefs.cOrdre).toBe('conseil');
 });
 
+// Le plan du jour (routine) est replié par défaut : l'ouvrir avant d'y toucher.
+async function ouvrirRoutine(page) {
+  const r = page.locator('[data-routine]');
+  if ((await r.getAttribute('open')) === null) await r.locator('summary').first().click();
+}
+
 test('Ma routine du jour : blocs à cocher (gardés), suivi du soir, théorie progressive (apprendre puis réviser sans chrono)', async ({ page }) => {
   await setup(page, { prefs: { rep: 'gd', source: 'fiches' }, routine: null });
   await page.goto('./#/entrainement');
@@ -432,7 +438,7 @@ test('Ma routine du jour : blocs à cocher (gardés), suivi du soir, théorie pr
   await q.locator('input[name="rp-sites"][value="chesscom"]').check();
   await q.locator('input[name="rp-cadences"][value="rapide"]').check();
   await q.locator('[data-profil-ok]').click();
-  await expect(r).toContainText('Ma routine du jour');
+  await expect(r).toContainText('Mon plan du jour');
   await expect(r).toContainText('Son coup d’abord');
   const n = await r.locator('[data-bloc]').count();
   expect([1, 6]).toContain(n);
@@ -443,6 +449,7 @@ test('Ma routine du jour : blocs à cocher (gardés), suivi du soir, théorie pr
   await page.fill('[data-suivi="problemes"]', '7');
   await page.locator('[data-suivi="problemes"]').blur();
   await page.reload();
+  await ouvrirRoutine(page);
   await page.click('[data-routine-soir] > summary');
   await expect(page.locator('[data-routine] .routine-prog')).toHaveText(`1 / ${n}`);
   await expect(page.locator('[data-suivi="problemes"]')).toHaveValue('7');
@@ -460,6 +467,7 @@ test('Ma routine du jour : blocs à cocher (gardés), suivi du soir, théorie pr
     localStorage.setItem('coach-echecs:progression-v1', JSON.stringify(p));
   });
   await page.reload();
+  await ouvrirRoutine(page);
   await expect(page.locator('[data-routine-theorie]')).toContainText('relire puis jouer');
   // Mes variantes apprises : nom, ECO, coups en notation française, revoir la leçon (dans « Détails » du bloc Théorie).
   if ((await page.locator('[data-routine-infos]').getAttribute('open')) === null) await page.click('[data-routine-infos] > summary');
@@ -499,6 +507,7 @@ test('Routine : 10 problèmes Lichess dans l’appli (dernier coup adverse, coup
   await page.selectOption('[data-routine-niveau]', 'easier');
   await page.selectOption('[data-routine-chrono]', '15');
   await page.reload();
+  await ouvrirRoutine(page);
   await expect(page.locator('[data-routine-niveau]')).toHaveValue('easier');
   await expect(page.locator('[data-routine-chrono]')).toHaveValue('15');
   let url = '';

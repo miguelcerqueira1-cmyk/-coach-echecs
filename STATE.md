@@ -84,8 +84,14 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 ## Prochaines étapes possibles (à décider avec lui)
 
 - **Feuille de route après l'étude des concurrents (15 déc. ; détail `docs/concurrents.md`)** — ordre conseillé :
-  1) ✔ premier lancement court (fait, voir ci-dessous) ; 2) ✔ petit prof « Miguel » (fait, voir ci-dessous) ; 3) plan du jour visuel (barre %,
-  compteurs, un bouton « Continuer ») ; 4) essai Pro 7 jours ; 5) ton positif sur les erreurs.
+  1) ✔ premier lancement court (fait, voir ci-dessous) ; 2) ✔ petit prof « Miguel » (fait, voir ci-dessous) ; 3) ✔ plan du jour visuel (fait, voir ci-dessous) ; 4) essai Pro 7 jours ; 5) ton positif sur les erreurs.
+- **Plan du jour (15 déc.)** — Accueil : bulle de Miguel + « Mon plan du jour » (barre %, étapes cochées avec fait/total,
+  `js/plan-core.js` : `planDuJour`, `planAujourdhui`). S'entraîner : le plan n'est plus qu'une ligne fine repliée
+  (« Mon plan du jour » + mini barre ; ouverte seulement si une question rapide attend, sauf débutants) + tuiles
+  De mémoire / Réflexes / Problèmes. La tuile « Mes leçons » est passée dans Apprendre (carte « Mes leçons » : la
+  prochaine leçon de chaque ouverture choisie + « Toutes mes leçons → »). Pièces en verre : fin contour gris
+  (drop-shadow 0,5 px) sur blancs et noirs pour les détacher du fond. Prochain chantier prévu : les sons (page
+  d'écoute d'abord, Web Audio, coupables dans Réglages).
 - **Retours du 15 déc. (soir)** — échiquier « Verre » par défaut des thèmes Forêt et Vert nuit (réglage « Assorti au
   thème » ; style et couleurs toujours au choix dans Réglages) ; bouton « Choisis pour moi » en haut des écrans Blancs /
   Noirs du choix des ouvertures (prend l'ouverture « Conseillé pour débuter » de la couleur, puis passe à la suite).
