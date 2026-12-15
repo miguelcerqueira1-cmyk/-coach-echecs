@@ -379,7 +379,7 @@ export class RepertoirePage {
           </select>`}
         </div>
         </details>
-        <p class="small muted"><span data-count>${L(`${list.length} ${pl(list.length, 'variante affichée', 'variantes affichées')}.`, `${list.length} ${pl(list.length, 'line', 'lines')} shown.`)}</span></p>
+        <p class="small muted" data-count-p ${this.compteCache() ? 'hidden' : ''}><span data-count>${L(`${list.length} ${pl(list.length, 'variante affichée', 'variantes affichées')}.`, `${list.length} ${pl(list.length, 'line', 'lines')} shown.`)}</span></p>
       </div>
       <div data-ranking>${this.rankingHtml(list)}</div>
       <section id="rep-players">${playersSectionHtml(this.joueurs, this.query, list.length)}</section>
@@ -412,6 +412,7 @@ export class RepertoirePage {
   renderResults() {
     const list = this.entries();
     this.el.querySelector('[data-count]').textContent = L(`${list.length} ${pl(list.length, 'variante affichée', 'variantes affichées')}.`, `${list.length} ${pl(list.length, 'line', 'lines')} shown.`);
+    this.el.querySelector('[data-count-p]').hidden = this.compteCache();
     this.el.querySelector('[data-ranking]').innerHTML = this.rankingHtml(list);
     const sec = this.el.querySelector('#rep-players');
     sec.innerHTML = playersSectionHtml(this.joueurs, this.query, list.length);
@@ -440,6 +441,11 @@ export class RepertoirePage {
   ongletActif() {
     this.onglet ??= lireOnglet();
     return this.query || this.badge || this.sort ? 'variantes' : this.onglet;
+  }
+
+  // Le nombre de variantes affichées ne sert que dans l'onglet Variantes (place gagnée sur téléphone).
+  compteCache() {
+    return this.view !== 'trash' && this.data.entries.some((e) => e.rep === this.view) && this.ongletActif() !== 'variantes';
   }
 
   changerOnglet(o) {
