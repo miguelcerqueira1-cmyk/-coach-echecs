@@ -4,9 +4,10 @@
 // index.html applique déjà les réglages enregistrés avant l'affichage (pas de flash).
 
 // « foret » (clair, par défaut) et « nuit » (vert nuit) : refonte du 2026-12 ; les anciens thèmes restent au choix.
+// Échiquier par défaut de ces deux thèmes : « Verre » (pièces sculptées), choix de l'utilisateur du 15 déc.
 export const THEMES = {
-  foret: { label: 'Forêt (clair)', board: 'foret', meta: '#F5F1E8' },
-  nuit: { label: 'Vert nuit (sombre)', board: 'foret-nuit', meta: '#0F1A15' },
+  foret: { label: 'Forêt (clair)', board: 'verre', meta: '#F5F1E8' },
+  nuit: { label: 'Vert nuit (sombre)', board: 'verre', meta: '#0F1A15' },
   neon: { label: 'Nuit néon', board: 'neon', meta: '#0b0d1e' },
   sombre: { label: 'Sombre classique', board: 'classique', meta: '#0f1312' },
   clair: { label: 'Clair', board: 'classique-clair', meta: '#f4f2ec' },

@@ -502,24 +502,24 @@ test('partie importée : noms et classements des joueurs affichés au-dessus de 
   await expect(info).toBeHidden();
 });
 
-test('apparence : Forêt (crème et vert) par défaut, anciens réglages migrés, choix du thème et de l’échiquier, aperçu annulable', async ({ page }) => {
+test('apparence : Forêt + échiquier en verre par défaut, anciens réglages migrés, choix du thème et de l’échiquier, aperçu annulable', async ({ page }) => {
   await page.goto('./#/moteur');
   const root = page.locator('html');
   await expect(root).toHaveAttribute('data-theme', 'foret');
-  await expect(root).toHaveAttribute('data-board', 'foret');
+  await expect(root).toHaveAttribute('data-board', 'verre');
   const sq = () => page.evaluate(() => getComputedStyle(document.querySelector('#board .sq.light')).backgroundColor);
-  expect(await sq()).toBe('rgb(239, 235, 221)');
+  await expect(page.locator('#board .piece[data-key="wK"]')).toHaveCSS('background-image', /verre\/wK\.webp/);
   // Réglages d'avant la refonte (Nuit néon enregistré) : passage unique au nouveau thème.
   await page.evaluate(() => localStorage.setItem('coach-echecs:reglages:v1', JSON.stringify({ theme: 'neon', board: 'noyer' })));
   await page.reload();
   await expect(root).toHaveAttribute('data-theme', 'foret');
-  await expect(root).toHaveAttribute('data-board', 'foret');
+  await expect(root).toHaveAttribute('data-board', 'verre');
   // Aperçu puis fermeture sans enregistrer : retour à l'apparence précédente.
   await ouvrirReglages(page);
   await page.selectOption('#set-board', 'noyer');
   await expect(root).toHaveAttribute('data-board', 'noyer');
   await page.click('#form-settings button[value=cancel]');
-  await expect(root).toHaveAttribute('data-board', 'foret');
+  await expect(root).toHaveAttribute('data-board', 'verre');
   // Enregistré : conservé après rechargement, sans flash (appliqué dès le <head>).
   await ouvrirReglages(page);
   await page.selectOption('#set-theme', 'clair');
@@ -536,7 +536,7 @@ test('apparence : Forêt (crème et vert) par défaut, anciens réglages migrés
   await page.click('#form-settings button[value=ok]');
   await page.reload();
   await expect(root).toHaveAttribute('data-theme', 'nuit');
-  await expect(root).toHaveAttribute('data-board', 'foret-nuit');
+  await expect(root).toHaveAttribute('data-board', 'verre');
 });
 
 test('mes données : copier dans le navigateur puis coller dans l’appli installée (iPhone)', async ({ page, browser }) => {

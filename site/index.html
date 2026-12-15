@@ -31,7 +31,7 @@
       var s = {};
       try { s = JSON.parse(localStorage.getItem('coach-echecs:reglages:v1') || '{}'); } catch (e) { /* rien */ }
       if (s.design !== 2) s = { theme: 'foret' }; // refonte 2026-12 (storage.js : migrerDesign)
-      var boards = { foret: 'foret', nuit: 'foret-nuit', neon: 'neon', sombre: 'classique', clair: 'classique-clair' };
+      var boards = { foret: 'verre', nuit: 'verre', neon: 'neon', sombre: 'classique', clair: 'classique-clair' };
       var t = boards[s.theme] ? s.theme : 'foret';
       var r = document.documentElement;
       r.dataset.theme = t === 'sombre' ? 'dark' : t === 'clair' ? 'light' : t;

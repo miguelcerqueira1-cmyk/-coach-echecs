@@ -2354,3 +2354,8 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 @media (min-width: 900px) { .prof-tete { width: 76px; } }
 @media (prefers-reduced-motion: no-preference) { .prof-svg { animation: prof-entre .25s ease-out; } }
 @keyframes prof-entre { from { transform: translateY(3px); opacity: .6; } to { transform: none; opacity: 1; } }
+
+/* « Choisis pour moi » (choix des ouvertures, 15 déc.) : gros bouton d'action en haut des écrans Blancs / Noirs. */
+.choix-pour-moi { display: grid; gap: 2px; width: 100%; text-align: left; padding: .8rem 1rem; }
+.choix-pour-moi strong { font-size: 1.05rem; }
+.choix-pour-moi span { font-weight: 400; font-size: .85rem; opacity: .9; }

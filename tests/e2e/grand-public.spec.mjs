@@ -233,6 +233,24 @@ test('utilisateur existant : Gambit Dame + Caro-Kann gardés, choix modifié dan
   expect(keys).toContain(KEY);
 });
 
+test('« Choisis pour moi » : le débutant n’a pas à choisir, l’ouverture conseillée de chaque couleur est prise et la leçon s’ouvre', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/ouvertures');
+  const ch = page.locator('#page-ouvertures');
+  await depart(page, { cote: 'moins1000', objectif: 'amuser' });
+  await expect(ch.locator('[data-choix-q]')).toHaveText('Avec les Blancs, je joue…');
+  await ch.locator('[data-pour-moi]').click();
+  await expect(ch.locator('[data-choix-q]')).toHaveText('Avec les Noirs, je joue…');
+  await expect(ch.locator('[data-rep="londres"]')).toHaveCount(0);
+  await ch.locator('[data-pour-moi]').click();
+  await expect(page.locator('[data-lecon-simple]')).toBeVisible();
+  const mon = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:mon-repertoire')));
+  expect(JSON.stringify(mon)).toContain('londres');
+  expect(JSON.stringify(mon)).toContain('scandinave');
+  // Miguel, le petit prof, parle au-dessus de l'échiquier.
+  await expect(page.locator('[data-lecon-simple] [data-prof]')).toContainText('Miguel');
+});
+
 test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation, cochées dans le choix', async ({ page }) => {
   await setup(page);
   await page.goto('./#/ouvertures');

@@ -86,6 +86,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 - **Feuille de route après l'étude des concurrents (15 déc. ; détail `docs/concurrents.md`)** — ordre conseillé :
   1) ✔ premier lancement court (fait, voir ci-dessous) ; 2) ✔ petit prof « Miguel » (fait, voir ci-dessous) ; 3) plan du jour visuel (barre %,
   compteurs, un bouton « Continuer ») ; 4) essai Pro 7 jours ; 5) ton positif sur les erreurs.
+- **Retours du 15 déc. (soir)** — échiquier « Verre » par défaut des thèmes Forêt et Vert nuit (réglage « Assorti au
+  thème » ; style et couleurs toujours au choix dans Réglages) ; bouton « Choisis pour moi » en haut des écrans Blancs /
+  Noirs du choix des ouvertures (prend l'ouverture « Conseillé pour débuter » de la couleur, puis passe à la suite).
+  Piège en 3D : toujours là (bouton « Voir le piège en 3D » dans « Le piège à éviter » de l'écran de fin de leçon).
 - **Petit prof « Miguel » (15 déc.)** — dessin SVG à l'image de l'utilisateur (validé sur la maquette
   https://claude.ai/artifact/DKonSnfa9yGyVLef72JspM, style « En couleurs » ; ses photos ne vont JAMAIS dans le dépôt) :
   `js/prof.js` (`profSvg`, `profHtml`, `profExpression` : content / reflechit / surpris). Bulle au-dessus de l'échiquier

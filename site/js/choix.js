@@ -28,6 +28,12 @@ const ETAPES = ['blancs', 'noirs'];
 const TITRES_OUVERTURES = { blancs: L('Avec les Blancs', 'With White'), noirs: L('Avec les Noirs', 'With Black') };
 // Questionnaire allégé (13 déc.) : 3 ouvertures très répandues par groupe d'abord, les autres derrière « Voir toutes ».
 const CLASSIQUES = { blancs: ['italienne', 'londres', 'gd'], 'contre-e4': ['sicilienne', 'e5-noirs', 'ck'], 'contre-d4': ['gdr-noirs', 'indienne-roi', 'contre-londres'] };
+// « Choisis pour moi » : les ouvertures « Conseillé pour débuter » (les plus simples à apprendre) de chaque couleur.
+const pourMoi = () => ({
+  blancs: [...CONSEILLES].filter((r) => REPERTOIRES[r]?.groupe === 'blancs').slice(0, 1),
+  noirs1: [...CONSEILLES].filter((r) => REPERTOIRES[r]?.groupe === 'contre-e4').slice(0, 1),
+  noirs: ['contre-e4', 'contre-d4'].flatMap((g) => [...CONSEILLES].filter((r) => REPERTOIRES[r]?.groupe === g).slice(0, 1)),
+});
 const BLOCS_NOIRS = [
   { id: 'contre-e4', coup: 'e2e4', titre: L('Si l’adversaire avance le pion devant son roi', 'If your opponent pushes the pawn in front of their king'), sous: L('Le début le plus fréquent (on l’écrit 1.e4).', 'The most common start (written 1.e4).') },
   { id: 'contre-d4', coup: 'd2d4', titre: L('Si l’adversaire avance le pion devant sa dame', 'If your opponent pushes the pawn in front of their queen'), sous: L('Le deuxième début le plus fréquent (on l’écrit 1.d4).', 'The second most common start (written 1.d4).') },
@@ -280,6 +286,7 @@ export class ChoixPage {
     const resume = [...this.sel].map((id) => REPERTOIRES[id]?.titre).filter(Boolean);
     this.el.innerHTML = `<div class="choix">
       <ol class="choix-steps" aria-label="${L('Étapes', 'Steps')}">${this.etapes.map((id, i) => `<li class="${i === this.step ? 'on' : i < this.step ? 'done' : ''}">${i + 1}. ${esc(TITRES_OUVERTURES[id] || TITRES_ROUTINE[id])}</li>`).join('')}</ol>
+      ${g ? `<button type="button" class="primary choix-pour-moi" data-pour-moi><strong>${L('Choisis pour moi', 'Choose for me')}</strong><span>${g === 'blancs' ? L('L’ouverture la plus simple pour débuter', 'The easiest opening to start with') : L('La défense la plus simple pour débuter', 'The easiest defence to start with')}</span></button>` : ''}
       ${g ? `<button type="button" class="choix-aide" data-conseil-ouvrir>${L('🤔 Je ne sais pas quoi jouer : aide-moi à choisir', '🤔 I don’t know what to play: help me choose')}</button>` : ''}
       ${this.info && g ? `<p class="small choix-info" data-choix-info role="status">${esc(this.info)}</p>` : ''}
       ${g === 'blancs' ? `<h2 data-choix-q>${L('Avec les Blancs, je joue…', 'With White, I play…')}</h2>
@@ -302,6 +309,15 @@ export class ChoixPage {
         ${etape === 'niveau' || etape === 'objectif' ? '' : `<button type="button" class="primary" data-choix-next>${last ? (this.avecRoutine ? L('C’est parti : ma 1re leçon', 'Let’s go: my first lesson') : L('Valider mes ouvertures', 'Confirm my openings')) : L('Suivant →', 'Next →')}</button>`}
       </div>
     </div>`;
+    // « Choisis pour moi » (15 déc.) : pour qui débute et ne sait pas quoi prendre, l'ouverture « Conseillé pour
+    // débuter » de cette couleur (conseiller-core.js), puis on passe tout de suite à la suite.
+    this.el.querySelector('[data-pour-moi]')?.addEventListener('click', () => {
+      const ids = pourMoi()[g === 'blancs' ? 'blancs' : this.unique ? 'noirs1' : 'noirs'];
+      for (const x of [...this.sel]) if (REPERTOIRES[x]?.couleur === (g === 'blancs' ? 'w' : 'b')) this.sel.delete(x);
+      ids.forEach((id) => this.sel.add(id));
+      this.error = '';
+      this.el.querySelector('[data-choix-next]')?.click();
+    });
     this.el.querySelectorAll('[data-toutes]').forEach((d) => d.addEventListener('toggle', () => { if (d.open) this.toutes.add(d.dataset.toutes); else this.toutes.delete(d.dataset.toutes); }));
     this.el.querySelectorAll('[data-rep]').forEach((b) => b.addEventListener('click', () => {
       const id = b.dataset.rep;
