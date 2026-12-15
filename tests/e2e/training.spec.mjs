@@ -151,7 +151,7 @@ test('Lignes : l’application joue l’adversaire, erreur refusée et expliqué
   await page.goto('./#/entrainement');
   await page.click('[data-tuile="entrainer"]');
   await expect(page.locator('[data-dashboard]')).toContainText('Progression par variante');
-  const line = 'd2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8 g1f3 b8d7 a1c1 c7c6 f1d3 d5c4 d3c4 f6d5'.split(' ');
+  const line = 'd2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8 g1f3 b8d7 a1c1 c7c6 f1d3 d5c4 d3c4 f6d5 g5e7 d8e7 e1g1'.split(' ');
   await cliquerDash(page, '[data-dash-line="gd-orthodoxe"]');
   const log = page.locator('#page-entrainement [data-log]');
   await ours(page, 'd2d4');
@@ -172,12 +172,12 @@ test('Lignes : l’application joue l’adversaire, erreur refusée et expliqué
   await page.click('[data-continue]');
   for (let i = 4; i < line.length; i += 2) await ours(page, line[i]);
   await expect(log).toContainText('Ligne terminée');
-  await expect(streak).toHaveText('🔥 Série : 7');
+  await expect(streak).toHaveText('🔥 Série : 9');
   // Bilan : 8 positions trouvées du premier coup, 1 ratée ; révision ciblée jusqu'à validation.
   const recap = page.locator('#page-entrainement [data-recap]');
-  await expect(recap).toContainText('✔ 8 réussies', { timeout: 10000 });
+  await expect(recap).toContainText('✔ 10 réussies', { timeout: 10000 });
   await expect(recap).toContainText('✘ 1 ratée');
-  await expect(recap).toContainText('meilleure série 7');
+  await expect(recap).toContainText('meilleure série 9');
   await recap.locator('[data-review]').click();
   await expect(page.locator('#page-entrainement [data-head]')).toContainText('Révision ciblée — encore 1 position');
   await ours(page, 'h2h3');
@@ -256,7 +256,7 @@ test('Leçon simple : on joue la ligne tout de suite (3 choix, l’appli joue l�
   const ls = page.locator('[data-lecon-simple="gd-orthodoxe"]');
   await expect(ls).toContainText('Leçon 1');
   await expect(ls).toContainText('Ta mission');
-  await expect(ls.locator('[data-compte]')).toContainText('Coup 1 / 9');
+  await expect(ls.locator('[data-compte]')).toContainText('Coup 1 / 11');
   // Pas de présentation ni d'étapes : directement « À toi : quel coup ? » avec 3 choix.
   await expect(ls.locator('[data-ls-choix]')).toHaveCount(3);
   const faux = await ls.locator('[data-ls-choix]').evaluateAll((bs) => bs.map((b) => b.dataset.lsChoix).filter((u) => u !== 'd2d4'));
@@ -271,12 +271,12 @@ test('Leçon simple : on joue la ligne tout de suite (3 choix, l’appli joue l�
   await expect(ls.locator('[data-ls-coup="0"]')).toContainText('Ton coup');
   // L'adversaire répond tout seul, avec sa phrase.
   await expect(ls.locator('[data-ls-coup="1"]')).toContainText('Il répond', { timeout: 5000 });
-  await expect(ls.locator('[data-compte]')).toContainText('Coup 2 / 9');
+  await expect(ls.locator('[data-compte]')).toContainText('Coup 2 / 11');
   await finirLecon(page);
   const fin = page.locator('[data-ecran-bravo]');
   await expect(fin).toContainText('Leçon terminée !');
   await expect(fin).toContainText('Tu sais maintenant jouer « Variante orthodoxe');
-  await expect(fin).toContainText('8 coups sur 9 du premier coup');
+  await expect(fin).toContainText('10 coups sur 11 du premier coup');
   await expect(fin.locator('[data-bravo-retenir]')).toContainText('Le piège à éviter');
   await expect(fin.locator('[data-bravo-suite]')).toContainText('Ta prochaine étape');
   const prog = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:progression-v1')));
@@ -314,7 +314,7 @@ test('Leçon détaillée (« En savoir plus ») : nom officiel à chaque étape,
   for (let i = 0; i < 4; i++) await avancer(page);
   await page.locator('[data-under] .en-savoir-plus > summary').click();
   await expect(page.locator('[data-under]')).toContainText('Cloue le Cavalier en f6 sur la Dame en d8');
-  await page.click('[data-panel] [data-ply="17"]');
+  await page.click('[data-panel] [data-ply="20"]');
   await page.click('[data-under] [data-next]');
   // 3. À retenir
   await expect(page.locator('[data-panel]')).toContainText('Le piège à éviter');
@@ -538,10 +538,10 @@ test('Milieu de partie : position de fin de ligne, plan et cases clés, coup jug
   await expect(M).toContainText('Cases clés');
   expect(await M.locator('.sq.case-cle').count()).toBeGreaterThan(0);
   await expect(page.locator('#page-entrainement [data-status]')).toContainText('À toi');
-  await move(page, 'g5e7');
+  await move(page, 'f1e1');
   const V = M.locator('[data-milieu-verdict]');
   await expect(V).toContainText('La suite de Stockfish', { timeout: 30000 });
-  await expect(page.locator('#page-entrainement [data-status]')).toContainText('Fxe7');
+  await expect(page.locator('#page-entrainement [data-status]')).toContainText('Te1');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:milieu-v1'))['gd-orthodoxe'].essais)).toBe(1);
   await V.locator('[data-milieu-jouer]').click();
   await expect(page.locator('#page-entrainement')).toContainText('départ :');
