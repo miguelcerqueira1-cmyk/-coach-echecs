@@ -11,6 +11,7 @@ import { Board } from './board.js';
 import { lessonSteps, choixDevinette } from './lesson-core.js';
 import { sons } from './sons.js';
 import { langue } from './i18n.js';
+import { profHtml, profExpression } from './prof.js';
 
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -55,17 +56,15 @@ export class LeconSimple {
         <div class="ls-barre" aria-hidden="true"><span data-barre></span></div>
       </div>
       <div class="ls-feuille">
-        <div class="ls-coup ls-mission" data-mission><span class="ls-qui" data-mission-qui></span><p>${L('Joue cette ligne : à chacun de tes coups, choisis le bon parmi 3 (ou joue-le sur l’échiquier). L’appli joue l’adversaire.', 'Play this line: at each of your moves, pick the right one from 3 (or play it on the board). The app plays your opponent.')}</p>
-          <p class="small ls-detail" data-ls-detail>${L('Nouvelle ouverture pour toi ?', 'New opening for you?')} <button type="button" class="link-btn" data-detail>${L('Regarde d’abord la leçon détaillée', 'Watch the detailed lesson first')}</button></p></div>
+        ${profHtml('<p class="ls-msg" data-msg role="status" aria-live="polite"></p>')}
         <div class="board-wrap" data-board></div>
-        <p class="ls-msg" data-msg role="status" aria-live="polite"></p>
         <p class="ls-question" data-question hidden>${L('À toi : quel coup ?', 'Your turn: which move?')}</p>
         <div class="ls-choix" data-choix></div>
         <div class="ls-bulles" data-bulles></div>
+        <p class="small ls-detail" data-ls-detail>${L('Nouvelle ouverture pour toi ?', 'New opening for you?')} <button type="button" class="link-btn" data-detail>${L('Regarde d’abord la leçon détaillée', 'Watch the detailed lesson first')}</button></p>
       </div>
     </div>`;
     this.sousTitre = `${this.numero ? L(`Leçon ${this.numero} · `, `Lesson ${this.numero} · `) : ''}${L(`tu as ${camp}`, `you have ${camp}`)}`;
-    this.$('[data-mission-qui]').textContent = `${L('Ta mission', 'Your mission')} · ${this.sousTitre}`;
     // Ouverte depuis une liste (en bas de page) : l'écran remonte tout de suite sur la leçon.
     window.scrollTo(0, 0);
     requestAnimationFrame(() => { if (this.alive) this.el.querySelector('.lecon-simple')?.scrollIntoView({ block: 'start' }); });
@@ -91,9 +90,17 @@ export class LeconSimple {
     this.board.setPosition(this.chess, {});
     this.board.setArrows([]);
     this.$('[data-bulles]').innerHTML = '';
-    this.$('[data-mission]').hidden = false;
+    this.mission();
     this.barre();
     this.suite(this.steps[0] && !this.steps[0].ours ? this.pause : 0);
+  }
+
+  // Premier message de Miguel : la mission (remplacé par « Bien vu ! » dès mon premier coup).
+  mission() {
+    const msg = this.$('[data-msg]');
+    msg.className = 'ls-msg';
+    msg.innerHTML = `<span class="ls-mission-qui">${L('Ta mission', 'Your mission')} · ${esc(this.sousTitre)}</span> ${L('Choisis le bon coup parmi 3 (ou joue-le sur l’échiquier). Je joue l’adversaire.', 'Pick the right move from 3 (or play it on the board). I’ll play your opponent.')}`;
+    profExpression(this.el, 'content');
   }
 
   barre() {
@@ -126,8 +133,8 @@ export class LeconSimple {
     const bulle = `<div class="ls-coup ${s.ours ? '' : 'lui'}" data-ls-coup="${s.ply}"><span class="ls-qui">${s.ours ? L('Ton coup', 'Your move') : L('Il répond', 'They reply')}</span><b>${esc(s.label)}</b>${s.nom ? `<span class="ls-nom">${L('Tu entres dans : ', 'You are entering: ')}<strong>${esc(s.nom.fr)}</strong></span>` : ''}${phrase}</div>`;
     const b = this.$('[data-bulles]');
     if (s.ours) b.innerHTML = bulle; else b.insertAdjacentHTML('beforeend', bulle);
-    // La mission (au-dessus de l'échiquier) disparaît après mon premier coup : l'échiquier remonte.
-    if (s.ours) this.$('[data-mission]').hidden = true;
+    // Le lien vers la leçon détaillée disparaît après mon premier coup.
+    if (s.ours) this.$('[data-ls-detail]').hidden = true;
     this.barre();
   }
 
@@ -153,6 +160,7 @@ export class LeconSimple {
       msg.className = 'ls-msg';
       void msg.offsetWidth;
       msg.className = 'ls-msg ok';
+      profExpression(this.el, 'content');
       this.attente = null;
       this.$('[data-question]').hidden = true;
       this.$('[data-choix]').innerHTML = '';
@@ -167,6 +175,7 @@ export class LeconSimple {
     if (surEchiquier) this.board.setPosition(this.chess, { lastMove: this.chess.history({ verbose: true }).at(-1) || null, interactive: true });
     const msg = this.$('[data-msg]');
     msg.className = 'ls-msg';
+    profExpression(this.el, this.essais >= 2 ? 'reflechit' : 'surpris');
     if (this.essais >= 2) {
       this.$(`[data-ls-choix="${s.uci}"]`)?.classList.add('aide');
       this.board.setArrows([{ from: s.uci.slice(0, 2), to: s.uci.slice(2, 4), kind: 'best' }]);

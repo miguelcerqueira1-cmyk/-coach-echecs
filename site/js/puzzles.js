@@ -10,6 +10,7 @@ import { Board } from './board.js';
 import { sanFr } from './analysis.js';
 import { urlProbleme, lireProbleme, verdict, bilan, N_PROBLEMES, choisirLocal } from './puzzles-core.js';
 import { langue } from './i18n.js';
+import { profHtml, profExpression } from './prof.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -63,7 +64,7 @@ export class PuzzleRunner {
   layout() {
     this.el.innerHTML = `<div class="train-layout drill" data-puzzles>
       <section>
-        <div class="train-status" data-status></div>
+        ${profHtml('<div class="train-status" data-status></div>')}
         ${this.chrono ? '<div class="drill-timer" data-timer><span></span></div>' : ''}
         <div class="board-wrap" data-board></div>
         <div class="actions">
@@ -94,7 +95,13 @@ export class PuzzleRunner {
     }));
   }
 
-  status(t, cls = '') { const s = this.$('[data-status]'); s.className = `train-status ${cls}`; s.innerHTML = `<span>${t}</span>`; }
+  // Miguel parle au-dessus de l'échiquier : surpris après une erreur, content sinon.
+  status(t, cls = '', expr = cls === 'err' ? 'surpris' : 'content') {
+    const s = this.$('[data-status]');
+    s.className = `train-status ${cls}`;
+    s.innerHTML = `<span>${t}</span>`;
+    profExpression(this.el, expr);
+  }
 
   // Un problème pas encore vu, TOUJOURS au niveau demandé (audit du 2026-12-05) :
   // 1. banque locale, niveau demandé, jamais vu (aucune requête réseau) ;
@@ -254,7 +261,7 @@ export class PuzzleRunner {
     }
     if (!this.alive) return;
     this.resultats.push({ id: this.p.id, reussi: false });
-    this.status(this.parcours ? L('Solution affichée : regarde bien l’idée, ce problème compte quand même pour ton parcours.', 'Solution shown: look closely at the idea, this puzzle still counts for your path.') : L('Solution affichée : ce problème compte comme raté.', 'Solution shown: this puzzle counts as failed.'));
+    this.status(this.parcours ? L('Solution affichée : regarde bien l’idée, ce problème compte quand même pour ton parcours.', 'Solution shown: look closely at the idea, this puzzle still counts for your path.') : L('Solution affichée : ce problème compte comme raté.', 'Solution shown: this puzzle counts as failed.'), '', 'reflechit');
     this.$('[data-feedback]').innerHTML = `<p>${L('Solution :', 'Solution:')} <strong>${esc(sans.join(' '))}</strong></p>`;
     this.annoncer(false);
     this.finProbleme();

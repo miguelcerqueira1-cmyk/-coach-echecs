@@ -83,6 +83,7 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/training.js             Page Entraînement : accueil, cours, modules, tableau de progression, anciens modes
   js/training-core.js         Arbre du répertoire, tirage pondéré, verdicts, révision espacée (SM-2 simplifié)
   js/drills.js / drills-core.js  Modules Lignes (+ mode guidé) et Anti-trash ; seuilAutreCoup
+  js/prof.js                  « Miguel », le petit prof (dessin SVG, 3 expressions) : bulle au-dessus de l'échiquier
   js/lecon-simple.js          Leçon simple (par défaut) : la ligne jouée tout de suite, 3 choix par coup, 1 phrase par coup
   js/cours.js / lesson-core.js   Leçon détaillée (« En savoir plus ») : étapes, nomFr (noms ECO), commentaires factuels, ordre du cours
   js/progress.js              Progression (lignes, drills, jours, sorties, cours), maîtrise, tableau de bord

@@ -84,9 +84,13 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 ## Prochaines étapes possibles (à décider avec lui)
 
 - **Feuille de route après l'étude des concurrents (15 déc. ; détail `docs/concurrents.md`)** — ordre conseillé :
-  1) ✔ premier lancement court (fait, voir ci-dessous) ; 2) « petit prof » dessiné maison avec bulle au-dessus de
-  l'échiquier dans leçons et problèmes + barre « Coup 3/10 » (MAQUETTE d'abord) ; 3) plan du jour visuel (barre %,
+  1) ✔ premier lancement court (fait, voir ci-dessous) ; 2) ✔ petit prof « Miguel » (fait, voir ci-dessous) ; 3) plan du jour visuel (barre %,
   compteurs, un bouton « Continuer ») ; 4) essai Pro 7 jours ; 5) ton positif sur les erreurs.
+- **Petit prof « Miguel » (15 déc.)** — dessin SVG à l'image de l'utilisateur (validé sur la maquette
+  https://claude.ai/artifact/DKonSnfa9yGyVLef72JspM, style « En couleurs » ; ses photos ne vont JAMAIS dans le dépôt) :
+  `js/prof.js` (`profSvg`, `profHtml`, `profExpression` : content / reflechit / surpris). Bulle au-dessus de l'échiquier
+  dans la leçon simple (mission puis « Bien vu ! » + Pourquoi ; surpris à l'erreur, réfléchit à la 2e) et dans les
+  problèmes (le message d'état devient sa bulle). La barre « Coup x / n » existait déjà dans la leçon simple.
 - **Premier lancement raccourci (15 déc.)** — questionnaire : niveau (avec « Je ne connais pas encore les règles » →
   Lichess) et objectif en un toucher chacun, puis une ouverture Blancs + une Noirs → « C'est parti : ma 1re leçon » ouvre
   la leçon tout de suite (`#/entrainement/lecon`). Temps par jour, ce qui fait perdre et lieu de jeu : demandés plus tard,

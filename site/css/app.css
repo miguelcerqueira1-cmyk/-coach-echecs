@@ -1599,9 +1599,9 @@ body[data-page="maison"]:has(.vt-pied) .foot { display: none; }
 .ls-msg { margin: 0; min-height: 1.3em; font-size: .92rem; color: var(--muted); }
 .ls-msg.ok { color: var(--accent); font-weight: 600; }
 .ls-msg .ls-pourquoi { color: var(--text); font-weight: 400; }
-.ls-mission[data-mission] { margin: 0 0 .7rem; }
-.ls-mission[data-mission][hidden] { display: none; }
-.ls-mission .ls-detail { margin: .35rem 0 0; }
+.ls-mission-qui { display: block; font-size: .74rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.ls-detail { margin: 0; }
+.ls-detail[hidden] { display: none; }
 @media (max-width: 720px) { .lecon-simple { margin: 0 -16px; border-radius: 0; } }
 @media (prefers-reduced-motion: reduce) { .ls-barre span { transition: none; } }
 .bravo-retenir { padding: 12px 14px; border-radius: 4px 16px 16px 4px; background: var(--sage); border-left: 4px solid var(--repere-or, var(--accent)); }
@@ -2339,3 +2339,18 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 .question-rapide .choix-card.choix-mini { min-height: 44px; padding: .5rem .6rem; align-items: center; }
 .question-rapide .choix-mini .choix-check { display: none; }
 .question-rapide .choix-mini[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* « Miguel », le petit prof (js/prof.js) : visage dessiné + bulle au-dessus de l'échiquier (leçon simple, problèmes). */
+.prof { display: flex; gap: 10px; align-items: flex-end; margin: 0 0 .6rem; }
+.prof-tete { flex: none; width: 64px; }
+.prof-svg { display: block; width: 100%; height: auto; }
+.prof-bulle { flex: 1; min-width: 0; background: var(--surface, #fff); color: var(--text); border-radius: 16px 16px 16px 4px; padding: 9px 12px; box-shadow: 0 2px 0 rgba(0, 0, 0, .07); }
+.prof-nom { display: block; font-weight: 600; font-size: .78rem; color: var(--accent); }
+:root[data-theme="nuit"] .prof-nom { color: #9CC79A; }
+.prof .ls-msg { color: var(--text); }
+.prof .ls-msg.ok { color: var(--accent); }
+.prof .train-status { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; color: var(--text) !important; border-radius: 0 !important; font-weight: 500; }
+.prof .train-status.err { color: var(--error) !important; }
+@media (min-width: 900px) { .prof-tete { width: 76px; } }
+@media (prefers-reduced-motion: no-preference) { .prof-svg { animation: prof-entre .25s ease-out; } }
+@keyframes prof-entre { from { transform: translateY(3px); opacity: .6; } to { transform: none; opacity: 1; } }
