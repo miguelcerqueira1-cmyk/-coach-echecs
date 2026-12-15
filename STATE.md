@@ -83,6 +83,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 
 ## Prochaines étapes possibles (à décider avec lui)
 
+- **Feuille de route après l'étude des concurrents (15 déc. ; détail `docs/concurrents.md`)** — ordre conseillé :
+  1) premier lancement court (niveau + ouvertures → 1er coup de la 1re leçon tout de suite ; site/cadence/temps demandés
+  plus tard) ; 2) « petit prof » dessiné maison avec bulle au-dessus de l'échiquier dans leçons et problèmes + barre
+  « Coup 3/10 » (MAQUETTE d'abord) ; 3) plan du jour visuel (barre %, compteurs, un bouton « Continuer ») ; 4) essai Pro
+  7 jours ; 5) ton positif sur les erreurs. Correctif router.js (page ouverte en haut) sur la branche, à publier avec 1).
+
 - **Simplification après le tour de l'appli (13 déc., publié)** — retours de l'utilisateur + revue : leçon détaillée,
   « Voir défiler » / coups / piège joué ramènent l'échiquier à l'écran (`voirPlateau`, cours.js) ; bulle « Bien joué »
   sur l'échiquier ne bloque plus les touchers (board.js, pointer-events none) ; problèmes du parcours débutant hors limite
