@@ -17,8 +17,8 @@ async function setup(page, { existant = false } = {}) {
   await page.addInitScript((ex) => {
     if (!sessionStorage.getItem('e2e-init')) {
       localStorage.clear();
-      localStorage.setItem('coach-echecs:apprendre-v1', JSON.stringify({ onglet: 'variantes' })); // ces tests lisent la liste des variantes
       if (ex) localStorage.setItem('coach-echecs:reglages:v1', JSON.stringify({ budget: 'rapide', autoExplain: false }));
+      if (ex) localStorage.setItem('coach-echecs:apprendre-v1', JSON.stringify({ onglet: 'variantes' })); // ces tests lisent la liste des variantes
       sessionStorage.setItem('e2e-init', '1');
     }
   }, existant);
@@ -173,6 +173,10 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   // Répertoire : seulement les ouvertures choisies ; le Londres a ses fiches
   // (3 gratuites, les autres verrouillées), l'Indienne du Roi est annoncée « bientôt ».
   const rep = page.locator('#page-repertoire');
+  // Un nouveau joueur arrive sur l'onglet Leçons (sa prochaine leçon) ; la liste est dans Variantes.
+  await expect(rep.locator('[data-onglet="lecons"]')).toHaveAttribute('aria-selected', 'true');
+  await expect(rep.locator('.rep-etape.actu [data-lecon-ouvrir]')).toBeVisible();
+  await rep.locator('[data-onglet="variantes"]').click();
   await expect(rep.locator('tr[data-id="lon-classique"]:not([data-locked])')).toBeVisible();
   await expect(rep.locator('[data-view]')).toHaveCount(4); // 3 ouvertures + Anti-trash
   await expect(rep.locator('[data-view="gd"]')).toHaveCount(0);
