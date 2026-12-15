@@ -31,7 +31,14 @@ Remettre la position juste avant le coup, puis filmer :
 - Prendre la pièce, la poser au centre de la case, **sortir la main de l'image**
 - Compter 1 seconde avant le coup suivant
 - Ne pas toucher les autres pièces, ne pas cacher la pièce jouée
-- Idéal : une main par camp (Blancs en bas, Noirs en haut)
+- **Seule** : jouer les Blancs depuis le bas, puis **faire le tour de la table** pour jouer les Noirs depuis le haut
+  (vue du dessus). On ne voit pas le déplacement : je coupe pendant la seconde d'attente. Garder la même tenue.
+- Vue de biais : les deux camps joués depuis le côté opposé au téléphone (la main ne passe jamais devant l'objectif)
+
+## Le support
+- Bras articulé ou trépied « vue de dessus », réglable en **vertical**, assez haut pour voir tout l'échiquier en zoom
+  normal (×1) : ne pas utiliser le grand-angle ×0,5 (il déforme l'échiquier)
+- Lancer l'enregistrement, puis se mettre en place (je coupe le début)
 
 ## Après
 - Envoyer toutes les prises telles quelles (sans montage), avec le son
