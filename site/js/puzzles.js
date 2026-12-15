@@ -3,6 +3,7 @@
 // d'abord ») ; coup faux : la pièce ne bouge pas, bulle d'explication ; « Voir la solution » rejoue
 // la suite de Lichess. Problème réussi = résolu sans erreur ni solution affichée.
 import { sons } from './sons.js';
+import { phrase, indiceCoup } from './ton-core.js';
 import { noter as noterSuivi } from './progres-core.js';
 import { gagner, GAINS } from './succes-core.js';
 import { Chess } from '../vendor/chess.js';
@@ -187,7 +188,7 @@ export class PuzzleRunner {
       if (left <= 0) {
         this.arreterChrono();
         c.horsTemps = true;
-        this.status(L('⏱ Temps écoulé : ce problème compte comme raté. Tu peux le finir ou voir la solution.', '⏱ Time’s up: this puzzle counts as failed. You can finish it or see the solution.'), 'err');
+        this.status(L('⏱ Temps écoulé : il ne compte pas comme réussi, mais finis-le ou regarde la solution, tu retiendras le motif.', '⏱ Time’s up: it won’t count as solved, but finish it or look at the solution to learn the pattern.'), 'err');
       }
     }, 100);
   }
@@ -210,7 +211,11 @@ export class PuzzleRunner {
       this.board.flashError(mv.to, c.erreurs === 1
         ? L('Pas le bon coup. Regarde ce que menace la dernière pièce qu’il a jouée, et ce qui est en prise.', 'Not the right move. Look at what the last piece they moved threatens, and what is hanging.')
         : L('Toujours pas. Tu peux réessayer ou « Voir la solution ».', 'Still not. You can try again or “Show solution”.'));
-      this.status(L('✘ Raté du premier coup — réessaie.', '✘ Missed on the first try — try again.'), 'err');
+      this.nTon = (this.nTon || 0) + 1;
+      const sol = this.p.solution[c.i];
+      this.status(c.erreurs === 1
+        ? `${phrase('erreur', this.nTon, langue())} ${sol ? indiceCoup(this.chess.fen(), sol, langue()) : ''}`.trim()
+        : L('Tu y es presque : réessaie, ou regarde la solution. C’est comme ça qu’on apprend les motifs.', 'You’re close: try again, or look at the solution. That’s how you learn the patterns.'), 'err');
       return;
     }
     this.chess.move(toObj(uci));
@@ -237,7 +242,7 @@ export class PuzzleRunner {
     this.resultats.push({ id: this.p.id, reussi: ok });
     this.annoncer(ok);
     if (ok) { sons.reussite(); gagner(GAINS.probleme); }
-    this.status(ok ? L('✔ Résolu du premier coup !', '✔ Solved on the first try!') : this.parcours ? L('✔ Résolu avec de l’aide : il compte quand même pour ton parcours.', '✔ Solved with some help: it still counts for your path.') : c.horsTemps && !c.erreurs ? L('✔ Résolu, mais après le temps : ne compte pas comme réussi.', '✔ Solved, but after the time limit: doesn’t count as a success.') : L('✔ Résolu (après une erreur : ne compte pas comme réussi).', '✔ Solved (after a mistake: doesn’t count as a success).'), ok ? 'ok' : '');
+    this.status(ok ? L('✔ Résolu du premier coup !', '✔ Solved on the first try!') : this.parcours ? L('✔ Résolu avec de l’aide : il compte quand même pour ton parcours.', '✔ Solved with some help: it still counts for your path.') : c.horsTemps && !c.erreurs ? L('✔ Trouvé ! Après le temps, il ne compte pas comme réussi, mais tu as appris le motif.', '✔ Found it! After the time limit it doesn’t count as solved, but you learned the pattern.') : L('✔ Trouvé ! Après une erreur, il ne compte pas comme réussi, mais tu as appris le motif.', '✔ Found it! After a mistake it doesn’t count as solved, but you learned the pattern.'), ok ? 'ok' : '');
     this.board.showBubble(ok ? L('✔ Résolu !', '✔ Solved!') : L('✔ Résolu', '✔ Solved'), 'ok');
     this.finProbleme();
   }

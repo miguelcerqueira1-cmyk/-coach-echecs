@@ -262,7 +262,7 @@ test('Leçon simple : on joue la ligne tout de suite (3 choix, l’appli joue l�
   await expect(ls.locator('[data-ls-choix]')).toHaveCount(3);
   const faux = await ls.locator('[data-ls-choix]').evaluateAll((bs) => bs.map((b) => b.dataset.lsChoix).filter((u) => u !== 'd2d4'));
   await ls.locator(`[data-ls-choix="${faux[0]}"]`).click();
-  await expect(ls.locator('[data-msg]')).toContainText('Pas celui de ta ligne');
+  await expect(ls.locator('[data-msg]')).toContainText('Indice :');
   await expect(ls.locator(`[data-ls-choix="${faux[0]}"]`)).toBeDisabled();
   await ls.locator(`[data-ls-choix="${faux[1]}"]`).click();
   // 2 erreurs : la bonne réponse est montrée (bouton entouré, flèche verte), à jouer sur l'échiquier.
@@ -521,14 +521,14 @@ test('Routine : 10 problèmes Lichess dans l’appli (dernier coup adverse, coup
   // Coup faux (roi en h7) : refusé, rien ne bouge.
   await sq(page, 'g8').click();
   await sq(page, 'h7').click();
-  await expect(page.locator('#page-entrainement [data-status]')).toContainText('Raté du premier coup');
+  await expect(page.locator('#page-entrainement [data-status]')).toContainText('Indice :');
   // Bonne solution : Tb6, l'appli répond Tc8+, puis Rh7.
   await sq(page, 'a6').click();
   await sq(page, 'b6').click();
   await expect(page.locator('#page-entrainement [data-status]')).toContainText('Continue', { timeout: 5000 });
   await sq(page, 'g8').click();
   await sq(page, 'h7').click();
-  await expect(page.locator('#page-entrainement [data-status]')).toContainText('Résolu (après une erreur');
+  await expect(page.locator('#page-entrainement [data-status]')).toContainText('Après une erreur, il ne compte pas comme réussi');
   await page.click('#page-entrainement [data-next]');
   await expect(P).toContainText('Problème 2 / 10');
   await expect(page.locator('#page-entrainement [data-status]')).toContainText('Il a joué', { timeout: 10000 });

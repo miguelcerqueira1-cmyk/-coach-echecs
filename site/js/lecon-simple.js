@@ -12,6 +12,7 @@ import { lessonSteps, choixDevinette } from './lesson-core.js';
 import { sons } from './sons.js';
 import { langue } from './i18n.js';
 import { profHtml, profExpression } from './prof.js';
+import { phrase, indiceCoup, messageSerie } from './ton-core.js';
 
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -153,10 +154,12 @@ export class LeconSimple {
     const s = this.attente;
     if (!s || this.fini || !this.alive) return;
     if (uci === s.uci || (uci.slice(0, 4) === s.uci.slice(0, 4) && !s.uci[4])) {
-      if (!this.essais) this.bons++;
+      if (!this.essais) { this.bons++; this.serie = (this.serie || 0) + 1; } else this.serie = 0;
       sons.reussite?.();
       const msg = this.$('[data-msg]');
-      msg.innerHTML = `<strong>${this.essais ? L('C’est ça !', 'That’s it!') : L('Bien vu !', 'Well spotted!')}</strong>`;
+      const serie = this.essais ? '' : messageSerie(this.serie, langue());
+      this.nTon = (this.nTon || 0) + 1;
+      msg.innerHTML = `<strong>${this.essais ? esc(phrase('trouveApres', this.nTon, langue())) : serie ? esc(`${L('Bien vu', 'Well spotted')} · ${serie}`) : L('Bien vu !', 'Well spotted!')}</strong>`;
       msg.className = 'ls-msg';
       void msg.offsetWidth;
       msg.className = 'ls-msg ok';
@@ -179,9 +182,10 @@ export class LeconSimple {
     if (this.essais >= 2) {
       this.$(`[data-ls-choix="${s.uci}"]`)?.classList.add('aide');
       this.board.setArrows([{ from: s.uci.slice(0, 2), to: s.uci.slice(2, 4), kind: 'best' }]);
-      msg.textContent = L('C’est celui-ci : la flèche verte le montre sur l’échiquier. Joue-le !', 'It’s this one: the green arrow shows it on the board. Play it!');
+      msg.textContent = phrase('montre', this.nTon || 0, langue());
     } else {
-      msg.textContent = L('Pas celui de ta ligne. Encore un essai !', 'Not the one in your line. Try again!');
+      this.nTon = (this.nTon || 0) + 1;
+      msg.textContent = `${phrase('erreur', this.nTon, langue())} ${indiceCoup(this.chess.fen(), s.uci, langue())}`.trim();
       if (surEchiquier && !btn) this.board.flashError(uci.slice(2, 4), L('Pas ce coup-là', 'Not that one'));
     }
   }
