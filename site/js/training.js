@@ -19,6 +19,11 @@ import { charger as chargerRush, enregistrer as enregistrerRush, partiesDuJour }
 import { svgIcone } from './icones.js';
 import { initialiser as initXp, enregistrer as enregistrerXp, verifierBadges, BADGES } from './succes-core.js';
 import { sons } from './sons.js';
+import { plateauHtml, flecheSvg } from './vitrine-core.js';
+
+// Aperçus des thèmes de problèmes (scripts/problemes-apercus.mjs) : un seul chargement.
+let _apercus = null;
+const apercusProblemes = () => (_apercus ??= fetch('./data/problemes-apercus.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
 import { positionsDepart, bilanDepart, charger as chargerDepart, enregistrer as enregistrerDepart } from './depart-core.js';
 import { PuzzleRunner } from './puzzles.js';
 import { FinaleRunner, chargerFinales } from './finales.js';
@@ -1503,41 +1508,50 @@ export class TrainingPage {
   // ---------- 🧩 Problèmes par thème (classement propre à l'appli) ----------
   problemesHtml() {
     const d = lireProblemes();
-    const groupes = [...new Set(THEMES_PROBLEMES.map((t) => t.groupe))];
-    const choix = this.prefs.pbTheme || 'mix';
+    const groupes = [...new Set(THEMES_PROBLEMES.filter((t) => t.id !== 'mix').map((t) => t.groupe))];
     const faibles = themesFaibles(d).slice(0, 3);
     const h = d.histo || [];
     const il30 = h.filter((x) => x.d >= new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10));
     const evol = il30.length > 1 ? il30.at(-1).r - il30[0].r : null;
+    // Tuiles (maquette validée https://claude.ai/artifact/WFpg765c2XrzjpVv6cohjc) : un vrai problème de la banque
+    // par thème (data/problemes-apercus.json), avec la flèche du bon coup ; score du thème dessous.
+    const tuile = (t) => {
+      const sc = d.themes[t.id];
+      return `<button type="button" class="pb-tuile" data-pb-tuile="${t.id}"><span class="board mini-ech" data-pb-apercu="${t.id}"></span><strong>${esc(t.nom)}</strong><span class="small muted">${sc ? L(`${sc.ok} / ${sc.n} réussis`, `${sc.ok} / ${sc.n} solved`) : L('Pas encore fait', 'Not done yet')}</span></button>`;
+    };
     return `<section class="card hub-card hub-problemes" data-problemes>
       <h2>${L('🧩 Problèmes par thème', '🧩 Puzzles by theme')}</h2>
       <p class="hub-big-line"><span class="hub-big">${d.classement}</span> <span class="muted small">${L('mon classement problèmes', 'my puzzle rating')}${d.n < 20 ? L(' (provisoire)', ' (provisional)') : ''} · ${L(`${d.n} ${pl(d.n, 'problème', 'problèmes')}`, `${d.n} ${pl(d.n, 'puzzle', 'puzzles')}`)}${evol !== null ? L(` · ${signe(evol)} sur 30 jours`, ` · ${signe(evol)} over 30 days`) : ''}</span></p>
-      <label class="row">${L('Thème', 'Theme')}
-        <select data-pb-theme>${groupes.map((g) => `<optgroup label="${esc(g)}">${THEMES_PROBLEMES.filter((t) => t.groupe === g).map((t) => `<option value="${t.id}" ${t.id === choix ? 'selected' : ''}>${esc(t.nom)}${d.themes[t.id] ? ` — ${d.themes[t.id].ok}/${d.themes[t.id].n}` : ''}</option>`).join('')}</optgroup>`).join('')}</select>
-      </label>
-      <label class="row">${L('Nombre', 'Number')}
+      <button type="button" class="primary pb-melange" data-pb-start>${L('Mélange : un peu de tout', 'Mix: a bit of everything')}<span>${L('Des problèmes à ton niveau', 'Puzzles at your level')}</span></button>
+      ${this.quotaNote('problemes')}
+      ${faibles.length ? `<p class="small">${L('Mes thèmes les plus faibles :', 'My weakest themes:')} ${faibles.map((f) => `<button type="button" class="link-btn" data-pb-go="${f.id}">${esc(f.nom)} (${f.pct} %)</button>`).join(' · ')}</p>` : ''}
+      ${groupes.map((g) => `<h3 class="pb-groupe">${esc(g)}</h3><div class="pb-tuiles">${THEMES_PROBLEMES.filter((t) => t.groupe === g && t.id !== 'mix').map(tuile).join('')}</div>`).join('')}
+      <label class="row pb-nombre">${L('Problèmes par série', 'Puzzles per run')}
         <select data-pb-n>${[0, 5, 10, 20].map((n) => `<option value="${n}" ${Number(this.prefs.pbN ?? 0) === n ? 'selected' : ''}>${n ? n : L('Sans fin (tu t’arrêtes quand tu veux)', 'Endless (stop whenever you like)')}</option>`).join('')}</select>
       </label>
-      ${faibles.length ? `<p class="small">${L('Mes thèmes les plus faibles :', 'My weakest themes:')} ${faibles.map((f) => `<button type="button" class="link-btn" data-pb-go="${f.id}">${esc(f.nom)} (${f.pct} %)</button>`).join(' · ')}</p>` : ''}
-      ${this.quotaNote('problemes')}
-      <div class="actions"><button type="button" class="primary" data-pb-start>${L('Commencer', 'Start')}</button></div>
-      <p class="muted tiny">${L('Des problèmes à ton niveau. Ton classement ici est propre à l’appli (problèmes de la base publique Lichess).', 'Puzzles at your level. Your rating here belongs to the app (puzzles from the public Lichess database).')}</p>
+      <p class="muted tiny">${L('Ton classement ici est propre à l’appli (problèmes de la base publique Lichess).', 'Your rating here belongs to the app (puzzles from the public Lichess database).')}</p>
     </section>`;
   }
 
   bindProblemes() {
-    const sel = this.el.querySelector('[data-pb-theme]');
     const nSel = this.el.querySelector('[data-pb-n]');
-    if (!sel) return;
-    const save = () => { this.prefs.pbTheme = sel.value; this.prefs.pbN = nSel.value; try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ } };
-    sel.addEventListener('change', save);
+    if (!nSel) return;
+    const save = () => { this.prefs.pbN = nSel.value; try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ } };
     nSel.addEventListener('change', save);
     const go = (id) => {
-      const t = themeDe(id);
-      this.runProblemesTheme(t, Number(nSel.value) || 0); // 0 = sans fin
+      this.prefs.pbTheme = id;
+      save();
+      this.runProblemesTheme(themeDe(id), Number(nSel.value) || 0); // 0 = sans fin
     };
-    this.el.querySelector('[data-pb-start]').addEventListener('click', () => { save(); go(sel.value); });
-    this.el.querySelectorAll('[data-pb-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.pbGo)));
+    this.el.querySelector('[data-pb-start]').addEventListener('click', () => go('mix'));
+    this.el.querySelectorAll('[data-pb-go], [data-pb-tuile]').forEach((b) => b.addEventListener('click', () => go(b.dataset.pbGo || b.dataset.pbTuile)));
+    // Aperçus (mini-échiquiers) : chargés une fois, sans bloquer la page.
+    apercusProblemes().then((ap) => {
+      this.el.querySelectorAll('[data-pb-apercu]').forEach((el) => {
+        const a = ap[el.dataset.pbApercu];
+        if (a && !el.childElementCount) el.innerHTML = `<span class="board-grid">${plateauHtml(a.fen, { noir: a.noir, coords: false })}</span>${flecheSvg(a.de, a.vers, { noir: a.noir })}`;
+      });
+    });
   }
 
   runProblemesTheme(theme, demande) {

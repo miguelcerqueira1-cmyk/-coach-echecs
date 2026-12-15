@@ -7,6 +7,7 @@ async function setup(page, { pro = false } = {}) {
   await page.addInitScript((p) => {
     if (!sessionStorage.getItem('e2e-init')) {
       localStorage.clear();
+      localStorage.setItem('coach-echecs:apprendre-v1', JSON.stringify({ onglet: 'variantes' })); // ces tests lisent la liste des variantes
       localStorage.setItem('coach-echecs:reglages:v1', JSON.stringify({ budget: 'rapide', autoExplain: false }));
       if (p) localStorage.setItem('coach-echecs:pro', '{"pro":true}');
       sessionStorage.setItem('e2e-init', '1');
@@ -151,7 +152,8 @@ test('formule gratuite : limites par jour (problèmes, finales, Réflexes) ; Pro
   await page.goto('./#/entrainement');
   await page.click('[data-tuile="plus"]');
   // Tous les thèmes de problèmes ouverts (plus de 🔒), 15 par jour.
-  await expect(page.locator('[data-pb-theme] option', { hasText: '🔒' })).toHaveCount(0);
+  await expect(page.locator('[data-pb-tuile]').first()).toBeVisible();
+  await expect(page.locator('[data-problemes] .lock-badge')).toHaveCount(0);
   await expect(page.locator('[data-quota="problemes"]')).toContainText('15 problèmes par jour (encore 15 aujourd’hui)');
   await expect(page.locator('[data-quota="finales"]')).toContainText('3 finales par jour (encore 3 aujourd’hui)');
   await expect(page.locator('[data-finales] .lock-badge')).toHaveCount(0);

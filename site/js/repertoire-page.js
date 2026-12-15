@@ -23,9 +23,10 @@ import { filtrerData, REPERTOIRES, aChoisi } from './mon-repertoire.js';
 import { couleurDe } from '../data/repertoires/meta.js';
 import { partager, lienDuDefi, texteDuDefi, afficherResultat } from './partage.js';
 import { langue, pl } from './i18n.js';
-import { nomFr, courseOrder } from './lesson-core.js';
+import { nomFr, courseOrder, premierePhrase } from './lesson-core.js';
 import { texteSimple } from './lexique.js';
-import { plateauHtml, finDeLigne } from './vitrine-core.js';
+import { plateauHtml, finDeLigne, flecheSvg, momentPiege } from './vitrine-core.js';
+import { profHtml } from './prof.js';
 import { chargerRepertoire } from './repertoire-data.js';
 
 // Phrases en français ou en anglais selon la langue de l'interface.
@@ -43,6 +44,11 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const p1 = (x) => L(x.toFixed(1).replace('.', ',') + ' %', x.toFixed(1) + '%');
 const SCORE_MIN_GAMES = 50; // en dessous, un % de score ne veut rien dire
 const VIDEO_KEY = 'coach-echecs:videos-perso';
+// Onglet de la page d'une ouverture (Leçons / Pièges / Variantes), propre à l'appareil.
+const ONGLET_KEY = 'coach-echecs:apprendre-v1';
+const ONGLETS = ['lecons', 'pieges', 'variantes'];
+const lireOnglet = () => { try { const o = JSON.parse(localStorage.getItem(ONGLET_KEY) || '{}').onglet; return ONGLETS.includes(o) ? o : 'lecons'; } catch { return 'lecons'; } };
+const ecrireOnglet = (o) => { try { localStorage.setItem(ONGLET_KEY, JSON.stringify({ onglet: o })); } catch { /* rien */ } };
 const BADGE_CLASS = { theorie: 'b-theorie', piege: 'b-piege', loufoque: 'b-loufoque' };
 const BADGE_LABEL = { theorie: L('Classique', 'Main line'), piege: L('Piège Blitz', 'Blitz trap'), loufoque: L('Coup loufoque à réfuter', 'Odd move to refute') };
 
@@ -201,6 +207,7 @@ export class RepertoirePage {
     const e = this.data?.entries.find((x) => x.id === id);
     if (!e) return false;
     this.view = e.rep; this.badge = ''; this.query = ''; this.sort = '';
+    this.onglet = 'variantes';
     this.ouverts().add(e.famille);
     this.render();
     const tr = this.el.querySelector(`tr[data-id="${CSS.escape(id)}"]`);
@@ -420,7 +427,75 @@ export class RepertoirePage {
   resultsHtml(list) {
     if (this.view === 'trash') return this.trashHtml(list);
     if (!this.data.entries.some((e) => e.rep === this.view)) return this.soonHtml(this.view);
-    return this.tableHtml(list);
+    // Page d'une ouverture en 3 onglets (maquette validée https://claude.ai/artifact/WFpg765c2XrzjpVv6cohjc) ;
+    // une recherche, un filtre ou un tri montrent directement les variantes.
+    const o = this.ongletActif();
+    const fiches = this.data.entries.filter((e) => e.rep === this.view);
+    const nPieges = fiches.filter((e) => canOpenFiche(e.id)).reduce((n, e) => n + (e.punition ? 1 : 0) + (e.piege ? 1 : 0), 0);
+    const tab = (id, label, n) => `<button type="button" role="tab" class="rep-onglet" data-onglet="${id}" aria-selected="${o === id}">${label}${n ? ` <span>${n}</span>` : ''}</button>`;
+    return `<div class="rep-onglets" role="tablist" data-rep-onglets>${tab('lecons', L('Leçons', 'Lessons'))}${tab('pieges', L('Pièges', 'Traps'), nPieges)}${tab('variantes', L('Variantes', 'Lines'), fiches.length)}</div>
+      ${o === 'lecons' ? this.leconsHtml() : o === 'pieges' ? this.piegesHtml(fiches) : this.tableHtml(list)}`;
+  }
+
+  ongletActif() {
+    this.onglet ??= lireOnglet();
+    return this.query || this.badge || this.sort ? 'variantes' : this.onglet;
+  }
+
+  changerOnglet(o) {
+    this.onglet = o;
+    ecrireOnglet(o);
+    this.renderResults();
+  }
+
+  // Onglet Leçons : le chemin dans l'ordre du cours ; Miguel montre la prochaine leçon.
+  leconsHtml() {
+    const p = loadProgress();
+    const ordre = courseOrder(this.data.entries, this.view);
+    const prochaine = ordre.find((e) => !p.cours?.[e.id] && canOpenFiche(e.id));
+    const verrous = ordre.filter((e) => !canOpenFiche(e.id));
+    const visibles = ordre.filter((e) => canOpenFiche(e.id)).concat(verrous.slice(0, 3));
+    const etape = (e, i) => {
+      const fait = !!p.cours?.[e.id];
+      const verrou = !canOpenFiche(e.id);
+      const actu = e === prochaine;
+      const cls = fait ? 'fait' : verrou ? 'verrou' : actu ? 'actu' : '';
+      const rond = fait ? '✓' : verrou ? '🔒' : String(i + 1);
+      const sous = fait ? L('Faite · la revoir', 'Done · review it') : verrou ? L('Avec Pro', 'With Pro') : esc(e.famille || '');
+      const bulle = actu ? `<li class="rep-etape-prof">${profHtml(`<p>${L('Ta prochaine leçon. Quelques minutes, c’est parti !', 'Your next lesson. A few minutes, let’s go!')}</p>`)}</li>` : '';
+      return `${bulle}<li class="rep-etape ${cls}"><button type="button" ${verrou ? `data-lecon-pro="${esc(e.id)}"` : `data-lecon-ouvrir="${esc(e.id)}"`}><span class="rep-etape-rond" aria-hidden="true">${rond}</span><span class="rep-etape-txt"><strong>${esc(e.nom)}</strong><span class="small muted">${sous}</span></span>${actu ? `<span class="rep-etape-go">${L('C’est parti', 'Let’s go')}</span>` : ''}</button></li>`;
+    };
+    const reste = verrous.length - Math.min(3, verrous.length);
+    return `<section class="rep-chemin" data-rep-chemin>
+      ${prochaine ? '' : `<p class="small">${L('Toutes les leçons ouvertes de cette ouverture sont faites. Bravo !', 'All the open lessons of this opening are done. Well done!')}</p>`}
+      <ol class="rep-etapes">${visibles.map((e) => etape(e, ordre.indexOf(e))).join('')}</ol>
+      ${reste > 0 ? `<button type="button" class="link-btn" data-lecon-pro="">${L(`+ ${reste} autres leçons avec Pro`, `+ ${reste} more lessons with Pro`)}</button>` : ''}
+    </section>`;
+  }
+
+  // Onglet Pièges : à tendre (l'adversaire se trompe, on punit) et à éviter ; tous vérifiés par Stockfish.
+  piegesHtml(fiches) {
+    const noir = couleurDe(this.view) === 'b';
+    const ouvertes = fiches.filter((e) => canOpenFiche(e.id));
+    const verrou = fiches.filter((e) => !canOpenFiche(e.id)).length;
+    const carte = (e, x, type) => {
+      const m = momentPiege(x.ligne, type);
+      if (!m) return '';
+      // Couleur du coup fautif : celle qui a le trait avant lui.
+      const t = m.fen.split(' ')[1];
+      const trait = type === 'tendre' ? (t === 'w' ? 'b' : 'w') : t;
+      const plateau = `<span class="board mini-ech" aria-hidden="true"><span class="board-grid">${plateauHtml(m.fen, { noir, coords: false })}</span>${flecheSvg(m.de, m.vers, { noir, couleur: type === 'eviter' ? 'err' : 'best' })}</span>`;
+      return `<button type="button" class="rep-piege" data-piege-fiche="${esc(e.id)}">${plateau}<span class="rep-piege-txt"><strong>${esc(e.nom)}</strong><span class="small"><span class="rep-piege-coup">${trait === 'b' ? '…' : ''}${esc(sanFr(m.faute))} ?</span> ${esc(premierePhrase(x.texte))}</span></span></button>`;
+    };
+    const tendre = ouvertes.filter((e) => e.punition).map((e) => carte(e, e.punition, 'tendre')).filter(Boolean);
+    const eviter = ouvertes.filter((e) => e.piege).map((e) => carte(e, e.piege, 'eviter')).filter(Boolean);
+    return `<section class="rep-pieges" data-rep-pieges>
+      ${tendre.length ? `<h3 class="rep-pieges-titre">${L(`À tendre : l’adversaire se trompe, tu punis (${tendre.length})`, `To set: the opponent slips, you punish (${tendre.length})`)}</h3>${tendre.join('')}` : ''}
+      ${eviter.length ? `<h3 class="rep-pieges-titre">${L(`À éviter : ne tombe pas dedans (${eviter.length})`, `To avoid: don’t fall for it (${eviter.length})`)}</h3>${eviter.join('')}` : ''}
+      ${!tendre.length && !eviter.length ? `<p class="small muted">${L('Pas encore de piège dans les variantes ouvertes de cette ouverture.', 'No trap yet in the open lines of this opening.')}</p>` : ''}
+      ${verrou ? `<button type="button" class="link-btn" data-lecon-pro="">${L(`🔒 Les pièges des ${verrou} autres variantes avec Pro`, `🔒 The traps of the ${verrou} other lines with Pro`)}</button>` : ''}
+      <p class="muted tiny">${L('Chaque piège est vérifié par Stockfish (profondeur 18).', 'Every trap is checked by Stockfish (depth 18).')}</p>
+    </section>`;
   }
 
   // Répertoire choisi sans fiche publiée : annoncé tel quel, rien d'inventé.
@@ -1137,6 +1212,10 @@ export class RepertoirePage {
       const b = ev.target.closest('button');
       if (!b) return;
       const entry = (id) => this.data.entries.find((x) => x.id === id);
+      if (b.dataset.onglet) { this.changerOnglet(b.dataset.onglet); return; }
+      if (b.dataset.leconOuvrir) { demanderEntrainement({ type: 'fiche', id: b.dataset.leconOuvrir }); return; }
+      if (b.dataset.leconPro !== undefined) { openPaywall(b.dataset.leconPro ? { fiche: b.dataset.leconPro } : {}); return; }
+      if (b.dataset.piegeFiche) { this.onglet = 'variantes'; ecrireOnglet('variantes'); this.ouvrirFiche(b.dataset.piegeFiche); return; }
       if (b.dataset.badgeFilter) {
         this.badge = b.dataset.badgeFilter;
         this.render();
@@ -1158,6 +1237,7 @@ export class RepertoirePage {
         const e = entry(b.dataset.goto);
         this.retourTrash = this.view === 'trash';
         this.view = e.rep; this.badge = ''; this.query = '';
+        this.onglet = 'variantes';
         this.ouverts().add(canOpenFiche(e.id) ? e.famille : '__pro');
         this.render();
         this.choisir(e.id);

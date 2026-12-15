@@ -62,14 +62,47 @@ export function finDeLigne(ligne) {
 }
 
 // Échiquier en HTML (mêmes classes que board.js : .sq.light/.dark, .last, .coord, .piece) ; `noir` : vu des Noirs.
-export function plateauHtml(fen, { de = '', vers = '', tag = 'span', noir = false } = {}) {
+export function plateauHtml(fen, { de = '', vers = '', tag = 'span', noir = false, coords = true } = {}) {
   const cases = positionDe(fen);
   if (noir) cases.reverse();
   return cases.map((c, i) => {
-    const rang = i % 8 === 0 ? c.nom[1] : '';
-    const col = i >= 56 ? c.nom[0] : '';
+    const rang = coords && i % 8 === 0 ? c.nom[1] : '';
+    const col = coords && i >= 56 ? c.nom[0] : '';
     return `<${tag} class="sq ${c.clair ? 'light' : 'dark'}${de === c.nom || vers === c.nom ? ' last' : ''}">${
       rang ? `<span class="coord rank">${rang}</span>` : ''}${col ? `<span class="coord file">${col}</span>` : ''}${
       c.piece ? `<span class="piece" data-key="${c.piece}" style="background-image:url(./pieces/${c.piece}.svg)"></span>` : ''}</${tag}>`;
   }).join('');
+}
+
+// Flèche SVG posée sur un échiquier (coordonnées en cases, 8 × 8) ; `noir` : échiquier vu des Noirs.
+export function flecheSvg(de, vers, { noir = false, couleur = 'best' } = {}) {
+  if (!/^[a-h][1-8]$/.test(de || '') || !/^[a-h][1-8]$/.test(vers || '')) return '';
+  const xy = (c) => {
+    const x = 'abcdefgh'.indexOf(c[0]); const y = 8 - Number(c[1]);
+    return noir ? [7 - x + 0.5, 7 - y + 0.5] : [x + 0.5, y + 0.5];
+  };
+  const [x1, y1] = xy(de); const [x2, y2] = xy(vers);
+  return `<svg class="mini-fleche mini-fleche-${couleur}" viewBox="0 0 8 8" aria-hidden="true"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle cx="${x2}" cy="${y2}" r=".26"/></svg>`;
+}
+
+// Moment clé d'un piège de fiche (ligne SAN avec « ? » sur le coup fautif) :
+// 'tendre' (punition) → position APRÈS la faute de l'adversaire, flèche = la punition (coup suivant) ;
+// 'eviter' (piège)   → position AVANT notre faute, flèche = le coup fautif à ne pas jouer.
+export function momentPiege(ligne, type = 'tendre') {
+  const toks = String(ligne || '').split(/\s+/).map((t) => t.replace(/^\d+\.+/, '')).filter(Boolean);
+  const i = toks.findIndex((t) => /\?$/.test(t));
+  if (i < 0) return null;
+  const c = new Chess();
+  try {
+    for (let k = 0; k < i; k++) c.move(toks[k].replace(/[?!]+$/, ''));
+    if (type === 'eviter') {
+      const m = c.move(toks[i].replace(/[?!]+$/, ''));
+      c.undo();
+      return { fen: c.fen(), de: m.from, vers: m.to, faute: m.san };
+    }
+    const faute = c.move(toks[i].replace(/[?!]+$/, ''));
+    const suite = toks[i + 1] ? c.move(toks[i + 1].replace(/[?!]+$/, '')) : null;
+    if (suite) c.undo();
+    return { fen: c.fen(), de: suite?.from || '', vers: suite?.to || '', faute: faute.san, reponse: suite?.san || '' };
+  } catch { return null; }
 }

@@ -17,6 +17,7 @@ async function setup(page, { existant = false } = {}) {
   await page.addInitScript((ex) => {
     if (!sessionStorage.getItem('e2e-init')) {
       localStorage.clear();
+      localStorage.setItem('coach-echecs:apprendre-v1', JSON.stringify({ onglet: 'variantes' })); // ces tests lisent la liste des variantes
       if (ex) localStorage.setItem('coach-echecs:reglages:v1', JSON.stringify({ budget: 'rapide', autoExplain: false }));
       sessionStorage.setItem('e2e-init', '1');
     }
@@ -785,4 +786,30 @@ test('écrans vides @mobile : Mes parties, Profil et Positions de mes parties ex
   const vide = page.locator('[data-reelles-vide]');
   await expect(vide).toContainText('Tes erreurs deviendront tes exercices');
   await expect(vide.locator('a[href="#/parties"]')).toBeVisible();
+});
+
+test('page d’une ouverture en 3 onglets : Leçons (Miguel, prochaine leçon), Pièges (mini-échiquiers), Variantes', async ({ page }) => {
+  await setup(page, { existant: true });
+  await page.addInitScript(() => localStorage.setItem('coach-echecs:apprendre-v1', JSON.stringify({ onglet: 'lecons' })));
+  await page.goto('./#/repertoire');
+  const onglets = page.locator('[data-rep-onglets]');
+  await expect(onglets.locator('[data-onglet]')).toHaveCount(3);
+  await expect(onglets.locator('[data-onglet="lecons"]')).toHaveAttribute('aria-selected', 'true');
+  const chemin = page.locator('[data-rep-chemin]');
+  await expect(chemin.locator('[data-prof]')).toContainText('Ta prochaine leçon');
+  await expect(chemin.locator('.rep-etape.actu')).toHaveCount(1);
+  await expect(page.locator('.rep-table')).toHaveCount(0);
+  await onglets.locator('[data-onglet="pieges"]').click();
+  const pieges = page.locator('[data-rep-pieges] .rep-piege');
+  await expect(pieges.first()).toBeVisible();
+  await expect(pieges.first().locator('.sq')).toHaveCount(64);
+  await expect(pieges.first().locator('.mini-fleche')).toHaveCount(1);
+  // Un piège ouvre sa variante dans l’onglet Variantes ; l’onglet choisi est gardé.
+  await pieges.first().click();
+  await expect(onglets.locator('[data-onglet="variantes"]')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.rep-table')).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:apprendre-v1')).onglet)).toBe('variantes');
+  await onglets.locator('[data-onglet="lecons"]').click();
+  await chemin.locator('[data-lecon-ouvrir]').first().click();
+  await expect(page).toHaveURL(/#\/entrainement/);
 });

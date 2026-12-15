@@ -56,3 +56,18 @@ test('Apprendre : échiquier de la fiche, vu des Blancs ou des Noirs (coordonné
   assert.match(noir[63], /coord file">a</);
   assert.equal(noir.filter((c) => c.includes(' last')).length, 2);
 });
+
+test('momentPiege : piège à tendre (après la faute, flèche = punition) et à éviter (avant la faute)', async () => {
+  const { momentPiege, flecheSvg } = await import('../../site/js/vitrine-core.js');
+  const t = momentPiege('1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4? 4. Nxe5', 'tendre');
+  assert.equal(t.faute, 'Nd4');
+  assert.equal(t.reponse, 'Nxe5');
+  assert.deepEqual([t.de, t.vers], ['f3', 'e5']);
+  assert.equal(t.fen.split(' ')[1], 'w');
+  const e = momentPiege('1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4? 4. Nxe5', 'eviter');
+  assert.deepEqual([e.de, e.vers, e.faute], ['c6', 'd4', 'Nd4']);
+  assert.equal(e.fen.split(' ')[1], 'b');
+  assert.equal(momentPiege('1. e4 e5', 'tendre'), null);
+  assert.match(flecheSvg('e2', 'e4', { couleur: 'err' }), /mini-fleche-err/);
+  assert.match(flecheSvg('e2', 'e4'), /mini-fleche-best/);
+});

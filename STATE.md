@@ -87,6 +87,15 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   1) ✔ premier lancement court (fait, voir ci-dessous) ; 2) ✔ petit prof « Miguel » (fait, voir ci-dessous) ; 3) ✔ plan du jour visuel (fait, voir ci-dessous) ; 4) essai Pro 7 jours (REPORTÉ : d'abord finir la mise en vente et avoir du trafic) ; 5) ✔ ton positif sur les erreurs
   (`js/ton-core.js` : phrases variées FR/EN, indice VRAI de la pièce / prise / échec / roque via chess.js, séries 3-5-10 ;
   leçon simple et problèmes).
+- **Problèmes en tuiles + page d'ouverture en 3 onglets (15 déc., maquette https://claude.ai/artifact/WFpg765c2XrzjpVv6cohjc,
+  inspirée de l'étude des concurrents)** — Problèmes : gros bouton « Mélange », puis une tuile par thème avec un
+  mini-échiquier verre (vrai problème de la banque, flèche du 1er coup ; `scripts/problemes-apercus.mjs` →
+  `site/data/problemes-apercus.json`, à relancer si la banque change) et le score « x / n réussis ». Apprendre : la page
+  d'une ouverture a 3 onglets (clé `apprendre-v1`, Leçons par défaut) : Leçons = chemin dans l'ordre du cours, Miguel
+  montre la prochaine ; Pièges = « À tendre » (punitions, flèche verte) et « À éviter » (pièges, flèche rouge),
+  mini-échiquier au bon moment (`momentPiege`, `flecheSvg` dans vitrine-core.js), un clic ouvre la variante ;
+  Variantes = l'ancienne liste. Une recherche, un filtre ou un tri montrent directement les variantes. Les tests e2e
+  qui lisent la liste mettent `apprendre-v1` sur « variantes ».
 - **Vitrine des nouveaux visiteurs (15 déc., maquette https://claude.ai/artifact/2L4d6UQ7GEbxJDDgjHmyxV)** — Miguel et sa
   bulle, titre « Les pièges qui font gagner en blitz. », échiquier en verre (piège de Légal) dès le premier écran du
   téléphone, un seul gros bouton + « Sans compte · 5 minutes par jour », liens discrets ; toucher l'échiquier = coup

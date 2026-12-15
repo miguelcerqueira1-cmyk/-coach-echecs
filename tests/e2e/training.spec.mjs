@@ -11,6 +11,7 @@ async function setup(page, { token = '', prefs = {}, routine = { temps: 90, site
   await page.addInitScript(([t, p, r]) => {
     if (!sessionStorage.getItem('e2e-init')) {
       localStorage.clear();
+      localStorage.setItem('coach-echecs:apprendre-v1', JSON.stringify({ onglet: 'variantes' })); // ces tests lisent la liste des variantes
       localStorage.setItem('coach-echecs:pro', '{"pro":true}'); // tests fonctionnels en formule Pro (pro.spec.mjs : formule gratuite)
       localStorage.setItem('coach-echecs:reglages:v1', JSON.stringify({ budget: 'rapide', autoExplain: false }));
       localStorage.setItem('coach-echecs:entrainement', JSON.stringify({ complet: '0', cOrdre: 'conseil', ...p })); // lignes de la fiche seule, sauf test dédié
@@ -627,14 +628,16 @@ test('Problèmes par thème : thème choisi, difficulté selon le classement, cl
   await page.click('[data-tuile="plus"]');
   const card = page.locator('[data-problemes]');
   await expect(card).toContainText('1200');
-  await card.locator('[data-pb-theme]').selectOption('fork');
+  // Tuiles par thème : un vrai problème de la banque en aperçu (mini-échiquier + flèche).
+  await expect(card.locator('[data-pb-tuile="fork"] .board-grid .sq')).toHaveCount(64);
+  await expect(card.locator('[data-pb-tuile="fork"] .mini-fleche')).toHaveCount(1);
   // Par défaut : série sans fin (Pro), pas de « / n ».
   await expect(card.locator('[data-pb-n]')).toHaveValue('0');
-  await card.locator('[data-pb-start]').click();
+  await card.locator('[data-pb-tuile="fork"]').click();
   await expect(page.locator('#page-entrainement [data-puzzles] [data-head]')).toContainText(/Problème 1(?! \/)/);
   await page.click('#page-entrainement [data-quit]');
   await card.locator('[data-pb-n]').selectOption('5');
-  await card.locator('[data-pb-start]').click();
+  await card.locator('[data-pb-tuile="fork"]').click();
   await expect.poll(() => urls[0] || '').toContain('angle=fork');
   expect(urls[0]).toContain('difficulty=easier'); // 1200 → « easier »
   const P = page.locator('#page-entrainement [data-puzzles]');
