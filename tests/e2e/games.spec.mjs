@@ -165,7 +165,7 @@ test('@online import Chess.com réel (compte public)', async ({ page }) => {
   const statut = page.locator('.games-status');
   await expect(statut).toContainText(/Chess\.com : (\d+ partie|.*injoignable)/, { timeout: 30000 });
   // Chess.com refuse les serveurs de GitHub depuis 2026-12-09 (« injoignable (réseau) ») alors que l'import marche
-  // depuis un téléphone (vérifié par l'utilisatrice) : dans ce cas seulement, le test est noté comme non joué.
+  // depuis un téléphone (vérifié par l'utilisateur) : dans ce cas seulement, le test est noté comme non joué.
   test.skip(/injoignable/.test(await statut.innerText()), 'Chess.com injoignable depuis les serveurs GitHub');
   expect(await page.locator('.game-card').count()).toBeGreaterThan(0);
 });

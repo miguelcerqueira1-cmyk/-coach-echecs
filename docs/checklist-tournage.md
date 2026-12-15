@@ -31,7 +31,7 @@ Remettre la position juste avant le coup, puis filmer :
 - Prendre la pièce, la poser au centre de la case, **sortir la main de l'image**
 - Compter 1 seconde avant le coup suivant
 - Ne pas toucher les autres pièces, ne pas cacher la pièce jouée
-- **Seule** : jouer les Blancs depuis le bas, puis **faire le tour de la table** pour jouer les Noirs depuis le haut
+- **Seul** : jouer les Blancs depuis le bas, puis **faire le tour de la table** pour jouer les Noirs depuis le haut
   (vue du dessus). On ne voit pas le déplacement : je coupe pendant la seconde d'attente.
 - Deux « joueurs » sans se changer : un haut sombre à manches longues, **manche droite remontée** (bras nu) pour
   les Blancs, **manche gauche baissée** pour les Noirs. Toujours la même main pour le même camp.

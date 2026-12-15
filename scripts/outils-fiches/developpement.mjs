@@ -1,5 +1,5 @@
 // Prolonge les fiches « théorie » trop courtes jusqu'à ce que les grands principes de l'ouverture soient faits
-// (règle voulue par l'utilisatrice le 15 déc. 2026) : pour CHAQUE camp, au plus une pièce mineure encore sur sa
+// (règle voulue par l'utilisateur le 15 déc. 2026) : pour CHAQUE camp, au plus une pièce mineure encore sur sa
 // case de départ ET Roi déplacé (roque). Plafond : 12e coup (24 demi-coups), +2 demi-coups pour finir un échange.
 // On ne raccourcit jamais une fiche ; les fiches qui sont le début d'une autre fiche ne bougent pas.
 //

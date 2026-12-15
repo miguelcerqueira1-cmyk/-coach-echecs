@@ -1443,7 +1443,7 @@ export class TrainingPage {
   runParcours(etape) {
     if (!etape) return;
     // Formule gratuite : tant que l'étape n'est pas faite (démarrage d'un nouveau joueur), ses problèmes ne sont
-    // ni bloqués ni comptés dans la limite du jour (retour de l'utilisatrice, 13 déc.). Une étape déjà faite et
+    // ni bloqués ni comptés dans la limite du jour (retour de l'utilisateur, 13 déc.). Une étape déjà faite et
     // relancée compte, sinon les problèmes deviendraient sans limite.
     const enRoute = () => (lireParcours().etapes[etape.id]?.n || 0) < OBJECTIF_PARCOURS;
     const libre = enRoute();

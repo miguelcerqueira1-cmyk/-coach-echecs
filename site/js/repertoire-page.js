@@ -741,7 +741,7 @@ export class RepertoirePage {
         <h3>${esc(e.nom)}</h3><p class="small line">${esc(sanLine(e.san))}</p><p class="small">${esc(e.plan)}</p>
         <div class="actions"><button type="button" class="primary small-btn" data-test="${e.id}">▶ ${L('Tester', 'Test')}</button><button type="button" class="link-btn" data-goto="${e.id}">${L('Voir la fiche', 'View the line')}</button></div>
       </article>`);
-    // Rangé comme les ouvertures (demande de l'utilisatrice) : dans chaque partie, un groupe repliable par ouverture
+    // Rangé comme les ouvertures (demande de l'utilisateur) : dans chaque partie, un groupe repliable par ouverture
     // (le tout premier ouvert) ; les fiches réservées à Pro dans un volet replié en fin de groupe.
     const ordre = [...new Set([...(this.data.choisis || []), ...list.map((e) => e.rep)])];
     let premier = true;

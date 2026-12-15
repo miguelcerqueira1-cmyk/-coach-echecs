@@ -91,7 +91,7 @@ export class ChoixPage {
   async show() {
     // Point de départ : le choix enregistré, sinon rien de coché (première visite).
     this.sel = new Set(aChoisi() ? choisis() : []);
-    // Premier choix (2026-12-03, demande de l'utilisatrice) : UNE ouverture avec les Blancs et UNE avec les
+    // Premier choix (2026-12-03, demande de l'utilisateur) : UNE ouverture avec les Blancs et UNE avec les
     // Noirs, pour ne pas disperser un débutant ; les autres s'ajoutent plus tard (« Modifier mes ouvertures »).
     this.unique = !aChoisi();
     this.step = 0;
@@ -345,7 +345,7 @@ export class ChoixPage {
       if (etape === 'besoins' && !this.profil.besoins.length) { this.error = L('Choisis au moins une réponse (ou « Je ne sais pas »).', 'Choose at least one answer (or “I don’t know”).'); this.render(); return; }
       if (etape === 'jeu' && !this.profil.horsLigne && (!this.profil.sites.length || !this.profil.cadences.length)) { this.error = L('Choisis au moins un site et une cadence.', 'Choose at least one site and one time control.'); this.render(); return; }
       if (etape === 'temps' && this.erreurTemps) { this.error = L(`Tape un temps entre ${TEMPS_MIN} et ${TEMPS_MAX} minutes.`, `Type a time between ${TEMPS_MIN} and ${TEMPS_MAX} minutes.`); this.render(); return; }
-      // Rien n'est coché d'avance (demande de l'utilisatrice) : temps par jour et cote à choisir.
+      // Rien n'est coché d'avance (demande de l'utilisateur) : temps par jour et cote à choisir.
       if (etape === 'temps' && !this.erreurTemps && this.profil.temps == null) { this.error = L('Choisis ton temps par jour.', 'Choose your time per day.'); this.render(); return; }
       if (etape === 'temps' && !this.profil.cote) { this.error = L('Choisis ta cote environ (ou « Je ne sais pas »).', 'Choose your rough rating (or “I don’t know”).'); this.render(); return; }
       if (!last) { this.step++; this.error = ''; this.render(); window.scrollTo(0, 0); return; }

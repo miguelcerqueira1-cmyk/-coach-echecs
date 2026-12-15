@@ -1,7 +1,7 @@
 // Parcours débutant 0 → 1200 (logique pure, testée par node:test) : 9 étapes dans l'ordre, chacune
-// débloquée par la précédente (ou déjà commencée). Ordre choisi par l'utilisatrice le 2026-12-04 : tes ouvertures
+// débloquée par la précédente (ou déjà commencée). Ordre choisi par l'utilisateur le 2026-12-04 : tes ouvertures
 // d'abord, puis Mat en 1, Mats de base, Pièce en prise et le reste de la tactique. Étapes « problèmes » : 5 problèmes Lichess du thème terminés, avec ou
-// sans aide (erreur, solution affichée : choix de l'utilisatrice le 2026-12-03, rien ne doit bloquer) ; « mats de base » : les mats à deux Tours et à la Dame réussis contre
+// sans aide (erreur, solution affichée : choix de l'utilisateur le 2026-12-03, rien ne doit bloquer) ; « mats de base » : les mats à deux Tours et à la Dame réussis contre
 // Stockfish (mat Roi + Tour en bonus) ;
 // « tes ouvertures » : ouvertures choisies et une première leçon suivie. Entièrement gratuit.
 // Les explications sont des définitions et des conseils de méthode, sans aucun chiffre ni statistique
@@ -14,7 +14,7 @@ const L = (fr, en) => (langue() === 'en' ? en : fr);
 export const KEY = 'coach-echecs:parcours-v1';
 export const OBJECTIF = 5;
 // Mats obligatoires de l'étape « mats de base » ; le mat Roi + Tour est un bonus facultatif (trop dur pour
-// beaucoup de débutants, choix de l'utilisatrice le 2026-12-03). Chaque mat se joue en Facile / Moyen /
+// beaucoup de débutants, choix de l'utilisateur le 2026-12-03). Chaque mat se joue en Facile / Moyen /
 // Difficile : n'importe quel niveau réussi compte.
 export const FINALES_PARCOURS = ['escalier', 'dame'];
 export const FINALES_BONUS = ['tour', 'mat-ou-pat']; // « Mat ou pat ? » : le piège du pat, juste après les mats de base

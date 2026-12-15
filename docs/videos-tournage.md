@@ -1,9 +1,9 @@
 # Vidéos de pièges filmées (mains + montage) — plan gardé le 13 déc. 2026
 
-Idée validée par l'utilisatrice : vidéos vives pour Instagram / TikTok, ses **mains seulement** (pas de visage) jouant sur
+Idée validée par l'utilisateur : vidéos vives pour Instagram / TikTok, ses **mains seulement** (pas de visage) jouant sur
 son **échiquier en verre** (échiquier de déco, sans lettres ni chiffres), coupes rapides, texte à l'écran, passages animés
-(`scripts/videos-pieges.mjs`, à rendre plus vifs : zoom sur le coup fautif, flash rouge, secousse au mat). **Elle envoie ses
-vidéos dans la conversation, Claude fait le montage** (ffmpeg). Musique : choisie par elle dans TikTok / Instagram à la
+(`scripts/videos-pieges.mjs`, à rendre plus vifs : zoom sur le coup fautif, flash rouge, secousse au mat). **Il envoie ses
+vidéos dans la conversation, Claude fait le montage** (ffmpeg). Musique : choisie par lui dans TikTok / Instagram à la
 publication (sons autorisés) ; le montage garde le son des pièces et des coupes sur un rythme rapide.
 Ordre du montage : **on commence par le mat** (accroche), puis toute la partie en coupes rapides, « Erreur ! » /
 « Tu vois le mat ? », animation qui explique (pion e7 cloué par la Dame e2), Roi couché, écran final (logo, blitzrefute.com, Gratuit).
@@ -15,10 +15,10 @@ Ordre du montage : **on commence par le mat** (accroche), puis toute la partie e
 - Tissu foncé sous l'échiquier en verre (les pièces ressortent) ; case claire en bas à droite (« blanc à droite »).
 - Téléphone en vertical, lumière du jour sans soleil direct (reflets du verre) ; vérifier qu'aucun reflet ne montre son
   visage ou la pièce ; rien de personnel dans l'image ; garder le son.
-- Repères sans coordonnées : colonnes a→h de gauche à droite côté Blancs (e = Roi, d = Dame), rangées 1→8 depuis elle ;
-  scotch de peintre avec les lettres hors champ si besoin. Elle peut suivre la vidéo animée du mat étouffé (mêmes coups,
+- Repères sans coordonnées : colonnes a→h de gauche à droite côté Blancs (e = Roi, d = Dame), rangées 1→8 depuis lui ;
+  scotch de peintre avec les lettres hors champ si besoin. Il peut suivre la vidéo animée du mat étouffé (mêmes coups,
   Blancs en bas) et l'image « position avant le mat » (capture de la vidéo à 9,5 s).
-- Elle joue les deux camps sans bouger : main droite = Blancs, main gauche = Noirs, rythme blitz, 1 s entre les coups.
+- Il joue les deux camps sans bouger : main droite = Blancs, main gauche = Noirs, rythme blitz, 1 s entre les coups.
 
 ## Prises
 1. **Toute la partie vue du dessus** (téléphone fixé, ex. pile de livres) : position de départ → … → Cd6 mat → Roi noir
@@ -42,7 +42,7 @@ Piège filmé finalement : ck-cg5-ce6 (16 vidéos IMG_5374–5389). Version 7 va
 
 ## Vidéo d'accueil en 3D (décidé le 13 déc. 2026)
 
-- **Principe** : elle filme d'abord sa vidéo (mat étouffé Caro-Kann, fiche `ck-karpov`) sur son vrai échiquier avec son
+- **Principe** : il filme d'abord sa vidéo (mat étouffé Caro-Kann, fiche `ck-karpov`) sur son vrai échiquier avec son
   téléphone. Cette vidéo sert de **modèle** : Claude la reproduit **exactement** sur un échiquier en 3D (mêmes coups, même
   ordre des plans, mêmes zooms et angles de caméra, même rythme). Ce n'est pas une conversion automatique : Claude découpe
   la vidéo image par image, relève coup / cadrage / durée, puis refait chaque plan en 3D. Pas de mains en 3D (les pièces

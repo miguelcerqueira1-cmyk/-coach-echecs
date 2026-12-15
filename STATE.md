@@ -9,7 +9,7 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 
 - **Tout est sur `main` et en ligne** (dernier chantier publié : « partie contre l'ordinateur ludique », 2026-12-05).
   Tests locaux : 230 unitaires + 125 e2e au vert. Seul échec connu du déploiement : le contrôle du site publié
-  « @online import Chess.com réel » (réseau GitHub ↔ Chess.com) ; **l'import marche chez l'utilisatrice**.
+  « @online import Chess.com réel » (réseau GitHub ↔ Chess.com) ; **l'import marche chez l'utilisateur**.
 - **Contenu** : 29 répertoires, **574 fiches** vérifiées par Stockfish (profondeur 18), toutes traduites, « Pourquoi ce
   coup ? » pour les 29 (terminé le 2026-11-28). Fiche sm-siberien (6…Dc7 7.De2) gardée telle quelle : ne plus la signaler.
 - **Cible** : « je connais les règles → ≈ 1500 Elo », Blitz et Rapide. « Tu connais les règles ? » au 1er lancement
@@ -56,7 +56,7 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 - Garder la structure de base de l'appli (questionnaire via « Commencer », mêmes écrans et parcours).
 - **Maquette AVANT tout changement de design** ; tout en français ET en anglais ; un chantier à la fois ; une seule
   mise en ligne par chantier, après tous les tests.
-- L'utilisatrice autorise à enchaîner fiches → Pourquoi → tests → publication sans attendre sa validation pour le
+- L'utilisateur autorise à enchaîner fiches → Pourquoi → tests → publication sans attendre sa validation pour le
   contenu des ouvertures (résumé simple ensuite).
 - **Vente** (décidée le 2026-10-26) : 29 € accès à vie, paiement Stripe Managed Payments (12 déc. ; Lemon Squeezy ferme),
   ouverture seulement avec le statut micro-entreprise. Hébergement Cloudflare et **verrou Pro côté serveur faits (12 déc.)** ;
@@ -66,14 +66,14 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   **Production faite (12 déc.)** : produit + lien réel (https://buy.stripe.com/14A4gsbe0dZy3xaf3K0kE00), clé live dans
   `STRIPE_SECRET_KEY`, Worker redéployé. Pages légales : Stripe revendeur officiel ; SIRET renseigné dans `data/legal.js`
   (champs vides injectables au build par les variables `LEGAL_*`, inaccessibles depuis la session : on écrit dans legal.js).
-  « Version provisoire » tant qu'éditeur, adresse ou médiateur manque. **Choix de l'utilisatrice : vente en attente** (elle ne
+  « Version provisoire » tant qu'éditeur, adresse ou médiateur manque. **Choix de l'utilisateur : vente en attente** (il ne
   veut pas afficher son adresse perso → domiciliation à prendre ; médiateur de la consommation à choisir). Ensuite : nom +
-  adresse + médiateur dans legal.js, puis variable `PAYMENT_URL` = lien réel (par elle), puis dépôt privé.
+  adresse + médiateur dans legal.js, puis variable `PAYMENT_URL` = lien réel (par lui), puis dépôt privé.
 - Explications Claude inactives tant que `ANTHROPIC_API_KEY` et `COACH_ACCESS_CODE` ne sont pas dans les secrets
-  GitHub (choix de l'utilisatrice, payant à l'usage) ; l'explication gratuite marche sans.
+  GitHub (choix de l'utilisateur, payant à l'usage) ; l'explication gratuite marche sans.
 - Élite : le workflow planifié est désactivé par GitHub après 60 jours sans commit sur `main`.
 
-## En attente de l'utilisatrice
+## En attente de l'utilisateur
 
 - Micro-entreprise (SIRET → pages légales) ;  réponse de Lichess sur l'usage commercial.
 - Ses retours au téléphone sur les changements du 5 décembre : niveaux tenus dans la durée, bulle « bon coup / erreur »
@@ -81,9 +81,9 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 - Retour de la personne qui teste le parcours débutant (si trop dur : 3 problèmes au lieu de 5, exemple résolu avant
   chaque étape, indice dès la 1re erreur).
 
-## Prochaines étapes possibles (à décider avec elle)
+## Prochaines étapes possibles (à décider avec lui)
 
-- **Simplification après le tour de l'appli (13 déc., publié)** — retours de l'utilisatrice + revue : leçon détaillée,
+- **Simplification après le tour de l'appli (13 déc., publié)** — retours de l'utilisateur + revue : leçon détaillée,
   « Voir défiler » / coups / piège joué ramènent l'échiquier à l'écran (`voirPlateau`, cours.js) ; bulle « Bien joué »
   sur l'échiquier ne bloque plus les touchers (board.js, pointer-events none) ; problèmes du parcours débutant hors limite
   du jour tant que l'étape n'est pas faite ; parcours débutant seulement selon le questionnaire (`parcoursPour` :
@@ -95,7 +95,7 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   leçon simple : « Ta mission » + lien leçon détaillée au-dessus de l'échiquier, masquée après le 1er coup ; pied de page
   légal seulement sur Accueil, Profil et pages légales ; titres de leçon sur 2 lignes, bulles plus petites, réglage
   « Mode d'aide » raccourci, pas de cadre bleu sur le titre des fenêtres.
-- **Pièges / punitions vérifiés « jusqu'au gain » (13 déc.)** — règle voulue par l'utilisatrice : une ligne rouge/verte doit
+- **Pièges / punitions vérifiés « jusqu'au gain » (13 déc.)** — règle voulue par l'utilisateur : une ligne rouge/verte doit
   aller jusqu'à ce qu'on VOIE le gain (pièce prise ou mat), sinon elle n'a pas d'intérêt. Contrôle : matériel en fin de
   ligne (chess.js) + suite Stockfish. Cambridge Springs (gd-orthodoxe, gdrn-cambridge) prolongé jusqu'à 10.Fxc4 Dxg5 ;
   16 lignes prolongées de 1 à 4 coups (letton, Petrov, arche de Noé, Df3 du GDA…) ; 9 punitions faibles (< +1,5,
@@ -105,27 +105,27 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   (…Fd6 ? Fxg7), ck-fd3 (5.Cf3 ? Cxe4), ck-gambit-f3 (7.Ce5 ? Fxd1), ck-cg5-ce6 (jusqu'à …fxe6 ?? Fg6#) ; gd-echange et
   gd-polonaise : punition retirée (aucune erreur naturelle trouvée ; gd-echange garde le piège de l'Éléphant). Restent
   ≈ 35 lignes à gros avantage sans gain de pièce immédiat (roi au centre, attaque) dont le texte explique pourquoi.
-- **Vidéos de pièges pour Instagram / TikTok (13 déc., à améliorer « au max » avec elle)** — `scripts/videos-pieges.mjs`
+- **Vidéos de pièges pour Instagram / TikTok (13 déc., à améliorer « au max » avec lui)** — `scripts/videos-pieges.mjs`
   (Playwright + ffmpeg, MP4 1080 × 1920, 30 i/s) rejoue la ligne `piege` d'une fiche vérifiée (chess.js contrôle le mat),
   titre en haut, coup fautif en rouge + phrase, « Échec et mat ! », écran final logo + blitzrefute.com. 4 faites (mat étouffé
   Caro-Kann, Blackburne-Shilling, Englund, sibérien), sans musique (à ajouter dans l'appli). Idées gardées : version courte
   < 10 s, anglais, plus de pièges (88 vérifiés), accroche question (« Tu vois le mat ? ») avec pause, voix / sous-titres,
   flèches, compteur, variantes de fin. Pas de pub payante avant l'ouverture de la vente ; publier d'abord sans payer.
   **Vidéos filmées (ses mains, échiquier en verre, montage par Claude) : plan complet dans `docs/videos-tournage.md`**
-  (à reprendre quand elle enverra ses vidéos).
+  (à reprendre quand il enverra ses vidéos).
   **Vidéo d'accueil en 3D (13 déc.)** : sa vidéo filmée (mat étouffé) reproduite à l'identique en 3D (mêmes plans, zooms,
   rythme), rendue en vidéo muette en boucle ≈ 1 Mo ; plein écran ou cadre à choisir ensemble ; détail dans
   `docs/videos-tournage.md`. En attente de sa vidéo.
   **Montage filmé FAIT (14 déc.)** : piège ck-cg5-ce6 (…h6 ? Ce6 ! fxe6 ?? Fg6#), version 7 validée : éclair du Roi qui
   tombe + « Mat en 8 coups. Comment ? », ouverture en accéléré (phrase fixe), piège à vitesse normale calé sur « My Time »
   (134,95 bpm), « Tu le prends ? », logo. Publier sans son + musique ajoutée dans TikTok/Instagram. Scripts : `docs/montage-filme/`.
-  **Comptes TikTok + Instagram (idée gardée le 14 déc., PAS ENCORE — « prochainement »)** : elle est prête à y passer du
+  **Comptes TikTok + Instagram (idée gardée le 14 déc., PAS ENCORE — « prochainement »)** : il est prêt à y passer du
   temps ; voix générée par ordinateur (ou la sienne, pas sûr) ; sous-titres FR + anglais ; 1 semaine de pub (≈ 35 €)
   après des publications gratuites (payer la vidéo qui a le mieux marché). Format repéré (vidéo d'un autre compte) :
   échiquier 2D animé, zoom sur la case clé, flèches, étiquettes (« Cf3 ? », « Joue Ce2 ! »), sous-titres mot à mot
   + voix off. À faire : faire évoluer `scripts/videos-pieges.mjs` vers ce format aux couleurs BlitzRefute (verre en option),
   1 vidéo par piège vérifié, 3–5 vidéos / semaine ; s'inspirer du format, jamais copier le style d'un autre compte.
-- **Variantes prolongées jusqu'au développement (15 déc.)** — règle voulue par l'utilisatrice : une variante « théorie »
+- **Variantes prolongées jusqu'au développement (15 déc.)** — règle voulue par l'utilisateur : une variante « théorie »
   va au moins jusqu'à ce que les grands principes soient faits (pour chaque camp : ≤ 1 pièce mineure non sortie + roque),
   plafond 12e coup (+2 demi-coups pour finir un échange) ; jamais raccourcie ; pièges / loufoques inchangés (« jusqu'au gain »).
   `scripts/outils-fiches/developpement.mjs` : coup Élite le plus joué (≥ 5 parties) > suite ECO > meilleur coup Stockfish
@@ -133,7 +133,7 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   nouveaux coups : `pourquoi-faits.mjs <rep> --manquants`. Moteur Node parfois bloqué (0 % CPU) : relancer avec `timeout`.
 - **Code Pro (13 déc., publié)** : « c'est fait mais rien ne se débloque » → message clair si les variantes Pro n'ont pas pu
   être téléchargées (`problemePro` dans repertoire-data.js, avertissements dans pro.js) ; CI « online » contrôle aussi
-  /v1/licence/admin et /v1/pro-content. Chez elle : réglé.
+  /v1/licence/admin et /v1/pro-content. Chez lui : réglé.
 - **Échiquier en verre + piège en 3D (14 déc.)** — comme son vrai échiquier en verre. Réglages → Échiquier « Verre (pièces
   sculptées) » : images `site/pieces/verre/*.webp` rendues depuis « A Beautiful Game » (Khronos glTF samples, CC BY 4.0,
   crédit dans LICENSE.txt, index.html, legal.js), blancs pleins, noirs fumés, pièces élargies (Fou/Roi/Dame bien distincts).
@@ -143,7 +143,7 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   précédent / suivant (vrai retour en arrière), début / fin, bande des coups qui défile, texte à chaque coup ; vue
   recentrée à chaque bouton ; le Roi mat ne tombe que vers une case vide (sinon il vacille, rouge). Idée gardée
   (pas encore faite, attendre sa vidéo) : zoom final sur le Roi mat. Maquettes : 3D https://claude.ai/artifact/DTmUvajyLpxseqJe9kka2L,
-  2D https://claude.ai/artifact/MbyScWcXVSjH1nTxqVp3Sw. À adapter quand elle montrera en vidéo le rendu voulu.
+  2D https://claude.ai/artifact/MbyScWcXVSjH1nTxqVp3Sw. À adapter quand il montrera en vidéo le rendu voulu.
 - **Mes parties en onglets (14 déc.)** : Gagnées / Perdues / Nulles / Au temps, 10 par 10 ; boutique : majuscules côté Gratuit.
 - **Référencement (13 déc.)** : Search Console fait. Plus tard : pages de pièges (option B conseillée : pièges Pro = nom +
   début seulement), guides « quelle ouverture choisir ».
@@ -210,7 +210,7 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   mats de base dans la routine ; parcours terminé → « Et maintenant : le milieu de partie » (jouer le plan). Tuile « Plus » :
   « problèmes, finales, milieu de partie ». Milieu en gratuit : sans limite par jour, fiches gratuites seulement, lignes
   « N positions gratuites · M avec Pro ». Problèmes : mémoire des déjà-vus portée à 5000 (`VUS_MAX`, problemes-core.js). Problèmes par thème : « Sans fin » par
-  défaut (`pbN` 0 → série jusqu'à « Terminer » ; en gratuit jusqu'à la limite du jour), 5 / 10 / 20 toujours au choix. Reste à faire (par elle) : variable `PAYMENT_URL`, clé de licence.
+  défaut (`pbN` 0 → série jusqu'à « Terminer » ; en gratuit jusqu'à la limite du jour), 5 / 10 / 20 toujours au choix. Reste à faire (par lui) : variable `PAYMENT_URL`, clé de licence.
 - **Visite débutant / joueur < 1000 (10 déc.)** — corrections : « Ta prochaine étape » et « Ma première leçon » ouvrent
   DIRECTEMENT la leçon conseillée (`lancerPremiereLecon`) ; liste des leçons allégée (plus de code ECO, ni « maîtrise 0 % »,
   ni barre vide ; fréquence seulement en tri « plus jouées ») ; **tout ce qui est Pro est replié** : leçons (« 🔒 N autres
@@ -220,16 +220,16 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   (`choix-brouillon-v1`, reprise à l'étape quittée). Parties collées : message « hors de tes ouvertures » selon les
   ouvertures choisies ; couleur demandée quand ni pseudo ni nom retenu (`mes-parties.noms`, 5 au plus ; fini la devinette
   d'après 1.e4) ; parties gardées sur l'appareil (`parties-collees-v1`, 50 au plus). « Je ne connais pas les règles »
-  et la boutique : inchangés (choix de l'utilisatrice).
-- **Déménagement sur blitzrefute.com (12 déc.)** — domaine acheté chez Cloudflare, branché (apex + www) sur le Worker de fichiers statiques `blitzrefute` (`site-cf/wrangler.toml`, publié par le job « pages » après les tests). www → apex (script de tête d'index.html). L'ancienne adresse GitHub Pages ne sert plus que `dist-gh/` (`scripts/demenagement.mjs`, sources `site-demenagement/`) : sans données → redirection ; avec données → « Emporter mes données » (chiffrées, code à usage unique via /v1/sync, puis `#/demenagement/<code>` sur le nouveau site : `recupererDemenagement` dans sync.js, import puis effacement) ; service worker qui efface l'ancienne appli. CI « online » vérifie https://blitzrefute.com/. analyticsHost = blitzrefute.com (vérifier dans Cloudflare Web Analytics). **Paiement : Lemon Squeezy ferme (inscriptions closes le 16/11/2026, fin le 31/03/2027) → Stripe Managed Payments choisi** (Paddle en secours) ; licences à générer par le Worker. Pages publiques rebranchées (61 pages, SITE_URL = blitzrefute.com, sitemap.xml + robots.txt, design vert + crème, polices locales ; PAGES_PUBLIQUES=0 pour couper). Search Console : à faire par l'utilisatrice (propriété Domaine, vérif. Cloudflare, sitemap). **Dépôt privé préparé (12 déc.), bascule REPORTÉE** (choix de l'utilisatrice : passer en privé juste avant d'ouvrir la vente, après le verrou Pro). Minutes GitHub limitées en privé (2 000/mois, pas de paiement) → revérification Stockfish en cache ; e2e CI et collecte Élite toutes les 30 min seulement tant que le dépôt est public (bascule automatique via `github.event.repository.private`) ; Élite relance deploy.yml ; ELITE_LIVE_URL = blitzrefute.com/data/elite.json. Suite, verrou Pro, Stripe, mentions légales.
+  et la boutique : inchangés (choix de l'utilisateur).
+- **Déménagement sur blitzrefute.com (12 déc.)** — domaine acheté chez Cloudflare, branché (apex + www) sur le Worker de fichiers statiques `blitzrefute` (`site-cf/wrangler.toml`, publié par le job « pages » après les tests). www → apex (script de tête d'index.html). L'ancienne adresse GitHub Pages ne sert plus que `dist-gh/` (`scripts/demenagement.mjs`, sources `site-demenagement/`) : sans données → redirection ; avec données → « Emporter mes données » (chiffrées, code à usage unique via /v1/sync, puis `#/demenagement/<code>` sur le nouveau site : `recupererDemenagement` dans sync.js, import puis effacement) ; service worker qui efface l'ancienne appli. CI « online » vérifie https://blitzrefute.com/. analyticsHost = blitzrefute.com (vérifier dans Cloudflare Web Analytics). **Paiement : Lemon Squeezy ferme (inscriptions closes le 16/11/2026, fin le 31/03/2027) → Stripe Managed Payments choisi** (Paddle en secours) ; licences à générer par le Worker. Pages publiques rebranchées (61 pages, SITE_URL = blitzrefute.com, sitemap.xml + robots.txt, design vert + crème, polices locales ; PAGES_PUBLIQUES=0 pour couper). Search Console : à faire par l'utilisateur (propriété Domaine, vérif. Cloudflare, sitemap). **Dépôt privé préparé (12 déc.), bascule REPORTÉE** (choix de l'utilisateur : passer en privé juste avant d'ouvrir la vente, après le verrou Pro). Minutes GitHub limitées en privé (2 000/mois, pas de paiement) → revérification Stockfish en cache ; e2e CI et collecte Élite toutes les 30 min seulement tant que le dépôt est public (bascule automatique via `github.event.repository.private`) ; Élite relance deploy.yml ; ELITE_LIVE_URL = blitzrefute.com/data/elite.json. Suite, verrou Pro, Stripe, mentions légales.
 - **Verrou Pro (12 déc.)** — le site publié ne contient plus le contenu des fiches Pro : `npm run build` sépare
   `data/repertoire.json` (fiches gratuites complètes + aperçus `pro: true` avec coups, noms, `aPiege` / `aPunition` /
   `aVideo`) et retire les sources des fiches de dist/ (`scripts/pro-content.mjs` ; `FULL_CONTENT=1` = complet, utilisé par
   les e2e). Le contenu Pro (`worker/src/pro-content.json`, généré) est servi par le Worker (`GET /v1/pro-content`) contre
   un jeton de licence (`worker/src/licences.js`, Durable Object `LicenceStore`) : clé `BR-XXXX-XXXX-XXXX-XXXX` créée après
   contrôle du paiement Stripe (`POST /v1/licence/achat`, retour `?session_id=…`), **jamais affichée** (choix de
-  l'utilisatrice : la clé ne doit pas circuler ; gardée dans l'appareil pour renouveler le jeton), **3 appareils** par achat, jeton
-  30 jours renouvelé seul. Autre appareil : l'acheteur écrit au support ; elle crée un **code d'activation à usage unique**
+  l'utilisateur : la clé ne doit pas circuler ; gardée dans l'appareil pour renouveler le jeton), **3 appareils** par achat, jeton
+  30 jours renouvelé seul. Autre appareil : l'acheteur écrit au support ; il crée un **code d'activation à usage unique**
   (7 jours) dans la boutique → « Gérer les achats (administratrice) » (visible après son code Pro ; chercher par e-mail,
   code pour un nouvel appareil, offrir un accès, libérer les appareils, désactiver). Site : `licence.js`, `repertoire-data.js`
   (`chargerRepertoire`, fusion, copie hors connexion en Cache API) ; fiche encore en aperçu = jamais ouverte (`fichesApercu`).
@@ -256,20 +256,20 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   d'explain-free et hints ; lexique « mots simples » +15 mots (aile Dame, rupture, paire de Fous, pion isolé…), appliqué
   aussi au plan / à la structure des fiches. Fiches relues et corrigées (FR + EN) : italienne, londres, ck, sicilienne,
   francaise, scandinave, puis les 23 autres (≈ 70 phrases corrigées : faux clouages, pions isolés ou « de plus »
-  inexacts, matériel « pièce contre pion », colonnes semi-ouvertes…). Suite : au choix de l'utilisatrice.
+  inexacts, matériel « pièce contre pion », colonnes semi-ouvertes…). Suite : au choix de l'utilisateur.
 - Fait le 6 déc. (après les corrections) : leçon simple, la phrase du coup juste sous l'échiquier après « Bien vu ! » ;
   Accueil « Le problème du jour » (page titrée « Problème du jour », lien `#/defi/<id>/p/jour`, suivants `/suite`).
 
 - Petits défis courts (côté ludique) ; refaire un « tour en nouveau client » après ses retours (audit des niveaux
   fait le 5 déc. ; l'appel à Lichess quand la banque d'un niveau est épuisée reste à vérifier sur le site en ligne).
-- Contrôle Chess.com du déploiement en simple avertissement (si elle le demande).
+- Contrôle Chess.com du déploiement en simple avertissement (s'il le demande).
 - Plus tard : « Les règles en 10 minutes » ; variantes d'analyse séparées de la partie réelle ; réclamation de nulle /
   abandon ; option multithread (après test Safari iOS) ; ≈ 50 fiches encore sans vidéo.
 - Projet futur séparé (nouveau dépôt) : boutique de créations faites main.
 
 ## Repères
 
-- Pseudos de l'utilisatrice : Lichess **LeugiMC**, Chess.com **QG_Miguel**.
-- `/frontend-design` existe dans le catalogue Anthropic (à activer par l'utilisatrice) ; `/ui-ux-pro-max` introuvable.
+- Pseudos de l'utilisateur : Lichess **LeugiMC**, Chess.com **QG_Miguel**.
+- `/frontend-design` existe dans le catalogue Anthropic (à activer par l'utilisateur) ; `/ui-ux-pro-max` introuvable.
 - Environnement cloud : la mémoire de conversation est plafonnée à 400 000 tokens (réglage Anthropic, constaté le
   2026-12-03) → garder ce fichier court, un chantier par session.

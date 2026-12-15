@@ -38,7 +38,7 @@ export class DecouvrirPage {
     this.couleur = null;
     this.coups = []; // SAN anglais
     this.tous = false;
-    // L'ordinateur joue pour l'adversaire (retour de l'utilisatrice, 2026-12-04 : jouer les deux camps était trop
+    // L'ordinateur joue pour l'adversaire (retour de l'utilisateur, 2026-12-04 : jouer les deux camps était trop
     // compliqué pour un nouveau joueur) ; il suit d'abord les lignes des ouvertures choisies.
     this.auto = true;
     this.adv = null; // dernier coup joué automatiquement : { san, texte }

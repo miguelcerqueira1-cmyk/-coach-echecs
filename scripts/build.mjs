@@ -29,7 +29,7 @@ const config = {
 };
 writeFileSync(join(dist, 'config.json'), JSON.stringify(config, null, 2) + '\n');
 // Informations légales de l'éditeur (variables du dépôt LEGAL_EDITEUR, LEGAL_SIRET, LEGAL_ADRESSE,
-// LEGAL_MEDIATEUR, saisies par l'utilisatrice dans GitHub, jamais écrites dans le dépôt) : remplacent
+// LEGAL_MEDIATEUR, saisies par l'utilisateur dans GitHub, jamais écrites dans le dépôt) : remplacent
 // les champs vides de data/legal.js dans le site publié. SIRET vide = pages légales « provisoires ».
 {
   const fichier = join(dist, 'data/legal.js');

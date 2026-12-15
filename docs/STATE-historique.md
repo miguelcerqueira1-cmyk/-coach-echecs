@@ -12,7 +12,7 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
   tactique »), le 2026-12-01 vers 21 h 45 (heure française) : vérification, e2e (Chromium + iPhone), Worker et
   publication Pages réussis ; seul le contrôle du site publié échoue sur « @online import Chess.com réel »
   (« Chess.com injoignable (réseau) » depuis GitHub, à chaque déploiement depuis le 2026-12-01 14 h UTC ;
-  **l'import Chess.com marche chez l'utilisatrice**, vérifié le 2026-12-01 : problème de réseau GitHub ↔ Chess.com).
+  **l'import Chess.com marche chez l'utilisateur**, vérifié le 2026-12-01 : problème de réseau GitHub ↔ Chess.com).
   Tests locaux : 200 unitaires + 117 e2e au vert.
 - **Ce qui a été fait les 1er et 2 décembre** (tout en ligne, détail dans « Plan après les retours des testeurs ») :
   1. **Refonte du design** d'après la maquette validée : thèmes Forêt (clair, défaut) et Vert nuit (sombre), anciens
@@ -21,7 +21,7 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
      Moteur et bilan des parties avec des « Voir plus » sur téléphone.
   3. **Explorateur « Je découvre »** (`#/decouvrir`) : coup par coup, coups expliqués (« Pourquoi ce coup ? »
      vérifiés) et nom officiel de l'ouverture ; Blancs ou Noirs.
-  4. **Retours de l'utilisatrice** : textes « Blitz et Rapide » (pas seulement Blitz) ; « Tu connais les règles ? »
+  4. **Retours de l'utilisateur** : textes « Blitz et Rapide » (pas seulement Blitz) ; « Tu connais les règles ? »
      au 1er lancement (non → leçons gratuites de Lichess, sans bloquer).
   5. **Accueil unique** (`#/maison`, l'ancienne présentation `#/accueil` y renvoie) : fond vert, logo + slogan +
      panier (boutique = fenêtre Pro), 4 boutons Commencer · Jouer contre l'ordinateur · Résoudre ce problème ·
@@ -33,17 +33,17 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
   8. **Direction « Carnet tactique »** (dernier état) : polices Fraunces (titres) + Instrument Sans (interface) +
      JetBrains Mono (coups, chiffres, chronos) ; blocs en fiches de carnet (repère à gauche, angles asymétriques) ;
      **bloc « Mes ouvertures » retiré de l'Accueil** (les débutants n'en ont pas encore).
-- **2026-12-02 — premier lancement plus clair** (retours de l'utilisatrice, choix faits avec elle) :
+- **2026-12-02 — premier lancement plus clair** (retours de l'utilisateur, choix faits avec elle) :
   1. **Temps par jour** : boutons 10 · 15 · 20 · 30 · 45 · 60 · 90 · 120 min + case « Ou tape ton temps » (5 à 240 min),
      aussi dans « Ma routine → ⚙ Modifier ». Routine répartie selon le temps (`routine-core.js`, `tempsValide`) : moins de
      45 min = problèmes (≈ 40 %) + théorie ; 20, 45 et 90 min inchangés ; au-delà de 90 min, +30 min de théorie au maximum.
-  2. **Fin de la visite guidée** (6 bulles gardées, choix de l'utilisatrice) : la dernière bulle propose « Commencer ma
+  2. **Fin de la visite guidée** (6 bulles gardées, choix de l'utilisateur) : la dernière bulle propose « Commencer ma
      première leçon ▶ » → 1re leçon de l'ouverture choisie (demande `{ type: 'lecon' }`) au lieu de l'échiquier libre du
      Moteur ; « Passer » ramène à l'Accueil. Relancée depuis ⚙, la visite reste comme avant.
   3. **Accueil « Ta prochaine étape »** : ouvertures choisies → le bouton principal devient une carte avec le titre de la
      prochaine action (`TrainingPage.prochaineEtape()`, même logique que « Continuer »). Nouveau venu : « Ta première
      leçon » (le test de départ n'est plus proposé d'office ; il reste dans S'entraîner → Plus). Débutant : parcours débutant.
-  4. **Jamais seul après une leçon** (même jour, choix de l'utilisatrice) : écran « **Bravo** » à la fin de chaque leçon
+  4. **Jamais seul après une leçon** (même jour, choix de l'utilisateur) : écran « **Bravo** » à la fin de chaque leçon
      (`renderBravo` : étoiles, « Tu sais maintenant jouer… », la ligne, gros bouton « Ta prochaine étape », liens Refaire /
      Toutes les leçons / Accueil) ; aussi après la partie et la révision de mémoire des premiers pas.
   5. **« Tes premiers pas »** (`demarrage-core.js`, clé `demarrage-v1`, commencé au 1er choix d'ouvertures seulement) :
@@ -52,7 +52,7 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
      « Ta prochaine étape » suit le pas en cours.
   6. **Gratuit, 3 leçons gratuites vues** : « Ta prochaine étape » propose de la pratique gratuite (un jour sur deux :
      rejouer de mémoire les lignes les plus faibles / partie contre l'ordinateur avec son ouverture) ; Pro en petit lien.
-- **2026-12-02 (soir) — « tour en nouveau client » fait par Claude** : 10 propositions ; l'utilisatrice a validé les points
+- **2026-12-02 (soir) — « tour en nouveau client » fait par Claude** : 10 propositions ; l'utilisateur a validé les points
   1 à 4, faits et en ligne :
   1. Leçons gratuites : variantes « théorie » d'abord (la 2e leçon du Londres était le piège …Db6) — `ordreCours`.
   2. Alternance entre les ouvertures choisies (`premiereLecon` : celle qui a le moins de leçons suivies, puis l'ordre du
@@ -61,7 +61,7 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
      → S'entraîner → Mes parties → Profil et réglages ; plus de bulle sur l'écran d'analyse. Débutant (parcours) : la
      bulle « parcours débutant » d'abord, à la place des premiers pas.
   4. « À retenir » : seulement le piège et la punition ; cases clés, échanges et vidéos derrière « En savoir plus ».
-  **Points 5 à 10 faits aussi (même soir, demandés par l'utilisatrice)** :
+  **Points 5 à 10 faits aussi (même soir, demandés par l'utilisateur)** :
   5. Accueil « Résoudre ce problème » : punition vérifiée d'une des ouvertures choisies, qui change chaque jour (fiches
      gratuites d'abord ; `problemeDuJour`), sinon la Partie viennoise pour un nouveau visiteur.
   6. Partie contre l'ordinateur : « Contre l'ordinateur — Facile / Moyen / Difficile » (niveaux 1 / 3 / 4, boutons qui
@@ -73,7 +73,7 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
   10. Questionnaire : badge « Conseillé pour débuter » (`conseillesDebut` : règles du conseiller, niveau 0 et le moins de
      théorie) → Londres, Scandinave, GDR / Contre-Londres, Contre-Anglaise / Contre-Réti.
   Suite possible : refaire un tour « nouveau client » après ses retours.
-- **2026-12-03 — retours de l'utilisatrice (test sur téléphone)**, choix faits avec elle :
+- **2026-12-03 — retours de l'utilisateur (test sur téléphone)**, choix faits avec elle :
   1. **Questionnaire** : au premier lancement, **une seule ouverture avec les Blancs et une seule avec les Noirs**
      (cocher une autre remplace la précédente de la même couleur) ; le conseiller ne propose alors que Blancs + contre 1.e4.
      « Modifier mes ouvertures » ensuite : plusieurs choix, comme avant (`choix.js`, `this.unique`).
@@ -85,7 +85,7 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
      du parcours débutant — fabriquée par `.github/workflows/problemes.yml` (`scripts/problemes-locaux.mjs`). Les problèmes
      viennent d'abord de la banque (aucune requête, marche hors connexion) ; l'API Lichess ne sert qu'une fois toute la
      banque du thème vue ; Lichess en panne → problème de la banque déjà vu autrefois plutôt qu'un message d'erreur.
-- **Principes rappelés par l'utilisatrice** : garder la structure de base de l'appli (questionnaire des nouveaux
+- **Principes rappelés par l'utilisateur** : garder la structure de base de l'appli (questionnaire des nouveaux
   joueurs via « Commencer », mêmes écrans et parcours) ; maquettes AVANT tout changement de design ; tout en
   français ET en anglais ; une seule mise en ligne par chantier, après tous les tests.
 - **Prochaines étapes possibles** (à décider avec elle) :
@@ -95,22 +95,22 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
   - petits défis courts (côté ludique) ; « Les règles en 10 minutes » (plus tard) ;
   - si l'échec Chess.com du contrôle publié dure : le passer en simple avertissement (proposé, pas encore demandé).
 - **Commandes / modules** : `/frontend-design` existe dans le catalogue Anthropic (carte d'installation proposée le
-  2026-12-01, à activer par l'utilisatrice) ; `/ui-ux-pro-max` introuvable dans le catalogue.
+  2026-12-01, à activer par l'utilisateur) ; `/ui-ux-pro-max` introuvable dans le catalogue.
 - **Historique** : fiches + « Pourquoi » des **29 / 29** ouvertures terminés le 2026-11-28 (574 fiches vérifiées par
   Stockfish, profondeur 18, toutes traduites) ; plan « vu par un débutant » terminé (étape 3, pages publiques,
   retirée en attendant le nouveau domaine) ; revue « avant sortie » faite (2026-12-01).
 - **Décision prise (2026-11-28)** : la fiche Smith-Morra sm-siberien (6…Dc7 7.De2) reste telle quelle (choix de
-  l'utilisatrice) ; ne plus la signaler comme défaut.
-- **En attente de l'utilisatrice** : micro-entreprise demandée (SIRET → pages légales) ; passage du site chez
+  l'utilisateur) ; ne plus la signaler comme défaut.
+- **En attente de l'utilisateur** : micro-entreprise demandée (SIRET → pages légales) ; passage du site chez
   Cloudflare avec un nouveau nom de domaine BlitzRefute (puis remettre les pages publiques) ; réponse de Lichess sur
   l'usage commercial.
-- L'utilisatrice autorise à enchaîner liste → fiches → Pourquoi → tests → publication sans attendre sa validation
+- L'utilisateur autorise à enchaîner liste → fiches → Pourquoi → tests → publication sans attendre sa validation
   pour le contenu des ouvertures (résumé simple ensuite).
-- Pseudos de l'utilisatrice : Lichess **LeugiMC**, Chess.com **QG_Miguel**.
+- Pseudos de l'utilisateur : Lichess **LeugiMC**, Chess.com **QG_Miguel**.
 
-### Plan après les retours des testeurs (2026-12-01, validé par l'utilisatrice)
+### Plan après les retours des testeurs (2026-12-01, validé par l'utilisateur)
 
-**Retours de 2 vraies personnes** (testé par l'utilisatrice en navigation privée) :
+**Retours de 2 vraies personnes** (testé par l'utilisateur en navigation privée) :
 - Ami qui ne joue pas du tout : « trop chargé », perdu au début, **surtout juste après le questionnaire** (écran
   d'arrivée = Entraînement) ; s'y retrouve en fouillant ; aime l'idée d'avoir beaucoup d'informations et de données,
   mais elles doivent **apparaître quand on clique** ; l'appli « fait très appli codée par IA ».
@@ -134,7 +134,7 @@ terminé. Les règles stables (stack, architecture, conventions, commandes) sont
      petites victoires (étoiles, sons, défis courts).
   5. Plus tard : « Les règles en 10 minutes ».
 
-**Design — décisions de l'utilisatrice (2026-12-01)** : refonte inspirée de 3 modèles Pinterest (envoyés par elle) :
+**Design — décisions de l'utilisateur (2026-12-01)** : refonte inspirée de 3 modèles Pinterest (envoyés par elle) :
 « Trail / Days » (randonnée : fond crème / sable, vert forêt, titres à empattements Playfair Display + texte Inter, icônes
 au trait fin, photos, pastilles de filtre, barre d'onglets en bas), tableau de bord « glassmorphism » lavande (garder SA
 STRUCTURE — « Bonjour », 3 chiffres clés, grande carte objectif / prochaine étape, liste du jour, bouton central —, PAS
@@ -156,8 +156,8 @@ couleurs d'un échiquier de club.
   vu ! ») · 4 Fiche du Répertoire (menu d'ouverture, recherche, sections repliables, Apprendre / S'entraîner) ·
   5 Exercice Rush (vies, score, chrono, mat Dxf7#). Couleurs : crème #F5F1E8, vert forêt #1B4332, sauge clair #E3EADF,
   texte #1F2A24 / #5E6B63, bordures #E4DED2 ; échiquier #EFEBDD / #7A9A6C (cases marquées #D6E4B4 / #9DBB7E) ;
-  Playfair Display (titres) + Inter. Mode sombre pas encore dessiné. En attente de l'avis de l'utilisatrice.
-- **Maquette VALIDÉE telle quelle (2026-12-01)** ; choix de l'utilisatrice pour l'application : **une seule mise en ligne
+  Playfair Display (titres) + Inter. Mode sombre pas encore dessiné. En attente de l'avis de l'utilisateur.
+- **Maquette VALIDÉE telle quelle (2026-12-01)** ; choix de l'utilisateur pour l'application : **une seule mise en ligne
   à la fin** (tout sur la branche de travail d'abord) ; mode sombre « vert nuit » ajouté **et anciens thèmes gardés** dans
   les Réglages ; le Moteur s'ouvre par l'action ronde « Jouer » de l'Accueil (et l'analyse depuis Mes parties) : barre du
   bas Accueil · Apprendre (Répertoire + leçons) · S'entraîner · Mes parties · Profil (progression + réglages).
@@ -185,9 +185,9 @@ couleurs d'un échiquier de club.
   5. Tests : `tests/unit/design.test.mjs` ; e2e : `goto('./')` → `./#/moteur`, onglet Moteur → adresse, nouveau test
      @mobile « écran Accueil et barre d'onglets en bas » ; captures de la présentation refaites. 196 unitaires +
      111 e2e au vert (local, Chromium) ; débordement de « Ma progression » sur téléphone corrigé au passage.
-  **Mis en ligne le 2026-12-01** (une seule fois, choix de l'utilisatrice). À faire ensuite : avis de l'utilisatrice
+  **Mis en ligne le 2026-12-01** (une seule fois, choix de l'utilisateur). À faire ensuite : avis de l'utilisateur
   sur téléphone, retouches ; puis chantier 2 (désencombrer, Entraînement d'abord).
-- **Chantier 2 « désencombrer » (démarré le 2026-12-01)** — choix de l'utilisatrice : XP / niveau / objectif du jour /
+- **Chantier 2 « désencombrer » (démarré le 2026-12-01)** — choix de l'utilisateur : XP / niveau / objectif du jour /
   badges / petits chiffres **déplacés de S'entraîner vers Profil** ; routine du jour en **liste courte** (case, titre,
   durée, Commencer ; explication et réglages au toucher ; « Le soir : mes 3 chiffres » replié) ; écrans : S'entraîner,
   puis Moteur et bilan de Mes parties (« Voir plus ») ; **une seule mise en ligne à la fin**, puis point avec elle.
@@ -210,8 +210,8 @@ couleurs d'un échiquier de club.
     Élite : la liste reste ouverte quand le panneau se redessine. 196 unitaires + 112 e2e au vert. **Mis en ligne (commit 7ad604f, Pages OK)** ; contrôle du site publié : 22 tests
     OK, seul « @online import Chess.com réel » en échec (« Chess.com injoignable (réseau) », 2 essais à 14 h 13 et 14 h 18 UTC) :
     problème de réseau Chess.com ↔ GitHub, pas du code ; à revérifier au prochain déploiement.
-  Suite : point avec l’utilisatrice (ses retours sur le téléphone), puis chantier 3 (explorateur « Je découvre »).
-- **Chantier 3 « Je découvre » FAIT (2026-12-01)** — choix de l'utilisatrice : couleur au choix (Blancs : on choisit
+  Suite : point avec l’utilisateur (ses retours sur le téléphone), puis chantier 3 (explorateur « Je découvre »).
+- **Chantier 3 « Je découvre » FAIT (2026-12-01)** — choix de l'utilisateur : couleur au choix (Blancs : on choisit
   son 1er coup ; Noirs : on choisit le coup de l'adversaire puis sa réponse) ; boutons sur l'Accueil de l'appli (5e
   action ronde « Découvrir ») et sur la présentation (« Je découvre les ouvertures, coup par coup ») ; au nom d'une
   ouverture : continuer, « Apprendre : <ouverture> » (leçon de la 1re fiche gratuite, si déjà choisie), « Ajouter
@@ -224,11 +224,11 @@ couleurs d'un échiquier de club.
   français) ; « Revenir d'un coup », « Recommencer », « Changer de couleur ». Aucun chiffre, aucune IA en direct.
   Tests : `tests/unit/decouvrir.test.mjs` (coups légaux, ordre, noms), 2 e2e grand-public.
   **Mis en ligne (commit 1ee6c1e, Pages OK).** Contrôle du site publié : même échec « @online import Chess.com réel »
-  (« Chess.com injoignable (réseau) », 3e déploiement d'affilée depuis 14 h UTC) : à faire vérifier par l'utilisatrice
+  (« Chess.com injoignable (réseau) », 3e déploiement d'affilée depuis 14 h UTC) : à faire vérifier par l'utilisateur
   (import Chess.com dans Mes parties sur son téléphone) → **vérifié le 2026-12-01 : l'import Chess.com marche chez elle** ;
   l'échec vient donc du réseau entre GitHub et Chess.com, pas de l'appli.
-  Suite : point avec l'utilisatrice, puis chantier 4 (leçons plus ludiques).
-- **Retours de l'utilisatrice (2026-12-01, après le chantier 3)** — FAIT :
+  Suite : point avec l'utilisateur, puis chantier 4 (leçons plus ludiques).
+- **Retours de l'utilisateur (2026-12-01, après le chantier 3)** — FAIT :
   - **Blitz ET Rapide** : textes de positionnement corrigés (titre de page, sous-titre de la marque « Ouvertures &
     pièges · Blitz et Rapide », accroche « …détruire les pièges, en Blitz comme en Rapide », « Pour les joueurs de
     club, en Blitz et en Rapide », présentation, fenêtre Pro, manifeste), FR + EN. Le nom BlitzRefute reste.
@@ -238,7 +238,7 @@ couleurs d'un échiquier de club.
     + lien lichess.org/learn + « Je connais les règles, continuer » (on ne bloque personne).
   - En attente : retour de la personne qui testera le parcours débutant ; idées si trop dur : 3 problèmes au lieu
     de 5, exemple résolu avant chaque étape, indice dès le 1er essai raté.
-- **Nouvel Accueil unique (2026-12-01, demande de l'utilisatrice avec une image de référence « esprit Apple »)** — FAIT :
+- **Nouvel Accueil unique (2026-12-01, demande de l'utilisateur avec une image de référence « esprit Apple »)** — FAIT :
   choix : un seul accueil pour tout le monde (`#/maison` ; l'ancienne présentation `#/accueil` renvoie dessus, 1re
   visite comprise ; accueil.js, captures et scripts/captures-accueil.mjs supprimés) ; fond vert forêt `--maison-bg`
   (#1B4332 ; vert nuit : #0F1A15) ; en-tête propre (logo Cavalier, « BlitzRefute », slogan « Ouvertures & pièges · Blitz
@@ -252,9 +252,9 @@ couleurs d'un échiquier de club.
   **Animations de « Commencer » à choisir** (`transitions.js`, `?anim=a|b|c`, « a » par défaut, aucune si « réduire les
   animations ») : A appui discret + fondu ; B vague diagonale de cases crème / vert depuis le bouton ; C expansion de la
   surface crème. Aperçu hors appli : `site/apercu/animations.html` (non pré-caché, ignoré par sw.js) + 3 GIF envoyés.
-  **Choix de l'utilisatrice : variante B (échiquier)** → seule gardée (`transitionEchiquier`), A, C, `?anim=` et la page
+  **Choix de l'utilisateur : variante B (échiquier)** → seule gardée (`transitionEchiquier`), A, C, `?anim=` et la page
   d'aperçu retirés. Rappel de sa demande : garder la structure de base (questionnaire des nouveaux joueurs via « Commencer »).
-- **Chantier 4 « leçons plus ludiques » FAIT (2026-12-01)** — choix de l'utilisatrice : 3 choix + l'échiquier ;
+- **Chantier 4 « leçons plus ludiques » FAIT (2026-12-01)** — choix de l'utilisateur : 3 choix + l'échiquier ;
   seulement MES coups à deviner ; étoiles + sons et petite animation ; une idée par écran, le reste replié.
   Réalisation (cours.js, étape « Les coups ») : à chacun de mes coups de la fiche (pas la suite Stockfish, pas en
   comparaison avec une partie), « À ton avis, quel coup ici ? » sur la position d'avant : 3 boutons (`choixDevinette`
@@ -268,7 +268,7 @@ couleurs d'un échiquier de club.
   Textes : présentation = l'idée seule (structure dans « En savoir plus ») ; chaque coup = « Pourquoi ce coup ? »,
   commentaires factuels dans « En savoir plus ». Tests : unitaire (design.test), e2e training (leçon ludique).
   Pistes suivantes possibles : petits défis courts, « Les règles en 10 minutes » (plus tard).
-- **Nouveau style « grande feuille + boutons en relief » (2026-12-01, choisi par l'utilisatrice)** — FAIT : elle trouvait
+- **Nouveau style « grande feuille + boutons en relief » (2026-12-01, choisi par l'utilisateur)** — FAIT : elle trouvait
   la police et les encadrés « bureautique / Wikipédia » ; planches de comparaison (artifact
   https://claude.ai/artifact/63tdWTLpV9jthdTCGQVBPo : polices, sans encadrés — jugé « bizarre » —, compromis, puis le
   mélange B + C validé). Appliqué (thèmes Forêt et Vert nuit ; anciens thèmes inchangés) : polices Nunito + Bricolage
@@ -276,7 +276,7 @@ couleurs d'un échiquier de club.
   `.m-bouton`, `.devine-btn`, `.m-etape`) ; plus de bordures grises (cartes, champs, puces) ; téléphone : Accueil
   (vert + feuille `.m-feuille` avec les 4 boutons), leçons (`.lesson` vert, feuille à partir de `.lesson-under`),
   exercices (`.train-layout.drill` : échiquier sur le vert, panneau en feuille), Je découvre (`.dec-feuille`).
-- **Direction « Carnet tactique » (2026-12-01, choisie par l'utilisatrice)** — FAIT : elle trouvait encore l'appli
+- **Direction « Carnet tactique » (2026-12-01, choisie par l'utilisateur)** — FAIT : elle trouvait encore l'appli
   « générée par IA / Wikipédia » ; maquettes A « Carnet tactique » / B « Club de tournoi »
   (https://claude.ai/artifact/JWMyise87LX1LesVuTePUP) puis Accueil en A (https://claude.ai/artifact/Qmr7aHCKRMPSuP8HZTV2Kf).
   Choix : A, en gardant l'appli telle quelle (mêmes écrans et parcours) ; **bloc « Mes ouvertures » retiré de l'Accueil**
@@ -286,7 +286,7 @@ couleurs d'un échiquier de club.
   4 / 20 px), notes (« Pourquoi ce coup ? », « Tu entres dans », règle de la routine) en trait de marge ; boutons d'action
   à angle bas gauche resserré ; Accueil : « Que veux-tu faire ? » en petites capitales mono, flèches à droite des boutons.
   Les mêmes règles s'appliquent partout (thèmes Forêt et Vert nuit) ; dans les grandes feuilles, pas de repère.
-- **Prochaines étapes du design** : voir « En bref » en tête de ce fichier (retours de l'utilisatrice sur le style
+- **Prochaines étapes du design** : voir « En bref » en tête de ce fichier (retours de l'utilisateur sur le style
   « Carnet tactique », puis retouches). Règles de design stables : CLAUDE.md.
 
 ### Plan « vu par un débutant » (2026-11-28, validé : « on fait tout », un par un)
@@ -295,7 +295,7 @@ Ordre : 1. accueil plus clair et visuel ✅ ; 2. conseiller d'ouvertures (« Je 
 publiques par ouverture (SEO) ; 4. parcours débutant 0 → 1200 (mats de base, fourchette, clouage, pièce en prise,
 puis ouvertures) ; 5. objectif de cote + rappels (notifications ; iPhone : seulement appli installée) ; 6. social :
 partager un piège (sans serveur), classement du Rush plus tard (pseudos : vie privée, modération). Le texte
-« qui est derrière » sera écrit par l'utilisatrice ; aucun avis inventé (bouton « donne ton avis » possible).
+« qui est derrière » sera écrit par l'utilisateur ; aucun avis inventé (bouton « donne ton avis » possible).
 **Étape 1 faite** : « tu » partout (convertisseur de phrases explicites appliqué au site, aux clés FR de
 i18n-en.js et aux tests ; les pages légales gardent « vous ») ; **3 fiches gratuites par ouverture** (meta.js :
 fiche d'origine + 2 plus jouées hors « loufoque » ; textes pro.js / aide.js ; test unitaire « 3 par ouverture ») ;
@@ -314,7 +314,7 @@ GD refusé/Slave + Contre le Londres · Contre l'Anglaise + Contre 1.Cf3 ; attaq
 « Prendre ces ouvertures » coche les conseils (remplace le choix en cours), revient à l'étape 1 avec un message,
 et reprend la cote dans l'étape « Mon temps » du premier lancement. Tests : `tests/unit/conseiller.test.mjs`,
 e2e grand-public (parcours + téléphone). Texte « Comment ça marche » de l'accueil mis à jour.
-**Étape 3 RETIRÉE du site le 2026-11-30 (choix de l'utilisatrice)** : elle a demandé sa micro-entreprise et va
+**Étape 3 RETIRÉE du site le 2026-11-30 (choix de l'utilisateur)** : elle a demandé sa micro-entreprise et va
 passer le site chez Cloudflare sous un nouveau nom de domaine « BlitzRefute » (en cours de création) ; les pages
 publiques seront remises sur ce domaine. Le générateur reste dans le dépôt, débranché : build.mjs ne l'appelle
 plus (sauf `PAGES_PUBLIQUES=1`), liens de l'accueil et du pied de page retirés, test e2e retiré (le test unitaire
@@ -323,7 +323,7 @@ dans build.mjs, les liens (accueil, pied de page, classes lien-fr / lien-en) et 
 Ce qui avait été fait : pages publiques par ouverture, HTML statique lisible sans JavaScript, générées
 à chaque build par `scripts/pages-publiques.mjs` (appelé par build.mjs, rien de généré dans le dépôt) :
 `ouvertures/<slug>/` (FR) et `en/openings/<slug>/` (EN) pour les 29 répertoires, deux index, `sitemap.xml`
-(61 adresses). Choix de l'utilisatrice : les 3 fiches gratuites EN ENTIER (ligne, plan, structure, cases,
+(61 adresses). Choix de l'utilisateur : les 3 fiches gratuites EN ENTIER (ligne, plan, structure, cases,
 échanger / garder, piège ou punition avec la mention « vérifié par Stockfish », vidéos confirmées, diagramme
 statique de la position après l'erreur), les fiches Pro par leur nom seulement (🔒) ; FR + EN. Balises title,
 description, canonical, hreflang, Open Graph. Slugs : `site/js/pages-publiques-core.js` (aussi utilisé par l'accueil,
@@ -331,7 +331,7 @@ dont la liste des ouvertures mène maintenant à ces pages). Pied de page de l'a
 expliquées / Openings explained ». `?lang=en` dans l'adresse de l'appli = interface anglaise (lien des pages EN).
 **sw.js ignore ces pages et le sitemap** (sinon une navigation écrasait la copie d'index.html) ; build.mjs les
 exclut du pré-cache. Tests : `tests/unit/pages-publiques.test.mjs` (aucun plan de fiche Pro, liens internes,
-sitemap), e2e grand-public. À faire par l'utilisatrice si elle veut : Google Search Console (propriété « préfixe
+sitemap), e2e grand-public. À faire par l'utilisateur si elle veut : Google Search Console (propriété « préfixe
 d'URL » du site, puis envoyer `sitemap.xml`) ; pour la vérification, la balise meta fournie par Google peut être
 ajoutée dans index.html.
 **Étape 4 faite (2026-11-30)** : parcours débutant 0 → 1200, entièrement gratuit (`parcours-core.js`, clé
@@ -343,14 +343,14 @@ Mats de base (finales escalier, Dame, Tour contre Stockfish) · Mat en 2 · Tes 
 Carte « 🌱 Parcours débutant » en haut de l'Entraînement si proposée (premier lancement avec la cote « moins de
 1000 » ou « je ne sais pas » → `propose: true` et arrivée sur #/entrainement), sinon dans la section « Plus ».
 Tests : `tests/unit/parcours.test.mjs`, e2e training (étape réussie) et grand-public (débutant au 1er lancement).
-Règle rappelée par l'utilisatrice (2026-11-30) : **tout existe toujours en français ET en anglais** (pied de page :
+Règle rappelée par l'utilisateur (2026-11-30) : **tout existe toujours en français ET en anglais** (pied de page :
 liens des pages publiques propres à chaque langue, classes `lien-fr` / `lien-en`).
 **Étape 5 faite (2026-11-30)** — page Ma progression :
 - 🎯 Objectif de cote (`objectif-core.js`, clé `objectif-v1`, exportée) : site (Lichess / Chess.com, ceux dont le
   pseudo est connu dans Mes parties) + cadence (blitz / rapid / bullet) + cible > cote actuelle ; la cote actuelle
   devient le départ ; affichage départ / aujourd'hui / objectif, barre, écart restant, « objectif atteint ». Cote
   lue sur l'historique public Lichess ou le classement Chess.com (statsChessCom renvoie maintenant un `id`). Aucune prévision.
-- 🔔 Rappel quotidien, version simple sans serveur (choix de l'utilisatrice) : `rappels-core.js` + `rappels.js`, clé
+- 🔔 Rappel quotidien, version simple sans serveur (choix de l'utilisateur) : `rappels-core.js` + `rappels.js`, clé
   `rappels-v1` (propre à l'appareil, exclue de l'export). Heure choisie ; pas de rappel si entraînement du jour
   (progression-v1.jours) ni deux fois par jour. Appli ouverte : bandeau `.rappel-bandeau` (vérifié à l'ouverture
   puis chaque minute). Appli fermée : sw.js (`periodicsync` « rappel », Chrome Android appli installée, moment choisi
@@ -360,7 +360,7 @@ liens des pages publiques propres à chaque langue, classes `lien-fr` / `lien-en
 
 **Étape 6 faite (2026-11-30)** :
 - 🔗 Défi partagé : bouton « Partager en défi » sur chaque punition / piège des fiches (Répertoire), y compris Pro
-  (choix de l'utilisatrice : le lien ne montre que la position et le coup). Lien `#/defi/<fiche>/<p|g>` (+ `?lang=en`
+  (choix de l'utilisateur : le lien ne montre que la position et le coup). Lien `#/defi/<fiche>/<p|g>` (+ `?lang=en`
   si l'expéditeur est en anglais) ; page `#/defi` (`defi.js`, `defi-core.js`) ouverte même à la 1re visite : position
   après l'erreur, trouver le coup suivant de la ligne vérifiée (un mat immédiat compte aussi), indice puis solution,
   puis « Découvrir BlitzRefute » (nouveau) ou « Voir la fiche ». Partage : feuille de partage du téléphone, sinon
@@ -379,12 +379,12 @@ conseiller, routine, visite guidée, parcours, Répertoire, leçons, Moteur). 7 
    (titre qui contient déjà le camp : repLabel de training.js, puces du Répertoire) ; 5. état du moteur masqué sur
    l'accueil, le choix et les défis (`body[data-page]` posé par router.js) ; 6. Lichess injoignable : échiquier masqué,
    message clair, « ↻ Réessayer » et lien vers le thème sur Lichess (`data-puz-indispo`, puzzles.js).
-Mots gardés (choix de l'utilisatrice, 2026-11-30) avec une courte explication : « 🗑 Anti-trash Blitz · les coups
+Mots gardés (choix de l'utilisateur, 2026-11-30) avec une courte explication : « 🗑 Anti-trash Blitz · les coups
 douteux à punir », « Coup loufoque · coup bizarre » (classe `.chip-aide`), tuile « Rush et anti-trash (coups douteux
 à punir) » ; plus de « fréquent sous 1200 » (non adapté au niveau de la personne). « Pour les joueurs de club et de
 Blitz » reste tel quel sur l'accueil.
 **Retour « futur client » (2026-11-30)** — visite en personne qui hésite à acheter ; points 1, 2, 4 à 9 faits
-(le 3, pages légales « à compléter », attend le SIRET). Décisions de l'utilisatrice : « donner des choses gratuites
+(le 3, pages légales « à compléter », attend le SIRET). Décisions de l'utilisateur : « donner des choses gratuites
 pour donner envie d'acheter », le plus clair possible pour les nouveaux :
 - Fenêtre Pro courte (pro.js `corpsHtml`) : raison, « Pour tes ouvertures (…) : X fiches gratuites → Y avec Pro »
   (chiffres réels, `chargerComptes` / `fichesDeMesOuvertures`), 3 avantages, « 29 € une seule fois », « Satisfait ou
@@ -395,14 +395,14 @@ pour donner envie d'acheter », le plus clair possible pour les nouveaux :
   toutes les réfutations de mes ouvertures, `RUSH_GRATUITS` = 3 parties par jour (`partiesDuJour`, rush-core) ;
   « Coup défensif » gratuit dans Problèmes par thème (cohérent avec la routine) ; comparatif mis à jour (parcours
   débutant, nombre de thèmes calculé). « Positions de mes parties » reste Pro.
-**Correction (2026-12-01, signalée par l'utilisatrice en navigation privée)** : un nouveau visiteur arrivé sur une
+**Correction (2026-12-01, signalée par l'utilisateur en navigation privée)** : un nouveau visiteur arrivé sur une
 adresse de page (ex. « #/moteur » complétée par le navigateur) restait sur le Moteur, et l'onglet Entraînement lui
 posait les questions de la routine. Maintenant : première visite → accueil, sauf défi partagé, pages légales et choix
 des ouvertures (main.js) ; sans ouvertures choisies, Entraînement montre « 👋 Bienvenue ! Commençons par tes
 ouvertures » et le Répertoire un bandeau « ouvertures d'exemple » avec « Choisir mes ouvertures → » (`data-choix-dabord`).
 Pour tester en nouveau client : fenêtre de navigation privée (rien de l'appareil n'est vu).
 **Revue « avant sortie » (2026-12-01, 2 passages : débutant qui connaît les règles, joueur occasionnel ~1200)** —
-TOUT FAIT le 2026-12-01 (feu vert de l'utilisatrice), vérifié par un second passage. Détail : bug du bilan (« ✅ Réfutation jouée » affiché quand c'est l'ADVERSAIRE qui
+TOUT FAIT le 2026-12-01 (feu vert de l'utilisateur), vérifié par un second passage. Détail : bug du bilan (« ✅ Réfutation jouée » affiché quand c'est l'ADVERSAIRE qui
 punit mon erreur ; ligneOuvertureHtml sans notion de camp) ; S'entraîner s'ouvre en bas de page sur téléphone (pas de
 scrollTo) ; leçons : 9 Pro avant la 1re gratuite (ordre « plus jouées ») ; un seul point de départ (« Continuer » → Test
 de départ contredit parcours / routine) ; bouton « Jouer contre l'ordinateur » visible + Moteur expliqué ; « Je ne joue
@@ -419,7 +419,7 @@ joue pas encore en ligne » (choix + ⚙ routine ; profil `horsLigne` : partie c
 Blitz) ; Rush : en-tête « ouverture · famille » ; Moteur : « (le moteur proposait X) », V/N/D masqué au niveau Débutant ;
 entrée de leçon : nom anglais masqué en français, « (N coups, Blancs et Noirs) » ; Répertoire : `nomFr(ecoNom)`. Connexion
 Lichess : bien nécessaire (l'export des parties répond 404 sans jeton) → message gardé ; import : progression déjà affichée.
-**Choix des ouvertures en 2 étapes (2026-12-01, idée de l'utilisatrice)** : « Avec les Blancs » puis « Avec les
+**Choix des ouvertures en 2 étapes (2026-12-01, idée de l'utilisateur)** : « Avec les Blancs » puis « Avec les
 Noirs » (au lieu de 4 étapes « contre 1.e4 / 1.d4 / 1.c4 »). Étape Noirs (choix.js) : un bloc par premier coup
 adverse, expliqué sans notation (« Si l'adversaire avance le pion devant son roi / sa dame », mini-échiquier du coup
 `miniPlateau`, notation entre parenthèses), phrase « Choisis une défense dans chacun des deux premiers blocs »,
@@ -433,7 +433,7 @@ type + tri + export PGN rangés dans « ⚙ Filtrer et trier » (`data-rep-plus`
 sur la page Moteur au téléphone. La première fiche apparaît sur le premier écran (test e2e @mobile).
 
 - Pistes notées pour plus tard : classement du Rush entre joueurs (serveur, pseudos, modération : après Cloudflare),
-  texte « Qui est derrière BlitzRefute » (à écrire par l'utilisatrice), rappels à l'heure pile (Web Push),
+  texte « Qui est derrière BlitzRefute » (à écrire par l'utilisateur), rappels à l'heure pile (Web Push),
   pages publiques sur le nouveau domaine.
 
 ### Accueil unique du premier lancement (2026-11-28) — chantier 3/3 (plan terminé)
@@ -446,7 +446,7 @@ moins un de chaque) et « 6. Mon temps » (20 / 45 / 90 min + cote approximative
 enregistre les ouvertures (`mon-repertoire`) et le profil (`routine-v1.profil`, `normaliserProfil`). La routine
 du jour est prête dès l'Entraînement (plus de questions) ; sa théorie suit déjà les ouvertures choisies
 (`planTheorie`). « Modifier mes ouvertures » ensuite : 4 étapes d'ouvertures seules ; routine modifiable dans
-Entraînement → Ma routine → ⚙ Modifier. Pas de compte (choix confirmé par l'utilisatrice) : tout reste sur
+Entraînement → Ma routine → ⚙ Modifier. Pas de compte (choix confirmé par l'utilisateur) : tout reste sur
 l'appareil. Texte « Comment ça marche » de l'accueil mis à jour.
 
 ### « Qui prend l'avantage » dans le bilan (2026-11-28) — chantier 2/3
@@ -464,7 +464,7 @@ coup Stockfish). Corrigé au passage : dans Positions de mes parties, le type de
 
 ### Ouverture reconnue en direct (2026-11-28) — chantier 1/3 du plan validé
 
-Plan validé avec l'utilisatrice (2026-11-28) : 1. ouverture reconnue en direct ✅ ; 2. « qui prend l'avantage »
+Plan validé avec l'utilisateur (2026-11-28) : 1. ouverture reconnue en direct ✅ ; 2. « qui prend l'avantage »
 dans le bilan (moments clés : occasion manquée / avantage donné, ampleur équilibré / léger / net / décisif AVEC
 le chiffre Stockfish, bouton « Rejouer ce moment » vers Positions de mes parties) ; 3. accueil unique du premier
 lancement (ouvertures + où/cadence + temps ; pas de compte, tout reste sur l'appareil). Point 7 : abandonné.
@@ -489,7 +489,7 @@ Chekhover vT4FQsKzX2A). Le test unitaire refuse toute vidéo `verifie: false` : 
 ### Hollandaise, Smith-Morra, Grünfeld (2026-11-28) — fin du chantier
 
 Hollandaise +9 (139 « Pourquoi »), Smith-Morra +10 (166), Grünfeld +7 (152). Aucune ancienne fiche à corriger,
-sm-siberien (7.De2, écart Stockfish 84 cp) laissé tel quel par décision de l'utilisatrice (2026-11-28).
+sm-siberien (7.De2, écart Stockfish 84 cp) laissé tel quel par décision de l'utilisateur (2026-11-28).
 
 ### Dragon et Benoni / Benko (2026-11-28)
 
@@ -604,13 +604,13 @@ erreur » corrigé ; « les plus jouées d'abord » pour toutes les ouvertures ;
 simplifiés, comparatif Gratuit/Pro, « 1 clic » + Continuer, Rush réfutations, pages légales + FAQ acheteur) ;
 peaufinage (Entraînement en 4 tuiles, fiches repliées, sons/vibrations, bouton Lichess) ; meilleur coup
 provisoire pendant le calcul ; test de départ ; XP / niveaux / objectif du jour / badges ; « 💡 Pourquoi ce
-coup ? » Caro-Kann (ton et longueur VALIDÉS par l'utilisatrice le 2026-11-27 : « très propre »).
+coup ? » Caro-Kann (ton et longueur VALIDÉS par l'utilisateur le 2026-11-27 : « très propre »).
 
 **Prochaine étape convenue** : compléter les fiches puis « 💡 Pourquoi ce coup ? » des 26 répertoires restants (gd, sicilienne, londres, nimzo-qid, najdorf, italienne, espagnole faits le 2026-11-27),
 par lots, des plus jouées aux moins jouées (ordre conseillé : gd, sicilienne, londres, nimzo-qid, najdorf,
 italienne, espagnole, e5-noirs, francaise, gdr-noirs…), même méthode que ck (voir le paragraphe dédié),
 un répertoire = un fichier `site/data/pourquoi/<rep>.json`, contrôle `verifie-pourquoi.mjs`, tests, publication.
-Ensuite au choix de l'utilisatrice : variantes perso, coups adverses non couverts, accueil plus vendeur +
+Ensuite au choix de l'utilisateur : variantes perso, coups adverses non couverts, accueil plus vendeur +
 pages publiques par ouverture (SEO). Puis partie B du plan (après la micro-entreprise).
 
 **Fait et en ligne :**
@@ -699,19 +699,19 @@ Affichage : leçon étape « Les coups » (`data-pourquoi`, `pourquoi.js`) et er
 Fait : **ck 242 / 242** (ton validé), **gd 283 / 283**, **sicilienne 208 / 208**, **londres 209 / 209**, **nimzo-qid 220 / 220**, **najdorf 170 / 170**, **italienne 185 / 185**, **espagnole 224 / 224** (2026-11-27 ; 42 textes repris de
 l'Italienne pour les coups communs), **e5-noirs 256 / 256** (81 textes repris de l'Italienne / Espagnole), **francaise 211 / 211**, **gdr-noirs 236 / 236**, **contre-reti 160 / 160**, **indienne-roi 194 / 194**, **anglaise 237 / 237**, **catalane 159 / 159**, **scandinave 150 / 150**, **pirc 142 / 142**, **contre-anglaise 109 / 109**, **contre-londres 127 / 127**, **bogo 110 / 110**, **ecossaise 196 / 196**, **philidor 133 / 133**, **viennoise 113 / 113**. À faire : les 6 autres répertoires (suivant : alekhine). Des fiches peuvent commencer
 avant la racine du répertoire (ex. ita-petrov : 2…Cf6) : accepté par l'appli et les contrôles.
-**Autorisation de l'utilisatrice (2026-11-27)** : pour ce chantier « fiches + Pourquoi », enchaîner liste des trous →
+**Autorisation de l'utilisateur (2026-11-27)** : pour ce chantier « fiches + Pourquoi », enchaîner liste des trous →
 fiches → Pourquoi → tests → publication SANS attendre sa validation de la liste (lui résumer ensuite). Identifiants : repertoire.mjs
 refuse désormais les doublons (cat-da4 existait déjà dans catalane : les fiches Catalane de nimzo-qid sont nq-cat-*). Le test e2e grand-public compte
 les fiches du Londres (21, dont 20 verrouillées) : à mettre à jour si on en ajoute.
 **Méthode convenue (2026-11-27) : compléter les fiches PUIS écrire les « Pourquoi », une ouverture à la fois.** Trous :
 coups adverses fréquents des données Élite non couverts (script d'analyse de elite.json par position de l'arbre :
-coups adverses absents des fiches, triés par nombre de parties), liste validée par l'utilisatrice avant d'écrire.
+coups adverses absents des fiches, triés par nombre de parties), liste validée par l'utilisateur avant d'écrire.
 Pour chaque nouvelle fiche : lignes testées par probe-line, chaque coup « à nous » contrôlé (perte < 0,5 pion à
 profondeur 14), pièges/punitions cherchés parmi les prises et échecs « gourmands » puis vérifiés (profondeur 18) ;
 verify-repertoire, repertoire.mjs, verifie-en, prolonge-lignes, frequences (données Élite du jour), pourquoi.
 Le jeton Lichess (statistiques au niveau 1000–1400) n'est pas disponible dans l'environnement cloud.
-**Signalé le 2026-11-27, gardé tel quel par décision de l'utilisatrice le 2026-11-28** : sic-morra 6…Dc7 permet 7.Cb5 ! Db8 8.Ff4 (avantage blanc net
-selon Stockfish) ; 6…a6 est meilleur, mais le piège sibérien de la fiche suppose …Dc7 : à revoir avec l'utilisatrice. Le Gambit Dame ayant ses textes, le test e2e « Lignes » attend
+**Signalé le 2026-11-27, gardé tel quel par décision de l'utilisateur le 2026-11-28** : sic-morra 6…Dc7 permet 7.Cb5 ! Db8 8.Ff4 (avantage blanc net
+selon Stockfish) ; 6…a6 est meilleur, mais le piège sibérien de la fiche suppose …Dc7 : à revoir avec l'utilisateur. Le Gambit Dame ayant ses textes, le test e2e « Lignes » attend
 « 💡 Pourquoi c4 ? » (et non plus le plan) après l'erreur volontaire. Conseils de rédaction : 1 phrase courte, le « pourquoi » (centre, développement, gain de temps,
 clouage, rupture, plan de la fiche), jamais de chiffre ; vérifier chaque affirmation (une case « défendue »,
 une pièce « attaquée ») sur la position ; le contrôle refuse les coups cités impossibles.
@@ -1205,7 +1205,7 @@ Historique de la règle de publication :
   (`verdict-core.js`, seuils du bilan, évaluations Stockfish avant / après ; `state.coupJoue` dans main.js) ;
   nom d'ouverture sur une ligne (coupé, complet au toucher).
 - **4 déc. — retours après le questionnaire** : Entraînement → routine en premier, parcours débutant dessous ; parcours
-  réordonné (choix de l'utilisatrice) : **Tes ouvertures** d'abord (« Continuer » ouvre la 1re leçon), Mat en 1, Mats de
+  réordonné (choix de l'utilisateur) : **Tes ouvertures** d'abord (« Continuer » ouvre la 1re leçon), Mat en 1, Mats de
   base, Pièce en prise, Couloir, Fourchette, Clouage, Enfilade, Mat en 2 (une étape déjà commencée reste ouverte) ;
   barre d'avantage aussi contre l'ordinateur (calcul court à pleine force quand c'est ton tour) ; Accueil :
   « Parcourir les ouvertures » en 2e bouton avec « Joue un coup : l'appli te dit son nom ».

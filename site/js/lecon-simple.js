@@ -1,4 +1,4 @@
-// Leçon simple (2026-12-03, maquette validée par l'utilisatrice : https://claude.ai/artifact/8hdGHpcx4B1iEKVhfuNkSY) :
+// Leçon simple (2026-12-03, maquette validée par l'utilisateur : https://claude.ai/artifact/8hdGHpcx4B1iEKVhfuNkSY) :
 // un seul écran, on joue la ligne tout de suite. À chacun de MES coups : 3 choix (ou l'échiquier) ;
 // l'adversaire est joué tout seul par l'appli. Sous l'échiquier, une phrase par coup (« Pourquoi ce coup ? »
 // vérifiés, sinon le commentaire factuel de chess.js). 2 erreurs → la bonne réponse est montrée (flèche verte).

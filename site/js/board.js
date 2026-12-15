@@ -120,7 +120,7 @@ export class Board {
   }
 
   // Bulle au-dessus de l'échiquier (erreur en rouge, réussite en vert). Elle ne bloque jamais l'échiquier
-  // (les touchers passent au travers, retour de l'utilisatrice, 13 déc.) et le premier toucher la ferme.
+  // (les touchers passent au travers, retour de l'utilisateur, 13 déc.) et le premier toucher la ferme.
   showBubble(text, kind = 'error') {
     if (!this.bubble) {
       this.bubble = document.createElement('div');

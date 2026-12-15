@@ -206,10 +206,10 @@ gh workflow run elite.yml -R miguelcerqueira1-cmyk/-coach-echecs --ref main -f m
 - Toujours lancer `npm test` **et** tous les tests Playwright avant de pousser (la CI ne les refait plus sur `main`).
 - **Publication** : un push sur `main` met le site en ligne. Publier dès qu'un chantier est terminé et que tous
   les tests sont au vert : travailler sur la branche de travail, pousser sur `main` en avance rapide, vérifier
-  **une fois** le résultat de deploy.yml et le dire à l'utilisatrice. Rien de non testé ou d'à moitié fini sur `main`.
+  **une fois** le résultat de deploy.yml et le dire à l'utilisateur. Rien de non testé ou d'à moitié fini sur `main`.
 - Messages de commit en français, terminés par les lignes d'attribution demandées par la session ; ne jamais
   écrire de nom ou d'identifiant de modèle ailleurs dans le dépôt.
-- L'utilisatrice est sur téléphone, non développeuse : expliquer simplement, en français ; un chantier à la
+- L'utilisateur est un **homme** (accords au masculin quand on parle de lui) ; il est sur téléphone, non développeur : expliquer simplement, en français ; un chantier à la
   fois ; économiser les tokens (pas de surveillance CI continue, agents parallèles seulement pour les gros
   chantiers).
 - GitHub n'affiche que 10 annotations par étape : regrouper les rapports en une annotation.
@@ -217,7 +217,7 @@ gh workflow run elite.yml -R miguelcerqueira1-cmyk/-coach-echecs --ref main -f m
   via la CI) ; lichess.org et raw.githubusercontent.com sont joignables ; l'Opening Explorer Lichess demande un
   jeton (absent ici). Si un port est pris, servir `dist/` sur un autre port et utiliser `BASE_URL`.
 - Pinterest (pin.it, api.pinterest.com, pinterest.com, www/fr.pinterest.com, i.pinimg.com) est autorisé dans
-  l'environnement (2026-12-01) pour lire les modèles de design envoyés par l'utilisatrice (images en 736x).
+  l'environnement (2026-12-01) pour lire les modèles de design envoyés par l'utilisateur (images en 736x).
 - Playwright local : si le Chromium attendu manque dans /opt/pw-browsers, pointer `PLAYWRIGHT_BROWSERS_PATH`
   vers un dossier où `chromium_headless_shell-<version attendue>/chrome-linux/headless_shell` est un lien vers le
   chrome-headless-shell installé (ne jamais lancer `playwright install`).

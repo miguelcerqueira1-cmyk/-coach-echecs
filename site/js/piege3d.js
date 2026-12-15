@@ -1,9 +1,9 @@
 // Moments en 3D (14 déc.) : le piège (ou la punition) d'une leçon rejoué sur un échiquier en verre, comme celui
-// de l'utilisatrice (cases dépolies et transparentes sur tissu sombre ; pièces sculptées « A Beautiful Game »,
+// de l'utilisateur (cases dépolies et transparentes sur tissu sombre ; pièces sculptées « A Beautiful Game »,
 // MaterialX Project / ASWF, Ed Mackey, CC BY 4.0, en verre blanc plein et verre fumé : data/pieces-3d.json).
 // - three.js et les pièces ne sont chargés qu'à la première utilisation (exclus du pré-cache, puis gardés par sw.js).
 // - Aucune image n'est dessinée quand rien ne bouge (batterie) ; glisser = tourner (à l'arrêt).
-// - Lecteur (retour de l'utilisatrice) : lecture / pause, coup précédent / suivant (la pièce revient vraiment en
+// - Lecteur (retour de l'utilisateur) : lecture / pause, coup précédent / suivant (la pièce revient vraiment en
 //   arrière), début / fin, bande des coups qui défile (fautif en rouge, suite en vert) ; le texte change à chaque coup.
 // - Repli : sans WebGL, ou si le réglage « Moments en 3D » est coupé, le bouton n'apparaît pas (disponible3D).
 // - Les coups viennent de la fiche (vérifiée par Stockfish) et sont rejoués par chess.js ; rien n'est inventé.

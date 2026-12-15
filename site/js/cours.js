@@ -6,7 +6,7 @@
 // Leçons ludiques (2026-12) : à chacun de MES coups de la fiche, « À ton avis, quel coup ici ? » avant
 // l'explication (3 choix ou l'échiquier ; 2 erreurs → le coup est montré) ; étoiles en fin de ligne
 // (trouvés du premier coup, progress.etoiles) ; une idée par écran, le reste dans « En savoir plus ».
-// « Regarder, puis rejouer » (2026-12-03, demande de l'utilisatrice) : un joueur ne connaît pas encore
+// « Regarder, puis rejouer » (2026-12-03, demande de l'utilisateur) : un joueur ne connaît pas encore
 // l'ouverture ; à la PREMIÈRE leçon d'une fiche, la ligne est d'abord montrée coup par coup avec ses
 // explications (aucune devinette), puis « À toi de rejouer la ligne » : les devinettes et les étoiles.
 // Leçon déjà suivie : directement les devinettes.
@@ -256,7 +256,7 @@ export class LessonView {
 
   // ---------- Séquence jouable (piège ou punition) ----------
   // Tu joues les coups de TON camp (couleur du répertoire) ; ceux de l'adversaire se jouent tout seuls après une
-  // courte pause (retour de l'utilisatrice, 2026-12-04 : jouer les deux camps était trop compliqué).
+  // courte pause (retour de l'utilisateur, 2026-12-04 : jouer les deux camps était trop compliqué).
   // Seul le coup suivant de la séquence est accepté ; « Indice » montre la pièce à jouer.
 
   startDrill(kind) {
@@ -421,7 +421,7 @@ export class LessonView {
     this.render();
     this.voirPlateau();
   }
-  // Un bouton plus bas a changé l'échiquier : on le ramène en haut de l'écran (retour de l'utilisatrice, 13 déc.).
+  // Un bouton plus bas a changé l'échiquier : on le ramène en haut de l'écran (retour de l'utilisateur, 13 déc.).
   voirPlateau() {
     const b = this.el.querySelector('[data-board]');
     if (!b || b.getBoundingClientRect().top >= 0 && b.getBoundingClientRect().top < 120) return;
