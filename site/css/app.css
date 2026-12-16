@@ -2510,3 +2510,24 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 .ls-fin-apprendre { margin: 14px 0 6px; display: grid; gap: 10px; }
 .ls-choix:has(.ls-accueil) { display: block; }
 .ls-intro .board-wrap { max-width: min(54vw, 280px); margin-inline: auto; }
+
+/* Essai Pro de 7 jours (maquette https://claude.ai/artifact/7vVdK6k9hBg2ZGphg7M7he) */
+.essai-btn { display: block; width: 100%; text-align: center; }
+.essai-btn small { display: block; font-weight: 500; font-size: .8rem; opacity: .8; margin-top: 2px; }
+.pro-essai:empty { display: none; }
+.pro-essai { width: 100%; }
+.essai-msg { margin: .4rem 0 0; }
+.m-essai { display: inline-flex; align-items: center; gap: .35rem; background: var(--sage, #E3EADF); color: var(--accent); border-radius: 999px; padding: .3rem .8rem; font-size: .85rem; font-weight: 700; text-decoration: none; margin-bottom: .7rem; }
+.m-essai-fin { background: var(--surface, #fff); border-radius: 4px 16px 16px 4px; border-left: 3px solid var(--accent); padding: .7rem .8rem; margin-bottom: .9rem; }
+.m-essai-fin .btn-like { margin-top: .5rem; }
+dialog.dlg-essai { max-width: min(420px, 92vw); border: 0; border-radius: 22px; padding: 0; background: var(--bg, #F5F1E8); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.essai-corps { padding: 1.3rem 1.2rem 1.2rem; display: grid; gap: .7rem; }
+.essai-corps h2 { font-family: var(--font-titre, Fraunces, Georgia, serif); margin: 0; font-size: 1.5rem; line-height: 1.1; }
+.essai-sur { margin: 0; font-size: .85rem; font-weight: 700; color: var(--muted, #5E6B63); }
+.essai-corps button small { display: block; font-weight: 500; font-size: .8rem; opacity: .8; }
+.essai-chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.essai-chiffres div { background: var(--surface, #fff); border-radius: 12px; padding: .6rem .3rem; text-align: center; }
+.essai-chiffres b { display: block; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 1.5rem; color: var(--accent); }
+.essai-chiffres span { font-size: .75rem; color: var(--muted, #5E6B63); line-height: 1.2; display: block; }
+.essai-btn { font-size: 1.08rem; padding: .85rem 1rem; color: var(--on-accent, #F5F1E8); }
+.bq-essai { margin: 0 0 1rem; }

@@ -234,3 +234,49 @@ test('Réflexes anti-trash : 3 séries par jour, chacune différente (toutes mes
     expect(neufs).toBe(Math.min(series[i].length, Math.max(0, pool - avant.size)));
   }
 });
+
+test('essai Pro de 7 jours : bouton dans la boutique, pastille sur l’Accueil, bilan une seule fois à la fin', async ({ page }) => {
+  await setup(page);
+  await page.addInitScript(() => { if (!localStorage.getItem('coach-echecs:mon-repertoire')) localStorage.setItem('coach-echecs:mon-repertoire', JSON.stringify({ ids: ['londres'] })); });
+  await page.route('**/config.json', async (r) => { const res = await r.fetch(); r.fulfill({ response: res, json: { ...(await res.json()), apiUrl: 'https://api.essai.test' } }); });
+  let appels = 0;
+  await page.route('https://api.essai.test/v1/licence/essai', (r) => {
+    appels++;
+    const debut = Date.now();
+    r.fulfill({ json: { essai: true, debut, fin: debut + 7 * 86400000, jeton: 'jeton.essai', expire: new Date(debut + 7 * 86400000).toISOString() } });
+  });
+  await page.goto('./#/boutique');
+  const bq = page.locator('#page-boutique');
+  await expect(bq.locator('[data-essai]')).toContainText('Essayer 7 jours gratuits');
+  await expect(bq.locator('[data-essai]')).toContainText('Sans carte bancaire');
+  await bq.locator('[data-essai]').click();
+  const d = page.locator('dialog.dlg-essai');
+  await expect(d).toContainText('Ton essai Pro commence');
+  expect(appels).toBe(1);
+  await d.locator('[data-essai-go]').click();
+  await expect(page).toHaveURL(/#\/repertoire/);
+  // Pendant l'essai : Pro actif, pastille sur l'Accueil, l'achat reste proposé dans la boutique.
+  await page.goto('./#/maison');
+  await expect(page.locator('[data-m-essai]')).toContainText('Pro · essai, encore 7 jours');
+  await page.goto('./#/boutique');
+  await expect(bq.locator('[data-bq-essai]')).toContainText('encore 7 jours');
+  await expect(bq.locator('[data-essai]')).toHaveCount(0);
+  // Fin de l'essai (horloge avancée en reculant les dates) : bilan une seule fois, retour au gratuit.
+  await page.evaluate(() => {
+    const avant = Date.now() - 8 * 86400000;
+    const l = JSON.parse(localStorage.getItem('coach-echecs:licence'));
+    localStorage.setItem('coach-echecs:licence', JSON.stringify({ ...l, expire: new Date(avant + 7 * 86400000).toISOString() }));
+    const e = JSON.parse(localStorage.getItem('coach-echecs:essai-v1'));
+    localStorage.setItem('coach-echecs:essai-v1', JSON.stringify({ ...e, debut: avant, fin: avant + 7 * 86400000 }));
+  });
+  await page.goto('./#/maison');
+  await expect(d).toContainText('Ton essai Pro est terminé');
+  await expect(d.locator('[data-essai-bilan]')).toBeHidden(); // rien fait pendant l'essai : pas de « 0 »
+  await expect(d).toContainText('Pro t’attend quand tu veux');
+  await d.locator('[data-essai-fermer]').click();
+  await expect(d).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('coach-echecs:licence'))).toBeNull();
+  await page.goto('./#/boutique');
+  await expect(bq.locator('[data-essai]')).toHaveCount(0); // un seul essai par appareil
+  await expect(page.locator('dialog.dlg-essai')).toHaveCount(0); // bilan montré une seule fois
+});

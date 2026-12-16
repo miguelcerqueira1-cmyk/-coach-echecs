@@ -87,6 +87,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   1) ✔ premier lancement court (fait, voir ci-dessous) ; 2) ✔ petit prof « Miguel » (fait, voir ci-dessous) ; 3) ✔ plan du jour visuel (fait, voir ci-dessous) ; 4) essai Pro 7 jours (REPORTÉ : d'abord finir la mise en vente et avoir du trafic) ; 5) ✔ ton positif sur les erreurs
   (`js/ton-core.js` : phrases variées FR/EN, indice VRAI de la pièce / prise / échec / roque via chess.js, séries 3-5-10 ;
   leçon simple et problèmes).
+- **Essai Pro de 7 jours (16 déc., maquette https://claude.ai/artifact/7vVdK6k9hBg2ZGphg7M7he)** — priorité « envie de Pro ».
+  Worker : POST /v1/licence/essai { appareil } → jeton { h: 'essai', a, e: fin } (1 essai par appareil, 3 par IP / 30 j ;
+  redemandé = même essai). Site : `essai-core.js` (état, bilan pur), `essai.js` (bouton « Essayer 7 jours gratuits » en haut
+  de la boutique et dans la fenêtre Pro, pastille + rappel de Miguel les 2 derniers jours sur l'Accueil, fin : licence
+  d'essai et copie Pro retirées, bilan une seule fois : variantes Pro apprises, problèmes réussis, erreurs corrigées).
+  Clé `essai-v1` (propre à l'appareil). Suite prévue : aperçus des variantes Pro plus parlants, vidéos en série.
 - **Vidéos TikTok 3D (16 déc.)** — choix : textes à l'écran sans voix (musique ajoutée dans TikTok), échiquier en verre 3D,
   3 pièges (Caro-Kann mat étouffé, Blackburne-Shilling, Englund), FR + EN. `scripts/videos-3d.mjs` : filme `js/piege3d.js`
   image par image (horloge simulée Playwright + capture CDP ; ≈ 10 min par vidéo de 15-20 s), accroche → coups → « Erreur ! »

@@ -14,7 +14,8 @@ import FINALES_DATA from '../data/finales.js';
 import { LEGAL } from '../data/legal.js';
 import { choisis } from './mon-repertoire.js';
 import { langue } from './i18n.js';
-import { lireLicence, ressembleCle, activerCle, activerAchat, activerAdmin, oublierLicence, actionAdmin } from './licence.js';
+import { boutonEssaiHtml } from './essai.js';
+import { essaiEnCours, lireLicence, ressembleCle, activerCle, activerAchat, activerAdmin, oublierLicence, actionAdmin } from './licence.js';
 import { chargerRepertoire, fichesApercu, problemePro } from './repertoire-data.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
@@ -177,6 +178,8 @@ export function openPaywall({ reason = '', message = '', paymentUrl = PAYMENT_UR
   dlg.querySelector('[data-pro-compare]').innerHTML = comparatifHtml();
   dlg.querySelector('[data-pro-list]').innerHTML = PRO_FEATURES.map(([i, t, d]) => `<li><span class="pro-ico" aria-hidden="true">${i}</span><span><strong>${esc(t)}</strong><br><span class="muted small">${esc(d)}</span></span></li>`).join('');
   dlg.querySelector('[data-pro-comparatif]').open = boutique;
+  const essai = dlg.querySelector('[data-pro-essai]');
+  if (essai) essai.innerHTML = boutonEssaiHtml();
   const buy = dlg.querySelector('[data-pro-buy]');
   const soon = dlg.querySelector('[data-pro-soon]');
   buy.hidden = !paymentUrl;
@@ -197,9 +200,11 @@ export function openPaywall({ reason = '', message = '', paymentUrl = PAYMENT_UR
 // Le lien de paiement vient de config.json (variable PAYMENT_URL du dépôt) ; vide = « ouvre bientôt ».
 export function afficherBoutique(el) {
   if (!el) return;
-  const pro = isPro();
+  const essai = essaiEnCours();
+  const pro = isPro() && !essai; // pendant l'essai : on garde l'offre d'achat
   const url = PAYMENT_URL;
   const mail = lienPrevenir();
+  const jours = essai ? Math.max(1, Math.ceil((Date.parse(lireLicence().expire) - Date.now()) / 86400000)) : 0;
   el.innerHTML = `
     <section class="bq-haut">
       <p class="bq-sur">${L('Boutique', 'Shop')}</p>
@@ -208,7 +213,9 @@ export function afficherBoutique(el) {
     </section>
     <div class="bq-feuille">
       ${pro ? `<p class="bq-actif ok-text" data-bq-actif>✔ ${L('BlitzRefute Pro est actif sur cet appareil.', 'BlitzRefute Pro is active on this device.')}</p>${autreAppareilHtml()}` : ''}
+      ${pro || essai ? '' : boutonEssaiHtml('primary pro-cta bq-essai')}
       <div class="bq-corps">${corpsHtml()}</div>
+      ${essai ? `<p class="bq-actif ok-text" data-bq-essai>✔ ${L(`Essai Pro en cours : encore ${jours} ${jours > 1 ? 'jours' : 'jour'}.`, `Pro trial in progress: ${jours} ${jours > 1 ? 'days' : 'day'} left.`)}</p>` : ''}
       ${pro ? '' : `<div class="bq-actions">
         ${url ? `<a class="btn-like primary pro-cta" data-bq-acheter href="${esc(url)}" target="_blank" rel="noopener">${L('Passer Pro — 29 €', 'Go Pro — €29')}</a>`
           : `<p class="small" data-bq-bientot>${L('Le paiement en ligne ouvre bientôt.', 'Online payment opens soon.')}</p>${mail ? `<a class="btn-like" href="${esc(mail)}">${L('🔔 Préviens-moi à l’ouverture', '🔔 Let me know when it opens')}</a>` : ''}`}

@@ -8,6 +8,7 @@ import { DecouvrirPage } from './decouvrir.js';
 import { ChoixPage } from './choix.js';
 import './pwa.js'; // service worker, bandeau de mise à jour
 import { demarrer as demarrerRappels } from './rappels.js';
+import { initEssai } from './essai.js';
 import { DefiPage } from './defi.js';
 import { demarrer as demarrerInstallation, sauvegarder, copierDonnees } from './installation.js';
 import { demarrerSync, recupererDemenagement } from './sync.js';
@@ -217,6 +218,7 @@ async function init() {
   refreshCoachPill();
   renderAll();
   croixFenetres(); // ✕ en haut à droite de chaque fenêtre
+  initEssai(); // essai Pro de 7 jours : fin d'essai et bilan
   demarrerRappels(); // rappel d'entraînement quotidien (bandeau à l'heure choisie, appli ouverte)
   initRouter({
     onShow: (page) => {

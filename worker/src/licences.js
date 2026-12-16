@@ -13,6 +13,9 @@
 //   remplacement), retrouver les clés d'un e-mail, code d'activation, libérer les appareils, révoquer.
 // - Contenu Pro : GET /v1/pro-content avec « Authorization: Licence <jeton> » → fiches Pro complètes
 //   (pro-content.json, GÉNÉRÉ au déploiement par scripts/pro-content.mjs, jamais versionné).
+// - Essai gratuit : POST /v1/licence/essai { appareil } → 7 jours de Pro, UNE fois par identifiant d'appareil et au plus
+//   ESSAIS_IP essais par adresse IP sur 30 jours (vider le téléphone donne un nouvel identifiant : la limite par IP freine). Jeton { h: 'essai', a, e: fin de l'essai } : il n'est valable
+//   que si l'essai de cet appareil existe et n'est pas fini.
 // Jeton : { h (empreinte de la clé), a (appareil), e (expiration, 30 jours) } signé HMAC-SHA256 avec
 // un secret aléatoire créé et gardé par le Durable Object (aucun secret à configurer). La clé
 // elle-même n'est jamais dans le jeton ; une clé révoquée invalide aussitôt ses jetons.
@@ -25,6 +28,9 @@ const DUREE_CODE = 7 * 86400000;
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const ESSAIS_PAR_HEURE = 20;
 const STRIPE_API = 'https://api.stripe.com';
+export const DUREE_ESSAI = 7 * 86400000;
+const ESSAIS_IP = 3;
+const FENETRE_IP = 30 * 86400000;
 
 const te = new TextEncoder();
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -132,6 +138,24 @@ export class LicenceStore extends DurableObject {
     return [...m.keys()].map((k) => k.split(':').pop());
   }
 
+  // Essai de 7 jours : { debut, fin } (déjà ouvert : le même, même fini) ; null si l'adresse IP en a trop ouvert.
+  async ouvrirEssai(appareil, ip, max = ESSAIS_IP, now = Date.now()) {
+    const k = `essai:${appareil}`;
+    const deja = await this.ctx.storage.get(k);
+    if (deja) return deja;
+    const kip = `essai-ip:${ip}`;
+    const recents = ((await this.ctx.storage.get(kip)) || []).filter((t) => t > now - FENETRE_IP);
+    if (recents.length >= max) return null;
+    const e = { debut: now, fin: now + DUREE_ESSAI };
+    await this.ctx.storage.put({ [k]: e, [kip]: [...recents, now] });
+    return e;
+  }
+
+  async essaiValide(appareil, now = Date.now()) {
+    const e = await this.ctx.storage.get(`essai:${appareil}`);
+    return !!e && e.fin > now;
+  }
+
   async cleAdmin() { return this.ctx.storage.get('admin'); }
   async definirCleAdmin(cle) { await this.ctx.storage.put('admin', cle); }
 }
@@ -152,6 +176,7 @@ async function verifierJeton(store, jeton) {
   let d;
   try { d = JSON.parse(deb64u(corps)); } catch { return null; }
   if (!d?.h || !(d.e > Date.now())) return null;
+  if (d.h === 'essai') return (await store.essaiValide(d.a)) ? d : null;
   return (await store.valideParEmpreinte(d.h)) ? d : null;
 }
 
@@ -199,6 +224,13 @@ export async function licenceRoute(request, env, url, headers, json) {
   if (!body) return json({ error: 'Requête invalide' }, 400, headers);
   if (!appareilValide(body.appareil)) return json({ error: 'Appareil invalide' }, 400, headers);
   if (!(await store.essai(ip, Number(env.LICENCE_ESSAIS_PAR_HEURE || ESSAIS_PAR_HEURE)))) return json({ error: 'Trop d’essais. Réessaie dans une heure.' }, 429, headers);
+
+  if (url.pathname === '/v1/licence/essai') {
+    const e = await store.ouvrirEssai(body.appareil, ip, Number(env.ESSAIS_IP || ESSAIS_IP));
+    if (!e) return json({ error: 'Trop d’essais gratuits depuis cette connexion. Tu peux passer Pro quand tu veux.' }, 429, headers);
+    if (e.fin <= Date.now()) return json({ error: 'Ton essai gratuit est déjà terminé sur cet appareil.', fini: true, debut: e.debut, fin: e.fin }, 403, headers);
+    return json({ essai: true, debut: e.debut, fin: e.fin, jeton: await signer(store, { h: 'essai', a: body.appareil, e: e.fin }), expire: new Date(e.fin).toISOString() }, 200, headers);
+  }
 
   if (url.pathname === '/v1/licence/achat') {
     if (!env.STRIPE_SECRET_KEY) return json({ error: 'Le paiement en ligne n’est pas encore ouvert.' }, 503, headers);

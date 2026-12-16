@@ -266,3 +266,23 @@ test('verrou Pro : clé sur 3 appareils au plus, saisie tolérante, clé inconnu
   assert.equal(act.cle, cadeau.cle);
   assert.equal((await post('/v1/licence/activer', { cle: code, appareil: 'appareil-ami-07' })).status, 404);
 });
+
+test('essai gratuit : 7 jours de Pro, une fois par appareil, 3 par connexion, jeton accepté pour le contenu Pro', async () => {
+  let r = await post('/v1/licence/essai', { appareil: 'essai-tel-0001' });
+  assert.equal(r.status, 200);
+  const a = await r.json();
+  assert.equal(a.essai, true);
+  assert.ok(Math.abs(a.fin - a.debut - 7 * 86400000) < 1000);
+  assert.equal((await contenuPro(a.jeton)).status, 200);
+  // Redemandé par le même appareil : le même essai (pas 7 jours de plus).
+  const b = await (await post('/v1/licence/essai', { appareil: 'essai-tel-0001' })).json();
+  assert.equal(b.fin, a.fin);
+  assert.equal((await post('/v1/licence/essai', { appareil: 'essai-tel-0002' })).status, 200);
+  assert.equal((await post('/v1/licence/essai', { appareil: 'essai-tel-0003' })).status, 200);
+  r = await post('/v1/licence/essai', { appareil: 'essai-tel-0004' });
+  assert.equal(r.status, 429);
+  // Jeton d'essai réécrit pour un autre appareil : signature cassée, refusé.
+  const [corps, sig] = a.jeton.split('.');
+  const faux = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(corps, 'base64url').toString()), a: 'essai-tel-9999' })).toString('base64url');
+  assert.equal((await contenuPro(`${faux}.${sig}`)).status, 401);
+});

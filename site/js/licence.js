@@ -3,6 +3,8 @@
 // - coach-echecs:appareil identifiant aléatoire de l'appareil (3 appareils par clé), propre à l'appareil.
 // Le jeton (30 jours) sert à recevoir les fiches Pro (GET /v1/pro-content) ; il est renouvelé tout seul
 // avec la clé quand il approche de sa fin.
+import { CLE_ESSAI } from './essai-core.js';
+
 export const CLE_LICENCE = 'coach-echecs:licence';
 export const CLE_APPAREIL = 'coach-echecs:appareil';
 const RENOUVELER_AVANT = 7 * 86400000;
@@ -17,8 +19,38 @@ export async function licenceApi() {
   return apiUrl;
 }
 
+// Licence achetée { cle, jeton, expire } ou essai { essai: true, jeton, expire } (essai fini : null).
 export function lireLicence() {
-  try { const l = JSON.parse(localStorage.getItem(CLE_LICENCE) || 'null'); return l?.cle ? l : null; } catch { return null; }
+  try {
+    const l = JSON.parse(localStorage.getItem(CLE_LICENCE) || 'null');
+    if (l?.cle) return l;
+    return l?.essai && Date.parse(l.expire) > Date.now() ? l : null;
+  } catch { return null; }
+}
+export const essaiEnCours = () => !!lireLicence()?.essai;
+
+// Essai de 7 jours demandé au serveur. → { ok, message, fini? }.
+export async function demarrerEssai(depart = {}) {
+  const r = await appeler('/v1/licence/essai', {});
+  if (r.erreur) {
+    if (r.d?.fini) { try { localStorage.setItem(CLE_ESSAI, JSON.stringify({ debut: r.d.debut, fin: r.d.fin, depart, bilanVu: true })); } catch { /* rien */ } }
+    return { ok: false, message: r.erreur, fini: !!r.d?.fini };
+  }
+  let e = null;
+  try { e = JSON.parse(localStorage.getItem(CLE_ESSAI) || 'null'); } catch { /* rien */ }
+  try { localStorage.setItem(CLE_ESSAI, JSON.stringify({ debut: r.d.debut, fin: r.d.fin, depart: e?.debut === r.d.debut ? e.depart : depart })); } catch { /* rien */ }
+  ecrire({ essai: true, jeton: r.d.jeton, expire: r.d.expire });
+  return { ok: true };
+}
+
+// Essai terminé : la licence d'essai et la copie du contenu Pro sont retirées (les progrès restent). true si c'était fini.
+export async function finirEssaiSiBesoin() {
+  let l = null;
+  try { l = JSON.parse(localStorage.getItem(CLE_LICENCE) || 'null'); } catch { return false; }
+  if (!l?.essai || Date.parse(l.expire) > Date.now()) return false;
+  try { await globalThis.caches?.delete('coach-echecs-pro'); } catch { /* pas de Cache API */ }
+  ecrire(null);
+  return true;
 }
 
 function ecrire(l) {
@@ -86,6 +118,7 @@ export function oublierLicence() { ecrire(null); }
 export async function jetonValide() {
   const l = lireLicence();
   if (!l) return null;
+  if (l.essai) return l.jeton; // essai : pas de renouvellement (lireLicence l'écarte une fois fini)
   const reste = Date.parse(l.expire || 0) - Date.now();
   if (l.jeton && reste > RENOUVELER_AVANT) return l.jeton;
   const r = await appeler('/v1/licence/activer', { cle: l.cle });
