@@ -118,15 +118,15 @@ window.habiller = (D, etape, phase, f) => {
   $('haut').style.opacity = avant ? 1 : 0;
   $('titre').textContent = titre; $('sous').textContent = sous;
   const i = etape - 1;
-  $('coup').style.opacity = phase === 'fin' ? 0 : 1;
+  $('coup').style.opacity = phase === 'fin' || avant ? 0 : 1; // pendant l'accroche, l'ouverture défile sans étiquette
   $('coup').innerHTML = etape ? '<span class="pill ' + (i === marked ? 'err' : i > marked ? 'ok' : '') + '">' + esc(labels[i]) + (i === marked ? ' ??' : '') + '</span>' : '';
   let gros = '', petit = '', cls = '';
-  if (etape === marked + 1) { gros = ${JSON.stringify(lang === 'en' ? 'Mistake!' : 'Erreur !')}; petit = question; cls = 'err'; }
+  if (etape > marked && etape < n) { gros = ${JSON.stringify(lang === 'en' ? 'Mistake!' : 'Erreur !')}; petit = question; cls = 'err'; }
   else if (etape === n) { gros = ${JSON.stringify(lang === 'en' ? 'Checkmate!' : 'Échec et mat !')}; petit = mat; cls = 'ok'; }
   $('gros').textContent = gros; $('gros').className = cls; $('petit').textContent = petit;
   $('rtxt').textContent = retenir;
-  $('retenir').style.opacity = phase === 'retenir' ? Math.min(1, f * 4) : phase === 'fin' ? 1 : 0;
-  $('fin').style.opacity = phase === 'fin' ? Math.min(1, f * 4) : 0;
+  $('retenir').style.opacity = phase === 'retenir' ? Math.min(1, f * 4) : phase === 'fin' ? Math.max(0, 1 - f * 8) : 0;
+  $('fin').style.opacity = phase === 'fin' ? Math.min(1, f * 8) : 0;
 };
 </script></body></html>`;
 
@@ -149,7 +149,7 @@ async function rendre(navigateur, v, fiche, lang, sortie) {
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', fichier], { stdio: ['pipe', 'inherit', 'inherit'] });
   const n = D.san.length;
   const pas = 1000 / FPS;
-  let phase = 'jeu', tPhase = 0, images = 0;
+  let phase = 'jeu', tPhase = 0, images = 0, gele = false;
   const DUREES = { mat: 2.6, retenir: 3.2, fin: 3.2 };
   for (;;) {
     const etape = await p.evaluate(() => window.etape());
@@ -162,6 +162,7 @@ async function rendre(navigateur, v, fiche, lang, sortie) {
     const img = Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 92 })).data, 'base64');
     if (!ff.stdin.write(img)) await new Promise((r) => ff.stdin.once('drain', r));
     images++;
+    if (etape === D.marked + 1 && !gele) { gele = true; for (let k = 0; k < FPS * 1.5; k++) { if (!ff.stdin.write(img)) await new Promise((r) => ff.stdin.once('drain', r)); images++; } }
     await p.clock.runFor(pas);
     if (phase !== 'jeu') tPhase += 1 / FPS;
     if (images > FPS * 90) throw new Error(`${v.id} : film trop long`);
