@@ -13,14 +13,20 @@ import { sons } from './sons.js';
 import { langue } from './i18n.js';
 import { profHtml, profExpression } from './prof.js';
 import { phrase, indiceCoup, messageSerie } from './ton-core.js';
+import { loadProgress } from './progress.js';
 
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PAUSE = 900; // ms avant la réponse de l'adversaire
 
+// Les 2 étapes d'une nouvelle leçon : 1. Apprendre (leçon expliquée) puis 2. Jouer. Aussi à la fin de la leçon expliquée.
+export function etapesHtml(apprisFait) {
+  return `<div class="ls-etapes" data-ls-etapes><div class="${apprisFait ? 'fait' : 'on'}"><b>${apprisFait ? '✓ ' : ''}${L('1. Apprendre', '1. Learn')}</b>${apprisFait ? L('fait', 'done') : L('la ligne expliquée', 'the line explained')}</div><div class="${apprisFait ? 'on' : ''}"><b>${L('2. Jouer', '2. Play')}</b>${L('à toi les coups', 'your moves')}</div></div>`;
+}
+
 export class LeconSimple {
   // numero : rang de la leçon dans l'ouverture (affiché « Leçon 2 »), ou null.
-  constructor({ el, data, entry, numero = null, onFini, onClose, onDetail = null, pause = PAUSE }) {
+  constructor({ el, data, entry, numero = null, onFini, onClose, onDetail = null, pause = PAUSE, direct = false }) {
     this.el = el;
     this.e = entry;
     this.color = data.repertoires[entry.rep].couleur;
@@ -38,7 +44,12 @@ export class LeconSimple {
     Promise.race([chargerPourquoi(entry.rep), new Promise((r) => setTimeout(r, 1500))]).then((t) => {
       if (!this.alive) return;
       if (t) this.pq = t;
-      this.demarrer();
+      // Leçon jamais faite (maquette validée https://claude.ai/artifact/BFmiP77yQ6UEkTcVqH8iYV) : d'abord apprendre
+      // (leçon expliquée), puis jouer ; « Je la connais déjà » lance le jeu. direct = on revient de la leçon expliquée.
+      let faite = false;
+      try { faite = !!loadProgress().cours?.[entry.id]; } catch { /* progression illisible */ }
+      if (!direct && this.onDetail && !faite) this.accueil();
+      else this.demarrer();
     });
   }
 
@@ -80,6 +91,25 @@ export class LeconSimple {
   fermer(fn) {
     this.alive = false;
     fn?.();
+  }
+
+  accueil() {
+    this.board.setPosition(new Chess(), {});
+    this.board.setArrows([]);
+    const msg = this.$('[data-msg]');
+    msg.className = 'ls-msg';
+    msg.textContent = L('Nouvelle ouverture pour toi ! D’abord je te la montre, ensuite tu la joues.', 'A new opening for you! First I show it to you, then you play it.');
+    profExpression(this.el, 'content');
+    this.$('[data-ls-detail]').hidden = true;
+    this.$('[data-compte]').textContent = '';
+    this.$('.lecon-simple').classList.add('ls-intro'); // échiquier plus petit : les 2 boutons tiennent sur l'écran
+    this.$('[data-choix]').innerHTML = `<div class="ls-accueil" data-ls-accueil>
+        ${etapesHtml(false)}
+        <button type="button" class="primary ls-go" data-ls-apprendre>${L('Apprendre la leçon', 'Learn the lesson')}<small>${L('environ 3 minutes', 'about 3 minutes')}</small></button>
+        <button type="button" class="ls-second" data-ls-jouer>${L('Je la connais déjà : je joue', 'I already know it: let me play')}</button>
+      </div>`;
+    this.$('[data-ls-apprendre]').addEventListener('click', () => this.fermer(() => this.onDetail(this.e.id)));
+    this.$('[data-ls-jouer]').addEventListener('click', () => { this.$('[data-choix]').innerHTML = ''; this.$('[data-ls-detail]').hidden = false; this.$('.lecon-simple').classList.remove('ls-intro'); this.demarrer(); });
   }
 
   demarrer() {

@@ -23,6 +23,8 @@ import { loadProgress, saveProgress, etoilesPour, recordEtoiles } from './progre
 import { sons } from './sons.js';
 import { raisonErreur } from './drills-core.js';
 import { langue, pl } from './i18n.js';
+import { etapesHtml } from './lecon-simple.js';
+import { profHtml } from './prof.js';
 
 // Phrases en français ou en anglais selon la langue de l'interface.
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -247,7 +249,8 @@ export class LessonView {
     panel.innerHTML = `<h2>${L('À retenir', 'Key points')}</h2>
       ${claims}
       ${claims ? `<details class="en-savoir-plus lesson-plus" data-lesson-plus ${this.plusOuvert ? 'open' : ''}><summary>${L('En savoir plus : cases clés, échanges, vidéos', 'Learn more: key squares, exchanges, videos')}</summary>${plus}</details>` : plus}
-      <div class="actions"><button type="button" class="primary" data-next>${this.onRejouer ? L('Rejouer la leçon ▶', 'Replay the lesson ▶') : L('À toi de jouer la ligne →', 'Your turn to play the line →')}</button></div>`;
+      ${this.onRejouer ? `<div class="ls-fin-apprendre" data-fin-apprendre>${profHtml(`<p>${L('Tu as vu toute la ligne et ce qu’il faut retenir. Maintenant, à toi de la jouer !', 'You’ve seen the whole line and what to remember. Now it’s your turn to play it!')}</p>`)}${etapesHtml(true)}</div>` : ''}
+      <div class="actions"><button type="button" class="primary${this.onRejouer ? ' ls-go' : ''}" data-next>${this.onRejouer ? `${L('Maintenant, joue-la ▶', 'Now play it ▶')}<small>${L('à chaque coup, choisis parmi 3', 'at each move, pick from 3')}</small>` : L('À toi de jouer la ligne →', 'Your turn to play the line →')}</button></div>`;
     panel.querySelector('[data-lesson-plus]')?.addEventListener('toggle', (ev) => { this.plusOuvert = ev.currentTarget.open; });
     panel.querySelector('[data-next]').addEventListener('click', () => { if (this.onRejouer) { this.alive = false; clearInterval(this.timer); this.onRejouer(this.e.id); } else this.go(3); });
     panel.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => { this.drill = null; this.el.querySelector('[data-under]').innerHTML = ''; this.showClaim(e[b.dataset.show]); this.voirPlateau(); }));

@@ -2494,3 +2494,16 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 .choix-pseudo input { font: 600 16px var(--font-mono, monospace); padding: 10px 12px; border-radius: 10px; }
 .choix-pseudo-statut { margin: 6px 0 0; min-height: 1.2em; color: var(--muted); }
 .choix-pseudo-statut.ok { color: var(--accent); font-weight: 600; }
+/* Nouvelle leçon : 1. Apprendre puis 2. Jouer (maquette BFmiP77yQ6UEkTcVqH8iYV) */
+.ls-accueil { display: grid; gap: 10px; margin-top: 4px; }
+.ls-etapes { display: flex; gap: 8px; margin: 4px 0; }
+.ls-etapes > div { flex: 1; min-width: 0; border-radius: 12px; padding: 8px 10px; background: var(--sauge, #E3EADF); font-size: .82rem; color: var(--muted); }
+.ls-etapes b { display: block; color: var(--text); font-size: .9rem; }
+.ls-etapes > div.on { background: var(--surface, #fff); box-shadow: inset 3px 0 0 var(--accent); }
+.ls-etapes > div.fait b { color: var(--accent); }
+.ls-go { display: block; width: 100%; padding: 13px; font-size: 1rem; text-align: center; }
+.ls-go small { display: block; font-weight: 400; opacity: .85; font-size: .8rem; }
+.ls-second { width: 100%; border: 0; border-radius: 12px; padding: 11px; background: var(--sauge, #E3EADF); color: var(--text); font-weight: 600; }
+.ls-fin-apprendre { margin: 14px 0 6px; display: grid; gap: 10px; }
+.ls-choix:has(.ls-accueil) { display: block; }
+.ls-intro .board-wrap { max-width: min(54vw, 280px); margin-inline: auto; }

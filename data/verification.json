@@ -1,7 +1,7 @@
 {
  "engine": "Stockfish 18 Lite WASM",
  "depth": 18,
- "date": "2026-12-15",
+ "date": "2026-12-16",
  "entries": {
   "gd-orthodoxe": {
    "fp": "3b06e434",
@@ -2401,7 +2401,7 @@
    }
   },
   "lon-classique": {
-   "fp": "2c082aec",
+   "fp": "c0a9c2fc",
    "depth": 18,
    "main": {
     "type": "cp",
@@ -2446,23 +2446,23 @@
     "ok": true,
     "minCp": 150,
     "errorPly": 10,
-    "errorSan": "Qxb7",
+    "errorSan": "Bd3",
     "final": {
      "type": "cp",
-     "value": -586,
+     "value": -434,
      "mated": null
     },
     "afterError": {
      "type": "cp",
-     "value": -580,
-     "best": "Bxb7",
+     "value": -443,
+     "best": "Qxc3+",
      "pv": [
-      "Bxb7",
-      "Nf3",
-      "Nd7",
-      "e4",
-      "Nb6",
-      "a4"
+      "Qxc3+",
+      "Nd2",
+      "c4",
+      "Be2",
+      "e6",
+      "Rb1"
      ]
     },
     "pov": "w"

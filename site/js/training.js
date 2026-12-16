@@ -814,7 +814,7 @@ export class TrainingPage {
   // Leçon : la leçon simple (un seul écran, on joue la ligne tout de suite) ; la leçon détaillée
   // (présentation, à retenir, séquences jouables, vidéos) au clic, ou depuis « Mes parties » (cmpGameId :
   // comparaison avec cette partie).
-  openLesson(id, { cmpGameId = null } = {}) {
+  openLesson(id, { cmpGameId = null, direct = false } = {}) {
     const entry = this.data.entries.find((e) => e.id === id);
     if (!entry) return;
     if (!canOpenFiche(id)) { openPaywall({ reason: L(`La leçon « ${entry.nom} »`, `The lesson “${entry.nom}”`) }); return; }
@@ -828,6 +828,7 @@ export class TrainingPage {
       el: this.el, data: this.data, entry, numero: rang >= 0 ? rang + 1 : null,
       onClose: () => { this.lesson = null; this.renderSetup(); },
       onDetail: (fid) => this.openLessonDetail(fid),
+      direct,
       onFini: ({ bons, total }) => this.finLecon(entry, { bons, total }),
     });
   }
@@ -844,7 +845,7 @@ export class TrainingPage {
       el: this.el, data: this.data, entry, complet: false, cmpGameId, // la leçon enseigne la ligne de la fiche
       mesParties: ((this.progress || loadProgress()).parties || []).filter((x) => x.ficheId === entry.id && x.san?.length).sort((a, b) => String(b.date).localeCompare(String(a.date))),
       onClose: () => { this.lesson = null; this.renderSetup(); },
-      onRejouer: (fid) => this.openLesson(fid),
+      onRejouer: (fid) => this.openLesson(fid, { direct: true }),
       onDrillFini,
     });
     // Routine « 1 piège à éviter » : directement la séquence à jouer coup par coup.

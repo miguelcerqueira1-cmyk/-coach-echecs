@@ -12,8 +12,8 @@ export default [
       texte: 'Prendre en b2 est un réflexe gourmand : après 6.Cb5, la menace Cc7+ (fourchette Roi-Tour) et Tb1 qui chasse la Dame donnent une attaque décisive. Contre …Db6, Cc3 (au lieu de Db3 ou Dc1) tend justement ce piège.',
     },
     piege: {
-      ligne: '1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Qb3 c4 6. Qxb7? Bxb7',
-      texte: 'Après …c4, la Dame b3 est attaquée par un pion : prendre en b7 par réflexe la perd simplement (…Fxb7). Il fallait retirer la Dame (Dc2, Dd1).',
+      ligne: '1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. Nf3 Qb6 5. Nc3 Qxb2 6. Bd3? Qxc3+',
+      texte: 'Le revers de la punition : après 5.Cc3 Dxb2, il faut frapper tout de suite (6.Cb5, ou 6.Cxd5). Un coup de développement « normal » comme 6.Fd3 laisse la Dame prendre le Cavalier c3 avec échec : une pièce de perdue.',
     },
     cases: 'e5 (avant-poste du Cavalier), b2 (point faible quand la Dame quitte d1), c7 (case de fourchette)',
     echanger: 'Si les Noirs prennent le Fou g3 avec …Fxg3, reprendre hxg3 : la colonne h s’ouvre pour ta Tour ; échanger un Cavalier noir qui conteste e5',

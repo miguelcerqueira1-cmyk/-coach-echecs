@@ -11,7 +11,7 @@ export default {
     echanger: 'If Black takes the g3 bishop with …Bxg3, recapture hxg3: the h-file opens for your rook; trade a Black knight that contests e5',
     conserver: 'The dark-squared bishop (the “London bishop”), the c3-d4-e3 structure',
     punition: 'Taking on b2 is a greedy reflex: after 6.Nb5, the threat Nc7+ (king-rook fork) and Rb1 chasing the queen give a decisive attack. Against …Qb6, Nc3 (instead of Qb3 or Qc1) sets exactly this trap.',
-    piege: 'After …c4, the b3 queen is attacked by a pawn: taking on b7 by reflex simply loses it (…Bxb7). You had to move the queen away (Qc2, Qd1).',
+    piege: 'The flip side of the punishment: after 5.Nc3 Qxb2 you must strike at once (6.Nb5, or 6.Nxd5). A “normal” developing move like 6.Bd3 lets the queen take the c3 knight with check: a piece lost.',
   },
   'lon-db6': {
     famille: 'Against 1…d5',

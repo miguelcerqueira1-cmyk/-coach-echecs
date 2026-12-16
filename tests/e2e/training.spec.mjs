@@ -256,6 +256,10 @@ test('Leçon simple : on joue la ligne tout de suite (3 choix, l’appli joue l�
   await expect(page.locator('.course-item.next')).toContainText('Variante orthodoxe');
   await page.click('[data-lesson="gd-orthodoxe"]');
   const ls = page.locator('[data-lecon-simple="gd-orthodoxe"]');
+  // Nouvelle leçon (maquette BFmiP77yQ6UEkTcVqH8iYV) : d'abord 1. Apprendre / 2. Jouer, puis on choisit de jouer.
+  await expect(ls.locator('[data-ls-etapes]')).toContainText('1. Apprendre');
+  await expect(ls.locator('[data-ls-apprendre]')).toContainText('Apprendre la leçon');
+  await ls.locator('[data-ls-jouer]').click();
   await expect(ls).toContainText('Leçon 1');
   await expect(ls).toContainText('Ta mission');
   await expect(ls.locator('[data-compte]')).toContainText('Coup 1 / 11');
@@ -302,7 +306,7 @@ test('Leçon détaillée (« En savoir plus ») : nom officiel à chaque étape,
   await page.click('[data-mes-lecons]');
   await page.click('[data-course="gd"]');
   await page.click('[data-lesson="gd-orthodoxe"]');
-  await page.click('[data-lecon-simple] [data-detail]');
+  await page.click('[data-lecon-simple] [data-ls-apprendre]');
   // 1. Présentation (3 étapes seulement : plus de « À toi » à part)
   await expect(page.locator('.lesson-stages [data-stage]')).toHaveCount(3);
   await expect(page.locator('[data-panel]')).toContainText('Nom officiel');
@@ -351,10 +355,12 @@ test('Leçon détaillée (« En savoir plus ») : nom officiel à chaque étape,
   await expect(card).toContainText('coup 19 / 20');
   await card.locator('[data-drill-quit]').click();
   await expect(card).toHaveCount(0);
-  // Dernier bouton : rejouer la leçon (la leçon simple).
-  await expect(page.locator('[data-panel] [data-next]')).toContainText('Rejouer la leçon');
+  // Dernier bouton : « Maintenant, joue-la » (étape 1 cochée) → la leçon simple, qui démarre tout de suite le jeu.
+  await expect(page.locator('[data-panel] [data-fin-apprendre]')).toContainText('✓ 1. Apprendre');
+  await expect(page.locator('[data-panel] [data-next]')).toContainText('Maintenant, joue-la');
   await page.click('[data-panel] [data-next]');
-  await expect(page.locator('[data-lecon-simple="gd-orthodoxe"]')).toBeVisible();
+  await expect(page.locator('[data-lecon-simple="gd-orthodoxe"]')).toContainText('Ta mission');
+  await expect(page.locator('[data-ls-accueil]')).toHaveCount(0);
 });
 
 test('Ligne complète (suite Stockfish jusqu’au 15e coup) et rythme Blitz : trop lent = raté, bilan des temps', async ({ page }) => {
@@ -365,7 +371,7 @@ test('Ligne complète (suite Stockfish jusqu’au 15e coup) et rythme Blitz : tr
   await page.click('[data-mes-lecons]');
   await page.click('[data-course="gd"]');
   await page.click('[data-lesson="gd-orthodoxe"]');
-  await page.click('[data-lecon-simple] [data-detail]');
+  await page.click('[data-lecon-simple] [data-ls-apprendre]');
   await page.click('[data-panel] [data-next]');
   await expect(page.locator('[data-panel] .m').first()).toBeVisible();
   await expect(page.locator('[data-panel] .m.moteur')).toHaveCount(0);
@@ -757,6 +763,7 @@ test('1 clic : état et « Apprendre » depuis le Répertoire, bouton « Continu
   await expect(row.locator('.etat-fiche')).toContainText('Nouvelle');
   await row.locator('[data-entrainer]').click();
   await expect(page).toHaveURL(/#\/entrainement/);
+  await page.click('[data-ls-jouer]'); // nouvelle leçon : « Je la connais déjà : je joue »
   await expect(page.locator('[data-lecon-simple]')).toContainText('Ta mission');
   // Accueil de l'Entraînement : « Continuer » indique et lance la prochaine étape.
   await page.goto('./#/repertoire');
@@ -851,6 +858,7 @@ test('Leçon Caro-Kann (Noirs) : l’adversaire commence tout seul ; « Pourquoi
   await page.click('[data-course="ck"]');
   await page.click('[data-lesson="ck-classique"]');
   const ls = page.locator('[data-lecon-simple="ck-classique"]');
+  await ls.locator('[data-ls-jouer]').click();
   await expect(ls).toContainText('tu as les Noirs');
   // 1.e4 : joué par l'appli, avec sa phrase ; puis 1…c6, mon coup, expliqué.
   await expect(ls.locator('[data-ls-coup="0"]')).toContainText('Il répond', { timeout: 5000 });
@@ -1008,6 +1016,7 @@ test('Échiquier « Verre » (pièces sculptées) et piège rejoué en 3D en fin
   await page.click('[data-mes-lecons]');
   await page.click('[data-course="gd"]');
   await page.click('[data-lesson="gd-orthodoxe"]');
+  await page.click('[data-ls-jouer]'); // nouvelle leçon : « Je la connais déjà : je joue »
   const img = await page.locator('.piece[data-key="wK"]').first().evaluate((p) => getComputedStyle(p).backgroundImage);
   expect(img).toContain('pieces/verre/wK.webp');
   await finirLecon(page);

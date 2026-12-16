@@ -1616,7 +1616,7 @@
    ]
   },
   "lon-classique": {
-   "fp": "2c082aec",
+   "fp": "c0a9c2fc",
    "uci": [
     "g5f6",
     "c5d4",
@@ -15234,5 +15234,5 @@
  "engine": "Stockfish 18 Lite WASM",
  "depth": 16,
  "cible": 30,
- "date": "2026-12-15"
+ "date": "2026-12-16"
 }

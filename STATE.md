@@ -87,6 +87,11 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   1) ✔ premier lancement court (fait, voir ci-dessous) ; 2) ✔ petit prof « Miguel » (fait, voir ci-dessous) ; 3) ✔ plan du jour visuel (fait, voir ci-dessous) ; 4) essai Pro 7 jours (REPORTÉ : d'abord finir la mise en vente et avoir du trafic) ; 5) ✔ ton positif sur les erreurs
   (`js/ton-core.js` : phrases variées FR/EN, indice VRAI de la pièce / prise / échec / roque via chess.js, séries 3-5-10 ;
   leçon simple et problèmes).
+- **Nouvelle leçon : apprendre puis jouer (16 déc., maquette https://claude.ai/artifact/BFmiP77yQ6UEkTcVqH8iYV)** — leçon
+  jamais faite : Miguel « D'abord je te la montre, ensuite tu la joues », étapes « 1. Apprendre / 2. Jouer », gros bouton
+  « Apprendre la leçon » (leçon expliquée), « Je la connais déjà : je joue » ; fin de la leçon expliquée : étape 1 cochée +
+  « Maintenant, joue-la ▶ » (leçon simple en `direct`). Leçon déjà faite : jeu tout de suite. Londres classique : faux
+  piège 6.Dxb7? remplacé par un vrai (5.Cc3 Dxb2 6.Fd3? Dxc3+, −4,3 à prof. 18).
 - **Pseudo au premier lancement (16 déc., maquette https://claude.ai/artifact/WpcjuYUz6BjG6W6AzmH8xX)** — étape
   « 3. Mon compte » après l'objectif (choix.js) : Lichess et / ou Chess.com (plusieurs choix, case de pseudo sous
   chacun) ou « Je n'ai pas de compte » ; pseudo vérifié par l'API publique (« ✓ Compte trouvé : 1342 en blitz »,
