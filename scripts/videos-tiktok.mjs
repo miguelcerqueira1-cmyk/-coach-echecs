@@ -115,11 +115,11 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:radial-
 #v>*{opacity:0}
 .ombre{text-shadow:0 4px 24px rgba(0,0,0,.85),0 2px 4px rgba(0,0,0,.7)}
 #haut{position:absolute;top:170px;left:60px;right:60px;text-align:center}
-#titre{font-family:VFraunces,serif;font-weight:800;font-size:124px;line-height:1.02;letter-spacing:-1.5px}
+#titre{font-family:VFraunces,serif;font-weight:800;font-size:112px;line-height:1.02;letter-spacing:-1.5px}
 #titre.rouge{color:#FF8A8A}
 #sous{font-size:54px;font-weight:600;margin-top:22px;color:#E3EADF}
 #compte{position:absolute;top:620px;left:0;right:0;text-align:center;font-family:VFraunces,serif;font-weight:800;font-size:440px;line-height:1;color:#9BE0B4;text-shadow:0 10px 0 #0F2A1F,0 20px 60px rgba(0,0,0,.8)}
-#coup{position:absolute;top:400px;left:0;right:0;text-align:center}
+#coup{position:absolute;top:400px;transition:none;left:0;right:0;text-align:center}
 .pill{display:inline-block;background:#F5F1E8;color:#1B4332;font-family:VMono;font-weight:700;font-size:76px;padding:20px 48px;border-radius:30px;box-shadow:0 9px 0 #0F2A1F,0 12px 40px rgba(0,0,0,.45)}
 .pill.err{background:#E5484D;color:#fff;box-shadow:0 9px 0 #7A1E21,0 12px 40px rgba(0,0,0,.45)}
 .pill.ok{background:#9BE0B4;color:#0D2A18;box-shadow:0 9px 0 #2D6A4F,0 12px 40px rgba(0,0,0,.45)}
@@ -222,9 +222,10 @@ window.film = async (D) => {
     $('titre').textContent = T.titre; $('titre').className = 'rouge'; $('sous').textContent = T.sous;
     voix(D.voix.debut); fondu($('haut'), 1, 150, 0.25);
     await att(900);
+    $('coup').style.top = '640px';
     P.ralenti(1.3); await coupSuivant(marked, { theta: 0.4, dist: 0.6 }); P.ralenti(1);
     await att(1300);
-    await fondu($('haut'), 0, 200);
+    await fondu($('haut'), 0, 200); $('coup').style.top = '';
     P.ralenti(0.7);
     for (let k = marked + 1; k < n - 1; k++) {
       await coupSuivant(k, { theta: 0.3 + (k % 2) * 0.3, dist: 0.62, camMs: 450 });
@@ -243,11 +244,11 @@ window.film = async (D) => {
     await P.allerA(D.depart);
     P.placer(vue({ theta: 0.3, z: 0.5 }));
     $('titre').textContent = T.titre; $('sous').textContent = T.sous;
-    pill(labels[D.depart - 1]); fondu($('coup'), 1, 150);
+    $('coup').style.top = '640px'; pill(labels[D.depart - 1]); fondu($('coup'), 1, 150);
     voix(D.voix.debut); fondu($('haut'), 1, 150, 0.25);
     P.bouger(vue({ theta: -0.1, z: 0.5, dist: 0.68 }), 3000);
     await att(2600);
-    await fondu($('haut'), 0, 200);
+    await fondu($('haut'), 0, 200); $('coup').style.top = '';
     voix(D.voix.reflexe); $('gros').textContent = ''; $('petit').textContent = T.reflexe; await fondu($('bas'), 1, 150);
     for (let k = D.depart; k <= marked; k++) { await coupSuivant(k, { theta: 0.3 + (k % 2) * 0.3, camMs: 450 }); await att(k === marked ? 900 : 350); }
     $('petit').textContent = T.fourchette;
@@ -259,7 +260,7 @@ window.film = async (D) => {
     await coupSuivant(n - 1, { cam: false });
     P.ralenti(1);
     $('gros').textContent = lang === 'en' ? 'Checkmate!' : 'Échec et mat !'; $('gros').className = 'ok'; $('petit').textContent = T.mat;
-    await att(2000);
+    await att(1600);
     // Retour à la position de départ : le bon coup.
     await Promise.all([fondu($('bas'), 0, 150), fondu($('coup'), 0, 150)]);
     await P.allerA(D.depart);
