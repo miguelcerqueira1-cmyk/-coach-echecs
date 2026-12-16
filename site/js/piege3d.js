@@ -35,7 +35,9 @@ const plyTxt = (i) => `${Math.floor(i / 2) + 1}${i % 2 === 0 ? '.' : '…'}`;
 
 // Rejoue `san` (ligne complète depuis la position de départ). `marked` = indice du coup fautif, `debut` = premiers
 // coups joués vite (déjà vus dans la leçon), `camp` = couleur du joueur (la caméra se place de son côté).
-export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre = '', piege = true, texte = '' }) {
+// pilote (vidéos de scripts/videos-tiktok.mjs seulement) : pas de film automatique ; l'objet reçoit les commandes
+// du plateau (aller à un coup, jouer, caméra, ralenti) et les pièces prises éclatent en morceaux de verre.
+export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre = '', piege = true, texte = '', pilote = null }) {
   const el = document.createElement('div');
   el.className = 'p3d';
   el.setAttribute('role', 'dialog');
@@ -160,7 +162,7 @@ export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre
   const sens = camp === 'b' ? Math.PI : 0;
   const n = san.length;
   // etape = nombre de coups joués ; lecture = film en cours ; accel = une action attend : tout est instantané.
-  let anims = [], idRendu = 0, glisse = false, accel = false, lecture = false, gen = 0, etape = 0, roiTombe = null;
+  let vitesse = 1, anims = [], idRendu = 0, glisse = false, accel = false, lecture = false, gen = 0, etape = 0, roiTombe = null;
   let file = Promise.resolve(), attente = 0, reveilPause = null, tourne = false;
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
   const placer = () => { camera.position.set(cam.cible.x + Math.sin(cam.theta) * Math.sin(cam.phi) * cam.dist, cam.cible.y + Math.cos(cam.phi) * cam.dist, cam.cible.z + Math.cos(cam.theta) * Math.sin(cam.phi) * cam.dist); camera.lookAt(cam.cible); };
@@ -171,7 +173,7 @@ export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre
     placer(); renderer.render(scene, camera);
     if (anims.length || glisse) reveiller();
   }
-  const animer = (duree, pas) => new Promise((fin) => { if (accel || fini) { pas(1); fin(); return; } anims.push({ t0: performance.now(), duree: reduit ? duree * 0.5 : duree, pas, fin }); reveiller(); });
+  const animer = (duree, pas) => new Promise((fin) => { if (accel || fini) { pas(1); fin(); return; } anims.push({ t0: performance.now(), duree: (reduit ? duree * 0.5 : duree) * vitesse, pas, fin }); reveiller(); });
   // Pause du film, interrompue dès qu'on appuie sur un bouton.
   const pause = (ms) => new Promise((r) => {
     if (!lecture || fini) { r(); return; }
@@ -199,7 +201,7 @@ export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre
     const prise = priseSq ? pieces.get(priseSq) : null;
     if (priseSq) pieces.delete(priseSq);
     pieces.delete(r.from); pieces.set(r.to, g);
-    const enl = prise ? animer(520, (t) => { const e = ease(t); prise.position.y = 0.01 + Math.sin(Math.PI * e) * 0.9; prise.scale.setScalar(1 - e); }).then(() => scene.remove(prise)) : null;
+    const enl = prise && pilote ? briser(prise) : prise ? animer(520, (t) => { const e = ease(t); prise.position.y = 0.01 + Math.sin(Math.PI * e) * 0.9; prise.scale.setScalar(1 - e); }).then(() => scene.remove(prise)) : null;
     await Promise.all([deplacer(g, pos(r.from), pos(r.to), haut ?? 0.55 + pos(r.from).distanceTo(pos(r.to)) * 0.1), enl]);
     if (r.isKingsideCastle?.() || r.isQueensideCastle?.()) {
       const rg = r.from[1]; const [de, vers] = r.isKingsideCastle() ? ['h' + rg, 'f' + rg] : ['a' + rg, 'd' + rg];
@@ -207,6 +209,25 @@ export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre
     }
     if (r.promotion) { scene.remove(g); const n = piece(r.promotion, r.color); n.position.copy(pos(r.to)); scene.add(n); pieces.set(r.to, n); }
     return r;
+  }
+  // Pièce prise qui éclate en morceaux de verre (vidéos seulement).
+  function briser(g) {
+    scene.remove(g);
+    const mat = g.userData.mesh?.material || verres.w;
+    const geo = new T.TetrahedronGeometry(0.13);
+    const bouts = Array.from({ length: 26 }, (_, k) => {
+      const m = new T.Mesh(geo, mat); m.castShadow = true;
+      m.position.set(g.position.x + (Math.random() - 0.5) * 0.5, 0.2 + Math.random() * 1.1, g.position.z + (Math.random() - 0.5) * 0.5);
+      const a = (k / 26) * Math.PI * 2;
+      m.userData.v = new T.Vector3(Math.cos(a) * (1 + Math.random() * 2), 2 + Math.random() * 2.5, Math.sin(a) * (1 + Math.random() * 2));
+      m.userData.p0 = m.position.clone(); m.scale.setScalar(0.6 + Math.random() * 0.9); m.userData.s0 = m.scale.x;
+      scene.add(m); return m;
+    });
+    return animer(1100, (t) => bouts.forEach((m) => {
+      const d = t * 1.1;
+      m.position.set(m.userData.p0.x + m.userData.v.x * d, Math.max(0.02, m.userData.p0.y + m.userData.v.y * d - 6 * d * d), m.userData.p0.z + m.userData.v.z * d);
+      m.rotation.set(d * 9, d * 7, 0); m.scale.setScalar(m.userData.s0 * (1 - t * t));
+    })).then(() => bouts.forEach((m) => scene.remove(m)));
   }
   function teinte(g, couleur, force) { const m = g?.userData.mesh; if (!m) return; if (!force && !m.userData.propre) return; if (!m.userData.propre) { m.material = m.material.clone(); m.userData.propre = true; } m.material.emissive = lin(couleur); m.material.emissiveIntensity = force; }
 
@@ -362,6 +383,16 @@ export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre
   coups.addEventListener('click', (e) => { const b = e.target.closest('[data-p3d-coup]'); if (b) manuel(() => allerA(Number(b.dataset.p3dCoup))); });
   installer(); maj();
   Object.assign(cam, { theta: sens - 0.25, phi: 0.82, dist: cam.base }); cam.cible.set(0, -0.3, 0); reveiller();
+  if (pilote) {
+    Object.assign(pilote, {
+      allerA: (k) => allerA(k), avancer: () => avancer(), bouger, pos: (sq) => pos(sq), cam, sens, T,
+      jouer: (m) => jouer(m), teinteCase: (sq, c, f) => teinte(pieces.get(sq), c, f),
+      base: () => cam.base, ralenti: (f) => { vitesse = f; }, jeu: () => jeu,
+      vise: (k) => jeu.moves({ verbose: true }).find((m) => m.san === san[k])?.to,
+      placer: (v) => { Object.assign(cam, { theta: v.theta, phi: v.phi, dist: v.dist }); if (v.c) cam.cible.copy(v.c); reveiller(); },
+    });
+    return true;
+  }
   lire().catch(() => { dire(L('3D indisponible', '3D unavailable'), ''); sansLecteur(); });
   return true;
 }
