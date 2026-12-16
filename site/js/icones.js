@@ -111,14 +111,19 @@ export function svgIcone(nom, cls = 'ico-svg') {
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const RE = new RegExp(`(${Object.keys(EMOJIS).sort((a, b) => b.length - a.length).map(esc).join('|')})️?`, 'u');
-const RE_G = new RegExp(RE.source, 'gu');
-const EXCLUS = 'script,style,textarea,option,select,title,svg,.ico,[data-no-ico]';
+// Le Fou en notation française (« Fxg4 », « 4.Fg5 ») : la lettre F devient une petite figurine de fou, pour ne
+// pas la confondre avec le pion de la colonne f (« fxg4 »). La lettre reste dans le texte (masquée), comme les émojis.
+const FOU = /(?<![\p{L}\p{N}_-])F(?=[a-h1-8]?x?[a-h][1-8](?![\p{L}\p{N}]))/u;
+const FIG_FOU = '<svg class="fig-svg" viewBox="5.6 1.8 12.8 20.8" aria-hidden="true" focusable="false"><circle cx="12" cy="3.6" r="1.6"/><path fill-rule="evenodd" d="M12 5.6c-2.9 2.2-4.6 4.9-4.6 7.4 0 2.1 1.6 3.5 4.6 3.5s4.6-1.4 4.6-3.5c0-2.5-1.7-5.2-4.6-7.4zm2.2 3.1-3.1 3.6.9.8 3.1-3.6z"/><rect x="8.2" y="17.3" width="7.6" height="1.9" rx=".8"/><rect x="5.8" y="20" width="12.4" height="2.4" rx="1"/></svg>';
+const RE_G = new RegExp(`${RE.source}|${FOU.source}`, 'gu');
+const aTraiter = (v) => RE.test(v) || FOU.test(v);
+const EXCLUS = 'script,style,textarea,option,select,title,svg,.ico,.fig,[data-no-ico]';
 
 export const aIcone = (s) => RE.test(s);
 
 function iconiserTexte(n) {
   const v = n.nodeValue;
-  if (!v || !RE.test(v)) return;
+  if (!v || !aTraiter(v)) return;
   const parent = n.parentElement;
   if (!parent || parent.closest(EXCLUS)) return;
   const frag = document.createDocumentFragment();
@@ -126,9 +131,14 @@ function iconiserTexte(n) {
   for (const m of v.matchAll(RE_G)) {
     if (m.index > dernier) frag.append(v.slice(dernier, m.index));
     const span = document.createElement('span');
-    span.className = 'ico';
-    span.dataset.ico = EMOJIS[m[1]];
-    span.innerHTML = svgIcone(EMOJIS[m[1]]);
+    if (m[1]) {
+      span.className = 'ico';
+      span.dataset.ico = EMOJIS[m[1]];
+      span.innerHTML = svgIcone(EMOJIS[m[1]]);
+    } else {
+      span.className = 'fig';
+      span.innerHTML = FIG_FOU;
+    }
     const t = document.createElement('span');
     t.className = 'ico-t';
     t.textContent = m[0];
@@ -144,11 +154,11 @@ export function iconiser(root) {
   if (!root) return;
   if (root.nodeType === 3) { if (root.isConnected) iconiserTexte(root); return; }
   if (root.nodeType !== 1 || !root.isConnected || root.closest(EXCLUS)) return;
-  if (!RE.test(root.textContent)) return;
+  if (!aTraiter(root.textContent)) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const textes = [];
   let n;
-  while ((n = w.nextNode())) if (RE.test(n.nodeValue)) textes.push(n);
+  while ((n = w.nextNode())) if (aTraiter(n.nodeValue)) textes.push(n);
   textes.forEach(iconiserTexte);
 }
 

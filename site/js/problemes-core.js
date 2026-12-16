@@ -2,7 +2,8 @@
 // Les problèmes viennent tels quels de l'API publique Lichess (base CC0) ; le classement est calculé
 // ici, sur l'appareil, avec la formule Elo à partir de la difficulté publiée par Lichess. Il ne
 // remplace pas et n'influence pas le classement Lichess de l'utilisateur.
-// Données : coach-echecs:problemes-v1 { classement, n, histo: [{ d, r }], themes: { id: { n, ok } }, vus: [ids] }
+// Données : coach-echecs:problemes-v1 { classement, n, histo: [{ d, r }], themes: { id: { n, ok } }, vus: [ids],
+//   jour: { d: 'AAAA-MM-JJ' (date locale), themes: { id: réussis ce jour-là } } }
 import { langue } from './i18n.js';
 
 // Mémoire des problèmes déjà vus : les VUS_MAX derniers identifiants (≈ 40 Ko), pour ne pas les reproposer.
@@ -97,7 +98,21 @@ export function noterProbleme(data, { id, theme, difficulte, reussi, now = new D
   else d.histo.push({ d: jour, r: apres });
   d.histo = d.histo.slice(-365);
   if (id && !d.vus.includes(id)) d.vus = [...d.vus, id].slice(-VUS_MAX);
+  // Objectif du jour par thème (x / OBJECTIF_JOUR réussis) : remis à zéro chaque jour (date locale).
+  const auj = jourLocal(now);
+  const j = d.jour?.d === auj ? { d: auj, themes: { ...d.jour.themes } } : { d: auj, themes: {} };
+  if (reussi && theme) j.themes[theme] = (j.themes[theme] || 0) + 1;
+  d.jour = j;
   return { data: d, avant, apres, delta: apres - avant };
+}
+
+// Nombre de problèmes à réussir par thème et par jour (tuiles « x / 5 aujourd'hui »).
+export const OBJECTIF_JOUR = 5;
+export const jourLocal = (now = new Date()) => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+// Réussis aujourd'hui dans un thème (0 si la journée a changé), plafonné à l'objectif.
+export function reussisAujourdhui(data, theme, now = new Date()) {
+  const j = data?.jour;
+  return j?.d === jourLocal(now) ? Math.min(OBJECTIF_JOUR, j.themes?.[theme] || 0) : 0;
 }
 
 // Thèmes les plus faibles (au moins 5 problèmes joués), du plus bas taux de réussite au plus haut.

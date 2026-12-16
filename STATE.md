@@ -87,6 +87,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   1) ✔ premier lancement court (fait, voir ci-dessous) ; 2) ✔ petit prof « Miguel » (fait, voir ci-dessous) ; 3) ✔ plan du jour visuel (fait, voir ci-dessous) ; 4) essai Pro 7 jours (REPORTÉ : d'abord finir la mise en vente et avoir du trafic) ; 5) ✔ ton positif sur les erreurs
   (`js/ton-core.js` : phrases variées FR/EN, indice VRAI de la pièce / prise / échec / roque via chess.js, séries 3-5-10 ;
   leçon simple et problèmes).
+- **Petit fou + objectif du jour des problèmes (16 déc., demandé par l'utilisateur)** — notation : le « F » du Fou
+  (« Fxg4 », « 4.Fg5 ») est dessiné en petite figurine de fou partout à l'affichage (`js/icones.js`, motif `FOU`,
+  lettre gardée masquée : textes et tests inchangés ; pas dans les menus `<option>`), pour ne plus confondre avec
+  le pion f (« fxg4 »). Tuiles de problèmes : score FIXE « x / 5 aujourd'hui » + barre (réussis du jour par thème,
+  `jour` dans `problemes-v1`, date locale, remis à 0 le lendemain ; `OBJECTIF_JOUR`, `reussisAujourdhui`) ; l'ancien
+  « x / n réussis » (n = essais) grossissait à chaque problème.
 - **Problèmes en tuiles + page d'ouverture en 3 onglets (15 déc., maquette https://claude.ai/artifact/WFpg765c2XrzjpVv6cohjc,
   inspirée de l'étude des concurrents)** — Problèmes : gros bouton « Mélange », puis une tuile par thème avec un
   mini-échiquier verre (vrai problème de la banque, flèche du 1er coup ; `scripts/problemes-apercus.mjs` →

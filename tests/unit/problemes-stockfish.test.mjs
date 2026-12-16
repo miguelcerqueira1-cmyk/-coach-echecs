@@ -55,3 +55,16 @@ test('cote du questionnaire : classement de départ des problèmes, seulement av
   assert.equal(difficultePour(partirDe({ classement: DEPART, n: 0 }, 1500).classement), 'normal');
   assert.equal(partirDe({ classement: 1340, n: 12 }, 800).classement, 1340);
 });
+
+test('objectif du jour par thème : x / 5 réussis, plafonné, remis à zéro le lendemain', async () => {
+  const { reussisAujourdhui, OBJECTIF_JOUR } = await import('../../site/js/problemes-core.js');
+  let d = lire({ getItem: () => null });
+  const j1 = new Date(2026, 11, 16, 10);
+  for (let i = 0; i < 7; i++) d = noterProbleme(d, { id: `p${i}`, theme: 'mateIn1', difficulte: 1200, reussi: i !== 2, now: j1 }).data;
+  assert.equal(OBJECTIF_JOUR, 5);
+  assert.equal(reussisAujourdhui(d, 'mateIn1', j1), 5); // 6 réussis, affiché 5 / 5 (le total ne grossit plus)
+  assert.equal(reussisAujourdhui(d, 'fork', j1), 0);
+  assert.equal(reussisAujourdhui(d, 'mateIn1', new Date(2026, 11, 17, 9)), 0); // lendemain : 0 / 5
+  d = noterProbleme(d, { id: 'q', theme: 'mateIn1', difficulte: 1200, reussi: true, now: new Date(2026, 11, 17, 9) }).data;
+  assert.equal(reussisAujourdhui(d, 'mateIn1', new Date(2026, 11, 17, 20)), 1);
+});

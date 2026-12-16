@@ -38,7 +38,7 @@ const LOC = langue() === 'en' ? 'en-GB' : 'fr-FR';
 
 // Finales dans la langue de l'interface (titre et méthode).
 const FINALES = FINALES_FR.map((f) => (langue() === 'en' && f.en ? { ...f, ...f.en } : f));
-import { THEMES_PROBLEMES, themeDe, lire as lireProblemes, ecrire as ecrireProblemes, difficultePour, noterProbleme, themesFaibles, signe } from './problemes-core.js';
+import { THEMES_PROBLEMES, themeDe, lire as lireProblemes, ecrire as ecrireProblemes, difficultePour, noterProbleme, themesFaibles, signe, OBJECTIF_JOUR, reussisAujourdhui } from './problemes-core.js';
 import { StockfishGameRunner } from './partie-stockfish.js';
 import { NIVEAUX_SF, nomSimple, lire as lireSF, departDepuis } from './partie-stockfish-core.js';
 import { loadProgress, saveProgress, dashboard, pickFiches, planTheorie, recordLesson, recordEtoiles, etoilesPour, vraiesErreurs, markCorrige, bilanFiches } from './progress.js';
@@ -1516,8 +1516,10 @@ export class TrainingPage {
     // Tuiles (maquette validée https://claude.ai/artifact/WFpg765c2XrzjpVv6cohjc) : un vrai problème de la banque
     // par thème (data/problemes-apercus.json), avec la flèche du bon coup ; score du thème dessous.
     const tuile = (t) => {
-      const sc = d.themes[t.id];
-      return `<button type="button" class="pb-tuile" data-pb-tuile="${t.id}"><span class="board mini-ech" data-pb-apercu="${t.id}"></span><strong>${esc(t.nom)}</strong><span class="small muted">${sc ? L(`${sc.ok} / ${sc.n} réussis`, `${sc.ok} / ${sc.n} solved`) : L('Pas encore fait', 'Not done yet')}</span></button>`;
+      // Objectif fixe du jour : x / 5 réussis aujourd'hui, remis à 0 le lendemain.
+      const x = reussisAujourdhui(d, t.id);
+      const fini = x >= OBJECTIF_JOUR;
+      return `<button type="button" class="pb-tuile${fini ? ' fini' : ''}" data-pb-tuile="${t.id}"><span class="board mini-ech" data-pb-apercu="${t.id}"></span><strong>${esc(t.nom)}</strong><span class="small muted pb-jour" data-pb-jour>${fini ? L(`✓ ${x} / ${OBJECTIF_JOUR} aujourd’hui`, `✓ ${x} / ${OBJECTIF_JOUR} today`) : L(`${x} / ${OBJECTIF_JOUR} aujourd’hui`, `${x} / ${OBJECTIF_JOUR} today`)}</span><span class="pb-barre" aria-hidden="true"><span style="width:${(100 * x) / OBJECTIF_JOUR}%"></span></span></button>`;
     };
     return `<section class="card hub-card hub-problemes" data-problemes>
       <h2>${L('🧩 Problèmes par thème', '🧩 Puzzles by theme')}</h2>

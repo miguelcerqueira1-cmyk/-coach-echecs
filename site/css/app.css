@@ -2471,3 +2471,10 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 .rep-piege .mini-ech { flex: none; width: 104px; }
 .rep-piege-txt { min-width: 0; display: grid; gap: 4px; }
 .rep-piege-coup { font-family: var(--font-mono, monospace); font-weight: 700; color: var(--danger, #b3261e); }
+/* Tuiles de problèmes : objectif du jour (x / 5), remis à zéro chaque jour */
+.pb-barre { display: block; height: 4px; border-radius: 4px; background: var(--sauge, #E3EADF); overflow: hidden; margin-top: 4px; }
+.pb-barre > span { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.pb-tuile.fini .pb-jour { color: var(--accent); font-weight: 700; }
+/* Figurine du Fou dans la notation (js/icones.js) : remplace le « F » majuscule, lettre gardée masquée */
+.fig { display: inline-block; position: relative; }
+.fig-svg { width: .64em; height: 1.04em; vertical-align: -.14em; fill: currentColor; margin-right: .06em; }
