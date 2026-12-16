@@ -158,3 +158,10 @@ export function noterRevisionJour(jour, now = new Date()) {
   const d = jourJ(now);
   return { d, n: (jour?.d === d ? jour.n || 0 : 0) + 1 };
 }
+
+// Position ratée à corriger (revient 10 min après l'erreur) : ne compte pas dans le plafond du jour et reste
+// proposée même une fois les 10 révisions faites (mieux vaut corriger une erreur tant qu'elle est fraîche).
+export const estCorrection = (st) => !!st && st.reps === 0 && st.lapses > 0;
+export function correctionsDues(states, now = Date.now()) {
+  return Object.values(states || {}).filter((st) => estCorrection(st) && st.due <= now).length;
+}

@@ -12,7 +12,8 @@ import { lessonSteps, choixDevinette } from './lesson-core.js';
 import { sons } from './sons.js';
 import { langue } from './i18n.js';
 import { profHtml, profExpression } from './prof.js';
-import { phrase, indiceCoup, messageSerie, pourquoiMauvais } from './ton-core.js';
+import { phrase, indiceCoup, messageSerie, erreurExpliquee } from './ton-core.js';
+import { sanFr } from './analysis.js';
 import { cpFrom } from './training-core.js';
 import { loadProgress } from './progress.js';
 
@@ -162,7 +163,8 @@ export class LeconSimple {
     // Mon coup : sa phrase s'affiche juste après « Bien vu ! » (visible sans faire défiler sur téléphone) ;
     // la bulle garde le coup et le nom de l'ouverture.
     const phrase = t && !s.ours ? `<p>${texteSimple(t)}</p>` : '';
-    if (t && s.ours) this.$('[data-msg]').insertAdjacentHTML('beforeend', ` <span class="ls-pourquoi">${texteSimple(t)}</span>`);
+    if (t && s.ours) this.$('[data-msg]').insertAdjacentHTML('beforeend', ` <span class="ls-pourquoi">${this.faux ? `<b>${L(`Pourquoi ${esc(this.sanL(s.san))} :`, `Why ${esc(this.sanL(s.san))}:`)}</b> ` : ''}${texteSimple(t)}</span>`);
+    if (s.ours) this.faux = null;
     const bulle = `<div class="ls-coup ${s.ours ? '' : 'lui'}" data-ls-coup="${s.ply}"><span class="ls-qui">${s.ours ? L('Ton coup', 'Your move') : L('Il répond', 'They reply')}</span><b>${esc(s.label)}</b>${s.nom ? `<span class="ls-nom">${L('Tu entres dans : ', 'You are entering: ')}<strong>${esc(s.nom.fr)}</strong></span>` : ''}${phrase}</div>`;
     const b = this.$('[data-bulles]');
     if (s.ours) b.innerHTML = bulle; else b.insertAdjacentHTML('beforeend', bulle);
@@ -191,7 +193,7 @@ export class LeconSimple {
       const msg = this.$('[data-msg]');
       const serie = this.essais ? '' : messageSerie(this.serie, langue());
       this.nTon = (this.nTon || 0) + 1;
-      msg.innerHTML = `<strong>${this.essais ? esc(phrase('trouveApres', this.nTon, langue())) : serie ? esc(`${L('Bien vu', 'Well spotted')} · ${serie}`) : L('Bien vu !', 'Well spotted!')}</strong>`;
+      msg.innerHTML = `<strong>${this.essais ? esc(phrase('trouveApres', this.nTon, langue())) : serie ? esc(`${L('Bien vu', 'Well spotted')} · ${serie}`) : L('Bien vu !', 'Well spotted!')}</strong>${this.essais ? this.retenirHtml(s) : ''}`;
       msg.className = 'ls-msg';
       void msg.offsetWidth;
       msg.className = 'ls-msg ok';
@@ -205,6 +207,7 @@ export class LeconSimple {
     }
     sons.erreur?.();
     this.essais++;
+    try { const c = new Chess(this.chess.fen()); this.faux = { san: c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || 'q' }).san, court: '' }; } catch { this.faux = null; }
     const btn = this.$(`[data-ls-choix="${uci}"]`);
     if (btn) { btn.disabled = true; btn.classList.add('non'); }
     if (surEchiquier) this.board.setPosition(this.chess, { lastMove: this.chess.history({ verbose: true }).at(-1) || null, interactive: true });
@@ -237,7 +240,7 @@ export class LeconSimple {
       if (c.isGameOver()) return { cp: 0, pv: [], mat: false };
       const r = await eng.analyze({ position: `position fen ${c.fen()}`, movetime: 700, token: { gameId: 'lecon', branchId: 'lecon', revision: Date.now(), ply: this.ply } });
       if (!r || r.cancelled || !r.info?.score) return null;
-      return { cp: cpFrom(r.info.score, c.turn(), moi), pv: r.info.pv || [], mat: r.info.score.type === 'mate' && r.info.score.value > 0 };
+      return { cp: cpFrom(r.info.score, c.turn(), moi), pv: r.info.pv || [], mat: r.info.score.type === 'mate' && r.info.score.value > 0 ? r.info.score.value : false };
     };
     let t = '';
     try {
@@ -245,10 +248,25 @@ export class LeconSimple {
       if (!faux || !this.alive || this.attente !== s) return;
       const bon = await evalApres(s.uci);
       if (!bon || !this.alive || this.attente !== s) return;
-      t = pourquoiMauvais({ fen, uci, pv: faux.pv, ecart: bon.cp - faux.cp, mat: faux.mat, lang: langue() });
+      const ex = erreurExpliquee({ fen, uci, pv: faux.pv, ecart: bon.cp - faux.cp, mat: faux.mat, lang: langue() });
+      t = ex.texte;
+      if (this.faux && this.attente === s) { this.faux.court = ex.court; this.faux.jouable = !!ex.jouable; }
     } catch { return; }
     if (!t || !this.alive || this.attente !== s) return;
     this.$('[data-msg]').insertAdjacentHTML('beforeend', ` <span class="ls-pourquoi-faux" data-ls-faux>${esc(t)}</span>`);
+  }
+
+  sanL(san) { return langue() === 'en' ? san : sanFr(san); }
+
+  // Après une erreur, quand je trouve le bon coup : la phrase à retenir (bon coup, coup raté, pourquoi le raté était moins bon).
+  retenirHtml(s) {
+    const f = this.faux;
+    if (!f) return '';
+    const bon = esc(this.sanL(s.san));
+    const raté = esc(this.sanL(f.san));
+    if (f.jouable) return ` <span class="ls-retenir" data-ls-retenir>${L(`À retenir : <b>${bon}</b>, le coup de la leçon (${raté} se joue aussi).`, `Remember: <b>${bon}</b>, the move in this lesson (${raté} is playable too).`)}</span>`;
+    const court = f.court ? ` : ${esc(f.court)}` : '';
+    return ` <span class="ls-retenir" data-ls-retenir>${L(`À retenir : <b>${bon}</b> plutôt que <b>${raté}</b>${court}.`, `Remember: <b>${bon}</b> rather than <b>${raté}</b>${court}.`)}</span>`;
   }
 
   terminer() {

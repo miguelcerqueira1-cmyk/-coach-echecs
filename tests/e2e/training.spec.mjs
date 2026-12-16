@@ -276,6 +276,8 @@ test('Leçon simple : on joue la ligne tout de suite (3 choix, l’appli joue l�
   await expect(ls.locator('[data-ls-choix="d2d4"]')).toHaveClass(/aide/);
   await expect(ls.locator('.board-arrows line.arrow-best')).toHaveCount(1);
   await move(page, 'd2d4');
+  // Trouvé après des erreurs : la phrase à retenir (bon coup plutôt que le coup raté).
+  await expect(ls.locator('[data-ls-retenir]')).toContainText('À retenir : d4');
   await expect(ls.locator('[data-ls-coup="0"]')).toContainText('Ton coup');
   // L'adversaire répond tout seul, avec sa phrase.
   await expect(ls.locator('[data-ls-coup="1"]')).toContainText('Il répond', { timeout: 5000 });

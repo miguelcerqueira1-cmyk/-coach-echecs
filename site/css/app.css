@@ -1600,6 +1600,8 @@ body[data-page="maison"]:has(.vt-pied) .foot { display: none; }
 .ls-msg.ok { color: var(--accent); font-weight: 600; }
 .ls-msg .ls-pourquoi { color: var(--text); font-weight: 400; }
 .ls-msg .ls-pourquoi-faux { display: block; margin-top: .3em; color: var(--text); font-weight: 400; }
+.ls-msg .ls-retenir { display: block; margin: .35em 0 .1em; padding: .35em .6em; border-radius: 4px 10px 10px 4px; background: var(--sage, #E3EADF); border-left: 3px solid var(--accent); color: var(--text); font-weight: 500; }
+.ls-msg .ls-retenir + .ls-pourquoi { display: block; }
 .ls-mission-qui { display: block; font-size: .74rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
 .ls-detail { margin: 0; }
 .ls-detail[hidden] { display: none; }

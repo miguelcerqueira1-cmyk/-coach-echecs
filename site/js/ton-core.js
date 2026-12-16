@@ -72,12 +72,16 @@ function bilan(c, moi) {
   return v;
 }
 
-export function pourquoiMauvais({ fen, uci, pv = [], ecart = null, mat = false, lang = 'fr' }) {
+// Renvoie { texte, court } : texte = ce qui se passe après mon coup (affiché tout de suite) ; court = la leçon à
+// retenir, reprise quand je trouve le bon coup (« À retenir : d4 plutôt que Fg5 : Fg5 perdait ton fou »).
+// mat : false, true, ou le nombre de coups du mat calculé par Stockfish.
+export function erreurExpliquee({ fen, uci, pv = [], ecart = null, mat = false, lang = 'fr' }) {
+  const vide = { texte: '', court: '' };
   let c;
   try {
     c = new Chess(fen);
-    if (!c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || 'q' })) return '';
-  } catch { return ''; }
+    if (!c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || 'q' })) return vide;
+  } catch { return vide; }
   const moi = new Chess(fen).turn();
   const moiSan = sanLang(c.history().at(-1), lang);
   const avant = bilan(new Chess(fen), moi);
@@ -87,21 +91,44 @@ export function pourquoiMauvais({ fen, uci, pv = [], ecart = null, mat = false, 
     let mv = null;
     try { mv = c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || 'q' }); } catch { mv = null; }
     if (!mv) break;
-    coups.push(mv.san);
+    coups.push(mv);
     bilans.push(bilan(c, moi));
   }
-  if (!coups.length) return '';
-  const rep = sanLang(coups[0], lang);
-  if (mat) return T(lang, `Après ${moiSan}, l’adversaire répond ${rep} et a un mat forcé.`, `After ${moiSan}, your opponent plays ${rep} and has a forced mate.`);
-  if (ecart == null) return '';
-  if (ecart < 60) return T(lang, 'Ce coup se joue aussi, mais ce n’est pas celui de la leçon.', 'This move is playable too, but it’s not the one in this lesson.');
+  if (!coups.length) return vide;
+  const rep = sanLang(coups[0].san, lang);
+  const R = (fr, en, cfr, cen) => ({ texte: T(lang, fr, en), court: T(lang, cfr, cen) });
+  if (mat) {
+    const n = typeof mat === 'number' && mat > 1 ? mat : 0;
+    return R(`Après ${moiSan}, l’adversaire joue ${rep} et te met mat${n ? ` en ${n} coups` : ''}.`, `After ${moiSan}, your opponent plays ${rep} and checkmates you${n ? ` in ${n} moves` : ''}.`,
+      `${moiSan} laissait un mat`, `${moiSan} allowed a checkmate`);
+  }
+  if (ecart == null) return vide;
+  if (ecart < 60) return { jouable: true, ...R('Ce coup se joue aussi, mais ce n’est pas celui de la leçon.', 'This move is playable too, but it’s not the one in this lesson.',
+    `${moiSan} se joue aussi`, `${moiSan} is playable too`) };
   // Bilan après mon dernier coup de la ligne (nombre pair de coups rejoués), sinon après sa réponse.
   const n = bilans.length >= 2 ? bilans.length - (bilans.length % 2) : 1;
   const perte = avant - bilans[n - 1];
-  if (perte >= 8 && ecart >= 500) return T(lang, `Après ${moiSan}, l’adversaire répond ${rep} et gagne ta dame.`, `After ${moiSan}, your opponent plays ${rep} and wins your queen.`);
-  if (perte >= 3 && ecart >= 200) return T(lang, `Après ${moiSan}, l’adversaire répond ${rep} et gagne une pièce.`, `After ${moiSan}, your opponent plays ${rep} and wins a piece.`);
-  if (perte === 2 && ecart >= 150) return T(lang, `Après ${moiSan}, l’adversaire répond ${rep} et gagne la qualité.`, `After ${moiSan}, your opponent plays ${rep} and wins the exchange.`);
-  if (perte >= 1 && ecart >= 70) return T(lang, `Après ${moiSan}, l’adversaire répond ${rep} et gagne un pion.`, `After ${moiSan}, your opponent plays ${rep} and wins a pawn.`);
-  if (ecart >= 150) return T(lang, `Après ${moiSan}, l’adversaire répond ${rep} et prend l’avantage.`, `After ${moiSan}, your opponent plays ${rep} and takes the advantage.`);
-  return T(lang, `Après ${moiSan}, l’adversaire répond ${rep} : ta position devient moins bonne.`, `After ${moiSan}, your opponent plays ${rep}: your position gets worse.`);
+  // 1) Sa réponse prend une de mes pièces et je ne récupère rien : on nomme la pièce.
+  const pris = coups[0].captured;
+  if (pris && pris !== 'p' && perte >= VAL[pris] && ecart >= 150) {
+    const [nf, ne] = NOMS[pris];
+    return R(`Après ${moiSan}, l’adversaire prend ${nf} (${rep}) et tu ne récupères rien.`, `After ${moiSan}, your opponent takes ${ne} (${rep}) and you get nothing back.`,
+      `${moiSan} perdait ${nf}`, `${moiSan} lost ${ne}`);
+  }
+  if (pris === 'p' && perte >= 1 && ecart >= 70) {
+    return R(`Après ${moiSan}, l’adversaire prend ton pion (${rep}) et tu ne le récupères pas.`, `After ${moiSan}, your opponent takes your pawn (${rep}) and you don’t win it back.`,
+      `${moiSan} perdait un pion`, `${moiSan} lost a pawn`);
+  }
+  // 2) Le gain vient plus tard : on montre ses deux coups (réponse, puis le coup qui gagne).
+  const suite = coups[2] ? ` ${T(lang, 'puis', 'then')} ${sanLang(coups[2].san, lang)}` : '';
+  const gain = perte >= 8 && ecart >= 500 ? ['ta dame', 'your queen'] : perte >= 3 && ecart >= 200 ? ['une pièce', 'a piece']
+    : perte === 2 && ecart >= 150 ? ['la qualité', 'the exchange'] : perte >= 1 && ecart >= 70 ? ['un pion', 'a pawn'] : null;
+  if (gain) return R(`Après ${moiSan}, l’adversaire joue ${rep}${suite} et gagne ${gain[0]}.`, `After ${moiSan}, your opponent plays ${rep}${suite} and wins ${gain[1]}.`,
+    `${moiSan} perdait ${gain[0]}`, `${moiSan} lost ${gain[1]}`);
+  if (ecart >= 150) return R(`Après ${moiSan}, l’adversaire répond ${rep} et prend l’avantage.`, `After ${moiSan}, your opponent plays ${rep} and takes the advantage.`,
+    `${moiSan} donnait l’avantage à l’adversaire`, `${moiSan} gave your opponent the advantage`);
+  return R(`Après ${moiSan}, l’adversaire répond ${rep} : ta position devient moins bonne.`, `After ${moiSan}, your opponent plays ${rep}: your position gets worse.`,
+    `${moiSan} rendait ta position moins bonne`, `${moiSan} made your position worse`);
 }
+
+export function pourquoiMauvais(o) { return erreurExpliquee(o).texte; }

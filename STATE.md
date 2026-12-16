@@ -91,7 +91,9 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,
   l'adversaire répond Dxg5 et gagne une pièce » / pion / qualité / dame / mat / prend l'avantage ; écart < 60 cp → « se
   joue aussi » ; sans moteur, rien de plus. (2) révisions plafonnées à 10 positions par jour (`PLAFOND_REVISION`,
-  clé `revision-jour-v1`) : la « Révision du jour » ne propose jamais plus, puis disparaît jusqu'au lendemain.
+  clé `revision-jour-v1`) : la « Révision du jour » ne propose jamais plus ; les positions ratées à corriger
+  (`estCorrection`) reviennent quand même et ne comptent pas. Bon coup trouvé après une erreur : « À retenir : d4 plutôt
+  que Fg5 : Fg5 perdait ton fou » + « Pourquoi d4 : … » (`erreurExpliquee` : pièce prise nommée, ou ses 2 coups).
 - **Nouvelle leçon : apprendre puis jouer (16 déc., maquette https://claude.ai/artifact/BFmiP77yQ6UEkTcVqH8iYV)** — leçon
   jamais faite : Miguel « D'abord je te la montre, ensuite tu la joues », étapes « 1. Apprendre / 2. Jouer », gros bouton
   « Apprendre la leçon » (leçon expliquée), « Je la connais déjà : je joue » ; fin de la leçon expliquée : étape 1 cochée +

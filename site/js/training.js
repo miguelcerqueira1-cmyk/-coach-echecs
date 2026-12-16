@@ -8,7 +8,7 @@ import { Board } from './board.js';
 import { START_FEN } from './lines.js';
 import { sanFr, formatScore } from './analysis.js';
 import {
-  buildTree, key, weightedPick, verdict, VERDICT_TEXT, cpFrom, cardsFor, schedule, pickCards, revisionStats, revisionsReste, noterRevisionJour, PLAFOND_REVISION,
+  buildTree, key, weightedPick, verdict, VERDICT_TEXT, cpFrom, cardsFor, schedule, pickCards, revisionStats, revisionsReste, noterRevisionJour, PLAFOND_REVISION, estCorrection, correctionsDues,
 } from './training-core.js';
 import { DrillRunner } from './drills.js';
 import { trashDrill } from './drills-core.js';
@@ -307,9 +307,11 @@ export class TrainingPage {
     }
     const dues = board.fiches.filter((f) => f.due > 0 && actifs.includes(f.rep) && canOpenFiche(f.id));
     const resteRev = revisionsReste(lireRevJour());
-    if (pro && dues.length && resteRev > 0) {
+    const corrections = actifs.reduce((a, r) => a + correctionsDues(this.revision[r]), 0);
+    if (pro && dues.length && (resteRev > 0 || corrections > 0)) {
       const ids = dues.sort((a, b) => b.due - a.due).slice(0, 3).map((f) => f.id);
-      const n = Math.min(resteRev, dues.reduce((a, f) => a + f.due, 0)); // jamais plus de 10 par jour
+      // Jamais plus de 10 nouvelles révisions par jour ; les positions ratées à corriger s'ajoutent.
+      const n = Math.min(resteRev + corrections, dues.reduce((a, f) => a + f.due, 0));
       return { label: L(`Réviser ${n} ${pl(n, 'position', 'positions')} à revoir`, `Review ${n} ${pl(n, 'position', 'positions')} due`),
         titre: L('Révision du jour', 'Today’s review'), sous: L(`${n} ${pl(n, 'position', 'positions')} à revoir`, `${n} ${pl(n, 'position', 'positions')} due`), run: () => this.runDrill('lignes', ids, { preset: { complet: '0', lTemps: 0, lRepet: 1 } }) };
     }
@@ -1876,8 +1878,9 @@ export class TrainingPage {
 
   // Révision espacée d'une position (hors session « Partie »).
   gradePos(rep, k, ok) {
+    const corr = estCorrection(this.revision[rep][k]);
     this.revision[rep][k] = schedule(this.revision[rep][k], ok);
-    noterRevJour();
+    if (!corr) noterRevJour(); // une correction ne compte pas dans les 10 du jour
     try { localStorage.setItem(REVISION, JSON.stringify(this.revision)); } catch { /* stockage plein */ }
   }
 
@@ -1919,8 +1922,9 @@ export class TrainingPage {
     const s = this.s;
     if (s.graded.has(k)) return;
     s.graded.add(k);
+    const corr = estCorrection(this.revision[s.rep][k]);
     this.revision[s.rep][k] = schedule(this.revision[s.rep][k], ok);
-    noterRevJour();
+    if (!corr) noterRevJour(); // une correction ne compte pas dans les 10 du jour
     try { localStorage.setItem(REVISION, JSON.stringify(this.revision)); } catch { /* stockage plein */ }
   }
 
@@ -1958,6 +1962,7 @@ export class TrainingPage {
     };
     if (this.s.mode === 'revision') {
       this.s.reste = revisionsReste(lireRevJour());
+      this.s.reste += correctionsDues(this.revision[p.rep]); // les corrections passent en plus du plafond
       this.s.cards = pickCards(cardsFor(this.s.tree), this.revision[p.rep], { max: Math.min(this.s.length, this.s.reste) });
       this.s.cardIndex = 0;
       this.s.length = this.s.cards.length;
