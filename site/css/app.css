@@ -1599,6 +1599,7 @@ body[data-page="maison"]:has(.vt-pied) .foot { display: none; }
 .ls-msg { margin: 0; min-height: 1.3em; font-size: .92rem; color: var(--muted); }
 .ls-msg.ok { color: var(--accent); font-weight: 600; }
 .ls-msg .ls-pourquoi { color: var(--text); font-weight: 400; }
+.ls-msg .ls-pourquoi-faux { display: block; margin-top: .3em; color: var(--text); font-weight: 400; }
 .ls-mission-qui { display: block; font-size: .74rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
 .ls-detail { margin: 0; }
 .ls-detail[hidden] { display: none; }

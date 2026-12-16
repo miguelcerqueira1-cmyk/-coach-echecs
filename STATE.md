@@ -87,6 +87,11 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   1) ✔ premier lancement court (fait, voir ci-dessous) ; 2) ✔ petit prof « Miguel » (fait, voir ci-dessous) ; 3) ✔ plan du jour visuel (fait, voir ci-dessous) ; 4) essai Pro 7 jours (REPORTÉ : d'abord finir la mise en vente et avoir du trafic) ; 5) ✔ ton positif sur les erreurs
   (`js/ton-core.js` : phrases variées FR/EN, indice VRAI de la pièce / prise / échec / roque via chess.js, séries 3-5-10 ;
   leçon simple et problèmes).
+- **Avis des joueurs → 2 idées (16 déc.)** — (1) leçon : un mauvais choix est expliqué par la réponse calculée par
+  Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,
+  l'adversaire répond Dxg5 et gagne une pièce » / pion / qualité / dame / mat / prend l'avantage ; écart < 60 cp → « se
+  joue aussi » ; sans moteur, rien de plus. (2) révisions plafonnées à 10 positions par jour (`PLAFOND_REVISION`,
+  clé `revision-jour-v1`) : la « Révision du jour » ne propose jamais plus, puis disparaît jusqu'au lendemain.
 - **Nouvelle leçon : apprendre puis jouer (16 déc., maquette https://claude.ai/artifact/BFmiP77yQ6UEkTcVqH8iYV)** — leçon
   jamais faite : Miguel « D'abord je te la montre, ensuite tu la joues », étapes « 1. Apprendre / 2. Jouer », gros bouton
   « Apprendre la leçon » (leçon expliquée), « Je la connais déjà : je joue » ; fin de la leçon expliquée : étape 1 cochée +

@@ -12,7 +12,8 @@ import { lessonSteps, choixDevinette } from './lesson-core.js';
 import { sons } from './sons.js';
 import { langue } from './i18n.js';
 import { profHtml, profExpression } from './prof.js';
-import { phrase, indiceCoup, messageSerie } from './ton-core.js';
+import { phrase, indiceCoup, messageSerie, pourquoiMauvais } from './ton-core.js';
+import { cpFrom } from './training-core.js';
 import { loadProgress } from './progress.js';
 
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -26,7 +27,7 @@ export function etapesHtml(apprisFait) {
 
 export class LeconSimple {
   // numero : rang de la leçon dans l'ouverture (affiché « Leçon 2 »), ou null.
-  constructor({ el, data, entry, numero = null, onFini, onClose, onDetail = null, pause = PAUSE, direct = false }) {
+  constructor({ el, data, entry, numero = null, onFini, onClose, onDetail = null, pause = PAUSE, direct = false, engine = null }) {
     this.el = el;
     this.e = entry;
     this.color = data.repertoires[entry.rep].couleur;
@@ -38,6 +39,7 @@ export class LeconSimple {
     this.onDetail = onDetail;
     this.pause = pause;
     this.alive = true;
+    this.engine = engine; // Stockfish : explique pourquoi un mauvais choix est moins bon
     this.pq = null;
     this.layout();
     // Explications chargées d'abord (au plus 1,5 s d'attente : sinon les commentaires factuels).
@@ -218,6 +220,35 @@ export class LeconSimple {
       msg.textContent = `${phrase('erreur', this.nTon, langue())} ${indiceCoup(this.chess.fen(), s.uci, langue())}`.trim();
       if (surEchiquier && !btn) this.board.flashError(uci.slice(2, 4), L('Pas ce coup-là', 'Not that one'));
     }
+    this.expliquerErreur(s, uci);
+  }
+
+  // Pourquoi ce choix est moins bon : la réponse calculée par Stockfish, rejouée par chess.js (ton-core).
+  // Ajoutée sous le message de Miguel si la question est toujours la même ; sans moteur, rien de plus.
+  async expliquerErreur(s, uci) {
+    const eng = this.engine;
+    if (!eng || eng.state !== 'ready') return;
+    const fen = this.chess.fen();
+    const moi = this.chess.turn();
+    const evalApres = async (u) => {
+      const c = new Chess(fen);
+      try { if (!c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || 'q' })) return null; } catch { return null; }
+      if (c.isCheckmate()) return { cp: 10000, pv: [], mat: false };
+      if (c.isGameOver()) return { cp: 0, pv: [], mat: false };
+      const r = await eng.analyze({ position: `position fen ${c.fen()}`, movetime: 700, token: { gameId: 'lecon', branchId: 'lecon', revision: Date.now(), ply: this.ply } });
+      if (!r || r.cancelled || !r.info?.score) return null;
+      return { cp: cpFrom(r.info.score, c.turn(), moi), pv: r.info.pv || [], mat: r.info.score.type === 'mate' && r.info.score.value > 0 };
+    };
+    let t = '';
+    try {
+      const faux = await evalApres(uci);
+      if (!faux || !this.alive || this.attente !== s) return;
+      const bon = await evalApres(s.uci);
+      if (!bon || !this.alive || this.attente !== s) return;
+      t = pourquoiMauvais({ fen, uci, pv: faux.pv, ecart: bon.cp - faux.cp, mat: faux.mat, lang: langue() });
+    } catch { return; }
+    if (!t || !this.alive || this.attente !== s) return;
+    this.$('[data-msg]').insertAdjacentHTML('beforeend', ` <span class="ls-pourquoi-faux" data-ls-faux>${esc(t)}</span>`);
   }
 
   terminer() {

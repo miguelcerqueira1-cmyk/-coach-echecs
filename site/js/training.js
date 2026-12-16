@@ -8,7 +8,7 @@ import { Board } from './board.js';
 import { START_FEN } from './lines.js';
 import { sanFr, formatScore } from './analysis.js';
 import {
-  buildTree, key, weightedPick, verdict, VERDICT_TEXT, cpFrom, cardsFor, schedule, pickCards, revisionStats,
+  buildTree, key, weightedPick, verdict, VERDICT_TEXT, cpFrom, cardsFor, schedule, pickCards, revisionStats, revisionsReste, noterRevisionJour, PLAFOND_REVISION,
 } from './training-core.js';
 import { DrillRunner } from './drills.js';
 import { trashDrill } from './drills-core.js';
@@ -78,6 +78,9 @@ const nomLecon = (e) => {
   return court && !dit(court) && !court.split(/[ /]/).some((m) => m.length > 4 && dit(m)) ? `${court}${L(' : ', ': ')}${nom}` : nom;
 };
 const REVISION = 'coach-echecs:revision-v1'; // { <répertoire> : { cléPosition: état } }
+const REVISION_JOUR = 'coach-echecs:revision-jour-v1'; // { d: jour local, n: positions révisées ce jour-là }
+const lireRevJour = () => { try { return JSON.parse(localStorage.getItem(REVISION_JOUR)) || null; } catch { return null; } };
+const noterRevJour = () => { try { localStorage.setItem(REVISION_JOUR, JSON.stringify(noterRevisionJour(lireRevJour()))); } catch { /* stockage plein */ } };
 const pct = (x) => x.toFixed(0) + ' %';
 const toObj = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
 
@@ -303,9 +306,10 @@ export class TrainingPage {
         titre: L(`Corriger ${reelles.length} ${pl(reelles.length, 'position', 'positions')}`, `Fix ${reelles.length} ${pl(reelles.length, 'position', 'positions')}`), sous: L('Tirées de tes parties', 'From your games'), run: () => this.runReelles() };
     }
     const dues = board.fiches.filter((f) => f.due > 0 && actifs.includes(f.rep) && canOpenFiche(f.id));
-    if (pro && dues.length) {
+    const resteRev = revisionsReste(lireRevJour());
+    if (pro && dues.length && resteRev > 0) {
       const ids = dues.sort((a, b) => b.due - a.due).slice(0, 3).map((f) => f.id);
-      const n = dues.reduce((a, f) => a + f.due, 0);
+      const n = Math.min(resteRev, dues.reduce((a, f) => a + f.due, 0)); // jamais plus de 10 par jour
       return { label: L(`Réviser ${n} ${pl(n, 'position', 'positions')} à revoir`, `Review ${n} ${pl(n, 'position', 'positions')} due`),
         titre: L('Révision du jour', 'Today’s review'), sous: L(`${n} ${pl(n, 'position', 'positions')} à revoir`, `${n} ${pl(n, 'position', 'positions')} due`), run: () => this.runDrill('lignes', ids, { preset: { complet: '0', lTemps: 0, lRepet: 1 } }) };
     }
@@ -829,6 +833,7 @@ export class TrainingPage {
       onClose: () => { this.lesson = null; this.renderSetup(); },
       onDetail: (fid) => this.openLessonDetail(fid),
       direct,
+      engine: this.engine,
       onFini: ({ bons, total }) => this.finLecon(entry, { bons, total }),
     });
   }
@@ -1872,6 +1877,7 @@ export class TrainingPage {
   // Révision espacée d'une position (hors session « Partie »).
   gradePos(rep, k, ok) {
     this.revision[rep][k] = schedule(this.revision[rep][k], ok);
+    noterRevJour();
     try { localStorage.setItem(REVISION, JSON.stringify(this.revision)); } catch { /* stockage plein */ }
   }
 
@@ -1904,7 +1910,8 @@ export class TrainingPage {
   revisionLine(rep) {
     const cards = cardsFor(buildTree(this.data.entries, rep));
     const st = revisionStats(cards, this.revision[rep]);
-    return L(`📅 Révision : <strong>${st.due}</strong> ${pl(st.due, 'position', 'positions')} à revoir maintenant · ${st.fresh} jamais ${pl(st.fresh, 'vue', 'vues')} · ${st.learned} / ${st.total} ${pl(st.total, 'apprise', 'apprises')}. <span class="muted">Chaque position ratée revient plus souvent ; réussie, elle s’espace (1 j, 3 j, 8 j…).</span>`, `📅 Review: <strong>${st.due}</strong> ${pl(st.due, 'position', 'positions')} to review now · ${st.fresh} never seen · ${st.learned} / ${st.total} learned. <span class="muted">Each missed position comes back more often; once solved, it is spaced out (1 d, 3 d, 8 d…).</span>`);
+    const auj = Math.min(st.due, revisionsReste(lireRevJour()));
+    return L(`📅 Révision : <strong>${auj}</strong> ${pl(auj, 'position', 'positions')} à revoir aujourd’hui (${PLAFOND_REVISION} au plus par jour) · ${st.fresh} jamais ${pl(st.fresh, 'vue', 'vues')} · ${st.learned} / ${st.total} ${pl(st.total, 'apprise', 'apprises')}. <span class="muted">Chaque position ratée revient plus souvent ; réussie, elle s’espace (1 j, 3 j, 8 j…).</span>`, `📅 Review: <strong>${auj}</strong> ${pl(auj, 'position', 'positions')} to review today (${PLAFOND_REVISION} at most per day) · ${st.fresh} never seen · ${st.learned} / ${st.total} learned. <span class="muted">Each missed position comes back more often; once solved, it is spaced out (1 d, 3 d, 8 d…).</span>`);
   }
 
   // Note une position du répertoire (première tentative de la session seulement).
@@ -1913,6 +1920,7 @@ export class TrainingPage {
     if (s.graded.has(k)) return;
     s.graded.add(k);
     this.revision[s.rep][k] = schedule(this.revision[s.rep][k], ok);
+    noterRevJour();
     try { localStorage.setItem(REVISION, JSON.stringify(this.revision)); } catch { /* stockage plein */ }
   }
 
@@ -1949,7 +1957,8 @@ export class TrainingPage {
       tree: buildTree(this.data.entries, p.rep), mode: p.mode === 'revision' ? 'revision' : 'partie', graded: new Set(),
     };
     if (this.s.mode === 'revision') {
-      this.s.cards = pickCards(cardsFor(this.s.tree), this.revision[p.rep], { max: this.s.length });
+      this.s.reste = revisionsReste(lireRevJour());
+      this.s.cards = pickCards(cardsFor(this.s.tree), this.revision[p.rep], { max: Math.min(this.s.length, this.s.reste) });
       this.s.cardIndex = 0;
       this.s.length = this.s.cards.length;
     }
@@ -1964,7 +1973,9 @@ export class TrainingPage {
     this.el.querySelector('[data-restart]').addEventListener('click', () => this.start());
     this.render();
     if (this.s.mode === 'revision') {
-      if (!this.s.cards.length) {
+      if (!this.s.cards.length && !this.s.reste) {
+        this.finish(L(`Tes ${PLAFOND_REVISION} révisions du jour sont faites ✔ La suite attend demain : mieux vaut un peu chaque jour.`, `Your ${PLAFOND_REVISION} reviews for today are done ✔ The rest waits for tomorrow: a little every day works best.`));
+      } else if (!this.s.cards.length) {
         const next = Math.min(...Object.values(this.revision[p.rep]).map((x) => x.due));
         this.finish(L(`Rien à réviser : tout est à jour ✔ Prochaine révision : ${dateFr(next)}.`, `Nothing to review: everything is up to date ✔ Next review: ${dateFr(next)}.`));
       } else this.nextCard();

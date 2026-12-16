@@ -269,6 +269,8 @@ test('Leçon simple : on joue la ligne tout de suite (3 choix, l’appli joue l�
   await ls.locator(`[data-ls-choix="${faux[0]}"]`).click();
   await expect(ls.locator('[data-msg]')).toContainText('Indice :');
   await expect(ls.locator(`[data-ls-choix="${faux[0]}"]`)).toBeDisabled();
+  // Pourquoi ce choix est moins bon : la réponse calculée par Stockfish (ou « se joue aussi » si l'écart est faible).
+  await expect(ls.locator('[data-ls-faux]')).toContainText(/l’adversaire répond|se joue aussi/, { timeout: 15000 });
   await ls.locator(`[data-ls-choix="${faux[1]}"]`).click();
   // 2 erreurs : la bonne réponse est montrée (bouton entouré, flèche verte), à jouer sur l'échiquier.
   await expect(ls.locator('[data-ls-choix="d2d4"]')).toHaveClass(/aide/);

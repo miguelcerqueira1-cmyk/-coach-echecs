@@ -146,3 +146,15 @@ export function revisionStats(cards, states, now = Date.now()) {
   }
   return { total: cards.length, due, learned, fresh };
 }
+
+// Plafond des révisions (avis des joueurs, 2026-12 : les files de révision qui s'empilent découragent) :
+// au plus PLAFOND_REVISION positions révisées par jour ; le reste attend demain, sans compteur qui gonfle.
+export const PLAFOND_REVISION = 10;
+const jourJ = (now) => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+export function revisionsReste(jour, now = new Date()) {
+  return Math.max(0, PLAFOND_REVISION - (jour?.d === jourJ(now) ? jour.n || 0 : 0));
+}
+export function noterRevisionJour(jour, now = new Date()) {
+  const d = jourJ(now);
+  return { d, n: (jour?.d === d ? jour.n || 0 : 0) + 1 };
+}
