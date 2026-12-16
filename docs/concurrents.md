@@ -25,3 +25,11 @@ dégradés roses ; pages très longues et menus partout (Chess.com) ; leçon « 
 ## Arguments de vente
 Tout en français (même Chess.com laisse ses ouvertures en anglais) ; 29 € une fois contre 68 à 125 € par an ;
 sans compte, hors connexion ; rien d'inventé, tout vérifié par Stockfish.
+
+## Audit du 16 déc. (page https://claude.ai/artifact/YL45yq1p7QEuNYiSH2ydNV)
+Avis : Chessable (plantages, MoveTrainer bloqué, pas hors connexion, pas de révision par chapitre, « répéter jusqu'à savoir »),
+Chessly (variantes manquantes, pas hors connexion, pas d'analyse dans l'appli ; aimé : grand répertoire, jeu), Chessbook
+(aimé : trous du répertoire, couverture, parties en ligne face au répertoire), Chess.com (leçons payantes, tout mélangé).
+Chantiers proposés, dans l'ordre : 1) preuve de progrès dans les vraies parties + trous ; 2) « Teste ton ouverture » (coups
+fréquents à ton niveau) ; 3) envie de revenir (série visible, fête) ; 4) Accueil / Apprendre / S'entraîner plus simples ;
+5) « Répéter jusqu'à savoir » ; 6) Miguel parle (voix du téléphone) ; 7) recette sur vrais téléphones. Choix : à lui.
