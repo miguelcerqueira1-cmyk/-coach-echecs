@@ -98,6 +98,11 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   image par image (horloge simulée Playwright + capture CDP ; ≈ 10 min par vidéo de 15-20 s), accroche → coups → « Erreur ! »
   (zoom) → « Échec et mat ! » → « À retenir » (bon coup, repris de la fiche) → fin BlitzRefute + blitzrefute.com.
   Idée née d'une pub TikTok d'un concurrent (format piège raconté en 20 s) : s'inspirer du format, jamais copier.
+  **V2 « accrocheuses » (16 déc.)** — il trouvait la V1 peu accrocheuse : `scripts/videos-tiktok.mjs`, 3 formats (Trouve le
+  coup : mat en 1 + compte à rebours ; Ne joue JAMAIS ce coup ; Si les Noirs jouent… : réflexe perdant puis bon coup), caméra
+  proche, ralenti, pièces prises qui éclatent (mode `pilote` de `js/piege3d.js`, vidéos seulement), fin = vraie capture de
+  l'écran de leçon + « Essai Pro 7 jours gratuits ». Voix : il la met avec la synthèse vocale de CapCut/TikTok ; le script
+  écrit `<id>-<lang>.txt` (voix off minutée + légende). En attente de son avis avant d'en faire une série.
 - **Avis des joueurs → 2 idées (16 déc.)** — (1) leçon : un mauvais choix est expliqué par la réponse calculée par
   Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,
   l'adversaire répond Dxg5 et gagne une pièce » / pion / qualité / dame / mat / prend l'avantage ; écart < 60 cp → « se
