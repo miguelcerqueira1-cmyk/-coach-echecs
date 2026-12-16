@@ -93,6 +93,9 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   le pion f (« fxg4 »). Tuiles de problèmes : score FIXE « x / 5 aujourd'hui » + barre (réussis du jour par thème,
   `jour` dans `problemes-v1`, date locale, remis à 0 le lendemain ; `OBJECTIF_JOUR`, `reussisAujourdhui`) ; l'ancien
   « x / n réussis » (n = essais) grossissait à chaque problème.
+  Formule gratuite (maquette validée https://claude.ai/artifact/DQvWMEYcG8bV6nR2oKpZcT) : compteur « Aujourd'hui x / 15 »
+  + barre sous le Mélange ; 15 faits → Miguel « Bravo, ta journée est faite ! » + Passer Pro / À demain, Mélange grisé
+  « De nouveau ouvert demain », tuiles pâles (un clic → même message). Pro : seulement les « x / 5 » des tuiles.
 - **Problèmes en tuiles + page d'ouverture en 3 onglets (15 déc., maquette https://claude.ai/artifact/WFpg765c2XrzjpVv6cohjc,
   inspirée de l'étude des concurrents)** — Problèmes : gros bouton « Mélange », puis une tuile par thème avec un
   mini-échiquier verre (vrai problème de la banque, flèche du 1er coup ; `scripts/problemes-apercus.mjs` →

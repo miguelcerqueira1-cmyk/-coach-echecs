@@ -14,6 +14,7 @@ import { DrillRunner } from './drills.js';
 import { trashDrill } from './drills-core.js';
 import { isPro, canOpenFiche, openPaywall, RUSH_GRATUITS } from './pro.js';
 import { LIMITES, restant as resteQuota, compter as compterQuota } from './quota-core.js';
+import { profHtml } from './prof.js';
 import { prendreDemande } from './demande-entrainement.js';
 import { charger as chargerRush, enregistrer as enregistrerRush, partiesDuJour } from './rush-core.js';
 import { svgIcone } from './icones.js';
@@ -1515,17 +1516,23 @@ export class TrainingPage {
     const evol = il30.length > 1 ? il30.at(-1).r - il30[0].r : null;
     // Tuiles (maquette validée https://claude.ai/artifact/WFpg765c2XrzjpVv6cohjc) : un vrai problème de la banque
     // par thème (data/problemes-apercus.json), avec la flèche du bon coup ; score du thème dessous.
+    // Formule gratuite (maquette validée https://claude.ai/artifact/DQvWMEYcG8bV6nR2oKpZcT) : compteur du jour
+    // « x / 15 » sous le Mélange ; journée faite → Miguel félicite, Mélange grisé, tuiles pâles (un clic → même message).
+    const gratuit = !isPro();
+    const reste = gratuit ? resteQuota('problemes') : Infinity;
+    const finJour = gratuit && reste <= 0;
     const tuile = (t) => {
       // Objectif fixe du jour : x / 5 réussis aujourd'hui, remis à 0 le lendemain.
       const x = reussisAujourdhui(d, t.id);
       const fini = x >= OBJECTIF_JOUR;
-      return `<button type="button" class="pb-tuile${fini ? ' fini' : ''}" data-pb-tuile="${t.id}"><span class="board mini-ech" data-pb-apercu="${t.id}"></span><strong>${esc(t.nom)}</strong><span class="small muted pb-jour" data-pb-jour>${fini ? L(`✓ ${x} / ${OBJECTIF_JOUR} aujourd’hui`, `✓ ${x} / ${OBJECTIF_JOUR} today`) : L(`${x} / ${OBJECTIF_JOUR} aujourd’hui`, `${x} / ${OBJECTIF_JOUR} today`)}</span><span class="pb-barre" aria-hidden="true"><span style="width:${(100 * x) / OBJECTIF_JOUR}%"></span></span></button>`;
+      return `<button type="button" class="pb-tuile${fini ? ' fini' : ''}${finJour ? ' pb-pause' : ''}" data-pb-tuile="${t.id}"><span class="board mini-ech" data-pb-apercu="${t.id}"></span><strong>${esc(t.nom)}</strong><span class="small muted pb-jour" data-pb-jour>${fini ? L(`✓ ${x} / ${OBJECTIF_JOUR} aujourd’hui`, `✓ ${x} / ${OBJECTIF_JOUR} today`) : L(`${x} / ${OBJECTIF_JOUR} aujourd’hui`, `${x} / ${OBJECTIF_JOUR} today`)}</span><span class="pb-barre" aria-hidden="true"><span style="width:${(100 * x) / OBJECTIF_JOUR}%"></span></span></button>`;
     };
     return `<section class="card hub-card hub-problemes" data-problemes>
       <h2>${L('🧩 Problèmes par thème', '🧩 Puzzles by theme')}</h2>
       <p class="hub-big-line"><span class="hub-big">${d.classement}</span> <span class="muted small">${L('mon classement problèmes', 'my puzzle rating')}${d.n < 20 ? L(' (provisoire)', ' (provisional)') : ''} · ${L(`${d.n} ${pl(d.n, 'problème', 'problèmes')}`, `${d.n} ${pl(d.n, 'puzzle', 'puzzles')}`)}${evol !== null ? L(` · ${signe(evol)} sur 30 jours`, ` · ${signe(evol)} over 30 days`) : ''}</span></p>
-      <button type="button" class="primary pb-melange" data-pb-start>${L('Mélange : un peu de tout', 'Mix: a bit of everything')}<span>${L('Des problèmes à ton niveau', 'Puzzles at your level')}</span></button>
-      ${this.quotaNote('problemes')}
+      ${finJour ? `<div class="pb-fin" data-pb-fin>${profHtml(`<p><strong>${L('Bravo, ta journée est faite !', 'Well done, your day is done!')}</strong> ${L(`Tu as fait tes ${LIMITES.problemes} problèmes gratuits. Reviens demain, ou passe Pro pour continuer sans limite.`, `You’ve done your ${LIMITES.problemes} free puzzles. Come back tomorrow, or go Pro to keep going with no limit.`)}</p><p class="pb-fin-actions"><button type="button" class="primary" data-pb-pro>${L('Passer Pro', 'Go Pro')}</button> <a href="#/maison" class="link-btn">${L('À demain', 'See you tomorrow')}</a></p>`, 'content')}</div>` : ''}
+      <button type="button" class="primary pb-melange${finJour ? ' pb-off' : ''}" data-pb-start>${L('Mélange : un peu de tout', 'Mix: a bit of everything')}<span>${finJour ? L('De nouveau ouvert demain', 'Open again tomorrow') : L('Des problèmes à ton niveau', 'Puzzles at your level')}</span></button>
+      ${gratuit && !finJour ? `<div class="pb-quota" data-quota="problemes"><p class="pb-quota-tete"><strong>${L('Aujourd’hui', 'Today')}</strong><span class="pb-quota-n">${LIMITES.problemes - reste} / ${LIMITES.problemes}</span></p><span class="pb-barre" aria-hidden="true"><span style="width:${(100 * (LIMITES.problemes - reste)) / LIMITES.problemes}%"></span></span><p class="small muted">${L(`Gratuit : ${LIMITES.problemes} problèmes par jour. Pro : sans limite.`, `Free: ${LIMITES.problemes} puzzles a day. Pro: unlimited.`)}</p></div>` : ''}
       ${faibles.length ? `<p class="small">${L('Mes thèmes les plus faibles :', 'My weakest themes:')} ${faibles.map((f) => `<button type="button" class="link-btn" data-pb-go="${f.id}">${esc(f.nom)} (${f.pct} %)</button>`).join(' · ')}</p>` : ''}
       ${groupes.map((g) => `<h3 class="pb-groupe">${esc(g)}</h3><div class="pb-tuiles">${THEMES_PROBLEMES.filter((t) => t.groupe === g && t.id !== 'mix').map(tuile).join('')}</div>`).join('')}
       <label class="row pb-nombre">${L('Problèmes par série', 'Puzzles per run')}
@@ -1546,6 +1553,7 @@ export class TrainingPage {
       this.runProblemesTheme(themeDe(id), Number(nSel.value) || 0); // 0 = sans fin
     };
     this.el.querySelector('[data-pb-start]').addEventListener('click', () => go('mix'));
+    this.el.querySelector('[data-pb-pro]')?.addEventListener('click', () => openPaywall({ boutique: true }));
     this.el.querySelectorAll('[data-pb-go], [data-pb-tuile]').forEach((b) => b.addEventListener('click', () => go(b.dataset.pbGo || b.dataset.pbTuile)));
     // Aperçus (mini-échiquiers) : chargés une fois, sans bloquer la page.
     apercusProblemes().then((ap) => {

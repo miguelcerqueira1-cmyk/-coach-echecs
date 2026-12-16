@@ -154,7 +154,9 @@ test('formule gratuite : limites par jour (problèmes, finales, Réflexes) ; Pro
   // Tous les thèmes de problèmes ouverts (plus de 🔒), 15 par jour.
   await expect(page.locator('[data-pb-tuile]').first()).toBeVisible();
   await expect(page.locator('[data-problemes] .lock-badge')).toHaveCount(0);
-  await expect(page.locator('[data-quota="problemes"]')).toContainText('15 problèmes par jour (encore 15 aujourd’hui)');
+  // Compteur du jour bien visible sous le Mélange (maquette DQvWMEYcG8bV6nR2oKpZcT).
+  await expect(page.locator('[data-quota="problemes"]')).toContainText('Aujourd’hui0 / 15');
+  await expect(page.locator('[data-quota="problemes"]')).toContainText('Gratuit : 15 problèmes par jour. Pro : sans limite.');
   await expect(page.locator('[data-quota="finales"]')).toContainText('3 finales par jour (encore 3 aujourd’hui)');
   await expect(page.locator('[data-finales] .lock-badge')).toHaveCount(0);
   // Limites atteintes aujourd'hui : message « reviens demain », rien ne se lance.
@@ -165,7 +167,12 @@ test('formule gratuite : limites par jour (problèmes, finales, Réflexes) ; Pro
   });
   await page.reload();
   await page.click('[data-tuile="plus"]');
-  await expect(page.locator('[data-quota="problemes"]')).toContainText('encore 0 aujourd’hui');
+  // Journée faite : Miguel félicite, Mélange grisé « De nouveau ouvert demain », tuiles pâles, plus de compteur.
+  await expect(page.locator('[data-pb-fin]')).toContainText('Bravo, ta journée est faite !');
+  await expect(page.locator('[data-pb-fin] [data-pb-pro]')).toBeVisible();
+  await expect(page.locator('[data-pb-start]')).toContainText('De nouveau ouvert demain');
+  await expect(page.locator('[data-quota="problemes"]')).toHaveCount(0);
+  await expect(page.locator('.pb-tuile.pb-pause').first()).toBeVisible();
   const dlg = page.locator('#dlg-pro');
   await page.click('[data-pb-start]');
   await expect(dlg.locator('[data-pro-dose]')).toContainText('tes 15 problèmes du jour');

@@ -2478,3 +2478,13 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 /* Figurine du Fou dans la notation (js/icones.js) : remplace le « F » majuscule, lettre gardée masquée */
 .fig { display: inline-block; position: relative; }
 .fig-svg { width: .64em; height: 1.04em; vertical-align: -.14em; fill: currentColor; margin-right: .06em; }
+/* Problèmes, formule gratuite : compteur du jour et journée faite (maquette DQvWMEYcG8bV6nR2oKpZcT) */
+.pb-quota { background: var(--surface, #fff); border-radius: 4px 14px 14px 4px; box-shadow: inset 3px 0 0 var(--accent); padding: 10px 12px; margin: 0 0 14px; }
+.pb-quota-tete { display: flex; justify-content: space-between; align-items: baseline; margin: 0; }
+.pb-quota-n { font: 700 .95rem var(--font-mono, monospace); color: var(--accent); }
+.pb-quota .pb-barre { height: 6px; margin: 8px 0 4px; }
+.pb-quota .small { margin: 0; }
+.pb-fin { margin: 0 0 12px; }
+.pb-fin-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+.pb-melange.pb-off { filter: grayscale(.7); opacity: .7; }
+.pb-tuile.pb-pause { opacity: .55; }
