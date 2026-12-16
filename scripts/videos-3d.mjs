@@ -136,6 +136,7 @@ async function rendre(navigateur, v, fiche, lang, sortie) {
   const p = await ctx.newPage();
   const cdp = await ctx.newCDPSession(p); // capture directe (page.screenshot attend une image que l'horloge simulée bloque)
   await p.clock.install({ time: new Date('2026-12-16T12:00:00Z') });
+  await p.clock.pauseAt(new Date('2026-12-16T12:00:01Z')); // horloge arrêtée : elle n'avance que de 1/30 s par image (sinon saccades)
   await p.addInitScript((l) => { localStorage.setItem('coach-echecs:langue', l); }, lang);
   await p.route(`${BASE}video3d.html`, (r) => r.fulfill({ contentType: 'text/html', body: page(lang) }));
   await p.goto(`${BASE}video3d.html`);
@@ -149,7 +150,7 @@ async function rendre(navigateur, v, fiche, lang, sortie) {
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', fichier], { stdio: ['pipe', 'inherit', 'inherit'] });
   const n = D.san.length;
   const pas = 1000 / FPS;
-  let phase = 'jeu', tPhase = 0, images = 0, gele = false;
+  let phase = 'jeu', tPhase = 0, images = 0;
   const DUREES = { mat: 2.6, retenir: 3.2, fin: 3.2 };
   for (;;) {
     const etape = await p.evaluate(() => window.etape());
@@ -162,8 +163,7 @@ async function rendre(navigateur, v, fiche, lang, sortie) {
     const img = Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 92 })).data, 'base64');
     if (!ff.stdin.write(img)) await new Promise((r) => ff.stdin.once('drain', r));
     images++;
-    if (etape === D.marked + 1 && !gele) { gele = true; for (let k = 0; k < FPS * 1.5; k++) { if (!ff.stdin.write(img)) await new Promise((r) => ff.stdin.once('drain', r)); images++; } }
-    await p.clock.runFor(pas);
+    await p.clock.runFor(etape < D.marked ? pas * 2 : pas); // ouverture en accéléré (× 2), le piège à vitesse normale
     if (phase !== 'jeu') tPhase += 1 / FPS;
     if (images > FPS * 90) throw new Error(`${v.id} : film trop long`);
   }
