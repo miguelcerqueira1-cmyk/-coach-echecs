@@ -87,6 +87,11 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   1) ✔ premier lancement court (fait, voir ci-dessous) ; 2) ✔ petit prof « Miguel » (fait, voir ci-dessous) ; 3) ✔ plan du jour visuel (fait, voir ci-dessous) ; 4) essai Pro 7 jours (REPORTÉ : d'abord finir la mise en vente et avoir du trafic) ; 5) ✔ ton positif sur les erreurs
   (`js/ton-core.js` : phrases variées FR/EN, indice VRAI de la pièce / prise / échec / roque via chess.js, séries 3-5-10 ;
   leçon simple et problèmes).
+- **Vidéos TikTok 3D (16 déc.)** — choix : textes à l'écran sans voix (musique ajoutée dans TikTok), échiquier en verre 3D,
+  3 pièges (Caro-Kann mat étouffé, Blackburne-Shilling, Englund), FR + EN. `scripts/videos-3d.mjs` : filme `js/piege3d.js`
+  image par image (horloge simulée Playwright + capture CDP ; ≈ 10 min par vidéo de 15-20 s), accroche → coups → « Erreur ! »
+  (zoom) → « Échec et mat ! » → « À retenir » (bon coup, repris de la fiche) → fin BlitzRefute + blitzrefute.com.
+  Idée née d'une pub TikTok d'un concurrent (format piège raconté en 20 s) : s'inspirer du format, jamais copier.
 - **Avis des joueurs → 2 idées (16 déc.)** — (1) leçon : un mauvais choix est expliqué par la réponse calculée par
   Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,
   l'adversaire répond Dxg5 et gagne une pièce » / pion / qualité / dame / mat / prend l'avantage ; écart < 60 cp → « se
