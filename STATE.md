@@ -87,6 +87,11 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   1) ✔ premier lancement court (fait, voir ci-dessous) ; 2) ✔ petit prof « Miguel » (fait, voir ci-dessous) ; 3) ✔ plan du jour visuel (fait, voir ci-dessous) ; 4) essai Pro 7 jours (REPORTÉ : d'abord finir la mise en vente et avoir du trafic) ; 5) ✔ ton positif sur les erreurs
   (`js/ton-core.js` : phrases variées FR/EN, indice VRAI de la pièce / prise / échec / roque via chess.js, séries 3-5-10 ;
   leçon simple et problèmes).
+- **Pseudo au premier lancement (16 déc., maquette https://claude.ai/artifact/WpcjuYUz6BjG6W6AzmH8xX)** — étape
+  « 3. Mon compte » après l'objectif (choix.js) : Lichess et / ou Chess.com (plusieurs choix, case de pseudo sous
+  chacun) ou « Je n'ai pas de compte » ; pseudo vérifié par l'API publique (« ✓ Compte trouvé : 1342 en blitz »,
+  introuvable = message, on peut continuer) ; rangé dans `mes-parties` (Mes parties charge alors les parties). Le
+  chemin « façon Duolingo » pour le parcours débutant est ABANDONNÉ (avis de l'utilisateur : 9 étapes, la liste suffit).
 - **Petit fou + objectif du jour des problèmes (16 déc., demandé par l'utilisateur)** — notation : le « F » du Fou
   (« Fxg4 », « 4.Fg5 ») est dessiné en petite figurine de fou partout à l'affichage (`js/icones.js`, motif `FOU`,
   lettre gardée masquée : textes et tests inchangés ; pas dans les menus `<option>`), pour ne plus confondre avec

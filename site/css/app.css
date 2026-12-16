@@ -2488,3 +2488,9 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 .pb-fin-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
 .pb-melange.pb-off { filter: grayscale(.7); opacity: .7; }
 .pb-tuile.pb-pause { opacity: .55; }
+/* Premier lancement : étape « Mon compte » (pseudo Lichess / Chess.com) */
+.choix-pseudo { grid-column: 1 / -1; margin: -2px 0 6px; padding: 0 4px; }
+.choix-pseudo label { display: grid; gap: 4px; font-weight: 600; }
+.choix-pseudo input { font: 600 16px var(--font-mono, monospace); padding: 10px 12px; border-radius: 10px; }
+.choix-pseudo-statut { margin: 6px 0 0; min-height: 1.2em; color: var(--muted); }
+.choix-pseudo-statut.ok { color: var(--accent); font-weight: 600; }

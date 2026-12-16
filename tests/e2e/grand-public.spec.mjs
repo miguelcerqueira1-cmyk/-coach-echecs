@@ -10,6 +10,9 @@ async function depart(page, { cote = '1000-1400', objectif = 'points' } = {}) {
   const ch = page.locator('#page-ouvertures');
   await ch.locator(`[data-rt="cote"][data-val="${cote}"]`).click();
   await ch.locator(`[data-rt="objectif"][data-val="${objectif}"]`).click();
+  // Étape « Mon compte » (16 déc.) : pas de compte.
+  await ch.locator('[data-cpt="aucun"]').click();
+  await ch.locator('[data-choix-next]').click();
 }
 
 async function setup(page, { existant = false } = {}) {
@@ -52,12 +55,28 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await acc.locator('[data-m-commencer]').click();
   const ch = page.locator('#page-ouvertures');
   // Premier lancement raccourci : niveau et objectif (un toucher chacun, sans « Suivant »), puis les ouvertures.
-  await expect(ch.locator('.choix-steps li')).toHaveText(['1. Mon niveau', '2. Mon objectif', '3. Avec les Blancs', '4. Avec les Noirs']);
+  await expect(ch.locator('.choix-steps li')).toHaveText(['1. Mon niveau', '2. Mon objectif', '3. Mon compte', '4. Avec les Blancs', '5. Avec les Noirs']);
   await expect(ch.locator('[data-choix-q]')).toHaveText('Où en es-tu aux échecs ?');
   await expect(ch.locator('[data-choix-next]')).toHaveCount(0);
   await ch.locator('[data-rt="cote"][data-val="1000-1400"]').click();
   await expect(ch.locator('[data-choix-q]')).toHaveText('Qu’est-ce que tu veux, d’abord ?');
   await ch.locator('[data-rt="objectif"][data-val="points"]').click();
+  // Mon compte : plusieurs choix (Lichess + Chess.com), pseudo vérifié par l'API publique (simulée ici).
+  await expect(ch.locator('[data-choix-q]')).toHaveText('Tu joues en ligne ?');
+  await ch.locator('[data-choix-next]').click();
+  await expect(ch.locator('[data-choix-err]')).toContainText('Choisis une réponse');
+  await page.route('https://lichess.org/api/user/**', (r) => r.fulfill({ json: { id: 'testeur', perfs: { blitz: { rating: 1342 } } } }));
+  await page.route('https://api.chess.com/pub/player/**', (r) => r.fulfill({ status: 404, json: {} }));
+  await ch.locator('[data-cpt="lichess"]').click();
+  await ch.locator('[data-choix-next]').click();
+  await expect(ch.locator('[data-choix-err]')).toContainText('Tape ton pseudo Lichess');
+  await ch.locator('[data-cpt-pseudo="lichess"]').fill('Testeur');
+  await expect(ch.locator('[data-cpt-statut="lichess"]')).toHaveText('✓ Compte trouvé : 1342 en blitz');
+  await ch.locator('[data-cpt="chesscom"]').click();
+  await ch.locator('[data-cpt-pseudo="chesscom"]').fill('pseudo_inconnu');
+  await expect(ch.locator('[data-cpt-statut="chesscom"]')).toContainText('Compte introuvable');
+  await expect(ch.locator('[data-cpt-pseudo="lichess"]')).toHaveValue('Testeur');
+  await ch.locator('[data-choix-next]').click();
   await expect(ch.locator('[data-choix-q]')).toHaveText('Avec les Blancs, je joue…');
   // « Conseillé pour débuter » (règles du conseiller) : le Système de Londres, pas l'Espagnole.
   await expect(ch.locator('[data-rep="londres"] [data-conseille]')).toBeVisible();
@@ -84,6 +103,8 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await expect(ch.locator('.choix-recap')).toHaveText(/Système de Londres · Défense sicilienne$/);
   await expect(ch.locator('[data-choix-next]')).toHaveText('C’est parti : ma 1re leçon');
   await ch.locator('[data-choix-next]').click();
+  // Les deux pseudos sont rangés dans Mes parties.
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:mes-parties') || '{}'))).toMatchObject({ lichess: 'Testeur', chesscom: 'pseudo_inconnu' });
   // La 1re leçon s'ouvre tout de suite ; temps, besoins et lieu de jeu seront demandés plus tard.
   await expect(page).toHaveURL(/#\/entrainement$/);
   await expect(page.locator('#page-entrainement [data-lecon-simple]')).toContainText('Système de Londres');

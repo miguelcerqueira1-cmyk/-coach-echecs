@@ -94,7 +94,7 @@ const NIVEAUX_DEPART = [
   { id: 'plus1400', nom: L('Je joue bien', 'I play well'), sous: L('Plus de 1400', 'Over 1400') },
 ];
 
-const TITRES_ROUTINE = { niveau: L('Mon niveau', 'My level'), objectif: L('Mon objectif', 'My goal'), besoins: L('Ce qui me fait perdre', 'What makes me lose'), jeu: L('Où je joue', 'Where I play'), temps: L('Mon temps', 'My time') };
+const TITRES_ROUTINE = { niveau: L('Mon niveau', 'My level'), objectif: L('Mon objectif', 'My goal'), compte: L('Mon compte', 'My account'), besoins: L('Ce qui me fait perdre', 'What makes me lose'), jeu: L('Où je joue', 'Where I play'), temps: L('Mon temps', 'My time') };
 
 export class ChoixPage {
   constructor({ el, onSaved }) {
@@ -116,8 +116,12 @@ export class ChoixPage {
     // Routine sur mesure (2026-12-03) : d'abord l'objectif et ce qui fait perdre, puis les ouvertures.
     // Premier lancement raccourci (2026-12-15) : niveau, objectif, puis une ouverture par couleur ; le temps par jour,
     // ce qui fait perdre et où l'on joue sont demandés plus tard (questions-core.js).
-    this.etapes = this.avecRoutine ? ['niveau', 'objectif', ...ETAPES] : [...ETAPES];
+    // Pseudo Lichess / Chess.com (16 déc., maquette https://claude.ai/artifact/WpcjuYUz6BjG6W6AzmH8xX) : étape « compte »
+    // après l'objectif ; plusieurs choix possibles, ou « Je n'ai pas de compte ». Rangé dans Mes parties.
+    this.etapes = this.avecRoutine ? ['niveau', 'objectif', 'compte', ...ETAPES] : [...ETAPES];
     this.profil ??= { temps: null, sites: [], cadences: [], cote: null, objectif: null, besoins: [] };
+    this.profil.comptes ??= { lichess: null, chesscom: null, aucun: false }; // null = pas coché ; texte = pseudo
+    this.verifs ??= {};
     this.error = '';
     this.info = '';
     this.conseil = null; // { style, theorie, niveau } pendant le conseiller
@@ -153,6 +157,18 @@ export class ChoixPage {
         <p class="small muted">${L('Un seul choix : l’appli te propose ce qui sert ton projet.', 'One choice: the app suggests what serves your goal.')}</p>
         <div class="choix-grid choix-grid-besoins">${Object.entries(OBJECTIFS).map(([k, o]) => option('objectif', k, o, p.objectif === k)).join('')}</div>`;
     }
+    if (id === 'compte') {
+      const c = p.comptes;
+      const site = (k, nom, sous) => {
+        const on = c[k] != null;
+        return `<button type="button" class="choix-card choix-besoin" data-cpt="${k}" aria-pressed="${on}"><strong>${nom}</strong><span class="small muted">${sous}</span><span class="choix-check" aria-hidden="true">${on ? '✔' : ''}</span></button>
+          ${on ? `<div class="choix-pseudo"><label class="small">${L(`Ton pseudo ${nom}`, `Your ${nom} username`)} <input type="text" data-cpt-pseudo="${k}" value="${esc(c[k])}" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="${L('ex. MonPseudo', 'e.g. MyUsername')}"></label><p class="small choix-pseudo-statut" data-cpt-statut="${k}" aria-live="polite">${esc(this.verifs[k]?.nom === c[k] ? this.verifs[k].texte : '')}</p></div>` : ''}`;
+      };
+      return `<h2 data-choix-q>${L('Tu joues en ligne ?', 'Do you play online?')}</h2>
+        <p class="small muted">${L('Donne ton pseudo : l’appli retrouve tes parties et te montre où tu perds des points. Tu peux en mettre deux.', 'Give your username: the app finds your games and shows you where you lose points. You can add both.')}</p>
+        <div class="choix-grid choix-grid-besoins">${site('lichess', 'Lichess', L('J’ai un compte Lichess', 'I have a Lichess account'))}${site('chesscom', 'Chess.com', L('J’ai un compte Chess.com', 'I have a Chess.com account'))}<button type="button" class="choix-card choix-besoin" data-cpt="aucun" aria-pressed="${!!c.aucun}"><strong>${L('Je n’ai pas de compte', 'I don’t have an account')}</strong><span class="small muted">${L('Ou je ne sais pas : tu pourras l’ajouter plus tard', 'Or I don’t know: you can add it later')}</span><span class="choix-check" aria-hidden="true">${c.aucun ? '✔' : ''}</span></button></div>
+        ${c.lichess != null || c.chesscom != null ? `<p class="small muted">${L('Ton pseudo reste sur ton téléphone. Tu peux le changer dans Mes parties.', 'Your username stays on your phone. You can change it in My games.')}</p>` : ''}`;
+    }
     if (id === 'besoins') {
       return `<h2 data-choix-q>${L('Tu perds surtout à cause de…', 'You mostly lose because of…')}</h2>
         <p class="small muted">${L('Plusieurs choix possibles : chacun ajoute un exercice à ta routine.', 'Several choices allowed: each one adds an exercise to your routine.')}</p>
@@ -175,6 +191,31 @@ export class ChoixPage {
       <div class="choix-grid choix-grid-mini">${COTES.map((c) => puce('cote', c.id, c.nom, p.cote === c.id)).join('')}</div>
       <p class="small choix-recap">${L('Ta routine sera bâtie sur :', 'Your routine will be built on:')} <strong>${recap.map(esc).join(' · ')}</strong> · <span data-recap-temps>${p.temps == null ? esc(L('temps à choisir', 'time to choose')) : esc(L(`${p.temps} min par jour`, `${p.temps} min a day`))}</span> · ${p.horsLigne ? esc(L('parties contre l’ordinateur', 'games against the computer')) : `${esc(p.sites.map((x) => SITES[x]).join(' + '))} · ${esc(p.cadences.map((x) => CADENCES[x]).join(', '))}`}.
       <span class="muted">${L('Tout reste sur ton appareil ; modifiable ensuite (Entraînement → Ma routine → ⚙ Modifier).', 'Everything stays on your device; you can change it later (Training → My routine → ⚙ Edit).')}</span></p>`;
+  }
+
+  // Vérifie qu'un pseudo existe (API publiques Lichess / Chess.com) et montre son vrai classement blitz.
+  async verifierCompte(k) {
+    const nom = this.profil.comptes[k];
+    const ecrire = (texte, ok) => {
+      this.verifs[k] = { nom, texte };
+      const el = this.el.querySelector(`[data-cpt-statut="${k}"]`);
+      if (el && this.profil.comptes[k] === nom) { el.textContent = texte; el.classList.toggle('ok', !!ok); }
+    };
+    if (!nom) { ecrire(''); return; }
+    if (!/^[A-Za-z0-9_-]{2,30}$/.test(nom)) { ecrire(L('Ce pseudo contient des caractères inattendus : vérifie-le.', 'This username has unexpected characters: check it.')); return; }
+    try {
+      const url = k === 'lichess' ? `https://lichess.org/api/user/${encodeURIComponent(nom)}` : `https://api.chess.com/pub/player/${encodeURIComponent(nom.toLowerCase())}/stats`;
+      const r = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (this.profil.comptes[k] !== nom) return;
+      if (r.status === 404) { ecrire(L('Compte introuvable : vérifie l’orthographe. Tu peux quand même continuer.', 'Account not found: check the spelling. You can still continue.')); return; }
+      if (!r.ok) throw new Error(String(r.status));
+      const j = await r.json();
+      if (k === 'lichess' && (j.disabled || j.closed)) { ecrire(L('Ce compte Lichess est fermé.', 'This Lichess account is closed.')); return; }
+      const cote = k === 'lichess' ? j.perfs?.blitz?.rating : j.chess_blitz?.last?.rating;
+      ecrire(Number.isFinite(cote) ? L(`✓ Compte trouvé : ${cote} en blitz`, `✓ Account found: ${cote} in blitz`) : L('✓ Compte trouvé', '✓ Account found'), true);
+    } catch {
+      ecrire(L('Vérification impossible pour l’instant : on garde ton pseudo.', 'Can’t check right now: we keep your username.'));
+    }
   }
 
   conseilHtml() {
@@ -378,9 +419,32 @@ export class ChoixPage {
       this.render();
       window.scrollTo(0, 0);
     });
+    this.el.querySelectorAll('[data-cpt]').forEach((b) => b.addEventListener('click', () => {
+      const c = this.profil.comptes;
+      const k = b.dataset.cpt;
+      if (k === 'aucun') { c.aucun = !c.aucun; if (c.aucun) { c.lichess = null; c.chesscom = null; } }
+      else { c[k] = c[k] == null ? '' : null; if (c[k] != null) c.aucun = false; }
+      this.error = '';
+      this.render();
+      if (k !== 'aucun' && c[k] != null) this.el.querySelector(`[data-cpt-pseudo="${k}"]`)?.focus();
+    }));
+    // La case n'est jamais recréée pendant la frappe (Safari) : seul le texte de vérification change.
+    this.el.querySelectorAll('[data-cpt-pseudo]').forEach((inp) => inp.addEventListener('input', () => {
+      const k = inp.dataset.cptPseudo;
+      this.profil.comptes[k] = inp.value.trim();
+      if (this.avecRoutine) ecrireBrouillon({ step: this.step, sel: [...this.sel], profil: this.profil });
+      clearTimeout(this.minuteurs?.[k]);
+      (this.minuteurs ??= {})[k] = setTimeout(() => this.verifierCompte(k), 700);
+    }));
     this.el.querySelector('[data-choix-prev]')?.addEventListener('click', () => { this.step--; this.error = ''; this.render(); });
     this.el.querySelector('[data-choix-next]')?.addEventListener('click', () => {
       if (derniereOuverture && !this.sel.size) { this.error = L('Choisis au moins une ouverture.', 'Choose at least one opening.'); this.render(); return; }
+      if (etape === 'compte') {
+        const c = this.profil.comptes;
+        if (c.lichess == null && c.chesscom == null && !c.aucun) { this.error = L('Choisis une réponse (ou « Je n’ai pas de compte »).', 'Choose an answer (or “I don’t have an account”).'); this.render(); return; }
+        const vide = ['lichess', 'chesscom'].find((k) => c[k] === '');
+        if (vide) { const nom = vide === 'lichess' ? 'Lichess' : 'Chess.com'; this.error = L(`Tape ton pseudo ${nom}, ou décoche ${nom}.`, `Type your ${nom} username, or untick ${nom}.`); this.render(); return; }
+      }
       if (etape === 'objectif' && !this.profil.objectif) { this.error = L('Choisis ce que tu veux, d’abord.', 'Choose what you want first.'); this.render(); return; }
       if (etape === 'besoins' && !this.profil.besoins.length) { this.error = L('Choisis au moins une réponse (ou « Je ne sais pas »).', 'Choose at least one answer (or “I don’t know”).'); this.render(); return; }
       if (etape === 'jeu' && !this.profil.horsLigne && (!this.profil.sites.length || !this.profil.cadences.length)) { this.error = L('Choisis au moins un site et une cadence.', 'Choose at least one site and one time control.'); this.render(); return; }
@@ -414,6 +478,15 @@ export class ChoixPage {
           if (parcoursPour(this.profil)) { ecrireParcours({ ...lireParcours(), propose: true }); this.debutant = true; saveSettings({ ...loadSettings(), level: 'debutant' }); }
         }
         if (this.avecRoutine) initialiserQuestions();
+        // Pseudos donnés au départ : rangés dans Mes parties (qui charge alors les parties tout seul).
+        const cpt = this.profil.comptes || {};
+        if (cpt.lichess || cpt.chesscom) {
+          try {
+            const k = 'coach-echecs:mes-parties';
+            const pr = JSON.parse(localStorage.getItem(k) || '{}') || {};
+            localStorage.setItem(k, JSON.stringify({ ...pr, ...(cpt.lichess ? { lichess: cpt.lichess } : {}), ...(cpt.chesscom ? { chesscom: cpt.chesscom } : {}) }));
+          } catch { /* stockage bloqué : à retaper dans Mes parties */ }
+        }
         if (premierChoix) { activerBulles(); commencerPremiersPas(); } // nouvel utilisateur : une bulle à la 1re visite de chaque page, puis « Tes premiers pas »
       } catch (e) {
         this.error = e.message;
