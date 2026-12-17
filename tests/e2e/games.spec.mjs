@@ -179,7 +179,9 @@ test('@online import Chess.com réel (compte public)', async ({ page }) => {
   await page.goto('./#/parties');
   await charger(page);
   const statut = page.locator('.games-status');
-  await expect(statut).toContainText(/Chess\.com : (\d+ partie|.*injoignable)/, { timeout: 30000 });
+  // Fin de l'import : la ligne compacte compte les parties, ou une erreur reste affichée.
+  await expect(page.locator('[data-games-compact]', { hasText: /\b[1-9]\d* partie/ })
+    .or(page.locator('.games-status', { hasText: /injoignable/ }))).toBeVisible({ timeout: 30000 });
   // Chess.com refuse les serveurs de GitHub depuis 2026-12-09 (« injoignable (réseau) ») alors que l'import marche
   // depuis un téléphone (vérifié par l'utilisateur) : dans ce cas seulement, le test est noté comme non joué.
   test.skip(/injoignable/.test(await statut.innerText()), 'Chess.com injoignable depuis les serveurs GitHub');
@@ -194,7 +196,7 @@ test('@online import Lichess réel avec jeton', async ({ page }) => {
   }, process.env.LICHESS_TOKEN);
   await page.goto('./#/parties');
   await charger(page);
-  await expect(page.locator('.games-status')).toContainText(/Lichess : \d+ partie/, { timeout: 30000 });
+  await expect(page.locator('[data-games-compact]')).toContainText(/\b[1-9]\d* partie/, { timeout: 30000 });
 });
 
 test('Mes parties : revenir sur Moteur pendant une analyse ne bloque pas le calcul', async ({ page }) => {
