@@ -68,3 +68,14 @@ test('parcours proposé selon l’objectif : pas pour « gagner des points » ni
   assert.equal(parcoursPour({ objectif: 'amuser', cote: '1000-1400' }), false);
   assert.equal(parcoursPour(null), false);
 });
+
+test('niveau des explications d’après le questionnaire', async () => {
+  const { niveauExplications } = await import('../../site/js/parcours-core.js');
+  assert.equal(niveauExplications({ cote: 'regles' }), 'debutant');
+  assert.equal(niveauExplications({ cote: 'moins1000' }), 'debutant');
+  assert.equal(niveauExplications({ cote: 'inconnu' }), 'debutant');
+  assert.equal(niveauExplications({ cote: '1000-1400' }), 'intermediaire');
+  assert.equal(niveauExplications({ cote: '1000-1400', objectif: 'bases' }), 'debutant');
+  assert.equal(niveauExplications({ cote: 'plus1400', objectif: 'bases' }), 'confirme');
+  assert.equal(niveauExplications({ cote: null }), null);
+});

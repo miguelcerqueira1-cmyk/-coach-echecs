@@ -56,3 +56,26 @@ test('explication au tour adverse : présentée comme calcul, pas comme prédict
   assert.match(html, /Un humain peut jouer autre chose/);
   assert.doesNotMatch(html, /<script/);
 });
+
+test('niveau des explications : débutant court et sans chiffre, confirmé avec autres coups, chances et suite longue', () => {
+  const g = Game.fromPgn('1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6', { playerColor: 'w' });
+  const r = res(g, ['d2d3', 'f8e7', 'b1c3', 'd7d6', 'a2a3', 'c8g4', 'h2h3', 'g4f3'], 29, { wdl: [61, 932, 7], depth: 19 });
+  r.lines = [r.info, { pv: ['d1e2'], score: { type: 'cp', value: 12 }, depth: 19 }, { pv: ['d2d4'], score: { type: 'cp', value: 11 }, depth: 19 }];
+  const adv = buildAdvice(g, r);
+  // Menace : …Cxe4 si les Noirs rejouaient (évaluation simulée qui chute).
+  const threat = buildThreat(adv.fen, { bestmove: 'f6e4', info: { pv: ['f6e4'], score: { type: 'cp', value: 90 }, depth: 15 } });
+  const deb = renderExplication(explicationGratuite({ game: g, advice: adv, threat, niveau: 'debutant' }));
+  assert.match(deb, /Joue <strong>d3<\/strong> : il protège le pion en e4/);
+  assert.match(deb, /Attention :/);
+  assert.match(deb, /Qui est mieux :/);
+  assert.doesNotMatch(deb, /\d,\d|%|Suite calculée|Dernier coup/);
+  const inter = renderExplication(explicationGratuite({ game: g, advice: adv, threat, niveau: 'intermediaire' }));
+  assert.match(inter, /Il protège aussi le pion en e4/);
+  assert.match(inter, /Suite calculée par le moteur : <span class="line">4\. d3 Fe7 5\. Cc3 d6<\/span>/);
+  assert.doesNotMatch(inter, /Autres coups du moteur|Chances selon le moteur/);
+  const conf = renderExplication(explicationGratuite({ game: g, advice: adv, threat, niveau: 'confirme' }));
+  assert.match(conf, /7\. h3 Fxf3/);
+  assert.match(conf, /Autres coups du moteur :.*De2.*d4/);
+  assert.match(conf, /victoire 6,1 %, nulle 93,2 %, défaite 0,7 %/);
+  assert.match(conf, /profondeur 19/);
+});

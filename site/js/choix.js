@@ -15,7 +15,7 @@ const CONSEILLES = conseillesDebut();
 import { loadSettings, saveSettings } from './storage.js';
 import { ecrireNiveau } from './niveaux-core.js';
 import { lire as lireProblemes, ecrire as ecrireProblemes, partirDe } from './problemes-core.js';
-import { parcoursPour, lire as lireParcours, ecrire as ecrireParcours } from './parcours-core.js';
+import { parcoursPour, niveauExplications, lire as lireParcours, ecrire as ecrireParcours } from './parcours-core.js';
 import { charger as chargerRoutine, enregistrer as enregistrerRoutine, profilDe, normaliserProfil, OBJECTIFS, BESOINS, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES } from './routine-core.js';
 import { chargerRepertoire } from './repertoire-data.js';
 import { initialiser as initialiserQuestions, PROVISOIRE } from './questions-core.js';
@@ -475,7 +475,10 @@ export class ChoixPage {
           } catch { /* stockage bloqué : niveaux par défaut */ }
           // Débutant (moins de 1000 ou « je ne sais pas », ou « apprendre les bases » sauf au-dessus de 1400) : le parcours
           // débutant est proposé d'office.
-          if (parcoursPour(this.profil)) { ecrireParcours({ ...lireParcours(), propose: true }); this.debutant = true; saveSettings({ ...loadSettings(), level: 'debutant' }); }
+          if (parcoursPour(this.profil)) { ecrireParcours({ ...lireParcours(), propose: true }); this.debutant = true; }
+          // Niveau des explications réglé d'après le niveau donné (modifiable ensuite dans ⚙ Réglages).
+          const niveauExpl = niveauExplications(this.profil);
+          if (niveauExpl) saveSettings({ ...loadSettings(), level: niveauExpl });
         }
         if (this.avecRoutine) initialiserQuestions();
         // Pseudos donnés au départ : rangés dans Mes parties (qui charge alors les parties tout seul).

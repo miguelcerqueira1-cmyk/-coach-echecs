@@ -110,3 +110,11 @@ export function parcoursPour(profil) {
   if (profil.objectif === 'bases') return profil.cote !== 'plus1400';
   return pourDebutant(profil.cote) && !VISE_RESULTAT.includes(profil.objectif);
 }
+
+// Niveau des explications d'après le niveau donné au questionnaire (et l'objectif « apprendre les bases »).
+export function niveauExplications(profil) {
+  const c = profil?.cote;
+  if (!c) return null;
+  if (['regles', 'moins1000', 'inconnu'].includes(c) || (profil.objectif === 'bases' && c !== 'plus1400')) return 'debutant';
+  return c === 'plus1400' ? 'confirme' : 'intermediaire';
+}

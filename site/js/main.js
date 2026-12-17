@@ -494,10 +494,10 @@ async function explain({ auto = false } = {}) {
 
   // Version masquée (sans le coup) pour le mode « Indice d'abord », calculée dans tous les cas.
   const masked = advice.isPlayerTurn
-    ? renderExplication(explicationGratuite({ game: g, advice, threat, deviation: state.deviation, masquer: true })) : '';
+    ? renderExplication(explicationGratuite({ game: g, advice, threat, deviation: state.deviation, masquer: true, niveau: niveauExplications() })) : '';
   state.hintThreat = { token, threat };
   if (free) {
-    const sections = explicationGratuite({ game: g, advice, threat, deviation: state.deviation });
+    const sections = explicationGratuite({ game: g, advice, threat, deviation: state.deviation, niveau: niveauExplications() });
     // La flèche rouge n'est dessinée que pour une menace sérieuse.
     const shown = menaceSerieuse(advice, threat, g.playerColor) ? threat : null;
     state.coach = { status: 'ready', mode: 'free', token, html: renderExplication(sections), htmlMasked: masked, error: null, abort: null, meta: { depth: advice.depth, threat: shown } };
@@ -752,9 +752,16 @@ function renderButtons() {
 
 const pct = (permille) => L((permille / 10).toFixed(1).replace('.', ',') + ' %', (permille / 10).toFixed(1) + '%');
 
+// Niveau des explications : relu à chaque fois (le questionnaire de départ le règle sans passer par cette page).
+function niveauExplications() {
+  const l = store.loadSettings().level || state.settings.level;
+  if (l !== state.settings.level) { state.settings.level = l; state.game?.setLevel?.(l); }
+  return l;
+}
+
 function evalBlock(adv) {
   // Niveau « Débutant » : pas d'estimation victoire / nulle / défaite (peu parlante, souvent mal comprise).
-  const wdl = state.settings.level === 'debutant' ? null : adv.wdlPlayer;
+  const wdl = niveauExplications() === 'debutant' ? null : adv.wdlPlayer;
   const wdlHtml = wdl ? `
     ${L(`<dt>Estimation V/N/D</dt><dd>Victoire ${pct(wdl.win)} · nulle ${pct(wdl.draw)} · défaite ${pct(wdl.loss)} <span class="muted">(pour toi)</span>`, `<dt>W/D/L estimate</dt><dd>Win ${pct(wdl.win)} · draw ${pct(wdl.draw)} · loss ${pct(wdl.loss)} <span class="muted">(for you)</span>`)}
     <div class="wdl-bar" aria-hidden="true"><span style="width:${wdl.win / 10}%"></span><span style="width:${wdl.draw / 10}%"></span><span style="width:${wdl.loss / 10}%"></span></div>

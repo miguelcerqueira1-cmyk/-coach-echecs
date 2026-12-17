@@ -133,6 +133,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   mauvais coup = croix + flèche du bon coup puis problème suivant ; 3 croix ou chrono à 0 = fin ; écran de fin : score,
   record, courbe des 7 derniers ; « Mes progrès » : records + courbe. Gratuit : 3 par jour (quota `puzzleRush`),
   Pro illimité. Clé `puzzle-rush-v1`. Pas de problèmes Chess.com (contenu non libre).
+- **Niveau des explications qui marche (17 déc.)** — ✔ le questionnaire règle `reglages:v1.level` (`niveauExplications`,
+  parcours-core : règles / moins de 1000 / je ne sais pas / « bases » → débutant ; 1000-1400 → intermédiaire ; plus de 1400 →
+  confirmé ; modifiable dans ⚙). Explication gratuite (`explain-free.js`, paramètre `niveau`) : débutant = 3 phrases sans
+  chiffre (coup + 1 raison, danger, qui est mieux en mots) ; intermédiaire = explication complète, suite courte (4 demi-coups) ;
+  confirmé = + suite longue, autres coups du moteur avec l'écart, chances V/N/D et profondeur. Nouveau fait chess.js à tous
+  les niveaux : « il protège X, que l'adversaire menace ». main.js relit le niveau à chaque explication.
 - **Avis des joueurs → 2 idées (16 déc.)** — (1) leçon : un mauvais choix est expliqué par la réponse calculée par
   Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,
   l'adversaire répond Dxg5 et gagne une pièce » / pion / qualité / dame / mat / prend l'avantage ; écart < 60 cp → « se

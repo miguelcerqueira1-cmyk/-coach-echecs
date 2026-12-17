@@ -3,7 +3,7 @@
 // de chess.js (pièces attaquées, défendues, échec, roque, développement).
 // Aucune interprétation stratégique n'est inventée.
 import { Chess } from '../vendor/chess.js';
-import { sanFr, describeMove, formatScore, scoreVerdict } from './analysis.js';
+import { sanFr, describeMove, formatScore, scoreVerdict, formatLine, formatGap } from './analysis.js';
 import { langue } from './i18n.js';
 
 // Phrases en français ou en anglais selon la langue de l'interface.
@@ -106,9 +106,59 @@ export function menaceSerieuse(advice, threat, color) {
   return cur != null && thr != null && cur - thr >= 100;
 }
 
+// Le coup conseillé protège-t-il la pièce que la menace (coup nul) prendrait ? Vérifié par chess.js :
+// la case n'était pas défendue avant le coup et l'est après.
+function protegeLaCible(fen, best, threat) {
+  const sq = threat?.move?.captured ? threat.move.to : null;
+  if (!sq || best.from === sq) return null;
+  const color = best.color;
+  const avant = new Chess(fen);
+  const apres = new Chess(fen);
+  apres.move(best.san);
+  const p = apres.get(sq);
+  if (!p || p.color !== color) return null;
+  return !avant.isAttacked(sq, color) && apres.isAttacked(sq, color) ? `${ART[p.type]}${EN_}${sq}` : null;
+}
+
+// Débutant : 2 ou 3 phrases courtes, sans aucun chiffre ; le coup conseillé, une seule raison, le danger s'il y en a un,
+// et qui est mieux en mots (verdict de Stockfish). Mêmes sources que les autres niveaux, rien d'inventé.
+function explicationDebutant({ game, advice, threat, masquer }) {
+  const sections = [];
+  const color = game.playerColor;
+  const fen = advice.fen;
+  const raison1 = (m) => raisonsDuCoup(fen, m).find((r) => !r.startsWith('(')) || null;
+  if (advice.isPlayerTurn) {
+    if (!masquer) {
+      const prot = protegeLaCible(fen, advice.best, threat);
+      const r = prot ? L(`protège ${prot}, que l’adversaire menace`, `protects ${prot}, which your opponent threatens`) : raison1(advice.best);
+      sections.push({ titre: L('Ton coup', 'Your move'), html: `${L('Joue', 'Play')} ${mv(advice.best.san)}${r ? L(` : il ${r}.`, `: it ${r}.`) : '.'}` });
+    }
+    let danger = '';
+    if (menaceSerieuse(advice, threat, color)) {
+      danger = L(`L’adversaire menace de jouer ${mv(threat.san)}`, `Your opponent threatens ${mv(threat.san)}`)
+        + (threat.move.captured ? L(` et de prendre ${ART[threat.move.captured]} en ${threat.move.to}.`, ` and to take ${ART[threat.move.captured]} on ${threat.move.to}.`) : '.');
+    } else if (game.status().inCheck) danger = L('Ton Roi est en échec : protège-le d’abord.', 'Your king is in check: protect it first.');
+    else {
+      const d = piecesEnDanger(fen, color);
+      if (d.length) danger = L(`${plural(d, pieceAt)} ${d.length > 1 ? 'sont attaqués' : 'est attaqué'} et mal ${d.length > 1 ? 'protégés' : 'protégé'}.`, `${plural(d, pieceAt)} ${d.length > 1 ? 'are' : 'is'} attacked and poorly protected.`);
+    }
+    if (danger) sections.push({ titre: L('Attention', 'Careful'), html: danger.charAt(0).toUpperCase() + danger.slice(1) });
+  } else {
+    sections.push({ titre: L('À l’adversaire', 'Opponent’s turn'), html: L(`Son meilleur coup serait ${mv(advice.best.san)}. Il peut aussi jouer autre chose.`, `Their best move would be ${mv(advice.best.san)}. They may play something else.`) });
+  }
+  const v = scoreVerdict(advice.scoreWhite);
+  if (v) sections.push({ titre: L('Qui est mieux', 'Who is better'), html: esc(v.charAt(0).toUpperCase() + v.slice(1)) + '.' });
+  return sections;
+}
+
 // Construit l'explication (liste de sections { titre, html }).
 // masquer : version sans le coup conseillé ni la suite (mode « Indice d'abord »).
-export function explicationGratuite({ game, advice, threat, deviation, masquer = false }) {
+// niveau (réglage « Niveau des explications », rempli d'après le questionnaire) :
+//   debutant → explicationDebutant ; intermediaire → coup, raisons, menace, plan, suite courte (4 demi-coups) ;
+//   confirme → tout cela + suite longue, autres coups du moteur avec l'écart, chances V/N/D et profondeur.
+export function explicationGratuite({ game, advice, threat, deviation, masquer = false, niveau = 'intermediaire' }) {
+  if (niveau === 'debutant') return explicationDebutant({ game, advice, threat, masquer });
+  const confirme = niveau === 'confirme';
   const sections = [];
   const color = game.playerColor;
   const fen = advice.fen;
@@ -134,6 +184,8 @@ export function explicationGratuite({ game, advice, threat, deviation, masquer =
     let p = `${mv(advice.best.san)} — ${esc(advice.bestDescription)}.`;
     if (raisons.length) p += L(` Ce coup ${raisons.join(' ; ')}.`, ` This move ${raisons.join('; ')}.`);
     if (threat && threat.move.to === advice.best.from) p += L(' Il déplace aussi la pièce que l’adversaire menaçait.', ' It also moves the piece the opponent was threatening.');
+    const prot = protegeLaCible(fen, advice.best, threat);
+    if (prot) p += L(` Il protège aussi ${prot}, que l’adversaire menace.`, ` It also protects ${prot}, which the opponent threatens.`);
     p += L(` Évaluation du moteur : ${evalTxt}.`, ` Engine evaluation: ${evalTxt}.`);
     if (advice.reply) p += L(` Meilleure réponse adverse calculée : ${mv(advice.reply.san)}.`, ` Best computed opponent reply: ${mv(advice.reply.san)}.`);
     sections.push({ titre: L('Pourquoi ce coup', 'Why this move'), html: p });
@@ -161,9 +213,17 @@ export function explicationGratuite({ game, advice, threat, deviation, masquer =
     // 4. Plan (faits vérifiables + suite calculée)
     const plan = planFactuel(fen, color);
     let pl = plan.length ? `${plan.map((x) => x[0].toUpperCase() + x.slice(1)).join('. ')}. ` : '';
-    if (!masquer) pl += `${L('Suite calculée par le moteur : ', 'Continuation computed by the engine: ')}<span class="line">${esc(advice.lineText)}</span>.`;
+    const suite = confirme || !advice.line?.length ? advice.lineText : formatLine(advice.line.slice(0, 4), fen);
+    if (!masquer) pl += `${L('Suite calculée par le moteur : ', 'Continuation computed by the engine: ')}<span class="line">${esc(suite)}</span>.`;
     else if (!plan.length) pl = L(`Évaluation actuelle : ${evalTxt}. Cherche le coup qui améliore ta position.`, `Current evaluation: ${evalTxt}. Look for the move that improves your position.`);
     sections.push({ titre: 'Plan', html: pl });
+    if (confirme && !masquer) {
+      const autres = (advice.candidates || []).slice(1).filter((c) => c.gap != null);
+      if (autres.length) sections.push({ titre: L('Autres coups du moteur', 'Other engine moves'), html: autres.map((c) => `${mv(c.san)} (${esc(formatGap(c.gap))})`).join(', ') + L(' : écart avec le meilleur coup, en pions.', ': gap with the best move, in pawns.') });
+      const w = advice.wdlPlayer;
+      const pc = (x) => VIRG((x / 10).toFixed(1));
+      if (w) sections.push({ titre: L('Chances selon le moteur', 'Engine’s odds'), html: L(`victoire ${pc(w.win)} %, nulle ${pc(w.draw)} %, défaite ${pc(w.loss)} % (modèle du moteur, jeu parfait des deux côtés)`, `win ${pc(w.win)}%, draw ${pc(w.draw)}%, loss ${pc(w.loss)}% (engine model, perfect play on both sides)`) + (advice.depth ? L(` · profondeur ${advice.depth}.`, ` · depth ${advice.depth}.`) : '.') });
+    }
   } else {
     // Tour de l'adversaire
     const raisons = raisonsDuCoup(fen, advice.best);
