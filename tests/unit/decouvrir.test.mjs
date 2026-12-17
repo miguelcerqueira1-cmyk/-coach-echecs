@@ -41,3 +41,16 @@ test('Je découvre : toutes les explications pointent vers un coup légal', () =
   }
   assert.ok(n > 3000);
 });
+
+test('Je découvre : l’adversaire varie ses coups (tirage pondéré, mes ouvertures comptent double)', async () => {
+  const { tirerCoup } = await import('../../site/js/decouvrir-core.js');
+  const cands = ['e2e4', 'd2d4', 'g1f3', 'c2c4', 'b2b3', 'f2f4'].map((uci) => ({ uci }));
+  assert.equal(tirerCoup([], () => false), null);
+  assert.equal(tirerCoup(cands, () => false, () => 0).uci, 'e2e4');
+  assert.equal(tirerCoup(cands, () => false, () => 0.999).uci, 'c2c4');
+  // 1 000 tirages : plusieurs coups différents, jamais au-delà des 4 premiers (sauf mes ouvertures).
+  let n = 1;
+  const rnd = () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
+  const vus = new Set(Array.from({ length: 1000 }, () => tirerCoup(cands, (k) => k.uci === 'f2f4', rnd).uci));
+  assert.deepEqual([...vus].sort(), ['c2c4', 'd2d4', 'e2e4', 'f2f4', 'g1f3']);
+});

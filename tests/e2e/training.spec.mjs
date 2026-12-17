@@ -683,6 +683,48 @@ test('Problèmes par thème : thème choisi, difficulté selon le classement, cl
   expect(d.themes.fork).toEqual({ n: 1, ok: 1 });
 });
 
+test('Contre l’ordinateur : Indice progressif (la pièce, puis la flèche du coup) ; Entraîne-toi seul/e depuis l’Accueil', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/entrainement');
+  await engineReady(page);
+  await page.click('[data-tuile="plus"]');
+  await page.click('[data-pb-menu-item="ordi"]');
+  const card = page.locator('[data-stockfish]');
+  await card.locator('[data-sf-niveau]').selectOption('1');
+  await card.locator('[data-sf-camp]').selectOption('w');
+  await card.locator('[data-sf-start]').click();
+  const st = page.locator('#page-entrainement [data-status]');
+  await expect(st).toContainText('À toi de jouer');
+  await page.click('#page-entrainement [data-indice]');
+  await expect(st).toContainText('Indice : regarde', { timeout: 15000 });
+  await expect(page.locator('#page-entrainement .sq.hint')).toHaveCount(1);
+  await expect(page.locator('#page-entrainement [data-indice]')).toContainText('Voir le coup');
+  await page.click('#page-entrainement [data-indice]');
+  await expect(st).toContainText('Indice : joue');
+  await expect(page.locator('#page-entrainement .arrow-best')).toHaveCount(1);
+  // Entraîne-toi seul/e : je joue les deux camps ; nom de l'ouverture + 3 coups de Stockfish pour le camp au trait.
+  await page.goto('./#/maison');
+  await page.click('#page-maison [data-m-seul]');
+  await expect(page).toHaveURL(/#\/seul$/);
+  const S = page.locator('#page-seul');
+  await expect(S.locator('h1')).toContainText('Entraîne-toi seul/e');
+  await expect(S.locator('[data-seul-coup]')).toHaveCount(3, { timeout: 15000 });
+  await expect(S.locator('[data-seul-sf]')).toContainText('Stockfish conseille aux Blancs');
+  await S.locator('[data-sq="e2"]').click();
+  await S.locator('[data-sq="e4"]').click();
+  await expect(S.locator('[data-seul-nom]')).toContainText('pion Roi');
+  await expect(S.locator('[data-seul-sf]')).toContainText('Stockfish conseille aux Noirs');
+  await expect(S.locator('[data-seul-coup]')).toHaveCount(3, { timeout: 15000 });
+  await S.locator('[data-sq="c7"]').click();
+  await S.locator('[data-sq="c6"]').click();
+  await expect(S.locator('[data-seul-nom]')).toContainText('Caro-Kann');
+  await S.locator('[data-seul-tourner]').click();
+  await S.locator('[data-seul-reprendre]').click();
+  await expect(S.locator('[data-seul-nom]')).not.toContainText('Caro-Kann');
+  await S.locator('[data-seul-zero]').click();
+  await expect(S.locator('[data-seul-reprendre]')).toBeDisabled();
+});
+
 test('Partie contre Stockfish : niveau 1, Stockfish répond, reprise du coup, abandon et bilan', async ({ page }) => {
   await setup(page);
   await page.goto('./#/entrainement');

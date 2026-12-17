@@ -687,11 +687,13 @@ test('Je découvre : depuis la présentation, coup par coup jusqu’au nom de l�
 
 test('Je découvre : depuis l’Accueil de l’appli, « Apprendre » ouvre la leçon de l’ouverture choisie', async ({ page }) => {
   await setup(page, { existant: true });
+  // L'adversaire est tiré au hasard (plus toujours la même variante) : hasard fixé à 0 ici → le coup le plus courant.
+  await page.addInitScript(() => { Math.random = () => 0; });
   await page.goto('./#/maison');
   await page.click('#page-maison [data-m-decouvrir]');
   const d = page.locator('#page-decouvrir');
   await d.locator('[data-dec-couleur="b"]').click();
-  // L'ordinateur joue 1.e4 : il suit les lignes de mes ouvertures (Caro-Kann avec les Noirs).
+  // L'ordinateur joue 1.e4 (le plus courant ; il est aussi dans mes ouvertures : Caro-Kann avec les Noirs).
   await expect(d.locator('[data-dec-adv]')).toContainText('1. e4');
   if (!(await d.locator('[data-dec-coup="c7c6"]').count())) await d.locator('[data-dec-tous]').click();
   await d.locator('[data-dec-coup="c7c6"]').click();

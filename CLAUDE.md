@@ -117,7 +117,8 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/choix.js                 Choix des ouvertures (1er lancement : niveau, objectif, ouvertures → 1re leçon tout de suite)
   js/questions-core.js / questions.js  Questions posées plus tard, une à la fois (temps, besoins, lieu de jeu)
   js/maison.js                Accueil unique (#/maison ; #/accueil y renvoie) : fond vert, logo + slogan + panier (boutique =
-                              fenêtre Pro), « Que veux-tu faire ? », 3 boutons ; js/transitions.js (animation « échiquier »)
+                              fenêtre Pro), « Que veux-tu faire ? », 4 boutons ; js/transitions.js (animation « échiquier »)
+  js/seul.js                  « Entraîne-toi seul/e » (#/seul, Accueil) : les deux camps, nom ouverture + variante, 3 coups Stockfish
   js/decouvrir.js / decouvrir-core.js  Explorateur « Je découvre » (#/decouvrir) : coups expliqués (Pourquoi) + noms ECO
   js/icones.js                Icônes au trait (SVG) : remplace à l'affichage les émojis des textes (émoji gardé, masqué)
   fonts/                      Fraunces (titres) + Instrument Sans (interface) + JetBrains Mono (coups, chiffres), woff2 locaux, OFL
@@ -164,8 +165,8 @@ site/data/repertoires/en/<id>.js  Textes anglais des fiches (mêmes ids)
   doux : fond plein, grands arrondis, ombre légère), écrans principaux (Accueil, leçons, exercices, Je découvre) en bande
   verte en haut + grande feuille crème arrondie qui monte du bas (téléphone) ; pages de consultation sur fond crème ; **icônes au trait (SVG locales), jamais d'émojis** dans
   l'interface ; **barre d'onglets en bas sur téléphone** (Accueil · Apprendre · S'entraîner · Mes parties · Profil) ;
-  Accueil unique très simple (fond vert forêt, sans bloc « Mes ouvertures », 3 boutons empilés : Commencer · Parcourir
-  les ouvertures · Jouer contre l'ordinateur ; le problème du jour est seulement dans S'entraîner → Problèmes ; panier en haut à droite → boutique) ; **mode sombre en
+  Accueil unique très simple (fond vert forêt, sans bloc « Mes ouvertures », 4 boutons empilés : Commencer · Parcourir
+  les ouvertures · Entraîne-toi seul/e · Jouer contre l'ordinateur ; le problème du jour est seulement dans S'entraîner → Problèmes ; panier en haut à droite → boutique) ; **mode sombre en
   option** (« vert nuit »). Dans le code, on peut garder des émojis dans les textes : js/icones.js les dessine (ajouter
   tout nouvel émoji à `EMOJIS`). À éviter (« fait appli IA ») : néon violet, dégradés, émojis partout, cartes
   identiques empilées, trop de texte affiché. Principe : peu d'informations à l'écran, le détail apparaît au clic.

@@ -2,7 +2,7 @@
 // en-tête (logo, nom, slogan ; panier → boutique = fenêtre Pro avec le tableau des forfaits), puis 4 boutons
 // (« Le problème du jour » retiré le 2026-12-17 : il est dans S'entraîner → Problèmes ; « Mes ouvertures » retiré le 2026-12-01 : les débutants n'en ont pas encore ; ⚙ Réglages et Répertoire) : Commencer (questionnaire pour un nouveau
 // visiteur ; sinon il devient la carte « Ta prochaine étape » avec son titre), Jouer contre l'ordinateur,
-// Parcourir les ouvertures (« Je découvre », 2e bouton, mis en avant le 2026-12-04). Animation de « Commencer » : transitions.js.
+// Entraîne-toi seul/e (#/seul, seul.js, 2026-12-17), Parcourir les ouvertures (« Je découvre », 2e bouton, mis en avant le 2026-12-04). Animation de « Commencer » : transitions.js.
 import { langue } from './i18n.js';
 import { accueilEssaiHtml } from './essai.js';
 import { aChoisi } from './mon-repertoire.js';
@@ -67,6 +67,7 @@ export class MaisonPage {
     ? `<button type="button" class="m-bouton m-principal m-suite" data-m-commencer data-m-suite><span class="m-suite-txt"><span class="m-suite-sur">${L('Ta prochaine étape', 'Your next step')}</span><span class="m-suite-titre" data-m-titre>${L('Continuer', 'Continue')}</span><span class="m-suite-sous" data-m-sous></span><span class="m-suite-go" aria-hidden="true">${L('C’est parti', 'Let’s go')}</span></span><span class="m-plateau" data-m-plateau hidden></span></button>`
     : `<button type="button" class="m-bouton m-principal" data-m-commencer>${L('Commencer', 'Start')}</button>`}
         <button type="button" class="m-bouton m-decouvrir" data-m-decouvrir><span class="m-dec-txt"><span class="m-dec-titre">${L('Parcourir les ouvertures', 'Browse the openings')}</span><span class="m-dec-sous">${L('Joue un coup : l’appli te dit son nom', 'Play a move: the app tells you its name')}</span></span></button>
+        <button type="button" class="m-bouton" data-m-seul><span class="m-dec-txt"><span class="m-dec-titre">${L('Entraîne-toi seul/e', 'Practise on your own')}</span><span class="m-dec-sous m-sous-bureau">${L('Tu joues Blancs et Noirs, Stockfish te conseille', 'You play White and Black, Stockfish advises you')}</span></span></button>
         <button type="button" class="m-bouton" data-m-jouer><span class="m-dec-txt"><span class="m-dec-titre">${L('Jouer contre l’ordinateur', 'Play against the computer')}</span><span class="m-dec-sous m-sous-bureau">${L('Un avis après chacun de tes coups', 'Feedback after each of your moves')}</span></span></button>
       </nav>${this.semaineHtml()}</div>
     </div>`;
@@ -171,6 +172,7 @@ export class MaisonPage {
     }
     q('[data-m-jouer]')?.addEventListener('click', () => { location.hash = '#/entrainement/jouer'; });
     q('[data-m-decouvrir]')?.addEventListener('click', () => { location.hash = '#/decouvrir'; });
+    this.el.querySelectorAll('[data-m-seul]').forEach((b) => b.addEventListener('click', () => { location.hash = '#/seul'; }));
     for (const b of this.el.querySelectorAll('[data-m-pro]')) b.addEventListener('click', () => { location.hash = '#/boutique'; });
     return commencers[0];
   }
@@ -190,7 +192,7 @@ export class MaisonPage {
               <button type="button" class="vt-cta" data-m-commencer>${L('Commencer gratuitement', 'Start for free')}</button>
               <span class="vt-sans">${L('Sans compte · 5 minutes par jour', 'No account · 5 minutes a day')}</span>
             </div>
-            <p class="vt-essai"><button type="button" class="vt-mini" data-m-jouer>${L('Jouer contre l’ordinateur', 'Play the computer')}</button> <button type="button" class="vt-mini" data-m-decouvrir>${L('Les ouvertures', 'The openings')}</button></p>
+            <p class="vt-essai"><button type="button" class="vt-mini" data-m-jouer>${L('Jouer contre l’ordinateur', 'Play the computer')}</button> <button type="button" class="vt-mini" data-m-seul>${L('Entraîne-toi seul/e', 'Practise alone')}</button> <button type="button" class="vt-mini" data-m-decouvrir>${L('Les ouvertures', 'The openings')}</button></p>
           </div>
           <figure class="vt-piege" data-vt-piege>
             <figcaption class="vt-piege-tete"><span class="vt-piege-txt"><span class="vt-surtitre">${L('Piège à connaître', 'Trap to know')}</span><span class="vt-piege-nom">${L('Le mat de Légal', 'Légal’s mate')}</span></span><span class="vt-verifie">${L('Vérifié par Stockfish', 'Checked by Stockfish')}</span></figcaption>

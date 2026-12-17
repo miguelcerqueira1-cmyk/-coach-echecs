@@ -2674,3 +2674,18 @@ dialog.dlg-essai { max-width: min(420px, 92vw); border: 0; border-radius: 22px; 
 [data-pb-themes] .pb-tuile strong { font-size: .8rem; }
 [data-pb-themes] .pb-tuile .pb-jour { font-size: .7rem; }
 @media (min-width: 900px) { [data-pb-themes] .pb-tuiles { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } }
+
+/* « Entraîne-toi seul/e » (#/seul, 2026-12-17, maquette https://claude.ai/artifact/WgvM4t2eBR3SUNXfdLi2MQ) : même
+   bande verte que « Je découvre » ; nom de l'ouverture + variante en haut, 3 coups de Stockfish sous l'échiquier. */
+.seul-ouv { display: grid; gap: 2px; }
+.seul-ouv strong { font-size: 1.1rem; }
+.seul-sf { background: var(--surface); color: var(--text); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(20, 40, 30, .06); }
+.seul-sf-tete { margin: 0; padding: 9px 14px; font-size: .85rem; color: var(--muted); background: var(--sage); }
+.seul-sf-tete b { color: var(--accent); }
+.seul-calcul { margin: 0; padding: 12px 14px; font-size: .9rem; }
+.seul-coup { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; border: 0; border-radius: 0; background: transparent; color: var(--text); font: inherit; text-align: left; box-shadow: none; min-height: 0; cursor: pointer; }
+.seul-coup + .seul-coup { border-top: 1px solid var(--surface-2); }
+.seul-san { font-family: var(--font-mono, monospace); font-weight: 700; color: var(--accent); min-width: 4.5em; }
+.seul-best { margin-left: auto; font-size: .7rem; font-weight: 700; color: var(--best); background: color-mix(in srgb, var(--best) 14%, transparent); border-radius: 99px; padding: 2px 8px; white-space: nowrap; }
+.seul-nav { flex-wrap: wrap; }
+.sf-indice-n { font-size: .8rem; }

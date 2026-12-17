@@ -59,3 +59,16 @@ export function ouverturesDuSite(ouv, fen, couleur) {
 
 // Nombre de fiches du site qui passent par une position (sert de poids : lignes principales d'abord).
 export const fichesPar = (ouv, fen) => (ouv?.pos?.[cle(fen)] || []).length;
+
+// Coup de l'adversaire de « Je découvre », tiré au hasard (pas toujours la même variante). cands : coups expliqués,
+// les plus courants d'abord ; mien(k) : le coup reste dans une ouverture choisie. Poids : 4 premiers coups seulement,
+// rang 1 → 4, rang 2 → 3…, ×2 pour un coup de mes ouvertures.
+export function tirerCoup(cands, mien = () => false, rnd = Math.random) {
+  const pool = (cands || []).slice(0, 4).map((k, i) => ({ k, w: (4 - i) * (mien(k) ? 2 : 1) }));
+  const mes = (cands || []).slice(4).filter((k) => mien(k)).slice(0, 2).map((k) => ({ k, w: 2 }));
+  const tous = [...pool, ...mes];
+  if (!tous.length) return null;
+  let r = rnd() * tous.reduce((t, x) => t + x.w, 0);
+  for (const x of tous) { r -= x.w; if (r < 0) return x.k; }
+  return tous.at(-1).k;
+}

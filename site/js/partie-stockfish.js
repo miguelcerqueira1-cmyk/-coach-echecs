@@ -59,6 +59,7 @@ export class StockfishGameRunner {
         </div>
         <div class="coup-verdict sf-coup hidden" data-sf-coup aria-live="polite"></div>
         <div class="actions">
+          <button type="button" data-indice>💡 ${L('Indice', 'Hint')}</button>
           <button type="button" data-reprendre>↶ ${L('Reprendre mon coup', 'Take back my move')}</button>
           <button type="button" data-abandon>🏳 ${L('Abandonner', 'Resign')}</button>
           <button type="button" data-quit>${L('Quitter', 'Quit')}</button>
@@ -104,6 +105,7 @@ export class StockfishGameRunner {
     }));
     this.$('[data-reprendre]').hidden = !!this.cadence.init; // avec pendule : conditions réelles, pas de reprise
     this.$('[data-reprendre]').addEventListener('click', () => this.reprendre());
+    this.$('[data-indice]').addEventListener('click', () => this.donnerIndice());
     this.$('[data-abandon]').addEventListener('click', () => { if (!this.fini && window.confirm(L('Abandonner cette partie ?', 'Resign this game?'))) this.terminer({ resultat: this.camp === 'w' ? '0-1' : '1-0', raison: L('abandon', 'resignation') }); });
   }
 
@@ -115,6 +117,8 @@ export class StockfishGameRunner {
     this.fini = false;
     this.attente = false;
     this.reprises = 0;
+    this.indices = 0; // coups pour lesquels j'ai demandé un indice (bilan)
+    this.indice = null; // { fen, uci, etape } : 1 = la pièce entourée, 2 = la flèche du coup
     this.notes = []; // verdict de chacun de mes coups (bilan de fin)
     this.evalAvant = null;
     this.arreterPendule();
@@ -268,9 +272,62 @@ export class StockfishGameRunner {
     this.$('[data-sf-eval-num]').textContent = b.num;
   }
 
+  // Indice progressif (2026-12-17) : 1er appui, la pièce à jouer est entourée ; 2e appui, la flèche du coup. Le coup
+  // vient de Stockfish à pleine force (celui de la barre d'avantage s'il est déjà calculé pour cette position).
+  async donnerIndice() {
+    if (this.fini || this.attente || this.chess.turn() !== this.camp) return;
+    const fen = this.chess.fen();
+    if (this.indice?.fen === fen) {
+      if (this.indice.etape === 1) { this.indice.etape = 2; this.montrerIndice(); }
+      return;
+    }
+    let uci = this.evalAvant?.fen === fen ? this.evalAvant.best : null;
+    const jeton = this.jeton;
+    if (!uci && this.engine?.state === 'ready') {
+      this.status(`<span class="spinner"></span> ${L('Stockfish cherche un indice…', 'Stockfish is looking for a hint…')}`, 'player');
+      let r = null;
+      try { r = await this.engine.analyze({ position: `position fen ${fen}`, movetime: 600, token: { gameId: 'partie-sf-indice', branchId: String(jeton), revision: this.chess.history().length, ply: this.chess.history().length } }); } catch { r = null; }
+      if (!this.alive || jeton !== this.jeton || this.chess.fen() !== fen) return;
+      uci = r && !r.cancelled && r.bestmove && r.bestmove !== '(none)' ? r.bestmove : null;
+    }
+    if (!uci) { this.status(L('Pas d’indice pour le moment : Stockfish n’est pas prêt.', 'No hint right now: Stockfish is not ready.'), 'err'); return; }
+    this.indice = { fen, uci, etape: 1 };
+    this.indices++;
+    this.montrerIndice();
+  }
+
+  montrerIndice() {
+    const i = this.indice;
+    if (!i || i.fen !== this.chess.fen()) { this.board.setHint(null); this.board.setArrows([]); return; }
+    const piece = this.chess.get(i.uci.slice(0, 2));
+    const noms = { p: L('ce pion', 'this pawn'), n: L('ce cavalier', 'this knight'), b: L('ce fou', 'this bishop'), r: L('cette tour', 'this rook'), q: L('ta dame', 'your queen'), k: L('ton roi', 'your king') };
+    this.board.setHint(i.uci.slice(0, 2));
+    if (i.etape === 2) {
+      this.board.setArrows([{ from: i.uci.slice(0, 2), to: i.uci.slice(2, 4), kind: 'best' }]);
+      const x = new Chess(i.fen);
+      let san = '';
+      try { san = x.move({ from: i.uci.slice(0, 2), to: i.uci.slice(2, 4), promotion: i.uci[4] }).san; } catch { san = ''; }
+      this.status(L(`Indice : joue <strong>${esc(sanFr(san))}</strong>.`, `Hint: play <strong>${esc(sanFr(san))}</strong>.`), 'player');
+      this.$('[data-indice]').textContent = `💡 ${L('Indice', 'Hint')}`;
+    } else {
+      this.board.setArrows([]);
+      this.status(L(`Indice : regarde ${noms[piece?.type] || L('cette pièce', 'this piece')}. Touche encore « Indice » pour voir le coup.`, `Hint: look at ${noms[piece?.type] || 'this piece'}. Tap “Hint” again to see the move.`), 'player');
+      this.$('[data-indice]').textContent = `💡 ${L('Voir le coup', 'Show the move')}`;
+    }
+  }
+
   dessiner() {
     const last = this.chess.history({ verbose: true }).at(-1) || null;
     this.board.setPosition(this.chess, { lastMove: last, interactive: !this.fini && !this.attente && this.chess.turn() === this.camp });
+    if (this.indice && this.indice.fen !== this.chess.fen()) {
+      this.indice = null;
+      this.board.setHint(null);
+      this.board.setArrows([]);
+      const b = this.$('[data-indice]');
+      if (b) b.textContent = `💡 ${L('Indice', 'Hint')}`;
+    }
+    const bi = this.$('[data-indice]');
+    if (bi) bi.hidden = !!this.fini;
     const h = this.chess.history();
     const n = Math.floor((h.length - this.debut + 1) / 2);
     this.$('[data-coups]').textContent = L(`Coups joués dans la partie : ${n}${this.reprises ? ` · coups repris : ${this.reprises}` : ''}`, `Moves played in the game: ${n}${this.reprises ? ` · moves taken back: ${this.reprises}` : ''}`);
@@ -410,6 +467,7 @@ export class StockfishGameRunner {
     const liste = fautes.map((x) => `<li><span class="cv-coup">${esc(x.n)}. ${esc(x.san)}</span> — <b>${esc(x.label)}</b>${x.pourquoi ? ` ${esc(x.pourquoi)}` : ''}${x.mieux ? ` ${L('Mieux :', 'Better:')} <span class="cv-coup">${esc(x.mieux)}</span>` : ''}</li>`).join('');
     return `<div class="sf-bilan" data-sf-bilan>
       <p><strong>${L('Tes coups :', 'Your moves:')}</strong> ${part.map(esc).join(' · ')}</p>
+      ${this.indices ? `<p class="sf-indice-n">${L(`💡 ${this.indices} ${pl(this.indices, 'coup joué avec un indice', 'coups joués avec un indice')}.`, `💡 ${this.indices} ${pl(this.indices, 'move played with a hint', 'moves played with a hint')}.`)}</p>` : ''}
       ${fautes.length ? `<details class="en-savoir-plus"><summary>${L(`Revoir mes erreurs (${fautes.length})`, `Review my mistakes (${fautes.length})`)}</summary><ol class="sf-fautes">${liste}</ol></details>` : `<p>${L('Partie propre : aucune erreur, bravo !', 'Clean game: no mistakes, well done!')}</p>`}
     </div>`;
   }

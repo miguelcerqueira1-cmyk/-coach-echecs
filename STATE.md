@@ -148,6 +148,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   jour-là, gratuit hors limite, Miguel annonce « Mat en 2. » / « Thème : … », puis « Analyser avec Stockfish » (événement
   `ouvrir-position` → page Moteur). Clé `probleme-jour-v1`. Le problème du jour n'est QUE dans Problèmes (choix de
   l'utilisateur) : bouton retiré de l'Accueil et de la vitrine ; « Faire mon 1er problème » (Mes progrès) → défi en `/suite`.
+- **Entraîne-toi seul/e + Indice + Je découvre varié (17 déc., maquette https://claude.ai/artifact/WgvM4t2eBR3SUNXfdLi2MQ)** —
+  ✔ bouton de l'Accueil (et de la vitrine) → #/seul (`js/seul.js`) : on joue les deux camps depuis le départ ; en haut
+  ouverture + variante (dernier nom ECO de la ligne) ; dessous les 3 meilleurs coups Stockfish (MultiPV 3, 0,9 s) du camp
+  au trait, flèche sur le meilleur, un appui joue le coup ; Reprendre · Changer de couleur (tourne l'échiquier) ·
+  Recommencer. Contre l'ordinateur : bouton « Indice » (1er appui la pièce entourée, 2e la flèche + le coup ; compté
+  dans le bilan). Je découvre : l'adversaire tire son coup au hasard (`tirerCoup`, 4 plus courants, mes ouvertures ×2).
 - **Avis des joueurs → 2 idées (16 déc.)** — (1) leçon : un mauvais choix est expliqué par la réponse calculée par
   Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,
   l'adversaire répond Dxg5 et gagne une pièce » / pion / qualité / dame / mat / prend l'avantage ; écart < 60 cp → « se

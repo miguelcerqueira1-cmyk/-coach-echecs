@@ -8,7 +8,7 @@ import { sanFr, describeMove } from './analysis.js';
 import { nomFr } from './lesson-core.js';
 import { chargerPourquoi } from './pourquoi.js';
 import { chargerOuvertures, numero } from './ouverture.js';
-import { indexer, coupsExpliques, nomPosition, ouverturesDuSite, fichesPar } from './decouvrir-core.js';
+import { indexer, coupsExpliques, nomPosition, ouverturesDuSite, fichesPar, tirerCoup } from './decouvrir-core.js';
 import { cle } from './ouverture-core.js';
 import { REPERTOIRES, aChoisi, choisis, enregistrer } from './mon-repertoire.js';
 import { demanderEntrainement } from './demande-entrainement.js';
@@ -80,10 +80,11 @@ export class DecouvrirPage {
     this.planifierAdversaire();
   }
 
-  // Coup de l'adversaire choisi par l'ordinateur : parmi les coups expliqués, d'abord celui qui reste dans les
-  // fiches de MES ouvertures (de ma couleur), puis le plus courant (même ordre que la liste).
-  coupAdverse(fen, cands) {
-    return [...cands].sort((a, b) => this.dansMes(fen, b.uci) - this.dansMes(fen, a.uci))[0] || null;
+  // Coup de l'adversaire choisi par l'ordinateur : tiré AU HASARD parmi les coups expliqués (retour de l'utilisateur,
+  // 2026-12-17 : il jouait toujours la même variante). Les coups qui restent dans MES ouvertures comptent double, les
+  // plus courants (début de la liste) un peu plus que les autres ; seuls les 4 premiers de chaque groupe sont tirés.
+  coupAdverse(fen, cands, rnd = Math.random) {
+    return tirerCoup(cands, (k) => this.dansMes(fen, k.uci) > 0, rnd);
   }
 
   // Nombre de fiches de MES ouvertures (de ma couleur) qui passent par la position après ce coup.

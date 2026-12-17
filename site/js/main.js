@@ -5,6 +5,7 @@ import { setLicenceApi } from './licence.js';
 import { initChoix, choisis, resume } from './mon-repertoire.js';
 import { MaisonPage } from './maison.js';
 import { DecouvrirPage } from './decouvrir.js';
+import { SeulPage } from './seul.js';
 import { ChoixPage } from './choix.js';
 import './pwa.js'; // service worker, bandeau de mise à jour
 import { demarrer as demarrerRappels } from './rappels.js';
@@ -108,6 +109,7 @@ let legalPage = null;
 let trainingPage = null;
 let maisonPage = null;
 let decouvrirPage = null;
+let seulPage = null;
 let progressionPage = null;
 let choixPage = null;
 let gamesPage = null;
@@ -150,7 +152,7 @@ async function init() {
   // Les liens partagés (défi), les pages légales et le choix des ouvertures restent accessibles ; toute autre
   // adresse (ex. « #/moteur » complétée par le navigateur) mène un nouveau visiteur à l'accueil.
   const pageDemandee = location.hash.replace(/^#\/?/, '').split('/')[0];
-  if (premiereVisite && !['defi', 'legal', 'ouvertures', 'maison', 'accueil', 'decouvrir', 'demenagement', ''].includes(pageDemandee)) history.replaceState(null, '', '#/maison');
+  if (premiereVisite && !['defi', 'legal', 'ouvertures', 'maison', 'accueil', 'decouvrir', 'seul', 'demenagement', ''].includes(pageDemandee)) history.replaceState(null, '', '#/maison');
   // Retour de « Se connecter avec Lichess » (?code=…) : jeton enregistré sur l'appareil, pseudo
   // rempli dans Mes parties, adresse nettoyée.
   const auth = await terminerConnexion();
@@ -239,6 +241,7 @@ async function init() {
       }
       if (page === 'entrainement') ensureTrainingPage().show();
       if (page === 'decouvrir') { decouvrirPage ??= new DecouvrirPage({ el: $('page-decouvrir') }); decouvrirPage.show(); }
+      if (page === 'seul') { seulPage ??= new SeulPage({ el: $('page-seul'), engine }); seulPage.show(); }
       if (page === 'maison') { maisonPage ??= new MaisonPage({ el: $('page-maison'), prochaine: () => ensureTrainingPage().prochaineEtape() }); maisonPage.show(); }
       if (page === 'parties') ensureGamesPage().show();
       if (page === 'boutique') afficherBoutique($('page-boutique'));
@@ -1530,7 +1533,7 @@ function bindUi() {
     try {
       const r = resumeVues(await lireVues(api, 30));
       if (!r.total) { out.textContent = L('Aucune page vue enregistrée pour l’instant.', 'No page views recorded yet.'); return; }
-      const NOMS = { maison: L('Accueil', 'Home'), decouvrir: L('Je découvre', 'Discover'), accueil: L('Présentation', 'About'), ouvertures: L('Choix des ouvertures', 'Opening choice'), moteur: L('Moteur', 'Engine'), repertoire: L('Répertoire', 'Repertoire'), entrainement: L('Entraînement', 'Training'), progression: L('Ma progression', 'My progress'), parties: L('Mes parties', 'My games') };
+      const NOMS = { maison: L('Accueil', 'Home'), decouvrir: L('Je découvre', 'Discover'), seul: L('Entraîne-toi seul/e', 'Practise on your own'), accueil: L('Présentation', 'About'), ouvertures: L('Choix des ouvertures', 'Opening choice'), moteur: L('Moteur', 'Engine'), repertoire: L('Répertoire', 'Repertoire'), entrainement: L('Entraînement', 'Training'), progression: L('Ma progression', 'My progress'), parties: L('Mes parties', 'My games') };
       out.innerHTML = `<p><strong>${r.total}</strong> ${L('pages vues', 'page views')}</p><ul>${r.pages.map(([p, n]) => `<li>${esc(NOMS[p] || p)} : ${n}</li>`).join('')}</ul>`
         + `<p class="muted">${L('Par jour', 'Per day')} : ${r.parJour.slice(0, 14).map((j) => `${esc(j.jour.slice(5))} ${j.n}`).join(' · ')}</p>`
         + `<p class="muted">${L('Comptage anonyme sans cookies (visites de tests et « ne pas suivre » exclues). Visiteurs uniques : tableau de bord Cloudflare → Web Analytics.', 'Anonymous cookie-free count (test visits and “do not track” excluded). Unique visitors: Cloudflare dashboard → Web Analytics.')}</p>`;
@@ -1879,7 +1882,7 @@ function afficherRetour() {
   const b = $('moteur-retour');
   if (!b) return;
   const page = (/^#\/([a-z-]+)/.exec(state.retour || '') || [])[1];
-  const noms = { repertoire: L('Apprendre', 'Learn'), entrainement: L('S’entraîner', 'Practise'), parties: L('Mes parties', 'My games'), maison: L('Accueil', 'Home'), decouvrir: L('Je découvre', 'Discover'), progression: L('Profil', 'Profile') };
+  const noms = { repertoire: L('Apprendre', 'Learn'), entrainement: L('S’entraîner', 'Practise'), parties: L('Mes parties', 'My games'), maison: L('Accueil', 'Home'), decouvrir: L('Je découvre', 'Discover'), seul: L('Entraîne-toi seul/e', 'Practise on your own'), progression: L('Profil', 'Profile') };
   b.textContent = page ? L(`‹ Retour : ${noms[page] || 'page précédente'}`, `‹ Back: ${noms[page] || 'previous page'}`) : '';
   b.classList.toggle('hidden', !page);
 }
