@@ -93,6 +93,8 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/coup-partie-core.js      Partie contre l'ordinateur : verdict + pourquoi de chacun de mes coups, bilan de fin
   js/progres-core.js / progres.js  « Mes progrès » du Profil : bilan de la semaine, courbes par catégorie, paliers, badges
   js/games.js / games-core.js Mes parties : formats, sortie de répertoire, analyse, bilan, rapport détaillé
+  js/teste.js / teste-core.js « Teste ton ouverture » (adversaire = coups de ton niveau dans tes leçons, erreur expliquée)
+  js/voix.js                  Miguel lit sa bulle (speechSynthesis) : haut-parleur + réglage voixMiguel
   js/preuve-core.js           « Ta théorie dans tes vraies parties » (Mes parties) : pièges évités, sortie de théorie, trous
   js/licence.js / repertoire-data.js  Verrou Pro : clé de licence, jeton ; répertoire public + contenu Pro du Worker (fusion)
   js/storage.js               localStorage (partie, réglages, secrets locaux)

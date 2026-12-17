@@ -26,6 +26,14 @@ export function recordEtoiles(p, id, n) {
   return p;
 }
 
+// « Encore, jusqu'à la savoir » : réussites sans faute d'affilée d'une leçon (3 = tu la sais) ; une faute remet à 0.
+export const SU_OBJECTIF = 3;
+export function noterPassage(p, id, sansFaute) {
+  const n = sansFaute ? Math.min(SU_OBJECTIF, ((p.sue || {})[id] || 0) + 1) : 0;
+  p.sue = { ...(p.sue || {}), [id]: n };
+  return n;
+}
+
 export function recordLesson(p, id, now = Date.now()) {
   if (!(p.cours || {})[id]) gagner(GAINS.lecon, { now });
   p.cours = { ...(p.cours || {}), [id]: { vue: now, n: ((p.cours || {})[id]?.n || 0) + 1 } };

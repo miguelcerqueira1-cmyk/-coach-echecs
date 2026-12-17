@@ -27,6 +27,7 @@ let _apercus = null;
 const apercusProblemes = () => (_apercus ??= fetch('./data/problemes-apercus.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
 import { positionsDepart, bilanDepart, charger as chargerDepart, enregistrer as enregistrerDepart } from './depart-core.js';
 import { PuzzleRunner } from './puzzles.js';
+import { TesteRunner } from './teste.js';
 import { FinaleRunner, chargerFinales } from './finales.js';
 import { MilieuRunner } from './milieu.js';
 import { fichesMilieu, chargerMilieu } from './milieu-core.js';
@@ -42,7 +43,7 @@ const FINALES = FINALES_FR.map((f) => (langue() === 'en' && f.en ? { ...f, ...f.
 import { THEMES_PROBLEMES, themeDe, lire as lireProblemes, ecrire as ecrireProblemes, difficultePour, noterProbleme, themesFaibles, signe, OBJECTIF_JOUR, reussisAujourdhui } from './problemes-core.js';
 import { StockfishGameRunner } from './partie-stockfish.js';
 import { NIVEAUX_SF, nomSimple, lire as lireSF, departDepuis } from './partie-stockfish-core.js';
-import { loadProgress, saveProgress, dashboard, pickFiches, planTheorie, recordLesson, recordEtoiles, etoilesPour, vraiesErreurs, markCorrige, bilanFiches } from './progress.js';
+import { loadProgress, saveProgress, dashboard, pickFiches, planTheorie, recordLesson, recordEtoiles, noterPassage, SU_OBJECTIF, etoilesPour, vraiesErreurs, markCorrige, bilanFiches } from './progress.js';
 import { LessonView } from './cours.js';
 import { LeconSimple } from './lecon-simple.js';
 import { courseOrder, courseOrderFreq, premierePhrase } from './lesson-core.js';
@@ -548,6 +549,11 @@ export class TrainingPage {
             ${bientot.map((rep) => `<div class="hub-course soon" aria-disabled="true"><strong>${repLabel(rep, { camp: false })}</strong><span class="small muted">${L('Fiches en préparation — bientôt', 'Lines in preparation — coming soon')}</span></div>`).join('')}
           </div>
         </section>
+        <section class="card hub-card hub-teste" data-zone="entrainer" data-teste-carte>
+          <h2>${L('🎯 Teste ton ouverture', '🎯 Test your opening')}</h2>
+          <p class="small">${hasLichess ? L('L’adversaire joue les coups des vraies parties des joueurs de ton niveau. Tu joues tes leçons.', 'Your opponent plays the moves real players at your level make. You play your lessons.') : L('L’adversaire joue les coups de tes leçons, les plus joués d’abord. Tu joues ta théorie.', 'Your opponent plays the moves from your lessons, most played first. You play your theory.')}</p>
+          <div class="actions">${actifs.length > 1 ? `<select data-teste-rep aria-label="${L('Ouverture', 'Opening')}">${actifs.map((id) => `<option value="${id}" ${this.prefs.teRep === id ? 'selected' : ''}>${esc(REPERTOIRES[id].titre)}</option>`).join('')}</select>` : ''}<button type="button" class="primary" data-teste-go>${L('Jouer', 'Play')}</button></div>
+        </section>
         <section class="card hub-card" data-zone="entrainer">
           <h2>${L('📚 De mémoire', '📚 From memory')}</h2>
           ${isPro() ? '' : `<p class="small gratuit-note">${L('Gratuit : sur les 3 variantes gratuites de chaque ouverture. Pro : toutes tes variantes.', 'Free: on the 3 free lines of each opening. Pro: all your lines.')}</p>`}
@@ -675,6 +681,12 @@ export class TrainingPage {
     this.el.querySelectorAll('[data-course]').forEach((b) => b.addEventListener('click', () => { if (b.hasAttribute('data-premiere-lecon')) { this.lancerPremiereLecon(b.dataset.course); return; } this.view = 'cours'; this.courseRep = b.dataset.course; this.renderSetup(); window.scrollTo(0, 0); }));
     // Formule gratuite : S'entraîner et Réflexes sur les fiches gratuites (3 par ouverture) ; Pro : toutes.
     const ouvertes = { fiches: board.fiches.filter((f) => canOpenFiche(f.id)) };
+    this.el.querySelector('[data-teste-go]')?.addEventListener('click', () => {
+      const r = this.el.querySelector('[data-teste-rep]')?.value || this.actifs()[0];
+      this.prefs.teRep = r;
+      try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ }
+      this.lancerTeste(r);
+    });
     this.el.querySelector('[data-lines]').addEventListener('click', () => {
       const ids = pickFiches(ouvertes, { rep: this.prefs.lRep || null, n: Number(this.prefs.lN) || 3 });
       if (!ids.length) { openPaywall({ reason: L('L’entraînement sur toutes tes variantes', 'Practice on all your lines') }); return; }
@@ -893,6 +905,56 @@ export class TrainingPage {
     this.runFinale(f, { routine: true });
   }
 
+  // Fin de leçon (maquette TN9QLGSpvYYC6n5tnhT6KZ) : « Encore, jusqu'à la savoir » (la même ligne, de mémoire, sans
+  // aide, jusqu'à 3 réussites sans faute d'affilée) et « Teste-la contre un adversaire ».
+  encoreHtml(n) {
+    const su = n >= SU_OBJECTIF;
+    return `<div class="bravo-encore" data-bravo-encore><p class="th-lab">${L('Jusqu’à la savoir', 'Until you know it')}</p>
+      <p><span class="encore-points" aria-hidden="true">${'●'.repeat(n)}<span class="vide">${'●'.repeat(SU_OBJECTIF - n)}</span></span>
+      <span data-encore-compte>${su ? L('Tu la sais : 3 réussites sans faute d’affilée !', 'You know it: 3 flawless runs in a row!') : L(`${n} ${pl(n, 'réussite', 'réussites')} sans faute sur ${SU_OBJECTIF}`, `${n} flawless ${pl(n, 'run', 'runs')} out of ${SU_OBJECTIF}`)}</span></p></div>
+      <div class="bravo-boutons">${su ? '' : `<button type="button" class="bravo-bouton" data-bravo-encore-go><strong>${L('Encore, jusqu’à la savoir', 'Again, until you know it')}</strong><span class="small muted">${L('la même ligne, sans aide', 'the same line, no help')}</span></button>`}
+      <button type="button" class="bravo-bouton" data-bravo-teste><strong>${L('Teste-la contre un adversaire', 'Test it against an opponent')}</strong><span class="small muted">${L('les coups des joueurs de ton niveau', 'the moves players at your level make')}</span></button></div>`;
+  }
+
+  brancherEncore(e2) {
+    this.el.querySelector('[data-bravo-teste]')?.addEventListener('click', () => this.lancerTeste(e2.rep, e2));
+    this.el.querySelector('[data-bravo-encore-go]')?.addEventListener('click', () => {
+      this.runDrill('lignes', [e2.id], { preset: { lRepet: 1, lTemps: 0, complet: '0', apercu: false }, then: (r) => this.finEncore(e2, r) });
+    });
+  }
+
+  finEncore(e2, r) {
+    const p = loadProgress();
+    const sansFaute = (r.results || []).length > 0 && r.results.every((x) => x.ok);
+    const n = noterPassage(p, e2.id, sansFaute);
+    saveProgress(p);
+    const su = n >= SU_OBJECTIF;
+    this.renderBravo({
+      titre: su ? L('Tu la sais !', 'You know it!') : sansFaute ? L('Sans faute !', 'Flawless!') : L('Presque !', 'Almost!'),
+      texte: su ? L(`« ${e2.nom} » : 3 fois sans faute d’affilée. Elle reviendra en révision pour que tu ne l’oublies pas.`, `“${e2.nom}”: 3 flawless runs in a row. It will come back in your reviews so you don’t forget it.`)
+        : sansFaute ? L(`Encore ${SU_OBJECTIF - n} ${pl(SU_OBJECTIF - n, 'fois', 'fois')} sans faute et tu la sais.`, `${SU_OBJECTIF - n} more flawless ${pl(SU_OBJECTIF - n, 'run', 'runs')} and you know it.`)
+          : L('Une erreur : le compteur repart de zéro. Recommence, tu y es presque.', 'One mistake: the count starts again from zero. Try again, you’re nearly there.'),
+      entry: e2,
+      extra: this.encoreHtml(n),
+    });
+    this.brancherEncore(e2);
+  }
+
+  // « Teste ton ouverture » : l'adversaire joue les coups réels de ton niveau (ou ceux de tes leçons) ; seulement
+  // les leçons ouvertes (formule gratuite : les variantes gratuites). fiche : « Teste-la » après une leçon.
+  lancerTeste(rep, fiche = null) {
+    rep = rep || this.actifs()[0];
+    if (!rep) return;
+    this.arreterEnCours();
+    this.view = 'teste';
+    const entries = this.data.entries.filter((e) => e.rep === rep && canOpenFiche(e.id));
+    this.teste = new TesteRunner({
+      el: this.el, data: { entries }, rep, fiche, engine: this.engine, client: this.client,
+      getFilter: this.getFilter, filterLabel: this.filterLabel,
+      onQuitter: () => { this.view = null; this.renderSetup(); this.montrerZone('entrainer'); },
+    });
+  }
+
   // Fin de la leçon simple : leçon suivie, étoiles, puis l'écran « Bravo » (le piège ou la punition en une
   // phrase, la prochaine étape en gros ; le détail derrière « En savoir plus »).
   finLecon(e2, { bons, total }) {
@@ -900,6 +962,7 @@ export class TrainingPage {
     const p = loadProgress();
     recordLesson(p, fid);
     recordEtoiles(p, fid, etoilesPour(bons, total));
+    const sue = noterPassage(p, fid, bons === total);
     saveProgress(p);
     // Une leçon par jour dans la routine : le bloc « 1 leçon » est coché, la prochaine étape passe à la suite
     // (pas de variante sur variante) ; les autres variantes restent dans « Apprendre ».
@@ -928,7 +991,7 @@ export class TrainingPage {
       entry: e2,
       etoiles: (p.etoiles || {})[fid] || 0,
       avant: retenir,
-      extra: `<p class="small bravo-apprendre" data-bravo-apprendre>${L('Envie d’une autre variante ? Toutes tes ouvertures et leurs variantes sont dans', 'Want another line? All your openings and their lines are in')} <button type="button" class="link-btn" data-bravo-zone-apprendre>${L('« Apprendre »', '“Learn”')}</button>.</p><p class="small"><button type="button" class="small-btn" data-bravo-detail>${L('En savoir plus : le plan, le piège coup par coup, les vidéos', 'Learn more: the plan, the trap move by move, videos')}</button>${drill ? ` <button type="button" class="small-btn" data-after-drill="${fid}">${L('⏱ Tester la punition', '⏱ Test the punishment')}</button>` : ''}</p>`,
+      extra: `${this.encoreHtml(sue)}<p class="small bravo-apprendre" data-bravo-apprendre>${L('Envie d’une autre variante ? Toutes tes ouvertures et leurs variantes sont dans', 'Want another line? All your openings and their lines are in')} <button type="button" class="link-btn" data-bravo-zone-apprendre>${L('« Apprendre »', '“Learn”')}</button>.</p><p class="small"><button type="button" class="small-btn" data-bravo-detail>${L('En savoir plus : le plan, le piège coup par coup, les vidéos', 'Learn more: the plan, the trap move by move, videos')}</button>${drill ? ` <button type="button" class="small-btn" data-after-drill="${fid}">${L('⏱ Tester la punition', '⏱ Test the punishment')}</button>` : ''}</p>`,
     });
     this.el.querySelector('[data-bravo-3d]')?.addEventListener('click', () => {
       let k = 0;
@@ -936,6 +999,7 @@ export class TrainingPage {
       rejouer3D({ san: c.san, marked: c.marked ?? -1, debut: Math.min(k, c.marked ?? k), camp: this.data.repertoires[e2.rep]?.couleur === 'b' ? 'b' : 'w', titre: e2.nom, piege: !!e2.piege, texte: premierePhrase(c.texte) });
     });
     this.el.querySelector('[data-bravo-detail]')?.addEventListener('click', () => this.openLessonDetail(fid));
+    this.brancherEncore(e2);
     this.el.querySelector('[data-bravo-zone-apprendre]')?.addEventListener('click', () => { this.view = null; this.renderSetup(); this.montrerZone('apprendre'); });
     this.el.querySelector('[data-after-drill]')?.addEventListener('click', () => (isPro() ? this.runDrill('trash', [fid], { timeLimit: 20 }) : openPaywall({ reason: L('Le drill de punition', 'The punishment drill') })));
   }
@@ -1026,7 +1090,7 @@ export class TrainingPage {
       onDone: (r) => {
         this.drill = null;
         if (kind === 'lignes' && !guided && r.total) marquerDemarrage('memoire');
-        if (then && r.total) { then(); return; }
+        if (then && r.total) { then(r); return; }
         this.lastResult = r;
         this.view = null;
         if (r.rush) { this.finRush(r.rush.score); return; }

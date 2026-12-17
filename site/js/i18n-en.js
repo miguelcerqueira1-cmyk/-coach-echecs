@@ -185,6 +185,7 @@ export const EXACT = {
   "Élite : seulement les parties où le joueur du top joue ma couleur": "Elite: only games where the top player plays my colour",
   "Conseils sur l’échiquier": "Advice on the board",
   "🔊 Sons (coups, réussites, erreurs)": "🔊 Sounds (moves, successes, mistakes)",
+  "🔊 Miguel lit ses bulles à voix haute tout seul": "🔊 Miguel reads his speech bubbles aloud by himself",
   "📳 Vibration sur erreur (Android)": "📳 Vibrate on mistakes (Android)",
   "♞ Se connecter avec Lichess pour voir les statistiques": "♞ Log in with Lichess to see the statistics",
   "Mentions légales": "Legal notice",

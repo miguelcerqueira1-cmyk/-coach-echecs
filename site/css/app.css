@@ -2551,3 +2551,31 @@ dialog.dlg-essai { max-width: min(420px, 92vw); border: 0; border-radius: 22px; 
 .theorie .th-bar i { display: block; height: 100%; background: var(--accent); border-radius: 9px; }
 .theorie .th-trou { font-size: 14px; }
 .theorie .th-trou b { font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
+
+/* « Teste ton ouverture » (teste.js) */
+.teste { display: grid; gap: 12px; max-width: 560px; margin: 0 auto; }
+.teste-tete { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.teste-tete h2 { margin: 0; font-family: var(--font-title); font-size: 1.3rem; }
+.teste-rep { background: var(--sage); color: var(--accent); border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 700; }
+.teste-ligne { background: var(--surface); border-radius: 4px 16px 16px 4px; border-left: 4px solid var(--accent); padding: 10px 14px; }
+.teste-ligne p { margin: 2px 0; }
+.teste-ligne .th-lab { font: 700 11px/1.3 var(--font-mono); letter-spacing: .5px; text-transform: uppercase; color: var(--muted); }
+.teste-ligne .coups { font-family: var(--font-mono); font-size: 15px; overflow-wrap: anywhere; }
+.teste-atoi { background: var(--accent); color: #F5F1E8; border-radius: 6px; padding: 1px 7px; font: 700 12px var(--font-body, inherit); }
+.teste .coups { font-family: var(--font-mono); }
+.teste-pourquoi { display: block; margin-top: 4px; font-weight: 600; }
+.teste-fin { text-align: center; }
+.teste-fin .actions { justify-content: center; }
+.bravo-boutons { display: grid; gap: 8px; margin: 4px 0 8px; }
+.bravo-bouton { display: grid; gap: 2px; text-align: left; background: var(--sage); color: var(--text); border: 0; border-radius: 4px 16px 16px 4px; padding: 12px 14px; cursor: pointer; font: inherit; }
+.bravo-bouton strong { color: var(--accent); }
+/* Miguel lit sa bulle (voix.js) */
+.prof-bulle { position: relative; }
+.prof-voix { float: right; margin: -4px -6px 0 8px; width: 34px; height: 34px; display: inline-grid; place-items: center; border: 0; border-radius: 50%; background: var(--sage); color: var(--accent); cursor: pointer; padding: 0; }
+.prof-voix .ico-svg { width: 18px; height: 18px; }
+/* « Encore, jusqu'à la savoir » (écran Bravo) */
+.bravo-encore { display: grid; gap: 2px; }
+.bravo-encore .th-lab { margin: 0; font: 700 11px/1.3 var(--font-mono); letter-spacing: .5px; text-transform: uppercase; color: var(--muted); }
+.bravo-encore p { margin: 0; }
+.encore-points { letter-spacing: 3px; color: var(--accent); font-size: 18px; }
+.encore-points .vide { color: var(--border); }

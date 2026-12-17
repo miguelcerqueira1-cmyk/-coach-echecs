@@ -49,6 +49,7 @@ import { importData, describe } from './transfer.js';
 import { TrainingPage } from './training.js';
 import { LegalPage } from './legal.js';
 import { rechargerReglagesSons } from './sons.js';
+import { installerVoix } from './voix.js';
 import { GamesPage } from './games.js';
 import { SPEED_LABELS, bucketLabel } from './lichess.js';
 
@@ -138,6 +139,7 @@ async function init() {
   // Langue (avant tout affichage) : en anglais, la traduction suit chaque rendu.
   try { await initLangue(); } catch { /* reste en français */ }
   initIcones(); // icônes au trait à la place des émojis (après la traduction)
+  installerVoix(); // haut-parleur des bulles de Miguel (synthèse vocale de l'appareil)
   $('btn-langue').textContent = langue() === 'en' ? 'FR' : 'EN';
   $('btn-langue').title = langue() === 'en' ? 'Passer en français' : 'Switch to English';
   $('btn-langue').onclick = () => choisirLangue(langue() === 'en' ? 'fr' : 'en');
@@ -1777,6 +1779,7 @@ function openSettings() {
   $('set-help').value = s.helpMode || 'direct';
   $('set-opp-arrow').checked = s.showOpponentArrow;
   $('set-sons').checked = s.sons !== false;
+  $('set-voix').checked = !!s.voixMiguel;
   $('set-vibrations').checked = s.vibrations !== false;
   $('set-3d').checked = s.moments3d !== false;
   $('set-ouvertures').textContent = L(`Ton répertoire : ${resume(choisis())}.`, `Your repertoire: ${resume(choisis())}.`);
@@ -1813,6 +1816,7 @@ function saveSettingsFromForm() {
   renderAdvice();
   s.showOpponentArrow = $('set-opp-arrow').checked;
   s.sons = $('set-sons').checked;
+  s.voixMiguel = $('set-voix').checked;
   s.vibrations = $('set-vibrations').checked;
   s.moments3d = $('set-3d').checked;
   const campChanged = !!s.eliteCamp !== $('set-elite-camp').checked;

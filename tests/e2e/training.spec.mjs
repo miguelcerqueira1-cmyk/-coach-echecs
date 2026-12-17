@@ -298,6 +298,14 @@ test('Leçon simple : on joue la ligne tout de suite (3 choix, l’appli joue l�
   const faits = await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('coach-echecs:routine-v1')); const t = new Date(); const j = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; return d.jours[j]?.faits || []; });
   expect(faits).toContain('theorie');
   await expect(fin.locator('[data-bravo-suite]')).not.toContainText('Apprendre :');
+  // « Encore, jusqu'à la savoir » : leçon avec erreurs → 0 sur 3 ; la même ligne sans aide, sans faute → 1 sur 3.
+  await expect(fin.locator('[data-bravo-encore]')).toContainText('0 réussite sans faute sur 3');
+  await expect(fin.locator('[data-bravo-teste]')).toContainText('Teste-la contre un adversaire');
+  await fin.locator('[data-bravo-encore-go]').click();
+  const ligne = 'd2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8 g1f3 b8d7 a1c1 c7c6 f1d3 d5c4 d3c4 f6d5 g5e7 d8e7 e1g1'.split(' ');
+  for (let i = 0; i < ligne.length; i += 2) await ours(page, ligne[i]);
+  await expect(fin).toContainText('Sans faute !', { timeout: 15000 });
+  await expect(fin.locator('[data-bravo-encore]')).toContainText('1 réussite sans faute sur 3');
   await fin.locator('[data-bravo-cours]').click();
   await expect(page.locator('.course-item', { hasText: 'Variante orthodoxe' })).toContainText('Leçon suivie');
   await expect(page.locator('[data-etoiles-lecon="gd-orthodoxe"]')).toHaveAttribute('aria-label', '3 étoiles sur 3');
@@ -1048,4 +1056,39 @@ test('Échiquier « Verre » (pièces sculptées) et piège rejoué en 3D en fin
   await p3d.locator('[data-p3d-fermer]').click();
   await expect(p3d).toHaveCount(0);
   await expect(fin).toBeVisible();
+});
+
+test('Teste ton ouverture : l’adversaire joue les coups de mes leçons, erreur expliquée puis bon coup, bilan', async ({ page }) => {
+  await setup(page, { prefs: { teRep: 'gd' } });
+  await page.goto('./#/entrainement');
+  await engineReady(page);
+  await page.click('[data-tuile="entrainer"]');
+  await expect(page.locator('[data-teste-carte]')).toContainText('Teste ton ouverture');
+  if (await page.locator('[data-teste-rep]').count()) await page.selectOption('[data-teste-rep]', 'gd');
+  await page.click('[data-teste-go]');
+  const msg = page.locator('[data-teste-msg]');
+  await expect(msg).toContainText('À toi de commencer');
+  await expect(page.locator('[data-teste] [data-prof-voix]')).toBeVisible(); // Miguel peut lire sa bulle
+  const etat = () => page.evaluate(() => {
+    const t = window.__coach.training.teste;
+    const m = t.tree.ours.get(t.s.path.join(','));
+    return { bon: m ? [...m.keys()][0] : null, aMoi: t.s.chess.turn() === t.color && !t.s.busy && !t.s.fini, fini: t.s.fini };
+  });
+  await move(page, 'd2d4');
+  await expect(msg).toContainText('Il a joué');
+  // Erreur : on s'arrête, la flèche montre le coup de la leçon ; on le joue et on continue.
+  await expect.poll(async () => (await etat()).aMoi).toBe(true);
+  await move(page, 'a2a3');
+  await expect(msg).toContainText('ta leçon joue');
+  await move(page, (await etat()).bon);
+  for (let i = 0; i < 40; i++) {
+    const e = await etat();
+    if (e.fini) break;
+    if (e.aMoi && e.bon) await move(page, e.bon);
+    else await page.waitForTimeout(250);
+  }
+  await expect(page.locator('[data-teste-fin]')).toBeVisible();
+  await expect(page.locator('[data-teste-score]')).toContainText('premier coup');
+  await page.click('[data-teste-retour]');
+  await expect(page.locator('[data-teste-carte]')).toBeVisible();
 });

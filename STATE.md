@@ -108,9 +108,13 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   1) ✔ « Ta théorie dans tes vraies parties » (Mes parties, `js/preuve-core.js`) : parties où tu as joué ta leçon jusqu'au
   bout, pièges évités (préfixe des lignes piège, `piegesDansPartie`), erreurs adverses punies, pièges où tu es tombé, coup
   moyen de sortie (10 dernières parties vs avant), « Les trous de ton répertoire » (sorties de l'adversaire non prévues,
-  bouton « Voir ce que conseille Stockfish » → Moteur). 2) « Teste ton ouverture » (adversaire = explorer Lichess si
-  disponible, sinon fiches pondérées par les fréquences Élite ; erreur → arrêt + explication). 3) « Encore, jusqu'à la
-  savoir » (3 passages sans faute, 3 points) + Miguel lit sa bulle (speechSynthesis). 4) 3 écrans allégés (Accueil :
+  bouton « Voir ce que conseille Stockfish » → Moteur). 2) ✔ « Teste ton ouverture » (`js/teste.js` / `teste-core.js` ;
+  S'entraîner + fin de leçon « Teste-la ») : l'adversaire reste dans tes leçons (formule gratuite : leçons ouvertes),
+  coups pondérés par l'explorer Lichess si disponible (« comme 21 % des joueurs … »), sinon par les fréquences Élite ;
+  erreur → arrêt, explication Stockfish (`erreurExpliquee`), flèche, on rejoue ; 10 coups, étoiles. 3) ✔ « Encore, jusqu'à
+  la savoir » (fin de leçon : drill Lignes de la fiche sans aide, `progress.sue[id]` 0-3, une faute remet à 0) + ✔ Miguel
+  lit sa bulle (`js/voix.js`, speechSynthesis de l'appareil : haut-parleur dans chaque bulle, réglage ⚙
+  `reglages:v1.voixMiguel`). 4) 3 écrans allégés (Accueil :
   plan en verbes ; Apprendre : « Ta prochaine leçon » en haut ; S'entraîner : carte Continuer + 4 tuiles).
 - **Avis des joueurs → 2 idées (16 déc.)** — (1) leçon : un mauvais choix est expliqué par la réponse calculée par
   Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,

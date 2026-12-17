@@ -3,6 +3,8 @@
 // Il parle dans une bulle au-dessus de l'échiquier (leçon simple, problèmes) ; 3 expressions :
 // content (à toi / bon coup), reflechit (indice), surpris (erreur).
 import { langue } from './i18n.js';
+import { voixDisponible } from './voix.js';
+import { svgIcone } from './icones.js';
 
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 export const NOM_PROF = 'Miguel';
@@ -43,7 +45,8 @@ export function profSvg(e = 'content') {
 
 // Bloc « prof + bulle » ; le contenu de la bulle est fourni par l'appelant (garde ses propres data-*).
 export function profHtml(contenu, e = 'content') {
-  return `<div class="prof" data-prof><span class="prof-tete" data-prof-tete>${profSvg(e)}</span><div class="prof-bulle"><small class="prof-nom">${NOM_PROF}</small>${contenu}</div></div>`;
+  const voix = voixDisponible() ? `<button type="button" class="prof-voix" data-prof-voix aria-label="${langue() === 'en' ? `Listen to ${NOM_PROF}` : `Écouter ${NOM_PROF}`}">${svgIcone('son')}</button>` : '';
+  return `<div class="prof" data-prof><span class="prof-tete" data-prof-tete>${profSvg(e)}</span><div class="prof-bulle"><small class="prof-nom">${NOM_PROF}</small>${voix}${contenu}</div></div>`;
 }
 
 // Change l'expression (sans rien faire si elle est déjà la bonne).
