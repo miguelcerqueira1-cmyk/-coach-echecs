@@ -17,6 +17,8 @@ import { charger as chargerRoutine } from './routine-core.js';
 import { sanFr } from './analysis.js';
 import { pl } from './i18n.js';
 import { planAujourdhui } from './plan-core.js';
+import { lire as lireAjouts, duJour as ajoutsDuJour } from './ajouts-core.js';
+import { lancerAjout, txt as txtAjout } from './ajouts.js';
 import { profHtml } from './prof.js';
 import { sons } from './sons.js';
 
@@ -59,7 +61,7 @@ export class MaisonPage {
     const plan = this.planHtml();
     this.el.innerHTML = `<div class="maison">
       ${this.entete()}
-      <div class="m-feuille">${accueilEssaiHtml()}${plan || `<span class="m-sur" aria-hidden="true">${L('Que veux-tu faire ?', 'What do you want to do?')}</span>`}<nav class="m-boutons" aria-label="${L('Que veux-tu faire ?', 'What do you want to do?')}">
+      <div class="m-feuille">${accueilEssaiHtml()}${plan}${this.ajoutsHtml()}${plan ? '' : `<span class="m-sur" aria-hidden="true">${L('Que veux-tu faire ?', 'What do you want to do?')}</span>`}<nav class="m-boutons" aria-label="${L('Que veux-tu faire ?', 'What do you want to do?')}">
         ${aChoisi()
     // Ouvertures déjà choisies : le bouton principal devient « Ta prochaine étape » (une seule action, qui change toute seule).
     ? `<button type="button" class="m-bouton m-principal m-suite" data-m-commencer data-m-suite><span class="m-suite-txt"><span class="m-suite-sur">${L('Ta prochaine étape', 'Your next step')}</span><span class="m-suite-titre" data-m-titre>${L('Continuer', 'Continue')}</span><span class="m-suite-sous" data-m-sous></span><span class="m-suite-go" aria-hidden="true">${L('C’est parti', 'Let’s go')}</span></span><span class="m-plateau" data-m-plateau hidden></span></button>`
@@ -70,6 +72,10 @@ export class MaisonPage {
       </nav>${this.semaineHtml()}</div>
     </div>`;
     const q = (s) => this.el.querySelector(s);
+    this.el.querySelectorAll('[data-ajout-lancer]').forEach((b) => b.addEventListener('click', () => {
+      const item = this.ajouts?.[b.dataset.ajoutLancer];
+      if (item) lancerAjout(item, { ouvrirLigne: (x) => window.dispatchEvent(new CustomEvent('ouvrir-ligne', { detail: { san: x.san, color: x.color, label: txtAjout(x.titre) } })) });
+    }));
     const commencer = this.lier();
     if (aChoisi() && this.prochaine) {
       const jeton = (this.jeton = (this.jeton || 0) + 1);
@@ -123,6 +129,19 @@ export class MaisonPage {
         <div class="m-plan-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}"><i style="width:${p.pct}%"></i></div>
         <ul class="m-plan-etapes">${li}</ul>
       </section>`;
+  }
+
+  // « Ajouté par toi » (maquette LmLuris2RZxxKF4GB3GDy1) : ce que j'ai ajouté à ma routine depuis mes parties, le test
+  // d'ouverture ou les problèmes ; un appui le lance (coché aujourd'hui, disparaît demain).
+  ajoutsHtml() {
+    let l = [];
+    try { l = ajoutsDuJour(lireAjouts()); } catch { l = []; }
+    this.ajouts = l;
+    if (!l.length) return '';
+    return `<section class="m-plan m-ajouts" data-m-ajouts aria-label="${L('Ajouté par toi', 'Added by you')}">
+      <div class="m-plan-haut"><span>${L('Ajouté par toi', 'Added by you')}</span></div>
+      <ul class="m-plan-etapes">${l.map((x, i) => `<li class="${x.fait ? 'fait' : ''}"><button type="button" class="m-ajout" data-ajout-lancer="${i}" ${x.fait ? 'disabled' : ''}><span class="m-plan-ico" aria-hidden="true">${x.fait ? '✓' : ''}</span><span class="m-plan-nom">${esc(txtAjout(x.titre))}</span><span class="m-ajout-tag">${esc(txtAjout(x.tag))}</span></button></li>`).join('')}</ul>
+    </section>`;
   }
 
   // Ordinateur : « Ta semaine » (mêmes chiffres que Mes progrès, 7 derniers jours) sous les boutons.

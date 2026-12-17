@@ -59,6 +59,7 @@ const P = {
   disquette: '<path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/>',
   main: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v7a8 8 0 0 1-8 8 6 6 0 0 1-5-3l-1.7-3.3a1.5 1.5 0 0 1 2.6-1.5L8 15"/>',
   fleche: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
   crayon: '<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',
   pouce: '<path d="M7 11v10H4V11zM7 11l4-8a2 2 0 0 1 2.5 2.5L12.5 9H19a2 2 0 0 1 2 2.3l-1.3 7.5A2 2 0 0 1 17.7 21H7"/>',
   etiquette: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><path d="M7.5 7.5h.01"/>',

@@ -1489,6 +1489,8 @@ function bindUi() {
   chargerOuvertures().then(() => renderOpening());
   loadElite().then((r) => { eliteTheorie = r?.status === 'ok' ? r.data : null; }).catch(() => {});
   window.addEventListener('ouvrir-fiche', (ev) => ouvrirFicheRepertoire(ev.detail));
+  // « Ajouté par toi » (Accueil) : un trou du répertoire s'ouvre sur l'échiquier d'analyse.
+  window.addEventListener('ouvrir-ligne', (ev) => { const d = ev.detail || {}; if (d.san?.length) openSanInBoard(d.san, d.color, d.label); });
   $('btn-auto').onclick = () => (autoplay.running ? stopAutoplay(L('Suite automatique arrêtée.', 'Automatic continuation stopped.')) : startAutoplay());
   $('btn-export').onclick = openExport;
   $('btn-settings').onclick = openSettings;

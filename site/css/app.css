@@ -2579,3 +2579,13 @@ dialog.dlg-essai { max-width: min(420px, 92vw); border: 0; border-radius: 22px; 
 .bravo-encore p { margin: 0; }
 .encore-points { letter-spacing: 3px; color: var(--accent); font-size: 18px; }
 .encore-points .vide { color: var(--border); }
+/* « Ajouté par toi » (Accueil) et bouton « Ajouter à ma routine » (ajouts.js) */
+.m-ajouts { margin-top: 8px; }
+.m-ajouts .m-plan-etapes li { display: block; padding: 0; }
+.m-ajout { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; padding: 6px 10px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 12px; }
+.m-ajout:disabled { cursor: default; }
+.m-ajout-tag { font: 700 10px var(--font-mono); letter-spacing: .4px; text-transform: uppercase; background: #F3E3B5; color: #7A5A12; border-radius: 5px; padding: 1px 6px; }
+.ajout-routine { display: inline-flex; align-items: center; gap: 6px; background: var(--sage); color: var(--accent); border: 0; border-radius: 12px; padding: 7px 11px; font: 700 13px var(--font-body, inherit); cursor: pointer; }
+.ajout-routine .ico-svg { width: 15px; height: 15px; }
+.ajout-routine.fait { background: var(--accent); color: #F5F1E8; cursor: default; }
+.ajout-msg { display: block; margin-top: 4px; color: var(--muted); }

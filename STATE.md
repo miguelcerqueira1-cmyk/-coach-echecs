@@ -114,7 +114,13 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   erreur → arrêt, explication Stockfish (`erreurExpliquee`), flèche, on rejoue ; 10 coups, étoiles. 3) ✔ « Encore, jusqu'à
   la savoir » (fin de leçon : drill Lignes de la fiche sans aide, `progress.sue[id]` 0-3, une faute remet à 0) + ✔ Miguel
   lit sa bulle (`js/voix.js`, speechSynthesis de l'appareil : haut-parleur dans chaque bulle, réglage ⚙
-  `reglages:v1.voixMiguel`). 4) 3 écrans allégés (Accueil :
+  `reglages:v1.voixMiguel`).
+- **« Ajouter à ma routine » partout (17 déc., maquette https://claude.ai/artifact/LmLuris2RZxxKF4GB3GDy1)** — ✔ même bouton
+  (`js/ajouts.js`) sous : trous du répertoire et pièges où je suis tombé (Mes parties, « Ta théorie »), erreurs d'une partie
+  analysée (Pro), fin de « Teste ton ouverture » avec erreur (« Revoir cette ligne demain », date = demain), 3 ratés ou
+  plus sur un thème de problèmes. Groupe « Ajouté par toi » sous le plan du jour (Accueil) : 5 ajouts au plus, un appui
+  lance (trou → échiquier d'analyse, événement `ouvrir-ligne` ; fiche / reelle / theme → `demanderEntrainement`), coché le
+  jour même puis retiré. Clé `ajouts-v1`. Suite : Mes parties allégé (même maquette, écrans 1-3). 4) 3 écrans allégés (Accueil :
   plan en verbes ; Apprendre : « Ta prochaine leçon » en haut ; S'entraîner : carte Continuer + 4 tuiles).
 - **Avis des joueurs → 2 idées (16 déc.)** — (1) leçon : un mauvais choix est expliqué par la réponse calculée par
   Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,

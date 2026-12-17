@@ -1089,6 +1089,26 @@ test('Teste ton ouverture : l’adversaire joue les coups de mes leçons, erreur
   }
   await expect(page.locator('[data-teste-fin]')).toBeVisible();
   await expect(page.locator('[data-teste-score]')).toContainText('premier coup');
+  // Une erreur : « Revoir cette ligne demain » → ajout daté de demain (pas encore sur l'Accueil aujourd'hui).
+  await page.click('[data-teste-fin] [data-ajout-routine]');
+  await expect(page.locator('[data-teste-fin] [data-ajout-msg]')).toContainText('revient demain');
+  const ajouts = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:ajouts-v1')));
+  expect(ajouts).toHaveLength(1);
+  expect(ajouts[0]).toMatchObject({ type: 'fiche', tag: ['Test', 'Test'] });
   await page.click('[data-teste-retour]');
   await expect(page.locator('[data-teste-carte]')).toBeVisible();
+  // « Ajouté par toi » sur l'Accueil : un ajout du jour se lance d'un appui puis reste coché.
+  await page.evaluate(() => {
+    const t = new Date(); const j = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    localStorage.setItem('coach-echecs:mon-repertoire', localStorage.getItem('coach-echecs:mon-repertoire') || JSON.stringify(['gd']));
+    localStorage.setItem('coach-echecs:ajouts-v1', JSON.stringify([{ cle: 'fiche:gd-orthodoxe', type: 'fiche', id: 'gd-orthodoxe', titre: ['Piège : Variante orthodoxe', 'Trap: Orthodox'], tag: ['Piège', 'Trap'], des: j, fait: null }]));
+  });
+  await page.goto('./#/maison');
+  const groupe = page.locator('[data-m-ajouts]');
+  await expect(groupe).toContainText('Ajouté par toi');
+  await expect(groupe).toContainText('Piège : Variante orthodoxe');
+  await groupe.locator('[data-ajout-lancer="0"]').click();
+  await expect(page.locator('[data-lecon-simple="gd-orthodoxe"]')).toBeVisible({ timeout: 15000 });
+  const apres = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:ajouts-v1')));
+  expect(apres[0].fait).toBeTruthy();
 });

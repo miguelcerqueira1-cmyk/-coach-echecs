@@ -33,6 +33,7 @@ import { resumePartie, pointsFaibles, besoinsDe } from './faiblesses-core.js';
 import { normaliserProfil, PROFIL_HISTORIQUE, BESOINS } from './routine-core.js';
 import { chargerRepertoire } from './repertoire-data.js';
 import { bilanTheorie, ligneTxt, trouValide, piegesDansPartie } from './preuve-core.js';
+import { boutonAjoutHtml, brancherAjouts } from './ajouts.js';
 const PREFS = 'coach-echecs:mes-parties';
 const CACHE = 'coach-echecs:analyses-v1';
 // Parties collées (PGN) : gardées sur l'appareil (les parties Lichess / Chess.com se rechargent avec le pseudo).
@@ -522,6 +523,11 @@ export class GamesPage {
 
   // « Ta théorie dans tes vraies parties » (maquette https://claude.ai/artifact/TN9QLGSpvYYC6n5tnhT6KZ) : tout est compté
   // sur les parties chargées (preuve-core.js), rien d'estimé.
+  itemPartie(g) {
+    const adv = g.color === 'w' ? g.black : g.white;
+    return { cle: `reelle:${g.id}`, type: 'reelle', gameId: g.id, titre: [`Positions de ta partie contre ${adv || '?'}`, `Positions from your game against ${adv || '?'}`], tag: ['Partie', 'Game'] };
+  }
+
   theorieHtml() {
     const b = bilanTheorie(this.filtered());
     if (!b.n) return '';
@@ -530,6 +536,17 @@ export class GamesPage {
     const fr = (s) => sanFr(s);
     const barre = (lab, coup, max) => `<div class="th-av"><span>${lab}</span><span class="th-bar"><i style="width:${Math.min(100, Math.round((100 * coup) / max))}%"></i></span><b>${L(`coup ${coup}`, `move ${coup}`)}</b></div>`;
     const max = b.sortie ? Math.max(b.sortie.avant, b.sortie.recentes, 10) : 10;
+    // « Ajouter à ma routine » : un trou (la ligne s'ouvre sur l'échiquier d'analyse), un piège où je suis tombé.
+    this.ajoutsItems = {};
+    const tombes = [...new Map(b.tombes.map((t) => [t.id, t])).values()].slice(0, 3);
+    const nTombe = (id) => b.tombes.filter((t) => t.id === id).length;
+    trous.forEach((t, i) => {
+      this.ajoutsItems[`t${i}`] = { cle: `trou:${t.san.join(' ')}`, type: 'trou', san: t.san, color: t.color,
+        titre: [`Ligne contre ${ligneTxt(t.san, fr)}`, `Line against ${ligneTxt(t.san, (s) => s)}`], tag: ['Trou', 'Gap'] };
+    });
+    tombes.forEach((t, i) => {
+      this.ajoutsItems[`p${i}`] = { cle: `fiche:${t.id}`, type: 'fiche', id: t.id, titre: [`Piège : ${t.nom}`, `Trap: ${t.nom}`], tag: ['Piège', 'Trap'] };
+    });
     return `<section class="theorie" data-theorie>
       <div class="th-tete"><div class="th-lab">${L('TA THÉORIE DANS TES VRAIES PARTIES', 'YOUR THEORY IN YOUR REAL GAMES')}</div>
         <div class="th-gros" data-theorie-bout>${b.auBout} / ${b.n}</div>
@@ -539,10 +556,12 @@ export class GamesPage {
         <div><b>${b.punies}</b><span>${L(pl(b.punies, 'erreur adverse punie', 'erreurs adverses punies'), pl(b.punies, 'opponent mistake punished', 'opponent mistakes punished'))}</span></div>
         <div><b>${b.tombes.length}</b><span>${L(b.tombes.length > 1 ? 'pièges où tu es tombé' : 'piège où tu es tombé', b.tombes.length > 1 ? 'traps you fell into' : 'trap you fell into')}</span></div>
       </div>
+      ${tombes.length ? `<div class="th-lab">${L('PIÈGES OÙ TU ES TOMBÉ', 'TRAPS YOU FELL INTO')}</div>
+        ${tombes.map((t, i) => `<div class="th-trou" data-theorie-tombe="${esc(t.id)}"><b>${esc(t.nom)}</b>${nTombe(t.id) > 1 ? L(` · ${nTombe(t.id)} fois`, ` · ${nTombe(t.id)} times`) : ''}<br>${boutonAjoutHtml(`p${i}`, this.ajoutsItems[`p${i}`], L('Apprendre ce piège dans ma routine', 'Learn this trap in my routine'))}</div>`).join('')}` : ''}
       ${noms.length ? `<p class="small th-noms">${L('Évités : ', 'Avoided: ')}${noms.map(esc).join(' · ')}</p>` : ''}
       ${b.sortie ? `<div class="th-carte"><div class="th-lab">${L('TU SORS DE TA THÉORIE', 'YOU LEAVE YOUR THEORY')}</div>${barre(L('avant', 'before'), b.sortie.avant, max)}${barre(L(`${b.sortie.nRecentes} dernières`, `last ${b.sortie.nRecentes}`), b.sortie.recentes, max)}</div>` : ''}
       ${trous.length ? `<div class="th-lab">${L('LES TROUS DE TON RÉPERTOIRE', 'THE GAPS IN YOUR REPERTOIRE')}</div>
-        ${trous.map((t, i) => `<div class="th-trou" data-theorie-trou="${i}">${L('On t’a joué', 'You faced')} <b>${esc(ligneTxt(t.san, fr))}</b>${t.n > 1 ? L(` · ${t.n} fois`, ` · ${t.n} times`) : ''}<br><span class="muted small">${L('Tes leçons ne prévoient pas ce coup.', 'Your lessons don’t cover this move.')}</span>${this.openLine ? ` <button type="button" class="link-btn" data-theorie-voir="${i}">${L('Voir ce que conseille Stockfish', 'See what Stockfish suggests')}</button>` : ''}</div>`).join('')}` : ''}
+        ${trous.map((t, i) => `<div class="th-trou" data-theorie-trou="${i}">${L('On t’a joué', 'You faced')} <b>${esc(ligneTxt(t.san, fr))}</b>${t.n > 1 ? L(` · ${t.n} fois`, ` · ${t.n} times`) : ''}<br><span class="muted small">${L('Tes leçons ne prévoient pas ce coup.', 'Your lessons don’t cover this move.')}</span>${this.openLine ? ` <button type="button" class="link-btn" data-theorie-voir="${i}">${L('Voir ce que conseille Stockfish', 'See what Stockfish suggests')}</button>` : ''}<br>${boutonAjoutHtml(`t${i}`, this.ajoutsItems[`t${i}`], L('Ajouter à ma routine', 'Add to my routine'))}</div>`).join('')}` : ''}
     </section>`;
   }
 
@@ -700,6 +719,7 @@ export class GamesPage {
       <p class="small">${this.deviationText(g)}</p>
       ${this.graphHtml(cached.evals, g.color)}
       ${this.revueHtml(g, cached)}
+      ${b.errors.length && isPro() ? `<div class="ajout-partie" data-ajout-partie><p class="small">${L(`Tes erreurs principales : ${b.errors.length} ${pl(b.errors.length, 'position', 'positions')}.`, `Your main mistakes: ${b.errors.length} ${pl(b.errors.length, 'position', 'positions')}.`)}</p>${boutonAjoutHtml('partie', this.itemPartie(g), L('Revoir ces positions dans ma routine', 'Review these positions in my routine'))}</div>` : ''}
       <details class="voir-plus bilan-plus" data-bilan-plus ${this.bilanPlus ?? window.matchMedia?.('(min-width: 721px)').matches ? 'open' : ''}>
         <summary>${L('Voir plus : moments clés, rapport détaillé, mon temps, tous les coups', 'See more: key moments, detailed report, my time, all moves')}</summary>
         <p class="small">${L(`${b.counts.gaffe} ${pl(b.counts.gaffe, 'gaffe', 'gaffes')} · ${b.counts.erreur} ${pl(b.counts.erreur, 'erreur', 'erreurs')} · ${b.counts.imprecision} ${pl(b.counts.imprecision, 'imprécision', 'imprécisions')}${b.avg != null ? ` · perte moyenne ${(b.avg / 100).toFixed(2).replace('.', ',')} pion/coup` : ''}`, `${b.counts.gaffe} ${pl(b.counts.gaffe, 'blunder', 'blunders')} · ${b.counts.erreur} ${pl(b.counts.erreur, 'mistake', 'mistakes')} · ${b.counts.imprecision} ${pl(b.counts.imprecision, 'inaccuracy', 'inaccuracies')}${b.avg != null ? ` · average loss ${(b.avg / 100).toFixed(2)} pawn/move` : ''}`)}</p>
@@ -715,6 +735,7 @@ export class GamesPage {
       </details>
     </div>`;
     box.querySelector('[data-bilan-plus]').addEventListener('toggle', (ev) => { this.bilanPlus = ev.target.open; });
+    brancherAjouts(box.querySelector('[data-ajout-partie]'), { partie: this.itemPartie(g) });
     const bel = box.querySelector('[data-review-board]');
     this.reviewBoard = new Board(bel, { piecesUrl: './pieces/', onMove: (m) => this.essaiRevue(m) });
     this.reviewBoard.setOrientation(g.color);
@@ -1029,6 +1050,7 @@ export class GamesPage {
   }
 
   bind() {
+    brancherAjouts(this.el.querySelector('[data-theorie]'), this.ajoutsItems || {});
     this.el.querySelectorAll('[data-theorie-voir]').forEach((el) => el.addEventListener('click', () => {
       const t = bilanTheorie(this.filtered()).trous.filter(trouValide)[Number(el.dataset.theorieVoir)];
       if (t) this.openLine?.(t.san, t.color, L('un coup que tes leçons ne prévoient pas', 'a move your lessons don’t cover'));

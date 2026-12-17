@@ -14,6 +14,8 @@ import { REPERTOIRES } from './mon-repertoire.js';
 import { couleurDe } from '../data/repertoires/meta.js';
 import { sons, sonDuCoup } from './sons.js';
 import { langue, pl } from './i18n.js';
+import { boutonAjoutHtml, brancherAjouts } from './ajouts.js';
+import { demain } from './ajouts-core.js';
 
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -35,7 +37,7 @@ export class TesteRunner {
 
   start() {
     this.n++;
-    this.s = { chess: new Chess(), path: [], ours: 0, bons: 0, total: 0, serie: 0, attente: null, fini: false, busy: false, id: this.n };
+    this.s = { chess: new Chess(), path: [], ours: 0, bons: 0, total: 0, serie: 0, attente: null, fini: false, busy: false, id: this.n, ratees: new Map() };
     const titre = REPERTOIRES[this.rep]?.titre || this.rep;
     this.el.innerHTML = `<section class="teste" data-teste>
       <div class="teste-tete"><button type="button" class="small-btn" data-teste-quitter>${L('← Retour', '← Back')}</button>
@@ -166,6 +168,8 @@ export class TesteRunner {
     }
     // Erreur : on s'arrête, Miguel explique, la flèche verte montre le coup de la leçon.
     const bon = [...book.keys()][0];
+    const fiche = book.get(bon)?.[0];
+    if (fiche && !s.ratees.has(fiche.id)) s.ratees.set(fiche.id, fiche.nom);
     const bonSan = new Chess(fen).move(toObj(bon)).san;
     if (!s.attente) { s.total++; s.serie = 0; }
     s.attente = { fleche: { from: bon.slice(0, 2), to: bon.slice(2, 4), kind: 'best' }, uci: bon };
@@ -215,9 +219,14 @@ export class TesteRunner {
     this.dire(`${esc(raison)} ${s.total ? L(`${s.bons} ${pl(s.bons, 'coup', 'coups')} sur ${s.total} du premier coup.`, `${s.bons} of ${s.total} ${pl(s.total, 'move', 'moves')} right first time.`) : ''}`, 'content');
     const fin = this.$('[data-teste-fin]');
     fin.hidden = false;
+    // Une erreur : « Revoir cette ligne demain » (la 1re variante ratée revient dans « Ajouté par toi »).
+    const [rid, rnom] = [...s.ratees.entries()][0] || [];
+    const ajout = rid ? { cle: `fiche:${rid}`, type: 'fiche', id: rid, titre: [`Revoir : ${rnom}`, `Review: ${rnom}`], tag: ['Test', 'Test'], des: demain() } : null;
     fin.innerHTML = `${s.total ? `<p class="devine-etoiles" aria-label="${L(`${et} ${pl(et, 'étoile', 'étoiles')} sur 3`, `${et} ${pl(et, 'star', 'stars')} out of 3`)}">${'★'.repeat(et)}<span class="vide">${'★'.repeat(3 - et)}</span></p>` : ''}
+      ${ajout ? `<p>${boutonAjoutHtml('ligne', ajout, L('Revoir cette ligne demain', 'Review this line tomorrow'))}</p>` : ''}
       <div class="actions"><button type="button" class="primary" data-teste-encore>${L('Rejouer contre un autre adversaire', 'Play another opponent')}</button>
       <button type="button" data-teste-retour>${L('Retour', 'Back')}</button></div>`;
+    brancherAjouts(fin, { ligne: ajout });
     fin.querySelector('[data-teste-encore]').addEventListener('click', () => this.start());
     fin.querySelector('[data-teste-retour]').addEventListener('click', () => this.onQuitter?.());
   }

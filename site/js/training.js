@@ -28,6 +28,7 @@ const apercusProblemes = () => (_apercus ??= fetch('./data/problemes-apercus.jso
 import { positionsDepart, bilanDepart, charger as chargerDepart, enregistrer as enregistrerDepart } from './depart-core.js';
 import { PuzzleRunner } from './puzzles.js';
 import { TesteRunner } from './teste.js';
+import { boutonAjoutHtml, brancherAjouts } from './ajouts.js';
 import { FinaleRunner, chargerFinales } from './finales.js';
 import { MilieuRunner } from './milieu.js';
 import { fichesMilieu, chargerMilieu } from './milieu-core.js';
@@ -228,6 +229,12 @@ export class TrainingPage {
     } else if (d.type === 'rush') {
       this.renderSetup();
       this.lancerRush();
+    } else if (d.type === 'theme') {
+      // « Ajouté par toi » : quelques problèmes du thème raté.
+      const t = THEMES_PROBLEMES.find((x) => x.id === d.id);
+      this.renderSetup();
+      if (t && (t.gratuit || isPro())) this.runProblemesTheme(t, d.n || 5);
+      else if (t) openPaywall({ reason: L(`Les problèmes « ${t.nom} »`, `“${t.nom}” puzzles`) });
     } else if (d.type === 'zone') {
       this.view = null;
       this.renderSetup();
@@ -1663,7 +1670,11 @@ export class TrainingPage {
         this.renderSetup();
         const apres = lireProblemes().classement;
         const msg = (b.total ? L(`${theme.nom} : ${b.ok} / ${b.total} ${pl(b.total, 'réussi', 'réussis')} du premier coup. Classement problèmes : ${apres} (${signe(apres - avant)}).`, `${theme.nom}: ${b.ok} / ${b.total} solved on the first try. Puzzle rating: ${apres} (${signe(apres - avant)}).`) : L('Problèmes interrompus.', 'Puzzles interrupted.')) + this.resteTexte('problemes');
-        this.el.querySelector('.hub-head')?.insertAdjacentHTML('afterbegin', `<p class="hub-result">${esc(msg)}</p>`);
+        // 3 ratés ou plus sur un thème : « Ajouter <thème> à ma routine » (5 problèmes dans « Ajouté par toi »).
+        const rates = b.total - b.ok;
+        const ajout = theme.id !== 'mix' && rates >= 3 ? { cle: `theme:${theme.id}`, type: 'theme', theme: theme.id, n: 5, titre: [`5 problèmes : ${theme.nom}`, `5 puzzles: ${theme.nom}`], tag: ['Problèmes', 'Puzzles'] } : null;
+        this.el.querySelector('.hub-head')?.insertAdjacentHTML('afterbegin', `<p class="hub-result">${esc(msg)}${ajout ? `<br>${esc(L(`${rates} ratés sur « ${theme.nom} ».`, `${rates} missed on “${theme.nom}”.`))} ${boutonAjoutHtml('theme', ajout, L(`Ajouter « ${theme.nom} » à ma routine`, `Add “${theme.nom}” to my routine`))}` : ''}</p>`);
+        if (ajout) brancherAjouts(this.el.querySelector('.hub-result'), { theme: ajout });
       },
     });
   }
