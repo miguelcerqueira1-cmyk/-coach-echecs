@@ -2687,5 +2687,6 @@ dialog.dlg-essai { max-width: min(420px, 92vw); border: 0; border-radius: 22px; 
 .seul-coup + .seul-coup { border-top: 1px solid var(--surface-2); }
 .seul-san { font-family: var(--font-mono, monospace); font-weight: 700; color: var(--accent); min-width: 4.5em; }
 .seul-best { margin-left: auto; font-size: .7rem; font-weight: 700; color: var(--best); background: color-mix(in srgb, var(--best) 14%, transparent); border-radius: 99px; padding: 2px 8px; white-space: nowrap; }
-.seul-nav { flex-wrap: wrap; }
+.seul-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.seul-nav button { font-size: .85rem; padding-inline: 6px; min-width: 0; white-space: normal; line-height: 1.2; }
 .sf-indice-n { font-size: .8rem; }

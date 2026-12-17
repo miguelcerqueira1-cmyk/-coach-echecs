@@ -2,7 +2,7 @@
 // https://claude.ai/artifact/WgvM4t2eBR3SUNXfdLi2MQ, 2026-12-17) : on part de la position de départ et l'on joue
 // soi-même les coups des deux camps. En haut, le nom de l'ouverture et de la variante (base ECO, dernier nom connu
 // de la ligne) ; sous l'échiquier, les 3 meilleurs coups calculés par Stockfish pour le camp qui doit jouer, flèche
-// verte sur le meilleur. Boutons : reprendre, changer de couleur (tourner l'échiquier), recommencer.
+// verte sur le meilleur. Boutons juste sous l'échiquier : reprendre, changer de couleur (tourner l'échiquier), recommencer.
 // Rien d'inventé : coups et ordre viennent du moteur, la description du coup de chess.js (describeMove).
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
@@ -82,15 +82,15 @@ export class SeulPage {
       </header>
       <div class="board-wrap dec-board" data-seul-board></div>
       <div class="dec-feuille">
-        <section class="seul-sf" data-seul-sf aria-live="polite">
-          <p class="seul-sf-tete">${fin ? L('Partie terminée.', 'Game over.') : L(`Stockfish conseille aux <b>${camp}</b> (c’est à eux)`, `Stockfish suggests for <b>${camp}</b> (their move)`)}</p>
-          <div data-seul-coups>${fin ? '' : `<p class="seul-calcul"><span class="spinner"></span> ${L('Stockfish calcule…', 'Stockfish is thinking…')}</p>`}</div>
-        </section>
         <div class="dec-nav seul-nav">
           <button type="button" data-seul-reprendre ${this.coups.length ? '' : 'disabled'}>↶ ${L('Reprendre', 'Undo')}</button>
           <button type="button" data-seul-tourner>${L('Changer de couleur', 'Switch sides')}</button>
           <button type="button" data-seul-zero ${this.coups.length ? '' : 'disabled'}>${L('Recommencer', 'Start again')}</button>
         </div>
+        <section class="seul-sf" data-seul-sf aria-live="polite">
+          <p class="seul-sf-tete">${fin ? L('Partie terminée.', 'Game over.') : L(`Stockfish conseille aux <b>${camp}</b> (c’est à eux)`, `Stockfish suggests for <b>${camp}</b> (their move)`)}</p>
+          <div data-seul-coups>${fin ? '' : `<p class="seul-calcul"><span class="spinner"></span> ${L('Stockfish calcule…', 'Stockfish is thinking…')}</p>`}</div>
+        </section>
         <p class="muted tiny">${L('Coups calculés par Stockfish sur ton appareil ; noms officiels de la base des ouvertures (ECO).', 'Moves calculated by Stockfish on your device; official names from the opening database (ECO).')}</p>
       </div>
     </div>`;
