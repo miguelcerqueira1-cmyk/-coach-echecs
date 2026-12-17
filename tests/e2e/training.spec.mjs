@@ -1112,3 +1112,59 @@ test('Teste ton ouverture : l’adversaire joue les coups de mes leçons, erreur
   const apres = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:ajouts-v1')));
   expect(apres[0].fait).toBeTruthy();
 });
+
+test('Puzzle Rush : tuile, mode Survie, problèmes de plus en plus durs, 3 erreurs = fin, record et courbe', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/entrainement');
+  await page.click('[data-tuile="rush"]');
+  const carte = page.locator('[data-prush-carte]');
+  await expect(carte).toBeVisible();
+  await expect(carte.locator('[data-prush-choix]')).toHaveCount(3);
+  await page.click('[data-prush-choix="survie"]');
+  await expect(page.locator('[data-prush-go]')).toContainText('Survie');
+  await page.click('[data-prush-go]');
+  await expect(page.locator('[data-prush]')).toBeVisible();
+  const etat = () => page.evaluate(() => {
+    const d = window.__coach.training.drill;
+    return { pret: !!d.cur?.pret && !d.cur.fini && d.chess.turn() === d.board.orientation, bon: d.p?.solution[d.cur?.k], note: d.p?.rating, score: d.score };
+  });
+  const notes = [];
+  // 3 problèmes réussis : le bon coup de la solution Lichess, jusqu'au bout.
+  for (let n = 1; n <= 3; n++) {
+    let e;
+    for (let i = 0; i < 20; i++) {
+      await expect.poll(async () => (e = await etat()).pret || e.score >= n, { timeout: 10000 }).toBe(true);
+      if (e.score >= n) break;
+      if (i === 0) notes.push(e.note);
+      if (e.bon.length > 4) await page.evaluate((u) => window.__coach.training.drill.onMove({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }), e.bon);
+      else await move(page, e.bon);
+      await page.waitForTimeout(80);
+    }
+    await expect(page.locator('[data-prush-score]')).toHaveText(String(n));
+  }
+  expect(notes[0]).toBeLessThan(600);
+  expect(notes[2]).toBeGreaterThan(notes[0]);
+  // 3 mauvais coups : 3 croix, puis l'écran de fin.
+  for (let x = 1; x <= 3; x++) {
+    await expect.poll(async () => (await etat()).pret, { timeout: 10000 }).toBe(true);
+    await page.evaluate(() => window.__coach.training.drill.onMove({ from: 'a1', to: 'a1' }));
+    if (x < 3) await expect(page.locator('[data-prush-croix] .x')).toHaveCount(x);
+  }
+  const fin = page.locator('[data-prush-fin]');
+  await expect(fin).toBeVisible({ timeout: 5000 });
+  await expect(fin).toContainText('3 erreurs, c’est fini');
+  await expect(page.locator('[data-prush-final]')).toHaveText('3');
+  await expect(fin).toContainText('Nouveau record');
+  await expect(fin.locator('[data-prush-courbe] div')).toHaveCount(1);
+  // Changer de mode : retour au choix, record affiché sur Survie.
+  await page.click('[data-prush-modes]');
+  await expect(page.locator('[data-prush-choix="survie"] .prush-rec b')).toHaveText('3');
+  // Mode 3 minutes : le chrono tourne.
+  await page.click('[data-prush-choix="m3"]');
+  await page.click('[data-prush-go]');
+  await expect(page.locator('[data-prush-temps]')).toHaveText(/^[23]:\d\d$/);
+  await page.click('[data-prush-stop]');
+  await expect(page.locator('[data-prush-fin]')).toContainText('Partie arrêtée');
+  // Arrêtée avant d'avoir joué : pas comptée.
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:puzzle-rush-v1')).parties.filter((p) => p.mode === 'm3').length)).toBe(0);
+});

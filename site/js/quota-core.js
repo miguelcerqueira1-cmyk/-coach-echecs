@@ -2,10 +2,10 @@
 // jours, puis ça bloque jusqu'au lendemain. Illimité en gratuit : les 3 variantes par ouverture (leçons, rejouer de
 // mémoire), la partie contre l'ordinateur (niveaux 1 à 4), le parcours débutant, le moteur, Mes parties.
 // Le Rush garde son propre compteur (rush-core.js, RUSH_GRATUITS = 3 par jour).
-// Clé `coach-echecs:quota-v1` : { jour: 'AAAA-MM-JJ', problemes, finales, reflexes } (propre à l'appareil).
+// Clé `coach-echecs:quota-v1` : { jour: 'AAAA-MM-JJ', problemes, finales, reflexes, puzzleRush } (propre à l'appareil).
 
 export const QUOTA_KEY = 'coach-echecs:quota-v1';
-export const LIMITES = { problemes: 15, finales: 3, reflexes: 3 };
+export const LIMITES = { problemes: 15, finales: 3, reflexes: 3, puzzleRush: 3 };
 
 // Jour local (AAAA-MM-JJ), comme la routine du jour.
 export function jourLocal(d = new Date()) {
@@ -16,8 +16,8 @@ export function lireQuota(storage = globalThis.localStorage, now = new Date()) {
   const j = jourLocal(now);
   let d = null;
   try { d = JSON.parse(storage?.getItem(QUOTA_KEY) || 'null'); } catch { d = null; }
-  if (!d || d.jour !== j) return { jour: j, problemes: 0, finales: 0, reflexes: 0 };
-  return { jour: j, problemes: d.problemes | 0, finales: d.finales | 0, reflexes: d.reflexes | 0 };
+  if (!d || d.jour !== j) return { jour: j, problemes: 0, finales: 0, reflexes: 0, puzzleRush: 0 };
+  return { jour: j, problemes: d.problemes | 0, finales: d.finales | 0, reflexes: d.reflexes | 0, puzzleRush: d.puzzleRush | 0 };
 }
 
 // Ce qu'il reste aujourd'hui pour un type (Infinity en Pro).

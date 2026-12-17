@@ -8,6 +8,7 @@ import { charger as chargerRoutine } from './routine-core.js';
 import { langue, pl } from './i18n.js';
 import { PROBLEME } from './maison.js';
 
+import { MODES as MODES_RUSH, lire as lireRushPuzzles, derniers, courbeHtml } from './puzzle-rush-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nombre = (n) => (n == null ? '—' : Number(n).toLocaleString(langue() === 'en' ? 'en-GB' : 'fr-FR'));
@@ -79,6 +80,18 @@ function semaineVide() {
 }
 
 // HTML de la section ; `enLigne` : série de cote d'un site (voir progres-core.categories).
+// Puzzle Rush : record de chaque mode et courbe des derniers scores du mode le plus joué.
+function puzzleRushHtml() {
+  const d = lireRushPuzzles();
+  if (!d.parties.length) return '';
+  const n = (m) => d.parties.filter((p) => p.mode === m).length;
+  const mode = Object.keys(MODES_RUSH).sort((a, b) => n(b) - n(a))[0];
+  return `<div class="pg-prush" data-pg-prush><h3>Puzzle Rush</h3>
+    <p class="small">${Object.keys(MODES_RUSH).filter((m) => d.best[m]).map((m) => `${esc(L(MODES_RUSH[m].fr, MODES_RUSH[m].en))} : <b>${d.best[m]}</b>`).join(' · ')} <span class="muted">${L('(records)', '(bests)')}</span></p>
+    <p class="muted tiny">${L(`Tes derniers scores (${esc(MODES_RUSH[mode].fr)})`, `Your latest scores (${esc(MODES_RUSH[mode].en)})`)}</p>
+    ${courbeHtml(derniers(d, mode))}</div>`;
+}
+
 export function progresHtml({ onglet = 'pb', enLigne = null } = {}) {
   const suivi = lireSuivi();
   const routineJours = chargerRoutine().jours || {};
@@ -95,5 +108,6 @@ export function progresHtml({ onglet = 'pb', enLigne = null } = {}) {
       <p class="muted tiny">${mieux ? L('Mieux que la semaine dernière : bravo !', 'Better than last week: well done!') : (sem.some((x) => x.ecart) ? L('Les + et − comparent aux 7 jours d’avant.', 'The + and − compare with the previous 7 days.') : L('Les 7 derniers jours.', 'The last 7 days.'))}</p></div>`}
     <div class="pg-onglets" role="tablist" aria-label="${L('Catégories', 'Categories')}">${cats.map((c) => `<button type="button" role="tab" class="pg-onglet" data-pg-onglet="${c.id}" aria-selected="${c.id === cur.id}">${esc(c.nom)}</button>`).join('')}</div>
     ${panneau(cur)}
+    ${puzzleRushHtml()}
   </section>`;
 }

@@ -2608,3 +2608,41 @@ dialog.dlg-essai { max-width: min(420px, 92vw); border: 0; border-radius: 22px; 
 .rt-pt .ajout-routine { padding: 5px 10px; font-size: 12px; white-space: nowrap; }
 .games-detail { margin: 8px 0; }
 .games-detail > summary { cursor: pointer; font-weight: 700; color: var(--accent); padding: 8px 2px; }
+
+/* ---------- Puzzle Rush (2026-12-17) ---------- */
+.train-hub[data-zone-actif="rush"] [data-zone]:not([data-zone="rush"]) { display: none; }
+.prush-modes { display: grid; gap: .5rem; margin: .7rem 0; }
+.hub-prush .prush-mode { display: flex; align-items: center; gap: .8rem; text-align: left; padding: .75rem .9rem; border-radius: 16px; background: var(--surface-2); border: 0; min-height: 56px; }
+.hub-prush .prush-mode[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); background: var(--surface); }
+.prush-mode b, .prush-mode small { display: block; }
+.prush-mode small { color: var(--muted); font-size: .8rem; }
+.prush-rec { margin-left: auto; text-align: right; }
+.prush-rec b { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 1.15rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.prush { max-width: 560px; margin: 0 auto; border-radius: 24px; overflow: hidden; background: var(--feuille); }
+.prush-haut { background: var(--bande); color: var(--bande-txt); padding: 16px 18px 32px; }
+.prush-haut h2 { margin: 0; color: var(--bande-txt); font-family: Fraunces, Georgia, serif; }
+.prush-haut p { margin: .2rem 0 0; opacity: .8; font-size: .85rem; }
+.prush-barre { display: flex; justify-content: space-between; align-items: center; font: 700 1.5rem "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.prush-score { font-size: 2rem; }
+.prush-temps.bas { color: #F2B8A8; }
+.prush-croix { display: flex; gap: 6px; margin-top: 8px; }
+.prush-croix span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .85rem; background: rgba(255, 255, 255, .16); color: rgba(255, 255, 255, .6); }
+.prush-croix span.x { background: var(--error); color: #fff; }
+.prush-feuille { background: var(--feuille); border-radius: 22px 22px 0 0; margin-top: -18px; padding: 16px; display: grid; gap: 12px; position: relative; }
+.prush-trait { margin: 0; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.prush-pion { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--text); display: inline-block; }
+.prush-pion.blanc { background: #fff; } .prush-pion.noir { background: #1F2A24; }
+.prush-suite { display: flex; flex-wrap: wrap; gap: 5px; min-height: 24px; }
+.prush-suite span { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-size: .75rem; font-weight: 700; background: var(--accent); color: var(--accent-contrast); }
+.prush-suite span.ko { background: var(--error); color: #fff; }
+.prush-gros { text-align: center; padding: 4px 0; }
+.prush-gros .n { font: 700 4rem/1 "JetBrains Mono", ui-monospace, monospace; color: var(--accent); font-variant-numeric: tabular-nums; }
+.prush-gros .t { font: 700 1.25rem Fraunces, Georgia, serif; margin: 6px 0; }
+.prush-carte h3 { margin: 0 0 1.4rem; font-size: .9rem; }
+.prush-bars { display: flex; align-items: flex-end; gap: 6px; height: 90px; }
+.prush-bars div { flex: 1; background: var(--surface-2); border-radius: 5px 5px 0 0; position: relative; }
+.prush-bars div.last { background: var(--accent); }
+.prush-bars span { position: absolute; top: -17px; left: 0; right: 0; text-align: center; font: 700 .7rem "JetBrains Mono", ui-monospace, monospace; color: var(--muted); }
+.prush-max { margin: 0; }
+.prush-boutons { display: grid; gap: .5rem; }
+.pg-prush { margin-top: 1.2rem; } .pg-prush h3 { margin: 0 0 .3rem; } .pg-prush .prush-bars { margin-top: 1.2rem; }

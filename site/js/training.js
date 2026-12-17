@@ -28,6 +28,8 @@ const apercusProblemes = () => (_apercus ??= fetch('./data/problemes-apercus.jso
 import { positionsDepart, bilanDepart, charger as chargerDepart, enregistrer as enregistrerDepart } from './depart-core.js';
 import { PuzzleRunner } from './puzzles.js';
 import { TesteRunner } from './teste.js';
+import { PuzzleRushRunner, nomMode as nomModeRush } from './puzzle-rush.js';
+import { MODES as MODES_RUSH, lire as lireRushPuzzles } from './puzzle-rush-core.js';
 import { boutonAjoutHtml, brancherAjouts } from './ajouts.js';
 import { FinaleRunner, chargerFinales } from './finales.js';
 import { MilieuRunner } from './milieu.js';
@@ -229,6 +231,9 @@ export class TrainingPage {
     } else if (d.type === 'rush') {
       this.renderSetup();
       this.lancerRush();
+    } else if (d.type === 'puzzleRush') {
+      this.renderSetup();
+      this.lancerPuzzleRush(d.mode || this.prefs.prMode);
     } else if (d.type === 'theme') {
       // « Ajouté par toi » : quelques problèmes du thème raté.
       const t = THEMES_PROBLEMES.find((x) => x.id === d.id);
@@ -517,7 +522,7 @@ export class TrainingPage {
       setTimeout(() => { sons.reussite(); toast(L(`🏅 Nouveau badge : ${b[1]} ${b[2][0]}${nouveaux.length > 1 ? ` (+${nouveaux.length - 1})` : ''}`, `🏅 New badge: ${b[1]} ${b[2][1]}${nouveaux.length > 1 ? ` (+${nouveaux.length - 1})` : ''}`)); }, 300);
     }
     // Tuiles : aucune section ouverte en arrivant (page allégée) ; une tuile touchée reste ouverte pendant la visite.
-    const zone = ['apprendre', 'entrainer', 'reflexes', 'plus'].includes(this.zoneOuverte) ? this.zoneOuverte : '';
+    const zone = ['apprendre', 'entrainer', 'reflexes', 'plus', 'rush'].includes(this.zoneOuverte) ? this.zoneOuverte : '';
     const tuile = (id, ico, t, sous) => `<button type="button" class="tuile" data-tuile="${id}" aria-pressed="${zone === id}"><span class="tuile-ico" aria-hidden="true">${ico}</span><strong>${t}</strong><span class="small muted">${sous}</span></button>`;
     const parcours = this.parcoursEtat();
     const parcoursEnHaut = parcours.d.propose && !parcours.fini;
@@ -538,6 +543,7 @@ export class TrainingPage {
         ${tuile('entrainer', '📚', L('De mémoire', 'From memory'), L('rejouer mes lignes, revoir mes erreurs', 'replay my lines, review my mistakes'))}
         ${tuile('reflexes', '⚡', L('Réflexes', 'Reflexes'), L('punir les coups douteux, vite', 'punish dubious moves, fast'))}
         ${tuile('plus', '🧩', L('Problèmes', 'Puzzles'), L('tactique, finales, milieu de partie', 'tactics, endgames, middlegame'))}
+        ${tuile('rush', '⏱', 'Puzzle Rush', L('de plus en plus dur, 3 erreurs', 'harder and harder, 3 mistakes'))}
       </nav>
       <div class="hub-grid">
         <section class="card hub-card hub-learn" data-zone="apprendre">
@@ -574,6 +580,7 @@ export class TrainingPage {
           <label class="row">${L('Répétitions', 'Repetitions')} ${opt('lRepet', [1, 3], p.lRepet, (v) => (Number(v) > 1 ? L(`Jusqu’à ${v} fois d’affilée sans faute`, `Up to ${v} times in a row without a mistake`) : L('1 fois', 'Once')))}</label>
           </details>
         </section>
+        ${this.puzzleRushHtml()}
         <section class="card hub-card hub-rush" data-zone="reflexes">
           <h2>${L('⚡ Rush réfutations', '⚡ Refutation rush')}</h2>
           <p class="small">${L('Les coups douteux de tes ouvertures s’enchaînent : punis-les avant la fin du chrono, qui raccourcit à chaque réussite. 3 vies. Bats ton record !', 'Dubious moves from your openings come one after another: punish them before the clock runs out; it gets shorter with every success. 3 lives. Beat your best!')}</p>
@@ -688,6 +695,14 @@ export class TrainingPage {
     this.el.querySelectorAll('[data-course]').forEach((b) => b.addEventListener('click', () => { if (b.hasAttribute('data-premiere-lecon')) { this.lancerPremiereLecon(b.dataset.course); return; } this.view = 'cours'; this.courseRep = b.dataset.course; this.renderSetup(); window.scrollTo(0, 0); }));
     // Formule gratuite : S'entraîner et Réflexes sur les fiches gratuites (3 par ouverture) ; Pro : toutes.
     const ouvertes = { fiches: board.fiches.filter((f) => canOpenFiche(f.id)) };
+    this.el.querySelectorAll('[data-prush-choix]').forEach((b) => b.addEventListener('click', () => {
+      this.prefs.prMode = b.dataset.prushChoix;
+      try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ }
+      this.el.querySelectorAll('[data-prush-choix]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const go = this.el.querySelector('[data-prush-go]');
+      if (go) go.textContent = L(`Lancer · ${nomModeRush(b.dataset.prushChoix)}`, `Start · ${nomModeRush(b.dataset.prushChoix)}`);
+    }));
+    this.el.querySelector('[data-prush-go]')?.addEventListener('click', () => this.lancerPuzzleRush(this.prefs.prMode));
     this.el.querySelector('[data-teste-go]')?.addEventListener('click', () => {
       const r = this.el.querySelector('[data-teste-rep]')?.value || this.actifs()[0];
       this.prefs.teRep = r;
@@ -949,6 +964,34 @@ export class TrainingPage {
 
   // « Teste ton ouverture » : l'adversaire joue les coups réels de ton niveau (ou ceux de tes leçons) ; seulement
   // les leçons ouvertes (formule gratuite : les variantes gratuites). fiche : « Teste-la » après une leçon.
+  // Puzzle Rush (S'entraîner) : 3 modes avec leur record ; gratuit : LIMITES.puzzleRush par jour.
+  puzzleRushHtml() {
+    const mode = MODES_RUSH[this.prefs.prMode] ? this.prefs.prMode : 'm3';
+    const d = lireRushPuzzles();
+    const sous = { m3: L('Vite, très vite', 'Fast, very fast'), m5: L('Un peu plus de réflexion', 'A bit more thinking time'), survie: L('Sans chrono', 'No clock') };
+    return `<section class="card hub-card hub-prush" data-zone="rush" data-prush-carte>
+      <h2>${L('⏱ Puzzle Rush', '⏱ Puzzle Rush')}</h2>
+      <p class="small">${L('Le plus de problèmes possible, du plus facile au plus dur. 3 erreurs et c’est fini.', 'As many puzzles as you can, from easiest to hardest. 3 mistakes and it’s over.')}</p>
+      <div class="prush-modes" role="group" aria-label="${L('Mode', 'Mode')}">${Object.keys(MODES_RUSH).map((m) => `<button type="button" class="prush-mode" data-prush-choix="${m}" aria-pressed="${m === mode}"><span><b>${esc(nomModeRush(m))}</b><small>${sous[m]}</small></span><span class="prush-rec"><b>${d.best[m] || '—'}</b><small>${L('record', 'best')}</small></span></button>`).join('')}</div>
+      <div class="actions"><button type="button" class="primary" data-prush-go>${L(`Lancer · ${nomModeRush(mode)}`, `Start · ${nomModeRush(mode)}`)}</button></div>
+      ${isPro() ? '' : `<p class="small gratuit-note" data-quota="puzzleRush">${L(`Gratuit : ${LIMITES.puzzleRush} Puzzle Rush par jour (encore ${resteQuota('puzzleRush')} aujourd’hui). Pro : sans limite.`, `Free: ${LIMITES.puzzleRush} Puzzle Rush runs a day (${resteQuota('puzzleRush')} left today). Pro: unlimited.`)}</p>`}
+    </section>`;
+  }
+
+  lancerPuzzleRush(mode) {
+    mode = MODES_RUSH[mode] ? mode : 'm3';
+    if (!resteQuota('puzzleRush', { pro: isPro() })) { this.doseFinie('puzzleRush'); return; }
+    compterQuota('puzzleRush', { pro: isPro() });
+    this.arreterEnCours();
+    this.view = 'puzzleRush';
+    window.scrollTo(0, 0);
+    this.drill = new PuzzleRushRunner({
+      el: this.el, mode,
+      onRejouer: (m) => this.lancerPuzzleRush(m),
+      onQuitter: () => { this.drill = null; this.view = null; this.renderSetup(); this.montrerZone('rush'); },
+    });
+  }
+
   lancerTeste(rep, fiche = null) {
     rep = rep || this.actifs()[0];
     if (!rep) return;
@@ -1897,6 +1940,7 @@ export class TrainingPage {
       problemes: L(`tes ${LIMITES.problemes} problèmes du jour`, `your ${LIMITES.problemes} puzzles for today`),
       finales: L(`tes ${LIMITES.finales} finales du jour`, `your ${LIMITES.finales} endgames for today`),
       reflexes: L(`tes ${LIMITES.reflexes} séries de Réflexes du jour`, `your ${LIMITES.reflexes} reflex sets for today`),
+      puzzleRush: L(`tes ${LIMITES.puzzleRush} Puzzle Rush du jour`, `your ${LIMITES.puzzleRush} Puzzle Rush runs for today`),
     }[type];
     openPaywall({ message: L(`Bravo, tu as fait ${quoi} ! Reviens demain : tu en auras de nouveau. Tes leçons et la partie contre l’ordinateur restent sans limite. Avec Pro, tu continues tout de suite.`, `Well done, you’ve done ${quoi}! Come back tomorrow for more. Your lessons and games against the computer stay unlimited. With Pro, you can keep going right now.`) });
   }

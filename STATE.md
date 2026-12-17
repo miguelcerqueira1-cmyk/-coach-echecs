@@ -126,6 +126,13 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   formulaire complet seulement sans partie ; « Ce qu'il faut retenir » (`retenirHtml` : théorie, point faible n°1, bilan,
   chacun avec « + routine ») ; « Voir le détail » replié (théorie, points faibles, vue d'ensemble, « Mon temps ») ; puis
   filtres + parties. 3 écrans Accueil / Apprendre / S'entraîner : on n'y touche pas pour le moment (choix de l'utilisateur).
+- **Puzzle Rush (17 déc., maquette https://claude.ai/artifact/CLtNz7vUEiqX533XJnRiJ4)** — ✔ 4e tuile de S'entraîner
+  (`js/puzzle-rush.js`, `js/puzzle-rush-core.js`) : modes 3 min / 5 min / Survie, record par mode ; problèmes de
+  `data/problemes-rush.json` (2 239 problèmes Lichess CC0 de 411 à 2 399, solutions ≤ 5 coups, tirés des banques par
+  thème par `scripts/problemes-rush.mjs`, contrôlé en CI) ; difficulté visée 450 + 55 par problème (plafond 2 350) ;
+  mauvais coup = croix + flèche du bon coup puis problème suivant ; 3 croix ou chrono à 0 = fin ; écran de fin : score,
+  record, courbe des 7 derniers ; « Mes progrès » : records + courbe. Gratuit : 3 par jour (quota `puzzleRush`),
+  Pro illimité. Clé `puzzle-rush-v1`. Pas de problèmes Chess.com (contenu non libre).
 - **Avis des joueurs → 2 idées (16 déc.)** — (1) leçon : un mauvais choix est expliqué par la réponse calculée par
   Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,
   l'adversaire répond Dxg5 et gagne une pièce » / pion / qualité / dame / mat / prend l'avantage ; écart < 60 cp → « se
