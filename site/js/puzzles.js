@@ -9,7 +9,7 @@ import { gagner, GAINS } from './succes-core.js';
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
 import { sanFr } from './analysis.js';
-import { urlProbleme, lireProbleme, verdict, bilan, N_PROBLEMES, choisirLocal } from './puzzles-core.js';
+import { urlProbleme, lireProbleme, verdict, bilan, N_PROBLEMES, choisirLocal, lireLocal } from './puzzles-core.js';
 import { langue } from './i18n.js';
 import { profHtml, profExpression } from './prof.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -36,10 +36,13 @@ export class PuzzleRunner {
   // niveaux : { liste: [{ id, nom }], valeur: () => id, onChange(id) } → boutons de niveau dans le panneau
   // (le problème suivant suit le nouveau niveau).
   // parcours : parcours débutant, où un problème terminé avec de l'aide compte quand même (messages adaptés).
-  constructor({ el, queue, theme, n = N_PROBLEMES, sansFin = false, difficulty = 'easiest', chrono = 0, onDone, onResultat = null, note = null, titre = null, vus = [], niveaux = null, parcours = false }) {
+  constructor({ el, queue, theme, n = N_PROBLEMES, sansFin = false, difficulty = 'easiest', chrono = 0, onDone, onResultat = null, note = null, titre = null, vus = [], niveaux = null, parcours = false, probleme = null, annonce = '', onAnalyser = null }) {
+    this.probleme = probleme; // entrée de banque imposée (Problème du jour)
+    this.annonce = annonce; // phrase de Miguel avant le problème (« Mat en 3. »)
     this.niveaux = niveaux;
     this.parcours = parcours;
     this.onResultat = onResultat;
+    this.onAnalyser = onAnalyser; // Problème du jour : « Analyser avec Stockfish » une fois le problème fini
     this.note = note;
     this.titre = titre;
     this.chrono = chrono; // secondes par problème (0 = sans chrono) ; temps écoulé = raté
@@ -111,6 +114,10 @@ export class PuzzleRunner {
   // 4. en dernier recours seulement, un niveau voisin (jamais vu, puis pas dans cette séance).
   async charger() {
     const diff = () => (typeof this.difficulty === 'function' ? this.difficulty() : this.difficulty);
+    if (this.probleme) {
+      const p = lireLocal(this.probleme);
+      if (p) return p;
+    }
     const banque = await chargerBanque(this.theme.id);
     const local = (exclus, voisines = false) => {
       const p = choisirLocal(banque, diff(), exclus, Math.random, voisines);
@@ -156,7 +163,7 @@ export class PuzzleRunner {
     this.board.setOrientation(new Chess(p.fen).turn());
     this.$('[data-head]').innerHTML = `<p><strong>${L('Problème', 'Puzzle')} ${this.resultats.length + 1}${this.sansFin ? '' : ` / ${this.n}`}</strong>${p.rating ? ` · ${L('difficulté', 'difficulty')} ${esc(p.rating)}` : ''} · <a href="${esc(p.url)}" target="_blank" rel="noopener">${L('voir sur Lichess ↗', 'view on Lichess ↗')}</a></p>`;
     this.board.setPosition(this.chess, {});
-    this.status(L('Regarde son coup…', 'Watch their move…'));
+    this.status((this.annonce ? `<strong>${esc(this.annonce)}</strong> ` : '') + L('Regarde son coup…', 'Watch their move…'));
     this.later(() => this.jouerSonCoup(c), 700);
   }
 
@@ -169,7 +176,7 @@ export class PuzzleRunner {
     this.chess.move(p.dernier);
     if (c.fini) return;
     this.dessiner(true);
-    this.status(L(`Il a joué <strong>${esc(sanFr(p.dernier.san))}</strong>. À toi : trouve le meilleur coup.`, `They played <strong>${esc(sanFr(p.dernier.san))}</strong>. Your turn: find the best move.`), 'player');
+    this.status((this.annonce ? `<strong>${esc(this.annonce)}</strong> ` : '') + L(`Il a joué <strong>${esc(sanFr(p.dernier.san))}</strong>. À toi : trouve le meilleur coup.`, `They played <strong>${esc(sanFr(p.dernier.san))}</strong>. Your turn: find the best move.`), 'player');
     this.lancerChrono();
   }
 
@@ -284,6 +291,10 @@ export class PuzzleRunner {
     const b = this.$('[data-next]');
     b.hidden = false;
     b.textContent = this.resultats.length >= this.n ? L('Voir mon bilan →', 'See my summary →') : L('Problème suivant →', 'Next puzzle →');
+    if (this.onAnalyser && !this.$('[data-puz-analyser]')) {
+      b.insertAdjacentHTML('afterend', `<button type="button" data-puz-analyser>${L('Analyser avec Stockfish', 'Analyse with Stockfish')}</button>`);
+      this.$('[data-puz-analyser]').addEventListener('click', () => { const p = this.p; this.finir(); this.onAnalyser(p); });
+    }
     b.focus({ preventScroll: true });
   }
 

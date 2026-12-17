@@ -139,6 +139,15 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   chiffre (coup + 1 raison, danger, qui est mieux en mots) ; intermédiaire = explication complète, suite courte (4 demi-coups) ;
   confirmé = + suite longue, autres coups du moteur avec l'écart, chances V/N/D et profondeur. Nouveau fait chess.js à tous
   les niveaux : « il protège X, que l'adversaire menace ». main.js relit le niveau à chaque explication.
+- **Problèmes rangés + Problème du jour (17 déc., maquette https://claude.ai/artifact/A1vTdyFCyVnUD79fmZDaji)** — ✔ la tuile
+  Problèmes ouvre un menu (classement, Mélange, compteur gratuit, Problème du jour, puis 7 lignes : Par thème, Finales,
+  Milieu de partie, Contre l'ordinateur, Parcours débutant, Test de départ, Autres modes) ; une seule catégorie à la fois
+  (`data-pb-vue`, `montrerPbVue`), « ‹ Problèmes » revient ; Par thème : 3 tuiles par ligne, groupes repliables (le 1er
+  ouvert, choix gardé pendant la visite). Problème du jour (`probleme-jour-core.js`, `data/problemes-jour.json` : 366
+  problèmes Lichess CC0 de 900 à 2 100, 25 thèmes, `scripts/problemes-jour.mjs`, contrôlé en CI) : le même pour tous ce
+  jour-là, gratuit hors limite, Miguel annonce « Mat en 2. » / « Thème : … », puis « Analyser avec Stockfish » (événement
+  `ouvrir-position` → page Moteur). Clé `probleme-jour-v1`. Le bouton « Le problème du jour » de l'Accueil ouvre encore
+  l'ancien défi piège (à décider avec l'utilisateur).
 - **Avis des joueurs → 2 idées (16 déc.)** — (1) leçon : un mauvais choix est expliqué par la réponse calculée par
   Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,
   l'adversaire répond Dxg5 et gagne une pièce » / pion / qualité / dame / mat / prend l'avantage ; écart < 60 cp → « se

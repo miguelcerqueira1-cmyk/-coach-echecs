@@ -1498,6 +1498,16 @@ function bindUi() {
   window.addEventListener('ouvrir-fiche', (ev) => ouvrirFicheRepertoire(ev.detail));
   // « Ajouté par toi » (Accueil) : un trou du répertoire s'ouvre sur l'échiquier d'analyse.
   window.addEventListener('ouvrir-ligne', (ev) => { const d = ev.detail || {}; if (d.san?.length) openSanInBoard(d.san, d.color, d.label); });
+  // Problème du jour (S'entraîner) : la position et sa solution s'ouvrent sur l'échiquier d'analyse (Stockfish).
+  window.addEventListener('ouvrir-position', (ev) => {
+    const d = ev.detail || {};
+    let c;
+    try {
+      c = new Chess(d.fen);
+      for (const u of d.uci || []) c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+    } catch { return; }
+    openSanInBoard(null, d.color || c.turn(), d.label || '', { pgn: c.pgn(), headers: d.label ? { Event: d.label } : null });
+  });
   $('btn-auto').onclick = () => (autoplay.running ? stopAutoplay(L('Suite automatique arrêtée.', 'Automatic continuation stopped.')) : startAutoplay());
   $('btn-export').onclick = openExport;
   $('btn-settings').onclick = openSettings;
@@ -1883,8 +1893,8 @@ document.addEventListener('click', (ev) => {
   location.hash = h;
 });
 
-function openSanInBoard(san, color, label, { animate = false, headers = null } = {}) {
-  const pgn = san.map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}. ${m}` : m)).join(' ');
+function openSanInBoard(san, color, label, { animate = false, headers = null, pgn: pgnDonne = null } = {}) {
+  const pgn = pgnDonne || san.map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}. ${m}` : m)).join(' ');
   const cur = state.game;
   // Pas de confirmation si la partie en cours est vide ou n'est qu'une ligne testée.
   const disposable = !cur.ply || String(cur.record.headers?.Event || '').startsWith('Test');

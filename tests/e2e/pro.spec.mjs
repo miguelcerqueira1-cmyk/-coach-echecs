@@ -153,7 +153,9 @@ test('formule gratuite : limites par jour (problèmes, finales, Réflexes) ; Pro
   await page.goto('./#/entrainement');
   await page.click('[data-tuile="plus"]');
   // Tous les thèmes de problèmes ouverts (plus de 🔒), 15 par jour.
+  await page.click('[data-pb-menu-item="theme"]');
   await expect(page.locator('[data-pb-tuile]').first()).toBeVisible();
+  await page.click('[data-pb-retour]');
   await expect(page.locator('[data-problemes] .lock-badge')).toHaveCount(0);
   // Compteur du jour bien visible sous le Mélange (maquette DQvWMEYcG8bV6nR2oKpZcT).
   await expect(page.locator('[data-quota="problemes"]')).toContainText('Aujourd’hui0 / 15');
@@ -173,12 +175,13 @@ test('formule gratuite : limites par jour (problèmes, finales, Réflexes) ; Pro
   await expect(page.locator('[data-pb-fin] [data-pb-pro]')).toBeVisible();
   await expect(page.locator('[data-pb-start]')).toContainText('De nouveau ouvert demain');
   await expect(page.locator('[data-quota="problemes"]')).toHaveCount(0);
-  await expect(page.locator('.pb-tuile.pb-pause').first()).toBeVisible();
+  await expect(page.locator('.pb-tuile.pb-pause')).not.toHaveCount(0);
   const dlg = page.locator('#dlg-pro');
   await page.click('[data-pb-start]');
   await expect(dlg.locator('[data-pro-dose]')).toContainText('tes 15 problèmes du jour');
   await expect(dlg.locator('[data-pro-dose]')).toContainText('Reviens demain');
   await dlg.locator('button[aria-label="Fermer la fenêtre"]').first().click();
+  await page.click('[data-pb-menu-item="finales"]');
   await page.click('[data-finales] [data-finale-id]');
   await expect(dlg.locator('[data-pro-dose]')).toContainText('tes 3 finales du jour');
   await dlg.locator('button[aria-label="Fermer la fenêtre"]').first().click();

@@ -2646,3 +2646,31 @@ dialog.dlg-essai { max-width: min(420px, 92vw); border: 0; border-radius: 22px; 
 .prush-max { margin: 0; }
 .prush-boutons { display: grid; gap: .5rem; }
 .pg-prush { margin-top: 1.2rem; } .pg-prush h3 { margin: 0 0 .3rem; } .pg-prush .prush-bars { margin-top: 1.2rem; }
+
+/* Onglet Problèmes rangé (2026-12-17, maquette https://claude.ai/artifact/A1vTdyFCyVnUD79fmZDaji) : un menu, puis une
+   seule catégorie à la fois ; « ‹ Problèmes » revient au menu. Par thème : 3 tuiles par ligne, groupes repliables. */
+.pb-retour-barre { margin: 0 0 8px; }
+.pb-retour-barre .link-btn { font-weight: 600; font-size: .95rem; }
+.pb-menu { display: grid; background: var(--surface); border-radius: 18px; box-shadow: 0 2px 8px rgba(20, 40, 30, .06); overflow: hidden; margin-top: 10px; }
+.pb-ligne, .pb-jour-carte { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; border-radius: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; box-shadow: none; min-height: 0; }
+.pb-ligne + .pb-ligne { border-top: 1px solid var(--surface-2); }
+.pb-jour-carte { background: var(--sage); border-radius: 4px 16px 16px 4px; margin-top: 10px; }
+.pb-jour-carte.fait .pb-ligne-info { color: var(--best); }
+.pb-ligne-ico { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; background: var(--sage); color: var(--accent); }
+.pb-jour-carte .pb-ligne-ico { background: var(--accent); color: var(--accent-contrast); }
+.pb-ligne-ico svg { width: 20px; height: 20px; }
+.pb-ligne-txt { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.pb-ligne-txt strong { font-size: 1rem; }
+.pb-ligne-info { margin-left: auto; font-family: var(--font-mono, monospace); font-variant-numeric: tabular-nums; font-weight: 700; font-size: .85rem; color: var(--accent); white-space: nowrap; }
+.pb-ligne-chev { flex: none; color: var(--muted); display: grid; }
+.pb-ligne-chev svg { width: 18px; height: 18px; }
+.pb-ligne:hover, .pb-ligne:focus-visible { background: var(--surface-2); }
+.pb-groupe-bloc > summary.pb-groupe { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; }
+.pb-groupe-bloc > summary.pb-groupe::-webkit-details-marker { display: none; }
+.pb-groupe-bloc > summary.pb-groupe::after { content: "▾"; font-size: .8rem; transition: transform .15s; }
+.pb-groupe-bloc:not([open]) > summary.pb-groupe::after { transform: rotate(-90deg); }
+[data-pb-themes] .pb-tuiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+[data-pb-themes] .pb-tuile { padding: 6px 6px 8px; gap: 4px; }
+[data-pb-themes] .pb-tuile strong { font-size: .8rem; }
+[data-pb-themes] .pb-tuile .pb-jour { font-size: .7rem; }
+@media (min-width: 900px) { [data-pb-themes] .pb-tuiles { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } }

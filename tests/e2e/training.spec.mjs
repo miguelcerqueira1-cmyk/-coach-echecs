@@ -50,7 +50,7 @@ test('Entraînement (fiches) : coup du répertoire validé, erreur détectée pa
   await page.goto('./#/entrainement');
   await engineReady(page);
   await page.click('[data-tuile="plus"]');
-  await page.evaluate(() => { document.querySelector('[data-other-modes]').open = true; });
+  await page.click('[data-pb-menu-item="autres"]');
   await page.click('[data-start]');
   const log = page.locator('[data-log]');
   // 1.d4 : coup du répertoire.
@@ -88,7 +88,7 @@ test('Entraînement (Lichess) : adversaire tiré des parties réelles, avec sa f
   await page.goto('./#/entrainement');
   await engineReady(page);
   await page.click('[data-tuile="plus"]');
-  await page.evaluate(() => { document.querySelector('[data-other-modes]').open = true; });
+  await page.click('[data-pb-menu-item="autres"]');
   await page.click('[data-start]');
   const log = page.locator('[data-log]');
   // Caro-Kann : 1.e4 imposé, puis notre 1…c6 (répertoire).
@@ -105,7 +105,7 @@ test('Révision espacée : position ratée revient, réussie s’espace, compteu
   await engineReady(page);
   await expect(page.locator('[data-rev-stats]')).toContainText('0 / ');
   await page.click('[data-tuile="plus"]');
-  await page.evaluate(() => { document.querySelector('[data-other-modes]').open = true; });
+  await page.click('[data-pb-menu-item="autres"]');
   await page.click('[data-start]');
   const log = page.locator('[data-log]');
   // 1re carte : position de départ (nouvelle), coup du répertoire 1.d4.
@@ -562,6 +562,7 @@ test('Milieu de partie : position de fin de ligne, plan et cases clés, coup jug
   await page.goto('./#/entrainement');
   await engineReady(page);
   await page.click('[data-tuile="plus"]');
+  await page.click('[data-pb-menu-item="milieu"]');
   const card = page.locator('[data-milieu-hub]');
   await expect(card).toContainText('Milieu de partie');
   await card.locator('summary').click();
@@ -585,6 +586,7 @@ test('Milieu de partie : leçon par thème (principe + positions de mes ouvertur
   await setup(page);
   await page.goto('./#/entrainement');
   await page.click('[data-tuile="plus"]');
+  await page.click('[data-pb-menu-item="milieu"]');
   const chip = page.locator('[data-milieu-hub] [data-milieu-theme]').first();
   await expect(chip).toBeVisible();
   await chip.click();
@@ -599,6 +601,7 @@ test('Finales essentielles : jouer contre Stockfish, indice, verdict, progressio
   await page.goto('./#/entrainement');
   await engineReady(page);
   await page.click('[data-tuile="plus"]');
+  await page.click('[data-pb-menu-item="finales"]');
   const card = page.locator('[data-finales]');
   await expect(card).toContainText('Finales essentielles');
   await expect(card.locator('[data-finale-id]')).toHaveCount(22);
@@ -646,11 +649,15 @@ test('Problèmes par thème : thème choisi, difficulté selon le classement, cl
   await page.click('[data-tuile="plus"]');
   const card = page.locator('[data-problemes]');
   await expect(card).toContainText('1200');
+  await page.click('[data-pb-menu-item="theme"]');
   // Tuiles par thème : un vrai problème de la banque en aperçu (mini-échiquier + flèche).
   await expect(card.locator('[data-pb-tuile="fork"] .board-grid .sq')).toHaveCount(64);
   await expect(card.locator('[data-pb-tuile="fork"] .mini-fleche')).toHaveCount(1);
   // Par défaut : série sans fin (Pro), pas de « / n ».
   await expect(card.locator('[data-pb-n]')).toHaveValue('0');
+  // Groupes repliables : seul le 1er est ouvert ; « Fourchette » est dans « Motifs ».
+  await expect(card.locator('[data-pb-tuile="fork"]')).toBeHidden();
+  await card.locator('.pb-groupe-bloc', { has: page.locator('[data-pb-tuile="fork"]') }).locator('summary').click();
   await card.locator('[data-pb-tuile="fork"]').click();
   await expect(page.locator('#page-entrainement [data-puzzles] [data-head]')).toContainText(/Problème 1(?! \/)/);
   await page.click('#page-entrainement [data-quit]');
@@ -681,6 +688,7 @@ test('Partie contre Stockfish : niveau 1, Stockfish répond, reprise du coup, ab
   await page.goto('./#/entrainement');
   await engineReady(page);
   await page.click('[data-tuile="plus"]');
+  await page.click('[data-pb-menu-item="ordi"]');
   const card = page.locator('[data-stockfish]');
   await card.locator('[data-sf-niveau]').selectOption('1');
   await card.locator('[data-sf-camp]').selectOption('w');
@@ -722,6 +730,7 @@ test('Partie contre l’ordinateur avec pendule 3+2 : temps qui tourne, incréme
   await page.goto('./#/entrainement');
   await engineReady(page);
   await page.click('[data-tuile="plus"]');
+  await page.click('[data-pb-menu-item="ordi"]');
   const card = page.locator('[data-stockfish]');
   await card.locator('[data-sf-niveau]').selectOption('1');
   await card.locator('[data-sf-camp]').selectOption('w');
@@ -830,6 +839,7 @@ test('Test de départ : 5 positions, un essai chacune, bilan avec les variantes 
   // Le test de départ est dans la section « Plus » (« Continuer » propose la 1re leçon).
   await expect(page.locator('.continuer')).not.toContainText('Test de départ');
   await page.click('[data-tuile="plus"]');
+  await page.click('[data-pb-menu-item="depart"]');
   await page.click('[data-depart-go]');
   await expect(page.locator('#page-entrainement [data-drill="examen"]')).toBeVisible();
   const sq = (s) => page.locator(`#page-entrainement [data-sq="${s}"]`);
@@ -890,6 +900,38 @@ const AVANT_EN_PRISE = (etapes = {}) => {
   localStorage.setItem('coach-echecs:progression-v1', JSON.stringify({ ...p, cours: { ...(p.cours || {}), 'test-lecon': { date: Date.now() } } }));
 };
 
+test('Problèmes : menu par catégories (une seule à la fois, « ‹ Problèmes » revient) ; Problème du jour annoncé par Miguel, puis analysé avec Stockfish', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/entrainement');
+  await page.click('[data-tuile="plus"]');
+  const menu = page.locator('[data-pb-menu]');
+  await expect(menu).toBeVisible();
+  await expect(menu.locator('[data-pb-menu-item]')).toHaveCount(7);
+  await expect(page.locator('[data-finales]')).toBeHidden();
+  await expect(page.locator('[data-pb-tuile]').first()).toBeHidden();
+  await page.click('[data-pb-menu-item="finales"]');
+  await expect(page.locator('[data-finales]')).toBeVisible();
+  await expect(menu).toBeHidden();
+  await expect(page.locator('[data-stockfish]')).toBeHidden();
+  await page.click('[data-pb-retour]');
+  await expect(menu).toBeVisible();
+  await expect(page.locator('[data-finales]')).toBeHidden();
+  // Problème du jour : gratuit, Miguel annonce le thème ; une fois fini, « Analyser avec Stockfish ».
+  await page.click('[data-pb-jour-go]');
+  const st = page.locator('#page-entrainement [data-status]');
+  await expect(st).toContainText(/Mat en \d\.|Thème : /, { timeout: 10000 });
+  await expect(page.locator('#page-entrainement [data-puzzles] h2')).toContainText('Problème du jour');
+  await page.click('#page-entrainement [data-solution]');
+  await page.locator('#page-entrainement [data-puz-analyser]').click({ timeout: 15000 });
+  await expect(page).toHaveURL(/#\/moteur/);
+  const e = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:probleme-jour-v1')));
+  expect(e.fait).toBe(true);
+  expect(e.reussi).toBe(false);
+  await page.goto('./#/entrainement');
+  await page.click('[data-tuile="plus"]');
+  await expect(page.locator('[data-pb-jour-go]')).toContainText('Fait aujourd’hui');
+});
+
 test('Parcours débutant terminé : « Et maintenant : le milieu de partie » mène à « jouer le plan »', async ({ page }) => {
   await setup(page);
   await page.goto('./#/entrainement');
@@ -897,6 +939,7 @@ test('Parcours débutant terminé : « Et maintenant : le milieu de partie » m�
   await page.evaluate(`(${AVANT_EN_PRISE})(${JSON.stringify(toutes)})`);
   await page.reload();
   await page.click('[data-tuile="plus"]');
+  await page.click('[data-pb-menu-item="parcours"]');
   const suite = page.locator('[data-parcours] [data-parcours-suite]');
   await expect(suite).toContainText('le milieu de partie');
   await suite.locator('[data-milieu-go]').click();

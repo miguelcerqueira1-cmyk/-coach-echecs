@@ -25,6 +25,9 @@ import { plateauHtml, flecheSvg } from './vitrine-core.js';
 // Aperçus des thèmes de problèmes (scripts/problemes-apercus.mjs) : un seul chargement.
 let _apercus = null;
 const apercusProblemes = () => (_apercus ??= fetch('./data/problemes-apercus.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+// Problème du jour (scripts/problemes-jour.mjs) : une année de problèmes, chargée une fois.
+let _jour;
+const problemesJour = () => (_jour ??= fetch('./data/problemes-jour.json').then((r) => (r.ok ? r.json() : {})).then((d) => d.problemes || []).catch(() => []));
 import { positionsDepart, bilanDepart, charger as chargerDepart, enregistrer as enregistrerDepart } from './depart-core.js';
 import { PuzzleRunner } from './puzzles.js';
 import { TesteRunner } from './teste.js';
@@ -58,6 +61,7 @@ import { couleurDe } from '../data/repertoires/meta.js';
 import { defiDe } from './defi-core.js';
 import { lire as lireDemarrage, etat as etatDemarrage, marquer as marquerDemarrage, PAS as PAS_DEMARRAGE } from './demarrage-core.js';
 import { animerEntree } from './router.js';
+import { entreeDuJour, lireEtat as lireEtatJour, noterEtat as noterEtatJour, annonce as annonceJour } from './probleme-jour-core.js';
 import { jour, blocsDuJour, charger, enregistrer, cocher, noter, historique, serie, SUIVI, NIVEAUX, niveauProblemes, CHRONOS, chronoProblemes, profilDe, normaliserProfil, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES, OBJECTIFS, BESOINS, pourquoiRoutine } from './routine-core.js';
 import { chargerRepertoire } from './repertoire-data.js';
 import { questionHtml, brancherQuestion } from './questions.js';
@@ -185,10 +189,24 @@ export class TrainingPage {
     if (basculer && hub.dataset.zoneActif === z) z = '';
     this.zoneOuverte = z;
     hub.dataset.zoneActif = z;
+    if (z === 'plus') this.montrerPbVue('', { defiler: false });
     hub.querySelectorAll('[data-tuile]').forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.tuile === z)));
     if (z) { const zo = hub.querySelector(`[data-zone="${z}"]`); animerEntree(zo, 'zone-entre'); zo?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
     this.prefs.zone = z;
     try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ }
+  }
+
+  // Onglet Problèmes : le menu ('') ou une seule catégorie (theme, finales, milieu, ordi, parcours, depart, autres).
+  montrerPbVue(v, { defiler = true } = {}) {
+    const zone = this.el.querySelector('[data-zone="plus"]');
+    if (!zone) return;
+    this.pbVue = v;
+    zone.dataset.pbVueActif = v;
+    zone.querySelector('[data-pb-menu]').hidden = Boolean(v);
+    zone.querySelector('[data-pb-retourbar]').hidden = !v;
+    zone.querySelectorAll('[data-pb-vue]').forEach((x) => { x.hidden = x.dataset.pbVue !== v; });
+    if (v) animerEntree(zone.querySelector(`[data-pb-vue="${v}"]`), 'zone-entre');
+    if (defiler) zone.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 
   // Arrête proprement l'exercice ou la leçon en cours (minuteries comprises).
@@ -600,36 +618,20 @@ export class TrainingPage {
           </details>
         </section>
       </div>
-      <div data-zone="plus">
-      ${parcoursEnHaut ? '' : this.parcoursHtml(parcours)}
-      <section class="card hub-card" data-depart>
+      <div data-zone="plus" data-problemes data-pb-vue-actif="${this.pbVue || ''}">
+      <div class="pb-retour-barre" data-pb-retourbar ${this.pbVue ? '' : 'hidden'}><button type="button" class="link-btn" data-pb-retour>${L('‹ Problèmes', '‹ Puzzles')}</button></div>
+      ${this.problemesMenuHtml(parcours, parcoursEnHaut)}
+      ${parcoursEnHaut ? '' : `<div data-pb-vue="parcours" ${this.pbVue === 'parcours' ? '' : 'hidden'}>${this.parcoursHtml(parcours)}</div>`}
+      <div data-pb-vue="depart" ${this.pbVue === 'depart' ? '' : 'hidden'}><section class="card hub-card" data-depart>
         <h2>${L('🎯 Test de départ', '🎯 Starting test')}</h2>
         <p class="small">${(() => { const d = chargerDepart(); return d ? L(`Dernier résultat : <strong>${d.ok} / ${d.total}</strong> (${esc(new Date(d.date).toLocaleDateString(LOC))}).`, `Last result: <strong>${d.ok} / ${d.total}</strong> (${esc(new Date(d.date).toLocaleDateString(LOC))}).`) : L('5 positions de tes ouvertures, un essai chacune : découvre ce que tu sais déjà.', '5 positions from your openings, one try each: find out what you already know.'); })()}</p>
         <div class="actions"><button type="button" data-depart-go>${chargerDepart() ? L('Refaire le test', 'Take the test again') : L('Faire le test', 'Take the test')}</button></div>
-      </section>
-      ${this.problemesHtml()}
-      ${this.finalesHtml()}
-      ${this.milieuHtml()}
-      ${this.stockfishHtml()}
-      </div>
-      ${isPro() ? '<section class="card hub-card hub-real" data-reelles data-zone="entrainer">' : '<details class="card hub-card hub-real cours-pro" data-reelles data-reelles-pro data-zone="entrainer"><summary>'}
-        <h2>${L('🎯 Positions de mes parties', '🎯 Positions from my games')}${lock}</h2>${isPro() ? '' : '</summary>'}
-        ${reelles.length ? `<p class="small">${L(`<strong>${reelles.length}</strong> ${pl(reelles.length, 'position tirée', 'positions tirées')} de tes parties Lichess / Chess.com : ${nSort} ${pl(nSort, 'sortie', 'sorties')} de répertoire, ${reelles.length - nSort} ${pl(reelles.length - nSort, 'punition manquée', 'punitions manquées')}. Retrouve le bon coup : une position validée sort de la liste.`, `<strong>${reelles.length}</strong> ${pl(reelles.length, 'position', 'positions')} from your Lichess / Chess.com games: ${nSort} repertoire ${pl(nSort, 'exit', 'exits')}, ${reelles.length - nSort} missed ${pl(reelles.length - nSort, 'punishment', 'punishments')}. Find the right move: a solved position leaves the list.`)}</p>
-        <ul class="small real-list">${reelles.slice(0, 3).map((x) => `<li>${esc(x.date ? new Date(x.date).toLocaleDateString(LOC) : '')}${x.opp ? ` · ${L('contre', 'vs')} ${esc(x.opp)}` : ''} · ${x.kind === 'punition' ? L('punition manquée', 'missed punishment') : x.kind === 'moment' ? L('moment clé', 'key moment') : L('sortie du répertoire', 'left the repertoire')}${x.ficheNom ? L(` (« ${esc(x.ficheNom)} »)`, ` (“${esc(x.ficheNom)}”)`) : ''}</li>`).join('')}</ul>
-        <div class="actions"><button type="button" class="primary" data-real>${L('Rejouer ces positions', 'Replay these positions')}</button></div>`
-    : `<div class="vide-etapes" data-reelles-vide>
-          <p class="vide-titre">${L('Tes erreurs deviendront tes exercices', 'Your mistakes will become your exercises')}</p>
-          <p class="small muted">${L('Ici arrivent les positions de tes vraies parties où tu as quitté ta théorie ou laissé passer une punition.', 'Here come the positions from your real games where you left your theory or missed a punishment.')}</p>
-          <ol>
-            <li>${L('Tu charges tes parties en ligne', 'You load your online games')}</li>
-            <li>${L('Stockfish repère tes erreurs', 'Stockfish spots your mistakes')}</li>
-            <li>${L('Tu les rejoues ici jusqu’à les savoir', 'You replay them here until you know them')}</li>
-          </ol>
-          <div class="actions"><a class="btn-like primary" href="#/parties">${L('Charger mes parties', 'Load my games')}</a></div>
-        </div>`}
-      ${isPro() ? '</section>' : '</details>'}
-      <details class="card hub-dash" data-zone="entrainer" data-dashboard ${this.dashOpen ? 'open' : ''}><summary><strong>${L('📊 Progression par variante', '📊 Progress by line')}</strong> <span class="muted small">${L('(maîtrise, positions à revoir)', '(mastery, positions to review)')}</span></summary>${this.dashboardHtml(board)}</details>
-      <details class="card hub-other" data-zone="plus" data-other-modes>
+      </section></div>
+      <div data-pb-vue="theme" ${this.pbVue === 'theme' ? '' : 'hidden'}>${this.problemesHtml()}</div>
+      <div data-pb-vue="finales" ${this.pbVue === 'finales' ? '' : 'hidden'}>${this.finalesHtml()}</div>
+      <div data-pb-vue="milieu" ${this.pbVue === 'milieu' ? '' : 'hidden'}>${this.milieuHtml()}</div>
+      <div data-pb-vue="ordi" ${this.pbVue === 'ordi' ? '' : 'hidden'}>${this.stockfishHtml()}</div>
+      <div data-pb-vue="autres" ${this.pbVue === 'autres' ? '' : 'hidden'}><details class="card hub-other" data-other-modes open>
         <summary>${L('Autres modes : partie contre l’adversaire, positions isolées', 'Other modes: game against the opponent, single positions')}</summary>
         <div class="train-setup">
           <p class="small">${L('L’appli joue l’adversaire, tu joues tes coups de mémoire.', 'The app plays the opponent, you play your moves from memory.')}</p>
@@ -658,7 +660,25 @@ export class TrainingPage {
       <p class="muted small">${L('Le filtre de niveau se règle dans « Coup optimal », page Moteur.', 'The level filter is set in “Best move”, Engine page.')}</p>
                   <div class="actions"><button type="button" class="primary" data-start>${L('Commencer', 'Start')}</button></div>
         </div>
-      </details>
+      </details></div>
+      </div>
+      ${isPro() ? '<section class="card hub-card hub-real" data-reelles data-zone="entrainer">' : '<details class="card hub-card hub-real cours-pro" data-reelles data-reelles-pro data-zone="entrainer"><summary>'}
+        <h2>${L('🎯 Positions de mes parties', '🎯 Positions from my games')}${lock}</h2>${isPro() ? '' : '</summary>'}
+        ${reelles.length ? `<p class="small">${L(`<strong>${reelles.length}</strong> ${pl(reelles.length, 'position tirée', 'positions tirées')} de tes parties Lichess / Chess.com : ${nSort} ${pl(nSort, 'sortie', 'sorties')} de répertoire, ${reelles.length - nSort} ${pl(reelles.length - nSort, 'punition manquée', 'punitions manquées')}. Retrouve le bon coup : une position validée sort de la liste.`, `<strong>${reelles.length}</strong> ${pl(reelles.length, 'position', 'positions')} from your Lichess / Chess.com games: ${nSort} repertoire ${pl(nSort, 'exit', 'exits')}, ${reelles.length - nSort} missed ${pl(reelles.length - nSort, 'punishment', 'punishments')}. Find the right move: a solved position leaves the list.`)}</p>
+        <ul class="small real-list">${reelles.slice(0, 3).map((x) => `<li>${esc(x.date ? new Date(x.date).toLocaleDateString(LOC) : '')}${x.opp ? ` · ${L('contre', 'vs')} ${esc(x.opp)}` : ''} · ${x.kind === 'punition' ? L('punition manquée', 'missed punishment') : x.kind === 'moment' ? L('moment clé', 'key moment') : L('sortie du répertoire', 'left the repertoire')}${x.ficheNom ? L(` (« ${esc(x.ficheNom)} »)`, ` (“${esc(x.ficheNom)}”)`) : ''}</li>`).join('')}</ul>
+        <div class="actions"><button type="button" class="primary" data-real>${L('Rejouer ces positions', 'Replay these positions')}</button></div>`
+    : `<div class="vide-etapes" data-reelles-vide>
+          <p class="vide-titre">${L('Tes erreurs deviendront tes exercices', 'Your mistakes will become your exercises')}</p>
+          <p class="small muted">${L('Ici arrivent les positions de tes vraies parties où tu as quitté ta théorie ou laissé passer une punition.', 'Here come the positions from your real games where you left your theory or missed a punishment.')}</p>
+          <ol>
+            <li>${L('Tu charges tes parties en ligne', 'You load your online games')}</li>
+            <li>${L('Stockfish repère tes erreurs', 'Stockfish spots your mistakes')}</li>
+            <li>${L('Tu les rejoues ici jusqu’à les savoir', 'You replay them here until you know them')}</li>
+          </ol>
+          <div class="actions"><a class="btn-like primary" href="#/parties">${L('Charger mes parties', 'Load my games')}</a></div>
+        </div>`}
+      ${isPro() ? '</section>' : '</details>'}
+      <details class="card hub-dash" data-zone="entrainer" data-dashboard ${this.dashOpen ? 'open' : ''}><summary><strong>${L('📊 Progression par variante', '📊 Progress by line')}</strong> <span class="muted small">${L('(maîtrise, positions à revoir)', '(mastery, positions to review)')}</span></summary>${this.dashboardHtml(board)}</details>
     </div>`;
     this.el.querySelectorAll('[data-p]').forEach((sel) => sel.addEventListener('change', () => {
       this.prefs[sel.dataset.p] = sel.value;
@@ -1629,13 +1649,46 @@ export class TrainingPage {
   }
 
   // ---------- 🧩 Problèmes par thème (classement propre à l'appli) ----------
-  problemesHtml() {
+  // Menu de l'onglet Problèmes (maquette validée https://claude.ai/artifact/A1vTdyFCyVnUD79fmZDaji) : le classement,
+  // le Mélange, le Problème du jour, puis une ligne par catégorie ; chaque catégorie s'ouvre seule (« ‹ Problèmes » revient).
+  problemesMenuHtml(parcours, parcoursEnHaut) {
     const d = lireProblemes();
-    const groupes = [...new Set(THEMES_PROBLEMES.filter((t) => t.id !== 'mix').map((t) => t.groupe))];
     const faibles = themesFaibles(d).slice(0, 3);
     const h = d.histo || [];
     const il30 = h.filter((x) => x.d >= new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10));
     const evol = il30.length > 1 ? il30.at(-1).r - il30[0].r : null;
+    const gratuit = !isPro();
+    const reste = gratuit ? resteQuota('problemes') : Infinity;
+    const finJour = gratuit && reste <= 0;
+    const nThemes = THEMES_PROBLEMES.filter((t) => t.id !== 'mix').length;
+    const pf = chargerFinales();
+    const okF = FINALES.filter((f) => pf[f.id]?.ok).length;
+    const dep = chargerDepart();
+    const pj = lireEtatJour();
+    const ligne = (id, ico, t, sous, info = '') => `<button type="button" class="pb-ligne" data-pb-menu-item="${id}"><span class="pb-ligne-ico" aria-hidden="true">${svgIcone(ico)}</span><span class="pb-ligne-txt"><strong>${t}</strong><span class="small muted">${sous}</span></span>${info ? `<span class="pb-ligne-info">${info}</span>` : ''}<span class="pb-ligne-chev" aria-hidden="true">${svgIcone('suivant')}</span></button>`;
+    return `<section class="card hub-card pb-accueil" data-pb-menu ${this.pbVue ? 'hidden' : ''}>
+      <p class="hub-big-line"><span class="hub-big">${d.classement}</span> <span class="muted small">${L('mon classement problèmes', 'my puzzle rating')}${d.n < 20 ? L(' (provisoire)', ' (provisional)') : ''} · ${L(`${d.n} ${pl(d.n, 'problème', 'problèmes')}`, `${d.n} ${pl(d.n, 'puzzle', 'puzzles')}`)}${evol !== null ? L(` · ${signe(evol)} sur 30 jours`, ` · ${signe(evol)} over 30 days`) : ''}</span></p>
+      ${finJour ? `<div class="pb-fin" data-pb-fin>${profHtml(`<p><strong>${L('Bravo, ta journée est faite !', 'Well done, your day is done!')}</strong> ${L(`Tu as fait tes ${LIMITES.problemes} problèmes gratuits. Reviens demain, ou passe Pro pour continuer sans limite.`, `You’ve done your ${LIMITES.problemes} free puzzles. Come back tomorrow, or go Pro to keep going with no limit.`)}</p><p class="pb-fin-actions"><button type="button" class="primary" data-pb-pro>${L('Passer Pro', 'Go Pro')}</button> <a href="#/maison" class="link-btn">${L('À demain', 'See you tomorrow')}</a></p>`, 'content')}</div>` : ''}
+      <button type="button" class="primary pb-melange${finJour ? ' pb-off' : ''}" data-pb-start>${L('Mélange : un peu de tout', 'Mix: a bit of everything')}<span>${finJour ? L('De nouveau ouvert demain', 'Open again tomorrow') : L('Des problèmes à ton niveau', 'Puzzles at your level')}</span></button>
+      ${gratuit && !finJour ? `<div class="pb-quota" data-quota="problemes"><p class="pb-quota-tete"><strong>${L('Aujourd’hui', 'Today')}</strong><span class="pb-quota-n">${LIMITES.problemes - reste} / ${LIMITES.problemes}</span></p><span class="pb-barre" aria-hidden="true"><span style="width:${(100 * (LIMITES.problemes - reste)) / LIMITES.problemes}%"></span></span><p class="small muted">${L(`Gratuit : ${LIMITES.problemes} problèmes par jour. Pro : sans limite.`, `Free: ${LIMITES.problemes} puzzles a day. Pro: unlimited.`)}</p></div>` : ''}
+      ${faibles.length ? `<p class="small">${L('Mes thèmes les plus faibles :', 'My weakest themes:')} ${faibles.map((f) => `<button type="button" class="link-btn" data-pb-go="${f.id}">${esc(f.nom)} (${f.pct} %)</button>`).join(' · ')}</p>` : ''}
+      <button type="button" class="pb-jour-carte${pj ? ' fait' : ''}" data-pb-jour-go><span class="pb-ligne-ico" aria-hidden="true">${svgIcone('calendrier')}</span><span class="pb-ligne-txt"><strong>${L('Problème du jour', 'Puzzle of the day')}</strong><span class="small muted">${pj ? (pj.reussi ? L('Résolu aujourd’hui. Reviens demain !', 'Solved today. Come back tomorrow!') : L('Fait aujourd’hui. Reviens demain !', 'Done today. Come back tomorrow!')) : L('Le même pour tous, de tout niveau : Miguel te dit le thème', 'The same for everyone, any level: Miguel tells you the theme')}</span></span>${pj ? `<span class="pb-ligne-info">${pj.reussi ? '✓' : '·'}</span>` : ''}<span class="pb-ligne-chev" aria-hidden="true">${svgIcone('suivant')}</span></button>
+      <nav class="pb-menu" aria-label="${L('Catégories de problèmes', 'Puzzle categories')}">
+        ${ligne('theme', 'puzzle', L('Par thème', 'By theme'), L(`${nThemes} thèmes : fourchette, clouage, mats…`, `${nThemes} themes: fork, pin, mates…`))}
+        ${ligne('finales', 'roi', L('Finales essentielles', 'Essential endgames'), L('Mats de base, pions, tours', 'Basic mates, pawns, rooks'), `${okF}/${FINALES.length}`)}
+        ${ligne('milieu', 'courbe', L('Milieu de partie', 'Middlegame'), L('Jouer le plan de tes ouvertures', 'Play the plan of your openings'))}
+        ${ligne('ordi', 'ordi', L('Jouer contre l’ordinateur', 'Play against the computer'), L('Stockfish à ton niveau', 'Stockfish at your level'))}
+        ${parcoursEnHaut ? '' : ligne('parcours', 'pousse', L('Parcours débutant', 'Beginner path'), L('0 → 1200, étape par étape', '0 → 1200, step by step'), `${parcours.etats.filter((e) => e.fait).length}/${parcours.etats.length}`)}
+        ${ligne('depart', 'cible', L('Test de départ', 'Starting test'), L('5 positions de tes ouvertures', '5 positions from your openings'), dep ? `${dep.ok}/${dep.total}` : '')}
+        ${ligne('autres', 'liste', L('Autres modes', 'Other modes'), L('Partie contre l’adversaire, positions', 'Game against the opponent, positions'))}
+      </nav>
+      <p class="muted tiny">${L('Ton classement ici est propre à l’appli (problèmes de la base publique Lichess).', 'Your rating here belongs to the app (puzzles from the public Lichess database).')}</p>
+    </section>`;
+  }
+
+  problemesHtml() {
+    const d = lireProblemes();
+    const groupes = [...new Set(THEMES_PROBLEMES.filter((t) => t.id !== 'mix').map((t) => t.groupe))];
     // Tuiles (maquette validée https://claude.ai/artifact/WFpg765c2XrzjpVv6cohjc) : un vrai problème de la banque
     // par thème (data/problemes-apercus.json), avec la flèche du bon coup ; score du thème dessous.
     // Formule gratuite (maquette validée https://claude.ai/artifact/DQvWMEYcG8bV6nR2oKpZcT) : compteur du jour
@@ -1649,14 +1702,9 @@ export class TrainingPage {
       const fini = x >= OBJECTIF_JOUR;
       return `<button type="button" class="pb-tuile${fini ? ' fini' : ''}${finJour ? ' pb-pause' : ''}" data-pb-tuile="${t.id}"><span class="board mini-ech" data-pb-apercu="${t.id}"></span><strong>${esc(t.nom)}</strong><span class="small muted pb-jour" data-pb-jour>${fini ? L(`✓ ${x} / ${OBJECTIF_JOUR} aujourd’hui`, `✓ ${x} / ${OBJECTIF_JOUR} today`) : L(`${x} / ${OBJECTIF_JOUR} aujourd’hui`, `${x} / ${OBJECTIF_JOUR} today`)}</span><span class="pb-barre" aria-hidden="true"><span style="width:${(100 * x) / OBJECTIF_JOUR}%"></span></span></button>`;
     };
-    return `<section class="card hub-card hub-problemes" data-problemes>
-      <h2>${L('🧩 Problèmes par thème', '🧩 Puzzles by theme')}</h2>
-      <p class="hub-big-line"><span class="hub-big">${d.classement}</span> <span class="muted small">${L('mon classement problèmes', 'my puzzle rating')}${d.n < 20 ? L(' (provisoire)', ' (provisional)') : ''} · ${L(`${d.n} ${pl(d.n, 'problème', 'problèmes')}`, `${d.n} ${pl(d.n, 'puzzle', 'puzzles')}`)}${evol !== null ? L(` · ${signe(evol)} sur 30 jours`, ` · ${signe(evol)} over 30 days`) : ''}</span></p>
-      ${finJour ? `<div class="pb-fin" data-pb-fin>${profHtml(`<p><strong>${L('Bravo, ta journée est faite !', 'Well done, your day is done!')}</strong> ${L(`Tu as fait tes ${LIMITES.problemes} problèmes gratuits. Reviens demain, ou passe Pro pour continuer sans limite.`, `You’ve done your ${LIMITES.problemes} free puzzles. Come back tomorrow, or go Pro to keep going with no limit.`)}</p><p class="pb-fin-actions"><button type="button" class="primary" data-pb-pro>${L('Passer Pro', 'Go Pro')}</button> <a href="#/maison" class="link-btn">${L('À demain', 'See you tomorrow')}</a></p>`, 'content')}</div>` : ''}
-      <button type="button" class="primary pb-melange${finJour ? ' pb-off' : ''}" data-pb-start>${L('Mélange : un peu de tout', 'Mix: a bit of everything')}<span>${finJour ? L('De nouveau ouvert demain', 'Open again tomorrow') : L('Des problèmes à ton niveau', 'Puzzles at your level')}</span></button>
-      ${gratuit && !finJour ? `<div class="pb-quota" data-quota="problemes"><p class="pb-quota-tete"><strong>${L('Aujourd’hui', 'Today')}</strong><span class="pb-quota-n">${LIMITES.problemes - reste} / ${LIMITES.problemes}</span></p><span class="pb-barre" aria-hidden="true"><span style="width:${(100 * (LIMITES.problemes - reste)) / LIMITES.problemes}%"></span></span><p class="small muted">${L(`Gratuit : ${LIMITES.problemes} problèmes par jour. Pro : sans limite.`, `Free: ${LIMITES.problemes} puzzles a day. Pro: unlimited.`)}</p></div>` : ''}
-      ${faibles.length ? `<p class="small">${L('Mes thèmes les plus faibles :', 'My weakest themes:')} ${faibles.map((f) => `<button type="button" class="link-btn" data-pb-go="${f.id}">${esc(f.nom)} (${f.pct} %)</button>`).join(' · ')}</p>` : ''}
-      ${groupes.map((g) => `<h3 class="pb-groupe">${esc(g)}</h3><div class="pb-tuiles">${THEMES_PROBLEMES.filter((t) => t.groupe === g && t.id !== 'mix').map(tuile).join('')}</div>`).join('')}
+    return `<section class="card hub-card hub-problemes" data-pb-themes>
+      <h2>${L('Par thème', 'By theme')}</h2>
+      ${groupes.map((g, gi) => `<details class="pb-groupe-bloc" data-pb-groupe="${gi}"${(this.pbGroupes ?? new Set([0])).has(gi) ? ' open' : ''}><summary class="pb-groupe">${esc(g)}</summary><div class="pb-tuiles">${THEMES_PROBLEMES.filter((t) => t.groupe === g && t.id !== 'mix').map(tuile).join('')}</div></details>`).join('')}
       <label class="row pb-nombre">${L('Problèmes par série', 'Puzzles per run')}
         <select data-pb-n>${[0, 5, 10, 20].map((n) => `<option value="${n}" ${Number(this.prefs.pbN ?? 0) === n ? 'selected' : ''}>${n ? n : L('Sans fin (tu t’arrêtes quand tu veux)', 'Endless (stop whenever you like)')}</option>`).join('')}</select>
       </label>
@@ -1675,6 +1723,14 @@ export class TrainingPage {
       this.runProblemesTheme(themeDe(id), Number(nSel.value) || 0); // 0 = sans fin
     };
     this.el.querySelector('[data-pb-start]').addEventListener('click', () => go('mix'));
+    this.el.querySelectorAll('[data-pb-menu-item]').forEach((b) => b.addEventListener('click', () => this.montrerPbVue(b.dataset.pbMenuItem)));
+    this.el.querySelector('[data-pb-retour]')?.addEventListener('click', () => this.montrerPbVue(''));
+    this.el.querySelector('[data-pb-jour-go]')?.addEventListener('click', () => this.lancerProblemeJour());
+    // Groupes de thèmes ouverts : gardés pendant la visite (retour d'une série au même endroit).
+    this.el.querySelectorAll('[data-pb-groupe]').forEach((x) => x.addEventListener('toggle', () => {
+      this.pbGroupes ??= new Set([0]);
+      this.pbGroupes[x.open ? 'add' : 'delete'](Number(x.dataset.pbGroupe));
+    }));
     this.el.querySelector('[data-pb-pro]')?.addEventListener('click', () => openPaywall({ boutique: true }));
     this.el.querySelectorAll('[data-pb-go], [data-pb-tuile]').forEach((b) => b.addEventListener('click', () => go(b.dataset.pbGo || b.dataset.pbTuile)));
     // Aperçus (mini-échiquiers) : chargés une fois, sans bloquer la page.
@@ -1683,6 +1739,36 @@ export class TrainingPage {
         const a = ap[el.dataset.pbApercu];
         if (a && !el.childElementCount) el.innerHTML = `<span class="board-grid">${plateauHtml(a.fen, { noir: a.noir, coords: false })}</span>${flecheSvg(a.de, a.vers, { noir: a.noir })}`;
       });
+    });
+  }
+
+  // Problème du jour : le même pour tous ce jour-là, gratuit (hors limite du jour) ; Miguel annonce le thème.
+  async lancerProblemeJour() {
+    const e = entreeDuJour(await problemesJour());
+    if (!e) { toast(L('Problème du jour indisponible pour le moment.', 'Puzzle of the day unavailable for now.')); return; }
+    const theme = themeDe(e[4]);
+    const en = langue() === 'en';
+    this.arreterEnCours();
+    this.s = null;
+    window.scrollTo(0, 0);
+    this.drill = new PuzzleRunner({
+      el: this.el, queue: this.client.queue, theme, n: 1, probleme: e,
+      annonce: annonceJour(e[4], theme.nom, en),
+      titre: L('Problème du jour', 'Puzzle of the day'),
+      note: L('Le même problème pour tout le monde aujourd’hui, de n’importe quel niveau. Base Lichess (licence CC0) ; il ne compte pas dans ton classement ni dans ta limite du jour.', 'The same puzzle for everyone today, of any level. Lichess database (CC0 licence); it does not count in your rating or your daily limit.'),
+      onResultat: (p, reussi) => {
+        const r = noterEtatJour(p.id, reussi);
+        return r.reussi ? L('Problème du jour réussi du premier coup !', 'Puzzle of the day solved on the first try!') : L('Problème du jour fait. Demain, un nouveau !', 'Puzzle of the day done. A new one tomorrow!');
+      },
+      onAnalyser: (p) => {
+        window.dispatchEvent(new CustomEvent('ouvrir-position', { detail: { fen: p.fenAvant, uci: [`${p.dernier.from}${p.dernier.to}${p.dernier.promotion || ''}`, ...p.solution], color: p.fen.split(' ')[1], label: L('Problème du jour', 'Puzzle of the day') } }));
+      },
+      onDone: () => {
+        this.drill = null;
+        this.view = null;
+        this.pbVue = '';
+        this.renderSetup();
+      },
     });
   }
 
