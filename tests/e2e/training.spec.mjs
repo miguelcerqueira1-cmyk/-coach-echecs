@@ -713,6 +713,11 @@ test('Contre l’ordinateur : Indice progressif (la pièce, puis la flèche du c
   await S.locator('[data-sq="e2"]').click();
   await S.locator('[data-sq="e4"]').click();
   await expect(S.locator('[data-seul-nom]')).toContainText('pion Roi');
+  // Barre d'avantage et verdict de mon coup (Stockfish, avant / après).
+  await expect(S.locator('[data-seul-eval]')).not.toHaveClass(/calcul/, { timeout: 15000 });
+  await expect(S.locator('[data-seul-eval-phrase]')).toContainText(/Égalité|avantage/);
+  await expect(S.locator('[data-seul-verdict]')).toContainText(/coup|Imprécision|Erreur|Gaffe/, { timeout: 15000 });
+  await expect(S.locator('[data-seul-verdict]')).toContainText('1.e4');
   await expect(S.locator('[data-seul-sf]')).toContainText('Stockfish conseille aux Noirs');
   await expect(S.locator('[data-seul-coup]')).toHaveCount(3, { timeout: 15000 });
   await S.locator('[data-sq="c7"]').click();

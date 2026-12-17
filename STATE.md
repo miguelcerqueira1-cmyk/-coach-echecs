@@ -154,6 +154,8 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   au trait, flèche sur le meilleur, un appui joue le coup ; Reprendre · Changer de couleur (tourne l'échiquier) ·
   Recommencer. Contre l'ordinateur : bouton « Indice » (1er appui la pièce entourée, 2e la flèche + le coup ; compté
   dans le bilan). Je découvre : l'adversaire tire son coup au hasard (`tirerCoup`, 4 plus courants, mes ouvertures ×2).
+  Puis : 3 boutons juste sous l'échiquier ; barre d'avantage blanc / noir + verdict du dernier coup (`verdictCoup`,
+  « Meilleur coup » / imprécision / erreur + « Mieux : X ») calculés sur les positions déjà analysées.
 - **Avis des joueurs → 2 idées (16 déc.)** — (1) leçon : un mauvais choix est expliqué par la réponse calculée par
   Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,
   l'adversaire répond Dxg5 et gagne une pièce » / pion / qualité / dame / mat / prend l'avantage ; écart < 60 cp → « se

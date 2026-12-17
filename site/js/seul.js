@@ -3,11 +3,14 @@
 // soi-même les coups des deux camps. En haut, le nom de l'ouverture et de la variante (base ECO, dernier nom connu
 // de la ligne) ; sous l'échiquier, les 3 meilleurs coups calculés par Stockfish pour le camp qui doit jouer, flèche
 // verte sur le meilleur. Boutons juste sous l'échiquier : reprendre, changer de couleur (tourner l'échiquier), recommencer.
+// Barre d'avantage (qui mène, 2026-12-17) et verdict du dernier coup joué (Bon coup / Imprécision / Erreur…, même
+// calcul que la page Moteur : verdict-core.js, évaluations avant / après de Stockfish).
 // Rien d'inventé : coups et ordre viennent du moteur, la description du coup de chess.js (describeMove).
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
 import { langue } from './i18n.js';
-import { sanFr, describeMove } from './analysis.js';
+import { sanFr, describeMove, barreAvantage, whitePovScore } from './analysis.js';
+import { verdictCoup } from './verdict-core.js';
 import { nomFr } from './lesson-core.js';
 import { chargerOuvertures, numero } from './ouverture.js';
 import { nomPosition } from './decouvrir-core.js';
@@ -51,6 +54,7 @@ export class SeulPage {
     this.orientation = 'w';
     this.jeton = 0;
     this.conseil = null; // { fen, lignes }
+    this.evals = new Map(); // fen → { score (Blancs), best (uci) } : déjà calculés (verdict, retour arrière)
   }
 
   async show() {
@@ -87,6 +91,11 @@ export class SeulPage {
           <button type="button" data-seul-tourner>${L('Changer de couleur', 'Switch sides')}</button>
           <button type="button" data-seul-zero ${this.coups.length ? '' : 'disabled'}>${L('Recommencer', 'Start again')}</button>
         </div>
+        <div class="eval-bar calcul seul-eval" data-seul-eval aria-live="polite">
+          <div class="eval-barre" aria-hidden="true"><i data-seul-eval-blancs></i></div>
+          <div class="eval-txt"><strong data-seul-eval-phrase>${L('Égalité', 'Equal position')}</strong><span class="eval-num" data-seul-eval-num></span></div>
+        </div>
+        <div class="coup-verdict sf-coup hidden" data-seul-verdict aria-live="polite"></div>
         <section class="seul-sf" data-seul-sf aria-live="polite">
           <p class="seul-sf-tete">${fin ? L('Partie terminée.', 'Game over.') : L(`Stockfish conseille aux <b>${camp}</b> (c’est à eux)`, `Stockfish suggests for <b>${camp}</b> (their move)`)}</p>
           <div data-seul-coups>${fin ? '' : `<p class="seul-calcul"><span class="spinner"></span> ${L('Stockfish calcule…', 'Stockfish is thinking…')}</p>`}</div>
@@ -115,7 +124,43 @@ export class SeulPage {
       this.board.setOrientation(this.orientation);
       this.dessiner();
     });
+    const connu = this.evals.get(fen);
+    if (connu) { this.afficherEval(connu.score); this.afficherVerdict(); }
+    if (c.isCheckmate()) this.afficherEval({ type: 'mate', value: 0 });
     if (!fin) this.calculer(fen);
+  }
+
+  afficherEval(score) {
+    const b = barreAvantage(score);
+    const box = this.el.querySelector('[data-seul-eval]');
+    if (!box || !b) return;
+    box.classList.remove('calcul');
+    box.dataset.camp = b.camp || '';
+    this.el.querySelector('[data-seul-eval-blancs]').style.width = `${b.pct}%`;
+    this.el.querySelector('[data-seul-eval-phrase]').textContent = b.phrase;
+    this.el.querySelector('[data-seul-eval-num]').textContent = b.num;
+  }
+
+  // Verdict du dernier coup : évaluation avant (position précédente) et après (position actuelle), meilleur coup d'avant.
+  afficherVerdict() {
+    const box = this.el.querySelector('[data-seul-verdict]');
+    if (!box || !this.coups.length) return;
+    const c = this.partie();
+    const mv = c.history({ verbose: true }).at(-1);
+    const avant = this.evals.get(mv.before);
+    const apres = c.isCheckmate() ? { score: { type: 'mate', value: 0 } } : this.evals.get(c.fen());
+    if (!avant || !apres) return;
+    const x = new Chess(mv.before);
+    let bestSan = null;
+    try { bestSan = avant.best ? x.move({ from: avant.best.slice(0, 2), to: avant.best.slice(2, 4), promotion: avant.best[4] }).san : null; } catch { bestSan = null; }
+    const v = verdictCoup({ avant: avant.score, apres: apres.score, joueur: mv.color, joue: mv.san, meilleur: bestSan, lang: langue() === 'en' ? 'en' : 'fr' });
+    if (!v) return;
+    const top = bestSan === mv.san;
+    const id = top ? 'meilleur' : v.id;
+    box.className = `coup-verdict sf-coup cv-${['meilleur', 'bon'].includes(id) ? 'bon' : id} cv-${id}`;
+    box.innerHTML = `<p class="cv-t"><b>${esc(top ? L('Meilleur coup', 'Best move') : v.label)}</b> <span class="cv-coup">${esc(numero(this.coups.length))}${esc(sanFr(mv.san))}${esc(top ? '' : v.mark || '')}</span></p>`
+      + (v.phrase && !top ? `<p class="cv-p">${esc(v.phrase)}</p>` : '')
+      + (v.mieux && !top && v.id !== 'bon' ? `<p class="cv-m">${L('Mieux : ', 'Better: ')}<span class="cv-coup">${esc(sanFr(v.mieux))}</span></p>` : '');
   }
 
   dessiner() {
@@ -149,6 +194,12 @@ export class SeulPage {
       return mv ? { uci: u, san: mv.san, desc: describeMove(mv) } : null;
     }).filter(Boolean);
     this.conseil = { fen, lignes };
+    const score = whitePovScore(r.lines[0]?.score || r.info?.score, fen.split(' ')[1]);
+    if (score) {
+      this.evals.set(fen, { score, best: lignes[0]?.uci || r.bestmove });
+      this.afficherEval(score);
+      this.afficherVerdict();
+    }
     box().innerHTML = lignes.map((l, i) => `<button type="button" class="seul-coup" data-seul-coup="${esc(l.uci)}"><span class="seul-san">${esc(numero(ply + 1))}${esc(sanFr(l.san))}</span><span class="small muted">${esc(l.desc)}</span>${i === 0 ? `<span class="seul-best">${L('meilleur', 'best')}</span>` : ''}</button>`).join('');
     box().querySelectorAll('[data-seul-coup]').forEach((b) => b.addEventListener('click', () => {
       const l = lignes.find((x) => x.uci === b.dataset.seulCoup);
