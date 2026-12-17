@@ -103,6 +103,15 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   proche, ralenti, pièces prises qui éclatent (mode `pilote` de `js/piege3d.js`, vidéos seulement), fin = vraie capture de
   l'écran de leçon + « Essai Pro 7 jours gratuits ». Voix : il la met avec la synthèse vocale de CapCut/TikTok ; le script
   écrit `<id>-<lang>.txt` (voix off minutée + légende). En attente de son avis avant d'en faire une série.
+- **« Au mieux du mieux » avant toute pub (17 déc., audit https://claude.ai/artifact/YL45yq1p7QEuNYiSH2ydNV, maquette
+  validée https://claude.ai/artifact/TN9QLGSpvYYC6n5tnhT6KZ)** — 4 chantiers acceptés, un à la fois :
+  1) ✔ « Ta théorie dans tes vraies parties » (Mes parties, `js/preuve-core.js`) : parties où tu as joué ta leçon jusqu'au
+  bout, pièges évités (préfixe des lignes piège, `piegesDansPartie`), erreurs adverses punies, pièges où tu es tombé, coup
+  moyen de sortie (10 dernières parties vs avant), « Les trous de ton répertoire » (sorties de l'adversaire non prévues,
+  bouton « Voir ce que conseille Stockfish » → Moteur). 2) « Teste ton ouverture » (adversaire = explorer Lichess si
+  disponible, sinon fiches pondérées par les fréquences Élite ; erreur → arrêt + explication). 3) « Encore, jusqu'à la
+  savoir » (3 passages sans faute, 3 points) + Miguel lit sa bulle (speechSynthesis). 4) 3 écrans allégés (Accueil :
+  plan en verbes ; Apprendre : « Ta prochaine leçon » en haut ; S'entraîner : carte Continuer + 4 tuiles).
 - **Avis des joueurs → 2 idées (16 déc.)** — (1) leçon : un mauvais choix est expliqué par la réponse calculée par
   Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,
   l'adversaire répond Dxg5 et gagne une pièce » / pion / qualité / dame / mat / prend l'avantage ; écart < 60 cp → « se

@@ -32,6 +32,7 @@ const siteTxt = (site) => L(site, { 'PGN collé': 'Pasted PGN', 'Échiquier': 'B
 import { resumePartie, pointsFaibles, besoinsDe } from './faiblesses-core.js';
 import { normaliserProfil, PROFIL_HISTORIQUE, BESOINS } from './routine-core.js';
 import { chargerRepertoire } from './repertoire-data.js';
+import { bilanTheorie, ligneTxt, trouValide, piegesDansPartie } from './preuve-core.js';
 const PREFS = 'coach-echecs:mes-parties';
 const CACHE = 'coach-echecs:analyses-v1';
 // Parties collées (PGN) : gardées sur l'appareil (les parties Lichess / Chess.com se rechargent avec le pseudo).
@@ -78,7 +79,7 @@ export class GamesPage {
       // Bilan demandé depuis la page Moteur : la partie passe en tête de liste et s'analyse.
       const g = this.pendingLocal;
       this.pendingLocal = null;
-      g.deviation = repertoireDeviation(g, this.data.entries, choisis());
+      this.suivre(g);
       this.games = [g, ...this.games.filter((x) => x.id !== g.id)];
       this.selected = g.id;
       this.render();
@@ -102,6 +103,14 @@ export class GamesPage {
   }
 
   visible() { return !this.el.classList.contains('hidden'); }
+
+  // Écart au répertoire + pièges de mes fiches arrivés dans la partie (« Ta théorie dans tes vraies parties »).
+  suivre(g) {
+    const entries = this.data?.entries || [];
+    g.deviation = repertoireDeviation(g, entries, choisis());
+    const couleurs = Object.fromEntries(Object.entries(this.data?.repertoires || {}).map(([id, r]) => [id, r.couleur]));
+    g.pieges = piegesDansPartie(g, entries, { reps: choisis(), couleurs });
+  }
 
   // Sorties de répertoire réelles → signalées dans la progression de l'Entraînement.
   noteSorties(games) {
@@ -191,7 +200,7 @@ export class GamesPage {
     }));
     this.ajouterColles();
     this.games.sort((a, b) => b.date.localeCompare(a.date));
-    for (const g of this.games) g.deviation = repertoireDeviation(g, this.data.entries, choisis());
+    for (const g of this.games) this.suivre(g);
     // « Nouveau » : parties terminées depuis le dernier chargement.
     const last = this.prefs.lastSeen || '';
     for (const g of this.games) g.isNew = !!last && g.date > last;
@@ -339,6 +348,7 @@ export class GamesPage {
           <li>${L('Tes erreurs deviennent des exercices', 'Your mistakes become exercises')}</li>
         </ol>
       </section>` : ''}
+      ${vide ? '' : this.theorieHtml()}
       <div class="card games-form">
         <h2>${vide ? L('Où joues-tu ?', 'Where do you play?') : L('Mes parties', 'My games')}</h2>
         ${vide ? '' : `<p class="small games-intro">${L('Tu joues en ligne ? Charge tes parties : l’appli te montre où tu sors de tes ouvertures et ce qu’il fallait jouer.', 'Do you play online? Load your games: the app shows you where you leave your openings and what you should have played.')}</p>`}
@@ -448,7 +458,7 @@ export class GamesPage {
     for (const g of this.colles) {
       if (ids.has(g.id)) continue;
       const c = { ...g };
-      if (this.data) c.deviation = repertoireDeviation(c, this.data.entries, choisis());
+      if (this.data) this.suivre(c);
       this.games.push(c);
     }
     this.games.sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -498,7 +508,7 @@ export class GamesPage {
     const tc = lireCadence(h.TimeControl);
     if (tc && clocks.length === san.length) { g.clocks = clocks; g.tc = tc; }
     if (/time/i.test(h.Termination || '') && ['1-0', '0-1'].includes(h.Result)) g.finTemps = (h.Result === '1-0' ? 'b' : 'w') === color ? 'moi' : 'adversaire';
-    g.deviation = repertoireDeviation(g, this.data?.entries || [], choisis());
+    this.suivre(g);
     this.games = [g, ...this.games.filter((x) => x.id !== g.id)];
     const { deviation: _d, isNew: _n, ...garde } = g;
     this.colles = [garde, ...this.colles.filter((x) => x.id !== g.id)].slice(0, COLLEES_MAX);
@@ -508,6 +518,32 @@ export class GamesPage {
     this.pgnOpen = true;
     this.render();
     this.el.querySelector('[data-pgn-alert]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // « Ta théorie dans tes vraies parties » (maquette https://claude.ai/artifact/TN9QLGSpvYYC6n5tnhT6KZ) : tout est compté
+  // sur les parties chargées (preuve-core.js), rien d'estimé.
+  theorieHtml() {
+    const b = bilanTheorie(this.filtered());
+    if (!b.n) return '';
+    const noms = [...new Set(b.evites.map((e) => e.nom))].slice(0, 3);
+    const trous = b.trous.filter(trouValide);
+    const fr = (s) => sanFr(s);
+    const barre = (lab, coup, max) => `<div class="th-av"><span>${lab}</span><span class="th-bar"><i style="width:${Math.min(100, Math.round((100 * coup) / max))}%"></i></span><b>${L(`coup ${coup}`, `move ${coup}`)}</b></div>`;
+    const max = b.sortie ? Math.max(b.sortie.avant, b.sortie.recentes, 10) : 10;
+    return `<section class="theorie" data-theorie>
+      <div class="th-tete"><div class="th-lab">${L('TA THÉORIE DANS TES VRAIES PARTIES', 'YOUR THEORY IN YOUR REAL GAMES')}</div>
+        <div class="th-gros" data-theorie-bout>${b.auBout} / ${b.n}</div>
+        <p>${L(`${pl(b.n, 'partie', 'parties')} où tu as joué ta leçon jusqu’au bout`, `${pl(b.n, 'game', 'games')} where you played your lesson all the way`)}</p></div>
+      <div class="th-stats">
+        <div data-theorie-evites><b>${b.evites.length}</b><span>${L(pl(b.evites.length, 'piège évité', 'pièges évités'), pl(b.evites.length, 'trap avoided', 'traps avoided'))}</span></div>
+        <div><b>${b.punies}</b><span>${L(pl(b.punies, 'erreur adverse punie', 'erreurs adverses punies'), pl(b.punies, 'opponent mistake punished', 'opponent mistakes punished'))}</span></div>
+        <div><b>${b.tombes.length}</b><span>${L(b.tombes.length > 1 ? 'pièges où tu es tombé' : 'piège où tu es tombé', b.tombes.length > 1 ? 'traps you fell into' : 'trap you fell into')}</span></div>
+      </div>
+      ${noms.length ? `<p class="small th-noms">${L('Évités : ', 'Avoided: ')}${noms.map(esc).join(' · ')}</p>` : ''}
+      ${b.sortie ? `<div class="th-carte"><div class="th-lab">${L('TU SORS DE TA THÉORIE', 'YOU LEAVE YOUR THEORY')}</div>${barre(L('avant', 'before'), b.sortie.avant, max)}${barre(L(`${b.sortie.nRecentes} dernières`, `last ${b.sortie.nRecentes}`), b.sortie.recentes, max)}</div>` : ''}
+      ${trous.length ? `<div class="th-lab">${L('LES TROUS DE TON RÉPERTOIRE', 'THE GAPS IN YOUR REPERTOIRE')}</div>
+        ${trous.map((t, i) => `<div class="th-trou" data-theorie-trou="${i}">${L('On t’a joué', 'You faced')} <b>${esc(ligneTxt(t.san, fr))}</b>${t.n > 1 ? L(` · ${t.n} fois`, ` · ${t.n} times`) : ''}<br><span class="muted small">${L('Tes leçons ne prévoient pas ce coup.', 'Your lessons don’t cover this move.')}</span>${this.openLine ? ` <button type="button" class="link-btn" data-theorie-voir="${i}">${L('Voir ce que conseille Stockfish', 'See what Stockfish suggests')}</button>` : ''}</div>`).join('')}` : ''}
+    </section>`;
   }
 
   summaryHtml() {
@@ -993,6 +1029,10 @@ export class GamesPage {
   }
 
   bind() {
+    this.el.querySelectorAll('[data-theorie-voir]').forEach((el) => el.addEventListener('click', () => {
+      const t = bilanTheorie(this.filtered()).trous.filter(trouValide)[Number(el.dataset.theorieVoir)];
+      if (t) this.openLine?.(t.san, t.color, L('un coup que tes leçons ne prévoient pas', 'a move your lessons don’t cover'));
+    }));
     this.el.querySelector('[data-faiblesses-routine]')?.addEventListener('click', () => this.faiblessesVersRoutine());
     this.el.querySelector('[data-games-reglages]')?.addEventListener('toggle', (ev) => { this.reglagesOuverts = ev.currentTarget.open; });
     this.el.querySelector('[data-lichess-login]')?.addEventListener('click', () => connecterLichess('#/parties'));

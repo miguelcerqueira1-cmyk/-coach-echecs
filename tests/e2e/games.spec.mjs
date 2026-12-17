@@ -68,6 +68,10 @@ test('Mes parties : import Lichess + Chess.com, sorties du répertoire, analyse 
   // Sortie du répertoire détectée (2.Cf3 au lieu de 2.c4) et erreur adverse punie (2…Fg4 3.Db3).
   await expect(page.locator('.games-summary')).toContainText('2. Cf3 au lieu de c4');
   await expect(page.locator('.game-card').filter({ hasText: 'Inconnu' })).toContainText('punie');
+  // « Ta théorie dans tes vraies parties » : compté sur les parties chargées (maquette TN9QLGSpvYYC6n5tnhT6KZ).
+  await expect(page.locator('[data-theorie]')).toContainText('Ta théorie dans tes vraies parties', { ignoreCase: true });
+  await expect(page.locator('[data-theorie-bout]')).toHaveText(/^\d+ \/ \d+$/);
+  await expect(page.locator('[data-theorie]')).toContainText('erreur adverse punie');
   // Analyse de la première partie avec Stockfish.
   await page.locator('.game-card').filter({ hasText: 'Adversaire1' }).locator('[data-analyse]').click();
   await expect(page.locator('.analysis-card')).toContainText('Tes leçons de la partie', { timeout: 60000 });

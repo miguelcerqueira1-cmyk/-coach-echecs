@@ -2531,3 +2531,23 @@ dialog.dlg-essai { max-width: min(420px, 92vw); border: 0; border-radius: 22px; 
 .essai-chiffres span { font-size: .75rem; color: var(--muted, #5E6B63); line-height: 1.2; display: block; }
 .essai-btn { font-size: 1.08rem; padding: .85rem 1rem; color: var(--on-accent, #F5F1E8); }
 .bq-essai { margin: 0 0 1rem; }
+
+/* « Ta théorie dans tes vraies parties » (Mes parties, 17 déc., maquette TN9QLGSpvYYC6n5tnhT6KZ) */
+.theorie { display: grid; gap: 10px; margin-bottom: 14px; }
+.theorie .th-tete { background: var(--bande); color: #F5F1E8; border-radius: 4px 18px 18px 4px; padding: 14px 16px; }
+.theorie .th-tete p { margin: 2px 0 0; font-size: 14px; }
+.theorie .th-lab { font: 700 11px/1.3 var(--font-mono); letter-spacing: .5px; color: var(--muted); }
+.theorie .th-tete .th-lab { color: #A9C6B3; }
+.theorie .th-gros { font: 800 40px/1.05 var(--font-title); color: #9BE0B4; font-variant-numeric: tabular-nums; }
+.theorie .th-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.theorie .th-stats div { background: var(--sage); border-radius: 14px; padding: 10px 6px; text-align: center; }
+.theorie .th-stats b { display: block; font: 800 24px var(--font-title); color: var(--accent); }
+.theorie .th-stats span { display: block; font-size: 12px; line-height: 1.2; }
+.theorie .th-noms { margin: 0; color: var(--muted); }
+.theorie .th-carte, .theorie .th-trou { background: var(--surface); border-radius: 4px 14px 14px 4px; padding: 10px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.theorie .th-av { display: flex; gap: 8px; align-items: center; font-size: 13px; margin-top: 6px; }
+.theorie .th-av span:first-child { width: 6.5em; flex: none; }
+.theorie .th-bar { flex: 1; height: 8px; background: var(--border); border-radius: 9px; overflow: hidden; }
+.theorie .th-bar i { display: block; height: 100%; background: var(--accent); border-radius: 9px; }
+.theorie .th-trou { font-size: 14px; }
+.theorie .th-trou b { font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
