@@ -146,8 +146,8 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   ouvert, choix gardé pendant la visite). Problème du jour (`probleme-jour-core.js`, `data/problemes-jour.json` : 366
   problèmes Lichess CC0 de 900 à 2 100, 25 thèmes, `scripts/problemes-jour.mjs`, contrôlé en CI) : le même pour tous ce
   jour-là, gratuit hors limite, Miguel annonce « Mat en 2. » / « Thème : … », puis « Analyser avec Stockfish » (événement
-  `ouvrir-position` → page Moteur). Clé `probleme-jour-v1`. Le bouton « Le problème du jour » de l'Accueil ouvre encore
-  l'ancien défi piège (à décider avec l'utilisateur).
+  `ouvrir-position` → page Moteur). Clé `probleme-jour-v1`. Le problème du jour n'est QUE dans Problèmes (choix de
+  l'utilisateur) : bouton retiré de l'Accueil et de la vitrine ; « Faire mon 1er problème » (Mes progrès) → défi en `/suite`.
 - **Avis des joueurs → 2 idées (16 déc.)** — (1) leçon : un mauvais choix est expliqué par la réponse calculée par
   Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,
   l'adversaire répond Dxg5 et gagne une pièce » / pion / qualité / dame / mat / prend l'avantage ; écart < 60 cp → « se

@@ -179,11 +179,10 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await expect(page.locator('[data-routine-item="theorie"]')).toContainText('Taimanov');
   await page.goto('./#/maison');
   await page.evaluate(() => localStorage.removeItem('coach-echecs:progression-v1'));
-  // « Le problème du jour » : une punition tirée des ouvertures choisies (plus la Partie viennoise).
+  // Le problème du jour n'est plus sur l'Accueil (il est dans S'entraîner → Problèmes).
   await page.reload();
   await expect(page.locator('[data-m-suite] [data-m-titre]')).toContainText('Système de Londres');
-  await page.click('#page-maison [data-m-probleme]');
-  await expect(page).toHaveURL(/#\/defi\/(lon|sic|kid)-[a-z0-9-]+\/p\/jour$/);
+  await expect(page.locator('#page-maison [data-m-probleme]')).toHaveCount(0);
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:bulles-v1'))).vues).toEqual(['maison', 'entrainement']);
   // Plus tard (« Modifier mes ouvertures »), une 2e défense ajoutée : l'Indienne du Roi.
   await page.evaluate((k) => { const d = JSON.parse(localStorage.getItem(k)); d.ids.push('indienne-roi'); localStorage.setItem(k, JSON.stringify(d)); }, KEY);
@@ -387,10 +386,6 @@ test('jouer contre l’ordinateur depuis l’accueil, et « Je ne joue pas encor
   await page.click('#page-maison [data-m-jouer]');
   await expect(page.locator('#page-entrainement [data-partie-sf]')).toBeVisible();
   await expect(page).toHaveURL(/#\/entrainement$/);
-  await page.goto('./#/maison');
-  await page.click('#page-maison [data-m-probleme]');
-  await expect(page).toHaveURL(/#\/defi\/[a-z0-9-]+\/p\/jour$/);
-  await expect(page.locator('#page-defi h2')).toContainText('Problème du jour');
 });
 
 test('accueil et choix des ouvertures sur téléphone @mobile : pas de défilement horizontal', async ({ page }) => {
@@ -612,11 +607,7 @@ test('Accueil nouveau visiteur (vitrine) : en-tête, promesse, piège joué tout
   await expect(bq.locator('.pro-compare')).toContainText('Partie contre Stockfish');
   await expect(bq.locator('.pro-compare tfoot')).toContainText('29 €');
   await page.goto('./#/maison');
-  // « Ou essaie sans rien choisir » : le problème du jour (piège de la Partie viennoise).
-  await m.locator('[data-m-probleme]').click();
-  await expect(page).toHaveURL(/#\/defi\/vie-fc4-cxe4\/p\/jour$/);
-  await expect(page.locator('#page-defi h2')).toContainText('Problème du jour');
-  await page.goto('./#/maison');
+  await expect(m.locator('[data-m-probleme]')).toHaveCount(0); // le problème du jour est dans S'entraîner → Problèmes
   // « Parcourir les ouvertures » : « Je découvre ».
   await m.locator('[data-m-decouvrir]').click();
   await expect(page).toHaveURL(/#\/decouvrir$/);

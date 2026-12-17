@@ -42,7 +42,7 @@ function panneau(c) {
     // Rien encore (maquette « écrans vides » validée 2026-12-09) : un point de départ et un tracé en pointillés,
     // jamais un « 0 » ni de fausses graduations.
     const gros = c.id === 'pb' ? `<b>—</b><span>${L('pas encore de classement', 'no rating yet')}</span>` : `<b>0</b><span>${esc(c.titre)}</span>`;
-    const cta = c.id === 'pb' ? `<div class="actions"><a class="btn-like primary" href="${PROBLEME}/jour" data-pg-premier>${L('Faire mon 1er problème', 'Solve my first puzzle')}</a></div>` : '';
+    const cta = c.id === 'pb' ? `<div class="actions"><a class="btn-like primary" href="${PROBLEME}/suite" data-pg-premier>${L('Faire mon 1er problème', 'Solve my first puzzle')}</a></div>` : '';
     const texte = c.id === 'pb' ? L('Après ton 1er problème, ton classement apparaît, puis bouge à chaque problème.', 'After your first puzzle, your rating appears, then moves with every puzzle.') : esc(c.aide || '');
     return `<div class="pg-panneau pg-vide" data-pg-panneau="${c.id}"><p class="pg-gros">${gros}</p>
       <div class="pg-depart"><svg viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><path class="pg-pointilles" d="M10 58 C 90 56, 150 44, 290 12"/></svg><i class="pg-point"></i></div>

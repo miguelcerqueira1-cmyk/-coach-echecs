@@ -1,8 +1,8 @@
 // Accueil de BlitzRefute (#/maison ; #/accueil y renvoie) — un seul écran pour tout le monde (2026-12) :
 // en-tête (logo, nom, slogan ; panier → boutique = fenêtre Pro avec le tableau des forfaits), puis 4 boutons
-// (« Mes ouvertures » retiré le 2026-12-01 : les débutants n'en ont pas encore ; ⚙ Réglages et Répertoire) : Commencer (questionnaire pour un nouveau
-// visiteur ; sinon il devient la carte « Ta prochaine étape » avec son titre), Jouer contre l'ordinateur, Le problème du jour (défi du piège
-// de la Partie viennoise), Parcourir les ouvertures (« Je découvre », 2e bouton, mis en avant le 2026-12-04). Animation de « Commencer » : transitions.js.
+// (« Le problème du jour » retiré le 2026-12-17 : il est dans S'entraîner → Problèmes ; « Mes ouvertures » retiré le 2026-12-01 : les débutants n'en ont pas encore ; ⚙ Réglages et Répertoire) : Commencer (questionnaire pour un nouveau
+// visiteur ; sinon il devient la carte « Ta prochaine étape » avec son titre), Jouer contre l'ordinateur,
+// Parcourir les ouvertures (« Je découvre », 2e bouton, mis en avant le 2026-12-04). Animation de « Commencer » : transitions.js.
 import { langue } from './i18n.js';
 import { accueilEssaiHtml } from './essai.js';
 import { aChoisi } from './mon-repertoire.js';
@@ -68,7 +68,6 @@ export class MaisonPage {
     : `<button type="button" class="m-bouton m-principal" data-m-commencer>${L('Commencer', 'Start')}</button>`}
         <button type="button" class="m-bouton m-decouvrir" data-m-decouvrir><span class="m-dec-txt"><span class="m-dec-titre">${L('Parcourir les ouvertures', 'Browse the openings')}</span><span class="m-dec-sous">${L('Joue un coup : l’appli te dit son nom', 'Play a move: the app tells you its name')}</span></span></button>
         <button type="button" class="m-bouton" data-m-jouer><span class="m-dec-txt"><span class="m-dec-titre">${L('Jouer contre l’ordinateur', 'Play against the computer')}</span><span class="m-dec-sous m-sous-bureau">${L('Un avis après chacun de tes coups', 'Feedback after each of your moves')}</span></span></button>
-        <button type="button" class="m-bouton" data-m-probleme><span class="m-dec-txt"><span class="m-dec-titre">${L('Le problème du jour', 'Today’s puzzle')}</span><span class="m-dec-sous m-sous-bureau">${L('Un nouveau chaque jour', 'A new one every day')}</span></span></button>
       </nav>${this.semaineHtml()}</div>
     </div>`;
     const q = (s) => this.el.querySelector(s);
@@ -90,8 +89,6 @@ export class MaisonPage {
         if (etape) { q('.m-plan-etapes li.suivant')?.classList.remove('suivant'); etape.classList.add('suivant'); }
         // Nouveau joueur : « Tes premiers pas » (repliés) juste sous la carte.
         if (a.premiersPas) commencer.insertAdjacentHTML('afterend', a.premiersPas);
-        // Problème tiré des ouvertures choisies (sinon celui de la Partie viennoise).
-        if (a.probleme) this.probleme = a.probleme;
         // Ordinateur : l'échiquier de la leçon proposée (position au bout de sa ligne), à côté du titre.
         const fin = finDeLigne(a.ligne);
         const pl8 = q('[data-m-plateau]');
@@ -173,7 +170,6 @@ export class MaisonPage {
       });
     }
     q('[data-m-jouer]')?.addEventListener('click', () => { location.hash = '#/entrainement/jouer'; });
-    q('[data-m-probleme]')?.addEventListener('click', () => { location.hash = `${this.probleme || PROBLEME}/jour`; });
     q('[data-m-decouvrir]')?.addEventListener('click', () => { location.hash = '#/decouvrir'; });
     for (const b of this.el.querySelectorAll('[data-m-pro]')) b.addEventListener('click', () => { location.hash = '#/boutique'; });
     return commencers[0];
@@ -194,7 +190,7 @@ export class MaisonPage {
               <button type="button" class="vt-cta" data-m-commencer>${L('Commencer gratuitement', 'Start for free')}</button>
               <span class="vt-sans">${L('Sans compte · 5 minutes par jour', 'No account · 5 minutes a day')}</span>
             </div>
-            <p class="vt-essai"><button type="button" class="vt-mini" data-m-jouer>${L('Jouer contre l’ordinateur', 'Play the computer')}</button> <button type="button" class="vt-mini" data-m-probleme>${L('Le problème du jour', 'Today’s puzzle')}</button> <button type="button" class="vt-mini" data-m-decouvrir>${L('Les ouvertures', 'The openings')}</button></p>
+            <p class="vt-essai"><button type="button" class="vt-mini" data-m-jouer>${L('Jouer contre l’ordinateur', 'Play the computer')}</button> <button type="button" class="vt-mini" data-m-decouvrir>${L('Les ouvertures', 'The openings')}</button></p>
           </div>
           <figure class="vt-piege" data-vt-piege>
             <figcaption class="vt-piege-tete"><span class="vt-piege-txt"><span class="vt-surtitre">${L('Piège à connaître', 'Trap to know')}</span><span class="vt-piege-nom">${L('Le mat de Légal', 'Légal’s mate')}</span></span><span class="vt-verifie">${L('Vérifié par Stockfish', 'Checked by Stockfish')}</span></figcaption>
