@@ -55,13 +55,24 @@ async function setup(page, { token = 'lip_test' } = {}) {
   return calls;
 }
 
+// Charger les parties : bouton du formulaire (aucune partie) ou « ↻ » de la ligne compacte (parties déjà là).
+async function charger(page) {
+  await page.locator('[data-actualiser]:visible, [data-import]:visible').first().click();
+}
+
+// Avec des parties, le formulaire (Lichess, pseudos, PGN) est rangé derrière la roue de la ligne compacte.
+async function ouvrirPanneau(page) {
+  await page.locator('[data-games-roue]:visible, .games-form:not([hidden]) [data-import]:visible').first().waitFor();
+  const roue = page.locator('[data-games-roue]');
+  if (await roue.isVisible() && (await roue.getAttribute('aria-expanded')) !== 'true') await roue.click();
+}
+
 test('Mes parties : import Lichess + Chess.com, sorties du répertoire, analyse et bilan', async ({ page }) => {
   const calls = await setup(page);
   await page.goto('./#/parties');
   await page.waitForFunction(() => window.__coach?.engine.state === 'ready', null, { timeout: 60000 });
-  await page.click('[data-import]');
-  await expect(page.locator('.games-status')).toContainText('Lichess : 2 parties importées');
-  await expect(page.locator('.games-status')).toContainText('Chess.com : 1 partie importée');
+  await charger(page);
+  await expect(page.locator('[data-games-compact]')).toContainText('3 parties');
   // Le jeton Lichess est utilisé pour l'export.
   expect(calls.find((c) => c.url.includes('/api/games/user/LeugiMC')).auth).toBe('Bearer lip_test');
   await expect(page.locator('.game-card')).toHaveCount(3);
@@ -155,9 +166,9 @@ test('Mes parties : erreur explicite si l’export Lichess est refusé', async (
   await setup(page, { token: '' });
   await page.route('https://lichess.org/api/games/user/**', (r) => r.fulfill({ status: 404, headers: CORS, json: { error: 'Not found' } }));
   await page.goto('./#/parties');
-  await page.click('[data-import]');
+  await charger(page);
   await expect(page.locator('.games-status')).toContainText('Se connecter avec Lichess');
-  await expect(page.locator('.games-status')).toContainText('Chess.com : 1 partie importée');
+  await expect(page.locator('[data-games-compact]')).toContainText('1 partie');
 });
 
 // ---------- Vraies API depuis le site publié (CI) ----------
@@ -166,7 +177,7 @@ test('@online import Chess.com réel (compte public)', async ({ page }) => {
   test.skip(!process.env.ONLINE, 'uniquement en ligne');
   await page.addInitScript(() => localStorage.setItem('coach-echecs:mes-parties', JSON.stringify({ lichess: '', chesscom: 'Hikaru', max: 10, speed: 'toutes', precision: 300 })));
   await page.goto('./#/parties');
-  await page.click('[data-import]');
+  await charger(page);
   const statut = page.locator('.games-status');
   await expect(statut).toContainText(/Chess\.com : (\d+ partie|.*injoignable)/, { timeout: 30000 });
   // Chess.com refuse les serveurs de GitHub depuis 2026-12-09 (« injoignable (réseau) ») alors que l'import marche
@@ -182,7 +193,7 @@ test('@online import Lichess réel avec jeton', async ({ page }) => {
     localStorage.setItem('coach-echecs:mes-parties', JSON.stringify({ lichess: 'DrNykterstein', chesscom: '', max: 10, speed: 'toutes', precision: 300 }));
   }, process.env.LICHESS_TOKEN);
   await page.goto('./#/parties');
-  await page.click('[data-import]');
+  await charger(page);
   await expect(page.locator('.games-status')).toContainText(/Lichess : \d+ partie/, { timeout: 30000 });
 });
 
@@ -190,7 +201,7 @@ test('Mes parties : revenir sur Moteur pendant une analyse ne bloque pas le calc
   await setup(page);
   await page.goto('./#/parties');
   await page.waitForFunction(() => window.__coach?.engine.state === 'ready', null, { timeout: 60000 });
-  await page.click('[data-import]');
+  await charger(page);
   await expect(page.locator('.game-card')).toHaveCount(3);
   // Analyse « précise » (longue) lancée, puis retour immédiat sur la page Moteur.
   await page.evaluate(() => { window.__coach.games.prefs.precision = 800; });
@@ -283,6 +294,7 @@ test('rapport détaillé : erreur expliquée avec la suite du moteur, bon coup, 
   const fb = page.locator('#page-parties [data-faiblesses]');
   await expect(fb).toContainText('D’après 1 partie analysée');
   await expect(fb).toContainText('Fautes dans l’ouverture');
+  await page.locator('[data-games-detail] > summary').click(); // détail replié sous « Ce qu’il faut retenir »
   await fb.locator('[data-faiblesses-routine]').click();
   await expect(page.locator('#page-parties [data-faiblesses]')).toContainText('C’est noté : ta routine du jour travaille maintenant les pièges d’ouverture');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:routine-v1')).profil.besoins)).toContain('pieges');
@@ -292,6 +304,7 @@ test('Mes parties : partie collée en PGN, déviation connue signalée, réfutat
   await setup(page);
   await page.goto('./#/parties');
   await expect(page.locator('.game-card').first()).toBeVisible({ timeout: 15000 });
+  await ouvrirPanneau(page);
   await page.locator('.pgn-paste summary').click();
   await page.fill('[data-pgn]', '[Site "https://lichess.org/abcdEFGH"]\n[Date "2026.10.20"]\n[White "LeugiMC"]\n[Black "Adversaire9"]\n[Result "*"]\n\n1. d4 d5 2. c4 Bg4 3. cxd5 Qxd5 *');
   await page.click('[data-pgn-go]');
@@ -311,6 +324,7 @@ test('Mes parties : partie collée sans pseudo connu → l’appli demande la co
   await setup(page);
   await page.goto('./#/parties');
   await expect(page.locator('.game-card').first()).toBeVisible({ timeout: 15000 });
+  await ouvrirPanneau(page);
   await page.locator('.pgn-paste summary').click();
   await page.fill('[data-pgn]', '[Date "2026.10.21"]\n[White "Joueur7"]\n[Black "Rival"]\n[Result "0-1"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 0-1');
   await page.click('[data-pgn-go]');
@@ -352,6 +366,7 @@ test('Se connecter avec Lichess : aller-retour officiel, jeton gardé, pseudo re
     return r.fulfill({ headers: CORS, json: { username: 'LeugiMC' } });
   });
   await page.goto('./#/parties');
+  await ouvrirPanneau(page);
   await page.click('[data-lichess-login]');
   await expect(page.locator('[data-lichess-auth]')).toContainText('Lichess connecté : LeugiMC', { timeout: 15000 });
   expect(page.url()).not.toContain('code=');

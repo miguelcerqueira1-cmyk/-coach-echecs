@@ -104,7 +104,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await expect(ch.locator('[data-choix-next]')).toHaveText('C’est parti : ma 1re leçon');
   await ch.locator('[data-choix-next]').click();
   // Les deux pseudos sont rangés dans Mes parties.
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:mes-parties') || '{}'))).toMatchObject({ lichess: 'Testeur', chesscom: 'pseudo_inconnu' });
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:mes-parties') || '{}')).catch(() => ({}))).toMatchObject({ lichess: 'Testeur', chesscom: 'pseudo_inconnu' });
   // La 1re leçon s'ouvre tout de suite ; temps, besoins et lieu de jeu seront demandés plus tard.
   await expect(page).toHaveURL(/#\/entrainement$/);
   await expect(page.locator('#page-entrainement [data-lecon-simple]')).toContainText('Système de Londres');

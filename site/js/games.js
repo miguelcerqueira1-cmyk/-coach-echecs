@@ -34,6 +34,7 @@ import { normaliserProfil, PROFIL_HISTORIQUE, BESOINS } from './routine-core.js'
 import { chargerRepertoire } from './repertoire-data.js';
 import { bilanTheorie, ligneTxt, trouValide, piegesDansPartie } from './preuve-core.js';
 import { boutonAjoutHtml, brancherAjouts } from './ajouts.js';
+import { svgIcone } from './icones.js';
 const PREFS = 'coach-echecs:mes-parties';
 const CACHE = 'coach-echecs:analyses-v1';
 // Parties collées (PGN) : gardées sur l'appareil (les parties Lichess / Chess.com se rechargent avec le pseudo).
@@ -205,7 +206,7 @@ export class GamesPage {
     // « Nouveau » : parties terminées depuis le dernier chargement.
     const last = this.prefs.lastSeen || '';
     for (const g of this.games) g.isNew = !!last && g.date > last;
-    if (this.games.length) { this.prefs.lastSeen = this.games[0].date; save(PREFS, this.prefs); }
+    if (this.games.length) { this.prefs.lastSeen = this.games[0].date; this.prefs.importeLe = Date.now(); save(PREFS, this.prefs); }
     this.noteSorties(this.games);
     this.noteRoutine(this.games);
     // Classement de chaque partie importée : courbe Chess.com de « Ma progression ».
@@ -339,8 +340,13 @@ export class GamesPage {
     };
     // Aucune partie chargée (maquette validée 2026-12-09, https://claude.ai/artifact/Vo9EfmxmLUiQS1KoJMGuoA) :
     // ce que l'appli en fait, en 3 lignes, puis un seul formulaire.
-    const vide = !this.games.length;
-    this.el.innerHTML = `
+    const chargement = Object.values(this.status).some((s) => s?.state === 'loading');
+    const vide = !this.games.length && !chargement;
+    // Mes parties allégé (maquette LmLuris2RZxxKF4GB3GDy1) : avec des parties, une ligne compacte en haut (nombre,
+    // cadence, mise à jour, ↻ actualiser, roue = formulaire replié), « Ce qu'il faut retenir » en 3 points, le détail
+    // replié, puis les parties. Sans partie : le formulaire en grand, rien d'autre.
+    const compact = vide ? '' : this.compactHtml(st);
+    this.el.innerHTML = `${compact}
       ${vide ? `<section class="vide-promesse" data-games-vide>
         <h2>${L('Tes parties, revues coup par coup', 'Your games, reviewed move by move')}</h2>
         <ol>
@@ -349,8 +355,9 @@ export class GamesPage {
           <li>${L('Tes erreurs deviennent des exercices', 'Your mistakes become exercises')}</li>
         </ol>
       </section>` : ''}
-      ${vide ? '' : this.theorieHtml()}
-      <div class="card games-form">
+      ${vide ? '' : this.retenirHtml()}
+      ${vide ? '' : `<div class="card games-form games-panneau" data-games-panneau ${this.panneauOuvert || this.pgnOpen || this.pgnAlert || this.authMsg ? '' : 'hidden'}>`}
+      ${vide ? '<div class="card games-form">' : ''}
         <h2>${vide ? L('Où joues-tu ?', 'Where do you play?') : L('Mes parties', 'My games')}</h2>
         ${vide ? '' : `<p class="small games-intro">${L('Tu joues en ligne ? Charge tes parties : l’appli te montre où tu sors de tes ouvertures et ce qu’il fallait jouer.', 'Do you play online? Load your games: the app shows you where you leave your openings and what you should have played.')}</p>`}
         ${this.lichessHtml()}
@@ -359,7 +366,7 @@ export class GamesPage {
         </div>
         <div class="actions"><button type="button" class="primary" data-import>${L('Charger mes parties', 'Load my games')}</button></div>
         ${vide ? `<p class="muted tiny">${L('Chess.com : ton pseudo suffit.', 'Chess.com: your username is enough.')}</p>` : ''}
-        <ul class="games-status">${st('Lichess')}${st('Chess.com')}${this.status.general ? `<li class="error-text">${esc(this.status.general)}</li>` : ''}</ul>
+        ${vide ? `<ul class="games-status">${st('Lichess')}${st('Chess.com')}${this.status.general ? `<li class="error-text">${esc(this.status.general)}</li>` : ''}</ul>` : ''}
         <!-- Réglages repliés : pseudo Lichess (rempli par la connexion), nombre de parties, cadence, précision de l'analyse. -->
         <details class="en-savoir-plus games-reglages" data-games-reglages ${this.reglagesOuverts ? 'open' : ''}><summary>${L('Réglages', 'Settings')} <span class="muted tiny">${esc(L(`${p.max} parties · ${{ blitz: 'Blitz', rapide: 'Rapide', bullet: 'Bullet', toutes: 'toutes cadences' }[p.speed] || p.speed}`, `${p.max} games · ${{ blitz: 'Blitz', rapide: 'Rapid', bullet: 'Bullet', toutes: 'all time controls' }[p.speed] || p.speed}`))}</span></summary>
         <div class="games-inputs">
@@ -370,19 +377,69 @@ export class GamesPage {
         </div>
         <p class="muted small">${L('Tout est analysé sur ton appareil : rien n’est envoyé ailleurs.', 'Everything is analysed on your device: nothing is sent anywhere else.')}</p>
         </details>
-        ${vide ? '' : `<p class="small"><a href="#/progression">${L('📈 Ma progression', '📈 My progress')}</a></p>`}
+        ${vide ? '' : `${this.pgnHtml()}<p class="small"><a href="#/progression">${L('📈 Ma progression', '📈 My progress')}</a></p>`}
       </div>
       ${vide ? `<nav class="vide-liens" aria-label="${L('Autres possibilités', 'Other options')}">
         <a href="#/entrainement/jouer">${L('Pas de compte ? Joue contre l’ordinateur', 'No account? Play against the computer')}<span aria-hidden="true">→</span></a>
         <button type="button" data-ouvrir-pgn>${L('Coller le texte d’une partie', 'Paste the text of a game')}<span aria-hidden="true">→</span></button>
       </nav>` : ''}
-      ${this.pgnHtml()}
-      ${this.faiblessesHtml()}
-      ${this.summaryHtml()}
+      ${vide ? this.pgnHtml() : ''}
+      ${vide ? '' : `<details class="games-detail" data-games-detail ${this.detailOuvert ? 'open' : ''}><summary>${L('Voir le détail', 'See the details')}</summary>
+        ${this.theorieHtml()}${this.faiblessesHtml()}${this.summaryHtml()}${this.tempsResumeHtml(this.filtered())}</details>`}
       <div data-analysis></div>
       ${this.listHtml()}`;
     this.bind();
     this.renderAnalysis();
+  }
+
+  compactHtml(st) {
+    const n = this.filtered().length;
+    const cad = { blitz: 'Blitz', rapide: L('Rapide', 'Rapid'), bullet: 'Bullet', toutes: L('toutes cadences', 'all time controls') }[this.prefs.speed] || this.prefs.speed;
+    const t = Number(this.prefs.importeLe);
+    const min = t ? Math.max(0, Math.round((Date.now() - t) / 60000)) : null;
+    const quand = min == null ? '' : min < 2 ? L('à jour à l’instant', 'just updated')
+      : min < 60 ? L(`à jour il y a ${min} min`, `updated ${min} min ago`)
+        : min < 1440 ? L(`à jour il y a ${Math.round(min / 60)} h`, `updated ${Math.round(min / 60)} h ago`)
+          : L(`à jour il y a ${Math.round(min / 1440)} j`, `updated ${Math.round(min / 1440)} d ago`);
+    const st2 = (site) => (['loading', 'error'].includes(this.status[site]?.state) ? st(site) : '');
+    const statut = `${st2('Lichess')}${st2('Chess.com')}${this.status.general ? `<li class="error-text">${esc(this.status.general)}</li>` : ''}`;
+    return `<div class="games-compact" data-games-compact>
+        <span class="games-compact-txt"><b>${n} ${L(pl(n, 'partie', 'parties'), pl(n, 'game', 'games'))}</b> · ${esc(cad)}${quand ? ` · ${esc(quand)}` : ''}</span>
+        <button type="button" class="games-rond" data-actualiser aria-label="${L('Actualiser mes parties', 'Refresh my games')}">${svgIcone('actualiser')}</button>
+        <button type="button" class="games-rond" data-games-roue aria-expanded="${!!this.panneauOuvert}" aria-label="${L('Importer et régler', 'Import and settings')}">${svgIcone('reglages')}</button>
+      </div>
+      <ul class="games-status">${statut}</ul>`;
+  }
+
+  // « Ce qu'il faut retenir » : 3 lignes (ta théorie, ton point faible n°1, ton bilan), chacune avec « + routine ».
+  retenirHtml() {
+    const lignes = [];
+    const b = bilanTheorie(this.filtered());
+    this.retenir = {};
+    if (b.n) {
+      this.theorieHtml(); // prépare les ajouts (trous, pièges)
+      const trous = b.trous.filter(trouValide);
+      const t0 = this.ajoutsItems?.t0;
+      if (t0) this.retenir.trou = t0;
+      lignes.push(`<div class="rt-pt" data-retenir-theorie><span class="rt-n">${b.auBout}/${b.n}</span><span class="rt-t"><b>${L('Ta leçon jouée jusqu’au bout', 'Your lesson played all the way')}</b>${trous.length ? L(`${trous.length} ${pl(trous.length, 'trou', 'trous')} à boucher dans ton répertoire`, `${trous.length} ${pl(trous.length, 'gap', 'gaps')} to fill in your repertoire`) : L('aucun trou dans ton répertoire', 'no gap in your repertoire')}</span>${t0 ? boutonAjoutHtml('trou', t0, L('+ routine', '+ routine')) : ''}</div>`);
+    }
+    const r = this.resumes();
+    const p0 = pointsFaibles(r)[0];
+    if (p0) {
+      lignes.push(`<div class="rt-pt" data-retenir-faiblesse><span class="rt-n">${p0.n}/${p0.total}</span><span class="rt-t"><b>${esc(p0.titre)}</b>${L('ton point faible n°1', 'your number 1 weak point')}</span><button type="button" class="ajout-routine" data-faiblesses-routine>${L('+ routine', '+ routine')}</button></div>`);
+    }
+    const list = this.filtered().filter((g) => !g.local);
+    if (list.length) {
+      const w = list.filter((g) => g.outcome === 'victoire').length;
+      const d = list.filter((g) => g.outcome === 'nulle').length;
+      const parRep = choisis().map((id) => { const g = list.filter((x) => x.deviation?.rep === id); return { id, n: g.length, w: g.filter((x) => x.outcome === 'victoire').length }; })
+        .filter((x) => x.n >= 3).sort((a, c) => c.w / c.n - a.w / a.n);
+      const best = parRep[0] ? REPERTOIRES[parRep[0].id]?.titre : null;
+      lignes.push(`<div class="rt-pt" data-retenir-bilan><span class="rt-n">${Math.round((100 * w) / list.length)} %</span><span class="rt-t"><b>${L(`${w} V · ${d} N · ${list.length - w - d} D`, `${w} W · ${d} D · ${list.length - w - d} L`)}</b>${best ? L(`ton meilleur : ${esc(best)}`, `your best: ${esc(best)}`) : L('de victoires', 'wins')}</span></div>`);
+    }
+    if (!lignes.length) return '';
+    return `<section class="card games-retenir" data-games-retenir><div class="rt-lab">${L('Ce qu’il faut retenir', 'What to remember')}</div>${lignes.join('')}
+      ${this.msgFaiblesses ? `<p class="small" role="status">${esc(this.msgFaiblesses)}</p>` : ''}</section>`;
   }
 
   // ---------- Mes points faibles (faiblesses-core.js) : sur toutes les parties analysées ----------
@@ -673,7 +730,7 @@ export class GamesPage {
     const reste = tous.length - montrees.length;
     const barre = onglets.length > 1 ? `<div class="parties-onglets" role="tablist" aria-label="${L('Trier mes parties', 'Sort my games')}">${onglets.map((o) => `<button type="button" role="tab" data-onglet="${o.id}" aria-selected="${o === actif}">${o.lib} <span class="nb">${o.n}</span></button>`).join('')}</div>` : '';
     const plus = reste > 0 ? `<button type="button" class="parties-plus" data-parties-plus>${L(`Voir ${Math.min(reste, 10)} de plus (${reste} ${pl(reste, 'restante', 'restantes')})`, `Show ${Math.min(reste, 10)} more (${reste} left)`)}</button>` : '';
-    return `${this.tempsResumeHtml(list)}${barre}<div class="games-list" data-onglet-actif="${actif.id}">${montrees.map((g) => {
+    return `${barre}<div class="games-list" data-onglet-actif="${actif.id}">${montrees.map((g) => {
       const opp = g.color === 'w' ? `${g.black} (${g.blackElo ?? '?'})` : `${g.white} (${g.whiteElo ?? '?'})`;
       const done = this.cache[g.id];
       return `<article class="card game-card ${g.id === this.selected ? 'selected' : ''}">
@@ -1051,11 +1108,15 @@ export class GamesPage {
 
   bind() {
     brancherAjouts(this.el.querySelector('[data-theorie]'), this.ajoutsItems || {});
+    brancherAjouts(this.el.querySelector('[data-retenir-theorie]'), this.retenir || {});
+    this.el.querySelector('[data-games-roue]')?.addEventListener('click', () => { this.panneauOuvert = !this.panneauOuvert; this.render(); });
+    this.el.querySelector('[data-actualiser]')?.addEventListener('click', () => this.importAll());
+    this.el.querySelector('[data-games-detail]')?.addEventListener('toggle', (ev) => { this.detailOuvert = ev.currentTarget.open; });
     this.el.querySelectorAll('[data-theorie-voir]').forEach((el) => el.addEventListener('click', () => {
       const t = bilanTheorie(this.filtered()).trous.filter(trouValide)[Number(el.dataset.theorieVoir)];
       if (t) this.openLine?.(t.san, t.color, L('un coup que tes leçons ne prévoient pas', 'a move your lessons don’t cover'));
     }));
-    this.el.querySelector('[data-faiblesses-routine]')?.addEventListener('click', () => this.faiblessesVersRoutine());
+    this.el.querySelectorAll('[data-faiblesses-routine]').forEach((b) => b.addEventListener('click', () => this.faiblessesVersRoutine()));
     this.el.querySelector('[data-games-reglages]')?.addEventListener('toggle', (ev) => { this.reglagesOuverts = ev.currentTarget.open; });
     this.el.querySelector('[data-lichess-login]')?.addEventListener('click', () => connecterLichess('#/parties'));
     this.el.querySelector('[data-lichess-logout]')?.addEventListener('click', async () => {

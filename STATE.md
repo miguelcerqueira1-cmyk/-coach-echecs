@@ -120,8 +120,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   analysée (Pro), fin de « Teste ton ouverture » avec erreur (« Revoir cette ligne demain », date = demain), 3 ratés ou
   plus sur un thème de problèmes. Groupe « Ajouté par toi » sous le plan du jour (Accueil) : 5 ajouts au plus, un appui
   lance (trou → échiquier d'analyse, événement `ouvrir-ligne` ; fiche / reelle / theme → `demanderEntrainement`), coché le
-  jour même puis retiré. Clé `ajouts-v1`. Suite : Mes parties allégé (même maquette, écrans 1-3). 4) 3 écrans allégés (Accueil :
-  plan en verbes ; Apprendre : « Ta prochaine leçon » en haut ; S'entraîner : carte Continuer + 4 tuiles).
+  jour même puis retiré. Clé `ajouts-v1`.
+- **Mes parties allégé (17 déc., même maquette)** — ✔ en haut une ligne compacte (`compactHtml` : nombre · cadence · « à jour
+  il y a… » · ↻ actualiser · roue = formulaire d'import replié ; seules les lignes « chargement » / erreur restent) ; le
+  formulaire complet seulement sans partie ; « Ce qu'il faut retenir » (`retenirHtml` : théorie, point faible n°1, bilan,
+  chacun avec « + routine ») ; « Voir le détail » replié (théorie, points faibles, vue d'ensemble, « Mon temps ») ; puis
+  filtres + parties. 3 écrans Accueil / Apprendre / S'entraîner : on n'y touche pas pour le moment (choix de l'utilisateur).
 - **Avis des joueurs → 2 idées (16 déc.)** — (1) leçon : un mauvais choix est expliqué par la réponse calculée par
   Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,
   l'adversaire répond Dxg5 et gagne une pièce » / pion / qualité / dame / mat / prend l'avantage ; écart < 60 cp → « se
