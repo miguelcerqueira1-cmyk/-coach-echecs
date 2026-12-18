@@ -1420,3 +1420,38 @@ test('Corrige tes erreurs : exercices tirés de tes parties analysées, analyse 
   const faites = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:erreurs-v1')).faites);
   expect(Object.keys(faites)).toEqual(['pgn-legal:8']);
 });
+
+test('Avant le drapeau : mat avant la chute du drapeau, drapeau tombé (Stockfish dit ce qu’il restait), écran de fin et record', async ({ page }) => {
+  test.setTimeout(120000);
+  await setup(page, { prefs: { drCat: 'gagnantes', drTemps: 15 } });
+  // Une seule position (mat en 1 : Th8#) : la série la reprend 5 fois.
+  await page.route(/\/data\/drapeau\.json$/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ positions: [['test', '4k3/R7/8/8/8/8/8/4K2R w - - 0 1', 1]] }) }));
+  await page.goto('./#/entrainement');
+  await engineReady(page);
+  await page.click('[data-tuile="rush"]');
+  const carte = page.locator('[data-drapeau-carte]');
+  await expect(carte).toBeVisible();
+  await expect(carte.locator('[data-dr-cat="gagnantes"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(carte.locator('[data-dr-temps="15"]')).toHaveAttribute('aria-pressed', 'true');
+  await carte.locator('[data-dr-go]').click();
+  const jeu = page.locator('[data-drapeau]');
+  await expect(jeu.locator('[data-dr-trait]')).toContainText('Mate le roi noir');
+  await expect(jeu.locator('[data-dr-prof]')).toContainText('Stockfish voit un mat en 1');
+  await sq(page, 'h1').click();
+  await sq(page, 'h8').click();
+  await expect(jeu.locator('[data-dr-prof]')).toContainText('Échec et mat !');
+  await expect(jeu.locator('[data-dr-points] span.ok')).toHaveCount(1);
+  // Position 2 : on ne joue pas, le drapeau tombe au bout de 15 s.
+  await expect(jeu.locator('[data-dr-trait]')).toContainText('Position 2 / 5');
+  await expect(jeu.locator('[data-dr-prof]')).toContainText('Drapeau tombé ! Il restait un mat en 1', { timeout: 30000 });
+  await expect(jeu.locator('[data-dr-points] span.ko')).toHaveCount(1);
+  await jeu.locator('[data-dr-stop]').click();
+  const fin = page.locator('[data-dr-fin]');
+  await expect(fin).toContainText('Série finie : 1 / 5');
+  await expect(fin.locator('[data-dr-record]')).toContainText('Nouveau record');
+  const d = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:drapeau-v1')));
+  expect(d.best['gagnantes-15']).toBe(1);
+  expect(d.rates).toEqual(['g-test']);
+  await fin.locator('[data-dr-retour]').click();
+  await expect(page.locator('[data-drapeau-carte]')).toBeVisible();
+});

@@ -32,6 +32,8 @@ import { positionsDepart, bilanDepart, charger as chargerDepart, enregistrer as 
 import { PuzzleRunner } from './puzzles.js';
 import { TesteRunner } from './teste.js';
 import { PuzzleRushRunner, nomMode as nomModeRush } from './puzzle-rush.js';
+import { DrapeauRunner, reserve as reserveDrapeau, nomCategorie as nomCatDrapeau, sousCategorie as sousCatDrapeau } from './drapeau.js';
+import { CATEGORIES as CATS_DRAPEAU, TEMPS as TEMPS_DRAPEAU, serie as serieDrapeau, lire as lireDrapeau } from './drapeau-core.js';
 import { MODES as MODES_RUSH, lire as lireRushPuzzles } from './puzzle-rush-core.js';
 import { boutonAjoutHtml, brancherAjouts } from './ajouts.js';
 import { FinaleRunner, chargerFinales } from './finales.js';
@@ -573,7 +575,7 @@ export class TrainingPage {
         ${tuile('entrainer', '📚', L('De mémoire', 'From memory'), L('rejouer mes lignes, revoir mes erreurs', 'replay my lines, review my mistakes'))}
         ${tuile('reflexes', '⚡', L('Réflexes', 'Reflexes'), L('punir les coups douteux, vite', 'punish dubious moves, fast'))}
         ${tuile('plus', '🧩', L('Problèmes', 'Puzzles'), L('tactique, finales, milieu de partie', 'tactics, endgames, middlegame'))}
-        ${tuile('rush', '⏱', 'Puzzle Rush', L('de plus en plus dur, 3 erreurs', 'harder and harder, 3 mistakes'))}
+        ${tuile('rush', '⏱', L('Contre la montre', 'Against the clock'), L('Puzzle Rush, avant le drapeau', 'Puzzle Rush, before the flag'))}
       </nav>
       <div class="hub-grid">
         <section class="card hub-card hub-learn" data-zone="apprendre">
@@ -611,6 +613,7 @@ export class TrainingPage {
           </details>
         </section>
         ${this.puzzleRushHtml()}
+        ${this.drapeauHtml()}
         <section class="card hub-card hub-rush" data-zone="reflexes">
           <h2>${L('⚡ Rush réfutations', '⚡ Refutation rush')}</h2>
           <p class="small">${L('Les coups douteux de tes ouvertures s’enchaînent : punis-les avant la fin du chrono, qui raccourcit à chaque réussite. 3 vies. Bats ton record !', 'Dubious moves from your openings come one after another: punish them before the clock runs out; it gets shorter with every success. 3 lives. Beat your best!')}</p>
@@ -736,6 +739,9 @@ export class TrainingPage {
       if (go) go.textContent = L(`Lancer · ${nomModeRush(b.dataset.prushChoix)}`, `Start · ${nomModeRush(b.dataset.prushChoix)}`);
     }));
     this.el.querySelector('[data-prush-go]')?.addEventListener('click', () => this.lancerPuzzleRush(this.prefs.prMode));
+    this.el.querySelectorAll('[data-dr-cat]').forEach((b) => b.addEventListener('click', () => { this.prefs.drCat = b.dataset.drCat; try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ } this.renderSetup(); this.montrerZone('rush'); }));
+    this.el.querySelectorAll('[data-dr-temps]').forEach((b) => b.addEventListener('click', () => { this.prefs.drTemps = Number(b.dataset.drTemps); try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ } this.renderSetup(); this.montrerZone('rush'); }));
+    this.el.querySelector('[data-dr-go]')?.addEventListener('click', () => this.lancerDrapeau());
     this.el.querySelector('[data-teste-go]')?.addEventListener('click', () => {
       const r = this.el.querySelector('[data-teste-rep]')?.value || this.actifs()[0];
       this.prefs.teRep = r;
@@ -1022,6 +1028,41 @@ export class TrainingPage {
       <div class="actions"><button type="button" class="primary" data-prush-go>${L(`Lancer · ${nomModeRush(mode)}`, `Start · ${nomModeRush(mode)}`)}</button></div>
       ${isPro() ? '' : `<p class="small gratuit-note" data-quota="puzzleRush">${L(`Gratuit : ${LIMITES.puzzleRush} Puzzle Rush par jour (encore ${resteQuota('puzzleRush')} aujourd’hui). Pro : sans limite.`, `Free: ${LIMITES.puzzleRush} Puzzle Rush runs a day (${resteQuota('puzzleRush')} left today). Pro: unlimited.`)}</p>`}
     </section>`;
+  }
+
+  // « Avant le drapeau » (S'entraîner, zone Contre la montre) : gagner une position avant la chute de la pendule.
+  // Gratuit : LIMITES.drapeau séries par jour.
+  drapeauHtml() {
+    const cat = CATS_DRAPEAU.includes(this.prefs.drCat) ? this.prefs.drCat : 'mats';
+    const temps = TEMPS_DRAPEAU.includes(this.prefs.drTemps) ? this.prefs.drTemps : 30;
+    const d = lireDrapeau();
+    const ic = { mats: '♛', gagnantes: '♞', pions: '♟' };
+    return `<section class="card hub-card hub-drapeau" data-zone="rush" data-drapeau-carte>
+      <h2>${L('🏁 Avant le drapeau', '🏁 Before the flag')}</h2>
+      <p class="small">${L('Une position gagnante, ta pendule qui tourne : conclus avant la chute du drapeau. L’ordinateur se défend au mieux, son temps ne compte pas.', 'A winning position, your clock ticking: finish it before your flag falls. The computer defends its best, its time does not count.')}</p>
+      <div class="prush-modes" role="group" aria-label="${L('Quoi gagner', 'What to win')}">${CATS_DRAPEAU.map((c) => `<button type="button" class="prush-mode" data-dr-cat="${c}" aria-pressed="${c === cat}"><span><b><span class="dr-ic" aria-hidden="true">${ic[c]}</span> ${esc(nomCatDrapeau(c))}</b><small>${esc(sousCatDrapeau(c))}</small></span><span class="prush-rec"><b>${d.best[`${c}-${temps}`] != null ? `${d.best[`${c}-${temps}`]}/5` : '—'}</b><small>${L('record', 'best')}</small></span></button>`).join('')}</div>
+      <div class="dr-temps" role="group" aria-label="${L('Ta pendule', 'Your clock')}">${TEMPS_DRAPEAU.map((t) => `<button type="button" data-dr-temps="${t}" aria-pressed="${t === temps}">${t < 60 ? `${t} s` : '1 min'}</button>`).join('')}</div>
+      <div class="actions"><button type="button" class="primary" data-dr-go>${L('C’est parti', 'Let’s go')}</button></div>
+      ${isPro() ? '' : `<p class="small gratuit-note" data-quota="drapeau">${L(`Gratuit : ${LIMITES.drapeau} séries par jour (encore ${resteQuota('drapeau')} aujourd’hui). Pro : sans limite.`, `Free: ${LIMITES.drapeau} runs a day (${resteQuota('drapeau')} left today). Pro: unlimited.`)}</p>`}
+    </section>`;
+  }
+
+  async lancerDrapeau() {
+    const cat = CATS_DRAPEAU.includes(this.prefs.drCat) ? this.prefs.drCat : 'mats';
+    const temps = TEMPS_DRAPEAU.includes(this.prefs.drTemps) ? this.prefs.drTemps : 30;
+    if (!resteQuota('drapeau', { pro: isPro() })) { this.doseFinie('drapeau'); return; }
+    const pool = await reserveDrapeau(cat);
+    if (!pool.length) { this.el.querySelector('[data-drapeau-carte] .actions')?.insertAdjacentHTML('afterend', `<p class="small">${L('Positions indisponibles pour le moment : vérifie ta connexion, puis réessaie.', 'Positions unavailable for now: check your connection, then try again.')}</p>`); return; }
+    compterQuota('drapeau', { pro: isPro() });
+    this.arreterEnCours();
+    this.view = 'drapeau';
+    window.scrollTo(0, 0);
+    this.drill = new DrapeauRunner({
+      el: this.el, engine: this.engine, cat, temps,
+      liste: serieDrapeau(pool, { temps, rates: lireDrapeau().rates }),
+      onRejouer: () => this.lancerDrapeau(),
+      onQuitter: () => { this.drill = null; this.view = null; this.renderSetup(); this.montrerZone('rush'); },
+    });
   }
 
   lancerPuzzleRush(mode) {
@@ -2121,6 +2162,7 @@ export class TrainingPage {
       finales: L(`tes ${LIMITES.finales} finales du jour`, `your ${LIMITES.finales} endgames for today`),
       reflexes: L(`tes ${LIMITES.reflexes} séries de Réflexes du jour`, `your ${LIMITES.reflexes} reflex sets for today`),
       puzzleRush: L(`tes ${LIMITES.puzzleRush} Puzzle Rush du jour`, `your ${LIMITES.puzzleRush} Puzzle Rush runs for today`),
+      drapeau: L(`tes ${LIMITES.drapeau} séries « Avant le drapeau » du jour`, `your ${LIMITES.drapeau} “Before the flag” runs for today`),
       erreurs: L(`tes ${LIMITES.erreurs} erreurs corrigées du jour`, `your ${LIMITES.erreurs} fixed mistakes for today`),
     }[type];
     openPaywall({ message: L(`Bravo, tu as fait ${quoi} ! Reviens demain : tu en auras de nouveau. Tes leçons et la partie contre l’ordinateur restent sans limite. Avec Pro, tu continues tout de suite.`, `Well done, you’ve done ${quoi}! Come back tomorrow for more. Your lessons and games against the computer stay unlimited. With Pro, you can keep going right now.`) });

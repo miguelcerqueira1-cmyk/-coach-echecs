@@ -192,6 +192,15 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   « Appli gratuite », blitzrefute.com ; PAS de « Pro 7 jours / sans carte » : se découvre dans l'appli). Sous-titres mot à
   mot ; voix off minutée dans <id>-<lang>.txt (CapCut). Règle : **moins d'1 minute** (1re : Blackburne-Shilling, 51,7 s).
   Projet vidéo mis de côté par lui ; à reprendre plus tard : version EN + autres pièges / mats / catégories.
+- **Avant le drapeau (18 déc., maquette https://claude.ai/artifact/3CytSuArCVpYNodVKuMjun)** — S'entraîner → tuile
+  « Contre la montre » (avec le Puzzle Rush) : 5 positions gagnantes, pendule 15 s / 30 s / 1 min qui ne tourne que pendant
+  mon tour, Stockfish se défend (300 ms, temps non compté), contrôle du gain par `finales-core` ; drapeau tombé → Stockfish
+  dit s'il restait un mat. Catégories : mats de base + finales de pions (`data/finales.js`), positions très gagnantes
+  (`data/drapeau.json` GÉNÉRÉ par `scripts/drapeau-positions.mjs` : Lichess CC0 Avantage décisif / Mat en 3 / Mat en 4+,
+  mat en 2 à 10 vérifié profondeur 18 ; seulement 4 « Avantage décisif » sur 500 finissent en mat court). Ratées rejouées
+  en tête de la série suivante (pas dans « Ta revanche », faite pour les problèmes à solution unique). Records par
+  catégorie + pendule (`drapeau-v1`) ; gratuit 3 séries / jour (`quota-core` `drapeau`). Bug corrigé : `lireQuota`
+  oubliait `erreurs` un nouveau jour (« Corrige tes erreurs » bloqué à tort en gratuit).
 - **Compteurs sur les ouvertures (18 déc., maquette https://claude.ai/artifact/TrpcwUVNNUv9MUdBQrpyMX)** — Apprendre :
   le menu « Ouverture » devient une rangée de cartes (mini-échiquier de la racine, barre, « 3 / 21 leçons », « 1 / 2
   pièges », pastille « Finie ») + carte Coups douteux + « + Ajouter » ; onglets Leçons / Pièges avec le même compteur.
