@@ -915,7 +915,7 @@ test('Test de départ : 5 positions, un essai chacune, bilan avec les variantes 
   await expect(page.locator('.continuer')).not.toContainText('Test de départ');
   // Points gagnés (5 par bonne réponse) : visibles dans Profil (objectif du jour, niveau).
   await page.click('[data-lien-progression]');
-  await expect(page.locator('[data-xp-niveau]')).toContainText('Niveau 1');
+  await expect(page.locator('[data-rangs] [data-rang-piece="P"]')).toContainText('Pion I');
   await expect(page.locator('[data-xp-objectif]')).toContainText(`${d.ok * 5} / 50 XP`);
 });
 

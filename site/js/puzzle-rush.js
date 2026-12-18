@@ -5,6 +5,7 @@ import { Board } from './board.js';
 import { sons } from './sons.js';
 import { verdict } from './puzzles-core.js';
 import { noter as noterSuivi } from './progres-core.js';
+import { gagner, GAINS } from './succes-core.js';
 import { MODES, ERREURS, choisir, enregistrer, lire, derniers, chrono, courbeHtml } from './puzzle-rush-core.js';
 import { langue } from './i18n.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -158,6 +159,7 @@ export class PuzzleRushRunner {
     this.alive = false;
     clearInterval(this.timer);
     // Arrêtée avant le moindre problème joué : rien n'est compté (ni partie, ni courbe).
+    if (this.score > 0) gagner(this.score * GAINS.rush); // points du rang : 2 par problème réussi
     const r = this.suite.length ? enregistrer(this.mode, this.score, { max: this.maxReussi }) : { record: false, best: lire().best[this.mode], avant: 0 };
     if (r.record) sons.fin();
     const titre = { temps: L('Temps écoulé !', 'Time’s up!'), erreurs: L(`${ERREURS} erreurs, c’est fini`, `${ERREURS} mistakes, it’s over`), vide: L('Tu as fait tous les problèmes !', 'You did every puzzle!') }[raison] || L('Partie arrêtée', 'Run stopped');

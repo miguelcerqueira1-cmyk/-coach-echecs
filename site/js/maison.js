@@ -5,6 +5,7 @@
 // Entraîne-toi seul/e (#/seul, seul.js, 2026-12-17), Parcourir les ouvertures (« Je découvre », 2e bouton, mis en avant le 2026-12-04). Animation de « Commencer » : transitions.js.
 import { langue } from './i18n.js';
 import { accueilEssaiHtml } from './essai.js';
+import { carteRangHtml } from './rangs.js';
 import { aChoisi } from './mon-repertoire.js';
 import { demanderEntrainement } from './demande-entrainement.js';
 import { svgIcone } from './icones.js';
@@ -61,7 +62,7 @@ export class MaisonPage {
     const plan = this.planHtml();
     this.el.innerHTML = `<div class="maison">
       ${this.entete()}
-      <div class="m-feuille">${accueilEssaiHtml()}${plan}${this.ajoutsHtml()}${plan ? '' : `<span class="m-sur" aria-hidden="true">${L('Que veux-tu faire ?', 'What do you want to do?')}</span>`}<nav class="m-boutons" aria-label="${L('Que veux-tu faire ?', 'What do you want to do?')}">
+      <div class="m-feuille">${accueilEssaiHtml()}${carteRangHtml()}${plan}${this.ajoutsHtml()}${plan ? '' : `<span class="m-sur" aria-hidden="true">${L('Que veux-tu faire ?', 'What do you want to do?')}</span>`}<nav class="m-boutons" aria-label="${L('Que veux-tu faire ?', 'What do you want to do?')}">
         ${aChoisi()
     // Ouvertures déjà choisies : le bouton principal devient « Ta prochaine étape » (une seule action, qui change toute seule).
     ? `<button type="button" class="m-bouton m-principal m-suite" data-m-commencer data-m-suite><span class="m-suite-txt"><span class="m-suite-sur">${L('Ta prochaine étape', 'Your next step')}</span><span class="m-suite-titre" data-m-titre>${L('Continuer', 'Continue')}</span><span class="m-suite-sous" data-m-sous></span><span class="m-suite-go" aria-hidden="true">${L('C’est parti', 'Let’s go')}</span></span><span class="m-plateau" data-m-plateau hidden></span></button>`

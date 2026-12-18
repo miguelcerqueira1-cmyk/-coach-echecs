@@ -8,6 +8,7 @@ import { Pendule, CADENCES_PENDULE, cadenceDe, nomCadence, formatPendule, bilanT
 import { niveauSF, nomSimple, NIVEAUX_SIMPLES, finDePartie, pourMoi, lire, ecrire, noterPartie, niveauConseille, pgnPartie } from './partie-stockfish-core.js';
 import { langue, pl } from './i18n.js';
 import { noter as noterSuivi } from './progres-core.js';
+import { gagner, GAINS } from './succes-core.js';
 import { expliquerCoup, bilanCoups } from './coup-partie-core.js';
 import { coupDeTheorie, theorieVoisine } from './theorie-core.js';
 import { chargerOuvertures, ouverturesPretes } from './ouverture.js';
@@ -417,6 +418,8 @@ export class StockfishGameRunner {
     let data = noterPartie(lire(), this.niv.n, issue);
     noterSuivi('part');
     if (issue === 'v') noterSuivi('gag');
+    // Points du rang : partie vraiment jouée (au moins 5 coups chacun), 20 si gagnée, 10 sinon.
+    if (this.chess.history().length - this.debut >= 10) gagner(issue === 'v' ? GAINS.partieGagnee : GAINS.partie);
     data = { ...data, dernier: { niveau: this.niv.n, camp: this.camp } };
     ecrire(data);
     const fin2 = this.onFin?.(issue);

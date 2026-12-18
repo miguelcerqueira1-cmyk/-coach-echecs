@@ -162,6 +162,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   (son choix). Fait : questionnaire, étape compte → message « Tes 20 dernières parties seront chargées toutes seules dans Mes parties »
   + chargement en arrière-plan (`precharger`, games.js) à la fin du questionnaire et 3 s après chaque ouverture de l'appli
   si un pseudo est enregistré (le questionnaire recharge la page : l'événement seul ne suffisait pas).
+- **Rangs du Pion au Roi (18 déc., maquette https://claude.ai/artifact/2EXHLk1xcgwaft7FSHPmht)** — ses choix : marches I/II/III
+  dans chaque pièce, pièces en verre, carte au-dessus des boutons de l'Accueil. `rangs-core.js` (seuils 0 → 12 000 points XP),
+  `rangs.js` : carte Accueil (→ #/progression), « Mes rangs » dans le Profil (remplace « Niveau n »), écran « Tu passes … »
+  une fois par marche (au démarrage / changement de page ; pas en test automatisé sauf `__testRangs`). Nouveaux points :
+  Puzzle Rush 2 / problème, partie contre l'ordinateur 10 (20 gagnée, ≥ 5 coups chacun), Teste ton ouverture 10 (≥ 2 étoiles).
+  Entraîne-toi seul/e et Je découvre : sans points (exploration). Suite proposée : défi de l'essai, mode Woodpecker.
 - **Avis des joueurs → 2 idées (16 déc.)** — (1) leçon : un mauvais choix est expliqué par la réponse calculée par
   Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,
   l'adversaire répond Dxg5 et gagne une pièce » / pion / qualité / dame / mat / prend l'avantage ; écart < 60 cp → « se

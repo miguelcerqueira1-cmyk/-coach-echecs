@@ -834,3 +834,34 @@ test('page d’une ouverture en 3 onglets : Leçons (Miguel, prochaine leçon), 
   await chemin.locator('[data-lecon-ouvrir]').first().click();
   await expect(page).toHaveURL(/#\/entrainement/);
 });
+
+test('Rangs du Pion au Roi : carte de l’Accueil, écran « Tu passes … » une seule fois, échelle du Profil', async ({ page }) => {
+  await page.route(/https:\/\/(lichess\.org|explorer\.lichess\.org|raw\.githubusercontent\.com)\//, (r) => r.abort());
+  await page.addInitScript(() => {
+    globalThis.__testRangs = true;
+    if (!sessionStorage.getItem('e2e-init')) {
+      localStorage.clear();
+      localStorage.setItem('coach-echecs:mon-repertoire', JSON.stringify(['londres', 'caro-kann']));
+      localStorage.setItem('coach-echecs:xp-v1', JSON.stringify({ total: 570, jours: {}, badges: {}, objectif: 50 }));
+      localStorage.setItem('coach-echecs:rang-v1', JSON.stringify({ vu: 3 })); // dernier rang vu : Cavalier I
+      sessionStorage.setItem('e2e-init', '1');
+    }
+  });
+  await page.goto('./#/maison');
+  const carte = page.locator('#page-maison [data-rang-carte]');
+  await expect(carte).toContainText('Cavalier II');
+  await expect(carte).toContainText('30 points');
+  await expect(carte.locator('img')).toHaveAttribute('src', /verre\/wN\.webp/);
+  // Montée Cavalier I → II : l'écran de fête, une seule fois.
+  await expect(page.locator('dialog.dlg-rang [data-rang-fete]')).toHaveText('Tu passes Cavalier II !');
+  await page.locator('dialog.dlg-rang [data-rang-ok]').click();
+  await expect(page.locator('dialog.dlg-rang')).toHaveCount(0);
+  await carte.click();
+  await expect(page).toHaveURL(/#\/progression/);
+  const ech = page.locator('[data-rangs]');
+  await expect(ech.locator('[data-rang-piece="N"]')).toContainText('Cavalier II · 570 points');
+  await expect(ech.locator('[data-rang-piece="P"]')).toContainText('Atteint');
+  await expect(ech.locator('[data-rang-piece="K"]')).toContainText('à 7 200 points');
+  await page.waitForTimeout(600);
+  await expect(page.locator('dialog.dlg-rang')).toHaveCount(0);
+});

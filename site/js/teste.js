@@ -16,6 +16,7 @@ import { sons, sonDuCoup } from './sons.js';
 import { langue, pl } from './i18n.js';
 import { boutonAjoutHtml, brancherAjouts } from './ajouts.js';
 import { demain } from './ajouts-core.js';
+import { gagner, GAINS } from './succes-core.js';
 
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -215,6 +216,7 @@ export class TesteRunner {
     s.attente = null;
     this.render();
     const et = etoilesTeste(s.bons, s.total);
+    if (et >= 2) gagner(GAINS.teste); // points du rang : test réussi (au moins 2 étoiles)
     sons.fin?.();
     this.dire(`${esc(raison)} ${s.total ? L(`${s.bons} ${pl(s.bons, 'coup', 'coups')} sur ${s.total} du premier coup.`, `${s.bons} of ${s.total} ${pl(s.total, 'move', 'moves')} right first time.`) : ''}`, 'content');
     const fin = this.$('[data-teste-fin]');

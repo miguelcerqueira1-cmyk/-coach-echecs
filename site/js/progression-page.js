@@ -5,7 +5,8 @@ import {
 } from './progression-core.js';
 import { charger as chargerRoutine, blocsDuJour, profilDe, jour } from './routine-core.js';
 import { loadProgress, vraiesErreurs, dashboard, chargerRevision } from './progress.js';
-import { initialiser as initXp, enregistrer as enregistrerXp, niveau, xpDuJour, BADGES, OBJECTIFS } from './succes-core.js';
+import { echelleHtml } from './rangs.js';
+import { initialiser as initXp, enregistrer as enregistrerXp, xpDuJour, BADGES, OBJECTIFS } from './succes-core.js';
 import { filtrerData, REPERTOIRES } from './mon-repertoire.js';
 import { chargerFinales } from './finales.js';
 import FINALES from '../data/finales.js';
@@ -231,16 +232,13 @@ export class ProgressionPage {
   pointsHtml() {
     const p = loadProgress();
     const xp = initXp(p);
-    const nv = niveau(xp.total);
     const duJour = xpDuJour(xp);
     const nb = Object.keys(xp.badges).length;
     const board = this.data ? dashboard(this.data, chargerRevision(), p) : null;
     const actifs = this.data ? this.data.choisis.filter((id) => this.data.entries.some((e) => e.rep === id)) : [];
-    return `<h2>${L('⭐ Mes points et badges', '⭐ My points and badges')}</h2>
+    return `${echelleHtml()}<h2>${L('⭐ Mes points et badges', '⭐ My points and badges')}</h2>
       <div class="xp-row">
-        <div class="xp-box" data-xp-niveau><strong>${L(`Niveau ${nv.n}`, `Level ${nv.n}`)}</strong> <span class="muted small">${xp.total} XP</span>
-          <div class="xp-bar"><span style="width:${nv.pct}%"></span></div>
-          <span class="tiny muted">${L(`encore ${nv.haut - xp.total} XP pour le niveau ${nv.n + 1}`, `${nv.haut - xp.total} XP to level ${nv.n + 1}`)}</span></div>
+
         <div class="xp-box" data-xp-objectif><strong>${L('🎯 Objectif du jour', '🎯 Daily goal')}</strong> <span class="small ${duJour >= xp.objectif ? 'ok-text' : 'muted'}">${duJour} / ${xp.objectif} XP${duJour >= xp.objectif ? ' ✔' : ''}</span>
           <div class="xp-bar obj"><span style="width:${Math.min(100, Math.round((100 * duJour) / xp.objectif))}%"></span></div>
           <label class="tiny muted">${L('Objectif', 'Goal')} <select data-objectif>${OBJECTIFS.map((o) => `<option value="${o}" ${o === xp.objectif ? 'selected' : ''}>${o} XP</option>`).join('')}</select></label></div>
@@ -252,7 +250,7 @@ export class ProgressionPage {
       </div>` : ''}
       <details class="badges" data-badges><summary class="small"><strong>${L(`🏅 Mes badges (${nb} / ${BADGES.length})`, `🏅 My badges (${nb} / ${BADGES.length})`)}</strong></summary>
         <div class="badges-grid">${BADGES.map(([id, ico, nom]) => `<div class="badge-item ${xp.badges[id] ? 'obtenu' : ''}" title="${esc(L(nom[0], nom[1]))}"><span class="badge-ico">${xp.badges[id] ? ico : '🔒'}</span><span class="tiny">${esc(L(nom[0], nom[1]))}</span></div>`).join('')}</div>
-        <p class="tiny muted">${L('Les points (XP) se gagnent en s’entraînant : ligne réussie 10, punition trouvée 10, leçon 20, erreur de partie corrigée 15, problème 5, finale 15.', 'Points (XP) are earned by training: line passed 10, punishment found 10, lesson 20, game mistake fixed 15, puzzle 5, endgame 15.')}</p>
+        <p class="tiny muted">${L('Les points (XP) se gagnent en s’entraînant : ligne réussie 10, punition trouvée 10, leçon 20, erreur de partie corrigée 15, problème 5, finale 15, problème du Puzzle Rush 2, partie contre l’ordinateur 10 (20 si tu gagnes), Teste ton ouverture réussi 10.', 'Points (XP) are earned by training: line passed 10, punishment found 10, lesson 20, game mistake fixed 15, puzzle 5, endgame 15, Puzzle Rush puzzle 2, game against the computer 10 (20 if you win), Test your opening passed 10.')}</p>
       </details>`;
   }
 

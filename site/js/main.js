@@ -52,6 +52,7 @@ import { LegalPage } from './legal.js';
 import { rechargerReglagesSons } from './sons.js';
 import { installerVoix } from './voix.js';
 import { GamesPage } from './games.js';
+import { surveillerRangs } from './rangs.js';
 import { SPEED_LABELS, bucketLabel } from './lichess.js';
 
 const $ = (id) => document.getElementById(id);
@@ -1924,6 +1925,9 @@ function openSanInBoard(san, color, label, { animate = false, headers = null, pg
   };
   replayTimer = setTimeout(step, 400);
 }
+
+// Rangs du Pion au Roi : écran « Tu passes … » au démarrage et à chaque changement de page.
+surveillerRangs();
 
 // Pseudos donnés au questionnaire, ou déjà enregistrés : parties chargées en arrière-plan (sans ouvrir Mes parties).
 window.addEventListener('charger-parties', (ev) => ensureGamesPage().precharger(ev.detail || {}));
