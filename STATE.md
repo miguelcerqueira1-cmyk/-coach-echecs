@@ -184,6 +184,14 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   l'étape 2 + lien « Revoir la démonstration ». « Je la connais déjà » et « Leçon détaillée » restent. Toute leçon garde
   l'onglet « Apprendre » allumé (`ongletLecon`, training.js) ; retour / « Retour à <ouverture> » (écran Bravo) →
   page de l'ouverture dans Apprendre (événement `ouvrir-ouverture`, main.js → `RepertoirePage.ouvrirOuverture`).
+- **Vidéo « histoire » V3 VALIDÉE (18 déc., à garder : c'est LE format des vidéos TikTok / Instagram)** —
+  `scripts/video-histoire.mjs` (scénarios `HISTOIRES`, contrôlés par chess.js ; rendu via `enregistrer` de videos-tiktok.mjs ;
+  flèches / cases lumineuses 3D : `fleche`, `lumiere`, `effacer` du mode pilote de `js/piege3d.js`). Déroulé : le mat
+  d'abord (« Mat en N coups. ») → « Tout commence ici » → coup tentant + « Tu le prends ? » → menace (flèches rouges) →
+  « L'erreur » → punition au ralenti → « Comment l'éviter » (bon coup en vert) → 1 image de fin 2,5 s (logo, appli,
+  « Appli gratuite », blitzrefute.com ; PAS de « Pro 7 jours / sans carte » : se découvre dans l'appli). Sous-titres mot à
+  mot ; voix off minutée dans <id>-<lang>.txt (CapCut). Règle : **moins d'1 minute** (1re : Blackburne-Shilling, 51,7 s).
+  Projet vidéo mis de côté par lui ; à reprendre plus tard : version EN + autres pièges / mats / catégories.
 - **Retours du 18 déc.** — leçon : la bulle de Miguel a une hauteur fixe (5 lignes, défile si plus long) → l'échiquier ne
   bouge plus pendant la démonstration / lecture auto. Problèmes : « Finales essentielles » retirées du menu (restent dans
   l'étape « Mats de base » du parcours et la routine) ; 6 nouveaux thèmes (base Lichess CC0, `problemes-locaux.mjs`) :
