@@ -217,6 +217,8 @@ export class RepertoirePage {
   // « ‹ Apprendre » : retour aux cartes.
   allerListe() {
     if (this.depuisListe) { this.depuisListe = false; history.back(); return; }
+    // Ouverture affichée depuis une autre page (adresse #/repertoire) : les cartes, sans changer d'adresse.
+    if (location.hash === '#/repertoire') { this.modeOuverture = false; this.render(); window.scrollTo(0, 0); return; }
     location.hash = '#/repertoire';
   }
 
@@ -437,9 +439,6 @@ export class RepertoirePage {
     const d = this.data;
     if (!this.modeOuverture) { this.renderListe(); return; }
     if (this.view !== 'trash') this.view = this.repVue();
-    // L'adresse suit l'ouverture affichée (sans nouvelle entrée d'historique).
-    const h = `#/repertoire/o/${this.view}`;
-    if (location.hash.startsWith('#/repertoire') && location.hash !== h) history.replaceState(null, '', h);
     const f = this.getFilter();
     const filt = `${f.speeds.map((s) => SPEED_LABELS[s]).join(', ') || L('toutes cadences', 'all time controls')} · ${f.ratings.map(bucketLabel).join(', ') || L('tous classements', 'all ratings')}`;
     const list = this.entries();

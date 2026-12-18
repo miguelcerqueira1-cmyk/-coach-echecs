@@ -199,7 +199,8 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   boutons Facile / Moyen / Difficile ni de pendule, « ‹ Réglages » et « Quitter » ramènent aux réglages. L'entrée de
   S'entraîner → Problèmes a disparu. Apprendre : `#/repertoire` = cartes des ouvertures (+ Mes leçons) ;
   `#/repertoire/o/<id>` = page de l'ouverture (« ‹ Apprendre », mini-échiquier, onglets, recherche, tri, plus loin) ;
-  `#/repertoire/o` seul = dernière ouverture vue. La recherche (ouverture, coup, joueur) est dans la page d'une ouverture.
+  `#/repertoire/o` seul = dernière ouverture vue ; une ouverture ouverte depuis une autre page (retour de leçon, Moteur) garde
+  l'adresse `#/repertoire` (pas de `replaceState` : course avec la navigation). La recherche (ouverture, coup, joueur) est dans la page d'une ouverture.
 - **Miguel plus vivant (18 déc., maquette https://claude.ai/artifact/YBoJPFEQP3X5GGutRbwERq)** — style « discret et
   classe » : 8 têtes dans `prof.js` (`EXPRESSIONS`) : content (sourire d’origine), bravo (sourcils arqués + petit saut),
   fier (séries 3/5/10 : yeux fermés, joues, double saut), reflechit (indice), concentre (Stockfish calcule, pendule),
