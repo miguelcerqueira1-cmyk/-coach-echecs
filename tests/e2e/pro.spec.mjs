@@ -160,8 +160,6 @@ test('formule gratuite : limites par jour (problèmes, finales, Réflexes) ; Pro
   // Compteur du jour bien visible sous le Mélange (maquette DQvWMEYcG8bV6nR2oKpZcT).
   await expect(page.locator('[data-quota="problemes"]')).toContainText('Aujourd’hui0 / 15');
   await expect(page.locator('[data-quota="problemes"]')).toContainText('Gratuit : 15 problèmes par jour. Pro : sans limite.');
-  await expect(page.locator('[data-quota="finales"]')).toContainText('3 finales par jour (encore 3 aujourd’hui)');
-  await expect(page.locator('[data-finales] .lock-badge')).toHaveCount(0);
   // Limites atteintes aujourd'hui : message « reviens demain », rien ne se lance.
   await page.evaluate(() => {
     const d = new Date();
@@ -180,10 +178,6 @@ test('formule gratuite : limites par jour (problèmes, finales, Réflexes) ; Pro
   await page.click('[data-pb-start]');
   await expect(dlg.locator('[data-pro-dose]')).toContainText('tes 15 problèmes du jour');
   await expect(dlg.locator('[data-pro-dose]')).toContainText('Reviens demain');
-  await dlg.locator('button[aria-label="Fermer la fenêtre"]').first().click();
-  await page.click('[data-pb-menu-item="finales"]');
-  await page.click('[data-finales] [data-finale-id]');
-  await expect(dlg.locator('[data-pro-dose]')).toContainText('tes 3 finales du jour');
   await dlg.locator('button[aria-label="Fermer la fenêtre"]').first().click();
   // Milieu de partie : sans limite par jour, fiches gratuites seulement ; ce que Pro ajoute est montré.
   await expect(page.locator('[data-milieu-hub] [data-milieu-pro]')).toContainText(/\d+ positions gratuites · \d+ avec Pro/);

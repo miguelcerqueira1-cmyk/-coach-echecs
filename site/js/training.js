@@ -55,8 +55,7 @@ import { LessonView } from './cours.js';
 import { LeconSimple } from './lecon-simple.js';
 import { courseOrder, courseOrderFreq, premierePhrase } from './lesson-core.js';
 import { filtrerData, REPERTOIRES, aChoisi } from './mon-repertoire.js';
-import { lireNiveaux, ecrireNiveau, NIVEAUX_PROBLEMES, nomNiveau } from './niveaux-core.js';
-import { meilleurNiveau } from './finales-core.js';
+import { lireNiveaux, ecrireNiveau, NIVEAUX_PROBLEMES } from './niveaux-core.js';
 import { ETAPES as ETAPES_PARCOURS, FINALES_PARCOURS, FINALES_BONUS, OBJECTIF as OBJECTIF_PARCOURS, etat as etatParcours, enCours as etapeEnCours, etapeDe, VISE_RESULTAT, lire as lireParcours, ecrire as ecrireParcours, noter as noterParcours } from './parcours-core.js';
 import { couleurDe } from '../data/repertoires/meta.js';
 import { defiDe } from './defi-core.js';
@@ -640,7 +639,6 @@ export class TrainingPage {
       </section></div>
       <div data-pb-vue="revanche" ${this.pbVue === 'revanche' ? '' : 'hidden'}>${rvVueHtml({ pro: isPro() })}</div>
       <div data-pb-vue="theme" ${this.pbVue === 'theme' ? '' : 'hidden'}>${this.problemesHtml()}</div>
-      <div data-pb-vue="finales" ${this.pbVue === 'finales' ? '' : 'hidden'}>${this.finalesHtml()}</div>
       <div data-pb-vue="milieu" ${this.pbVue === 'milieu' ? '' : 'hidden'}>${this.milieuHtml()}</div>
       <div data-pb-vue="ordi" ${this.pbVue === 'ordi' ? '' : 'hidden'}>${this.stockfishHtml()}</div>
       <div data-pb-vue="autres" ${this.pbVue === 'autres' ? '' : 'hidden'}><details class="card hub-other" data-other-modes open>
@@ -1475,31 +1473,6 @@ export class TrainingPage {
     });
   }
 
-  // Finales essentielles : liste (réussies ✔, sans indice ⭐) et partie contre Stockfish.
-  finalesHtml() {
-    const p = chargerFinales();
-    const ok = FINALES.filter((f) => p[f.id]?.ok).length;
-    const but = { mat: L('mater', 'checkmate'), promotion: L('aller à dame', 'promote to a queen'), nulle: L('tenir la nulle', 'hold the draw') };
-    return `<section class="card hub-card hub-finales" data-finales>
-      <h2>${L('♚ Finales essentielles', '♚ Essential endgames')}</h2>
-      <p class="small">${L(`Les finales à connaître, jouées contre Stockfish : il vérifie après chaque coup que tu gardes le bon résultat. ${ok} / ${FINALES.length} ${pl(FINALES.length, 'réussie', 'réussies')}.`, `The endgames you must know, played against Stockfish: after every move it checks that you keep the right result. ${ok} / ${FINALES.length} solved.`)}</p>
-      ${[['mats', L('Les mats de base', 'Basic mates')], ['pions', L('Finales de pions', 'Pawn endgames')], ['pieces', L('Fou, Dame et Tour', 'Bishop, queen and rook')]].map(([g, nom], gi) => {
-        const fs = FINALES.filter((f) => (f.groupe || 'pions') === g);
-        const faites = fs.filter((f) => p[f.id]?.ok).length;
-        return `<details class="finales-groupe" data-finales-groupe="${g}"${gi === 0 ? ' open' : ''}><summary><strong>${nom}</strong> <span class="muted tiny">${faites} / ${fs.length}</span></summary>
-      <ul class="finales-list">${fs.map((f) => {
-        const r = p[f.id];
-        const etat = r?.sansIndice ? '⭐' : r?.ok ? '✔' : '';
-        const lock = '';
-        const niv = meilleurNiveau(r);
-        return `<li><button type="button" class="finale-btn" data-finale-id="${f.id}"><span>${etat ? `<span class="finale-etat">${etat}</span> ` : ''}<strong>${esc(f.titre)}</strong>${niv ? ` <span class="muted tiny">${esc(nomNiveau(niv))}</span>` : ''}${lock}</span><span class="muted tiny">${L('but :', 'goal:')} ${but[f.but]}</span></button></li>`;
-      }).join('')}</ul></details>`;
-      }).join('')}
-      ${this.quotaNote('finales')}
-      <p class="muted tiny">${L('✔ réussie · ⭐ réussie sans indice', '✔ solved · ⭐ solved without a hint')}</p>
-    </section>`;
-  }
-
   // Milieu de partie : jouer le plan d'une fiche de mes ouvertures (milieu.js).
   fichesMilieu() { return fichesMilieu(this.data?.entries || []).filter((e) => canOpenFiche(e.id)); }
 
@@ -1686,8 +1659,7 @@ export class TrainingPage {
     const reste = gratuit ? resteQuota('problemes') : Infinity;
     const finJour = gratuit && reste <= 0;
     const nThemes = THEMES_PROBLEMES.filter((t) => t.id !== 'mix').length;
-    const pf = chargerFinales();
-    const okF = FINALES.filter((f) => pf[f.id]?.ok).length;
+    // 2026-12-18 : « Finales essentielles » retirées du menu (restent dans le parcours débutant et la routine).
     const dep = chargerDepart();
     const pj = lireEtatJour();
     const ligne = (id, ico, t, sous, info = '') => `<button type="button" class="pb-ligne" data-pb-menu-item="${id}"><span class="pb-ligne-ico" aria-hidden="true">${svgIcone(ico)}</span><span class="pb-ligne-txt"><strong>${t}</strong><span class="small muted">${sous}</span></span>${info ? `<span class="pb-ligne-info">${info}</span>` : ''}<span class="pb-ligne-chev" aria-hidden="true">${svgIcone('suivant')}</span></button>`;
@@ -1701,7 +1673,6 @@ export class TrainingPage {
       <nav class="pb-menu" aria-label="${L('Catégories de problèmes', 'Puzzle categories')}">
         ${ligne('revanche', 'recommencer', L('Ta revanche', 'Your revenge'), esc(rvSousTitre()), rvVu() ? '' : `<span class="chip rv-nouveau">${L('Nouveau', 'New')}</span>`)}
         ${ligne('theme', 'puzzle', L('Par thème', 'By theme'), L(`${nThemes} thèmes : fourchette, clouage, mats…`, `${nThemes} themes: fork, pin, mates…`))}
-        ${ligne('finales', 'roi', L('Finales essentielles', 'Essential endgames'), L('Mats de base, pions, tours', 'Basic mates, pawns, rooks'), `${okF}/${FINALES.length}`)}
         ${ligne('milieu', 'courbe', L('Milieu de partie', 'Middlegame'), L('Jouer le plan de tes ouvertures', 'Play the plan of your openings'))}
         ${ligne('ordi', 'ordi', L('Jouer contre l’ordinateur', 'Play against the computer'), L('Stockfish à ton niveau', 'Stockfish at your level'))}
         ${parcoursEnHaut ? '' : ligne('parcours', 'pousse', L('Parcours débutant', 'Beginner path'), L('0 → 1200, étape par étape', '0 → 1200, step by step'), `${parcours.etats.filter((e) => e.fait).length}/${parcours.etats.length}`)}

@@ -2771,3 +2771,7 @@ dialog.dlg-revanche::backdrop { background: rgba(10, 20, 15, .45); }
 .ls-demo-coup { font-family: var(--font-mono, monospace); }
 .ls-regarde .board-wrap { max-width: min(76vw, 52vh, 420px); margin-inline: auto; }
 .ls-regarde .ls-msg { font-size: .95rem; }
+/* Leçon simple (18 déc.) : bulle de Miguel à hauteur fixe (5 lignes, défile si plus long) pour que l'échiquier ne
+   monte ni ne descende quand le texte change (démonstration, lecture auto, réponses). */
+.lecon-simple .prof .ls-msg { line-height: 1.45; height: calc(1.45em * 5); overflow-y: auto; overscroll-behavior: contain; }
+.lecon-simple .prof .ls-msg .ls-retenir { margin-top: 0; }
