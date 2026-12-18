@@ -22,7 +22,7 @@ export function carteRangHtml(total = xpTotal()) {
     ? L(`Encore <b>${nombre(r.reste)} points</b> avant ${nomMarche(r.suivante, 'fr')}`, `<b>${nombre(r.reste)} points</b> to ${nomMarche(r.suivante, 'en')}`)
     : L('Rang le plus haut atteint. Bravo !', 'Highest rank reached. Well done!');
   return `<a class="rang-carte" href="#/progression" data-rang-carte aria-label="${L(`Ton rang : ${nom}. Voir tous les rangs`, `Your rank: ${nom}. See all ranks`)}">
-    <img src="${img(r.piece.id)}" alt="" width="52" height="52">
+    <img src="${img(r.piece.id)}" alt="" width="42" height="42">
     <span class="rang-txt"><span class="rang-sur">${L('Ton rang', 'Your rank')}</span><strong data-rang-nom>${nom}</strong>
       <span class="rang-barre" aria-hidden="true"><i style="width:${r.pct}%"></i></span>
       <span class="rang-suite">${suite}</span></span></a>`;
