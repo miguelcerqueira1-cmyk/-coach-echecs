@@ -2041,7 +2041,7 @@ export class TrainingPage {
         titre: L('Partie jouée !', 'Game played!'),
         texte: L('Tu as joué ton ouverture contre l’ordinateur, puis la suite seul : c’est le meilleur entraînement. Tu peux analyser tes parties dans « Mes parties ».', 'You played your opening against the computer, then carried on alone: that is the best practice. You can analyse your games in “My games”.'),
       }) } : null,
-      onDone: () => { this.drill = null; this.view = null; if (reglages) { this.ecranOrdi(); return; } if (this.retourAccueil()) return; this.renderSetup(); },
+      onDone: () => { this.drill = null; this.view = null; if (reglages && !this.versJournee) { this.ecranOrdi(); return; } this.versJournee = false; if (this.retourAccueil()) return; this.renderSetup(); },
       onReglages: () => { this.drill = null; this.view = null; this.ecranOrdi(); },
       onAnalyse: this.openSan ? (san, color, label) => this.openSan(san, color, label) : null,
       onFin: (issue) => this.partieFinie(issue),
@@ -2064,6 +2064,7 @@ export class TrainingPage {
       setTimeout(() => {
         if (this.drill !== runner || !runner?.alive) return;
         toast(L(`${msg} Ta routine du jour est faite ✔`, `${msg} Your daily routine is done ✔`));
+        this.versJournee = true; // routine finie : l'écran « Bravo ! Envie de plus ? », pas les réglages
         runner.finir();
         window.scrollTo(0, 0);
       }, 2500);

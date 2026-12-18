@@ -560,7 +560,8 @@ test('version anglaise : bouton EN, interface traduite, notation anglaise, retou
   await expect(page.locator('#page-repertoire')).toContainText('Queen’s Gambit');
   await page.goto('./#/entrainement');
   await expect(page.locator('#page-entrainement')).toContainText('Puzzle of the day');
-  await expect(page.locator('#page-entrainement')).toContainText('Play against the computer');
+  await page.goto('./#/maison');
+  await expect(page.locator('#page-maison')).toContainText('Play against the computer');
   // Le choix de langue n'est pas une « donnée » de visiteur : il est exporté avec le reste, pas un secret.
   await page.click('#btn-settings');
   await expect(page.locator('#set-langue')).toHaveValue('en');

@@ -308,7 +308,8 @@ test('Leçon simple : on joue la ligne tout de suite (3 choix, l’appli joue l�
   await expect(fin.locator('[data-bravo-encore]')).toContainText('1 réussite sans faute sur 3');
   await expect(fin.locator('[data-bravo-cours]')).toContainText('Retour à « Gambit Dame »');
   await fin.locator('[data-bravo-cours]').click(); // retour à la page de l'ouverture, dans Apprendre
-  await expect(page).toHaveURL(/#\/repertoire/);
+  await expect(page).toHaveURL(/#\/repertoire\/o\/gd$/);
+  await page.click('[data-rep-liste-retour]');
   await page.click('[data-mes-lecons]');
   await page.click('[data-course="gd"]');
   await expect(page.locator('.course-item', { hasText: 'Variante orthodoxe' })).toContainText('Leçon suivie');
