@@ -243,3 +243,17 @@ export function etatFiche(entry, color, states, p, bilan = null, now = Date.now(
 export function chargerRevision(storage = globalThis.localStorage) {
   try { return JSON.parse(storage.getItem('coach-echecs:revision-v1') || '{}') || {}; } catch { return {}; }
 }
+
+// Compteurs d'une ouverture (cartes d'Apprendre, maquette https://claude.ai/artifact/TrpcwUVNNUv9MUdBQrpyMX) :
+// leçons faites / toutes ses leçons (Pro comprises) ; pièges (punitions + pièges à éviter) vus = ceux d'une
+// fiche dont la leçon est faite ou dont la punition a été réussie dans les Réflexes.
+export function compteOuverture(entries, rep, p) {
+  const fiches = entries.filter((e) => e.rep === rep);
+  const cours = p?.cours || {};
+  const drills = p?.drills || {};
+  const nP = (e) => (e.punition ? 1 : 0) + (e.piege ? 1 : 0);
+  const lecons = fiches.filter((e) => cours[e.id]).length;
+  const pieges = fiches.filter((e) => cours[e.id] || drills[e.id]?.ok > 0).reduce((n, e) => n + nP(e), 0);
+  const piegesTotal = fiches.reduce((n, e) => n + nP(e), 0);
+  return { lecons, leconsTotal: fiches.length, pieges, piegesTotal, fini: fiches.length > 0 && lecons === fiches.length };
+}

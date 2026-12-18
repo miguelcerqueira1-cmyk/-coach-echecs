@@ -16,7 +16,7 @@ import { datalistHtml, playersSectionHtml, bindPlayers } from './joueurs-ui.js';
 import { loadElite, lookupElite, eliteSummary, absentText, splitText, eliteHeaders, recentInfo, ago, NOCAMP_TEXT, CAMP_LABEL } from './elite.js';
 import { loadSettings } from './storage.js';
 import { canOpenFiche, openPaywall } from './pro.js';
-import { loadProgress, bilanFiches, etatFiche, chargerRevision } from './progress.js';
+import { loadProgress, bilanFiches, etatFiche, chargerRevision, compteOuverture } from './progress.js';
 import { demanderEntrainement } from './demande-entrainement.js';
 import { boutonLichess } from './lien-lichess.js';
 import { filtrerData, REPERTOIRES, aChoisi } from './mon-repertoire.js';
@@ -340,6 +340,43 @@ export class RepertoirePage {
       </section>`;
   }
 
+  // Cartes « Mes ouvertures » (18 déc., maquette https://claude.ai/artifact/TrpcwUVNNUv9MUdBQrpyMX) : mini-échiquier
+  // de la position de départ, barre et compteurs (leçons faites / toutes, pièges vus / tous) ; remplacent le menu.
+  cartesHtml(d, count) {
+    const p = loadProgress();
+    const fenDe = (id) => {
+      this._fens ??= new Map();
+      if (!this._fens.has(id)) {
+        const c = new Chess();
+        try { for (const m of REPERTOIRES[id].racine || []) c.move(m); } catch { /* racine illisible : position atteinte */ }
+        this._fens.set(id, c.fen());
+      }
+      return this._fens.get(id);
+    };
+    const carte = (id) => {
+      const r = REPERTOIRES[id];
+      const noir = couleurDe(id) === 'b';
+      const k = compteOuverture(d.entries, id, p);
+      const titre = `${esc(r.titre)}${/\((Noirs|Blancs|Black|White)\)\s*$/.test(r.titre) ? '' : ` <span class="rep-carte-camp">(${camp(couleurDe(id))})</span>`}`;
+      const pct = k.leconsTotal ? Math.round(100 * k.lecons / k.leconsTotal) : 0;
+      const corps = k.leconsTotal
+        ? `<span class="rep-carte-barre" aria-hidden="true"><b style="width:${pct}%"></b></span>
+          <span class="rep-carte-n" data-carte-lecons><strong>${k.lecons}</strong> / ${k.leconsTotal} ${L('leçons', 'lessons')}</span>
+          ${k.piegesTotal ? `<span class="rep-carte-n" data-carte-pieges><strong>${k.pieges}</strong> / ${k.piegesTotal} ${L('pièges', 'traps')}</span>` : ''}`
+        : `<span class="badge soon-badge">${L('bientôt', 'soon')}</span>`;
+      return `<button type="button" class="rep-carte" data-view="${id}" aria-pressed="${this.view === id}">
+        ${k.fini ? `<span class="rep-carte-finie">${L('Finie', 'Done')}</span>` : ''}
+        <span class="board mini-ech" aria-hidden="true"><span class="board-grid">${plateauHtml(fenDe(id), { noir, coords: false })}</span></span>
+        <span class="rep-carte-nom">${titre}</span>${corps}</button>`;
+    };
+    return `<div class="rep-cartes-tete"><h2>${L('Mes ouvertures', 'My openings')}</h2></div>
+      <div class="rep-cartes" data-rep-cartes aria-label="${L('Ouverture', 'Opening')}">
+        ${d.choisis.map(carte).join('')}
+        <button type="button" class="rep-carte rep-carte-mini" data-view="trash" aria-pressed="${this.view === 'trash'}"><span class="rep-carte-nom">${L('🗑 Coups douteux à punir', '🗑 Dubious moves to punish')}</span><span class="rep-carte-n"><strong>${count((e) => e.punition || e.piege || e.badge === 'loufoque')}</strong> ${L('en Blitz', 'in Blitz')}</span></button>
+        <a class="rep-carte rep-carte-mini rep-carte-ajout" href="#/ouvertures">${L('+ Ajouter une ouverture', '+ Add an opening')}</a>
+      </div>`;
+  }
+
   render() {
     this._etats = null;
     const d = this.data;
@@ -349,7 +386,6 @@ export class RepertoirePage {
     const list = this.entries();
     const count = (pred) => d.entries.filter(pred).length;
     const chip = (attr, val, cur, label, n) => `<button type="button" class="chip" ${attr}="${val}" aria-pressed="${cur === val}">${label}${n != null ? ` <span class="chip-n">${n}</span>` : ''}</button>`;
-    const titreVue = (id) => `${couleurDe(id) === 'w' ? '♙' : '♟'} ${REPERTOIRES[id].titre}${/\((Noirs|Blancs|Black|White)\)\s*$/.test(REPERTOIRES[id].titre) ? '' : ` (${camp(couleurDe(id))})`}`;
     // Sur téléphone : l'ouverture dans un menu, et « ⚙ Filtrer et trier » replié (ouvert d'office sur grand écran).
     const plusOuvert = this.plusOuvert ?? false;
     const actifs = [this.badge && { theorie: L('Classique', 'Main line'), piege: L('Piège Blitz', 'Blitz trap'), loufoque: L('Coup loufoque', 'Odd move') }[this.badge], this.sort && L('trié', 'sorted')].filter(Boolean);
@@ -358,18 +394,7 @@ export class RepertoirePage {
       <div class="rep-head">
         <div class="rep-titre"><h1>${L('Apprendre', 'Learn')}</h1><p>${L('Tes ouvertures, variante par variante. Choisis une ligne.', 'Your openings, line by line. Pick a line.')}</p></div>
         ${aChoisi() ? this.mesLeconsHtml(d) : ''}
-        <label class="rep-view-select">${L('Ouverture', 'Opening')}
-          <select data-view-select>${d.choisis.map((id) => `<option value="${id}" ${this.view === id ? 'selected' : ''}>${esc(titreVue(id))} · ${count((e) => e.rep === id)} ${L('variantes', 'lines')}</option>`).join('')}
-            <option value="trash" ${this.view === 'trash' ? 'selected' : ''}>${L('🗑 Coups douteux à punir', '🗑 Dubious moves to punish')}</option></select>
-        </label>
-        <div class="chips rep-ouvertures" aria-label="${L('Ouverture', 'Opening')}">
-          ${d.choisis.map((id) => {
-            const n = count((e) => e.rep === id);
-            return chip('data-view', id, this.view, `${couleurDe(id) === 'w' ? '♙' : '♟'} ${esc(REPERTOIRES[id].titre)}${/\((Noirs|Blancs|Black|White)\)\s*$/.test(REPERTOIRES[id].titre) ? '' : ` <span class="muted small">(${camp(couleurDe(id))})</span>`}${n ? '' : ` <span class="badge soon-badge">${L('bientôt', 'soon')}</span>`}`, n || null);
-          }).join('')}
-          ${chip('data-view', 'trash', this.view, L('🗑 Coups douteux <span class="chip-aide">· à punir en Blitz</span>', '🗑 Dubious moves <span class="chip-aide">· to punish in Blitz</span>'), count((e) => e.punition || e.piege || e.badge === 'loufoque'))}
-          <a class="rep-changer" href="#/ouvertures">${L('+ Changer mes ouvertures', '+ Change my openings')}</a>
-        </div>
+        ${this.cartesHtml(d, count)}
         <div class="rep-filters">
           <input type="search" data-q list="rep-joueurs" placeholder="${L('Chercher une ouverture, un coup ou un joueur', 'Search an opening, a move or a player')}" value="${esc(this.query)}">
           <datalist id="rep-joueurs">${datalistHtml(this.joueurs, this.query)}</datalist>
@@ -440,9 +465,9 @@ export class RepertoirePage {
     // une recherche, un filtre ou un tri montrent directement les variantes.
     const o = this.ongletActif();
     const fiches = this.data.entries.filter((e) => e.rep === this.view);
-    const nPieges = fiches.filter((e) => canOpenFiche(e.id)).reduce((n, e) => n + (e.punition ? 1 : 0) + (e.piege ? 1 : 0), 0);
+    const k = compteOuverture(this.data.entries, this.view, loadProgress());
     const tab = (id, label, n) => `<button type="button" role="tab" class="rep-onglet" data-onglet="${id}" aria-selected="${o === id}">${label}${n ? ` <span>${n}</span>` : ''}</button>`;
-    return `<div class="rep-onglets" role="tablist" data-rep-onglets>${tab('lecons', L('Leçons', 'Lessons'))}${tab('pieges', L('Pièges', 'Traps'), nPieges)}${tab('variantes', L('Variantes', 'Lines'), fiches.length)}</div>
+    return `<div class="rep-onglets" role="tablist" data-rep-onglets>${tab('lecons', L('Leçons', 'Lessons'), `${k.lecons}/${k.leconsTotal}`)}${tab('pieges', L('Pièges', 'Traps'), k.piegesTotal ? `${k.pieges}/${k.piegesTotal}` : '')}${tab('variantes', L('Variantes', 'Lines'), fiches.length)}</div>
       ${o === 'lecons' ? this.leconsHtml() : o === 'pieges' ? this.piegesHtml(fiches) : this.tableHtml(list)}`;
   }
 
@@ -1185,7 +1210,6 @@ export class RepertoirePage {
     this.el.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { this.retourTrash = false; this.view = b.dataset.view; this.render(); }));
     this.el.querySelectorAll('[data-ma-lecon]').forEach((b) => b.addEventListener('click', () => demanderEntrainement({ type: 'fiche', id: b.dataset.maLecon })));
     this.el.querySelector('[data-mes-lecons]')?.addEventListener('click', () => demanderEntrainement({ type: 'zone', zone: 'apprendre' }));
-    this.el.querySelector('[data-view-select]')?.addEventListener('change', (ev) => { this.retourTrash = false; this.view = ev.target.value; this.render(); });
     this.el.querySelector('[data-rep-plus]')?.addEventListener('toggle', (ev) => { this.plusOuvert = ev.target.open; });
     this.el.querySelectorAll('[data-badge-chip]').forEach((b) => b.addEventListener('click', () => { this.badge = b.dataset.badgeChip; this.render(); }));
     this.el.querySelector('[data-sort]')?.addEventListener('change', (ev) => { this.sort = ev.target.value; this.render(); });

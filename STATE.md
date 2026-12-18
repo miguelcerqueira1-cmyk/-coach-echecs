@@ -192,6 +192,11 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   « Appli gratuite », blitzrefute.com ; PAS de « Pro 7 jours / sans carte » : se découvre dans l'appli). Sous-titres mot à
   mot ; voix off minutée dans <id>-<lang>.txt (CapCut). Règle : **moins d'1 minute** (1re : Blackburne-Shilling, 51,7 s).
   Projet vidéo mis de côté par lui ; à reprendre plus tard : version EN + autres pièges / mats / catégories.
+- **Compteurs sur les ouvertures (18 déc., maquette https://claude.ai/artifact/TrpcwUVNNUv9MUdBQrpyMX)** — Apprendre :
+  le menu « Ouverture » devient une rangée de cartes (mini-échiquier de la racine, barre, « 3 / 21 leçons », « 1 / 2
+  pièges », pastille « Finie ») + carte Coups douteux + « + Ajouter » ; onglets Leçons / Pièges avec le même compteur.
+  `compteOuverture` (progress.js) : leçons Pro comprises dans le total ; piège vu = leçon faite ou punition réussie
+  (Réflexes). Pas d'étiquette Elo (aucune source fiable).
 - **Corrige tes erreurs (18 déc., maquette https://claude.ai/artifact/8fgRmoXkvPJSDXoPHeAWiC)** — S'entraîner → Problèmes,
   1re ligne : les moments de MES parties analysées (Mes parties, cache `analyses-v1`) deviennent des exercices
   (`erreurs-core.js` pur, `erreurs.js` vue + runner ; clé `erreurs-v1`) : erreurs / gaffes, cadeaux manqués (adversaire

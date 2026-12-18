@@ -281,8 +281,7 @@ test('recherche d’un joueur au clavier sur téléphone @mobile : la saisie res
   // Liste lisible sur téléphone : aucune carte ne dépasse de l'écran.
   expect(await page.evaluate(() => [...document.querySelectorAll('#rep-players li.pg')].every((li) => li.getBoundingClientRect().right <= innerWidth + 1))).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  // La page répond : on peut encore changer d'ouverture (menu sur téléphone).
-  await page.locator('[data-view-select]').selectOption('ck');
-  await expect(page.locator('[data-view-select]')).toHaveValue('ck');
+  // La page répond : on peut encore changer d'ouverture (cartes « Mes ouvertures »).
+  await page.locator('[data-view=ck]').click();
   await expect(page.locator('[data-view=ck]')).toHaveAttribute('aria-pressed', 'true');
 });

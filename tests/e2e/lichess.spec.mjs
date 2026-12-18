@@ -367,16 +367,18 @@ test('Répertoire sur téléphone @mobile : cartes lisibles, pas de défilement 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   await expect(page.locator('.rep-table thead')).toBeHidden();
-  // Compact : l'ouverture dans un menu (pas de rangée de boutons), filtres et tri repliés,
-  // première fiche visible sur le premier écran.
-  await expect(page.locator('#page-repertoire [data-view-select]')).toBeVisible();
-  await expect(page.locator('#page-repertoire .rep-ouvertures')).toBeHidden();
+  // Compact : les ouvertures en cartes avec compteurs (rangée qui défile sur le côté), filtres et tri repliés.
+  const carte = page.locator('#page-repertoire [data-rep-cartes] [data-view="gd"]');
+  await expect(carte).toBeVisible();
+  await expect(carte.locator('[data-carte-lecons]')).toContainText(/^0 \/ \d+ leçons$/);
+  await expect(carte.locator('.mini-ech .piece').first()).toBeAttached();
   await expect(page.locator('#page-repertoire [data-rep-plus]')).not.toHaveAttribute('open', '');
   await expect(page.locator('#page-repertoire [data-sort]')).toBeHidden();
   // Les 3 onglets (Leçons · Pièges · Variantes) commencent sur le premier écran.
   const onglets = (await page.locator('#page-repertoire [data-rep-onglets]').boundingBox());
   expect(onglets.y).toBeLessThan(page.viewportSize().height);
-  await page.locator('#page-repertoire [data-view-select]').selectOption('ck');
+  await page.locator('#page-repertoire [data-rep-cartes] [data-view="ck"]').click();
+  await expect(page.locator('#page-repertoire [data-view="ck"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#page-repertoire .rep-table tbody tr[data-id^="ck-"]').first()).toBeVisible();
   await page.locator('#page-repertoire [data-rep-plus] > summary').click();
   await expect(page.locator('#page-repertoire [data-sort]')).toBeVisible();
