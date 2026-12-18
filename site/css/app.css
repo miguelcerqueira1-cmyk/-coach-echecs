@@ -2358,6 +2358,18 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 .prof .train-status.err { color: var(--error) !important; }
 @media (min-width: 900px) { .prof-tete { width: 76px; } }
 @media (prefers-reduced-motion: no-preference) { .prof-svg { animation: prof-entre .25s ease-out; } }
+/* Miguel plus vivant (18 déc.) : clignement des yeux, petit saut (bravo), double saut (fier), tête baissée (déçu). */
+.prof-yeux { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .prof-svg:not([data-prof-expr="fier"]):not([data-prof-expr="clin"]) .prof-yeux { animation: prof-cligne 5.2s infinite; }
+  .prof-tete.prof-saut { animation: prof-saut .45s ease-out; }
+  .prof-tete.prof-saut2 { animation: prof-saut2 .8s ease-out; }
+  .prof-tete.prof-hoche { animation: prof-hoche .9s ease-out forwards; transform-origin: 50% 90%; }
+}
+@keyframes prof-cligne { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+@keyframes prof-saut { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-6px); } }
+@keyframes prof-saut2 { 0%, 50%, 100% { transform: translateY(0); } 22% { transform: translateY(-7px); } 72% { transform: translateY(-4px); } }
+@keyframes prof-hoche { 0% { transform: none; } 40% { transform: translateY(2px) rotate(-4deg); } 100% { transform: translateY(1px) rotate(-2deg); } }
 @keyframes prof-entre { from { transform: translateY(3px); opacity: .6; } to { transform: none; opacity: 1; } }
 
 /* « Choisis pour moi » (choix des ouvertures, 15 déc.) : gros bouton d'action en haut des écrans Blancs / Noirs. */
