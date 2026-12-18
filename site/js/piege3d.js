@@ -390,6 +390,27 @@ export async function rejouer3D({ san, marked = -1, debut = 0, camp = 'w', titre
       base: () => cam.base, ralenti: (f) => { vitesse = f; }, jeu: () => jeu,
       vise: (k) => jeu.moves({ verbose: true }).find((m) => m.san === san[k])?.to,
       placer: (v) => { Object.assign(cam, { theta: v.theta, phi: v.phi, dist: v.dist }); if (v.c) cam.cible.copy(v.c); reveiller(); },
+      // Flèche posée sur le plateau (vidéos) : couleur = code des flèches de l'appli ; apparaît en glissant.
+      fleche: (de, vers, couleur = '#2D6A4F', ms = 350) => {
+        const a = pos(de), b = pos(vers), d = a.distanceTo(b), lg = Math.max(0.1, d - 0.55);
+        const forme = new T.Shape();
+        const w = 0.13, tw = 0.36, tl = 0.5, corps = lg - tl;
+        forme.moveTo(-w, 0); forme.lineTo(-w, corps); forme.lineTo(-tw, corps); forme.lineTo(0, lg); forme.lineTo(tw, corps); forme.lineTo(w, corps); forme.lineTo(w, 0); forme.closePath();
+        const m = new T.Mesh(new T.ShapeGeometry(forme), new T.MeshBasicMaterial({ color: lin(couleur), transparent: true, opacity: 0, depthWrite: false }));
+        m.rotation.x = -Math.PI / 2; m.rotation.z = Math.atan2(b.x - a.x, -(b.z - a.z)) * -1;
+        const dir = b.clone().sub(a).normalize();
+        m.position.set(a.x + dir.x * 0.3, 0.035, a.z + dir.z * 0.3); m.renderOrder = 5; m.userData.fleche = true; scene.add(m);
+        m.scale.y = 0.01;
+        return animer(ms, (t) => { const e = ease(t); m.material.opacity = 0.86 * e; m.scale.y = 0.01 + 0.99 * e; });
+      },
+      // Case lumineuse (anneau carré) : la case clé d'un coup.
+      lumiere: (sq, couleur = '#9BE0B4') => {
+        const p = pos(sq);
+        const m = new T.Mesh(new T.PlaneGeometry(0.96, 0.96), new T.MeshBasicMaterial({ color: lin(couleur), transparent: true, opacity: 0, depthWrite: false }));
+        m.rotation.x = -Math.PI / 2; m.position.set(p.x, 0.02, p.z); m.renderOrder = 4; m.userData.fleche = true; scene.add(m);
+        return animer(300, (t) => { m.material.opacity = 0.55 * t; });
+      },
+      effacer: () => { scene.children.filter((o) => o.userData.fleche).forEach((o) => scene.remove(o)); reveiller(); },
     });
     return true;
   }

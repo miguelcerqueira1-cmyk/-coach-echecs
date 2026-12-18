@@ -286,7 +286,7 @@ window.__pret = true;
 </script></body></html>`;
 
 // Capture de l'écran de leçon de l'appli (téléphone), montrée à la fin de chaque vidéo.
-async function ecranAppli(navigateur, lang) {
+export async function ecranAppli(navigateur, lang) {
   const ctx = await navigateur.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
   const p = await ctx.newPage();
   await p.route(/https:\/\/lichess\.org\//, (r) => r.abort());
@@ -312,13 +312,21 @@ async function ecranAppli(navigateur, lang) {
 
 async function rendre(navigateur, v, fiche, lang, sortie, appli) {
   const D = preparer(v, fiche, lang);
+  const fichier = path.join(sortie, `${v.id}-${lang}.mp4`);
+  const lignes = await enregistrer(navigateur, { html: page(lang), D, lang, appli, fichier, id: v.id });
+  ecrireVoix(path.join(sortie, `${v.id}-${lang}.txt`), lignes, v.legende[lang === 'en' ? 1 : 0], lang);
+}
+
+// Filme une page de vidéo (window.film(D) → window.__fini) image par image, horloge simulée, en MP4.
+// Retourne les lignes de voix off ({ t, txt }) notées par la page (window.__voix).
+export async function enregistrer(navigateur, { html, D, lang, appli, fichier, id, maxS = 60 }) {
   const ctx = await navigateur.newContext({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   const p = await ctx.newPage();
   const cdp = await ctx.newCDPSession(p); // capture directe (page.screenshot attend une image que l'horloge simulée bloque)
   await p.clock.install({ time: new Date('2026-12-16T12:00:00Z') });
   await p.clock.pauseAt(new Date('2026-12-16T12:00:01Z')); // horloge arrêtée : elle n'avance que de 1/30 s par image
   await p.addInitScript((l) => { localStorage.setItem('coach-echecs:langue', l); }, lang);
-  await p.route(`${BASE}video-tiktok.html`, (r) => r.fulfill({ contentType: 'text/html', body: page(lang) }));
+  await p.route(`${BASE}video-tiktok.html`, (r) => r.fulfill({ contentType: 'text/html', body: html }));
   await p.route(`${BASE}video-appli-${lang}.png`, (r) => r.fulfill({ contentType: 'image/png', body: appli }));
   await p.goto(`${BASE}video-tiktok.html`);
   for (let k = 0; k < 200 && !(await p.evaluate(() => window.__pret === true)); k++) { await p.clock.runFor(50); await p.waitForTimeout(20); }
@@ -326,24 +334,28 @@ async function rendre(navigateur, v, fiche, lang, sortie, appli) {
   // Chargement de three.js et des pièces, puis film.
   for (let k = 0; k < 300 && !(await p.evaluate(() => !!document.querySelector('.p3d canvas'))); k++) { await p.clock.runFor(50); await p.waitForTimeout(20); }
   for (let k = 0; k < 300 && !(await p.evaluate(() => window.__go === true || !!window.__erreur)); k++) await p.clock.runFor(50);
-  const fichier = path.join(sortie, `${v.id}-${lang}.mp4`);
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', fichier], { stdio: ['pipe', 'inherit', 'inherit'] });
   let images = 0;
   for (;;) {
     const [fini, err] = await p.evaluate(() => [window.__fini === true, window.__erreur || '']);
-    if (err) throw new Error(`${v.id} : ${err}`);
+    if (err) throw new Error(`${id} : ${err}`);
     if (fini) break;
     const img = Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 92 })).data, 'base64');
     if (!ff.stdin.write(img)) await new Promise((r) => ff.stdin.once('drain', r));
     images++;
     await p.clock.runFor(1000 / FPS);
-    if (images > FPS * 60) throw new Error(`${v.id} : film trop long`);
+    if (images > FPS * maxS) throw new Error(`${id} : film trop long`);
   }
   ff.stdin.end();
   await new Promise((r, j) => ff.on('close', (c) => (c ? j(new Error(`ffmpeg ${c}`)) : r())));
   const lignes = await p.evaluate(() => window.__voix);
   await ctx.close();
+  console.log(`${fichier} : ${(images / FPS).toFixed(1)} s`);
+  return lignes;
+}
+
+export function ecrireVoix(fichier, lignes, legende, lang) {
   const en = lang === 'en';
   const txt = [
     en ? `Voice-over (paste each line into CapCut / TikTok text-to-speech, at the time shown)` : `Voix off (colle chaque ligne dans la synthèse vocale de CapCut / TikTok, au moment indiqué)`,
@@ -351,10 +363,9 @@ async function rendre(navigateur, v, fiche, lang, sortie, appli) {
     ...lignes.map((l) => `${l.t.toFixed(1).padStart(5)} s  ${l.txt}`),
     '',
     en ? 'Suggested caption:' : 'Légende proposée :',
-    `${v.legende[en ? 1 : 0]} #chess #chesstok #${en ? 'chesstips' : 'echecs'} #blitzrefute`,
+    `${legende} #chess #chesstok #${en ? 'chesstips' : 'echecs'} #blitzrefute`,
   ].join('\n');
-  writeFileSync(path.join(sortie, `${v.id}-${lang}.txt`), txt + '\n');
-  console.log(`${fichier} : ${(images / FPS).toFixed(1)} s`);
+  writeFileSync(fichier, txt + '\n');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
