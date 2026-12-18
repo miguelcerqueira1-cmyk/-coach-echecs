@@ -1925,6 +1925,16 @@ function openSanInBoard(san, color, label, { animate = false, headers = null, pg
   replayTimer = setTimeout(step, 400);
 }
 
+// Pseudos donnés au questionnaire : parties chargées en arrière-plan (sans ouvrir Mes parties).
+window.addEventListener('charger-parties', (ev) => {
+  const gp = ensureGamesPage();
+  const d = ev.detail || {};
+  gp.prefs = { ...gp.prefs, ...(d.lichess ? { lichess: d.lichess } : {}), ...(d.chesscom ? { chesscom: d.chesscom } : {}) };
+  if (gp.games.length) return;
+  gp.autoDone = true;
+  gp.importAll().catch(() => { /* erreur affichée dans Mes parties */ });
+});
+
 function ensureGamesPage() {
   gamesPage ??= new GamesPage({
     el: $('page-parties'), engine, client: lichess, getToken: () => store.getLichessToken(),

@@ -72,6 +72,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await expect(ch.locator('[data-choix-err]')).toContainText('Tape ton pseudo Lichess');
   await ch.locator('[data-cpt-pseudo="lichess"]').fill('Testeur');
   await expect(ch.locator('[data-cpt-statut="lichess"]')).toHaveText('✓ Compte trouvé : 1342 en blitz');
+  await expect(ch.locator('[data-cpt-info]')).toContainText('Mes parties');
   await ch.locator('[data-cpt="chesscom"]').click();
   await ch.locator('[data-cpt-pseudo="chesscom"]').fill('pseudo_inconnu');
   await expect(ch.locator('[data-cpt-statut="chesscom"]')).toContainText('Compte introuvable');
@@ -105,6 +106,8 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await ch.locator('[data-choix-next]').click();
   // Les deux pseudos sont rangés dans Mes parties.
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:mes-parties') || '{}')).catch(() => ({}))).toMatchObject({ lichess: 'Testeur', chesscom: 'pseudo_inconnu' });
+  // Parties chargées en arrière-plan dès la fin du questionnaire (sans ouvrir Mes parties).
+  await expect.poll(() => page.evaluate(() => window.__coach?.games?.prefs?.lichess || '')).toBe('Testeur');
   // La 1re leçon s'ouvre tout de suite ; temps, besoins et lieu de jeu seront demandés plus tard.
   await expect(page).toHaveURL(/#\/entrainement$/);
   await expect(page.locator('#page-entrainement [data-lecon-simple]')).toContainText('Système de Londres');

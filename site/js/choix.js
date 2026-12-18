@@ -167,7 +167,7 @@ export class ChoixPage {
       return `<h2 data-choix-q>${L('Tu joues en ligne ?', 'Do you play online?')}</h2>
         <p class="small muted">${L('Donne ton pseudo : l’appli retrouve tes parties et te montre où tu perds des points. Tu peux en mettre deux.', 'Give your username: the app finds your games and shows you where you lose points. You can add both.')}</p>
         <div class="choix-grid choix-grid-besoins">${site('lichess', 'Lichess', L('J’ai un compte Lichess', 'I have a Lichess account'))}${site('chesscom', 'Chess.com', L('J’ai un compte Chess.com', 'I have a Chess.com account'))}<button type="button" class="choix-card choix-besoin" data-cpt="aucun" aria-pressed="${!!c.aucun}"><strong>${L('Je n’ai pas de compte', 'I don’t have an account')}</strong><span class="small muted">${L('Ou je ne sais pas : tu pourras l’ajouter plus tard', 'Or I don’t know: you can add it later')}</span><span class="choix-check" aria-hidden="true">${c.aucun ? '✔' : ''}</span></button></div>
-        ${c.lichess != null || c.chesscom != null ? `<p class="small muted">${L('Ton pseudo reste sur ton téléphone. Tu peux le changer dans Mes parties.', 'Your username stays on your phone. You can change it in My games.')}</p>` : ''}`;
+        ${c.lichess != null || c.chesscom != null ? `<p class="small choix-pseudo-info" data-cpt-info>${L('Tes 20 dernières parties seront chargées toutes seules dans l’onglet « Mes parties », prêtes à être analysées. Ton pseudo reste sur ton téléphone.', 'Your last 20 games will be loaded automatically in the “My games” tab, ready to be analysed. Your username stays on your phone.')}</p>` : ''}`;
     }
     if (id === 'besoins') {
       return `<h2 data-choix-q>${L('Tu perds surtout à cause de…', 'You mostly lose because of…')}</h2>
@@ -489,6 +489,8 @@ export class ChoixPage {
             const pr = JSON.parse(localStorage.getItem(k) || '{}') || {};
             localStorage.setItem(k, JSON.stringify({ ...pr, ...(cpt.lichess ? { lichess: cpt.lichess } : {}), ...(cpt.chesscom ? { chesscom: cpt.chesscom } : {}) }));
           } catch { /* stockage bloqué : à retaper dans Mes parties */ }
+          // Chargement tout de suite, en arrière-plan : Mes parties est déjà rempli quand on l'ouvre.
+          window.dispatchEvent(new CustomEvent('charger-parties', { detail: { lichess: cpt.lichess || '', chesscom: cpt.chesscom || '' } }));
         }
         if (premierChoix) { activerBulles(); commencerPremiersPas(); } // nouvel utilisateur : une bulle à la 1re visite de chaque page, puis « Tes premiers pas »
       } catch (e) {

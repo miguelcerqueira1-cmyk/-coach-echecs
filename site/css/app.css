@@ -2497,6 +2497,7 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 .choix-pseudo input { font: 600 16px var(--font-mono, monospace); padding: 10px 12px; border-radius: 10px; }
 .choix-pseudo-statut { margin: 6px 0 0; min-height: 1.2em; color: var(--muted); }
 .choix-pseudo-statut.ok { color: var(--accent); font-weight: 600; }
+.choix-pseudo-info { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--text); }
 /* Nouvelle leçon : 1. Apprendre puis 2. Jouer (maquette BFmiP77yQ6UEkTcVqH8iYV) */
 .ls-accueil { display: grid; gap: 10px; margin-top: 4px; }
 .ls-etapes { display: flex; gap: 8px; margin: 4px 0; }
