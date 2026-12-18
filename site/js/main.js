@@ -104,6 +104,7 @@ const optimal = new OptimalPanel({
   },
 });
 let repertoirePage = null;
+let ouvertureDemandee = null; // retour d'une leçon : ouverture à afficher dans Apprendre
 let defiPage = null;
 let ficheDemandee = null; // fiche à ouvrir dans le Répertoire (lien « Voir la fiche » du Moteur)
 let legalPage = null;
@@ -238,7 +239,10 @@ async function init() {
           openGame: (san, color, label, headers) => openSanInBoard(san, color, label, { headers }),
           youtube: new YouTubeClient({ getKey: () => store.getYoutubeKey() }),
         });
-        repertoirePage.show().then(() => { if (ficheDemandee) { repertoirePage.ouvrirFiche(ficheDemandee); ficheDemandee = null; } });
+        repertoirePage.show().then(() => {
+          if (ficheDemandee) { repertoirePage.ouvrirFiche(ficheDemandee); ficheDemandee = null; }
+          if (ouvertureDemandee) { repertoirePage.ouvrirOuverture(ouvertureDemandee); ouvertureDemandee = null; }
+        });
       }
       if (page === 'entrainement') ensureTrainingPage().show();
       if (page === 'decouvrir') { decouvrirPage ??= new DecouvrirPage({ el: $('page-decouvrir') }); decouvrirPage.show(); }
@@ -563,6 +567,12 @@ function renderAll() {
   renderAdvice();
   renderCoach();
   renderButtons();
+}
+
+// Retour d'une leçon : la page de son ouverture dans Apprendre.
+function ouvrirOuvertureRepertoire(rep) {
+  ouvertureDemandee = rep;
+  if (location.hash.startsWith('#/repertoire') && repertoirePage) { repertoirePage.ouvrirOuverture(rep); ouvertureDemandee = null; } else location.hash = '#/repertoire';
 }
 
 // Lien « Voir la fiche » (Moteur, bilan) : Répertoire, fiche dépliée.
@@ -1500,6 +1510,7 @@ function bindUi() {
   chargerOuvertures().then(() => renderOpening());
   loadElite().then((r) => { eliteTheorie = r?.status === 'ok' ? r.data : null; }).catch(() => {});
   window.addEventListener('ouvrir-fiche', (ev) => ouvrirFicheRepertoire(ev.detail));
+  window.addEventListener('ouvrir-ouverture', (ev) => ouvrirOuvertureRepertoire(ev.detail));
   // « Ajouté par toi » (Accueil) : un trou du répertoire s'ouvre sur l'échiquier d'analyse.
   window.addEventListener('ouvrir-ligne', (ev) => { const d = ev.detail || {}; if (d.san?.length) openSanInBoard(d.san, d.color, d.label); });
   // Problème du jour (S'entraîner) : la position et sa solution s'ouvrent sur l'échiquier d'analyse (Stockfish).

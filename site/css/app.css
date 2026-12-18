@@ -2752,3 +2752,21 @@ dialog.dlg-revanche::backdrop { background: rgba(10, 20, 15, .45); }
 .rv-tours li.rv-objectif .rv-tour-t { font-weight: 400; color: var(--muted); font-size: .8rem; }
 .rv-serie [data-rv-go] { width: 100%; margin-top: 6px; }
 .rv-compte { font-weight: 700; }
+
+/* Leçon nouvelle : étape 1 « Regarde » (lecon-simple.js, maquette 7wVP74Kf3ixEc9Z32nf9Rw). */
+.ls-etapes2 { display: flex; gap: 6px; margin-bottom: 10px; }
+.ls-etapes2 span { flex: 1; text-align: center; font-size: .8rem; font-weight: 600; border-radius: 99px; padding: 5px; background: var(--sauge, #E3EADF); color: var(--muted); }
+.ls-etapes2 .on { background: var(--accent); color: var(--accent-contrast, #fff); }
+.ls-etapes2 .fait { color: var(--accent); }
+.ls-revoir { margin: 0 0 8px; text-align: right; }
+.ls-choix:has(.ls-demo) { display: block; }
+.ls-demo { display: grid; gap: 8px; }
+.ls-demo .ls-go { margin-top: 2px; }
+.ls-ctrl { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; align-items: center; }
+.ls-rond { height: 46px; min-height: 46px; padding: 0; border: 0; border-radius: 14px; background: var(--sauge, #E3EADF); color: var(--accent); font-size: 1.5rem; font-weight: 700; }
+.ls-rond:disabled { opacity: .4; }
+.ls-auto { width: 100%; }
+.ls-demo-aide, .ls-demo-passer { text-align: center; margin: 0; }
+.ls-demo-coup { font-family: var(--font-mono, monospace); }
+.ls-regarde .board-wrap { max-width: min(76vw, 52vh, 420px); margin-inline: auto; }
+.ls-regarde .ls-msg { font-size: .95rem; }

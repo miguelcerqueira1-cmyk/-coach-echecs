@@ -107,6 +107,13 @@ function loadRevision() {
   return r;
 }
 // Petit message passager en bas de l'écran (badge gagné, objectif atteint).
+// Leçon ouverte (quelle que soit son origine) : l'onglet du bas reste sur « Apprendre » (2026-12-18).
+function ongletLecon(actif) {
+  if (!location.hash.startsWith('#/entrainement')) return;
+  document.querySelector('.tabs [data-page="repertoire"]')?.setAttribute('aria-current', actif ? 'page' : 'false');
+  document.querySelector('.tabs [data-page="entrainement"]')?.setAttribute('aria-current', actif ? 'false' : 'page');
+}
+
 function toast(texte) {
   const t = document.createElement('div');
   t.className = 'toast';
@@ -212,6 +219,7 @@ export class TrainingPage {
 
   // Arrête proprement l'exercice ou la leçon en cours (minuteries comprises).
   arreterEnCours() {
+    ongletLecon(false);
     const c = this.drill?.cur;
     if (c) { clearInterval(c.moveTimer); clearInterval(c.timer); }
     if (this.drill) this.drill.alive = false;
@@ -433,13 +441,14 @@ export class TrainingPage {
       </button>
       ${questionHtml()}
       ${extra}
-      <p class="small bravo-liens">${entry ? `<button type="button" class="link-btn" data-bravo-refaire>${L('↺ Refaire la leçon', '↺ Redo the lesson')}</button> · <button type="button" class="link-btn" data-bravo-cours>${L('Toutes les leçons', 'All lessons')}</button> · ` : ''}<a href="#/maison">${L('Revenir à l’Accueil', 'Back to Home')}</a>${suite.gratuit && !isPro() ? ` · <button type="button" class="link-btn" data-bravo-pro>${L('Toutes les leçons avec Pro', 'Every lesson with Pro')}</button>` : ''}</p>
+      <p class="small bravo-liens">${entry ? `<button type="button" class="link-btn" data-bravo-refaire>${L('↺ Refaire la leçon', '↺ Redo the lesson')}</button> · <button type="button" class="link-btn" data-bravo-cours>${esc(L(`Retour à « ${this.data.repertoires[entry.rep]?.titre || ''} »`, `Back to “${this.data.repertoires[entry.rep]?.titre || ''}”`))}</button> · ` : ''}<a href="#/maison">${L('Revenir à l’Accueil', 'Back to Home')}</a>${suite.gratuit && !isPro() ? ` · <button type="button" class="link-btn" data-bravo-pro>${L('Toutes les leçons avec Pro', 'Every lesson with Pro')}</button>` : ''}</p>
     </section>`;
+    ongletLecon(!!entry);
     const q = (sel) => this.el.querySelector(sel);
     q('[data-bravo-suite]').addEventListener('click', () => { this.arreterEnCours(); suite.run(); });
     brancherQuestion(this.el);
     q('[data-bravo-refaire]')?.addEventListener('click', () => this.openLesson(entry.id));
-    q('[data-bravo-cours]')?.addEventListener('click', () => this.renderCourse(entry.rep));
+    q('[data-bravo-cours]')?.addEventListener('click', () => this.retourOuverture(entry.rep));
     q('[data-bravo-pro]')?.addEventListener('click', () => openPaywall());
   }
 
@@ -493,6 +502,7 @@ export class TrainingPage {
   bientot() { return this.data.choisis.filter((id) => !this.data.entries.some((e) => e.rep === id)); }
 
   renderSetup() {
+    ongletLecon(false);
     this.lesson = null;
     const actifs = this.actifs();
     if (!actifs.length) { this.renderEmpty(); return; }
@@ -886,14 +896,25 @@ export class TrainingPage {
     this.courseRep = entry.rep;
     window.scrollTo(0, 0);
     const rang = courseOrder(this.data.entries, entry.rep).findIndex((e) => e.id === id);
+    ongletLecon(true);
     this.lesson = new LeconSimple({
       el: this.el, data: this.data, entry, numero: rang >= 0 ? rang + 1 : null,
-      onClose: () => { this.lesson = null; this.renderSetup(); },
+      ouverture: this.data.repertoires[entry.rep]?.titre || '',
+      onClose: () => this.retourOuverture(entry.rep),
       onDetail: (fid) => this.openLessonDetail(fid),
       direct,
       engine: this.engine,
       onFini: ({ bons, total }) => this.finLecon(entry, { bons, total }),
     });
+  }
+
+  // Fin ou fermeture d'une leçon : retour à la page de son ouverture, dans Apprendre.
+  retourOuverture(rep) {
+    if (this.lesson) this.lesson.alive = false;
+    this.lesson = null;
+    this.view = null;
+    this.renderSetup();
+    window.dispatchEvent(new CustomEvent('ouvrir-ouverture', { detail: rep }));
   }
 
   openLessonDetail(id, { cmpGameId = null, drill = null, onDrillFini = null } = {}) {
@@ -904,10 +925,11 @@ export class TrainingPage {
     this.view = 'cours';
     this.courseRep = entry.rep;
     window.scrollTo(0, 0);
+    ongletLecon(true);
     this.lesson = new LessonView({
       el: this.el, data: this.data, entry, complet: false, cmpGameId, // la leçon enseigne la ligne de la fiche
       mesParties: ((this.progress || loadProgress()).parties || []).filter((x) => x.ficheId === entry.id && x.san?.length).sort((a, b) => String(b.date).localeCompare(String(a.date))),
-      onClose: () => { this.lesson = null; this.renderSetup(); },
+      onClose: () => this.retourOuverture(entry.rep),
       onRejouer: (fid) => this.openLesson(fid, { direct: true }),
       onDrillFini,
     });

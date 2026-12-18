@@ -201,6 +201,14 @@ export class RepertoirePage {
     this.render();
   }
 
+  // Retour d'une leçon : la page de son ouverture (onglet choisi gardé), en haut.
+  ouvrirOuverture(rep) {
+    if (!this.data?.repertoires?.[rep]) return;
+    this.view = rep; this.badge = ''; this.query = ''; this.sort = '';
+    this.render();
+    window.scrollTo(0, 0);
+  }
+
   // Ouvre une fiche depuis une autre page (ligne « ouverture reconnue » du Moteur) : son répertoire,
   // sans filtre, fiche dépliée et mise en évidence.
   ouvrirFiche(id) {

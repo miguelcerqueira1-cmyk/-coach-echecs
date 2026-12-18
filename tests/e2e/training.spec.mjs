@@ -256,9 +256,9 @@ test('Leçon simple : on joue la ligne tout de suite (3 choix, l’appli joue l�
   await expect(page.locator('.course-item.next')).toContainText('Variante orthodoxe');
   await page.click('[data-lesson="gd-orthodoxe"]');
   const ls = page.locator('[data-lecon-simple="gd-orthodoxe"]');
-  // Nouvelle leçon (maquette BFmiP77yQ6UEkTcVqH8iYV) : d'abord 1. Apprendre / 2. Jouer, puis on choisit de jouer.
-  await expect(ls.locator('[data-ls-etapes]')).toContainText('1. Apprendre');
-  await expect(ls.locator('[data-ls-apprendre]')).toContainText('Apprendre la leçon');
+  // Nouvelle leçon (maquette 7wVP74Kf3ixEc9Z32nf9Rw) : d'abord 1 · Regarde (démonstration), « Je la connais déjà » saute.
+  await expect(ls.locator('[data-ls-etapes2]')).toContainText('1 · Regarde');
+  await expect(ls.locator('[data-ls-apprendre]')).toContainText('Leçon détaillée');
   await ls.locator('[data-ls-jouer]').click();
   await expect(ls).toContainText('Leçon 1');
   await expect(ls).toContainText('Ta mission');
@@ -306,7 +306,11 @@ test('Leçon simple : on joue la ligne tout de suite (3 choix, l’appli joue l�
   for (let i = 0; i < ligne.length; i += 2) await ours(page, ligne[i]);
   await expect(fin).toContainText('Sans faute !', { timeout: 15000 });
   await expect(fin.locator('[data-bravo-encore]')).toContainText('1 réussite sans faute sur 3');
-  await fin.locator('[data-bravo-cours]').click();
+  await expect(fin.locator('[data-bravo-cours]')).toContainText('Retour à « Gambit Dame »');
+  await fin.locator('[data-bravo-cours]').click(); // retour à la page de l'ouverture, dans Apprendre
+  await expect(page).toHaveURL(/#\/repertoire/);
+  await page.click('[data-mes-lecons]');
+  await page.click('[data-course="gd"]');
   await expect(page.locator('.course-item', { hasText: 'Variante orthodoxe' })).toContainText('Leçon suivie');
   await expect(page.locator('[data-etoiles-lecon="gd-orthodoxe"]')).toHaveAttribute('aria-label', '3 étoiles sur 3');
 });
@@ -396,7 +400,7 @@ test('Ligne complète (suite Stockfish jusqu’au 15e coup) et rythme Blitz : tr
     return e.uci.concat(e.suite.uci);
   });
   expect(full.length).toBe(30);
-  await page.click('[data-back]').catch(() => {});
+  await expect(page).toHaveURL(/#\/repertoire/); // fermer la leçon ramène à l'ouverture, dans Apprendre
   await page.goto('./#/entrainement');
   await cliquerDash(page, '[data-dash-line="gd-orthodoxe"]');
   await expect(page.locator('#page-entrainement [data-timer]')).toBeVisible();
@@ -1326,4 +1330,49 @@ test('Ta revanche : bulle la 1re fois (puis « ? »), tour chronométré, raté 
   expect(d.vu).toBe(true);
   const xp1 = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:xp-v1') || '{}').total || 0);
   expect(xp1 - xp0).toBeGreaterThanOrEqual(30);
+});
+
+test('Leçon nouvelle : 1 · Regarde (flèche, ‹ ›, lecture auto, coup joué soi-même), puis 2 · À toi ; onglet Apprendre et retour à l’ouverture', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/repertoire');
+  await page.click('[data-mes-lecons]');
+  await page.click('[data-course="gd"]');
+  await page.click('[data-lesson="gd-orthodoxe"]');
+  const ls = page.locator('[data-lecon-simple="gd-orthodoxe"]');
+  await expect(ls.locator('[data-ls-etapes2] .on')).toContainText('1 · Regarde');
+  // L'onglet du bas reste sur « Apprendre ».
+  await expect(page.locator('.tabs [data-page="repertoire"]')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.tabs [data-page="entrainement"]')).toHaveAttribute('aria-current', 'false');
+  // Coup 1 : flèche verte d2-d4 et sa phrase.
+  await expect(ls.locator('[data-msg]')).toContainText('1. d4');
+  await expect(ls.locator('[data-compte]')).toContainText('Coup 1 /');
+  await expect(ls.locator('[data-ls-prec]')).toBeDisabled();
+  await ls.locator('[data-ls-suiv]').click();
+  await expect(ls.locator('[data-compte]')).toContainText('Coup 2 /');
+  await ls.locator('[data-ls-prec]').click();
+  await expect(ls.locator('[data-compte]')).toContainText('Coup 1 /');
+  // Coup joué soi-même : un autre coup → Miguel montre celui de la ligne ; le bon → la ligne avance, réponse comprise.
+  await page.click('#page-entrainement [data-sq="e2"]');
+  await page.click('#page-entrainement [data-sq="e4"]');
+  await expect(ls.locator('[data-msg]')).toContainText('Pas dans cette ligne');
+  await expect(ls.locator('[data-compte]')).toContainText('Coup 1 /');
+  await page.click('#page-entrainement [data-sq="d2"]');
+  await page.click('#page-entrainement [data-sq="d4"]');
+  await expect(ls.locator('[data-compte]')).toContainText('Coup 3 /', { timeout: 5000 });
+  // Lecture auto : avance toute seule, Pause l'arrête.
+  await ls.locator('[data-ls-auto]').click();
+  await expect(ls.locator('[data-ls-auto]')).toContainText('Pause');
+  await expect(ls.locator('[data-compte]')).toContainText('Coup 4 /');
+  await ls.locator('[data-ls-auto]').click();
+  await expect(ls.locator('[data-ls-auto]')).toContainText('Lecture auto');
+  // Fin de la démonstration (dernier coup) → « À toi de la jouer » → étape 2.
+  for (let i = 0; i < 40 && await ls.locator('[data-ls-suiv]').count() && await ls.locator('[data-ls-suiv]').isEnabled(); i++) await ls.locator('[data-ls-suiv]').click();
+  await expect(ls.locator('[data-msg]')).toContainText('Tu as vu toute la ligne');
+  await ls.locator('[data-ls-atoi]').click();
+  await expect(ls.locator('[data-ls-etapes2] .on')).toContainText('2 · À toi');
+  await expect(ls).toContainText('Ta mission');
+  // Retour : la page de l'ouverture dans Apprendre.
+  await ls.locator('[data-close]').click();
+  await expect(page).toHaveURL(/#\/repertoire/);
+  await expect(page.locator('#page-repertoire')).toContainText('Gambit');
 });

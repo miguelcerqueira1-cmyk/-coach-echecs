@@ -8,7 +8,7 @@ import { texteSimple } from './lexique.js';
 import { chargerPourquoi, pourquoi } from './pourquoi.js';
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
-import { lessonSteps, choixDevinette } from './lesson-core.js';
+import { lessonSteps, choixDevinette, premierePhrase } from './lesson-core.js';
 import { sons } from './sons.js';
 import { langue } from './i18n.js';
 import { profHtml, profExpression } from './prof.js';
@@ -20,6 +20,7 @@ import { loadProgress } from './progress.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PAUSE = 900; // ms avant la réponse de l'adversaire
+export const AUTO = 3000; // démonstration : un coup toutes les 3 s en lecture auto (le temps de lire Miguel)
 
 // Les 2 étapes d'une nouvelle leçon : 1. Apprendre (leçon expliquée) puis 2. Jouer. Aussi à la fin de la leçon expliquée.
 export function etapesHtml(apprisFait) {
@@ -28,7 +29,9 @@ export function etapesHtml(apprisFait) {
 
 export class LeconSimple {
   // numero : rang de la leçon dans l'ouverture (affiché « Leçon 2 »), ou null.
-  constructor({ el, data, entry, numero = null, onFini, onClose, onDetail = null, pause = PAUSE, direct = false, engine = null }) {
+  constructor({ el, data, entry, numero = null, onFini, onClose, onDetail = null, pause = PAUSE, direct = false, engine = null, ouverture = '', auto = AUTO }) {
+    this.ouverture = ouverture; // nom de l'ouverture (bouton retour)
+    this.auto = auto;
     this.el = el;
     this.e = entry;
     this.color = data.repertoires[entry.rep].couleur;
@@ -51,7 +54,10 @@ export class LeconSimple {
       // (leçon expliquée), puis jouer ; « Je la connais déjà » lance le jeu. direct = on revient de la leçon expliquée.
       let faite = false;
       try { faite = !!loadProgress().cours?.[entry.id]; } catch { /* progression illisible */ }
-      if (!direct && this.onDetail && !faite) this.accueil();
+      // 2026-12-18 (maquette validée https://claude.ai/artifact/7wVP74Kf3ixEc9Z32nf9Rw) : la 1re fois, étape 1
+      // « Regarde » (la ligne montrée coup par coup), puis étape 2 « À toi ».
+      this.nouvelle = !faite && !direct;
+      if (this.nouvelle) this.regarder();
       else this.demarrer();
     });
   }
@@ -64,13 +70,15 @@ export class LeconSimple {
     this.el.innerHTML = `<div class="lecon-simple" data-lecon-simple="${esc(this.e.id)}">
       <div class="ls-bande">
         <div class="ls-haut">
-          <button type="button" class="ls-retour" data-close aria-label="${L('Retour', 'Back')}">←</button>
+          <button type="button" class="ls-retour" data-close aria-label="${esc(this.ouverture ? L(`Retour à ${this.ouverture}`, `Back to ${this.ouverture}`) : L('Retour', 'Back'))}">←</button>
           <strong class="ls-titre">${esc(this.e.nom)}</strong>
           <span class="ls-compte" data-compte></span>
         </div>
         <div class="ls-barre" aria-hidden="true"><span data-barre></span></div>
       </div>
       <div class="ls-feuille">
+        <div class="ls-etapes2" data-ls-etapes2 hidden></div>
+        <p class="small ls-revoir" data-ls-revoir-p hidden><button type="button" class="link-btn" data-ls-revoir>${L('Revoir la démonstration', 'Watch the demonstration again')}</button></p>
         ${profHtml('<p class="ls-msg" data-msg role="status" aria-live="polite"></p>')}
         <div class="board-wrap" data-board></div>
         <p class="ls-question" data-question hidden>${L('À toi : quel coup ?', 'Your turn: which move?')}</p>
@@ -83,7 +91,8 @@ export class LeconSimple {
     // Ouverte depuis une liste (en bas de page) : l'écran remonte tout de suite sur la leçon.
     window.scrollTo(0, 0);
     requestAnimationFrame(() => { if (this.alive) this.el.querySelector('.lecon-simple')?.scrollIntoView({ block: 'start' }); });
-    this.board = new Board(this.$('[data-board]'), { piecesUrl: './pieces/', onMove: (mv) => this.repondre(`${mv.from}${mv.to}${mv.promotion || ''}`, true) });
+    this.board = new Board(this.$('[data-board]'), { piecesUrl: './pieces/', onMove: (mv) => (this.demo ? this.demoCoup(mv) : this.repondre(`${mv.from}${mv.to}${mv.promotion || ''}`, true)) });
+    this.$('[data-ls-revoir]').addEventListener('click', () => this.regarder());
     this.board.setOrientation(this.color);
     this.$('[data-close]').addEventListener('click', () => this.fermer(() => this.onClose?.()));
     const det = this.$('[data-detail]');
@@ -93,29 +102,134 @@ export class LeconSimple {
 
   fermer(fn) {
     this.alive = false;
+    this.stopAuto();
     fn?.();
   }
 
-  accueil() {
-    this.board.setPosition(new Chess(), {});
-    this.board.setArrows([]);
+  // ---------- Étape 1 « Regarde » : la ligne montrée coup par coup ----------
+  etapes(k) {
+    const e = this.$('[data-ls-etapes2]');
+    e.hidden = !this.nouvelle;
+    e.innerHTML = `<span class="${k === 1 ? 'on' : 'fait'}">${L('1 · Regarde', '1 · Watch')}</span><span class="${k === 2 ? 'on' : ''}">${L('2 · À toi', '2 · Your turn')}</span>`;
+  }
+
+  regarder() {
+    this.stopAuto();
+    this.demo = { ply: 0 };
+    this.$('.lecon-simple').classList.add('ls-regarde'); // échiquier un peu plus petit : les boutons restent visibles
+    this.attente = null;
+    this.fini = false;
+    this.etapes(1);
+    this.$('[data-ls-revoir-p]').hidden = true;
+    this.$('[data-question]').hidden = true;
+    this.$('[data-bulles]').innerHTML = '';
+    this.$('[data-ls-detail]').hidden = true;
+    this.$('[data-choix]').innerHTML = `<div class="ls-demo" data-ls-demo>
+        <div class="ls-ctrl"><button type="button" class="ls-rond" data-ls-prec aria-label="${L('Coup précédent', 'Previous move')}">‹</button>
+        <button type="button" class="primary ls-auto" data-ls-auto>${L('▶ Lecture auto', '▶ Autoplay')}</button>
+        <button type="button" class="ls-rond" data-ls-suiv aria-label="${L('Coup suivant', 'Next move')}">›</button></div>
+        <p class="small muted ls-demo-aide">${L('Ou joue toi-même la flèche verte sur l’échiquier.', 'Or play the green arrow yourself on the board.')}</p>
+        <p class="small ls-demo-passer"><button type="button" class="link-btn" data-ls-jouer>${L('Je la connais déjà : je joue', 'I already know it: let me play')}</button>${this.onDetail ? ` · <button type="button" class="link-btn" data-ls-apprendre>${L('Leçon détaillée', 'Detailed lesson')}</button>` : ''}</p>
+      </div>`;
+    this.$('[data-ls-prec]').addEventListener('click', () => { this.stopAuto(); this.demoAller(this.demo.ply - 1); });
+    this.$('[data-ls-suiv]').addEventListener('click', () => { this.stopAuto(); this.demoAller(this.demo.ply + 1); });
+    this.$('[data-ls-auto]').addEventListener('click', () => (this.timerAuto ? this.stopAuto() : this.lancerAuto()));
+    this.$('[data-ls-jouer]').addEventListener('click', () => this.aToi());
+    this.$('[data-ls-apprendre]')?.addEventListener('click', () => this.fermer(() => this.onDetail(this.e.id)));
+    this.demoAller(0);
+  }
+
+  // Position après n coups de la ligne, flèche verte sur le suivant, phrase de Miguel sur ce coup.
+  demoAller(n) {
+    if (!this.demo) return;
+    n = Math.max(0, Math.min(this.steps.length, n));
+    this.demo.ply = n;
+    const c = new Chess();
+    let last = null;
+    for (let i = 0; i < n; i++) last = c.move(this.steps[i].san);
+    this.chess = c;
+    const s = this.steps[n];
+    this.board.setPosition(c, { lastMove: last, interactive: Boolean(s) });
+    this.board.setArrows(s ? [{ from: s.uci.slice(0, 2), to: s.uci.slice(2, 4), kind: 'best' }] : []);
+    this.$('[data-barre]').style.width = `${(n / this.steps.length) * 100}%`;
+    this.$('[data-compte]').textContent = L(`Coup ${Math.min(n + 1, this.steps.length)} / ${this.steps.length}`, `Move ${Math.min(n + 1, this.steps.length)} / ${this.steps.length}`);
+    this.$('[data-ls-prec]').disabled = n === 0;
+    this.$('[data-ls-suiv]').disabled = n >= this.steps.length;
     const msg = this.$('[data-msg]');
     msg.className = 'ls-msg';
-    msg.textContent = L('Nouvelle ouverture pour toi ! D’abord je te la montre, ensuite tu la joues.', 'A new opening for you! First I show it to you, then you play it.');
     profExpression(this.el, 'content');
-    this.$('[data-ls-detail]').hidden = true;
-    this.$('[data-compte]').textContent = '';
-    this.$('.lecon-simple').classList.add('ls-intro'); // échiquier plus petit : les 2 boutons tiennent sur l'écran
-    this.$('[data-choix]').innerHTML = `<div class="ls-accueil" data-ls-accueil>
-        ${etapesHtml(false)}
-        <button type="button" class="primary ls-go" data-ls-apprendre>${L('Apprendre la leçon', 'Learn the lesson')}<small>${L('environ 3 minutes', 'about 3 minutes')}</small></button>
-        <button type="button" class="ls-second" data-ls-jouer>${L('Je la connais déjà : je joue', 'I already know it: let me play')}</button>
-      </div>`;
-    this.$('[data-ls-apprendre]').addEventListener('click', () => this.fermer(() => this.onDetail(this.e.id)));
-    this.$('[data-ls-jouer]').addEventListener('click', () => { this.$('[data-choix]').innerHTML = ''; this.$('[data-ls-detail]').hidden = false; this.$('.lecon-simple').classList.remove('ls-intro'); this.demarrer(); });
+    if (s) {
+      const t = this.texte(s);
+      msg.innerHTML = `<b class="ls-demo-coup">${esc(s.label)}</b> ${t ? esc(texteSimple(t)) : ''}${s.nom ? ` <span class="ls-nom">${L('On entre dans : ', 'Entering: ')}<strong>${esc(s.nom[langue() === 'en' ? 'en' : 'fr'] || s.nom.fr)}</strong></span>` : ''}`;
+    } else this.demoFin();
+  }
+
+  demoFin() {
+    this.stopAuto();
+    const plan = premierePhrase(this.e.plan || '');
+    const msg = this.$('[data-msg]');
+    msg.innerHTML = `<strong>${L('Tu as vu toute la ligne !', 'You have seen the whole line!')}</strong>${plan ? ` ${L('À retenir :', 'Remember:')} ${esc(texteSimple(plan))}` : ''}`;
+    this.$('[data-ls-demo]').innerHTML = `<button type="button" class="primary ls-go" data-ls-atoi>${L('À toi de la jouer', 'Your turn to play it')}</button>
+      <button type="button" class="ls-second" data-ls-revoir-ligne>${L('Revoir la ligne', 'Watch the line again')}</button>`;
+    this.$('[data-ls-atoi]').addEventListener('click', () => this.aToi());
+    this.$('[data-ls-revoir-ligne]').addEventListener('click', () => this.regarder());
+  }
+
+  lancerAuto() {
+    if (!this.demo) return;
+    if (this.demo.ply >= this.steps.length) this.demoAller(0);
+    const b = this.$('[data-ls-auto]');
+    if (b) b.textContent = L('❚❚ Pause', '❚❚ Pause');
+    this.timerAuto = setInterval(() => {
+      if (!this.alive || !this.demo) { this.stopAuto(); return; }
+      this.demoAller(this.demo.ply + 1);
+    }, this.auto);
+    this.demoAller(this.demo.ply + 1);
+  }
+
+  stopAuto() {
+    clearInterval(this.timerAuto);
+    this.timerAuto = null;
+    const b = this.el.querySelector('[data-ls-auto]');
+    if (b) b.textContent = L('▶ Lecture auto', '▶ Autoplay');
+  }
+
+  // Coup joué sur l'échiquier pendant la démonstration : le bon → la ligne avance (avec la réponse) ;
+  // un autre → Miguel montre celui de la ligne, rien n'est compté.
+  demoCoup(mv) {
+    const s = this.steps[this.demo.ply];
+    if (!s) return;
+    this.stopAuto();
+    const uci = `${mv.from}${mv.to}${mv.promotion || ''}`;
+    if (uci === s.uci || (uci.slice(0, 4) === s.uci.slice(0, 4) && !s.uci[4])) {
+      sons.reussite?.();
+      const n = this.demo.ply + 1;
+      this.demoAller(n);
+      const r = this.steps[n];
+      if (r && !r.ours && s.ours) this.later(() => { if (this.demo?.ply === n) this.demoAller(n + 1); }, this.pause);
+      return;
+    }
+    this.board.flashError(mv.to, L('Pas dans cette ligne', 'Not in this line'));
+    this.demoAller(this.demo.ply);
+    const t = this.texte(s);
+    const msg = this.$('[data-msg]');
+    msg.innerHTML = `${L('Pas dans cette ligne : ici, on joue', 'Not in this line: here, the move is')} <b>${esc(this.sanL(s.san))}</b>.${t ? ` ${esc(texteSimple(t))}` : ''} ${L('Joue la flèche verte.', 'Play the green arrow.')}`;
+    profExpression(this.el, 'reflechit');
+  }
+
+  aToi() {
+    this.stopAuto();
+    this.demo = null;
+    this.$('[data-choix]').innerHTML = '';
+    this.demarrer();
   }
 
   demarrer() {
+    this.stopAuto();
+    this.demo = null;
+    this.$('.lecon-simple').classList.remove('ls-regarde');
+    this.etapes(2);
+    this.$('[data-ls-revoir-p]').hidden = this.nouvelle;
     this.chess = new Chess();
     this.ply = 0;
     this.bons = 0;

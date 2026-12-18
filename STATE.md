@@ -176,6 +176,14 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   du temps du tour 1 → +30 points de rang, nouvelle série. Fin de tour : temps gagné, barres des tours, « Revoir les ratés »
   (PuzzleRunner `liste`, sans chrono). Ne compte ni dans le classement problèmes ni dans la limite du jour.
   `revanche-core.js` (logique), `revanche.js` (écrans), clé `revanche-v1`.
+- **Leçon nouvelle : d'abord regarder, puis jouer (18 déc., maquette https://claude.ai/artifact/7wVP74Kf3ixEc9Z32nf9Rw)** —
+  1re fois qu'on ouvre une variante (pas dans `progression.cours`) : étape 1 « Regarde » dans `lecon-simple.js` (flèche verte
+  sur le prochain coup + phrase « Pourquoi » de Miguel, ‹ ›, « Lecture auto » un coup / 3 s avec Pause, coup joué soi-même :
+  bon → la ligne avance, autre → Miguel montre celui de la ligne, rien de compté ; fin : à retenir = 1re phrase du plan,
+  « À toi de la jouer » / « Revoir la ligne »), puis étape 2 « À toi » (leçon à 3 choix, inchangée). Ensuite : directement
+  l'étape 2 + lien « Revoir la démonstration ». « Je la connais déjà » et « Leçon détaillée » restent. Toute leçon garde
+  l'onglet « Apprendre » allumé (`ongletLecon`, training.js) ; retour / « Retour à <ouverture> » (écran Bravo) →
+  page de l'ouverture dans Apprendre (événement `ouvrir-ouverture`, main.js → `RepertoirePage.ouvrirOuverture`).
 - **Avis des joueurs → 2 idées (16 déc.)** — (1) leçon : un mauvais choix est expliqué par la réponse calculée par
   Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,
   l'adversaire répond Dxg5 et gagne une pièce » / pion / qualité / dame / mat / prend l'avantage ; écart < 60 cp → « se
