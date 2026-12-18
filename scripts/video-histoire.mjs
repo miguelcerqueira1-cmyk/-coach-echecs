@@ -56,11 +56,11 @@ export const HISTOIRES = [
   },
 ];
 
+// Fin courte (18 déc., son choix) : une seule image, juste « Appli gratuite » + l'adresse ; l'essai Pro se découvre dans l'appli.
 const FIN = {
   titre: ['Les pièges de tes ouvertures, coup par coup', 'The traps in your openings, move by move'],
-  points: [['L’appli est gratuite', 'Pro offert 7 jours', 'Sans carte bancaire'], ['The app is free', 'Pro free for 7 days', 'No card needed']],
-  voix: ['Apprends-les sur BlitzRefute. L’appli est gratuite, et le Pro est offert sept jours, sans carte bancaire.',
-    'Learn them on BlitzRefute. The app is free, and Pro is free for seven days, no card needed.'],
+  points: [['Appli gratuite'], ['Free app']],
+  voix: ['BlitzRefute. Appli gratuite.', 'BlitzRefute. Free app.'],
 };
 
 // Prépare les données d'une vidéo pour une langue, en vérifiant tout avec chess.js.
@@ -160,7 +160,7 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:radial-
 #tel{margin-top:46px;width:380px;height:820px;border-radius:60px;background:#0B1510;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 #tel img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:48px;display:block}
 #points{margin-top:-120px;display:grid;gap:18px;position:relative}
-#points div{display:flex;align-items:center;gap:22px;background:#F5F1E8;color:#1B4332;font-family:VFraunces,serif;font-weight:800;font-size:58px;padding:18px 40px 18px 26px;border-radius:26px;box-shadow:0 9px 0 #0F2A1F,0 14px 40px rgba(0,0,0,.35);opacity:0}
+#points div{display:flex;align-items:center;justify-content:center;gap:22px;background:#F5F1E8;color:#1B4332;font-family:VFraunces,serif;font-weight:800;font-size:58px;padding:18px 40px 18px 26px;border-radius:26px;box-shadow:0 9px 0 #0F2A1F,0 14px 40px rgba(0,0,0,.35);opacity:0}
 #points b{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:#2D6A4F;color:#F5F1E8;font-size:40px}
 #url{margin-top:44px;font-family:VMono;font-weight:700;font-size:60px;color:#F5F1E8;padding:14px 34px;border-radius:20px;box-shadow:inset 0 0 0 4px #9BE0B4}
 </style></head><body>
@@ -307,14 +307,13 @@ window.film = async (D) => {
       await Promise.all([fondu($('haut'), 0, 180), fondu($('sub'), 0, 180), fondu($('coup'), 0, 180)]);
     }
   }
-  // Fin : l'appli (gratuite, Pro offert 7 jours sans carte).
+  // Fin : une seule image (logo, appli, « Appli gratuite », adresse), 2,5 s.
   $('ftitre').textContent = D.fin.titre;
-  $('points').replaceChildren(...D.fin.points.map((t) => { const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = '✓'; d.append(b, t); return d; }));
-  await fondu($('fin'), 1, 220);
-  const v = dire(D.fin.voix, 0);
+  $('points').replaceChildren(...D.fin.points.map((t) => { const d = document.createElement('div'); d.style.opacity = 1; d.textContent = t; return d; }));
   $('sub').style.opacity = 0;
-  for (const d of $('points').children) { await att(700); await fondu(d, 1, 160, 0.3); }
-  await v; await att(1600);
+  window.__voix.push({ t: (performance.now() - t0) / 1000, txt: D.fin.voix });
+  await fondu($('fin'), 1, 150);
+  await att(2500);
   window.__fini = true;
 };
 window.__pret = true;
