@@ -167,7 +167,15 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   `rangs.js` : carte Accueil (→ #/progression), « Mes rangs » dans le Profil (remplace « Niveau n »), écran « Tu passes … »
   une fois par marche (au démarrage / changement de page ; pas en test automatisé sauf `__testRangs`). Nouveaux points :
   Puzzle Rush 2 / problème, partie contre l'ordinateur 10 (20 gagnée, ≥ 5 coups chacun), Teste ton ouverture 10 (≥ 2 étoiles).
-  Entraîne-toi seul/e et Je découvre : sans points (exploration). Suite proposée : défi de l'essai, mode Woodpecker.
+  Entraîne-toi seul/e et Je découvre : sans points (exploration). Défi de l'essai / échiquier à gagner : écarté (son choix).
+- **Ta revanche (18 déc., méthode Woodpecker, maquette https://claude.ai/artifact/CaUiCF8W7EpHgUJR76Gvq2)** — S'entraîner →
+  Problèmes → ligne « Ta revanche ». 1re fois : bulle qui monte du bas (« C'est parti » / « Plus tard »), relue par « ? ».
+  Série fixe = problèmes ratés (thèmes, mélange, parcours, problème du jour, Puzzle Rush ; `noterRate` dans puzzles.js et
+  puzzle-rush.js) complétés par des problèmes de ton niveau (banque `mix`) ; 10 (gratuit) ou 10 / 20 (Pro), taille figée
+  après le tour 1. Tours chronométrés (mauvais coup = ✕ + bonne flèche, suivant) ; série battue = tout réussi en ≤ moitié
+  du temps du tour 1 → +30 points de rang, nouvelle série. Fin de tour : temps gagné, barres des tours, « Revoir les ratés »
+  (PuzzleRunner `liste`, sans chrono). Ne compte ni dans le classement problèmes ni dans la limite du jour.
+  `revanche-core.js` (logique), `revanche.js` (écrans), clé `revanche-v1`.
 - **Avis des joueurs → 2 idées (16 déc.)** — (1) leçon : un mauvais choix est expliqué par la réponse calculée par
   Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,
   l'adversaire répond Dxg5 et gagne une pièce » / pion / qualité / dame / mat / prend l'avantage ; écart < 60 cp → « se

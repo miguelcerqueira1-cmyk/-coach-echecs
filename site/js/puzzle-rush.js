@@ -8,6 +8,7 @@ import { noter as noterSuivi } from './progres-core.js';
 import { gagner, GAINS } from './succes-core.js';
 import { MODES, ERREURS, choisir, enregistrer, lire, derniers, chrono, courbeHtml } from './puzzle-rush-core.js';
 import { langue } from './i18n.js';
+import { lire as lireRevanche, ecrire as ecrireRevanche, noterRate, entreeDe } from './revanche-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const toObj = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
@@ -137,6 +138,7 @@ export class PuzzleRushRunner {
     c.fini = true;
     this.erreurs++;
     this.marquer(false);
+    { const e = entreeDe(this.p); if (e) ecrireRevanche(noterRate(lireRevanche(), e)); } // gardé pour « Ta revanche »
     this.dessiner(false);
     this.board.flashError(mv.to); // son d'erreur joué par l'échiquier
     const bon = this.p.solution[c.k];

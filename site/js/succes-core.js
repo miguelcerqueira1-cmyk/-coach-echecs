@@ -3,7 +3,7 @@
 // (jamais en payant) ; les badges sont calculés à partir des données réelles de progression.
 export const KEY = 'coach-echecs:xp-v1';
 export const OBJECTIFS = [30, 50, 100];
-export const GAINS = { ligneOk: 10, ligneKo: 2, drillOk: 10, drillKo: 2, lecon: 20, corrige: 15, probleme: 5, finale: 15, depart: 5, rush: 2, partie: 10, partieGagnee: 20, teste: 10 };
+export const GAINS = { ligneOk: 10, ligneKo: 2, drillOk: 10, drillKo: 2, lecon: 20, corrige: 15, probleme: 5, finale: 15, depart: 5, rush: 2, partie: 10, partieGagnee: 20, teste: 10, revanche: 30 };
 
 const jourDe = (now = Date.now()) => new Date(now).toISOString().slice(0, 10);
 const sto = (s) => s ?? (typeof globalThis.localStorage !== 'undefined' ? globalThis.localStorage : null);

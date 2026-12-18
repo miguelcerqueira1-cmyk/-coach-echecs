@@ -1258,3 +1258,72 @@ test('Puzzle Rush : tuile, mode Survie, problèmes de plus en plus durs, 3 erreu
   // Arrêtée avant d'avoir joué : pas comptée.
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:puzzle-rush-v1')).parties.filter((p) => p.mode === 'm3').length)).toBe(0);
 });
+
+test('Ta revanche : bulle la 1re fois (puis « ? »), tour chronométré, raté revu, série battue → +30 points', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/entrainement');
+  // Série en cours de 2 problèmes de la banque Lichess (CC0) ; tour 1 fait en 10 min → objectif ≤ 5:00.
+  const P1 = ['00BNd', '1rr3k1/3bppbp/3p1np1/1B1N4/P2BP3/5P2/P2R2PP/R5K1 b - - 0 21', 'd7b5 d5e7 g8f8 e7c8', 906];
+  const P2 = ['00GBX', 'r6k/pp2n1pp/2nN4/4p1Br/1PB5/2P4b/P3Nb1P/R2R3K b - - 1 22', 'h5g5 d6f7 h8g8 f7g5', 862];
+  await page.evaluate(([a, b]) => {
+    localStorage.setItem('coach-echecs:revanche-v1', JSON.stringify({ rates: [], vu: false, battues: 0, serie: { taille: 10, entrees: [a, b], nRates: 2, tours: [{ ms: 600000, ok: 1, rates: ['00GBX'] }] } }));
+  }, [P1, P2]);
+  await page.reload();
+  await page.click('[data-tuile="plus"]');
+  const item = page.locator('[data-pb-menu-item="revanche"]');
+  await expect(item).toContainText('Tour 2');
+  await expect(item).toContainText('Nouveau');
+  await item.click();
+  const bulle = page.locator('dialog[data-revanche-bulle]');
+  await expect(bulle).toContainText('de plus en plus vite');
+  await bulle.locator('[data-rv-tard]').click();
+  await expect(bulle).toHaveCount(0);
+  await expect(page.locator('[data-pb-vue="revanche"]')).toBeHidden();
+  await item.click();
+  await page.locator('dialog[data-revanche-bulle] [data-rv-parti]').click();
+  const vue = page.locator('[data-pb-vue="revanche"]');
+  await expect(vue).toBeVisible();
+  await expect(vue.locator('[data-rv-tours]')).toContainText('10:00');
+  await expect(vue.locator('[data-rv-tours]')).toContainText('objectif ≤ 5:00');
+  await vue.locator('[data-rv-aide]').click(); // « ? » : la bulle se relit
+  await page.locator('dialog[data-revanche-bulle] [data-rv-tard]').click();
+  // Tour 2 : P1 réussi, P2 raté (Ta1-b1 au lieu de Cf7+).
+  await vue.locator('[data-rv-go]').click();
+  const jeu = page.locator('#page-entrainement [data-rv-jeu]');
+  await expect(jeu.locator('[data-rv-compte]')).toContainText('Tour 2 · 1 / 2');
+  const coup = async (a, b) => { await sq(page, a).click(); await sq(page, b).click(); };
+  const resoudreP1 = async () => {
+    await page.waitForTimeout(700);
+    await coup('d5', 'e7');
+    await page.waitForTimeout(600);
+    await coup('e7', 'c8');
+  };
+  await resoudreP1();
+  await expect(jeu.locator('[data-rv-compte]')).toContainText('2 / 2');
+  await page.waitForTimeout(700);
+  await coup('a1', 'b1');
+  const fin = page.locator('#page-entrainement [data-rv-fin]');
+  await expect(fin).toContainText('Tour 2 terminé', { timeout: 5000 });
+  await expect(fin.locator('[data-rv-bilan]')).toContainText('1 sur 2');
+  await expect(fin).toContainText('plus vite qu’au tour 1');
+  await fin.locator('[data-rv-revoir]').click();
+  await expect(page.locator('#page-entrainement [data-puzzles]')).toContainText('les ratés du tour');
+  await page.click('#page-entrainement [data-quit]');
+  await expect(page.locator('[data-pb-vue="revanche"] [data-rv-go]')).toContainText('Commencer le tour 3');
+  // Tour 3 : les deux réussis en moins de 5 min → série battue, +30 points de rang.
+  const xp0 = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:xp-v1') || '{}').total || 0);
+  await page.locator('[data-pb-vue="revanche"] [data-rv-go]').click();
+  await resoudreP1();
+  await page.waitForTimeout(800);
+  await coup('d6', 'f7');
+  await page.waitForTimeout(600);
+  await coup('f7', 'g5');
+  await expect(fin).toContainText('Série battue !', { timeout: 5000 });
+  await expect(fin.locator('[data-rv-bilan]')).toContainText('+30 points de rang');
+  const d = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:revanche-v1')));
+  expect(d.battues).toBe(1);
+  expect(d.serie).toBeNull();
+  expect(d.vu).toBe(true);
+  const xp1 = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:xp-v1') || '{}').total || 0);
+  expect(xp1 - xp0).toBeGreaterThanOrEqual(30);
+});

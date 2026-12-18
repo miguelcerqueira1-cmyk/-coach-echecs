@@ -11,6 +11,7 @@ import { Board } from './board.js';
 import { sanFr } from './analysis.js';
 import { urlProbleme, lireProbleme, verdict, bilan, N_PROBLEMES, choisirLocal, lireLocal } from './puzzles-core.js';
 import { langue } from './i18n.js';
+import { lire as lireRevanche, ecrire as ecrireRevanche, noterRate, entreeDe } from './revanche-core.js';
 import { profHtml, profExpression } from './prof.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
@@ -36,7 +37,9 @@ export class PuzzleRunner {
   // niveaux : { liste: [{ id, nom }], valeur: () => id, onChange(id) } → boutons de niveau dans le panneau
   // (le problème suivant suit le nouveau niveau).
   // parcours : parcours débutant, où un problème terminé avec de l'aide compte quand même (messages adaptés).
-  constructor({ el, queue, theme, n = N_PROBLEMES, sansFin = false, difficulty = 'easiest', chrono = 0, onDone, onResultat = null, note = null, titre = null, vus = [], niveaux = null, parcours = false, probleme = null, annonce = '', onAnalyser = null }) {
+  constructor({ el, queue, theme, n = N_PROBLEMES, sansFin = false, difficulty = 'easiest', chrono = 0, onDone, onResultat = null, note = null, titre = null, vus = [], niveaux = null, parcours = false, probleme = null, annonce = '', onAnalyser = null, liste = null }) {
+    this.liste = liste; // entrées de banque imposées, dans l'ordre (« Ta revanche » : revoir les ratés)
+    this.iListe = 0;
     this.probleme = probleme; // entrée de banque imposée (Problème du jour)
     this.annonce = annonce; // phrase de Miguel avant le problème (« Mat en 3. »)
     this.niveaux = niveaux;
@@ -117,6 +120,11 @@ export class PuzzleRunner {
     if (this.probleme) {
       const p = lireLocal(this.probleme);
       if (p) return p;
+    }
+    if (this.liste) {
+      const p = lireLocal(this.liste[this.iListe++]);
+      if (p) return p;
+      throw new Error(L('Problème introuvable.', 'Puzzle not found.'));
     }
     const banque = await chargerBanque(this.theme.id);
     const local = (exclus, voisines = false) => {
@@ -282,6 +290,8 @@ export class PuzzleRunner {
   // Résultat d'un problème transmis à l'appelant (classement des problèmes par thème).
   annoncer(reussi) {
     noterSuivi('pb'); // « Mes progrès » : un problème de plus aujourd'hui
+    // Raté : gardé pour « Ta revanche » (sauf quand on revoit justement les ratés d'un tour).
+    if (!reussi && !this.liste) { const e = entreeDe(this.p); if (e) ecrireRevanche(noterRate(lireRevanche(), e)); }
     const t = this.onResultat?.(this.p, reussi);
     if (t) this.$('[data-feedback]').insertAdjacentHTML('beforeend', `<p class="puz-classement">${esc(t)}</p>`);
   }

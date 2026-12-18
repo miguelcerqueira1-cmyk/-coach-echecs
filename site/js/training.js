@@ -46,6 +46,7 @@ const LOC = langue() === 'en' ? 'en-GB' : 'fr-FR';
 
 // Finales dans la langue de l'interface (titre et méthode).
 const FINALES = FINALES_FR.map((f) => (langue() === 'en' && f.en ? { ...f, ...f.en } : f));
+import { sousTitreMenu as rvSousTitre, dejaVu as rvVu, ouvrirExplication as rvExplication, vueHtml as rvVueHtml, brancherVue as rvBrancher, serieEnCours as rvSerie, TourRunner as RvTour } from './revanche.js';
 import { THEMES_PROBLEMES, themeDe, lire as lireProblemes, ecrire as ecrireProblemes, difficultePour, noterProbleme, themesFaibles, signe, OBJECTIF_JOUR, reussisAujourdhui } from './problemes-core.js';
 import { StockfishGameRunner } from './partie-stockfish.js';
 import { NIVEAUX_SF, nomSimple, lire as lireSF, departDepuis } from './partie-stockfish-core.js';
@@ -627,6 +628,7 @@ export class TrainingPage {
         <p class="small">${(() => { const d = chargerDepart(); return d ? L(`Dernier résultat : <strong>${d.ok} / ${d.total}</strong> (${esc(new Date(d.date).toLocaleDateString(LOC))}).`, `Last result: <strong>${d.ok} / ${d.total}</strong> (${esc(new Date(d.date).toLocaleDateString(LOC))}).`) : L('5 positions de tes ouvertures, un essai chacune : découvre ce que tu sais déjà.', '5 positions from your openings, one try each: find out what you already know.'); })()}</p>
         <div class="actions"><button type="button" data-depart-go>${chargerDepart() ? L('Refaire le test', 'Take the test again') : L('Faire le test', 'Take the test')}</button></div>
       </section></div>
+      <div data-pb-vue="revanche" ${this.pbVue === 'revanche' ? '' : 'hidden'}>${rvVueHtml({ pro: isPro() })}</div>
       <div data-pb-vue="theme" ${this.pbVue === 'theme' ? '' : 'hidden'}>${this.problemesHtml()}</div>
       <div data-pb-vue="finales" ${this.pbVue === 'finales' ? '' : 'hidden'}>${this.finalesHtml()}</div>
       <div data-pb-vue="milieu" ${this.pbVue === 'milieu' ? '' : 'hidden'}>${this.milieuHtml()}</div>
@@ -1674,6 +1676,7 @@ export class TrainingPage {
       ${faibles.length ? `<p class="small">${L('Mes thèmes les plus faibles :', 'My weakest themes:')} ${faibles.map((f) => `<button type="button" class="link-btn" data-pb-go="${f.id}">${esc(f.nom)} (${f.pct} %)</button>`).join(' · ')}</p>` : ''}
       <button type="button" class="pb-jour-carte${pj ? ' fait' : ''}" data-pb-jour-go><span class="pb-ligne-ico" aria-hidden="true">${svgIcone('calendrier')}</span><span class="pb-ligne-txt"><strong>${L('Problème du jour', 'Puzzle of the day')}</strong><span class="small muted">${pj ? (pj.reussi ? L('Résolu aujourd’hui. Reviens demain !', 'Solved today. Come back tomorrow!') : L('Fait aujourd’hui. Reviens demain !', 'Done today. Come back tomorrow!')) : L('Le même pour tous, de tout niveau : Miguel te dit le thème', 'The same for everyone, any level: Miguel tells you the theme')}</span></span>${pj ? `<span class="pb-ligne-info">${pj.reussi ? '✓' : '·'}</span>` : ''}<span class="pb-ligne-chev" aria-hidden="true">${svgIcone('suivant')}</span></button>
       <nav class="pb-menu" aria-label="${L('Catégories de problèmes', 'Puzzle categories')}">
+        ${ligne('revanche', 'recommencer', L('Ta revanche', 'Your revenge'), esc(rvSousTitre()), rvVu() ? '' : `<span class="chip rv-nouveau">${L('Nouveau', 'New')}</span>`)}
         ${ligne('theme', 'puzzle', L('Par thème', 'By theme'), L(`${nThemes} thèmes : fourchette, clouage, mats…`, `${nThemes} themes: fork, pin, mates…`))}
         ${ligne('finales', 'roi', L('Finales essentielles', 'Essential endgames'), L('Mats de base, pions, tours', 'Basic mates, pawns, rooks'), `${okF}/${FINALES.length}`)}
         ${ligne('milieu', 'courbe', L('Milieu de partie', 'Middlegame'), L('Jouer le plan de tes ouvertures', 'Play the plan of your openings'))}
@@ -1723,7 +1726,13 @@ export class TrainingPage {
       this.runProblemesTheme(themeDe(id), Number(nSel.value) || 0); // 0 = sans fin
     };
     this.el.querySelector('[data-pb-start]').addEventListener('click', () => go('mix'));
-    this.el.querySelectorAll('[data-pb-menu-item]').forEach((b) => b.addEventListener('click', () => this.montrerPbVue(b.dataset.pbMenuItem)));
+    // « Ta revanche » : la 1re fois, une bulle explique le principe avant d'ouvrir la page.
+    this.el.querySelectorAll('[data-pb-menu-item]').forEach((b) => b.addEventListener('click', () => {
+      const v = b.dataset.pbMenuItem;
+      if (v === 'revanche' && !rvVu()) rvExplication({ onGo: () => this.montrerPbVue('revanche') });
+      else this.montrerPbVue(v);
+    }));
+    this.brancherRevanche();
     this.el.querySelector('[data-pb-retour]')?.addEventListener('click', () => this.montrerPbVue(''));
     this.el.querySelector('[data-pb-jour-go]')?.addEventListener('click', () => this.lancerProblemeJour());
     // Groupes de thèmes ouverts : gardés pendant la visite (retour d'une série au même endroit).
@@ -1768,6 +1777,40 @@ export class TrainingPage {
         this.view = null;
         this.pbVue = '';
         this.renderSetup();
+      },
+    });
+  }
+
+  // ---------- Ta revanche (revanche.js) ----------
+  brancherRevanche() {
+    const vue = this.el.querySelector('[data-pb-vue="revanche"]');
+    if (!vue) return;
+    rvBrancher(vue, {
+      pro: isPro(),
+      onPro: () => openPaywall({ reason: L('Les séries de 20 problèmes de « Ta revanche »', '20-puzzle series in “Your revenge”') }),
+      onChange: () => { vue.innerHTML = rvVueHtml({ pro: isPro() }); this.brancherRevanche(); },
+      onGo: () => this.lancerRevanche(),
+    });
+  }
+
+  async lancerRevanche() {
+    const serie = await rvSerie({ pro: isPro() });
+    if (!serie?.entrees?.length) { toast(L('Problèmes indisponibles pour le moment.', 'Puzzles unavailable for now.')); return; }
+    this.arreterEnCours();
+    this.view = 'revanche';
+    window.scrollTo(0, 0);
+    const retour = () => { this.drill = null; this.view = null; this.pbVue = 'revanche'; this.renderSetup(); this.montrerZone('plus'); this.montrerPbVue('revanche', { defiler: false }); };
+    this.drill = new RvTour({
+      el: this.el, serie,
+      onQuitter: retour,
+      onEncore: () => this.lancerRevanche(),
+      onRevoir: (entrees) => {
+        this.drill = new PuzzleRunner({
+          el: this.el, queue: this.client.queue, theme: themeDe('mix'), n: entrees.length, liste: entrees,
+          titre: L('Ta revanche : les ratés du tour', 'Your revenge: the round’s misses'),
+          note: L('Prends ton temps : ici, pas de chrono. Base Lichess (licence CC0).', 'Take your time: no timer here. Lichess database (CC0 licence).'),
+          onDone: retour,
+        });
       },
     });
   }

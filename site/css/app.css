@@ -2724,3 +2724,31 @@ dialog.dlg-rang::backdrop { background: rgba(10, 20, 15, .55); }
 .rang-fete h2 { color: #F5F1E8 !important; font-size: 1.8rem; margin: 0 0 6px; }
 .rang-fete p { color: #cfe0d4; margin: 0 0 16px; }
 .rang-fete .primary { width: 100%; background: #F5F1E8; color: #1B4332; }
+
+/* « Ta revanche » (revanche.js) : bulle qui monte du bas, écran de la série, tours. */
+dialog.dlg-revanche { position: fixed; inset: auto 0 0 0; top: auto; bottom: 0; margin: 0 auto; width: 100%; max-height: 85vh; max-width: 520px; border: 0; padding: 0; border-radius: 24px 24px 0 0; background: var(--surface, #fff); color: var(--text); box-shadow: 0 -10px 40px rgba(0,0,0,.25); }
+dialog.dlg-revanche[open] { animation: rv-monte .28s ease-out both; }
+dialog.dlg-revanche::backdrop { background: rgba(10, 20, 15, .45); }
+@keyframes rv-monte { from { transform: translateY(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { dialog.dlg-revanche[open] { animation: none; } }
+.rv-tiroir { padding: 12px 22px calc(22px + env(safe-area-inset-bottom, 0px)); }
+.rv-poignee { display: block; width: 40px; height: 4px; border-radius: 4px; background: var(--border, #E4DED2); margin: 0 auto 14px; }
+.rv-tiroir h2 { margin: 0 0 8px; }
+.rv-tiroir p { margin: 0 0 10px; }
+.rv-tiroir-boutons { display: grid; gap: 8px; margin-top: 16px; }
+.rv-tiroir-boutons .primary { width: 100%; }
+.rv-nouveau { font-size: .7rem; padding: 2px 8px; }
+.rv-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rv-tete h2 { margin: 0; }
+.rv-aide { width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 50%; font-weight: 700; flex: none; }
+.rv-tailles { margin: 12px 0 6px; }
+.rv-pro { font-size: .7rem; font-weight: 700; color: var(--accent); margin-left: 4px; }
+.rv-tours { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.rv-tours li { display: grid; grid-template-columns: 4.2em 1fr auto; align-items: center; gap: 10px; font-size: .9rem; }
+.rv-tour-barre { height: 10px; border-radius: 6px; background: var(--sauge, #E3EADF); overflow: hidden; }
+.rv-tour-barre > span { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
+.rv-tour-t { font-family: var(--font-mono, monospace); font-variant-numeric: tabular-nums; font-weight: 700; }
+.rv-tours li.rv-objectif .rv-tour-barre > span { background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 10px); opacity: .55; }
+.rv-tours li.rv-objectif .rv-tour-t { font-weight: 400; color: var(--muted); font-size: .8rem; }
+.rv-serie [data-rv-go] { width: 100%; margin-top: 6px; }
+.rv-compte { font-weight: 700; }
