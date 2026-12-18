@@ -600,15 +600,20 @@ test('Milieu de partie : leçon par thème (principe + positions de mes ouvertur
   await expect(page.locator('#page-entrainement [data-milieu]')).toContainText('Ton plan');
 });
 
-test('Finales essentielles : jouer contre Stockfish, indice, verdict, progression', async ({ page }) => {
+test('Finales (étape « Mats de base » du parcours) : jouer contre Stockfish, indice, verdict, progression', async ({ page }) => {
   await setup(page);
   await page.goto('./#/entrainement');
+  // Étapes 1 et 2 faites : l'étape en cours est « Mats de base » (finales jouées contre Stockfish).
+  await page.evaluate(() => {
+    localStorage.setItem('coach-echecs:parcours-v1', JSON.stringify({ propose: true, etapes: { 'mat-1': { ok: 5, n: 5 } } }));
+    const p = JSON.parse(localStorage.getItem('coach-echecs:progression-v1') || '{}');
+    localStorage.setItem('coach-echecs:progression-v1', JSON.stringify({ ...p, cours: { ...(p.cours || {}), 'test-lecon': { date: Date.now() } } }));
+  });
+  await page.reload();
   await engineReady(page);
   await page.click('[data-tuile="plus"]');
-  await page.click('[data-pb-menu-item="finales"]');
-  const card = page.locator('[data-finales]');
-  await expect(card).toContainText('Finales essentielles');
-  await expect(card.locator('[data-finale-id]')).toHaveCount(22);
+  const card = page.locator('.train-hub > [data-parcours]');
+  await expect(card.locator('[data-finale-id]')).toHaveCount(4);
   // Mat avec deux Tours : 1.Th5 (Stockfish) puis la réponse adverse.
   await card.locator('[data-finale-id="escalier"]').click();
   const F = page.locator('#page-entrainement [data-finale="escalier"]');
@@ -628,14 +633,12 @@ test('Finales essentielles : jouer contre Stockfish, indice, verdict, progressio
   await expect(page.locator('#page-entrainement [data-status]')).toContainText('Il a joué', { timeout: 15000 });
   await expect(F.locator('[data-compte]')).toContainText('Coups joués : 1');
   await page.click('#page-entrainement [data-quit]');
-  await expect(page.locator('[data-finales]')).toBeVisible();
+  await expect(card).toBeVisible();
   // Progression : une réussie notée apparaît avec ✔.
-  await page.evaluate(() => localStorage.setItem('coach-echecs:finales-v1', JSON.stringify({ dame: { ok: true, sansIndice: true, essais: 1 } })));
   await page.evaluate(() => localStorage.setItem('coach-echecs:finales-v1', JSON.stringify({ dame: { ok: true, sansIndice: true, essais: 1, reussis: ['facile'] } })));
   await page.reload();
-  await expect(page.locator('[data-finales]')).toContainText('1 / 22 réussies');
-  await expect(page.locator('[data-finale-id="dame"]')).toContainText('⭐');
-  await expect(page.locator('[data-finale-id="dame"]')).toContainText('Facile');
+  await page.click('[data-tuile="plus"]');
+  await expect(page.locator('.train-hub > [data-parcours] [data-finale-id="dame"]')).toContainText('✔');
 });
 
 test('Problèmes par thème : thème choisi, difficulté selon le classement, classement mis à jour', async ({ page }) => {
@@ -957,16 +960,17 @@ test('Problèmes : menu par catégories (une seule à la fois, « ‹ Problèmes
   await page.click('[data-tuile="plus"]');
   const menu = page.locator('[data-pb-menu]');
   await expect(menu).toBeVisible();
-  await expect(menu.locator('[data-pb-menu-item]')).toHaveCount(8);
-  await expect(page.locator('[data-finales]')).toBeHidden();
+  await expect(menu.locator('[data-pb-menu-item]')).toHaveCount(7);
+  await expect(menu.locator('[data-pb-menu-item="finales"]')).toHaveCount(0);
+  await expect(page.locator('[data-milieu-hub]')).toBeHidden();
   await expect(page.locator('[data-pb-tuile]').first()).toBeHidden();
-  await page.click('[data-pb-menu-item="finales"]');
-  await expect(page.locator('[data-finales]')).toBeVisible();
+  await page.click('[data-pb-menu-item="milieu"]');
+  await expect(page.locator('[data-milieu-hub]')).toBeVisible();
   await expect(menu).toBeHidden();
   await expect(page.locator('[data-stockfish]')).toBeHidden();
   await page.click('[data-pb-retour]');
   await expect(menu).toBeVisible();
-  await expect(page.locator('[data-finales]')).toBeHidden();
+  await expect(page.locator('[data-milieu-hub]')).toBeHidden();
   // Problème du jour : gratuit, Miguel annonce le thème ; une fois fini, « Analyser avec Stockfish ».
   await page.click('[data-pb-jour-go]');
   const st = page.locator('#page-entrainement [data-status]');

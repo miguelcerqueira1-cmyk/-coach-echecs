@@ -184,6 +184,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   l'étape 2 + lien « Revoir la démonstration ». « Je la connais déjà » et « Leçon détaillée » restent. Toute leçon garde
   l'onglet « Apprendre » allumé (`ongletLecon`, training.js) ; retour / « Retour à <ouverture> » (écran Bravo) →
   page de l'ouverture dans Apprendre (événement `ouvrir-ouverture`, main.js → `RepertoirePage.ouvrirOuverture`).
+- **Retours du 18 déc.** — leçon : la bulle de Miguel a une hauteur fixe (5 lignes, défile si plus long) → l'échiquier ne
+  bouge plus pendant la démonstration / lecture auto. Problèmes : « Finales essentielles » retirées du menu (restent dans
+  l'étape « Mats de base » du parcours et la routine) ; 6 nouveaux thèmes (base Lichess CC0, `problemes-locaux.mjs`) :
+  Mat en 4 et plus (`mateIn4` + mateIn5), Mat étouffé, Mat d'Anastasie, Mat arabe, Mat de Boden, Avantage décisif (`crushing`).
 - **Avis des joueurs → 2 idées (16 déc.)** — (1) leçon : un mauvais choix est expliqué par la réponse calculée par
   Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,
   l'adversaire répond Dxg5 et gagne une pièce » / pion / qualité / dame / mat / prend l'avantage ; écart < 60 cp → « se
