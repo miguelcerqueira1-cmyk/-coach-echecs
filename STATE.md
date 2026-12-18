@@ -192,6 +192,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   « Appli gratuite », blitzrefute.com ; PAS de « Pro 7 jours / sans carte » : se découvre dans l'appli). Sous-titres mot à
   mot ; voix off minutée dans <id>-<lang>.txt (CapCut). Règle : **moins d'1 minute** (1re : Blackburne-Shilling, 51,7 s).
   Projet vidéo mis de côté par lui ; à reprendre plus tard : version EN + autres pièges / mats / catégories.
+- **Corrige tes erreurs (18 déc., maquette https://claude.ai/artifact/8fgRmoXkvPJSDXoPHeAWiC)** — S'entraîner → Problèmes,
+  1re ligne : les moments de MES parties analysées (Mes parties, cache `analyses-v1`) deviennent des exercices
+  (`erreurs-core.js` pur, `erreurs.js` vue + runner ; clé `erreurs-v1`) : erreurs / gaffes, cadeaux manqués (adversaire
+  fautif puis mon coup perd ≥ 150 cp), mats ratés. Bouton « Analyser mes 10 dernières parties » (Stockfish en fond, avance
+  seulement écran ouvert, reprend ensuite). Coup accepté si Stockfish le juge à 50 cp près ; raté → « Ta revanche » ;
+  réussi → disparaît. Gratuit 5 / jour (`quota-core` `erreurs`), Pro sans limite (ligne du comparatif Pro).
 - **Retours du 18 déc.** — leçon : la bulle de Miguel a une hauteur fixe (5 lignes, défile si plus long) → l'échiquier ne
   bouge plus pendant la démonstration / lecture auto. Problèmes : « Finales essentielles » retirées du menu (restent dans
   l'étape « Mats de base » du parcours et la routine) ; 6 nouveaux thèmes (base Lichess CC0, `problemes-locaux.mjs`) :
