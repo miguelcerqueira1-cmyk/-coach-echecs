@@ -925,11 +925,12 @@ export class TrainingPage {
     this.view = 'cours';
     this.courseRep = entry.rep;
     window.scrollTo(0, 0);
-    ongletLecon(true);
+    if (!drill) ongletLecon(true);
     this.lesson = new LessonView({
       el: this.el, data: this.data, entry, complet: false, cmpGameId, // la leçon enseigne la ligne de la fiche
       mesParties: ((this.progress || loadProgress()).parties || []).filter((x) => x.ficheId === entry.id && x.san?.length).sort((a, b) => String(b.date).localeCompare(String(a.date))),
-      onClose: () => this.retourOuverture(entry.rep),
+      // Ouverte par la routine (« 1 piège à éviter ») : retour à la routine ; sinon à l'ouverture, dans Apprendre.
+      onClose: () => (drill ? (this.lesson = null, this.renderSetup()) : this.retourOuverture(entry.rep)),
       onRejouer: (fid) => this.openLesson(fid, { direct: true }),
       onDrillFini,
     });
