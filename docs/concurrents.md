@@ -33,3 +33,17 @@ Chessly (variantes manquantes, pas hors connexion, pas d'analyse dans l'appli ; 
 Chantiers proposés, dans l'ordre : 1) preuve de progrès dans les vraies parties + trous ; 2) « Teste ton ouverture » (coups
 fréquents à ton niveau) ; 3) envie de revenir (série visible, fête) ; 4) Accueil / Apprendre / S'entraîner plus simples ;
 5) « Répéter jusqu'à savoir » ; 6) Miguel parle (voix du téléphone) ; 7) recette sur vrais téléphones. Choix : à lui.
+
+## ChessFlare (vu sur TikTok, capture d'écran du 18 déc. 2026)
+Appli iPhone française, fond noir + orange vif, mascotte flamme (3 expressions), très « Duolingo ».
+- **Onglets** : Cours · Pratique · Accueil · Mes parties · Ligues. Cours = rangées horizontales (Ouvertures Blancs /
+  Noirs, Les contres, Plans de jeu, Finale, « Ouvertures virales » : Gambit Alien) ; cartes avec échiquier + « 0/63 exercices »,
+  étiquette Elo (1200, 1400).
+- **Pratique** : Corriger mes erreurs (Pro : tes erreurs deviennent des exercices), Puzzle, Woodpecker, Anti-gaffe, Défense
+  tactique, Puzzles par thème, Puzzle rafale, Entraîneur d'ouvertures (contre l'ordi), Entraîneur de finales, Flag trainer
+  (mater avant la chute du drapeau), Défier un bot (styles variés), Analyse Stockfish.
+- **Accueil** : Puzzle du jour, Mes études, Révision du jour, Entraînement du jour modifiable, « Je progresse ! ».
+- **Jeu** : série (flamme), couronnes, ligues (Bronze, classement, points), coffres, « invite un ami = +100 énergie ».
+- **Modèle** : ÉNERGIE (77/100, +1 toutes les 8 min) → Pro illimité. Pro : 59,99 €/an (essai 7 j seulement sur l'annuel,
+  abonnement App Store à renouvellement automatique), Famille 99 €/an (6 comptes), À vie 129,99 €. Argument non sourcé :
+  « Les joueurs Pro progressent 2.9x plus vite ». Bannière « Crée ton compte pour ne pas perdre ta série ».
