@@ -20,7 +20,9 @@ export function profSvg(e = 'content') {
   const visage = e === 'bravo' ? 'content' : e;
   const sw = `stroke="${C.ligne}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"`;
   const y = visage === 'surpris' ? -5 : visage === 'fier' ? -4 : 0;
-  const sourcils = {
+  const sourcils = e === 'bravo'
+    ? `<path d="M72 88 Q83 79 94 85" ${sw} stroke-width="5" fill="none"/><path d="M106 85 Q117 79 128 88" ${sw} stroke-width="5" fill="none"/>`
+    : {
     reflechit: `<path d="M73 86 L94 82" ${sw} stroke-width="5"/><path d="M106 89 L127 90" ${sw} stroke-width="5"/>`,
     concentre: `<path d="M73 91 L94 93" ${sw} stroke-width="5"/><path d="M106 93 L127 91" ${sw} stroke-width="5"/>`,
     decu: `<path d="M73 91 L94 85" ${sw} stroke-width="5"/><path d="M106 85 L127 91" ${sw} stroke-width="5"/>`,
