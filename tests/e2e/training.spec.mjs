@@ -1433,6 +1433,16 @@ test('Avant le drapeau : mat avant la chute du drapeau, drapeau tombé (Stockfis
   await expect(carte).toBeVisible();
   await expect(carte.locator('[data-dr-cat="gagnantes"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(carte.locator('[data-dr-temps="15"]')).toHaveAttribute('aria-pressed', 'true');
+  // Changer de choix ne redessine pas la page : l'écran ne bouge pas.
+  await carte.scrollIntoViewIfNeeded();
+  const y0 = await page.evaluate(() => scrollY);
+  await carte.locator('[data-dr-cat="mats"]').click();
+  await expect(carte.locator('[data-dr-cat="mats"]')).toHaveAttribute('aria-pressed', 'true');
+  await carte.locator('[data-dr-temps="60"]').click();
+  await expect(carte.locator('[data-dr-temps="60"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => scrollY)).toBe(y0);
+  await carte.locator('[data-dr-cat="gagnantes"]').click();
+  await carte.locator('[data-dr-temps="15"]').click();
   await carte.locator('[data-dr-go]').click();
   const jeu = page.locator('[data-drapeau]');
   await expect(jeu.locator('[data-dr-trait]')).toContainText('Mate le roi noir');

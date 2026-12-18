@@ -739,8 +739,16 @@ export class TrainingPage {
       if (go) go.textContent = L(`Lancer · ${nomModeRush(b.dataset.prushChoix)}`, `Start · ${nomModeRush(b.dataset.prushChoix)}`);
     }));
     this.el.querySelector('[data-prush-go]')?.addEventListener('click', () => this.lancerPuzzleRush(this.prefs.prMode));
-    this.el.querySelectorAll('[data-dr-cat]').forEach((b) => b.addEventListener('click', () => { this.prefs.drCat = b.dataset.drCat; try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ } this.renderSetup(); this.montrerZone('rush'); }));
-    this.el.querySelectorAll('[data-dr-temps]').forEach((b) => b.addEventListener('click', () => { this.prefs.drTemps = Number(b.dataset.drTemps); try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ } this.renderSetup(); this.montrerZone('rush'); }));
+    // Choix sur place (sans redessiner la page : l'écran ne bouge pas) ; les records suivent la pendule choisie.
+    const drChoix = (attr, b) => {
+      try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ }
+      this.el.querySelectorAll(`[${attr}]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const best = lireDrapeau().best;
+      const t = TEMPS_DRAPEAU.includes(this.prefs.drTemps) ? this.prefs.drTemps : 30;
+      this.el.querySelectorAll('[data-dr-cat]').forEach((x) => { const r = x.querySelector('.prush-rec b'); const v = best[`${x.dataset.drCat}-${t}`]; if (r) r.textContent = v != null ? `${v}/5` : '—'; });
+    };
+    this.el.querySelectorAll('[data-dr-cat]').forEach((b) => b.addEventListener('click', () => { this.prefs.drCat = b.dataset.drCat; drChoix('data-dr-cat', b); }));
+    this.el.querySelectorAll('[data-dr-temps]').forEach((b) => b.addEventListener('click', () => { this.prefs.drTemps = Number(b.dataset.drTemps); drChoix('data-dr-temps', b); }));
     this.el.querySelector('[data-dr-go]')?.addEventListener('click', () => this.lancerDrapeau());
     this.el.querySelector('[data-teste-go]')?.addEventListener('click', () => {
       const r = this.el.querySelector('[data-teste-rep]')?.value || this.actifs()[0];
