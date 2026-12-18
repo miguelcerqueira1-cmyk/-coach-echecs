@@ -93,7 +93,7 @@ export class DrapeauRunner {
     this.board.setArrows([]);
     this.dessiner(false);
     this.$('[data-dr-trait]').innerHTML = `<strong>${esc(this.but(p))}</strong> · ${L(`Position ${this.i + 1} / ${this.liste.length}`, `Position ${this.i + 1} / ${this.liste.length}`)}`;
-    this.$('[data-dr-prof]').innerHTML = profHtml(`<p>${esc(this.conseil(p))}</p>`);
+    this.$('[data-dr-prof]').innerHTML = profHtml(`<p>${esc(this.conseil(p))}</p>`, 'concentre');
     this.afficherPendule();
     if (!(await this.pret())) {
       this.$('[data-dr-trait]').textContent = L('Stockfish n’est pas prêt : réessaie dans un instant.', 'Stockfish is not ready: try again in a moment.');
@@ -201,7 +201,7 @@ export class DrapeauRunner {
     const pts = this.el.querySelectorAll('[data-dr-points] span');
     if (pts[this.i]) pts[this.i].className = ok ? 'ok' : 'ko';
     if (ok) { sons.reussite?.(); gagner(GAINS.finale); } else sons.erreur?.();
-    this.$('[data-dr-prof]').innerHTML = profHtml(`<p>${ok ? `✔ ${esc(raison)} ${L(`Il te restait ${pendule(this.reste)}.`, `You had ${pendule(this.reste)} left.`)}` : `✘ ${esc(raison)}`}</p>`, ok ? 'content' : 'surpris');
+    this.$('[data-dr-prof]').innerHTML = profHtml(`<p>${ok ? `✔ ${esc(raison)} ${L(`Il te restait ${pendule(this.reste)}.`, `You had ${pendule(this.reste)} left.`)}` : `✘ ${esc(raison)}`}</p>`, ok ? 'bravo' : 'decu');
     this.later(() => this.suivante(), ok ? 1400 : 2600);
   }
 

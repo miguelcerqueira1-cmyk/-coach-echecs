@@ -192,6 +192,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   « Appli gratuite », blitzrefute.com ; PAS de « Pro 7 jours / sans carte » : se découvre dans l'appli). Sous-titres mot à
   mot ; voix off minutée dans <id>-<lang>.txt (CapCut). Règle : **moins d'1 minute** (1re : Blackburne-Shilling, 51,7 s).
   Projet vidéo mis de côté par lui ; à reprendre plus tard : version EN + autres pièges / mats / catégories.
+- **Miguel plus vivant (18 déc., maquette https://claude.ai/artifact/YBoJPFEQP3X5GGutRbwERq)** — style « discret et
+  classe » : 8 têtes dans `prof.js` (`EXPRESSIONS`) : content (sourire bien visible), bravo (sourcils arqués + petit saut),
+  fier (séries 3/5/10 : yeux fermés, joues, double saut), reflechit (indice), concentre (Stockfish calcule, pendule),
+  surpris, decu (raté : tête un peu baissée, jamais moqueur), clin (l'adversaire a fait une erreur connue). Clignement
+  des yeux toutes les ~5 s ; animations coupées si « moins d'animations ». Branché : leçon simple, problèmes, Corrige tes
+  erreurs, Teste ton ouverture, Avant le drapeau.
 - **Avant le drapeau (18 déc., maquette https://claude.ai/artifact/3CytSuArCVpYNodVKuMjun)** — S'entraîner → tuile
   « Contre la montre » (avec le Puzzle Rush) : 5 positions gagnantes, pendule 15 s / 30 s / 1 min qui ne tourne que pendant
   mon tour, Stockfish se défend (300 ms, temps non compté), contrôle du gain par `finales-core` ; drapeau tombé → Stockfish

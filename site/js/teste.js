@@ -133,7 +133,7 @@ export class TesteRunner {
     const coup = `<strong class="coups">${esc(this.coupTexte(s.path.length - 1, mv.san))}</strong>`;
     const err = this.tree.errors.get(key(s.path));
     if (!this.tree.ours.get(key(s.path))) { this.render(); this.terminer(L('Tu as tenu ta ligne jusqu’au bout de tes leçons !', 'You held your line to the end of your lessons!')); return; }
-    if (err) this.dire(L(`Il a joué ${coup} : c’est une erreur connue. Trouve la punition !`, `They played ${coup}: it’s a known mistake. Find the punishment!`), 'surpris');
+    if (err) this.dire(L(`Il a joué ${coup} : c’est une erreur connue. Trouve la punition !`, `They played ${coup}: it’s a known mistake. Find the punishment!`), 'clin');
     else if (pick.pct) this.dire(L(`Il a joué ${coup} comme ${pick.pct} % des joueurs ${esc(this.filterLabel())}. À toi !`, `They played ${coup}, like ${pick.pct}% of ${esc(this.filterLabel())} players. Your move!`));
     else this.dire(L(`Il a joué ${coup}, un coup prévu par tes leçons. À toi !`, `They played ${coup}, a move your lessons cover. Your move!`));
     this.render();
@@ -161,7 +161,7 @@ export class TesteRunner {
       this.jouer(uci);
       sons.reussite?.();
       const serie = premier ? messageSerie(s.serie, langue()) : '';
-      this.dire(premier ? (serie || L('Bien joué, c’est ta leçon.', 'Well played, that’s your lesson.')) : phrase('trouveApres', s.total, langue()));
+      this.dire(premier ? (serie || L('Bien joué, c’est ta leçon.', 'Well played, that’s your lesson.')) : phrase('trouveApres', s.total, langue()), premier ? (serie ? 'fier' : 'bravo') : 'content');
       this.render();
       if (s.ours >= LONGUEUR) { setTimeout(() => this.terminer(L(`Tu as tenu ${LONGUEUR} coups !`, `You held ${LONGUEUR} moves!`)), 400); return; }
       setTimeout(() => this.opponentMove(s), 450);
@@ -178,7 +178,7 @@ export class TesteRunner {
     const piege = this.tree.traps.get(key(s.path));
     const base = L(`Pas ${esc(this.sanL(mv.san))} : ta leçon joue <strong class="coups">${esc(this.sanL(bonSan))}</strong> (flèche verte). Joue-le et on continue.`,
       `Not ${esc(this.sanL(mv.san))}: your lesson plays <strong class="coups">${esc(this.sanL(bonSan))}</strong> (green arrow). Play it and we go on.`);
-    this.dire(`${base}${piege?.uci === uci ? ` <span class="teste-pourquoi">${esc(piege.texte)}</span>` : ''}`, 'surpris');
+    this.dire(`${base}${piege?.uci === uci ? ` <span class="teste-pourquoi">${esc(piege.texte)}</span>` : ''}`, 'decu');
     this.render();
     if (piege?.uci !== uci) this.expliquer(s, fen, uci, bon);
   }

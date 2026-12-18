@@ -102,8 +102,8 @@ export class PuzzleRunner {
     }));
   }
 
-  // Miguel parle au-dessus de l'échiquier : surpris après une erreur, content sinon.
-  status(t, cls = '', expr = cls === 'err' ? 'surpris' : 'content') {
+  // Miguel parle au-dessus de l'échiquier : déçu (gentil) après une erreur, bravo (petit saut) après une réussite.
+  status(t, cls = '', expr = cls === 'err' ? 'decu' : cls === 'ok' ? 'bravo' : 'content') {
     const s = this.$('[data-status]');
     s.className = `train-status ${cls}`;
     s.innerHTML = `<span>${t}</span>`;

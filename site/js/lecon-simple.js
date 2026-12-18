@@ -311,7 +311,7 @@ export class LeconSimple {
       msg.className = 'ls-msg';
       void msg.offsetWidth;
       msg.className = 'ls-msg ok';
-      profExpression(this.el, 'content');
+      profExpression(this.el, serie ? 'fier' : this.essais ? 'content' : 'bravo');
       this.attente = null;
       this.$('[data-question]').hidden = true;
       this.$('[data-choix]').innerHTML = '';
@@ -327,7 +327,7 @@ export class LeconSimple {
     if (surEchiquier) this.board.setPosition(this.chess, { lastMove: this.chess.history({ verbose: true }).at(-1) || null, interactive: true });
     const msg = this.$('[data-msg]');
     msg.className = 'ls-msg';
-    profExpression(this.el, this.essais >= 2 ? 'reflechit' : 'surpris');
+    profExpression(this.el, this.essais >= 2 ? 'reflechit' : 'decu');
     if (this.essais >= 2) {
       this.$(`[data-ls-choix="${s.uci}"]`)?.classList.add('aide');
       this.board.setArrows([{ from: s.uci.slice(0, 2), to: s.uci.slice(2, 4), kind: 'best' }]);

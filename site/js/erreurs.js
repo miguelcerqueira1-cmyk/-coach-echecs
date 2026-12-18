@@ -122,7 +122,7 @@ export class ErreursRunner {
     this.$('[data-er-indice]').addEventListener('click', () => { if (this.e) { this.board.setHint(this.e.best.slice(0, 2)); this.indice = true; } });
   }
 
-  status(t, cls = '', expr = cls === 'err' ? 'surpris' : 'content') {
+  status(t, cls = '', expr = cls === 'err' ? 'decu' : cls === 'ok' ? 'bravo' : 'content') {
     const s = this.$('[data-status]');
     s.className = `train-status ${cls}`;
     s.innerHTML = `<span>${t}</span>`;
@@ -171,7 +171,7 @@ export class ErreursRunner {
       if (m) {
         this.calcul = true;
         this.board.setPosition(c, { lastMove: m, interactive: false });
-        this.status(L('Je vérifie ce coup avec Stockfish…', 'Checking this move with Stockfish…'));
+        this.status(L('Je vérifie ce coup avec Stockfish…', 'Checking this move with Stockfish…'), '', 'concentre');
         try {
           const res = await this.engine.analyze({ position: `position fen ${c.fen()}`, movetime: 800, token: { gameId: `erreurs-${this.e.id}`, branchId: 'essai', revision: this.essais, ply: 0 } });
           if (!res.cancelled) v = verdict(this.e, uci, res.info?.score || null);
@@ -208,7 +208,7 @@ export class ErreursRunner {
       const m = new Chess(e.fen).move(toObj(essai.uci));
       t = L(`<b>Bien vu !</b> ${e.ctx.coup}${sanL(m.san)} tient aussi (Stockfish). Son coup préféré : <b>${bestTxt}</b>. Dans ta partie : ${joueTxt}.`, `<b>Well spotted!</b> ${e.ctx.coup}${m.san} works too (Stockfish). Its preferred move: <b>${bestTxt}</b>. In your game: ${joueTxt}.`);
     } else t = L(`Le coup de Stockfish : <b>${bestTxt}</b> (flèche verte). Dans ta partie : ${joueTxt} (flèche rouge). Cette position part dans « Ta revanche ».`, `Stockfish’s move: <b>${bestTxt}</b> (green arrow). In your game: ${joueTxt} (red arrow). This position goes to “Your revenge”.`);
-    this.status(t, ok ? 'ok' : '', ok ? 'content' : 'surpris');
+    this.status(t, ok ? 'ok' : '', ok ? 'bravo' : 'decu');
     ecrire(marquer(lire(), e.id, ok));
     if (!ok) ecrireRevanche(noterRate(lireRevanche(), entreeRevanche(e, lireProblemes().classement)));
     else gagner(GAINS.erreur);
