@@ -1925,15 +1925,14 @@ function openSanInBoard(san, color, label, { animate = false, headers = null, pg
   replayTimer = setTimeout(step, 400);
 }
 
-// Pseudos donnés au questionnaire : parties chargées en arrière-plan (sans ouvrir Mes parties).
-window.addEventListener('charger-parties', (ev) => {
-  const gp = ensureGamesPage();
-  const d = ev.detail || {};
-  gp.prefs = { ...gp.prefs, ...(d.lichess ? { lichess: d.lichess } : {}), ...(d.chesscom ? { chesscom: d.chesscom } : {}) };
-  if (gp.games.length) return;
-  gp.autoDone = true;
-  gp.importAll().catch(() => { /* erreur affichée dans Mes parties */ });
-});
+// Pseudos donnés au questionnaire, ou déjà enregistrés : parties chargées en arrière-plan (sans ouvrir Mes parties).
+window.addEventListener('charger-parties', (ev) => ensureGamesPage().precharger(ev.detail || {}));
+setTimeout(() => {
+  try {
+    const p = JSON.parse(localStorage.getItem('coach-echecs:mes-parties') || '{}') || {};
+    if (p.lichess || p.chesscom) ensureGamesPage().precharger();
+  } catch { /* stockage illisible : chargement à l'ouverture de Mes parties */ }
+}, 3000);
 
 function ensureGamesPage() {
   gamesPage ??= new GamesPage({

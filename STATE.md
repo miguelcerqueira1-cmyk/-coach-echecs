@@ -160,7 +160,8 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   (frein relevé dans leurs commentaires) ; notre atout = gratuit + essai 7 jours sans carte. Idées gardées, dans l'ordre :
   rangs à noms de pièces, défi de l'essai (3 séances → échiquier), mode Woodpecker ; vidéos TikTok/pubs EN TOUT DERNIER
   (son choix). Fait : questionnaire, étape compte → message « Tes 20 dernières parties seront chargées toutes seules dans Mes parties »
-  + chargement en arrière-plan dès la fin du questionnaire (événement `charger-parties`, main.js).
+  + chargement en arrière-plan (`precharger`, games.js) à la fin du questionnaire et 3 s après chaque ouverture de l'appli
+  si un pseudo est enregistré (le questionnaire recharge la page : l'événement seul ne suffisait pas).
 - **Avis des joueurs → 2 idées (16 déc.)** — (1) leçon : un mauvais choix est expliqué par la réponse calculée par
   Stockfish (700 ms, coup fautif + bon coup), rejouée par chess.js (`pourquoiMauvais`, ton-core.js) : « Après Fg5,
   l'adversaire répond Dxg5 et gagne une pièce » / pion / qualité / dame / mat / prend l'avantage ; écart < 60 cp → « se

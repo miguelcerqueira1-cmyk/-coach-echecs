@@ -92,9 +92,10 @@ export class GamesPage {
     if (!this.rendered) this.render();
     // Chargement automatique à la première ouverture si des pseudos sont enregistrés, puis
     // analyse de la plus récente partie non encore analysée.
-    if (!this.autoDone && (this.prefs.lichess || this.prefs.chesscom) && !this.games.length) {
+    if (!this.autoDone && (this.prefs.lichess || this.prefs.chesscom) && (!this.games.length || this.chargement)) {
       this.autoDone = true;
-      await this.importAll();
+      if (this.chargement) await this.chargement; // chargement déjà lancé en arrière-plan
+      if (!this.games.length) await this.importAll();
       const fresh = this.filtered().find((g) => !g.local && !this.cache[g.id]);
       if (fresh && this.visible() && !this.selected) this.analyse(fresh);
       return;
@@ -102,6 +103,19 @@ export class GamesPage {
     // Reprise automatique d'une analyse mise en pause quand on avait quitté la page.
     const paused = this.games.find((g) => g.id === this.selected && g.paused);
     if (paused) this.analyse(paused);
+  }
+
+  // Chargement en arrière-plan (au démarrage de l'appli et à la fin du questionnaire) : Mes parties est
+  // déjà rempli quand on l'ouvre. Une seule fois par ouverture de l'appli.
+  precharger(pseudos = {}) {
+    this.prefs = { ...this.prefs, ...(pseudos.lichess ? { lichess: pseudos.lichess } : {}), ...(pseudos.chesscom ? { chesscom: pseudos.chesscom } : {}) };
+    if (this.chargement || this.autoDone || this.games.length || !(this.prefs.lichess || this.prefs.chesscom)) return;
+    this.chargement = (async () => {
+      if (!this.data) {
+        try { this.data = localiserData(await chargerRepertoire()); } catch { this.data = { entries: [] }; }
+      }
+      await this.importAll();
+    })().catch(() => { /* erreur affichée dans Mes parties */ });
   }
 
   visible() { return !this.el.classList.contains('hidden'); }
