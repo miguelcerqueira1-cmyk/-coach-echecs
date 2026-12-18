@@ -19,7 +19,11 @@ const OUT = arg('--out', 'site/data/problemes');
 export const THEMES = ['hangingPiece', 'mateIn1', 'mateIn2', 'mateIn3', 'backRankMate', 'fork', 'pin', 'skewer',
   'discoveredAttack', 'doubleCheck', 'xRayAttack', 'trappedPiece', 'deflection', 'attraction', 'capturingDefender',
   'intermezzo', 'sacrifice', 'quietMove', 'defensiveMove', 'kingsideAttack', 'exposedKing', 'opening', 'middlegame',
-  'endgame', 'promotion'];
+  'endgame', 'promotion',
+  // 2026-12-18 : mats célèbres, mats longs (mateIn4 reçoit aussi les mats en 5), avantage décisif.
+  'smotheredMate', 'anastasiaMate', 'arabianMate', 'bodenMate', 'mateIn4', 'crushing'];
+// Étiquettes Lichess rangées dans un thème de l'appli : « Mat en 4 et plus » = mateIn4 + mateIn5.
+const ALIAS = { mateIn5: 'mateIn4' };
 // Thèmes du parcours débutant : plus de problèmes très faciles.
 const PARCOURS = new Set(['hangingPiece', 'mateIn1', 'backRankMate', 'fork', 'pin', 'skewer', 'mateIn2']);
 // Tranches de difficulté = paramètre `difficulty` de l'API Lichess (sans compte : relatif à 1500).
@@ -55,7 +59,7 @@ for await (const ligne of rl) {
   if (!tr) continue;
   const coups = moves.split(' ');
   if (coups.length < 2) continue;
-  const ths = themes.split(' ');
+  const ths = [...new Set(themes.split(' ').map((t) => ALIAS[t] || t))];
   const cibles = ['mix', ...ths.filter((t) => banque[t])].filter((t) => banque[t][tr].length < quota(t, tr));
   if (!cibles.length) continue;
   if (!valide(fen, coups)) continue;
