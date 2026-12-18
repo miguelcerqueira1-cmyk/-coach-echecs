@@ -44,8 +44,8 @@ export function profSvg(e = 'content') {
     concentre: `<path d="M92 147 L108 147" ${sw} fill="none" stroke="#F0D6CB"/>`,
     decu: `<path d="M90 149 Q100 143 110 149" ${sw} fill="none" stroke="#F0D6CB"/>`,
     clin: `<path d="M87 145 Q101 151 114 141" ${sw} fill="none" stroke="#F0D6CB"/>`,
-    fier: `<path d="M84 142 Q100 138 116 142 Q100 160 84 142Z" fill="#7A3F35" stroke="${C.levre}"/><path d="M87 143 Q100 140 113 143 L112 146 Q100 144 88 146Z" fill="#fff"/>`,
-  }[visage] || `<path d="M81 142 Q100 149 119 142 Q101 165 81 142Z" fill="#7A3F35" stroke="${C.levre}" stroke-width="1.6" stroke-linejoin="round"/><path d="M90 153 Q100 149 110 153 Q100 160 90 153Z" fill="${C.levre}"/><path d="M78 139 Q80 143 82 145" ${sw} fill="none"/><path d="M122 139 Q120 143 118 145" ${sw} fill="none"/>`;
+    fier: `<path d="M82 142 Q100 147 118 142 Q100 160 82 142Z" fill="#C97F6E" stroke="#7A3F35" stroke-width="1.4" stroke-linejoin="round"/>`,
+  }[visage] || `<path d="M85 143 Q100 147 115 143 Q100 156 85 143Z" fill="#C97F6E" stroke="#7A3F35" stroke-width="1.4" stroke-linejoin="round"/>`;
   const joues = visage === 'fier' ? `<ellipse cx="76" cy="115" rx="6" ry="3.5" fill="#E79C88" opacity=".55"/><ellipse cx="124" cy="115" rx="6" ry="3.5" fill="#E79C88" opacity=".55"/>` : '';
   const nom = {
     content: L('Miguel, content', 'Miguel, happy'), bravo: L('Miguel, content', 'Miguel, happy'), fier: L('Miguel, fier de toi', 'Miguel, proud of you'),
