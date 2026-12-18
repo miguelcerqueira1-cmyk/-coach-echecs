@@ -52,7 +52,8 @@ import { sousTitreMenu as erSousTitre, vueHtml as erVueHtml, analyserDernieres a
 import { sousTitreMenu as rvSousTitre, dejaVu as rvVu, ouvrirExplication as rvExplication, vueHtml as rvVueHtml, brancherVue as rvBrancher, serieEnCours as rvSerie, TourRunner as RvTour } from './revanche.js';
 import { THEMES_PROBLEMES, themeDe, lire as lireProblemes, ecrire as ecrireProblemes, difficultePour, noterProbleme, themesFaibles, signe, OBJECTIF_JOUR, reussisAujourdhui } from './problemes-core.js';
 import { StockfishGameRunner } from './partie-stockfish.js';
-import { NIVEAUX_SF, nomSimple, lire as lireSF, departDepuis } from './partie-stockfish-core.js';
+import { NIVEAUX_SF, nomSimple, lire as lireSF, ecrire as ecrireSF, departDepuis } from './partie-stockfish-core.js';
+import { CADENCES_PENDULE, cadenceDe, nomCadence } from './pendule-core.js';
 import { loadProgress, saveProgress, dashboard, pickFiches, planTheorie, recordLesson, recordEtoiles, noterPassage, SU_OBJECTIF, etoilesPour, vraiesErreurs, markCorrige, bilanFiches } from './progress.js';
 import { LessonView } from './cours.js';
 import { LeconSimple } from './lecon-simple.js';
@@ -646,7 +647,6 @@ export class TrainingPage {
       <div data-pb-vue="revanche" ${this.pbVue === 'revanche' ? '' : 'hidden'}>${rvVueHtml({ pro: isPro() })}</div>
       <div data-pb-vue="theme" ${this.pbVue === 'theme' ? '' : 'hidden'}>${this.problemesHtml()}</div>
       <div data-pb-vue="milieu" ${this.pbVue === 'milieu' ? '' : 'hidden'}>${this.milieuHtml()}</div>
-      <div data-pb-vue="ordi" ${this.pbVue === 'ordi' ? '' : 'hidden'}>${this.stockfishHtml()}</div>
       <div data-pb-vue="autres" ${this.pbVue === 'autres' ? '' : 'hidden'}><details class="card hub-other" data-other-modes open>
         <summary>${L('Autres modes : partie contre l’adversaire, positions isolées', 'Other modes: game against the opponent, single positions')}</summary>
         <div class="train-setup">
@@ -726,7 +726,6 @@ export class TrainingPage {
     this.el.querySelector('[data-milieu-choisir]')?.addEventListener('click', () => this.runMilieu(this.el.querySelector('[data-milieu-fiche]')?.value));
     this.bindProblemes();
     this.bindParcours();
-    this.bindStockfish();
     this.el.querySelector('[data-real]')?.addEventListener('click', need(L('« Positions de mes parties »', '“Positions from my games”'), () => this.runReelles()));
     this.el.querySelectorAll('[data-course]').forEach((b) => b.addEventListener('click', () => { if (b.hasAttribute('data-premiere-lecon')) { this.lancerPremiereLecon(b.dataset.course); return; } this.view = 'cours'; this.courseRep = b.dataset.course; this.renderSetup(); window.scrollTo(0, 0); }));
     // Formule gratuite : S'entraîner et Réflexes sur les fiches gratuites (3 par ouverture) ; Pro : toutes.
@@ -1727,7 +1726,6 @@ export class TrainingPage {
         ${ligne('revanche', 'recommencer', L('Ta revanche', 'Your revenge'), esc(rvSousTitre()), rvVu() ? '' : `<span class="chip rv-nouveau">${L('Nouveau', 'New')}</span>`)}
         ${ligne('theme', 'puzzle', L('Par thème', 'By theme'), L(`${nThemes} thèmes : fourchette, clouage, mats…`, `${nThemes} themes: fork, pin, mates…`))}
         ${ligne('milieu', 'courbe', L('Milieu de partie', 'Middlegame'), L('Jouer le plan de tes ouvertures', 'Play the plan of your openings'))}
-        ${ligne('ordi', 'ordi', L('Jouer contre l’ordinateur', 'Play against the computer'), L('Stockfish à ton niveau', 'Stockfish at your level'))}
         ${parcoursEnHaut ? '' : ligne('parcours', 'pousse', L('Parcours débutant', 'Beginner path'), L('0 → 1200, étape par étape', '0 → 1200, step by step'), `${parcours.etats.filter((e) => e.fait).length}/${parcours.etats.length}`)}
         ${ligne('depart', 'cible', L('Test de départ', 'Starting test'), L('5 positions de tes ouvertures', '5 positions from your openings'), dep ? `${dep.ok}/${dep.total}` : '')}
         ${ligne('autres', 'liste', L('Autres modes', 'Other modes'), L('Partie contre l’adversaire, positions', 'Game against the opponent, positions'))}
@@ -1952,36 +1950,49 @@ export class TrainingPage {
   }
 
   // ---------- 🤖 Partie contre Stockfish (niveau réglable) ----------
+  // Réglages de la partie contre l'ordinateur (19 déc., maquette https://claude.ai/artifact/PhkiWp6RN3g9WXLonpSCQW) :
+  // un seul écran, ouvert depuis l'Accueil (l'entrée de S'entraîner → Problèmes a disparu) : niveau 1 à 10 dans un
+  // menu, couleur, pendule, départ ; derniers choix gardés, « Jouer » lance la partie.
   stockfishHtml() {
     const d = lireSF();
-    const niv = Number(this.prefs.sfNiveau || d.dernier?.niveau || 3);
-    const camp = this.prefs.sfCamp || 'w';
-    const fiches = this.data.entries.filter((e) => e.san?.length);
-    const dep = this.prefs.sfDepart || '';
+    const niv = Number(this.prefs.sfNiveau || d.dernier?.niveau || (lireParcours().propose ? 1 : 3));
+    const camp = ['w', 'b', 'hasard'].includes(this.prefs.sfCamp) ? this.prefs.sfCamp : 'w';
+    const cad = cadenceDe(d.cadence).id;
+    const fiches = this.data.entries.filter((e) => e.san?.length && canOpenFiche(e.id));
+    const dep = fiches.some((e) => e.id === this.prefs.sfDepart) ? this.prefs.sfDepart : '';
     const bil = Object.entries(d.niveaux || {}).sort((a, b) => a[0] - b[0]).map(([n, b]) => L(`niv. ${n} : ${b.v}-${b.n}-${b.d}`, `lvl ${n}: ${b.v}-${b.n}-${b.d}`)).join(' · ');
-    return `<section class="card hub-card hub-stockfish" data-stockfish>
-      <h2>${L('🤖 Jouer contre l’ordinateur', '🤖 Play against the computer')}</h2>
-      <p class="small">${L('Une vraie partie contre le moteur, du niveau 1 (il fait exprès des erreurs) au niveau 10 (pleine force). Tu peux partir de la fin d’une de tes fiches pour t’entraîner à jouer la suite.', 'A real game against the engine, from level 1 (it makes mistakes on purpose) to level 10 (full strength). You can start from the end of one of your lines to practise playing on.')}</p>
-      <label class="row">${L('Niveau', 'Level')}
-        <select data-sf-niveau>${NIVEAUX_SF.map((x) => `<option value="${x.n}" ${x.n === niv ? 'selected' : ''}>${esc(L(`Niveau ${x.n} — ${nomSimple(x.n)}`, `Level ${x.n} — ${nomSimple(x.n)}`))}</option>`).join('')}</select>
+    const pro = isPro();
+    const puce = (attr, val, cur, label) => `<button type="button" class="chip" ${attr}="${val}" aria-pressed="${cur === val}">${label}</button>`;
+    return `<section class="card hub-card ordi-reglages" data-stockfish>
+      <p class="ordi-retour"><button type="button" class="link-btn" data-sf-retour>${L('‹ Accueil', '‹ Home')}</button></p>
+      <h2>${L('Contre l’ordinateur', 'Against the computer')}</h2>
+      <label class="ordi-champ"><span>${L('Niveau', 'Level')}</span>
+        <select data-sf-niveau>${NIVEAUX_SF.map((x) => `<option value="${x.n}" ${x.n === niv ? 'selected' : ''}>${esc(L(`Niveau ${x.n} — ${nomSimple(x.n)}`, `Level ${x.n} — ${nomSimple(x.n)}`))}${x.n > 4 && !pro ? ' (Pro)' : ''}</option>`).join('')}</select>
       </label>
-      <label class="row">${L('Ma couleur', 'My colour')}
-        <select data-sf-camp>
-          <option value="w" ${camp === 'w' ? 'selected' : ''}>${L('Blancs', 'White')}</option>
-          <option value="b" ${camp === 'b' ? 'selected' : ''}>${L('Noirs', 'Black')}</option>
-          <option value="hasard" ${camp === 'hasard' ? 'selected' : ''}>${L('Au hasard', 'Random')}</option>
-        </select>
-      </label>
-      <label class="row">${L('Départ', 'Start position')}
+      <div class="ordi-champ"><span>${L('Ta couleur', 'Your colour')}</span><div class="chips" data-sf-camps>${puce('data-sf-camp', 'w', camp, L('Blancs', 'White'))}${puce('data-sf-camp', 'b', camp, L('Noirs', 'Black'))}${puce('data-sf-camp', 'hasard', camp, L('Au hasard', 'Random'))}</div></div>
+      <div class="ordi-champ"><span>${L('Pendule', 'Clock')}</span><div class="chips" data-sf-cadences>${CADENCES_PENDULE.map((c) => puce('data-sf-cadence', c.id, cad, esc(nomCadence(c)))).join('')}</div></div>
+      <label class="ordi-champ"><span>${L('Départ', 'Start')}</span>
         <select data-sf-depart>
-          <option value="">${L('Position initiale', 'Initial position')}</option>
-          ${fiches.map((e) => `<option value="${esc(e.id)}" ${dep === e.id ? 'selected' : ''}>${L(`Fin de la fiche : ${esc(e.nom)}`, `End of the line: ${esc(e.nom)}`)} (${esc(REPERTOIRES[e.rep]?.titre || e.rep)})</option>`).join('')}
+          <option value="">${L('Position de départ', 'Initial position')}</option>
+          ${fiches.map((e) => `<option value="${esc(e.id)}" ${dep === e.id ? 'selected' : ''}>${L(`Fin de la leçon : ${esc(e.nom)}`, `End of the lesson: ${esc(e.nom)}`)} (${esc(REPERTOIRES[e.rep]?.titre || e.rep)})</option>`).join('')}
         </select>
       </label>
-      <p class="muted small">${L('Si tu pars d’une fiche, ta couleur est celle du répertoire.', 'If you start from a line, your colour is the repertoire’s.')}</p>
-      <div class="actions"><button type="button" class="primary" data-sf-start>${L('Jouer', 'Play')}</button></div>
+      <p class="muted tiny" data-sf-depart-aide ${dep ? '' : 'hidden'}>${L('En partant d’une leçon, tu joues la couleur de cette ouverture.', 'Starting from a lesson, you play that opening’s colour.')}</p>
+      <button type="button" class="primary ordi-jouer" data-sf-start>${L('Jouer', 'Play')}</button>
+      ${pro ? '' : `<p class="muted tiny">${L('Niveaux 1 à 4 gratuits, 5 à 10 avec Pro.', 'Levels 1 to 4 free, 5 to 10 with Pro.')}</p>`}
       ${bil ? `<p class="muted tiny">${L('Mon bilan (victoires-nulles-défaites) :', 'My record (wins-draws-losses):')} ${esc(bil)}</p>` : ''}
     </section>`;
+  }
+
+  // Écran de réglages (à la place de la page S'entraîner) ; « ‹ Accueil » y ramène.
+  ecranOrdi() {
+    this.s = null;
+    this.drill = null;
+    this.view = null;
+    this.el.innerHTML = `<div class="ordi-page">${this.stockfishHtml()}</div>`;
+    animerEntree(this.el.querySelector('.ordi-page'), 'zone-entre');
+    window.scrollTo(0, 0);
+    this.bindStockfish();
   }
 
   bindStockfish() {
@@ -1989,32 +2000,37 @@ export class TrainingPage {
     if (!q('[data-sf-start]')) return;
     const save = () => {
       this.prefs.sfNiveau = q('[data-sf-niveau]').value;
-      this.prefs.sfCamp = q('[data-sf-camp]').value;
+      this.prefs.sfCamp = q('[data-sf-camp][aria-pressed="true"]')?.dataset.sfCamp || 'w';
       this.prefs.sfDepart = q('[data-sf-depart]').value;
       try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ }
     };
-    ['[data-sf-niveau]', '[data-sf-camp]', '[data-sf-depart]'].forEach((s) => q(s).addEventListener('change', save));
+    q('[data-sf-retour]')?.addEventListener('click', () => { location.hash = '#/maison'; });
+    ['[data-sf-niveau]', '[data-sf-depart]'].forEach((s) => q(s).addEventListener('change', save));
+    q('[data-sf-depart]').addEventListener('change', () => { q('[data-sf-depart-aide]').hidden = !q('[data-sf-depart]').value; });
+    // Couleur et pendule : mis à jour sur place (pas de nouveau rendu : l'écran ne bouge pas).
+    const groupe = (attr, apres) => this.el.querySelectorAll(`[${attr}]`).forEach((b) => b.addEventListener('click', () => {
+      this.el.querySelectorAll(`[${attr}]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      apres(b);
+    }));
+    groupe('data-sf-camp', save);
+    groupe('data-sf-cadence', (b) => ecrireSF({ ...lireSF(), cadence: b.dataset.sfCadence }));
     q('[data-sf-start]').addEventListener('click', () => {
       save();
       const niveau = Number(this.prefs.sfNiveau) || 3;
       // Niveaux 1 à 4 gratuits ; au-delà, formule Pro.
-      if (niveau > 4 && !isPro()) { openPaywall({ reason: L(`La partie contre Stockfish au niveau ${niveau}`, `The game against Stockfish at level ${niveau}`) }); return; }
+      if (niveau > 4 && !isPro()) { openPaywall({ reason: L(`La partie contre l’ordinateur au niveau ${niveau}`, `The game against the computer at level ${niveau}`) }); return; }
       const e = this.data.entries.find((x) => x.id === this.prefs.sfDepart);
-      if (e && !canOpenFiche(e.id)) { openPaywall({ reason: L(`La fiche « ${e.nom} »`, `The line “${e.nom}”`) }); return; }
       let camp = this.prefs.sfCamp === 'hasard' ? (Math.random() < 0.5 ? 'w' : 'b') : this.prefs.sfCamp;
       if (e) camp = couleurDe(e.rep) || camp;
-      this.runStockfish({ niveau, camp, depart: e ? { chess: departDepuis(e.san), titre: e.nom } : { chess: departDepuis([]), titre: '' } });
+      this.runStockfish({ niveau, camp, depart: e ? { chess: departDepuis(e.san), titre: e.nom } : { chess: departDepuis([]), titre: '' }, reglages: true });
     });
   }
 
-  // Partie contre l'ordinateur en un clic : niveau mémorisé, sinon 1 pour un débutant (parcours proposé), 3 sinon ; Blancs.
-  jouerOrdi() {
-    const niv = Number(this.prefs.sfNiveau) || (lireParcours().propose ? 1 : 3);
-    const niveau = niv > 4 && !isPro() ? 4 : niv;
-    this.runStockfish({ niveau, camp: this.prefs.sfCamp === 'b' ? 'b' : 'w', depart: { chess: departDepuis([]), titre: '' } });
-  }
+  // « Jouer contre l'ordinateur » (Accueil, routine, journée faite) : l'écran de réglages, « Jouer » lance la partie.
+  jouerOrdi() { this.ecranOrdi(); }
 
-  runStockfish({ niveau, camp, depart, premiersPas = false }) {
+  // reglages : partie lancée depuis l'écran de réglages (« ‹ Réglages » et « Quitter » y ramènent).
+  runStockfish({ niveau, camp, depart, premiersPas = false, reglages = false }) {
     this.s = null;
     window.scrollTo(0, 0);
     this.drill = new StockfishGameRunner({
@@ -2025,7 +2041,8 @@ export class TrainingPage {
         titre: L('Partie jouée !', 'Game played!'),
         texte: L('Tu as joué ton ouverture contre l’ordinateur, puis la suite seul : c’est le meilleur entraînement. Tu peux analyser tes parties dans « Mes parties ».', 'You played your opening against the computer, then carried on alone: that is the best practice. You can analyse your games in “My games”.'),
       }) } : null,
-      onDone: () => { this.drill = null; this.view = null; if (this.retourAccueil()) return; this.renderSetup(); },
+      onDone: () => { this.drill = null; this.view = null; if (reglages) { this.ecranOrdi(); return; } if (this.retourAccueil()) return; this.renderSetup(); },
+      onReglages: () => { this.drill = null; this.view = null; this.ecranOrdi(); },
       onAnalyse: this.openSan ? (san, color, label) => this.openSan(san, color, label) : null,
       onFin: (issue) => this.partieFinie(issue),
     });

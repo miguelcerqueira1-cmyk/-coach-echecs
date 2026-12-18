@@ -128,7 +128,7 @@ test('Répertoire : liste + fiche, filtres rapides, vérification Stockfish, sta
   const calls = [];
   await mockLichess(page, { explorerCalls: calls });
   await setup(page);
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   const rows = page.locator('.rep-table tbody tr[data-id]');
   await expect(rows.first()).toBeVisible();
   await expect(page.locator('tr.choisie td.rep-fiche')).toBeVisible(); // ordinateur : la 1re fiche affichée à droite
@@ -144,7 +144,7 @@ test('Répertoire : liste + fiche, filtres rapides, vérification Stockfish, sta
   await expect(stats.locator('.stat-line:not(.stat-elite)')).toHaveCount(2);
   expect(calls.some((c) => c.url.startsWith('https://explorer.lichess.org/masters'))).toBe(true);
   await expect(rows.first().locator('[data-label="Évaluation"]')).toContainText('Cloud Eval');
-  await page.click('[data-view=ck]');
+  await page.goto('./#/repertoire/o/ck');
   await expect(page.locator('.rep-table tbody')).toContainText('B17');
   await page.locator('[data-rep-plus] summary').click();
   await page.click('[data-badge-chip=loufoque]');
@@ -160,10 +160,10 @@ test('Répertoire : liste + fiche, filtres rapides, vérification Stockfish, sta
 test('Répertoire : recherche par coup (français ou anglais) et par code ECO', async ({ page }) => {
   await mockLichess(page);
   await setup(page);
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   const rows = page.locator('.rep-table tbody tr[data-id]');
   await expect(rows.first()).toBeVisible();
-  await page.click('[data-view=ck]');
+  await page.goto('./#/repertoire/o/ck');
   const shown = page.locator('#page-repertoire .rep-head p.small.muted').first();
   const total = await rows.count();
   // On attend que le filtre soit appliqué (compteur mis à jour), pas seulement des lignes visibles.
@@ -189,7 +189,7 @@ test('Répertoire : arbre Lichess navigable (niveau et maîtres)', async ({ page
   const calls = [];
   await mockLichess(page, { explorerCalls: calls });
   await setup(page);
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   await page.click('[data-tree="gd-orthodoxe"]');
   const tree = page.locator('#rep-tree');
   await expect(tree.locator('.tree-table tbody tr')).toHaveCount(3);
@@ -207,8 +207,8 @@ test('Répertoire : arbre Lichess navigable (niveau et maîtres)', async ({ page
 test('Répertoire : « Tester cette ligne » bascule sur le Moteur et rejoue la séquence', async ({ page }) => {
   await mockLichess(page);
   await setup(page);
-  await page.goto('./#/repertoire');
-  await page.click('[data-view=ck]');
+  await page.goto('./#/repertoire/o');
+  await page.goto('./#/repertoire/o/ck');
   // Variantes rangées par groupe, une ligne chacune : ouvrir le groupe puis la variante.
   const row = page.locator('tr[data-id="ck-karpov"]');
   if (!(await row.isVisible())) await page.locator(`[data-groupe-btn="${await row.getAttribute('data-g')}"]:visible`).click();
@@ -237,7 +237,7 @@ test('Répertoire : « Tester cette ligne » bascule sur le Moteur et rejoue la 
 test('Tester cette ligne : la partie continue seule jusqu’à la fin (Stockfish), arrêt possible', async ({ page }) => {
   await mockLichess(page);
   await setup(page, { token: '' }); // sans jeton : pas de théorie des maîtres, Stockfish directement
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   await page.click('[data-test="gd-orthodoxe"]');
   const len = await page.evaluate(() => window.__coach.repertoire.data.entries.find((e) => e.id === 'gd-orthodoxe').san.length);
   await expect(page.locator('#btn-auto')).toContainText('Arrêter', { timeout: 30000 });
@@ -254,7 +254,7 @@ test('Tester cette ligne : la partie continue seule jusqu’à la fin (Stockfish
 test('Répertoire : classement des variantes (plus jouée, meilleur score, évaluation)', async ({ page }) => {
   await mockLichess(page);
   await setup(page);
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   await expect(page.locator('.rep-table tbody tr[data-id]').first()).toBeVisible();
   await page.locator('[data-rep-plus] summary').click();
   await page.selectOption('[data-sort]', 'joue-niveau');
@@ -272,8 +272,8 @@ test('Répertoire : classement des variantes (plus jouée, meilleur score, éval
 test('Répertoire : section Anti-trash Blitz et test d’une punition', async ({ page }) => {
   await mockLichess(page);
   await setup(page);
-  await page.goto('./#/repertoire');
-  await page.click('[data-view=trash]');
+  await page.goto('./#/repertoire/o');
+  await page.goto('./#/repertoire/o/trash');
   const trash = page.locator('.trash');
   await expect(trash).toContainText('Coups adverses à punir');
   await expect(trash).toContainText('Pièges à ne pas commettre');
@@ -299,7 +299,7 @@ test('Répertoire : section Anti-trash Blitz et test d’une punition', async ({
 test('Répertoire : export PGN importable (chess.js), annotations ?', async ({ page }) => {
   await mockLichess(page);
   await setup(page);
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   await page.locator('[data-plus-loin] > summary').click();
   await page.locator('.export-menu summary').click();
   const dl = page.waitForEvent('download');
@@ -325,7 +325,7 @@ test('Répertoire : vidéos multilingues sans clé (lien de recherche) et avec c
     return r.fulfill({ headers: CORS, json: { items: [{ id: 'abc123def45', contentDetails: { duration: 'PT12M5S' }, statistics: { viewCount: '12345' } }] } });
   });
   await setup(page);
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   // Vidéos choisies à la main : affichées directement dans la cellule, nouvel onglet, chaîne et langue ;
   // en français d'abord, puis en anglais (chaîne omise quand elle n'est pas confirmée).
   const curated = page.locator('tr[data-id="gd-orthodoxe"] [data-curated] a');
@@ -362,26 +362,33 @@ test('Répertoire : vidéos multilingues sans clé (lien de recherche) et avec c
 test('Répertoire sur téléphone @mobile : cartes lisibles, pas de défilement horizontal', async ({ page }) => {
   await mockLichess(page);
   await setup(page);
+  // Apprendre : les cartes des ouvertures (compteurs, mini-échiquier) ; une carte ouvre la page de l'ouverture.
   await page.goto('./#/repertoire');
-  await expect(page.locator('.rep-table tbody tr').first()).toBeVisible();
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
-  await expect(page.locator('.rep-table thead')).toBeHidden();
-  // Compact : les ouvertures en cartes avec compteurs (rangée qui défile sur le côté), filtres et tri repliés.
   const carte = page.locator('#page-repertoire [data-rep-cartes] [data-view="gd"]');
   await expect(carte).toBeVisible();
   await expect(carte.locator('[data-carte-lecons]')).toContainText(/^0 \/ \d+ leçons$/);
   await expect(carte.locator('.mini-ech .piece').first()).toBeAttached();
-  await expect(page.locator('#page-repertoire [data-rep-plus]')).not.toHaveAttribute('open', '');
-  await expect(page.locator('#page-repertoire [data-sort]')).toBeHidden();
-  // Les 3 onglets (Leçons · Pièges · Variantes) commencent sur le premier écran.
+  await expect(page.locator('#page-repertoire .rep-table')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await page.locator('#page-repertoire [data-rep-cartes] [data-view="ck"]').click();
+  await expect(page).toHaveURL(/#\/repertoire\/o\/ck$/);
+  await expect(page.locator('#page-repertoire [data-rep-ouverture="ck"] h1')).toContainText('Caro-Kann');
+  await expect(page.locator('#page-repertoire [data-rep-cartes]')).toHaveCount(0);
+  // Les 3 onglets (Leçons · Pièges · Variantes) commencent sur le premier écran ; filtres et tri repliés.
   const onglets = (await page.locator('#page-repertoire [data-rep-onglets]').boundingBox());
   expect(onglets.y).toBeLessThan(page.viewportSize().height);
-  await page.locator('#page-repertoire [data-rep-cartes] [data-view="ck"]').click();
-  await expect(page.locator('#page-repertoire [data-view="ck"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#page-repertoire [data-rep-plus]')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#page-repertoire [data-sort]')).toBeHidden();
+  await page.locator('#page-repertoire [data-onglet="variantes"]').click();
   await expect(page.locator('#page-repertoire .rep-table tbody tr[data-id^="ck-"]').first()).toBeVisible();
+  await expect(page.locator('.rep-table thead')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   await page.locator('#page-repertoire [data-rep-plus] > summary').click();
   await expect(page.locator('#page-repertoire [data-sort]')).toBeVisible();
+  // « ‹ Apprendre » (comme le retour du téléphone) ramène aux cartes.
+  await page.locator('#page-repertoire [data-rep-liste-retour]').click();
+  await expect(page).toHaveURL(/#\/repertoire$/);
+  await expect(page.locator('#page-repertoire [data-rep-cartes] [data-view="ck"]')).toBeVisible();
   // Leçons : même menu d'ouverture, explication du classement repliée.
   await page.goto('./#/entrainement');
   await page.goto('./#/repertoire');
@@ -419,7 +426,7 @@ test('@online Opening Explorer réel avec jeton personnel (CORS depuis le site p
 test('Répertoire : toucher une étiquette filtre les fiches de ce type', async ({ page }) => {
   await mockLichess(page);
   await setup(page);
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   await page.locator('tr[data-id]:not(.g-cache):has([data-badge-filter="loufoque"]) [data-choisir]').first().click();
   await page.locator('tr.choisie [data-badge-filter="loufoque"]').click();
   await expect(page.locator('[data-badge-chip="loufoque"]')).toHaveAttribute('aria-pressed', 'true');

@@ -4,8 +4,8 @@
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
 import { sanFr, barreAvantage, whitePovScore } from './analysis.js';
-import { Pendule, CADENCES_PENDULE, cadenceDe, nomCadence, formatPendule, bilanTemps } from './pendule-core.js';
-import { niveauSF, nomSimple, NIVEAUX_SIMPLES, finDePartie, pourMoi, lire, ecrire, noterPartie, niveauConseille, pgnPartie } from './partie-stockfish-core.js';
+import { Pendule, cadenceDe, nomCadence, formatPendule, bilanTemps } from './pendule-core.js';
+import { niveauSF, nomSimple, finDePartie, pourMoi, lire, ecrire, noterPartie, niveauConseille, pgnPartie } from './partie-stockfish-core.js';
 import { langue, pl } from './i18n.js';
 import { noter as noterSuivi } from './progres-core.js';
 import { gagner, GAINS } from './succes-core.js';
@@ -21,12 +21,12 @@ const ISSUE = { v: L('🏆 Victoire', '🏆 Win'), n: L('🤝 Nulle', '🤝 Draw
 export class StockfishGameRunner {
   // depart : { chess (position de départ), titre } ; onAnalyse(san, camp, label) ouvre la partie sur la page Moteur.
   // suite (premiers pas) : { label, run } → bouton « étape suivante » à la fin de la partie.
-  // onNiveau(n) : niveau changé par les boutons Facile / Moyen / Difficile (gardé dans les préférences).
+  // onReglages() : « ‹ Réglages » (niveau 1 à 10, couleur, pendule, départ : écran d'avant la partie, js/training.js).
   // onFin(issue) : partie terminée (routine du jour) → { suite } éventuelle pour le bouton de fin.
-  constructor({ el, engine, niveau, camp, depart, onDone, onAnalyse, suite = null, onNiveau = null, onFin = null }) {
+  constructor({ el, engine, niveau, camp, depart, onDone, onAnalyse, suite = null, onReglages = null, onFin = null }) {
     this.suite = suite;
     this.onFin = onFin;
-    this.onNiveau = onNiveau;
+    this.onReglages = onReglages;
     this.el = el;
     this.engine = engine;
     this.niv = niveauSF(niveau);
@@ -67,9 +67,8 @@ export class StockfishGameRunner {
         </div>
       </section>
       <section class="card train-panel">
-        <h2>🤖 ${L('Contre l’ordinateur', 'Against the computer')} — ${esc(nomSimple(this.niv.n))}</h2>
-        <div class="sf-niveaux" role="group" aria-label="${L('Niveau', 'Level')}">${NIVEAUX_SIMPLES.map((n) => `<button type="button" class="chip" data-sf-simple="${n}" aria-pressed="${this.niv.n === n}">${esc(nomSimple(n))}</button>`).join('')}</div>
-        <div class="sf-niveaux sf-cadences" role="group" aria-label="${L('Pendule', 'Clock')}">${CADENCES_PENDULE.map((c) => `<button type="button" class="chip" data-sf-cadence="${c.id}" aria-pressed="${this.cadence.id === c.id}">${esc(nomCadence(c))}</button>`).join('')}</div>
+        ${this.onReglages ? `<p class="ordi-retour"><button type="button" class="link-btn" data-sf-reglages>${L('‹ Réglages', '‹ Settings')}</button></p>` : ''}
+        <h2>${L(`Niveau ${this.niv.n} · ${esc(nomSimple(this.niv.n))}`, `Level ${this.niv.n} · ${esc(nomSimple(this.niv.n))}`)}${this.cadence.init ? ` <span class="ordi-cadence">${esc(nomCadence(this.cadence))}</span>` : ''}</h2>
         <p class="small">${L('Tu joues les', 'You play')} <strong>${this.camp === 'w' ? L('Blancs', 'White') : L('Noirs', 'Black')}</strong>${this.depart.titre ? ` · ${L('départ :', 'start:')} ${esc(this.depart.titre)}` : ''}.</p>
         <p class="small" data-coups></p>
         <div data-feedback class="small"></div>
@@ -80,30 +79,15 @@ export class StockfishGameRunner {
     this.board = new Board(this.$('[data-board]'), { piecesUrl: './pieces/', onMove: (mv) => this.onMove(mv) });
     this.board.setOrientation(this.camp);
     this.$('[data-quit]').addEventListener('click', () => this.finir());
-    // Changer de niveau : nouvelle partie (après confirmation si des coups ont été joués).
-    this.el.querySelectorAll('[data-sf-simple]').forEach((b) => b.addEventListener('click', () => {
-      const n = Number(b.dataset.sfSimple);
-      if (n === this.niv.n) return;
+    // Changer de niveau, de couleur ou de pendule : retour aux réglages (après confirmation si la partie est en cours).
+    this.$('[data-sf-reglages]')?.addEventListener('click', () => {
       const joue = this.chess && this.chess.history().length > this.debut && !this.fini;
-      if (joue && !window.confirm(L('Recommencer une partie à ce niveau ?', 'Start a new game at this level?'))) return;
-      this.niv = niveauSF(n);
-      this.onNiveau?.(n);
-      this.jeton = (this.jeton || 0) + 1;
-      this.layout();
-      this.demarrer();
-    }));
-    this.el.querySelectorAll('[data-sf-cadence]').forEach((b) => b.addEventListener('click', () => {
-      const c = cadenceDe(b.dataset.sfCadence);
-      if (c.id === this.cadence.id) return;
-      const joue = this.chess && this.chess.history().length > this.debut && !this.fini;
-      if (joue && !window.confirm(L('Recommencer une partie avec cette pendule ?', 'Start a new game with this clock?'))) return;
-      this.cadence = c;
-      ecrire({ ...lire(), cadence: c.id });
+      if (joue && !window.confirm(L('Quitter cette partie pour changer les réglages ?', 'Leave this game to change the settings?'))) return;
+      this.alive = false;
       this.jeton = (this.jeton || 0) + 1;
       this.arreterPendule();
-      this.layout();
-      this.demarrer();
-    }));
+      this.onReglages();
+    });
     this.$('[data-reprendre]').hidden = !!this.cadence.init; // avec pendule : conditions réelles, pas de reprise
     this.$('[data-reprendre]').addEventListener('click', () => this.reprendre());
     this.$('[data-indice]').addEventListener('click', () => this.donnerIndice());

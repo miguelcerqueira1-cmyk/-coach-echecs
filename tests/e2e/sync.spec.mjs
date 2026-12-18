@@ -48,7 +48,7 @@ async function appareil(browser, srv, init = {}) {
 test('activer sur un appareil, récupérer sur un autre, envoi automatique, données chiffrées', async ({ browser }) => {
   const srv = serveur();
   const A = await appareil(browser, srv, { 'coach-echecs:progression-v1': JSON.stringify({ lignes: { 'gd-orthodoxe': { ok: 3, ko: 0 } }, drills: {}, jours: ['2026-11-23'], sorties: [], cours: {} }), 'coach-echecs:jeton-lichess': 'lip_secret' });
-  await A.page.goto('./#/repertoire');
+  await A.page.goto('./#/repertoire/o');
   await A.page.click('#btn-settings');
   await expect(A.page.locator('#sync-section')).toContainText('chiffrées');
   await A.page.click('#sync-activer');
@@ -61,7 +61,7 @@ test('activer sur un appareil, récupérer sur un autre, envoi automatique, donn
   expect(stocke.data).not.toContain('lip_secret');
 
   const B = await appareil(browser, srv);
-  await B.page.goto('./#/repertoire');
+  await B.page.goto('./#/repertoire/o');
   await B.page.click('#btn-settings');
   await B.page.fill('#sync-code-saisi', code.toLowerCase().replace(/-/g, ' '));
   B.page.once('dialog', (d) => d.accept());

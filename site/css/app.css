@@ -2855,3 +2855,23 @@ dialog.dlg-revanche::backdrop { background: rgba(10, 20, 15, .45); }
 .dr-total { font: 700 2.6rem/1 var(--font-mono, monospace); font-variant-numeric: tabular-nums; color: var(--accent); margin: .2rem 0 1rem; }
 .dr-rec { background: var(--surface, #fff); border-radius: 14px; padding: .6rem .8rem; text-align: left; font-size: .92rem; }
 .dr-fin .actions { justify-content: center; }
+
+/* Réglages de la partie contre l'ordinateur (19 déc.) : un seul écran avant la partie (js/training.js ecranOrdi). */
+.ordi-page { max-width: 560px; margin: 0 auto; }
+.ordi-reglages h2 { margin: 0 0 .6rem; }
+.ordi-retour { margin: 0 0 .3rem; }
+.ordi-champ { display: block; margin: 0 0 14px; }
+.ordi-champ > span { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 6px; }
+.ordi-champ select { width: 100%; }
+.ordi-champ .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ordi-champ .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-contrast); }
+.ordi-jouer { display: block; width: 100%; margin: 6px 0 8px; padding: 14px; font-size: 1.05rem; }
+.ordi-cadence { font-family: var(--mono, 'JetBrains Mono', monospace); font-size: .8rem; font-weight: 500; color: var(--muted); margin-left: 6px; }
+
+/* Apprendre (19 déc.) : page d'une ouverture, ouverte depuis sa carte (js/repertoire-page.js). */
+.rep-retour-liste { margin: 0 0 .4rem; }
+.rep-ouv-tete { display: flex; gap: 14px; align-items: center; margin: 0 0 .6rem; }
+.rep-ouv-tete .mini-ech { width: 76px; flex: none; border-radius: 6px; overflow: hidden; }
+.rep-ouv-tete .rep-titre h1 { font-size: 1.5rem; line-height: 1.15; }
+.rep-ouv-tete .rep-titre p { margin: .2rem 0 0; }
+.rep-carte { cursor: pointer; }

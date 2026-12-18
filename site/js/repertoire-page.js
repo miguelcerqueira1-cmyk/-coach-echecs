@@ -198,13 +198,33 @@ export class RepertoirePage {
     const fk = this.filterKey();
     if (this.lastFilterKey && this.lastFilterKey !== fk) { this.live.clear(); this.generation++; }
     this.lastFilterKey = fk;
+    // Adresse : #/repertoire = les cartes des ouvertures ; #/repertoire/o/<id> = la page d'une ouverture
+    // (#/repertoire/o seul : la dernière ouverture vue, sinon la première choisie).
+    const m = location.hash.match(/^#\/repertoire\/o(?:\/([\w-]+))?/);
+    const avant = this.modeOuverture;
+    this.modeOuverture = !!m;
+    if (m?.[1]) { if (m[1] !== this.view) { this.badge = ''; this.query = ''; this.sort = ''; } this.view = m[1]; }
+    if (avant !== undefined && avant !== this.modeOuverture) window.scrollTo(0, 0);
     this.render();
+  }
+
+  // Une carte touchée : la page de l'ouverture (nouvelle adresse : le retour du téléphone ramène aux cartes).
+  allerOuverture(id) {
+    this.depuisListe = true;
+    location.hash = `#/repertoire/o/${id}`;
+  }
+
+  // « ‹ Apprendre » : retour aux cartes.
+  allerListe() {
+    if (this.depuisListe) { this.depuisListe = false; history.back(); return; }
+    location.hash = '#/repertoire';
   }
 
   // Retour d'une leçon : la page de son ouverture (onglet choisi gardé), en haut.
   ouvrirOuverture(rep) {
     if (!this.data?.repertoires?.[rep]) return;
     this.view = rep; this.badge = ''; this.query = ''; this.sort = '';
+    this.modeOuverture = true;
     this.render();
     window.scrollTo(0, 0);
   }
@@ -215,6 +235,7 @@ export class RepertoirePage {
     const e = this.data?.entries.find((x) => x.id === id);
     if (!e) return false;
     this.view = e.rep; this.badge = ''; this.query = ''; this.sort = '';
+    this.modeOuverture = true;
     this.onglet = 'variantes';
     this.ouverts().add(e.famille);
     this.render();
@@ -342,17 +363,20 @@ export class RepertoirePage {
 
   // Cartes « Mes ouvertures » (18 déc., maquette https://claude.ai/artifact/TrpcwUVNNUv9MUdBQrpyMX) : mini-échiquier
   // de la position de départ, barre et compteurs (leçons faites / toutes, pièges vus / tous) ; remplacent le menu.
+  // Position de départ d'une ouverture (sa racine), pour les mini-échiquiers.
+  fenDe(id) {
+    this._fens ??= new Map();
+    if (!this._fens.has(id)) {
+      const c = new Chess();
+      try { for (const m of REPERTOIRES[id].racine || []) c.move(m); } catch { /* racine illisible : position atteinte */ }
+      this._fens.set(id, c.fen());
+    }
+    return this._fens.get(id);
+  }
+
   cartesHtml(d, count) {
     const p = loadProgress();
-    const fenDe = (id) => {
-      this._fens ??= new Map();
-      if (!this._fens.has(id)) {
-        const c = new Chess();
-        try { for (const m of REPERTOIRES[id].racine || []) c.move(m); } catch { /* racine illisible : position atteinte */ }
-        this._fens.set(id, c.fen());
-      }
-      return this._fens.get(id);
-    };
+    const fenDe = (id) => this.fenDe(id);
     const carte = (id) => {
       const r = REPERTOIRES[id];
       const noir = couleurDe(id) === 'b';
@@ -364,7 +388,7 @@ export class RepertoirePage {
           <span class="rep-carte-n" data-carte-lecons><strong>${k.lecons}</strong> / ${k.leconsTotal} ${L('leçons', 'lessons')}</span>
           ${k.piegesTotal ? `<span class="rep-carte-n" data-carte-pieges><strong>${k.pieges}</strong> / ${k.piegesTotal} ${L('pièges', 'traps')}</span>` : ''}`
         : `<span class="badge soon-badge">${L('bientôt', 'soon')}</span>`;
-      return `<button type="button" class="rep-carte" data-view="${id}" aria-pressed="${this.view === id}">
+      return `<button type="button" class="rep-carte" data-view="${id}">
         ${k.fini ? `<span class="rep-carte-finie">${L('Finie', 'Done')}</span>` : ''}
         <span class="board mini-ech" aria-hidden="true"><span class="board-grid">${plateauHtml(fenDe(id), { noir, coords: false })}</span></span>
         <span class="rep-carte-nom">${titre}</span>${corps}</button>`;
@@ -372,15 +396,50 @@ export class RepertoirePage {
     return `<div class="rep-cartes-tete"><h2>${L('Mes ouvertures', 'My openings')}</h2></div>
       <div class="rep-cartes" data-rep-cartes aria-label="${L('Ouverture', 'Opening')}">
         ${d.choisis.map(carte).join('')}
-        <button type="button" class="rep-carte rep-carte-mini" data-view="trash" aria-pressed="${this.view === 'trash'}"><span class="rep-carte-nom">${L('🗑 Coups douteux à punir', '🗑 Dubious moves to punish')}</span><span class="rep-carte-n"><strong>${count((e) => e.punition || e.piege || e.badge === 'loufoque')}</strong> ${L('en Blitz', 'in Blitz')}</span></button>
+        <button type="button" class="rep-carte rep-carte-mini" data-view="trash"><span class="rep-carte-nom">${L('🗑 Coups douteux à punir', '🗑 Dubious moves to punish')}</span><span class="rep-carte-n"><strong>${count((e) => e.punition || e.piege || e.badge === 'loufoque')}</strong> ${L('en Blitz', 'in Blitz')}</span></button>
         <a class="rep-carte rep-carte-mini rep-carte-ajout" href="#/ouvertures">${L('+ Ajouter une ouverture', '+ Add an opening')}</a>
       </div>`;
+  }
+
+  // Apprendre (19 déc., maquette https://claude.ai/artifact/PhkiWp6RN3g9WXLonpSCQW) : les cartes des ouvertures ;
+  // une carte touchée ouvre la page de l'ouverture (render), avec tout dedans.
+  renderListe() {
+    const d = this.data;
+    const count = (pred) => d.entries.filter(pred).length;
+    this.el.classList.remove('rep-focus');
+    this.el.innerHTML = `
+      ${aChoisi() ? '' : `<p class="card small choix-dabord" data-choix-dabord>${L('👋 Tu vois ici deux ouvertures d’exemple (Gambit Dame, Caro-Kann).', '👋 You are seeing two example openings here (Queen’s Gambit, Caro-Kann).')} <a class="btn-like primary" href="#/ouvertures">${L('Choisir mes ouvertures →', 'Choose my openings →')}</a></p>`}
+      <div class="rep-head rep-liste" data-rep-liste>
+        <div class="rep-titre"><h1>${L('Apprendre', 'Learn')}</h1><p>${L('Choisis une ouverture : sa page s’ouvre, avec ses leçons, ses pièges et ses variantes.', 'Pick an opening: its page opens, with its lessons, traps and lines.')}</p></div>
+        ${aChoisi() ? this.mesLeconsHtml(d) : ''}
+        ${this.cartesHtml(d, count)}
+      </div>`;
+    this.el.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => this.allerOuverture(b.dataset.view)));
+    this.el.querySelectorAll('[data-ma-lecon]').forEach((b) => b.addEventListener('click', () => demanderEntrainement({ type: 'fiche', id: b.dataset.maLecon })));
+    this.el.querySelector('[data-mes-lecons]')?.addEventListener('click', () => demanderEntrainement({ type: 'zone', zone: 'apprendre' }));
+  }
+
+  // En-tête de la page d'une ouverture : retour aux cartes, nom, mini-échiquier, couleur jouée.
+  enteteOuvertureHtml() {
+    const retour = `<p class="rep-retour-liste"><button type="button" class="link-btn" data-rep-liste-retour>${L('‹ Apprendre', '‹ Learn')}</button></p>`;
+    if (this.view === 'trash') return `${retour}<div class="rep-titre"><h1>${L('Coups douteux à punir', 'Dubious moves to punish')}</h1><p>${L('Les coups bizarres qu’on voit en Blitz, et comment les punir.', 'The odd moves you see in Blitz, and how to punish them.')}</p></div>`;
+    const r = REPERTOIRES[this.view];
+    if (!r) return retour;
+    const c = couleurDe(this.view);
+    return `${retour}<div class="rep-ouv-tete" data-rep-ouverture="${esc(this.view)}">
+      <span class="board mini-ech" aria-hidden="true"><span class="board-grid">${plateauHtml(this.fenDe(this.view), { noir: c === 'b', coords: false })}</span></span>
+      <div class="rep-titre"><h1>${esc(r.titre.replace(/\s*\((Noirs|Blancs|Black|White)\)\s*$/, ''))}</h1><p>${c === 'b' ? L('Tu joues les Noirs', 'You play Black') : L('Tu joues les Blancs', 'You play White')}</p></div>
+    </div>`;
   }
 
   render() {
     this._etats = null;
     const d = this.data;
+    if (!this.modeOuverture) { this.renderListe(); return; }
     if (this.view !== 'trash') this.view = this.repVue();
+    // L'adresse suit l'ouverture affichée (sans nouvelle entrée d'historique).
+    const h = `#/repertoire/o/${this.view}`;
+    if (location.hash !== h) history.replaceState(null, '', h);
     const f = this.getFilter();
     const filt = `${f.speeds.map((s) => SPEED_LABELS[s]).join(', ') || L('toutes cadences', 'all time controls')} · ${f.ratings.map(bucketLabel).join(', ') || L('tous classements', 'all ratings')}`;
     const list = this.entries();
@@ -392,9 +451,7 @@ export class RepertoirePage {
     this.el.innerHTML = `
       ${aChoisi() ? '' : `<p class="card small choix-dabord" data-choix-dabord>${L('👋 Tu vois ici deux ouvertures d’exemple (Gambit Dame, Caro-Kann).', '👋 You are seeing two example openings here (Queen’s Gambit, Caro-Kann).')} <a class="btn-like primary" href="#/ouvertures">${L('Choisir mes ouvertures →', 'Choose my openings →')}</a></p>`}
       <div class="rep-head">
-        <div class="rep-titre"><h1>${L('Apprendre', 'Learn')}</h1><p>${L('Tes ouvertures, variante par variante. Choisis une ligne.', 'Your openings, line by line. Pick a line.')}</p></div>
-        ${aChoisi() ? this.mesLeconsHtml(d) : ''}
-        ${this.cartesHtml(d, count)}
+        ${this.enteteOuvertureHtml()}
         <div class="rep-filters">
           <input type="search" data-q list="rep-joueurs" placeholder="${L('Chercher une ouverture, un coup ou un joueur', 'Search an opening, a move or a player')}" value="${esc(this.query)}">
           <datalist id="rep-joueurs">${datalistHtml(this.joueurs, this.query)}</datalist>
@@ -1207,9 +1264,7 @@ export class RepertoirePage {
   }
 
   bind() {
-    this.el.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { this.retourTrash = false; this.view = b.dataset.view; this.render(); }));
-    this.el.querySelectorAll('[data-ma-lecon]').forEach((b) => b.addEventListener('click', () => demanderEntrainement({ type: 'fiche', id: b.dataset.maLecon })));
-    this.el.querySelector('[data-mes-lecons]')?.addEventListener('click', () => demanderEntrainement({ type: 'zone', zone: 'apprendre' }));
+    this.el.querySelector('[data-rep-liste-retour]')?.addEventListener('click', () => this.allerListe());
     this.el.querySelector('[data-rep-plus]')?.addEventListener('toggle', (ev) => { this.plusOuvert = ev.target.open; });
     this.el.querySelectorAll('[data-badge-chip]').forEach((b) => b.addEventListener('click', () => { this.badge = b.dataset.badgeChip; this.render(); }));
     this.el.querySelector('[data-sort]')?.addEventListener('change', (ev) => { this.sort = ev.target.value; this.render(); });

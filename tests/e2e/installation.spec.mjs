@@ -23,7 +23,7 @@ test('1re visite : pas de bandeau ; visite suivante : bandeau puis guide Android
   const ctx = await browser.newContext({ ...devices['Pixel 7'], baseURL: test.info().project.use.baseURL });
   const page = await ctx.newPage();
   await setup(page, null);
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   await page.waitForTimeout(4500);
   await expect(page.locator('.inst-bandeau')).toHaveCount(0);
   const etat = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:installation-v1')));
@@ -53,7 +53,7 @@ test('iPhone Safari : étapes Partager → « Sur l’écran d’accueil » ; «
   const ctx = await browser.newContext({ ...devices['iPhone 14'], baseURL: test.info().project.use.baseURL });
   const page = await ctx.newPage();
   await setup(page, { jours: [hier] });
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   const bandeau = page.locator('.inst-bandeau');
   await expect(bandeau).toBeVisible({ timeout: 8000 });
   await bandeau.getByRole('button', { name: 'Voir comment' }).click();
@@ -76,7 +76,7 @@ test('iPhone Safari : étapes Partager → « Sur l’écran d’accueil » ; «
 
 test('rappel de sauvegarde (ordinateur) et Réglages : guide, date de la dernière sauvegarde', async ({ page }) => {
   await setup(page, { jours: [ilYa(10), hier], premiereDonnee: ilYa(10) }, { 'coach-echecs:progression-v1': JSON.stringify({ lignes: {}, drills: {}, jours: [], sorties: [], cours: {} }) });
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   const bandeau = page.locator('.inst-bandeau');
   await expect(bandeau).toContainText('Pense à sauvegarder', { timeout: 8000 });
   await expect(bandeau).toContainText('jamais sauvegardé');
@@ -97,7 +97,7 @@ test('iPhone avec des données : le guide explique comment emporter ses données
   // Presse-papiers simulé (les permissions de presse-papiers n'existent pas sur WebKit).
   await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.__copie = t; }, readText: async () => window.__copie || '' } }); });
   await setup(page, { jours: [hier], premiereDonnee: hier }, { 'coach-echecs:progression-v1': JSON.stringify({ lignes: { 'gd-orthodoxe': { ok: 1, ko: 0 } }, drills: {}, jours: [], sorties: [], cours: {} }) });
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   await page.click('#btn-settings');
   await page.click('#pwa-guide-btn');
   const dlg = page.locator('#dlg-installer');

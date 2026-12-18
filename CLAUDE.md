@@ -73,7 +73,7 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/optimal.js               Panneau « Coup optimal »
   js/lichess.js               Cloud Eval, Opening Explorer (niveau/maîtres), file série, pause 429,
                               cache mémoire + PersistCache (localStorage, 12 h)
-  js/repertoire-page.js Page Répertoire / Apprendre (variantes groupées par famille, repliées ; recherche, classement, arbre, vidéos, export)
+  js/repertoire-page.js Apprendre : #/repertoire = cartes des ouvertures, #/repertoire/o/<id> = page d’une ouverture (variantes groupées par famille, repliées ; recherche, classement, arbre, vidéos, export)
   js/repertoire-pgn.js        Export PGN (variantes, $2, commentaires)
   js/lines.js                 Lecture des lignes, index ECO, empreintes de fiche
   js/ouverture.js / ouverture-core.js  Ouverture reconnue coup par coup (local) ; data/ouvertures.json GÉNÉRÉ

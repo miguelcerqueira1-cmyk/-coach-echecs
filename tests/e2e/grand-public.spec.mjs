@@ -189,7 +189,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:bulles-v1'))).vues).toEqual(['maison', 'entrainement']);
   // Plus tard (« Modifier mes ouvertures »), une 2e défense ajoutée : l'Indienne du Roi.
   await page.evaluate((k) => { const d = JSON.parse(localStorage.getItem(k)); d.ids.push('indienne-roi'); localStorage.setItem(k, JSON.stringify(d)); }, KEY);
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   await page.reload();
   await expect(page.locator('.tour-bulle[data-bulle-page="repertoire"]')).toContainText('Apprendre');
   await page.click('[data-bulle-ok]');
@@ -201,10 +201,11 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await expect(rep.locator('.rep-etape.actu [data-lecon-ouvrir]')).toBeVisible();
   await rep.locator('[data-onglet="variantes"]').click();
   await expect(rep.locator('tr[data-id="lon-classique"]:not([data-locked])')).toBeVisible();
-  await expect(rep.locator('[data-view]')).toHaveCount(4); // 3 ouvertures + Anti-trash
-  await expect(rep.locator('[data-view="gd"]')).toHaveCount(0);
   await expect(rep.locator('tr[data-id]')).toHaveCount(21);
   await expect(rep.locator('tr[data-id][data-locked]')).toHaveCount(18); // 3 fiches gratuites par ouverture
+  await rep.locator('[data-rep-liste-retour]').click();
+  await expect(rep.locator('[data-view]')).toHaveCount(4); // 3 ouvertures + Anti-trash
+  await expect(rep.locator('[data-view="gd"]')).toHaveCount(0);
   // Tous les répertoires ont désormais des fiches : l'Indienne du Roi a été vidée dans les données
   // servies à ce test (voir plus haut) pour garder la couverture de l'affichage « bientôt ».
   await rep.locator('[data-view="indienne-roi"]').click();
@@ -230,7 +231,7 @@ test('utilisateur existant : Gambit Dame + Caro-Kann gardés, choix modifié dan
   await page.goto('./#/moteur');
   await expect(page.locator('#page-moteur')).toBeVisible();
   expect(JSON.parse(await page.evaluate((k) => localStorage.getItem(k), KEY))).toMatchObject({ ids: ['gd', 'ck'], auto: true });
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   await expect(page.locator('#page-repertoire tr[data-id="gd-orthodoxe"]')).toBeVisible();
   await page.click('#btn-settings');
   await expect(page.locator('#set-ouvertures')).toHaveText('Ton répertoire : Gambit Dame · Défense Caro-Kann.');
@@ -387,6 +388,8 @@ test('jouer contre l’ordinateur depuis l’accueil, et « Je ne joue pas encor
   // Accueil (ouvertures choisies) : « Jouer contre l'ordinateur » et « Le problème du jour ».
   await page.goto('./#/maison');
   await page.click('#page-maison [data-m-jouer]');
+  await expect(page.locator('#page-entrainement [data-stockfish] [data-sf-niveau]')).toBeVisible();
+  await page.click('#page-entrainement [data-sf-start]');
   await expect(page.locator('#page-entrainement [data-partie-sf]')).toBeVisible();
   await expect(page).toHaveURL(/#\/entrainement$/);
 });
@@ -523,7 +526,7 @@ test('Défi partagé : lien ouvert à la première visite, indice, coup gagnant,
 
 test('Partager un piège depuis une fiche (lien vers le défi) et donner son avis', async ({ page }) => {
   await setup(page, { existant: true });
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   const row = page.locator('#page-repertoire tr[data-id="gd-orthodoxe"]');
   await row.locator('[data-choisir]').click();
   await row.locator('[data-onglet-btn="piege"]').click();
@@ -553,7 +556,7 @@ test('version anglaise : bouton EN, interface traduite, notation anglaise, retou
   await expect(page.locator('.tabs [data-page="entrainement"]')).toContainText('Train');
   await expect(page.locator('#btn-langue')).toHaveText('FR');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   await expect(page.locator('#page-repertoire')).toContainText('Queen’s Gambit');
   await page.goto('./#/entrainement');
   await expect(page.locator('#page-entrainement')).toContainText('Puzzle of the day');
@@ -651,7 +654,7 @@ test('refonte : Accueil sur téléphone, tout visible sans défiler, barre d’o
   await expect(page.locator('.tabs a')).toHaveCount(5);
   await expect(page.locator('.tabs [data-page="maison"]')).toHaveAttribute('aria-current', 'page');
   await m.locator('[data-m-jouer]').click();
-  await expect(page.locator('#page-entrainement [data-partie-sf]')).toBeVisible();
+  await expect(page.locator('#page-entrainement [data-stockfish]')).toBeVisible();
   await page.click('.tabs [data-page="repertoire"]');
   await expect(page.locator('#page-repertoire')).toBeVisible();
   await page.click('.tabs [data-page="maison"]');
@@ -812,7 +815,7 @@ test('écrans vides @mobile : Mes parties, Profil et Positions de mes parties ex
 test('page d’une ouverture en 3 onglets : Leçons (Miguel, prochaine leçon), Pièges (mini-échiquiers), Variantes', async ({ page }) => {
   await setup(page, { existant: true });
   await page.addInitScript(() => localStorage.setItem('coach-echecs:apprendre-v1', JSON.stringify({ onglet: 'lecons' })));
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   const onglets = page.locator('[data-rep-onglets]');
   await expect(onglets.locator('[data-onglet]')).toHaveCount(3);
   await expect(onglets.locator('[data-onglet="lecons"]')).toHaveAttribute('aria-selected', 'true');

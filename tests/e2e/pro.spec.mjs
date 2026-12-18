@@ -22,7 +22,7 @@ test('formule gratuite : marque, 3 variantes ouvertes, contenu Pro verrouillé, 
   await expect(page.locator('#plan-pill')).toHaveText('Gratuit');
   await expect(page.locator('#btn-pro')).toBeVisible();
   // Répertoire : la ligne principale est ouverte, une autre fiche est verrouillée.
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   await expect(page.locator('tr[data-id="gd-orthodoxe"]:not([data-locked]) [data-test="gd-orthodoxe"]')).toBeVisible();
   // 3 fiches gratuites par ouverture : gd-orthodoxe, gd-ff4, gd-echange ; la Tarrasch est Pro.
   await expect(page.locator('tr[data-id="gd-echange"]:not([data-locked])')).toBeVisible();
@@ -66,7 +66,7 @@ test('formule gratuite : marque, 3 variantes ouvertes, contenu Pro verrouillé, 
 
 test('formule Pro : badge Pro, bouton d’achat masqué, toutes les fiches ouvertes', async ({ page }) => {
   await setup(page, { pro: true });
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   await expect(page.locator('#plan-pill')).toHaveText('Pro');
   await expect(page.locator('#btn-pro')).toBeHidden();
   await expect(page.locator('tr[data-locked]')).toHaveCount(0);
@@ -75,7 +75,7 @@ test('formule Pro : badge Pro, bouton d’achat masqué, toutes les fiches ouver
 
 test('formule gratuite : comparatif Gratuit / Pro dans la fenêtre Pro et aperçu des fiches verrouillées', async ({ page }) => {
   await setup(page);
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   const locked = page.locator('tr.locked-card').first();
   await page.click('#page-repertoire [data-groupe-pro] [data-groupe-btn]');
   await locked.locator('[data-choisir]').click();

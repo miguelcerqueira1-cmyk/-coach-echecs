@@ -649,7 +649,7 @@ test('réglages simplifiés : l’essentiel en haut, le technique replié dans �
 test('téléphone : Apprendre montre la liste, une variante s’ouvre en plein écran d’un toucher ; réglage des sons', async ({ page }) => {
   await setup(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   const row = page.locator('tr[data-id="gd-orthodoxe"]');
   await expect(row.locator('[data-choisir]')).toBeVisible();
   await expect(row.locator('[data-entrainer]')).toBeHidden();

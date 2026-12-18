@@ -99,7 +99,7 @@ test('Élite : bloc du Coup optimal, table, parties exemples ouvertes sur l’é
 
 test('Élite : colonne Statistiques et arbre du Répertoire (présente, absente, partie exemple)', async ({ page }) => {
   await setup(page);
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   const data = JSON.parse(dataset);
   const rep = JSON.parse(readFileSync(join(root, 'site/data/repertoire.json'), 'utf8'));
   const gd = rep.entries.filter((e) => e.rep === 'gd');
@@ -153,7 +153,7 @@ test('Élite : règle de couleur (⚙) — seulement les parties où le joueur d
   await expect(block).toContainText('mon camp seulement');
   await expect(block).toContainText(`${camp.total} parties`);
   // Répertoire : la ligne Élite des fiches suit le réglage.
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   await expect(page.locator('.stat-elite').first()).toContainText('Élite (mon camp seulement)');
 });
 
@@ -178,7 +178,7 @@ test('Élite : jeu de données non publié, affiché comme tel', async ({ page }
   await setup(page, { elite: 'absent' });
   await page.goto('./#/moteur');
   await expect(page.locator('#optimal .elite-block')).toContainText('Jeu de données Élite non publié');
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   await expect(page.locator('.rep-table tbody tr[data-id]').first().locator('[data-label="Statistiques"]')).toContainText('Élite : jeu de données non publié');
 });
 
@@ -196,7 +196,7 @@ test('Élite : branche donnees-elite d’abord (fraîcheur affichée), puis repl
 
 test('Élite : « Nouvelles parties » du Répertoire ouvrables sur l’échiquier', async ({ page }) => {
   await setup(page, { live: dataset });
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   const data = JSON.parse(dataset);
   // Seules les parties des ouvertures choisies (ici Gambit Dame et Caro-Kann) sont listées.
   const recent = recentInfo(data).filter((g) => ['gd', 'ck'].includes(g.rep));
@@ -219,7 +219,7 @@ test('Élite : « Nouvelles parties » du Répertoire ouvrables sur l’échiqui
 
 test('Répertoire : recherche par joueur (Carlsen), suggestions, partie ouverte avec ses en-têtes', async ({ page }) => {
   await setup(page, { live: dataset });
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   const idx = JSON.parse(joueurs);
   const [mc] = searchPlayers(idx, 'carlsen');
   expect(mc.n).toBe('Magnus Carlsen');
@@ -249,13 +249,13 @@ test('Répertoire : recherche par joueur (Carlsen), suggestions, partie ouverte 
 
 test('Répertoire : joueur absent des données (message clair) ; une fiche trouvée reste affichée', async ({ page }) => {
   await setup(page, { live: dataset });
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   await page.locator('[data-q]').fill('Kasparov');
   const none = page.locator('#rep-players .players-none');
   await expect(none).toContainText('Aucun joueur « Kasparov » dans les données collectées');
   await expect(none).toContainText('top 50 blitz et rapide');
   await expect(none).toContainText('Magnus Carlsen');
-  await page.click('[data-view=ck]');
+  await page.goto('./#/repertoire/o/ck');
   await page.locator('[data-q]').fill('Karpov');
   await expect(page.locator('tr[data-id="ck-karpov"]')).toBeVisible();
   await expect(page.locator('#rep-players .players-none')).toHaveCount(0);
@@ -263,7 +263,7 @@ test('Répertoire : joueur absent des données (message clair) ; une fiche trouv
 
 test('recherche d’un joueur au clavier sur téléphone @mobile : la saisie reste, la page répond', async ({ page }) => {
   await setup(page, { live: dataset });
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   const q = page.locator('[data-q]');
   await expect(page.locator('.rep-table tbody tr[data-id]').first()).toBeVisible();
   await q.click();
@@ -281,7 +281,8 @@ test('recherche d’un joueur au clavier sur téléphone @mobile : la saisie res
   // Liste lisible sur téléphone : aucune carte ne dépasse de l'écran.
   expect(await page.evaluate(() => [...document.querySelectorAll('#rep-players li.pg')].every((li) => li.getBoundingClientRect().right <= innerWidth + 1))).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  // La page répond : on peut encore changer d'ouverture (cartes « Mes ouvertures »).
+  // La page répond : on peut encore changer d'ouverture (retour aux cartes « Mes ouvertures »).
+  await page.locator('[data-rep-liste-retour]').click();
   await page.locator('[data-view=ck]').click();
-  await expect(page.locator('[data-view=ck]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/#\/repertoire\/o\/ck$/);
 });

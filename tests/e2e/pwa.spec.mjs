@@ -99,7 +99,7 @@ test('hors connexion : Moteur (Stockfish), Répertoire et Entraînement après u
   await expect(page.locator('#advice')).toContainText('Coup conseillé par le moteur');
   await expect(page.locator('.board-arrows line.arrow-best')).toHaveCount(1);
 
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   await expect(page.locator('#page-repertoire')).toBeVisible();
   await expect(page.locator('.rep-table tbody tr[data-id]').first()).toBeVisible();
   expect(await page.locator('.rep-table tbody tr[data-id]').count()).toBeGreaterThan(10);

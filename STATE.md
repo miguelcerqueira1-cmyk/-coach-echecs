@@ -192,6 +192,14 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   « Appli gratuite », blitzrefute.com ; PAS de « Pro 7 jours / sans carte » : se découvre dans l'appli). Sous-titres mot à
   mot ; voix off minutée dans <id>-<lang>.txt (CapCut). Règle : **moins d'1 minute** (1re : Blackburne-Shilling, 51,7 s).
   Projet vidéo mis de côté par lui ; à reprendre plus tard : version EN + autres pièges / mats / catégories.
+- **Une seule partie contre l'ordinateur + Apprendre en pages (19 déc., maquette
+  https://claude.ai/artifact/PhkiWp6RN3g9WXLonpSCQW)** — « Jouer contre l'ordinateur » (Accueil, routine, journée faite,
+  `#/entrainement/jouer`) ouvre un écran de réglages (`training.js` `ecranOrdi`) : niveau 1 à 10 dans un menu (5 à 10
+  Pro), couleur, pendule, départ (fin d'une leçon) ; derniers choix gardés. Partie : titre « Niveau N · nom », plus de
+  boutons Facile / Moyen / Difficile ni de pendule, « ‹ Réglages » et « Quitter » ramènent aux réglages. L'entrée de
+  S'entraîner → Problèmes a disparu. Apprendre : `#/repertoire` = cartes des ouvertures (+ Mes leçons) ;
+  `#/repertoire/o/<id>` = page de l'ouverture (« ‹ Apprendre », mini-échiquier, onglets, recherche, tri, plus loin) ;
+  `#/repertoire/o` seul = dernière ouverture vue. La recherche (ouverture, coup, joueur) est dans la page d'une ouverture.
 - **Miguel plus vivant (18 déc., maquette https://claude.ai/artifact/YBoJPFEQP3X5GGutRbwERq)** — style « discret et
   classe » : 8 têtes dans `prof.js` (`EXPRESSIONS`) : content (sourire d’origine), bravo (sourcils arqués + petit saut),
   fier (séries 3/5/10 : yeux fermés, joues, double saut), reflechit (indice), concentre (Stockfish calcule, pendule),

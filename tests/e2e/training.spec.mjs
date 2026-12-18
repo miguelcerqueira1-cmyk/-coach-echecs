@@ -694,11 +694,11 @@ test('Contre l’ordinateur : Indice progressif (la pièce, puis la flèche du c
   await setup(page);
   await page.goto('./#/entrainement');
   await engineReady(page);
-  await page.click('[data-tuile="plus"]');
-  await page.click('[data-pb-menu-item="ordi"]');
+  // Une seule partie contre l'ordinateur : l'écran de réglages ouvert depuis l'Accueil (plus dans Problèmes).
+  await page.goto('./#/entrainement/jouer');
   const card = page.locator('[data-stockfish]');
   await card.locator('[data-sf-niveau]').selectOption('1');
-  await card.locator('[data-sf-camp]').selectOption('w');
+  await card.locator('[data-sf-camp="w"]').click();
   await card.locator('[data-sf-start]').click();
   const st = page.locator('#page-entrainement [data-status]');
   await expect(st).toContainText('À toi de jouer');
@@ -741,17 +741,17 @@ test('Partie contre Stockfish : niveau 1, Stockfish répond, reprise du coup, ab
   await setup(page);
   await page.goto('./#/entrainement');
   await engineReady(page);
-  await page.click('[data-tuile="plus"]');
-  await page.click('[data-pb-menu-item="ordi"]');
+  // Une seule partie contre l'ordinateur : l'écran de réglages ouvert depuis l'Accueil (plus dans Problèmes).
+  await page.goto('./#/entrainement/jouer');
   const card = page.locator('[data-stockfish]');
   await card.locator('[data-sf-niveau]').selectOption('1');
-  await card.locator('[data-sf-camp]').selectOption('w');
+  await card.locator('[data-sf-camp="w"]').click();
   await card.locator('[data-sf-start]').click();
   const st = page.locator('#page-entrainement [data-status]');
   await expect(st).toContainText('À toi de jouer');
-  // Noms simples : « Contre l'ordinateur — Facile », détail Stockfish replié.
-  await expect(page.locator('#page-entrainement [data-partie-sf] h2')).toContainText('Contre l’ordinateur — Facile');
-  await expect(page.locator('#page-entrainement [data-sf-simple="1"]')).toHaveAttribute('aria-pressed', 'true');
+  // Titre « Niveau 1 · Facile », détail Stockfish replié ; plus de boutons de niveau dans la partie.
+  await expect(page.locator('#page-entrainement [data-partie-sf] h2')).toContainText('Niveau 1 · Facile');
+  await expect(page.locator('#page-entrainement [data-partie-sf] [data-sf-simple]')).toHaveCount(0);
   await expect(page.locator('#page-entrainement .sf-detail')).not.toHaveAttribute('open', '');
   await expect(page.locator('#page-entrainement [data-sf-eval]')).not.toHaveClass(/calcul/, { timeout: 15000 });
   await move(page, 'e2e4');
@@ -774,25 +774,31 @@ test('Partie contre Stockfish : niveau 1, Stockfish répond, reprise du coup, ab
   await page.click('#page-entrainement [data-abandon]');
   await expect(st).toContainText('Défaite');
   await expect(page.locator('#page-entrainement [data-feedback]')).toContainText('0 victoire, 0 nulle, 1 défaite');
-  // Le moteur est repassé à pleine force pour le reste de l'appli.
+  // Quitter ramène aux réglages, avec le bilan du niveau ; « ‹ Accueil » ramène à l'Accueil.
   await page.click('#page-entrainement [data-quit]');
   await expect(page.locator('[data-stockfish]')).toContainText('niv. 1 : 0-0-1');
+  await expect(page.locator('[data-stockfish] [data-sf-niveau]')).toHaveValue('1');
+  await page.click('[data-stockfish] [data-sf-retour]');
+  await expect(page).toHaveURL(/#\/maison/);
 });
 
 test('Partie contre l’ordinateur avec pendule 3+2 : temps qui tourne, incrément, pas de reprise, bilan du temps', async ({ page }) => {
   await setup(page);
   await page.goto('./#/entrainement');
   await engineReady(page);
-  await page.click('[data-tuile="plus"]');
-  await page.click('[data-pb-menu-item="ordi"]');
+  // Une seule partie contre l'ordinateur : l'écran de réglages ouvert depuis l'Accueil (plus dans Problèmes).
+  await page.goto('./#/entrainement/jouer');
   const card = page.locator('[data-stockfish]');
   await card.locator('[data-sf-niveau]').selectOption('1');
-  await card.locator('[data-sf-camp]').selectOption('w');
+  await card.locator('[data-sf-camp="w"]').click();
+  // La pendule se choisit dans les réglages, sans que l'écran ne bouge.
+  const y = await page.evaluate(() => window.scrollY);
+  await card.locator('[data-sf-cadence="3+2"]').click();
+  await expect(card.locator('[data-sf-cadence="3+2"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => window.scrollY)).toBe(y);
   await card.locator('[data-sf-start]').click();
   const sf = page.locator('#page-entrainement [data-partie-sf]');
-  await expect(sf.locator('[data-pendule="moi"]')).toBeHidden();
-  await sf.locator('[data-sf-cadence="3+2"]').click();
-  await expect(sf.locator('[data-sf-cadence="3+2"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(sf.locator('h2')).toContainText('3+2');
   await expect(sf.locator('[data-pendule="moi"]')).toHaveClass(/actif/);
   await expect(sf.locator('[data-pendule-t="adv"]')).toHaveText('3:00');
   await expect(sf.locator('[data-reprendre]')).toBeHidden();
@@ -818,6 +824,7 @@ test('Routine : la partie contre l’ordinateur se coche toute seule, puis « Br
     m.enregistrer(d);
   });
   await page.goto('./#/entrainement/jouer');
+  await page.click('[data-stockfish] [data-sf-start]');
   const st = page.locator('#page-entrainement [data-status]');
   await expect(st).toContainText('À toi de jouer', { timeout: 20000 });
   page.once('dialog', (d) => d.accept());
@@ -833,7 +840,7 @@ test('Routine : la partie contre l’ordinateur se coche toute seule, puis « Br
 
 test('1 clic : état et « Apprendre » depuis le Répertoire, bouton « Continuer » de l’Entraînement', async ({ page }) => {
   await setup(page, { prefs: { rep: 'gd', source: 'fiches' }, routine: null }); // sans routine : l'ancien « Continuer »
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   const row = page.locator('tr[data-id="gd-orthodoxe"]');
   await expect(row.locator('.etat-fiche')).toContainText('Nouvelle');
   await row.locator('[data-entrainer]').click();
@@ -841,7 +848,7 @@ test('1 clic : état et « Apprendre » depuis le Répertoire, bouton « Continu
   await page.click('[data-ls-jouer]'); // nouvelle leçon : « Je la connais déjà : je joue »
   await expect(page.locator('[data-lecon-simple]')).toContainText('Ta mission');
   // Accueil de l'Entraînement : « Continuer » indique et lance la prochaine étape.
-  await page.goto('./#/repertoire');
+  await page.goto('./#/repertoire/o');
   await page.goto('./#/entrainement');
   await page.reload();
   const suite = page.locator('.continuer');
@@ -960,7 +967,8 @@ test('Problèmes : menu par catégories (une seule à la fois, « ‹ Problèmes
   await page.click('[data-tuile="plus"]');
   const menu = page.locator('[data-pb-menu]');
   await expect(menu).toBeVisible();
-  await expect(menu.locator('[data-pb-menu-item]')).toHaveCount(8);
+  await expect(menu.locator('[data-pb-menu-item]')).toHaveCount(7);
+  await expect(menu.locator('[data-pb-menu-item="ordi"]')).toHaveCount(0);
   await expect(menu.locator('[data-pb-menu-item="finales"]')).toHaveCount(0);
   await expect(page.locator('[data-milieu-hub]')).toBeHidden();
   await expect(page.locator('[data-pb-tuile]').first()).toBeHidden();
