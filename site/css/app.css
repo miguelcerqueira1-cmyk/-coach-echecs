@@ -2810,3 +2810,13 @@ dialog.dlg-revanche::backdrop { background: rgba(10, 20, 15, .45); }
 .rep-carte-finie { position: absolute; top: 14px; right: 14px; z-index: 2; background: var(--accent); color: #fff; font-size: .72rem; font-weight: 700; border-radius: 20px; padding: 1px 8px; }
 .rep-carte-mini { width: 112px; justify-content: center; background: var(--sauge, #E3EADF); box-shadow: none; }
 .rep-carte-ajout { align-items: center; text-align: center; color: var(--accent); font-weight: 600; font-size: .88rem; background: transparent; outline: 2px dashed var(--line, #CFC7B6); outline-offset: -2px; }
+/* Petits téléphones (iPhone SE…) : cartes à l'horizontale (échiquier à gauche) pour garder les onglets sur le 1er écran. */
+@media (max-height: 760px) {
+  .rep-carte:not(.rep-carte-mini) { width: 210px; display: grid; grid-template-columns: 58px minmax(0, 1fr); column-gap: 8px; row-gap: 3px; align-content: start; }
+  .rep-carte:not(.rep-carte-mini) .mini-ech { grid-row: 1 / span 4; align-self: start; }
+  .rep-carte-nom { min-height: 0; }
+  .rep-carte-finie { top: 4px; right: 6px; }
+  .rep-cartes-tete, .rep-titre p { display: none; }
+  .rep-cartes { padding-bottom: 6px; }
+  .rep-carte:not(.rep-carte-mini) { padding: 7px; }
+}
