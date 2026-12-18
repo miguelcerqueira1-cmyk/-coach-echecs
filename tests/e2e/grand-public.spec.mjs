@@ -859,6 +859,7 @@ test('Rangs du Pion au Roi : carte de l’Accueil, écran « Tu passes … » un
   await carte.click();
   await expect(page).toHaveURL(/#\/progression/);
   const ech = page.locator('[data-rangs]');
+  await expect(ech).toBeInViewport(); // on arrive directement sur « Mes rangs »
   await expect(ech.locator('[data-rang-piece="N"]')).toContainText('Cavalier II · 570 points');
   await expect(ech.locator('[data-rang-piece="P"]')).toContainText('Atteint');
   await expect(ech.locator('[data-rang-piece="K"]')).toContainText('à 7 200 points');

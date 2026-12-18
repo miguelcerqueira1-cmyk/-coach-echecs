@@ -87,6 +87,17 @@ export function verifierRang() {
 export function surveillerRangs() {
   setTimeout(verifierRang, 1200);
   window.addEventListener('hashchange', () => setTimeout(verifierRang, 300));
+  // Carte de l'Accueil : on arrive directement sur « Mes rangs » (plus bas dans le Profil).
+  document.addEventListener('click', (ev) => {
+    if (!ev.target.closest?.('[data-rang-carte]')) return;
+    let n = 0;
+    const aller = () => {
+      const el = document.querySelector('#page-progression [data-rangs]');
+      if (el && el.offsetParent) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      else if (n++ < 20) setTimeout(aller, 100);
+    };
+    setTimeout(aller, 150);
+  });
 }
 
 export { MARCHES };
