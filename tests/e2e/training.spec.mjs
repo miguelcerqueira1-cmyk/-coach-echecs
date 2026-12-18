@@ -1380,3 +1380,43 @@ test('Leçon nouvelle : 1 · Regarde (flèche, ‹ ›, lecture auto, coup joué
   await expect(page).toHaveURL(/#\/repertoire/);
   await expect(page.locator('#page-repertoire')).toContainText('Gambit');
 });
+
+test('Corrige tes erreurs : exercices tirés de tes parties analysées, analyse des dernières parties, bon coup accepté', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/entrainement');
+  // Partie de Légal collée et déjà analysée : 4…g6 ? puis 5.h3 (cadeau manqué, Stockfish préférait 5.Cxe5).
+  await page.evaluate(() => {
+    const san = ['e4', 'e5', 'Nf3', 'd6', 'Bc4', 'Bg4', 'Nc3', 'g6', 'h3', 'Bxf3'];
+    const g = { site: 'PGN collé', id: 'pgn-legal', url: null, local: false, date: '2026-12-12T10:00:00.000Z', speed: 'PGN', rated: false, color: 'w', white: 'Moi', black: 'Adv', result: '0-1', outcome: 'défaite', opening: '', san };
+    const g2 = { ...g, id: 'pgn-courte', date: '2026-12-11T10:00:00.000Z', san: ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#'], result: '1-0' };
+    localStorage.setItem('coach-echecs:parties-collees-v1', JSON.stringify([g, g2]));
+    const evals = [[30, 'e2e4'], [30, 'e7e5'], [30, 'g1f3'], [40, 'd7d6'], [40, 'f1c4'], [40, 'g8f6'], [60, 'b1c3'], [60, 'g8f6'], [250, 'f3e5'], [20, 'g4f3'], [20, null]].map(([cp, best]) => ({ cp, best }));
+    localStorage.setItem('coach-echecs:analyses-v1', JSON.stringify({ 'pgn-legal': { evals, at: Date.now() } }));
+  });
+  await page.reload();
+  await engineReady(page);
+  await page.click('[data-tuile="plus"]');
+  await page.click('[data-pb-menu-item="erreurs"]');
+  const vue = page.locator('[data-erreurs]');
+  await expect(vue.locator('.er-compte')).toContainText('1cadeau manqué');
+  await expect(vue.locator('[data-er-quota]')).toHaveCount(0); // formule Pro : sans limite
+  // La 2e partie n'est pas analysée : bouton « Analyser mes 2 dernières parties », Stockfish la termine.
+  await vue.locator('[data-er-analyser]').click();
+  await expect(page.locator('[data-erreurs]')).toContainText('Tes 2 dernières parties sont analysées.', { timeout: 60000 });
+  await page.locator('[data-erreurs] [data-er-go]').click();
+  const ex = page.locator('[data-er-ex]');
+  await expect(ex.locator('[data-er-ctx]')).toContainText('Contre Adv');
+  await expect(ex.locator('[data-er-ctx]')).toContainText('Cadeau manqué');
+  await expect(ex.locator('[data-status]')).toContainText('4…g6');
+  await expect(ex.locator('[data-status]')).toContainText('tu as joué 5.h3');
+  // Le coup de la partie est refusé, le coup de Stockfish réussit.
+  await sq(page, 'h2').click();
+  await sq(page, 'h3').click();
+  await expect(ex.locator('[data-status]')).toContainText('C’est le coup de ta partie');
+  await sq(page, 'f3').click();
+  await sq(page, 'e5').click();
+  await expect(ex.locator('[data-status]')).toContainText('Bien vu ! 5.Cxe5 !');
+  await expect(ex.locator('.board-arrows line.arrow-best')).toHaveCount(1);
+  const faites = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:erreurs-v1')).faites);
+  expect(Object.keys(faites)).toEqual(['pgn-legal:8']);
+});

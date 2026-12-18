@@ -46,6 +46,7 @@ const LOC = langue() === 'en' ? 'en-GB' : 'fr-FR';
 
 // Finales dans la langue de l'interface (titre et méthode).
 const FINALES = FINALES_FR.map((f) => (langue() === 'en' && f.en ? { ...f, ...f.en } : f));
+import { sousTitreMenu as erSousTitre, vueHtml as erVueHtml, analyserDernieres as erAnalyser, ErreursRunner, aFaire as erAFaire, lire as erLire } from './erreurs.js';
 import { sousTitreMenu as rvSousTitre, dejaVu as rvVu, ouvrirExplication as rvExplication, vueHtml as rvVueHtml, brancherVue as rvBrancher, serieEnCours as rvSerie, TourRunner as RvTour } from './revanche.js';
 import { THEMES_PROBLEMES, themeDe, lire as lireProblemes, ecrire as ecrireProblemes, difficultePour, noterProbleme, themesFaibles, signe, OBJECTIF_JOUR, reussisAujourdhui } from './problemes-core.js';
 import { StockfishGameRunner } from './partie-stockfish.js';
@@ -142,8 +143,9 @@ function bravoRoutine() {
 }
 
 export class TrainingPage {
-  constructor({ el, engine, client, getFilter, filterLabel, openSan = null }) {
+  constructor({ el, engine, client, getFilter, filterLabel, openSan = null, pageParties = null }) {
     this.openSan = openSan;
+    this.pageParties = pageParties; // Mes parties (parties chargées, analyse Stockfish) pour « Corrige tes erreurs »
     this.el = el;
     this.engine = engine;
     this.client = client;
@@ -637,6 +639,7 @@ export class TrainingPage {
         <p class="small">${(() => { const d = chargerDepart(); return d ? L(`Dernier résultat : <strong>${d.ok} / ${d.total}</strong> (${esc(new Date(d.date).toLocaleDateString(LOC))}).`, `Last result: <strong>${d.ok} / ${d.total}</strong> (${esc(new Date(d.date).toLocaleDateString(LOC))}).`) : L('5 positions de tes ouvertures, un essai chacune : découvre ce que tu sais déjà.', '5 positions from your openings, one try each: find out what you already know.'); })()}</p>
         <div class="actions"><button type="button" data-depart-go>${chargerDepart() ? L('Refaire le test', 'Take the test again') : L('Faire le test', 'Take the test')}</button></div>
       </section></div>
+      <div data-pb-vue="erreurs" ${this.pbVue === 'erreurs' ? '' : 'hidden'}>${erVueHtml({ pro: isPro(), reste: resteQuota('erreurs', { pro: isPro() }), parties: this.erParties() })}</div>
       <div data-pb-vue="revanche" ${this.pbVue === 'revanche' ? '' : 'hidden'}>${rvVueHtml({ pro: isPro() })}</div>
       <div data-pb-vue="theme" ${this.pbVue === 'theme' ? '' : 'hidden'}>${this.problemesHtml()}</div>
       <div data-pb-vue="milieu" ${this.pbVue === 'milieu' ? '' : 'hidden'}>${this.milieuHtml()}</div>
@@ -1671,6 +1674,7 @@ export class TrainingPage {
       ${faibles.length ? `<p class="small">${L('Mes thèmes les plus faibles :', 'My weakest themes:')} ${faibles.map((f) => `<button type="button" class="link-btn" data-pb-go="${f.id}">${esc(f.nom)} (${f.pct} %)</button>`).join(' · ')}</p>` : ''}
       <button type="button" class="pb-jour-carte${pj ? ' fait' : ''}" data-pb-jour-go><span class="pb-ligne-ico" aria-hidden="true">${svgIcone('calendrier')}</span><span class="pb-ligne-txt"><strong>${L('Problème du jour', 'Puzzle of the day')}</strong><span class="small muted">${pj ? (pj.reussi ? L('Résolu aujourd’hui. Reviens demain !', 'Solved today. Come back tomorrow!') : L('Fait aujourd’hui. Reviens demain !', 'Done today. Come back tomorrow!')) : L('Le même pour tous, de tout niveau : Miguel te dit le thème', 'The same for everyone, any level: Miguel tells you the theme')}</span></span>${pj ? `<span class="pb-ligne-info">${pj.reussi ? '✓' : '·'}</span>` : ''}<span class="pb-ligne-chev" aria-hidden="true">${svgIcone('suivant')}</span></button>
       <nav class="pb-menu" aria-label="${L('Catégories de problèmes', 'Puzzle categories')}">
+        ${ligne('erreurs', 'loupe', L('Corrige tes erreurs', 'Fix your mistakes'), esc(erSousTitre()), erLire().ex.length ? '' : `<span class="chip rv-nouveau">${L('Nouveau', 'New')}</span>`)}
         ${ligne('revanche', 'recommencer', L('Ta revanche', 'Your revenge'), esc(rvSousTitre()), rvVu() ? '' : `<span class="chip rv-nouveau">${L('Nouveau', 'New')}</span>`)}
         ${ligne('theme', 'puzzle', L('Par thème', 'By theme'), L(`${nThemes} thèmes : fourchette, clouage, mats…`, `${nThemes} themes: fork, pin, mates…`))}
         ${ligne('milieu', 'courbe', L('Milieu de partie', 'Middlegame'), L('Jouer le plan de tes ouvertures', 'Play the plan of your openings'))}
@@ -1725,8 +1729,10 @@ export class TrainingPage {
       const v = b.dataset.pbMenuItem;
       if (v === 'revanche' && !rvVu()) rvExplication({ onGo: () => this.montrerPbVue('revanche') });
       else this.montrerPbVue(v);
+      if (v === 'erreurs') this.ouvrirErreurs();
     }));
     this.brancherRevanche();
+    this.brancherErreurs();
     this.el.querySelector('[data-pb-retour]')?.addEventListener('click', () => this.montrerPbVue(''));
     this.el.querySelector('[data-pb-jour-go]')?.addEventListener('click', () => this.lancerProblemeJour());
     // Groupes de thèmes ouverts : gardés pendant la visite (retour d'une série au même endroit).
@@ -1772,6 +1778,57 @@ export class TrainingPage {
         this.pbVue = '';
         this.renderSetup();
       },
+    });
+  }
+
+  // ---------- Corrige tes erreurs (erreurs.js) ----------
+  // Parties et analyses de Mes parties (null tant que Mes parties n'a rien chargé).
+  erParties() {
+    const gp = this.pageParties?.();
+    return gp && (gp.games.length || gp.chargement) ? { games: gp.games, cache: gp.cache } : (gp ? { games: [], cache: gp.cache } : null);
+  }
+
+  // Écran affiché : parties chargées (avec le pseudo si besoin), exercices des parties déjà analysées.
+  async ouvrirErreurs() {
+    const gp = this.pageParties?.();
+    if (!gp) return;
+    try { await gp.partiesPourErreurs(); } catch { /* réseau : on montre ce qu'on a */ }
+    this.redessinerErreurs();
+  }
+
+  erActif() {
+    return this.pbVue === 'erreurs' && !this.drill && !this.el.classList.contains('hidden') && document.body.contains(this.el.querySelector('[data-pb-vue="erreurs"]'));
+  }
+
+  redessinerErreurs() {
+    const vue = this.el.querySelector('[data-pb-vue="erreurs"]');
+    if (!vue || this.drill) return;
+    vue.innerHTML = erVueHtml({ pro: isPro(), reste: resteQuota('erreurs', { pro: isPro() }), parties: this.erParties() });
+    this.brancherErreurs();
+  }
+
+  brancherErreurs() {
+    const vue = this.el.querySelector('[data-pb-vue="erreurs"]');
+    if (!vue) return;
+    vue.querySelector('[data-er-go]')?.addEventListener('click', () => this.lancerErreurs());
+    vue.querySelector('[data-er-analyser]')?.addEventListener('click', () => {
+      const gp = this.pageParties?.();
+      if (gp) erAnalyser(gp, { actif: () => this.erActif(), onProgres: () => this.redessinerErreurs() });
+    });
+  }
+
+  lancerErreurs() {
+    const reste = resteQuota('erreurs', { pro: isPro() });
+    if (!reste) { this.doseFinie('erreurs'); return; }
+    const liste = erAFaire(erLire()).slice(0, Math.min(reste, 10));
+    if (!liste.length) return;
+    this.arreterEnCours();
+    this.view = 'erreurs';
+    window.scrollTo(0, 0);
+    this.drill = new ErreursRunner({
+      el: this.el, engine: this.engine, liste,
+      onResultat: () => compterQuota('erreurs', { pro: isPro() }),
+      onDone: () => { this.drill = null; this.view = null; this.pbVue = 'erreurs'; this.renderSetup(); this.montrerZone('plus'); this.montrerPbVue('erreurs', { defiler: false }); this.ouvrirErreurs(); },
     });
   }
 
@@ -2064,6 +2121,7 @@ export class TrainingPage {
       finales: L(`tes ${LIMITES.finales} finales du jour`, `your ${LIMITES.finales} endgames for today`),
       reflexes: L(`tes ${LIMITES.reflexes} séries de Réflexes du jour`, `your ${LIMITES.reflexes} reflex sets for today`),
       puzzleRush: L(`tes ${LIMITES.puzzleRush} Puzzle Rush du jour`, `your ${LIMITES.puzzleRush} Puzzle Rush runs for today`),
+      erreurs: L(`tes ${LIMITES.erreurs} erreurs corrigées du jour`, `your ${LIMITES.erreurs} fixed mistakes for today`),
     }[type];
     openPaywall({ message: L(`Bravo, tu as fait ${quoi} ! Reviens demain : tu en auras de nouveau. Tes leçons et la partie contre l’ordinateur restent sans limite. Avec Pro, tu continues tout de suite.`, `Well done, you’ve done ${quoi}! Come back tomorrow for more. Your lessons and games against the computer stay unlimited. With Pro, you can keep going right now.`) });
   }

@@ -52,6 +52,7 @@ export function comparatif() {
     [L('⚡ Rush réfutations', '⚡ Refutation rush'), L(`${RUSH_GRATUITS} parties par jour`, `${RUSH_GRATUITS} games a day`), L('Sans limite', 'Unlimited')],
     [L('Positions ratées de mes parties', 'Missed positions from my games'), '—', '✔'],
     [L('Problèmes par thème', 'Puzzles by theme'), L(`${nTh} thèmes, ${LIMITES.problemes} par jour`, `${nTh} themes, ${LIMITES.problemes} a day`), L('Sans limite', 'Unlimited')],
+    [L('Corrige tes erreurs (tes vraies parties)', 'Fix your mistakes (your real games)'), L(`${LIMITES.erreurs} par jour`, `${LIMITES.erreurs} a day`), L('Sans limite', 'Unlimited')],
     [L('Finales essentielles', 'Essential endgames'), L(`${nFi}, ${LIMITES.finales} par jour`, `${nFi}, ${LIMITES.finales} a day`), L('Sans limite', 'Unlimited')],
     [L('Partie contre Stockfish', 'Game against Stockfish'), L('Niveaux 1 à 4, sans limite', 'Levels 1 to 4, unlimited'), L('10 niveaux', '10 levels')],
   ];

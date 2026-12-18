@@ -5,7 +5,7 @@ import { LIMITES, lireQuota, restant, compter, QUOTA_KEY } from '../../site/js/q
 const memoire = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
 
 test('formule gratuite : 15 problèmes, 3 finales, 3 séries de Réflexes par jour', () => {
-  assert.deepEqual(LIMITES, { problemes: 15, finales: 3, reflexes: 3, puzzleRush: 3 });
+  assert.deepEqual(LIMITES, { problemes: 15, finales: 3, reflexes: 3, puzzleRush: 3, erreurs: 5 });
 });
 
 test('compter puis bloquer à la limite ; Pro sans limite', () => {

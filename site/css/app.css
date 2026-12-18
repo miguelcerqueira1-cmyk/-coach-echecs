@@ -2775,3 +2775,22 @@ dialog.dlg-revanche::backdrop { background: rgba(10, 20, 15, .45); }
    monte ni ne descende quand le texte change (démonstration, lecture auto, réponses). */
 .lecon-simple .prof .ls-msg { line-height: 1.45; height: calc(1.45em * 5); overflow-y: auto; overscroll-behavior: contain; }
 .lecon-simple .prof .ls-msg .ls-retenir { margin-top: 0; }
+/* « Corrige tes erreurs » (18 déc., maquette https://claude.ai/artifact/8fgRmoXkvPJSDXoPHeAWiC) */
+.er-hub { display: grid; gap: 10px; }
+.er-bulle { margin: 0; }
+.er-compte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.er-compte div { background: var(--sage, #E3EADF); border-radius: 12px; padding: 9px 4px; text-align: center; }
+.er-compte b { display: block; font-family: var(--font-mono); font-size: 1.35rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.er-compte small { display: block; font-size: .74rem; color: var(--muted); line-height: 1.2; }
+:root[data-theme="nuit"] .er-compte b { color: #9CC79A; }
+.er-go { width: 100%; }
+.er-quota { margin: 0; text-align: center; }
+.er-ana { display: grid; gap: 6px; background: var(--surface, #fff); border-radius: 14px; padding: 11px 13px; box-shadow: 0 2px 0 rgba(0, 0, 0, .05); text-align: left; }
+.er-ana-btn { border: 0; cursor: pointer; color: var(--text); font: inherit; width: 100%; }
+.er-ana small { color: var(--muted); font-size: .8rem; }
+.er-ana-ok { margin: 0; text-align: center; }
+.er-ctx { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 0 0 6px; color: var(--muted); }
+.er-ctx > span:first-child { flex: 1; min-width: 0; }
+.er-etq { border-radius: 8px; padding: 2px 8px; font-weight: 600; font-size: .78rem; background: #FBE3CF; color: #8A4B12; }
+.er-etq.er-erreur { background: #F8D7D5; color: #8E2A24; }
+.er-etq.er-mat { background: #DCEBD5; color: #1B4332; }

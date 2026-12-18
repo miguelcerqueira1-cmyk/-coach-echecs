@@ -35,6 +35,7 @@ import { chargerRepertoire } from './repertoire-data.js';
 import { bilanTheorie, ligneTxt, trouValide, piegesDansPartie } from './preuve-core.js';
 import { boutonAjoutHtml, brancherAjouts } from './ajouts.js';
 import { svgIcone } from './icones.js';
+import { lire as lireErreurs, ecrire as ecrireErreurs, noterPartie } from './erreurs-core.js';
 const PREFS = 'coach-echecs:mes-parties';
 const CACHE = 'coach-echecs:analyses-v1';
 // Parties collées (PGN) : gardées sur l'appareil (les parties Lichess / Chess.com se rechargent avec le pseudo).
@@ -223,6 +224,7 @@ export class GamesPage {
     if (this.games.length) { this.prefs.lastSeen = this.games[0].date; this.prefs.importeLe = Date.now(); save(PREFS, this.prefs); }
     this.noteSorties(this.games);
     this.noteRoutine(this.games);
+    this.noterErreurs();
     // Classement de chaque partie importée : courbe Chess.com de « Ma progression ».
     save(KEY_CLASSEMENTS, noterClassements(chargerClassements(), this.games));
     this.render();
@@ -294,13 +296,77 @@ export class GamesPage {
     }
     game.paused = false;
     delete this.partial[game.id];
-    this.cache[game.id] = { evals, at: Date.now(), resume: resumePartie(game, analyseGame(game, evals), game.deviation) };
-    // Cache limité aux 40 dernières analyses.
+    this.terminerAnalyse(game, evals);
+    this.render();
+    this.deepen(game);
+  }
+
+  // Analyse terminée : gardée en cache (40 dernières), et ses moments à corriger deviennent des exercices
+  // (« Corrige tes erreurs », erreurs-core.js).
+  terminerAnalyse(game, evals) {
+    const plies = analyseGame(game, evals);
+    this.cache[game.id] = { evals, at: Date.now(), resume: resumePartie(game, plies, game.deviation) };
     const ids = Object.keys(this.cache).sort((a, b) => this.cache[b].at - this.cache[a].at);
     for (const id of ids.slice(40)) delete this.cache[id];
     save(CACHE, this.cache);
-    this.render();
-    this.deepen(game);
+    ecrireErreurs(noterPartie(lireErreurs(), game, plies));
+  }
+
+  // Parties déjà analysées (avant « Corrige tes erreurs », ou sur un autre écran) : exercices ajoutés une fois.
+  noterErreurs() {
+    let d = lireErreurs();
+    const avant = d.parties.length;
+    for (const g of this.games) {
+      const ev = this.cache[g.id]?.evals;
+      if (ev?.length === g.san.length + 1 && !d.parties.includes(g.id)) d = noterPartie(d, g, analyseGame(g, ev));
+    }
+    if (d.parties.length !== avant) ecrireErreurs(d);
+  }
+
+  // Parties à jour (chargées avec le pseudo si besoin) pour « Corrige tes erreurs ».
+  async partiesPourErreurs() {
+    if (this.chargement) await this.chargement;
+    else if (!this.games.length && (this.prefs.lichess || this.prefs.chesscom) && !this.autoDone) { this.autoDone = true; await this.importAll(); }
+    if (!this.collesVues) { this.collesVues = true; this.ajouterColles(); }
+    this.noterErreurs();
+    return this.games;
+  }
+
+  // Analyse d'une partie sans affichage (« Analyser mes 10 dernières », depuis S'entraîner). continuer() → false :
+  // pause (analyse partielle gardée, reprise au prochain appel). Retour : true si la partie est entièrement analysée.
+  async analyserFond(game, continuer) {
+    const n = game.san.length;
+    const c = new Chess();
+    const ucis = game.san.map((x) => c.move(x).lan);
+    const done = this.cache[game.id]?.evals;
+    if (done?.length === n + 1) return true;
+    const part = this.partial[game.id];
+    const evals = part?.length === n + 1 ? part : new Array(n + 1).fill(null);
+    this.partial[game.id] = evals;
+    const replay = new Chess();
+    const fens = [replay.fen()];
+    for (const x of game.san) { replay.move(x); fens.push(replay.fen()); }
+    for (let i = 0; i <= n; i++) {
+      if (evals[i]) continue;
+      if (!continuer()) return false;
+      const pos = new Chess(fens[i]);
+      if (pos.isCheckmate()) evals[i] = { cp: pos.turn() === 'w' ? -1000 : 1000, best: null };
+      else if (pos.isStalemate() || pos.isInsufficientMaterial()) evals[i] = { cp: 0, best: null };
+      else {
+        const res = await this.engine.analyze({
+          position: `position startpos${i ? ' moves ' + ucis.slice(0, i).join(' ') : ''}`,
+          movetime: Number(this.prefs.precision) || 300,
+          token: { gameId: `analyse-${game.id}`, branchId: 'analyse', revision: i, ply: i },
+        });
+        if (res.cancelled) return false;
+        evals[i] = { cp: whiteCp(res.info?.score, pos.turn()), best: res.bestmove };
+        if (res.info?.score?.type === 'mate' && res.info.score.value) evals[i].mate = pos.turn() === 'w' ? res.info.score.value : -res.info.score.value;
+      }
+      game.progress = evals.filter(Boolean).length / (n + 1);
+    }
+    delete this.partial[game.id];
+    this.terminerAnalyse(game, evals);
+    return true;
   }
 
   // Rapport détaillé : variantes de Stockfish (meilleur coup et réfutation du coup joué)

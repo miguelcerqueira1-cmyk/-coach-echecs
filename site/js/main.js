@@ -125,7 +125,7 @@ function filterLabel() {
 }
 
 function ensureTrainingPage() {
-  trainingPage ??= new TrainingPage({ el: $('page-entrainement'), engine, client: lichess, getFilter: currentFilter, filterLabel, openSan: (san, color, label) => openSanInBoard(san, color, label) });
+  trainingPage ??= new TrainingPage({ el: $('page-entrainement'), engine, client: lichess, getFilter: currentFilter, filterLabel, openSan: (san, color, label) => openSanInBoard(san, color, label), pageParties: () => ensureGamesPage() });
   return trainingPage;
 }
 
