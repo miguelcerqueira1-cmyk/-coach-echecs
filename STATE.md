@@ -526,7 +526,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   `mondes-v1.sansFaute[n] = date`, bloc `monde` coché ; le lendemain, monde suivant ; raté → il revient (retente possible).
   Les 5 réussis → le bloc disparaît (`blocMonde` dans routine-core.js, `mondeSansFaute` dans mondes-core.js).
   Suite prévue : sons et transitions discrets (« que l'appli vive, sans faire appli de clown ») — maquette d'abord.
-- **Maquettes du 19 déc. (en attente)** — sons et transitions https://claude.ai/artifact/NGq83g2xmHQBvfBa6UMqBE : l'utilisateur
-  garde TOUT (S1–S8, T1–T6). Fin de monde « Monde N validé » https://claude.ai/artifact/WNTQApFMqJhTvm8menaGYY (coche verte,
-  étoiles = moyenne des cours une à une avec le son, pion qui avance, Miguel + récap du monde suivant, monde suivant par la
-  droite) : attend son avis, puis on code les deux ensemble.
+- **Sons, transitions et « Monde validé » (19 déc., maquettes https://claude.ai/artifact/NGq83g2xmHQBvfBa6UMqBE et
+  https://claude.ai/artifact/WNTQApFMqJhTvm8menaGYY, tout validé)** — sons.js : etoile, valide, monte, dame, coche, journee,
+  monde ; erreur adoucie (une note). Mondes : son + case verte (`board.flashOk`) / tremblement (`board.trembler`) à chaque
+  réponse, exercice suivant par la droite, étoiles une à une, son à l'examen réussi et à l'épreuve gagnée. Fin de monde =
+  `renderMondeFini` (#/regles/valide/<n> pour le revoir) : coche, étoiles (moyenne des cours), pion qui monte, Miguel +
+  récap du monde suivant (`RECAPS`), le monde suivant arrive par la droite. Routine : « tic » au bloc coché, 3 notes à la
+  journée complète. Fenêtres qui montent du bas. Tout coupé par « Sons » / moins d'animations.

@@ -1127,3 +1127,24 @@ test('Rangs du Pion au Roi : carte de l’Accueil, écran « Tu passes … » un
   await page.waitForTimeout(600);
   await expect(page.locator('dialog.dlg-rang')).toHaveCount(0);
 });
+
+test('Apprendre à jouer : écran « Monde validé » (coche, étoiles, pion, Miguel, monde suivant)', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/maison');
+  await page.evaluate(() => {
+    const f = (e) => ({ etoiles: e, fait: '2026-12-01', prochaine: '2099-01-01', reussites: 0 });
+    const cours = { '1:echiquier': f(3), '1:tour': f(2), '1:fou': f(2) };
+    localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify({ actif: true, introVue: true, rangeeVue: 2, cours, examens: { 1: true } }));
+  });
+  await page.goto('./#/regles/valide/1');
+  const r = page.locator('#page-regles');
+  await expect(r.locator('[data-mo-valide]')).toContainText('Monde 1 validé');
+  await expect(r.locator('[data-mo-etoiles]')).toHaveAttribute('data-mo-etoiles', '1'); // moyenne des cours (non faits = 1)
+  await expect(r.locator('[data-mo-rangee="4"]')).toBeAttached();
+  await expect(r.locator('[data-mo-bulle]')).toContainText('Bravo, tu as validé le monde 1 ! Maintenant, on passe au monde 2 : le roi.');
+  await expect(r.locator('[data-mo-recap]')).toContainText('Épreuve : faire mat avec la dame');
+  await expect(r.locator('.mo-fin')).toHaveClass(/go4/, { timeout: 8000 });
+  await r.locator('[data-mo-ok]').click();
+  await expect(page).toHaveURL(/#\/regles\/2$/);
+  await expect(r.locator('h1')).toContainText('Monde 2');
+});

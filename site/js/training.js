@@ -1458,6 +1458,7 @@ export class TrainingPage {
       this.routinePop = c.checked ? c.dataset.bloc : null;
       const tous = blocsDuJour(date, profilDe(d)).blocs.every((b) => (d.jours[date]?.faits || []).includes(b.id));
       this.renderSetup();
+      if (c.checked) { if (tous) sons.journee(); else sons.coche(); }
       if (c.checked && tous) bravoRoutine();
     }));
     el.querySelectorAll('[data-suivi]').forEach((inp) => inp.addEventListener('change', () => {

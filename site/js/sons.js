@@ -107,6 +107,28 @@ function cloche(f, vol, at = 0) {
   else { ton(f, 0.45, vol, at); ton(f * 4, 0.08, vol * 0.35, at); choc(f * 2, 3, 0.02, vol * 0.4, at); }
 }
 
+// Souffle léger qui monte (le pion glisse sur l'échiquier).
+function glisse(at = 0) {
+  const a = audio();
+  if (!a) return;
+  choc(1, 1, 0.001, 0.0001); // prépare le bruit
+  const t = a.currentTime + at;
+  const s = a.createBufferSource();
+  s.buffer = bruit;
+  const f = a.createBiquadFilter();
+  f.type = 'bandpass';
+  f.Q.value = 1.5;
+  f.frequency.setValueAtTime(500, t);
+  f.frequency.exponentialRampToValueAtTime(1400, t + 0.5);
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.12, t + 0.25);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+  s.connect(f).connect(g).connect(sortie);
+  s.start(t);
+  s.stop(t + 0.65);
+}
+
 const jouer = (fn) => { if (actifs().sons !== false) { try { fn(); } catch { /* audio indisponible */ } } };
 const vibrer = (motif) => { if (actifs().vibrations !== false) { try { navigator.vibrate?.(motif); } catch { /* rien */ } } };
 const verre = () => matiereSons() === 'verre';
@@ -116,7 +138,20 @@ export const sons = {
   prise: () => jouer(() => (verre() ? (tink(980, 0.55), tink(1250, 0.4, 0.06)) : (toc(200, 0.6), toc(300, 0.4, 0.06)))),
   echec: () => jouer(() => (verre() ? (tink(1150, 0.45), cloche(784, 0.14, 0.07)) : (toc(260, 0.45), cloche(784, 0.12, 0.06)))),
   reussite: () => jouer(() => { cloche(784, 0.16); cloche(1175, 0.13, 0.09); }),
-  erreur: () => { jouer(() => { ton(330, 0.28, 0.12, 0, 'triangle'); ton(262, 0.38, 0.12, 0.13, 'triangle'); }); vibrer([60, 40, 60]); },
+  // Une seule note grave, courte (maquette du 19 déc. : « qui ne gronde pas »).
+  erreur: () => { jouer(() => ton(294, 0.22, 0.1, 0, 'triangle')); vibrer([60, 40, 60]); },
+  // Étoile i (0, 1, 2) qui tombe : une note par étoile, de plus en plus aiguë.
+  etoile: (i = 0) => jouer(() => cloche([784, 988, 1175][Math.min(2, Math.max(0, i))], 0.15)),
+  // Coche verte « Monde validé ».
+  valide: () => jouer(() => (verre() ? tink(1150, 0.45) : toc(240, 0.5))),
+  // Le pion monte (souffle léger) puis se pose ; en Dame : un accord court au lieu du « toc ».
+  monte: () => jouer(() => { glisse(); if (verre()) tink(1150, 0.45, 0.95); else toc(240, 0.5, 0.95); }),
+  dame: () => jouer(() => { glisse(); [523, 659, 784].forEach((f, i) => cloche(f * 2, 0.12, 0.95 + i * 0.09)); cloche(2094, 0.1, 1.3); }),
+  // Un bloc de la routine coché : un « tic » sec, presque rien ; la journée complète : trois notes douces.
+  coche: () => jouer(() => { choc(3200, 3, 0.025, 0.35); ton(1568, 0.06, 0.05); }),
+  journee: () => jouer(() => { cloche(784, 0.14); cloche(1175, 0.14, 0.12); cloche(1568, 0.08, 0.24); }),
+  // Grand moment (examen d'un monde réussi, épreuve gagnée).
+  monde: () => jouer(() => [523, 659, 784, 1047].forEach((f, i) => cloche(f * 2, 0.11, i * 0.11))),
   fin: () => jouer(() => {
     [523, 659, 784, 1047].forEach((f, i) => cloche(f, 0.13, i * 0.11));
     [523, 659, 784].forEach((f) => cloche(f, 0.06, 0.5));

@@ -119,6 +119,23 @@ export class Board {
     if (text) this.showBubble(text, 'error');
   }
 
+  // Bonne case : elle s'allume en vert une fois (maquette du 19 déc., T3).
+  flashOk(square) {
+    const sq = this.squares[square];
+    if (!sq) return;
+    sq.classList.remove('sq-ok');
+    void sq.offsetWidth;
+    sq.classList.add('sq-ok');
+    setTimeout(() => sq.classList.remove('sq-ok'), 700);
+  }
+
+  // Petit tremblement de l'échiquier (mauvaise réponse), sans son ni bulle.
+  trembler() {
+    this.el.classList.remove('shake');
+    void this.el.offsetWidth;
+    this.el.classList.add('shake');
+  }
+
   // Bulle au-dessus de l'échiquier (erreur en rouge, réussite en vert). Elle ne bloque jamais l'échiquier
   // (les touchers passent au travers, retour de l'utilisateur, 13 déc.) et le premier toucher la ferme.
   showBubble(text, kind = 'error') {

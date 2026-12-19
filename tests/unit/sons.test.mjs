@@ -11,7 +11,7 @@ test('sons : verre par défaut, bois pour Érable et Noyer', () => {
 });
 
 test('sons : tous les sons existent et ne plantent pas sans audio', () => {
-  for (const k of ['coup', 'prise', 'echec', 'reussite', 'erreur', 'fin']) {
+  for (const k of ['coup', 'prise', 'echec', 'reussite', 'erreur', 'fin', 'etoile', 'valide', 'monte', 'dame', 'coche', 'journee', 'monde']) {
     assert.equal(typeof sons[k], 'function');
     assert.doesNotThrow(() => sons[k]());
   }
