@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { Chess } from '../../site/vendor/chess.js';
 import * as M from '../../site/js/mondes-core.js';
 
-test('Mondes : 5 mondes, 12 cours dans le monde 1, textes FR + EN', () => {
+test('Mondes : 5 mondes, 10 cours dans le monde 1, textes FR + EN', () => {
   assert.equal(M.MONDES.length, 5);
-  assert.equal(M.COURS[1].length, 12);
-  assert.equal(new Set(M.COURS[1].map((c) => c.id)).size, 12);
+  assert.equal(M.COURS[1].length, 10);
+  assert.equal(new Set(M.COURS[1].map((c) => c.id)).size, 10);
   for (const c of M.COURS[1]) {
     for (const t of [c.titre, c.sous, ...c.explication.map((e) => e.texte), ...c.memo]) { assert.equal(t.length, 2); assert.ok(t[0] && t[1]); }
     assert.ok(c.explication.length >= 1 && c.memo.length === 3);
@@ -46,7 +46,7 @@ test('Exercices : 5 à 7 par cours, justes d’après chess.js', () => {
 });
 
 test('Roque : la réponse « peux-tu roquer ? » vient de chess.js', () => {
-  const qs = [0, 1, 2, 3, 4, 5, 6].flatMap((g) => M.exercicesDe(1, 'roque', g).filter((e) => e.type === 'choix'));
+  const qs = [0, 1, 2, 3, 4, 5, 6].flatMap((g) => M.exercicesDe(2, 'roque', g).filter((e) => e.type === 'choix'));
   for (const q of qs) assert.equal(q.bonne === 0, new Chess(q.fen).moves({ verbose: true }).some((m) => m.flags.includes('k')));
   assert.ok(qs.some((q) => q.bonne === 0) && qs.some((q) => q.bonne === 1));
 });
@@ -94,8 +94,8 @@ test('Bataille de pions : fin de partie et coups de l’ordinateur légaux', () 
   assert.ok(m.captured);
 });
 
-test('Monde 2 (le roi) : 8 cours, exercices vérifiés par chess.js', () => {
-  assert.equal(M.COURS[2].length, 8);
+test('Monde 2 (le roi) : 11 cours, exercices vérifiés par chess.js', () => {
+  assert.equal(M.COURS[2].length, 11);
   assert.ok(M.disponible(2) && M.disponible(3));
   for (const c of M.COURS[2]) {
     for (const t of [c.titre, c.sous, ...c.explication.map((e) => e.texte), ...c.memo]) { assert.equal(t.length, 2); assert.ok(t[0] && t[1]); }
@@ -105,7 +105,8 @@ test('Monde 2 (le roi) : 8 cours, exercices vérifiés par chess.js', () => {
       assert.ok(ex.length >= 5 && ex.length <= 7, `${c.id} : ${ex.length}`);
       for (const e of ex) {
         if (e.type === 'coup') {
-          const bons = new Chess(e.fen).moves({ verbose: true }).filter((m) => M.coupConvient(e.special, e.fen, m));
+          const flag = { roque: /[kq]/, passant: /e/ }[e.special];
+          const bons = new Chess(e.fen).moves({ verbose: true }).filter((m) => (flag ? flag.test(m.flags) : M.coupConvient(e.special, e.fen, m)));
           assert.ok(bons.length >= 1, `${c.id} ${e.special} ${e.fen}`);
         }
         if (e.type === 'choix' && e.fen) assert.ok(e.bonne >= 0 && e.bonne < e.options.length);
@@ -166,7 +167,7 @@ test('Épreuve du monde 3 : 12 coups sans rien donner', () => {
 });
 
 test('Mondes 4 et 5 : cours complets, réponses vérifiées par chess.js', () => {
-  assert.equal(M.COURS[4].length, 4);
+  assert.equal(M.COURS[4].length, 5);
   assert.equal(M.COURS[5].length, 5);
   for (const n of [4, 5]) {
     for (const c of M.COURS[n]) {
@@ -201,4 +202,15 @@ test('Épreuves des mondes 4 et 5', () => {
   assert.equal(M.issueEscalier(M.ESCALIER_FEN, 0), null);
   assert.equal(M.issueEscalier('R2k4/1R6/8/8/8/8/8/6K1 b - - 0 1', 5), 'v');
   assert.equal(M.issueEscalier(M.ESCALIER_FEN, M.ESCALIER_COUPS), 'n');
+});
+
+test('Ordre des cours : roque et prise en passant au monde 2 (après l’échec), progression gardée', () => {
+  assert.deepEqual(M.COURS[2].slice(0, 5).map((c) => c.id), ['echec', 'sortir', 'interdit', 'roque', 'passant']);
+  const store = { v: JSON.stringify({ actif: true, cours: { '1:roque': { etoiles: 2 }, '1:tour': { etoiles: 3 } }, examens: {} }), getItem() { return this.v; } };
+  const d = M.lire(store);
+  assert.ok(d.cours['2:roque'] && !d.cours['1:roque'] && d.cours['1:tour']);
+  // Mat du berger : le faire (Blancs) ou l'empêcher (Noirs), d'après chess.js.
+  const ex = M.exercicesDe(4, 'berger', 3);
+  assert.ok(ex.some((e) => e.special === 'mat') && ex.some((e) => e.special === 'parer'));
+  for (const e of ex) assert.ok(new Chess(e.fen).moves({ verbose: true }).some((m) => M.coupConvient(e.special, e.fen, m)));
 });

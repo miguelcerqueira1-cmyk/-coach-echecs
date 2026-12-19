@@ -728,7 +728,7 @@ test('premier lancement : « Je ne connais pas encore les règles » → parcour
   await expect(r.locator('[data-mo-monde="2"]')).toBeDisabled();
   await r.locator('[data-mo-monde="1"]').click();
   await expect(page).toHaveURL(/#\/regles\/1$/);
-  await expect(r.locator('[data-mo-cours]')).toHaveCount(12);
+  await expect(r.locator('[data-mo-cours]')).toHaveCount(10);
   await expect(r.locator('[data-mo-cours="tour"]')).toBeDisabled();
   await r.locator('[data-mo-cours="echiquier"]').click();
   for (let i = 0; i < 3; i++) await r.locator('[data-mo-suivant]').click();
@@ -748,20 +748,20 @@ test('premier lancement : « Je ne connais pas encore les règles » → parcour
   await page.goto('./#/maison');
   await page.click('#page-maison [data-m-commencer]');
   await expect(page).toHaveURL(/#\/regles$/);
-  await expect(r.locator('[data-mo-monde="1"]')).toContainText('1/12');
+  await expect(r.locator('[data-mo-monde="1"]')).toContainText('1/10');
   await r.locator('[data-mo-passer]').click();
   await expect(ch.locator('[data-choix-q]')).toHaveText('Où en es-tu aux échecs ?');
 });
 
-test('Apprendre à jouer : le roque se joue sur l’échiquier, puis la bataille de pions de l’examen', async ({ page }) => {
+test('Apprendre à jouer : le roque se joue sur l’échiquier (monde 2), puis la bataille de pions de l’examen du monde 1', async ({ page }) => {
   await setup(page);
   await page.goto('./#/maison');
   await page.evaluate(() => {
-    const ids = ['echiquier', 'tour', 'fou', 'dame', 'roi', 'cavalier', 'pion', 'prendre', 'promotion'];
-    const cours = Object.fromEntries(ids.map((id) => [`1:${id}`, { etoiles: 3, fait: '2026-12-01', prochaine: '2099-01-01', reussites: 0 }]));
-    localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify({ actif: true, cours, examens: {} }));
+    const f = { etoiles: 3, fait: '2026-12-01', prochaine: '2099-01-01', reussites: 0 };
+    const cours = Object.fromEntries(['echec', 'sortir', 'interdit'].map((id) => [`2:${id}`, f]));
+    localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify({ actif: true, introVue: true, cours, examens: { 1: true } }));
   });
-  await page.goto('./#/regles/1');
+  await page.goto('./#/regles/2');
   const r = page.locator('#page-regles');
   await r.locator('[data-mo-cours="roque"]').click();
   for (let i = 0; i < 3; i++) await r.locator('[data-mo-suivant]').click();
@@ -771,10 +771,11 @@ test('Apprendre à jouer : le roque se joue sur l’échiquier, puis la bataille
   await b.locator(`[data-sq="${petit ? 'g1' : 'c1'}"]`).click();
   await expect(r.locator('[data-mo-fb]')).toHaveText('Bravo !');
   await expect(r.locator('h1 + p')).toContainText('Exercice 2 sur 6');
-  // Tous les cours faits + exercices de l'examen réussis : il reste la bataille de pions.
+  // Monde 1 : tous les cours faits + exercices de l'examen réussis : il reste la bataille de pions.
   await page.evaluate(() => {
     const d = JSON.parse(localStorage.getItem('coach-echecs:mondes-v1'));
-    for (const id of ['roque', 'passant', 'valeur']) d.cours[`1:${id}`] = { etoiles: 2, fait: '2026-12-01', prochaine: '2099-01-01', reussites: 0 };
+    for (const id of ['echiquier', 'tour', 'fou', 'dame', 'roi', 'cavalier', 'pion', 'prendre', 'promotion', 'valeur']) d.cours[`1:${id}`] = { etoiles: 2, fait: '2026-12-01', prochaine: '2099-01-01', reussites: 0 };
+    d.examens = {};
     d.examensExos = { 1: true };
     localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify(d));
   });
@@ -793,12 +794,12 @@ test('Apprendre à jouer : le roque se joue sur l’échiquier, puis la bataille
 test('Apprendre à jouer : monde 2 (le roi) — mat en un coup, puis l’épreuve du mat avec la dame', async ({ page }) => {
   await setup(page);
   await page.goto('./#/maison');
-  await page.evaluate(() => localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify({ actif: true, cours: Object.fromEntries(['echec', 'sortir', 'interdit', 'mat'].map((id) => [`2:${id}`, { etoiles: 3, fait: '2026-12-01', prochaine: '2099-01-01', reussites: 0 }])), examens: { 1: true } })));
+  await page.evaluate(() => localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify({ actif: true, cours: Object.fromEntries(['echec', 'sortir', 'interdit', 'roque', 'passant', 'mat'].map((id) => [`2:${id}`, { etoiles: 3, fait: '2026-12-01', prochaine: '2099-01-01', reussites: 0 }])), examens: { 1: true } })));
   await page.goto('./#/regles');
   const r = page.locator('#page-regles');
   await r.locator('[data-mo-monde="2"]').click();
   await expect(page).toHaveURL(/#\/regles\/2$/);
-  await expect(r.locator('[data-mo-cours]')).toHaveCount(8);
+  await expect(r.locator('[data-mo-cours]')).toHaveCount(11);
   await r.locator('[data-mo-cours="mat1"]').click();
   await r.locator('[data-mo-suivant]').click();
   await expect(r.locator('h1 + p')).toContainText('Exercice 1 sur 6');
@@ -829,7 +830,7 @@ test('Apprendre à jouer : monde 2 (le roi) — mat en un coup, puis l’épreuv
   // Épreuve : roi et dame contre le roi seul de l'ordinateur.
   await page.evaluate(() => {
     const d = JSON.parse(localStorage.getItem('coach-echecs:mondes-v1'));
-    for (const id of ['echec', 'sortir', 'interdit', 'mat', 'mat1', 'pat', 'nulles', 'dame']) d.cours[`2:${id}`] = { etoiles: 3, fait: '2026-12-01', prochaine: '2099-01-01', reussites: 0 };
+    for (const id of ['echec', 'sortir', 'interdit', 'roque', 'passant', 'mat', 'mat1', 'pat', 'nulles', 'fin', 'dame']) d.cours[`2:${id}`] = { etoiles: 3, fait: '2026-12-01', prochaine: '2099-01-01', reussites: 0 };
     d.examensExos = { 2: true };
     localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify(d));
   });
@@ -939,7 +940,7 @@ test('Apprendre à jouer : mondes 4 et 5 — sortir une pièce, la fourchette, p
   };
   // Monde 4 : sortir un cavalier ou un fou.
   await r.locator('[data-mo-monde="4"]').click();
-  await expect(r.locator('[data-mo-cours]')).toHaveCount(4);
+  await expect(r.locator('[data-mo-cours]')).toHaveCount(5);
   await page.evaluate((f) => { const d = JSON.parse(localStorage.getItem('coach-echecs:mondes-v1')); d.cours['4:centre'] = f; localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify(d)); }, fait);
   await page.goto('./#/regles'); await page.goto('./#/regles/4');
   await r.locator('[data-mo-cours="developper"]').click();
@@ -948,7 +949,7 @@ test('Apprendre à jouer : mondes 4 et 5 — sortir une pièce, la fourchette, p
   // Monde 5 : la fourchette.
   await page.evaluate((f) => {
     const d = JSON.parse(localStorage.getItem('coach-echecs:mondes-v1'));
-    for (const id of ['centre', 'developper', 'roquer', 'conseils']) d.cours[`4:${id}`] = f;
+    for (const id of ['centre', 'developper', 'roquer', 'berger', 'conseils']) d.cours[`4:${id}`] = f;
     d.examens[4] = true;
     localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify(d));
   }, fait);
