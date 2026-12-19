@@ -537,6 +537,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   son compte Lichess, cherche une partie depuis l'appli, partie jouée sur Lichess puis analysée dans Mes parties), en option.
   Pas de salle de jeu maison (trop peu de joueurs connectés). Avant de coder : vérifier dans la doc de Lichess que leur outil
   le permet, puis maquette.
-- **Idées gardées (vues chez un concurrent, `docs/concurrents.md`)** : « Ouvertures virales » = rangée de cours sur des
-  ouvertures étonnantes / à la mode (ex. Gambit Alien), pas les vidéos TikTok ; « Ligues » = classement de la semaine.
+- **Ouvertures surprises (19 déc.)** — rangée à part de l'onglet Apprendre (fond sauge, défile de côté, Noirs/Blancs alternés),
+  toujours visible, hors écran de choix, hors routine / révisions / « Coups douteux » : groupe `surprise` de meta.js
+  (Stafford, Halloween, Fegatello, Englund, Blackburne-Shilling, Budapest ; 3 fiches chacune, toutes gratuites, pièges et
+  mats vérifiés Stockfish 18, FR + EN, « Pourquoi » complets). `filtrerData` ajoute `surprises` aux fiches sans toucher à
+  `choisis`. À suivre : ses retours, d'autres ouvertures surprises (ex. Gambit Alien) si ça plaît.
+- **Idée gardée (vue chez un concurrent, `docs/concurrents.md`)** : « Ligues » = classement de la semaine.
   Prochaine étape : retours de l'utilisateur après le test des 5 mondes par un débutant.

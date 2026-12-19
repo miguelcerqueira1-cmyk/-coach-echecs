@@ -3,7 +3,8 @@
 // dans site/data/repertoires/<id>.js ; un répertoire sans fiche est affiché « bientôt ».
 //
 // - couleur : camp joué ('w' Blancs, 'b' Noirs) ;
-// - groupe : 'blancs' | 'contre-e4' | 'contre-d4' | 'autres' (étapes de l'écran de choix) ;
+// - groupe : 'blancs' | 'contre-e4' | 'contre-d4' | 'autres' (étapes de l'écran de choix) ; 'surprise' = rangée
+//   « Ouvertures surprises » de l'onglet Apprendre (hors écran de choix, toujours visible) ;
 // - racine : coups SAN qui définissent l'entrée dans le répertoire (point de départ de l'arbre) ;
 // - gratuites : fiches ouvertes dans la formule gratuite (3 par répertoire depuis le 2026-11-28 : la fiche
 //   d'origine + les 2 plus jouées hors « loufoque », données Élite) ;
@@ -16,6 +17,8 @@ export const GROUPES = {
   'contre-e4': { id: 'contre-e4', titre: 'Contre 1.e4', question: 'Avec les Noirs, contre 1.e4, je joue…' },
   'contre-d4': { id: 'contre-d4', titre: 'Contre 1.d4', question: 'Avec les Noirs, contre 1.d4, je joue…' },
   autres: { id: 'autres', titre: 'Contre 1.c4 / 1.Cf3', question: 'Avec les Noirs, contre 1.c4 ou 1.Cf3, je joue…' },
+  // Rangée à part de l'onglet Apprendre, jamais proposée dans l'écran de choix.
+  surprise: { id: 'surprise', titre: 'Ouvertures surprises', question: 'Pour surprendre mon adversaire, je joue…' },
 };
 
 export const REPERTOIRES = {
@@ -48,6 +51,12 @@ export const REPERTOIRES = {
   'nimzo-qid': { id: 'nimzo-qid', titre: 'Nimzo-indienne / Indienne de la Dame', couleur: 'b', groupe: 'contre-d4', racine: ['d4', 'Nf6', 'c4', 'e6'], sousTitre: 'Jouées avec les Noirs : 1.d4 Cf6 2.c4 e6 3.Cc3 Fb4 ou 3.Cf3 b6', gratuites: ['nimzo-rubinstein', 'nimzo-classique', 'nimzo-samisch'], elite: true },
   'contre-anglaise': { id: 'contre-anglaise', titre: 'Contre l’Anglaise (1.c4 e5)', couleur: 'b', groupe: 'autres', racine: ['c4', 'e5'], sousTitre: 'Jouée avec les Noirs : 1.c4 e5, une Sicilienne inversée', gratuites: ['ca-dragon-inverse', 'ca-fermee', 'ca-4cav'], elite: true },
   'contre-reti': { id: 'contre-reti', titre: 'Contre 1.Cf3 (Réti)', couleur: 'b', groupe: 'autres', racine: ['Nf3', 'd5'], sousTitre: 'Jouée avec les Noirs : 1.Cf3 d5, avec …Cf6, …c6 et le Fou c8 dehors', gratuites: ['cr-kia', 'cr-reti-b3', 'cr-echange'], elite: true },
+  stafford: { id: 'stafford', titre: 'Gambit Stafford', couleur: 'b', groupe: 'surprise', racine: ['e4', 'e5', 'Nf3', 'Nf6', 'Nxe5', 'Nc6'], sousTitre: 'Jouée avec les Noirs : 1.e4 e5 2.Cf3 Cf6 3.Cxe5 Cc6', gratuites: ['staf-d3', 'staf-e5', 'staf-nc3'], elite: false },
+  halloween: { id: 'halloween', titre: 'Gambit Halloween', couleur: 'w', groupe: 'surprise', racine: ['e4', 'e5', 'Nf3', 'Nc6', 'Nc3', 'Nf6', 'Nxe5'], sousTitre: 'Jouée avec les Blancs : 1.e4 e5 2.Cf3 Cc6 3.Cc3 Cf6 4.Cxe5', gratuites: ['hal-cc6', 'hal-cg6', 'hal-fb4'], elite: false },
+  fegatello: { id: 'fegatello', titre: 'Attaque Fegatello', couleur: 'w', groupe: 'surprise', racine: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6', 'Ng5'], sousTitre: 'Jouée avec les Blancs : 1.e4 e5 2.Cf3 Cc6 3.Fc4 Cf6 4.Cg5', gratuites: ['feg-cxf7', 'feg-ca5', 'feg-fc5'], elite: false },
+  englund: { id: 'englund', titre: 'Gambit Englund', couleur: 'b', groupe: 'surprise', racine: ['d4', 'e5'], sousTitre: 'Jouée avec les Noirs : 1.d4 e5', gratuites: ['eng-fc3', 'eng-dd5', 'eng-cc3'], elite: false },
+  blackburne: { id: 'blackburne', titre: 'Gambit Blackburne-Shilling', couleur: 'b', groupe: 'surprise', racine: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nd4'], sousTitre: 'Jouée avec les Noirs : 1.e4 e5 2.Cf3 Cc6 3.Fc4 Cd4', gratuites: ['bbs-cxe5', 'bbs-cxd4', 'bbs-oo'], elite: false },
+  budapest: { id: 'budapest', titre: 'Gambit de Budapest', couleur: 'b', groupe: 'surprise', racine: ['d4', 'Nf6', 'c4', 'e5'], sousTitre: 'Jouée avec les Noirs : 1.d4 Cf6 2.c4 e5', gratuites: ['bud-kieninger', 'bud-fc5', 'bud-e4'], elite: false },
 };
 
 
@@ -169,9 +178,33 @@ const EN = {
  "contre-reti": {
   "titre": "Against 1.Nf3 (Réti)",
   "sousTitre": "Played with Black: 1.Nf3 d5, with …Nf6, …c6 and the c8 bishop out"
+ },
+ "stafford": {
+  "titre": "Stafford Gambit",
+  "sousTitre": "Played with Black: 1.e4 e5 2.Nf3 Nf6 3.Nxe5 Nc6"
+ },
+ "halloween": {
+  "titre": "Halloween Gambit",
+  "sousTitre": "Played with White: 1.e4 e5 2.Nf3 Nc6 3.Nc3 Nf6 4.Nxe5"
+ },
+ "fegatello": {
+  "titre": "Fried Liver Attack",
+  "sousTitre": "Played with White: 1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.Ng5"
+ },
+ "englund": {
+  "titre": "Englund Gambit",
+  "sousTitre": "Played with Black: 1.d4 e5"
+ },
+ "blackburne": {
+  "titre": "Blackburne-Shilling Gambit",
+  "sousTitre": "Played with Black: 1.e4 e5 2.Nf3 Nc6 3.Bc4 Nd4"
+ },
+ "budapest": {
+  "titre": "Budapest Gambit",
+  "sousTitre": "Played with Black: 1.d4 Nf6 2.c4 e5"
  }
 };
-const EN_GROUPES = {"blancs": {"titre": "With White", "question": "With White, I play…"}, "contre-e4": {"titre": "Against 1.e4", "question": "With Black, against 1.e4, I play…"}, "contre-d4": {"titre": "Against 1.d4", "question": "With Black, against 1.d4, I play…"}, "autres": {"titre": "Against 1.c4 / 1.Nf3", "question": "With Black, against 1.c4 or 1.Nf3, I play…"}};
+const EN_GROUPES = {"blancs": {"titre": "With White", "question": "With White, I play…"}, "contre-e4": {"titre": "Against 1.e4", "question": "With Black, against 1.e4, I play…"}, "contre-d4": {"titre": "Against 1.d4", "question": "With Black, against 1.d4, I play…"}, "autres": {"titre": "Against 1.c4 / 1.Nf3", "question": "With Black, against 1.c4 or 1.Nf3, I play…"}, "surprise": {"titre": "Surprise openings", "question": "To surprise my opponent, I play…"}};
 // Textes anglais aussi exportés tels quels (pages publiques générées en Node, scripts/pages-publiques.mjs).
 export { EN as REPERTOIRES_EN, EN_GROUPES as GROUPES_EN };
 if (langue() === 'en') {

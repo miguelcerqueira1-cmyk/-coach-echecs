@@ -109,7 +109,8 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/installation.js / installation-core.js  Guide d'installation, rappels de sauvegarde, stockage persistant
   js/router.js                Navigation par hash ; animerEntree (animation d'arrivée des pages et zones)
   js/croix.js                 Croix ✕ ajoutée à toutes les fenêtres (dialog), même ouvertes plus tard
-  data/repertoires/meta.js    Les 29 répertoires (id, titre, couleur, groupe, racine SAN, gratuites, elite)
+  data/repertoires/meta.js    Les 35 répertoires (id, titre, couleur, groupe, racine SAN, gratuites, elite) ; groupe
+                              `surprise` = 6 « Ouvertures surprises » (rangée à part d'Apprendre, jamais dans `choisis`)
   data/repertoires/<id>.js    **Fiches d'un répertoire** (à éditer : `export default [ …fiches ]`)
   data/repertoire.js          Agrège (REPERTOIRES, GROUPES, BADGES, LIGNES) + conventions des fiches ;
                               repertoire.json, elite.json, joueurs.json GÉNÉRÉS

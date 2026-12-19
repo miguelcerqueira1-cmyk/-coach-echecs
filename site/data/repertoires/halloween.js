@@ -1,0 +1,55 @@
+// Fiches de l’ouverture surprise « Gambit Halloween » (format : en-tête de site/data/repertoire.js).
+// Toute ligne tactique (punition, piège) est vérifiée par Stockfish : npm run verify:repertoire.
+//
+// 1.e4 e5 2.Cf3 Cc6 3.Cc3 Cf6 4.Cxe5 : les Blancs donnent un Cavalier pour chasser les pièces noires avec les pions.
+
+export default [
+  {
+    id: "hal-cc6",
+    rep: "halloween",
+    famille: "5.d4 Cc6",
+    nom: "5.d4 Cc6 6.d5 Ce5 7.f4",
+    badge: "theorie",
+    ligne: "1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Nxe5 Nxe5 5. d4 Nc6 6. d5 Ne5 7. f4 Ng6 8. e5 Ng8 9. d6 cxd6 10. exd6",
+    plan: "Les pions d et e avancent en chassant les Cavaliers noirs jusqu’à leur case de départ. Les Blancs ont une pièce de moins mais beaucoup d’espace : il faut développer vite (Cb5, Fc4, De2) avant que les Noirs ne se libèrent.",
+    structure: "Pions blancs avancés en d6 et f4, Cavaliers noirs repoussés en g6 et g8.",
+    punition: null,
+    piege: null,
+    cases: "d6, c7, e5",
+    echanger: "Rien : sans pièces, l’attaque s’arrête",
+    conserver: "Pion d6",
+    video: {"recherche": "Halloween Gambit 5.d4 Nc6 6.d5", "url": null},
+  },
+  {
+    id: "hal-cg6",
+    rep: "halloween",
+    famille: "5.d4 Cg6",
+    nom: "5.d4 Cg6 6.e5 Ch5 ?",
+    badge: "piege",
+    ligne: "1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Nxe5 Nxe5 5. d4 Ng6 6. e5 Ng8 7. Bc4 c6 8. Qe2",
+    plan: "Après 5…Cg6, e5 chasse le Cavalier f6. Les Blancs développent avec Fc4 et De2 et visent f7 ; les Noirs doivent rendre du matériel pour se libérer.",
+    structure: "Pion e5 qui prive les Cavaliers noirs de f6 et d6.",
+    punition: {"ligne": "1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Nxe5 Nxe5 5. d4 Ng6 6. e5 Nh5? 7. Qxh5", "texte": "Le Cavalier part en h5 : la Dame blanche le prend gratuitement. Il fallait reculer en g8."},
+    piege: null,
+    cases: "h5, f7, e5",
+    echanger: "Rien",
+    conserver: "Pion e5",
+    video: {"recherche": "Halloween Gambit Ng6 e5 trap", "url": null},
+  },
+  {
+    id: "hal-fb4",
+    rep: "halloween",
+    famille: "5.d4 Cc6",
+    nom: "5.d4 Cc6 6.d5 Fb4",
+    badge: "theorie",
+    ligne: "1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Nxe5 Nxe5 5. d4 Nc6 6. d5 Bb4 7. dxc6 Nxe4 8. Qd4 Qe7 9. Be3",
+    plan: "Contre …Fb4, les Blancs reprennent la pièce avec dxc6 puis jouent Dd4 et Fe3 : le matériel redevient égal et la partie est normale.",
+    structure: "Pion c6 qui gêne les Noirs ; Cavalier noir actif en e4.",
+    punition: null,
+    piege: null,
+    cases: "c6, e4, g7",
+    echanger: "Les Cavaliers pour calmer le jeu",
+    conserver: "Fou e3",
+    video: {"recherche": "Halloween Gambit 6.d5 Bb4", "url": null},
+  },
+];

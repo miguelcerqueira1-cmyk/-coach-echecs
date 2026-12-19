@@ -1,0 +1,55 @@
+// Fiches de l’ouverture surprise « Gambit de Budapest » (format : en-tête de site/data/repertoire.js).
+// Toute ligne tactique (punition, piège) est vérifiée par Stockfish : npm run verify:repertoire.
+//
+// 1.d4 Cf6 2.c4 e5 : les Noirs donnent le pion e5 pour développer vite et attaquer.
+
+export default [
+  {
+    id: "bud-kieninger",
+    rep: "budapest",
+    famille: "3…Cg4 4.Cf3",
+    nom: "Le piège Kieninger (8.axb4 ?)",
+    badge: "piege",
+    ligne: "1. d4 Nf6 2. c4 e5 3. dxe5 Ng4 4. Nf3 Nc6 5. Bf4 Bb4+ 6. Nbd2 Qe7 7. e3 Ngxe5 8. Nxe5 Nxe5 9. Be2 d6",
+    plan: "Les Noirs regagnent le pion e5 avec …Cg4, …Cc6 et …De7. …Fb4+ cloue le Cavalier d2 : le Roi blanc reste au centre un moment.",
+    structure: "Pion e5 regagné par les Noirs, Fou b4 qui cloue le Cavalier d2.",
+    punition: {"ligne": "1. d4 Nf6 2. c4 e5 3. dxe5 Ng4 4. Nf3 Nc6 5. Bf4 Bb4+ 6. Nbd2 Qe7 7. a3 Ngxe5 8. axb4? Nd3#", "texte": "Prendre le Fou en b4 laisse d3 sans défense : Cd3 est mat, le Roi blanc est entouré de ses propres pièces."},
+    piege: null,
+    cases: "d3, e5, b4",
+    echanger: "Le Fou b4 contre le Cavalier d2 au bon moment",
+    conserver: "Cavalier e5",
+    video: {"recherche": "Kieninger trap Budapest Gambit Nd3 mate", "url": null},
+  },
+  {
+    id: "bud-fc5",
+    rep: "budapest",
+    famille: "3…Cg4 4.Cf3",
+    nom: "4.Cf3 Fc5 5.e3",
+    badge: "theorie",
+    ligne: "1. d4 Nf6 2. c4 e5 3. dxe5 Ng4 4. Nf3 Bc5 5. e3 Nc6 6. Be2 Ngxe5 7. Nxe5 Nxe5 8. O-O d6",
+    plan: "…Fc5 vise f2, …Cc6 attaque e5 : les Noirs reprennent le pion et ont un jeu facile, avec roque et …a5 ensuite.",
+    structure: "Matériel égal, pièces noires actives.",
+    punition: null,
+    piege: null,
+    cases: "f2, e5, a5",
+    echanger: "Rien de particulier",
+    conserver: "Cavalier e5",
+    video: {"recherche": "Budapest Gambit 4.Nf3 Bc5", "url": null},
+  },
+  {
+    id: "bud-e4",
+    rep: "budapest",
+    famille: "3…Cg4 4.e4",
+    nom: "4.e4 Cxe5 5.f4",
+    badge: "theorie",
+    ligne: "1. d4 Nf6 2. c4 e5 3. dxe5 Ng4 4. e4 Nxe5 5. f4 Nec6 6. Be3 Bb4+ 7. Nc3 Qh4+ 8. g3",
+    plan: "Les Blancs prennent tout le centre avec e4 et f4. Les Noirs répondent par …Fb4+ et …Dh4+ pour affaiblir le Roi blanc avant qu’il ne roque.",
+    structure: "Grand centre blanc (c4, e4, f4), Roi blanc encore au centre.",
+    punition: null,
+    piege: null,
+    cases: "e4, d4, h4",
+    echanger: "Le Fou b4 contre le Cavalier c3",
+    conserver: "Dame active",
+    video: {"recherche": "Budapest Gambit Alekhine 4.e4", "url": null},
+  },
+];

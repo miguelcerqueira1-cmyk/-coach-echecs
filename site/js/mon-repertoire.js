@@ -58,15 +58,22 @@ export function enregistrer(ids, storage = localStorage, { auto = false } = {}) 
   return ok;
 }
 
-// Données du répertoire restreintes aux ouvertures choisies (toutes les fiches restent dans `tous`).
+// Ouvertures surprises (rangée à part d'Apprendre) : toujours ouvertes, jamais dans `choisis`
+// (ni écran de choix, ni routine, ni révisions : ces parties de l'appli partent de `choisis`).
+export const SURPRISES = Object.values(REPERTOIRES).filter((r) => r.groupe === 'surprise').map((r) => r.id);
+export const estSurprise = (rep) => REPERTOIRES[rep]?.groupe === 'surprise';
+
+// Données du répertoire restreintes aux ouvertures choisies + ouvertures surprises (toutes les
+// fiches restent dans `tous`).
 export function filtrerData(brut, ids = choisis()) {
   const data = localiserData(brut);
-  const set = new Set(ids);
-  const keep = ids.filter((id) => data.repertoires?.[id]);
+  const keep = ids.filter((id) => data.repertoires?.[id] && !estSurprise(id));
+  const surprises = SURPRISES.filter((id) => data.repertoires?.[id] && !keep.includes(id));
+  const set = new Set([...keep, ...surprises]);
   return {
-    ...data, tous: data.entries, tousRepertoires: data.repertoires, choisis: keep,
+    ...data, tous: data.entries, tousRepertoires: data.repertoires, choisis: keep, surprises,
     entries: data.entries.filter((e) => set.has(e.rep)),
-    repertoires: Object.fromEntries(keep.map((id) => [id, data.repertoires[id]])),
+    repertoires: Object.fromEntries([...keep, ...surprises].map((id) => [id, data.repertoires[id]])),
   };
 }
 

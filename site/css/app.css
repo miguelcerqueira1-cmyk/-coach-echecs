@@ -3048,3 +3048,13 @@ dialog[open] { animation: feuille-monte .28s cubic-bezier(.2, .8, .2, 1); }
 @media (prefers-reduced-motion: reduce) {
   .sq.sq-ok::after, .mo-glisse-in .dec-feuille > *, .mondes.mo-arrive, dialog[open], .mo-et.on, .mo-fin *, .mo-fin { animation: none !important; transition: none !important; }
 }
+
+/* « Ouvertures surprises » (Apprendre) : rangée à part, qui défile de côté, repère sauge. */
+.rep-surprises { margin-top: 14px; padding: 12px 0 2px 12px; border-radius: 18px 18px 18px 4px; background: var(--sauge, #E3EADF); }
+.rep-surprises .rep-cartes-tete h2 { margin-top: 0; }
+.rep-surprises > p { margin: 0 12px 6px 0; }
+.rep-surprises-rang { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 12px 12px 3px; overscroll-behavior-x: contain; }
+@media (max-height: 760px) {
+  .rep-surprises .rep-cartes-tete { display: block; }
+  .rep-surprises > p { display: none; }
+}

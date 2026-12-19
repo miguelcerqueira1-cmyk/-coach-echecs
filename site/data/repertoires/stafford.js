@@ -1,0 +1,55 @@
+// Fiches de l’ouverture surprise « Gambit Stafford » (format : en-tête de site/data/repertoire.js).
+// Toute ligne tactique (punition, piège) est vérifiée par Stockfish : npm run verify:repertoire.
+//
+// 1.e4 e5 2.Cf3 Cf6 3.Cxe5 Cc6 : les Noirs donnent un pion pour attaquer très vite.
+
+export default [
+  {
+    id: "staf-d3",
+    rep: "stafford",
+    famille: "4.Cxc6 dxc6 5.d3",
+    nom: "5.d3 Fc5 6.Fg5 ?",
+    badge: "piege",
+    ligne: "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nc6 4. Nxc6 dxc6 5. d3 Bc5 6. Be2 h5 7. Nc3 Ng4 8. Bxg4 hxg4",
+    plan: "Après 4…dxc6, les Noirs ont un pion de moins mais toutes leurs pièces sortent vite : Fc5 vise f2, …Cg4 et …h5 préparent l’attaque. Si les Blancs jouent prudemment (Fe2, Cc3), l’attaque se calme : il faut alors jouer simplement.",
+    structure: "Pion c6 doublé, colonnes d et h ouvertes pour les Noirs.",
+    punition: {"ligne": "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nc6 4. Nxc6 dxc6 5. d3 Bc5 6. Bg5? Nxe4 7. Bxd8 Bxf2+ 8. Ke2 Bg4#", "texte": "Clouer le Cavalier avec Fg5 semble naturel, mais …Cxe4 ! laisse prendre la Dame : Fxf2+ puis Fg4 est mat."},
+    piege: null,
+    cases: "f2, e4, colonne h",
+    echanger: "Rien : chaque pièce compte pour l’attaque",
+    conserver: "Fou c5 (diagonale vers f2)",
+    video: {"recherche": "Stafford Gambit trap Bg5 Nxe4", "url": null},
+  },
+  {
+    id: "staf-e5",
+    rep: "stafford",
+    famille: "4.Cxc6 dxc6 5.e5",
+    nom: "5.e5 Ce4 6.d3 Fc5",
+    badge: "piege",
+    ligne: "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nc6 4. Nxc6 dxc6 5. e5 Ne4 6. d3 Bc5 7. Be3 Bxe3 8. fxe3 Qh4+ 9. g3 Nxg3 10. hxg3 Qxh1",
+    plan: "Le Cavalier va en e4 et le Fou en c5 : les deux visent f2. Si le Cavalier est pris, la diagonale vers f2 s’ouvre pour le Fou et la Dame.",
+    structure: "Pion blanc e5 avancé, pièces noires pointées vers f2.",
+    punition: {"ligne": "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nc6 4. Nxc6 dxc6 5. e5 Ne4 6. d3 Bc5 7. dxe4? Bxf2+ 8. Kxf2 Qxd1", "texte": "Prendre le Cavalier e4 ouvre la colonne d : après Fxf2+ et Rxf2, la Dame blanche tombe."},
+    piege: null,
+    cases: "f2, d1, e4",
+    echanger: "Le Fou c5 contre le pion f2 quand la Dame est au bout",
+    conserver: "Cavalier e4",
+    video: {"recherche": "Stafford Gambit 5.e5 Ne4 trap", "url": null},
+  },
+  {
+    id: "staf-nc3",
+    rep: "stafford",
+    famille: "4.Cxc6 dxc6 5.Cc3",
+    nom: "5.Cc3 Fc5 6.Fc4 Cg4",
+    badge: "piege",
+    ligne: "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nc6 4. Nxc6 dxc6 5. Nc3 Bc5 6. Bc4 Ng4 7. O-O Qh4 8. h3 Bxf2+ 9. Rxf2 Qxf2+ 10. Kh1 h5",
+    plan: "…Cg4 et …Dh4 visent f2 et h2. Si les Blancs roquent trop vite, la Dame et le Fou entrent en f2.",
+    structure: "Roi blanc roqué face à la Dame h4 et au Cavalier g4.",
+    punition: {"ligne": "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nc6 4. Nxc6 dxc6 5. Nc3 Bc5 6. Bc4 Ng4 7. O-O Qh4 8. h3? Bxf2+ 9. Rxf2 Qxf2+ 10. Kh1 h5", "texte": "h3 pour chasser le Cavalier oublie f2 : Fxf2+ et Dxf2+, puis …h5 garde le Cavalier g4 en jeu."},
+    piege: null,
+    cases: "f2, h2, g4",
+    echanger: "Le Fou c5 contre la Tour f1",
+    conserver: "Cavalier g4",
+    video: {"recherche": "Stafford Gambit Nc3 Bc4 Ng4 Qh4", "url": null},
+  },
+];

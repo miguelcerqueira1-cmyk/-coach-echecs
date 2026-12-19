@@ -1,0 +1,55 @@
+// Fiches de l’ouverture surprise « Attaque Fegatello » (format : en-tête de site/data/repertoire.js).
+// Toute ligne tactique (punition, piège) est vérifiée par Stockfish : npm run verify:repertoire.
+//
+// 1.e4 e5 2.Cf3 Cc6 3.Fc4 Cf6 4.Cg5 : les Blancs attaquent f7 tout de suite (« Fried Liver » en anglais).
+
+export default [
+  {
+    id: "feg-cxf7",
+    rep: "fegatello",
+    famille: "4…d5 5.exd5 Cxd5",
+    nom: "6.Cxf7 Rxf7 7.Df3+",
+    badge: "piege",
+    ligne: "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. Nxf7 Kxf7 7. Qf3+ Ke6 8. Nc3 Nb4 9. O-O",
+    plan: "Le Cavalier se sacrifie en f7 pour tirer le Roi noir au centre. Df3+ et Cc3 attaquent le Cavalier d5 cloué : le Roi noir reste exposé longtemps.",
+    structure: "Roi noir en e6, au milieu de l’échiquier ; Cavalier d5 cloué.",
+    punition: {"ligne": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. Nxf7 Kxf7 7. Qf3+ Kg8? 8. Bxd5+ Qxd5 9. Qxd5+ Be6 10. Qxe6#", "texte": "Le Roi part en g8 : Fxd5+ gagne le Cavalier, puis la Dame blanche donne mat en e6."},
+    piege: null,
+    cases: "f7, d5, e6",
+    echanger: "Rien : garder les pièces pour l’attaque",
+    conserver: "Fou c4 (cloue le Cavalier d5)",
+    video: {"recherche": "Fried Liver Attack Nxf7 Qf3+", "url": null},
+  },
+  {
+    id: "feg-ca5",
+    rep: "fegatello",
+    famille: "4…d5 5.exd5 Ca5",
+    nom: "5…Ca5 6.Fb5+ (défense Polerio)",
+    badge: "theorie",
+    ligne: "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Be2 h6 9. Nf3 e4 10. Ne5",
+    plan: "La meilleure défense noire : …Ca5 chasse le Fou et les Noirs rendent un pion pour une avance de développement. Les Blancs gardent le pion et regroupent leurs pièces.",
+    structure: "Pion de plus pour les Blancs, pion noir avancé en e4.",
+    punition: null,
+    piege: null,
+    cases: "e5, c6, e4",
+    echanger: "Rien de particulier",
+    conserver: "Pion de plus",
+    video: {"recherche": "Two Knights Defense Polerio 5...Na5", "url": null},
+  },
+  {
+    id: "feg-fc5",
+    rep: "fegatello",
+    famille: "4…Fc5 (Traxler)",
+    nom: "4…Fc5 5.Fxf7+",
+    badge: "theorie",
+    ligne: "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 Bc5 5. Bxf7+ Ke7 6. Bd5 d6 7. Nf3 Qe8 8. Bxc6 bxc6 9. d3",
+    plan: "Contre la contre-attaque …Fc5, prendre en f7 avec le Fou (et pas le Cavalier) : le Roi noir ne peut plus roquer et les Blancs gagnent un pion sans risque.",
+    structure: "Roi noir en e7, pion f7 en moins pour les Noirs.",
+    punition: null,
+    piege: null,
+    cases: "f7, f2, e7",
+    echanger: "Le Fou contre le Cavalier c6",
+    conserver: "Pion de plus",
+    video: {"recherche": "Traxler Counterattack 5.Bxf7+", "url": null},
+  },
+];

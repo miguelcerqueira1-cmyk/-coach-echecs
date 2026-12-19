@@ -1148,3 +1148,25 @@ test('Apprendre à jouer : écran « Monde validé » (coche, étoiles, pion, Mi
   await expect(page).toHaveURL(/#\/regles\/2$/);
   await expect(r.locator('h1')).toContainText('Monde 2');
 });
+
+test('Ouvertures surprises : rangée à part dans Apprendre (Blancs et Noirs mélangés), absente de l’écran de choix et de mes ouvertures', async ({ page }) => {
+  await setup(page, { existant: true });
+  await page.addInitScript(() => localStorage.setItem('coach-echecs:apprendre-v1', JSON.stringify({ onglet: 'lecons' })));
+  await page.goto('./#/repertoire');
+  const rang = page.locator('[data-rep-surprises]');
+  await expect(rang.locator('h2')).toHaveText('Ouvertures surprises');
+  await expect(rang.locator('.rep-carte')).toHaveCount(6);
+  await expect(rang.locator('.rep-carte').first()).toContainText('(Noirs)');
+  await expect(rang.locator('.rep-carte').nth(1)).toContainText('(Blancs)');
+  await expect(page.locator('[data-rep-cartes] [data-view="stafford"]')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+  await rang.locator('[data-view="stafford"]').click();
+  await expect(page).toHaveURL(/#\/repertoire\/o\/stafford/);
+  await expect(page.locator('.rep-ouv-tete h1')).toHaveText('Gambit Stafford');
+  await page.locator('[data-rep-chemin] [data-lecon-ouvrir]').first().click();
+  await expect(page).toHaveURL(/#\/entrainement/);
+  // L’écran de choix ne propose pas les ouvertures surprises.
+  await page.goto('./#/ouvertures');
+  await expect(page.locator('#page-ouvertures')).toBeVisible();
+  await expect(page.locator('#page-ouvertures')).not.toContainText('Stafford');
+});

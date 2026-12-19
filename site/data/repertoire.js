@@ -48,6 +48,12 @@ import f_benoni from './repertoires/benoni.js';
 import f_bogo from './repertoires/bogo.js';
 import f_philidor from './repertoires/philidor.js';
 import f_viennoise from './repertoires/viennoise.js';
+import f_stafford from './repertoires/stafford.js';
+import f_halloween from './repertoires/halloween.js';
+import f_fegatello from './repertoires/fegatello.js';
+import f_englund from './repertoires/englund.js';
+import f_blackburne from './repertoires/blackburne.js';
+import f_budapest from './repertoires/budapest.js';
 import f_smith_morra from './repertoires/smith-morra.js';
 import { REPERTOIRES, GROUPES } from './repertoires/meta.js';
 
@@ -90,6 +96,12 @@ const PAR_REPERTOIRE = {
   'philidor': f_philidor,
   'viennoise': f_viennoise,
   'smith-morra': f_smith_morra,
+  'stafford': f_stafford,
+  'halloween': f_halloween,
+  'fegatello': f_fegatello,
+  'englund': f_englund,
+  'blackburne': f_blackburne,
+  'budapest': f_budapest,
 };
 
 export const LIGNES = Object.keys(REPERTOIRES).flatMap((id) => PAR_REPERTOIRE[id] || []);

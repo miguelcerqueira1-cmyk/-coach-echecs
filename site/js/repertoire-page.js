@@ -19,7 +19,7 @@ import { canOpenFiche, openPaywall } from './pro.js';
 import { loadProgress, bilanFiches, etatFiche, chargerRevision, compteOuverture } from './progress.js';
 import { demanderEntrainement } from './demande-entrainement.js';
 import { boutonLichess } from './lien-lichess.js';
-import { filtrerData, REPERTOIRES, aChoisi } from './mon-repertoire.js';
+import { filtrerData, REPERTOIRES, aChoisi, estSurprise } from './mon-repertoire.js';
 import { couleurDe } from '../data/repertoires/meta.js';
 import { partager, lienDuDefi, texteDuDefi, afficherResultat } from './partage.js';
 import { langue, pl } from './i18n.js';
@@ -256,7 +256,7 @@ export class RepertoirePage {
 
   entries() {
     const q = norm(this.query.trim());
-    const list = this.data.entries.filter((e) => (this.view === 'trash' || e.rep === this.view)
+    const list = this.data.entries.filter((e) => ((this.view === 'trash' && !estSurprise(e.rep)) || e.rep === this.view)
       && (!this.badge || e.badge === this.badge) && (!q || e._search.includes(/^\d/.test(q) ? '|' + q : q)));
     if (!this.sort || this.view === 'trash') return list;
     // Tri stable : les fiches sans donnée (ou sous le seuil de parties) restent en fin de liste.
@@ -326,7 +326,7 @@ export class RepertoirePage {
   // ---------- Rendu ----------
 
   // Répertoire affiché (onglet), ou le premier répertoire choisi si l'onglet est « Anti-trash ».
-  repVue() { return this.view !== 'trash' && this.data.choisis.includes(this.view) ? this.view : this.data.choisis[0]; }
+  repVue() { return this.view !== 'trash' && (this.data.choisis.includes(this.view) || this.data.surprises?.includes(this.view)) ? this.view : this.data.choisis[0]; }
 
   // État d'avancement des fiches (progression locale), recalculé à chaque affichage.
   etat(e) {
@@ -387,8 +387,8 @@ export class RepertoirePage {
       const pct = k.leconsTotal ? Math.round(100 * k.lecons / k.leconsTotal) : 0;
       const corps = k.leconsTotal
         ? `<span class="rep-carte-barre" aria-hidden="true"><b style="width:${pct}%"></b></span>
-          <span class="rep-carte-n" data-carte-lecons><strong>${k.lecons}</strong> / ${k.leconsTotal} ${L('leçons', 'lessons')}</span>
-          ${k.piegesTotal ? `<span class="rep-carte-n" data-carte-pieges><strong>${k.pieges}</strong> / ${k.piegesTotal} ${L('pièges', 'traps')}</span>` : ''}`
+          <span class="rep-carte-n" data-carte-lecons><strong>${k.lecons}</strong> / ${k.leconsTotal} ${k.leconsTotal > 1 ? L('leçons', 'lessons') : L('leçon', 'lesson')}</span>
+          ${k.piegesTotal ? `<span class="rep-carte-n" data-carte-pieges><strong>${k.pieges}</strong> / ${k.piegesTotal} ${k.piegesTotal > 1 ? L('pièges', 'traps') : L('piège', 'trap')}</span>` : ''}`
         : `<span class="badge soon-badge">${L('bientôt', 'soon')}</span>`;
       return `<button type="button" class="rep-carte" data-view="${id}">
         ${k.fini ? `<span class="rep-carte-finie">${L('Finie', 'Done')}</span>` : ''}
@@ -398,9 +398,26 @@ export class RepertoirePage {
     return `<div class="rep-cartes-tete"><h2>${L('Mes ouvertures', 'My openings')}</h2></div>
       <div class="rep-cartes" data-rep-cartes aria-label="${L('Ouverture', 'Opening')}">
         ${d.choisis.map(carte).join('')}
-        <button type="button" class="rep-carte rep-carte-mini" data-view="trash"><span class="rep-carte-nom">${L('🗑 Coups douteux à punir', '🗑 Dubious moves to punish')}</span><span class="rep-carte-n"><strong>${count((e) => e.punition || e.piege || e.badge === 'loufoque')}</strong> ${L('en Blitz', 'in Blitz')}</span></button>
+        <button type="button" class="rep-carte rep-carte-mini" data-view="trash"><span class="rep-carte-nom">${L('🗑 Coups douteux à punir', '🗑 Dubious moves to punish')}</span><span class="rep-carte-n"><strong>${count((e) => !estSurprise(e.rep) && (e.punition || e.piege || e.badge === 'loufoque'))}</strong> ${L('en Blitz', 'in Blitz')}</span></button>
         <a class="rep-carte rep-carte-mini rep-carte-ajout" href="#/ouvertures">${L('+ Ajouter une ouverture', '+ Add an opening')}</a>
-      </div>`;
+      </div>
+      ${this.surprisesHtml(d, carte)}`;
+  }
+
+  // « Ouvertures surprises » (19 déc.) : rangée à part, qui défile de côté, Blancs et Noirs mélangés ;
+  // toujours visible, hors écran de choix et hors routine.
+  surprisesHtml(d, carte) {
+    const ids = d.surprises || [];
+    if (!ids.length) return '';
+    // Mélange fixe (alterne Blancs / Noirs) : même ordre à chaque visite.
+    const w = ids.filter((id) => couleurDe(id) === 'w'), b = ids.filter((id) => couleurDe(id) !== 'w');
+    const ordre = [];
+    while (w.length || b.length) { if (b.length) ordre.push(b.shift()); if (w.length) ordre.push(w.shift()); }
+    return `<section class="rep-surprises" data-rep-surprises>
+      <div class="rep-cartes-tete"><h2>${L('Ouvertures surprises', 'Surprise openings')}</h2></div>
+      <p class="small muted">${L('Des ouvertures bizarres, pleines de pièges, pour surprendre ton adversaire.', 'Weird openings full of traps, to surprise your opponent.')}</p>
+      <div class="rep-surprises-rang">${ordre.map(carte).join('')}</div>
+    </section>`;
   }
 
   // Apprendre (19 déc., maquette https://claude.ai/artifact/PhkiWp6RN3g9WXLonpSCQW) : les cartes des ouvertures ;

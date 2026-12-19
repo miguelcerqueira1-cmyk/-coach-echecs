@@ -1,0 +1,55 @@
+// Fiches de l’ouverture surprise « Gambit Englund » (format : en-tête de site/data/repertoire.js).
+// Toute ligne tactique (punition, piège) est vérifiée par Stockfish : npm run verify:repertoire.
+//
+// 1.d4 e5 : les Noirs donnent le pion e5 pour tendre des pièges rapides.
+
+export default [
+  {
+    id: "eng-fc3",
+    rep: "englund",
+    famille: "3…De7 4.Ff4",
+    nom: "4.Ff4 Db4+ 5.Fd2 Dxb2",
+    badge: "piege",
+    ligne: "1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. Bf4 Qb4+ 5. Bd2 Qxb2 6. Nc3 Bb4 7. Rb1 Qa3",
+    plan: "…De7 attaque e5, …Db4+ puis …Dxb2 vise la Tour a1. Les Noirs espèrent que les Blancs défendent mal ; sinon leur Dame est loin de son camp.",
+    structure: "Dame noire en b2-a3, pion e5 blanc toujours là.",
+    punition: {"ligne": "1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. Bf4 Qb4+ 5. Bd2 Qxb2 6. Bc3? Bb4 7. Qd2 Bxc3 8. Qxc3 Qc1#", "texte": "Fc3 pour attaquer la Dame est l’erreur : …Fb4 ! cloue le Fou, et après les échanges …Dc1 est mat."},
+    piege: null,
+    cases: "c1, b2, a1",
+    echanger: "Le Fou b4 contre le Fou c3",
+    conserver: "Dame b2",
+    video: {"recherche": "Englund Gambit trap Qc1 mate", "url": null},
+  },
+  {
+    id: "eng-dd5",
+    rep: "englund",
+    famille: "3…De7 4.Dd5",
+    nom: "4.Dd5 f6 5.exf6",
+    badge: "theorie",
+    ligne: "1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. Qd5 f6 5. exf6 Nxf6 6. Qb3 d5 7. g3",
+    plan: "Si les Blancs gardent le pion avec Dd5, …f6 le rend : les Noirs ouvrent la colonne f et développent vite pour compenser le pion de moins.",
+    structure: "Colonne f ouverte, pion noir d5 au centre.",
+    punition: null,
+    piege: null,
+    cases: "f6, d5, e4",
+    echanger: "Rien de particulier",
+    conserver: "Avance de développement",
+    video: {"recherche": "Englund Gambit 4.Qd5 f6", "url": null},
+  },
+  {
+    id: "eng-cc3",
+    rep: "englund",
+    famille: "3…De7 4.Ff4",
+    nom: "6.Cc3 : la bonne défense",
+    badge: "theorie",
+    ligne: "1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. Bf4 Qb4+ 5. Bd2 Qxb2 6. Nc3 Bb4 7. Rb1 Qa3 8. Nd5 Bxd2+ 9. Qxd2 Kd8",
+    plan: "Contre …Dxb2, Cc3 et Tb1 défendent sans tomber dans le piège : la Dame noire est loin et le Roi noir doit aller en d8. Bien connaître cette ligne évite les mauvaises surprises.",
+    structure: "Roi noir en d8, Dame noire en a3, pièces blanches actives.",
+    punition: null,
+    piege: null,
+    cases: "c7, d5, b7",
+    echanger: "Les Fous",
+    conserver: "Cavalier d5",
+    video: {"recherche": "Englund Gambit refutation 6.Nc3", "url": null},
+  },
+];

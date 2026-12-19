@@ -17,11 +17,12 @@ class Mem {
   setItem(k, v) { this.m.set(k, String(v)); }
 }
 
-test('répertoires : 29, quatre groupes, racines légales, fiches gratuites existantes', () => {
-  assert.equal(Object.keys(REPERTOIRES).length, 29);
+test('répertoires : 35 (dont 6 surprises), cinq groupes, racines légales, fiches gratuites existantes', () => {
+  assert.equal(Object.keys(REPERTOIRES).length, 35);
+  assert.equal(Object.values(REPERTOIRES).filter((r) => r.groupe === 'surprise').length, 6);
   for (const r of Object.values(REPERTOIRES)) {
     assert.ok(GROUPES[r.groupe], r.id);
-    assert.equal(r.couleur, r.groupe === 'blancs' ? 'w' : 'b', r.id);
+    if (r.groupe !== 'surprise') assert.equal(r.couleur, r.groupe === 'blancs' ? 'w' : 'b', r.id);
     assert.doesNotThrow(() => playLine(r.racine.map((m, i) => (i % 2 ? m : `${i / 2 + 1}. ${m}`)).join(' ')), r.id);
   }
   const ids = new Set(LIGNES.map((e) => e.id));
@@ -54,9 +55,12 @@ test('choix : première visite sans données, utilisateur existant → Gambit Da
 
 test('données filtrées par le choix : fiches et répertoires choisis seulement', () => {
   const f = filtrerData(data, ['gd', 'sicilienne']);
-  assert.ok(f.entries.length > 0 && f.entries.every((e) => ['gd', 'sicilienne'].includes(e.rep)) && f.entries.some((e) => e.rep === 'sicilienne'));
-  assert.deepEqual(Object.keys(f.repertoires), ['gd', 'sicilienne']);
+  // Les ouvertures surprises sont toujours là (rangée à part d'Apprendre), mais jamais dans `choisis`.
+  const sur = ['stafford', 'halloween', 'fegatello', 'englund', 'blackburne', 'budapest'];
+  assert.ok(f.entries.length > 0 && f.entries.every((e) => ['gd', 'sicilienne', ...sur].includes(e.rep)) && f.entries.some((e) => e.rep === 'sicilienne'));
+  assert.deepEqual(Object.keys(f.repertoires), ['gd', 'sicilienne', ...sur]);
   assert.deepEqual(f.choisis, ['gd', 'sicilienne']);
+  assert.deepEqual(f.surprises, sur);
   assert.equal(f.tous.length, data.entries.length);
 });
 

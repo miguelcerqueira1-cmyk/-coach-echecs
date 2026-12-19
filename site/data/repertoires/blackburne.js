@@ -1,0 +1,55 @@
+// Fiches de l’ouverture surprise « Gambit Blackburne-Shilling » (format : en-tête de site/data/repertoire.js).
+// Toute ligne tactique (punition, piège) est vérifiée par Stockfish : npm run verify:repertoire.
+//
+// 1.e4 e5 2.Cf3 Cc6 3.Fc4 Cd4 : un coup qui a l’air d’une erreur et cache un piège.
+
+export default [
+  {
+    id: "bbs-cxe5",
+    rep: "blackburne",
+    famille: "4.Cxe5 Dg5",
+    nom: "4.Cxe5 Dg5 5.Cxf7 ?",
+    badge: "piege",
+    ligne: "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Bxf7+ Ke7 6. O-O Qxe5 7. Bxg8 Rxg8",
+    plan: "Cd4 laisse e5 sans défense. Si les Blancs le prennent, …Dg5 attaque le Cavalier e5 et g2 à la fois : il faut savoir quoi faire ensuite.",
+    structure: "Dame noire active en g5, Roi blanc en danger sur la colonne g.",
+    punition: {"ligne": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7? Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3#", "texte": "Le Cavalier prend f7 et menace la Tour, mais …Dxg2 puis …Dxe4+ et Cf3 est mat (mat étouffé)."},
+    piege: null,
+    cases: "g2, e4, f3",
+    echanger: "Rien : la Dame et le Cavalier d4 font le travail",
+    conserver: "Cavalier d4",
+    video: {"recherche": "Blackburne Shilling Gambit trap Nf3 mate", "url": null},
+  },
+  {
+    id: "bbs-cxd4",
+    rep: "blackburne",
+    famille: "4.Cxd4",
+    nom: "4.Cxd4 exd4 5.O-O",
+    badge: "theorie",
+    ligne: "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxd4 exd4 5. O-O d6 6. c3 Nf6 7. cxd4",
+    plan: "Le plus simple pour les Blancs : échanger le Cavalier d4 et jouer c3 pour ouvrir le centre. Les Noirs doivent développer vite et roquer.",
+    structure: "Centre ouvert, pion noir d4 attaqué par c3.",
+    punition: null,
+    piege: null,
+    cases: "d4, e5, f7",
+    echanger: "Le Cavalier d4",
+    conserver: "Le Fou noir de cases noires",
+    video: {"recherche": "Blackburne Shilling 4.Nxd4", "url": null},
+  },
+  {
+    id: "bbs-oo",
+    rep: "blackburne",
+    famille: "4.O-O",
+    nom: "4.O-O Cxf3+ 5.Dxf3",
+    badge: "theorie",
+    ligne: "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. O-O Nxf3+ 5. Qxf3 Qf6 6. Qg3 d6 7. Nc3 c6",
+    plan: "Si les Blancs roquent, les Noirs échangent en f3 et jouent …Df6 pour échanger les Dames : la position est calme, avec un jeu normal.",
+    structure: "Structure de partie ouverte, Dames face à face.",
+    punition: null,
+    piege: null,
+    cases: "f7, e5, d5",
+    echanger: "Les Dames si possible",
+    conserver: "Pion e5",
+    video: {"recherche": "Blackburne Shilling 4.O-O", "url": null},
+  },
+];

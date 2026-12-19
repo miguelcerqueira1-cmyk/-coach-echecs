@@ -527,7 +527,7 @@ export class TrainingPage {
     const hasLichess = !!this.client.explorerMode();
     this.progress = loadProgress();
     const board = dashboard(this.data, this.revision, this.progress);
-    const nTrash = this.data.entries.filter((e) => trashDrill(e, this.data.repertoires[e.rep].couleur)).length;
+    const nTrash = this.data.entries.filter((e) => this.data.choisis.includes(e.rep) && trashDrill(e, this.data.repertoires[e.rep].couleur)).length;
     const repSel = (attr, cur) => `<select data-p="${attr}"><option value="" ${!cur ? 'selected' : ''}>${actifs.length > 1 ? L('Tous mes répertoires', 'All my repertoires') : esc(REPERTOIRES[actifs[0]].titre)}</option>${actifs.length > 1 ? actifs.map((id) => `<option value="${id}" ${cur === id ? 'selected' : ''}>${esc(REPERTOIRES[id].titre)}</option>`).join('') : ''}</select>`;
     const opt = (attr, vals, cur, fmt = (v) => v) => `<select data-p="${attr}">${vals.map((v) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${fmt(v)}</option>`).join('')}</select>`;
     const next = (rep) => this.ordreCours(rep).list.find((e) => !this.progress.cours?.[e.id] && canOpenFiche(e.id));
