@@ -786,6 +786,64 @@ test('Apprendre à jouer : le roque se joue sur l’échiquier, puis la bataille
   await expect.poll(async () => b.locator('[data-sq="a7"] .piece, [data-sq="b7"] .piece, [data-sq="c7"] .piece, [data-sq="d7"] .piece, [data-sq="e7"] .piece, [data-sq="f7"] .piece, [data-sq="g7"] .piece, [data-sq="h7"] .piece').count()).toBe(7);
 });
 
+test('Apprendre à jouer : monde 2 (le roi) — mat en un coup, puis l’épreuve du mat avec la dame', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/maison');
+  await page.evaluate(() => localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify({ actif: true, cours: Object.fromEntries(['echec', 'sortir', 'interdit', 'mat'].map((id) => [`2:${id}`, { etoiles: 3, fait: '2026-12-01', prochaine: '2099-01-01', reussites: 0 }])), examens: { 1: true } })));
+  await page.goto('./#/regles');
+  const r = page.locator('#page-regles');
+  await r.locator('[data-mo-monde="2"]').click();
+  await expect(page).toHaveURL(/#\/regles\/2$/);
+  await expect(r.locator('[data-mo-cours]')).toHaveCount(8);
+  await r.locator('[data-mo-cours="mat1"]').click();
+  await r.locator('[data-mo-suivant]').click();
+  await expect(r.locator('h1 + p')).toContainText('Exercice 1 sur 6');
+  // Position lue sur l'échiquier, mat trouvé par chess.js, puis joué au doigt.
+  const coup = await page.evaluate(async () => {
+    const { Chess } = await import('./vendor/chess.js');
+    const rangs = [];
+    for (let rg = 8; rg >= 1; rg--) {
+      let ligne = ''; let vide = 0;
+      for (const f of 'abcdefgh') {
+        const pc = document.querySelector(`#page-regles [data-mo-board] [data-sq="${f}${rg}"] .piece`);
+        const m = pc && /([wb])([KQRBNP])\.svg/.exec(pc.style.backgroundImage);
+        if (!m) { vide++; continue; }
+        if (vide) { ligne += vide; vide = 0; }
+        ligne += m[1] === 'w' ? m[2] : m[2].toLowerCase();
+      }
+      rangs.push(ligne + (vide || ''));
+    }
+    const trait = document.querySelector('#page-regles [data-mo-consigne]').textContent.includes('Noirs') ? 'b' : 'w';
+    const fen = `${rangs.join('/')} ${trait} - - 0 1`;
+    return new Chess(fen).moves({ verbose: true }).find((m) => m.san.endsWith('#'));
+  });
+  const b = r.locator('[data-mo-board]');
+  await b.locator(`[data-sq="${coup.from}"]`).click();
+  await b.locator(`[data-sq="${coup.to}"]`).click();
+  await expect(r.locator('[data-mo-fb]')).toHaveText('Bravo !');
+  await expect(r.locator('h1 + p')).toContainText('Exercice 2 sur 6');
+  // Épreuve : roi et dame contre le roi seul de l'ordinateur.
+  await page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem('coach-echecs:mondes-v1'));
+    for (const id of ['echec', 'sortir', 'interdit', 'mat', 'mat1', 'pat', 'nulles', 'dame']) d.cours[`2:${id}`] = { etoiles: 3, fait: '2026-12-01', prochaine: '2099-01-01', reussites: 0 };
+    d.examensExos = { 2: true };
+    localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify(d));
+  });
+  await page.goto('./#/regles');
+  await page.goto('./#/regles/2');
+  await expect(r.locator('[data-mo-examen]')).toContainText('mat avec la dame');
+  await r.locator('[data-mo-examen]').click();
+  await expect(r.locator('h1')).toHaveText('Mat avec la dame');
+  await expect(b.locator('.piece')).toHaveCount(3);
+  await expect(r.locator('[data-mo-compteur]')).toContainText('0 / 40');
+  // La dame s'avance sans protection : le roi noir la prend, plus de mat possible.
+  await b.locator('[data-sq="d1"]').click();
+  await b.locator('[data-sq="d4"]').click();
+  await expect(r.locator('[data-mo-compteur]')).toContainText('1 / 40');
+  await expect(r.locator('[data-mo-fb]')).toContainText('a pris ta dame');
+  await expect(r.locator('[data-mo-rejouer]')).toBeVisible();
+});
+
 test('routine juste : hors ligne + « je perds au temps » → Rush dans l’appli ; 4 h → blocs réalistes et temps libre affiché', async ({ page }) => {
   await setup(page, { existant: true });
   await page.goto('./#/maison');

@@ -490,8 +490,14 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   (son choix) : marche du pion (2e rangée, double pas après le monde 1, … Dame après le monde 5). `mondes-core.js` (contenu,
   exercices tirés au hasard et justes par chess.js, étoiles, révisions conseillées 1/3/7 j, « maîtrisé » ♔ après 2 révisions
   réussies, examen 20 exercices ≥ 80 % puis bataille de pions contre un adversaire simple), `mondes.js` (#/regles,
-  #/regles/<n>). Monde 1 « Les pièces » : 12 cours. Mondes 2 à 5 : « Bientôt » (à faire, un par chantier). Fin des 5 mondes →
+  #/regles/<n>). Monde 1 « Les pièces » : 12 cours. Mondes 3 à 5 : « Bientôt » (à faire, un par chantier). Fin des 5 mondes →
   « Créer ma routine » → questionnaire sans la question du niveau. « Je connais déjà les règles » → questionnaire. Clé `mondes-v1`.
   Retours du 19 déc. : 5 à 7 exercices par cours (au lieu de 12), nouveau jeu « touche toutes les cases où elle peut aller »
   (+ « Vérifier »), la page ne remonte plus à chaque exercice, écran vide corrigé (pion posé sur la 1re / 8e rangée faisait
   planter chess.js), roque : plus de cas invisible (« le roi a déjà bougé ») et une explication après chaque réponse.
+- **Monde 2 « Le roi » (19 déc.)** — 8 cours : l'échec, sortir de l'échec (fuir / prendre / se protéger, chaque façon
+  demandée à part), cases interdites du roi, l'échec et mat, mat en un coup (40 positions de vraies parties, banque Lichess
+  CC0, ≤ 1200, `js/mondes-mats.js` GÉNÉRÉ par `scripts/mondes-mats.mjs`, échiquier tourné quand on a les Noirs), le pat,
+  les parties nulles (matériel insuffisant : chess.js), mater avec la dame. Épreuve : mat roi + dame contre le roi seul de
+  l'ordinateur (il prend la dame non protégée, sinon garde le plus de cases), 40 coups au plus, pat = nulle → « Rejouer ».
+  Épreuves de fin de monde réunies dans `EPREUVES` (mondes.js). Suite : monde 3 (« Ne rien donner »), sur demande.

@@ -93,3 +93,45 @@ test('Bataille de pions : fin de partie et coups de l’ordinateur légaux', () 
   const m = M.coupBataille('8/8/8/3p4/4P3/8/8/8 b - - 0 1', () => 0);
   assert.ok(m.captured);
 });
+
+test('Monde 2 (le roi) : 8 cours, exercices vérifiés par chess.js', () => {
+  assert.equal(M.COURS[2].length, 8);
+  assert.ok(M.disponible(2) && !M.disponible(3));
+  for (const c of M.COURS[2]) {
+    for (const t of [c.titre, c.sous, ...c.explication.map((e) => e.texte), ...c.memo]) { assert.equal(t.length, 2); assert.ok(t[0] && t[1]); }
+    for (const e of c.explication) new Chess(e.fen); // positions d'explication légales
+    for (const g of [0, 1, 2]) {
+      const ex = M.exercicesDe(2, c.id, g);
+      assert.ok(ex.length >= 5 && ex.length <= 7, `${c.id} : ${ex.length}`);
+      for (const e of ex) {
+        if (e.type === 'coup') {
+          const bons = new Chess(e.fen).moves({ verbose: true }).filter((m) => M.coupConvient(e.special, e.fen, m));
+          assert.ok(bons.length >= 1, `${c.id} ${e.special} ${e.fen}`);
+        }
+        if (e.type === 'choix' && e.fen) assert.ok(e.bonne >= 0 && e.bonne < e.options.length);
+        if (e.type === 'toutes') assert.deepEqual([...e.cases].sort(), M.destinations(e.fen, e.from).sort());
+      }
+    }
+  }
+  // Les réponses « mat / échec / pas d'échec » correspondent à chess.js.
+  const ex = M.exercicesDe(2, 'mat', 4);
+  for (const e of ex) {
+    const c = new Chess(e.fen);
+    const vrai = c.isCheckmate() ? 0 : c.inCheck() ? 1 : 2;
+    assert.equal(e.bonne, vrai);
+  }
+});
+
+test('Épreuve du monde 2 : roi et dame contre roi seul', () => {
+  assert.equal(M.issueDame(M.DAME_FEN, 0), null);
+  assert.equal(M.issueDame('4k3/4Q3/4K3/8/8/8/8/8 b - - 0 1', 3), 'v');
+  assert.equal(M.issueDame('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1', 3), 'n'); // pat
+  assert.equal(M.issueDame(M.DAME_FEN, M.DAME_COUPS_MAX), 'n');
+  // Le roi seul prend la dame si elle n'est pas protégée.
+  const m = M.coupRoiSeul('8/8/8/3k4/3Q4/8/8/4K3 b - - 0 1', () => 0);
+  assert.equal(m.to, 'd4');
+  // Sinon il joue un coup légal.
+  const fen = '8/8/8/3k4/8/8/8/3QK3 b - - 0 1';
+  const r = M.coupRoiSeul(fen, () => 0.3);
+  assert.ok(new Chess(fen).move({ from: r.from, to: r.to }));
+});

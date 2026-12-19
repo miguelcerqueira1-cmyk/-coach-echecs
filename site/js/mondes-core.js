@@ -5,6 +5,7 @@
 // (jamais bloquantes), examen de fin de monde. Toutes les règles (coups permis, prises, roque, prise en passant,
 // promotion) sont calculées par chess.js : rien n'est écrit à la main.
 import { Chess } from '../vendor/chess.js';
+import { MATS_EN_1 } from './mondes-mats.js';
 
 export const KEY = 'coach-echecs:mondes-v1';
 const T = (lang, fr, en) => (lang === 'en' ? en : fr);
@@ -350,6 +351,224 @@ export const COURS = {
     },
   ],
 };
+
+
+// ---------- Monde 2 : le roi (échec, mat, pat, nulle) ----------
+// Positions tirées au hasard puis gardées seulement si chess.js confirme ce qu'on demande.
+const vraie = (fen) => { try { return new Chess(fen); } catch { return null; } };
+const voisins = (a, b) => Math.abs(FILES.indexOf(a[0]) - FILES.indexOf(b[0])) <= 1 && Math.abs(a[1] - b[1]) <= 1;
+// Position avec les deux rois (pas collés) + des pièces ; pions jamais sur la 1re / 8e rangée ; null si chess.js refuse.
+function avecRois(rng, autres, { trait = 'w', rk = null } = {}) {
+  const k = rng.pick(TOUTES);
+  const pieces = { [k]: 'K' };
+  const kn = rk || rng.pick(TOUTES.filter((x) => x !== k && !voisins(x, k)));
+  if (pieces[kn] || voisins(kn, k)) return null;
+  pieces[kn] = 'k';
+  for (const t of autres) {
+    const libres = (/[pP]/.test(t) ? MILIEU : TOUTES).filter((x) => !pieces[x]);
+    pieces[rng.pick(libres)] = t;
+  }
+  const fen = fenDe(pieces).replace(' w ', ` ${trait} `);
+  const c = vraie(fen);
+  if (!c) return null;
+  // Le camp qui ne joue pas ne doit pas être en échec (position impossible).
+  const autre = vraie(fen.replace(` ${trait} `, ` ${trait === 'w' ? 'b' : 'w'} `));
+  if (!autre || autre.inCheck()) return null;
+  return { c, fen, pieces, k, kn };
+}
+
+// « Ton roi est-il en échec ? » (oui / non, réponse de chess.js).
+function exEnEchec(rng) {
+  const veut = rng() < 0.5;
+  for (let i = 0; i < 200; i++) {
+    const p = avecRois(rng, [rng.pick(['r', 'b', 'q', 'n']), ...(rng() < 0.5 ? ['p'] : [])]);
+    if (!p || p.c.inCheck() !== veut) continue;
+    return { type: 'choix', fen: p.fen, question: ['Le roi blanc est-il en échec ?', 'Is the white king in check?'], options: [['Oui', 'Yes'], ['Non', 'No']], bonne: veut ? 0 : 1 };
+  }
+  return null;
+}
+// Coup demandé, contrôlé par chess.js : special = 'echec' | 'fuite' | 'prise' | 'parade' | 'mat'.
+export function coupConvient(special, fen, mv) {
+  const apres = new Chess(fen); apres.move({ from: mv.from, to: mv.to, promotion: mv.promotion || 'q' });
+  if (special === 'echec') return apres.inCheck();
+  if (special === 'mat') return apres.isCheckmate();
+  if (special === 'fuite') return mv.piece === 'k' && !mv.captured;
+  if (special === 'prise') return !!mv.captured;
+  if (special === 'parade') return mv.piece !== 'k' && !mv.captured;
+  return false;
+}
+const bonsCoups = (special, fen) => new Chess(fen).moves({ verbose: true }).filter((m) => coupConvient(special, fen, m));
+function exDonneEchec(rng) {
+  for (let i = 0; i < 200; i++) {
+    const p = avecRois(rng, [rng.pick(['R', 'B', 'Q', 'N'])]);
+    if (!p || p.c.inCheck()) continue;
+    const bons = bonsCoups('echec', p.fen);
+    if (bons.length >= 1 && bons.length <= 4) return { type: 'coup', special: 'echec', fen: p.fen };
+  }
+  return null;
+}
+// Sortir de l'échec d'une façon précise (fuite du roi, prise de la pièce qui attaque, pièce mise entre les deux).
+function exSortir(rng, facon) {
+  for (let i = 0; i < 400; i++) {
+    const attaquant = facon === 'parade' ? rng.pick(['r', 'b', 'q']) : rng.pick(['r', 'b', 'q', 'n']);
+    const p = avecRois(rng, [attaquant, rng.pick(['R', 'B', 'N', 'Q'])]);
+    if (!p || !p.c.inCheck()) continue;
+    const bons = bonsCoups(facon, p.fen);
+    // Une seule façon possible parmi les trois rendrait l'exercice trop facile : il en faut au moins deux.
+    const autres = ['fuite', 'prise', 'parade'].filter((f) => f !== facon && bonsCoups(f, p.fen).length);
+    if (bons.length && autres.length) return { type: 'coup', special: facon, fen: p.fen };
+  }
+  return null;
+}
+// Toutes les cases où le roi peut aller : il ne va jamais sur une case attaquée.
+function exToutesRoi(rng) {
+  for (let i = 0; i < 200; i++) {
+    const p = avecRois(rng, [rng.pick(['r', 'b', 'q', 'n']), rng.pick(['p', 'n', 'b'])]);
+    if (!p || p.c.inCheck()) continue;
+    const cases = destinations(p.fen, p.k);
+    const autour = TOUTES.filter((x) => x !== p.k && voisins(x, p.k) && !p.pieces[x]);
+    if (cases.length >= 2 && cases.length < autour.length) return { type: 'toutes', piece: 'k', fen: p.fen, from: p.k, cases };
+  }
+  return null;
+}
+// Fin de partie avec le roi noir au trait : 'mat', 'echec' (sans mat), 'pat' ou 'rien'.
+function exEtatNoir(rng, veut, options) {
+  for (let i = 0; i < 3000; i++) {
+    const bord = TOUTES.filter((x) => 'ah'.includes(x[0]) || '18'.includes(x[1]));
+    const p = avecRois(rng, rng() < 0.6 ? ['Q'] : ['R', ...(rng() < 0.5 ? ['R'] : [])], { trait: 'b', rk: rng.pick(bord) });
+    if (!p) continue;
+    const etat = p.c.isCheckmate() ? 'mat' : p.c.isStalemate() ? 'pat' : p.c.inCheck() ? 'echec' : 'rien';
+    if (etat !== veut) continue;
+    return { type: 'choix', fen: p.fen, noirs: true, question: options.question, options: options.choix.map((x) => x[1]), bonne: options.choix.findIndex((x) => x[0] === veut) };
+  }
+  return null;
+}
+const Q_MAT = { question: ['Les Noirs jouent. Leur roi est…', 'Black to move. Their king is…'], choix: [['mat', ['Échec et mat', 'Checkmated']], ['echec', ['En échec, mais il peut s’en sortir', 'In check, but it can escape']], ['rien', ['Pas en échec', 'Not in check']]] };
+const Q_PAT = { question: ['Les Noirs jouent. Que se passe-t-il ?', 'Black to move. What is happening?'], choix: [['mat', ['Échec et mat : les Blancs gagnent', 'Checkmate: White wins']], ['pat', ['Pat : partie nulle', 'Stalemate: a draw']], ['rien', ['La partie continue', 'The game goes on']]] };
+function exMatEn1(rng) {
+  const [id, fen] = rng.pick(MATS_EN_1);
+  return { type: 'coup', special: 'mat', fen, source: id };
+}
+// Mat en 1 avec roi et dame contre roi seul (position tirée au hasard, vérifiée par chess.js).
+function exMatDame(rng) {
+  for (let i = 0; i < 3000; i++) {
+    const bord = TOUTES.filter((x) => 'ah'.includes(x[0]) || '18'.includes(x[1]));
+    const p = avecRois(rng, ['Q'], { rk: rng.pick(bord) });
+    if (!p || p.c.inCheck()) continue;
+    const mats = bonsCoups('mat', p.fen);
+    if (mats.length >= 1 && mats.length <= 2) return { type: 'coup', special: 'mat', fen: p.fen };
+  }
+  return null;
+}
+// « Peut-on encore faire mat ? » (matériel insuffisant, chess.js).
+function exAssez(rng) {
+  const lot = rng.pick([['B'], ['N'], [], ['R'], ['Q'], ['P']]);
+  for (let i = 0; i < 100; i++) {
+    const p = avecRois(rng, lot);
+    if (!p || p.c.inCheck()) continue;
+    const peut = !p.c.isInsufficientMaterial();
+    return { type: 'choix', fen: p.fen, question: ['Avec ces pièces, les Blancs peuvent-ils encore faire mat ?', 'With these pieces, can White still checkmate?'], options: [['Oui', 'Yes'], ['Non : c’est nulle', 'No: it’s a draw']], bonne: peut ? 0 : 1 };
+  }
+  return null;
+}
+
+COURS[2] = [
+  {
+    id: 'echec', titre: ['L’échec', 'Check'], sous: ['Le roi est attaqué', 'The king is attacked'],
+    explication: [
+      { texte: ['Quand une pièce attaque le roi, on dit qu’il est « en échec ». Ici, la tour noire attaque le roi blanc.', 'When a piece attacks the king, we say it is “in check”. Here the black rook attacks the white king.'], fen: '4k3/8/8/8/4r3/8/8/4K3 w - - 0 1', fleches: [{ from: 'e4', to: 'e1' }] },
+      { texte: ['Un roi en échec doit s’en sortir TOUT DE SUITE : c’est la règle. On ne laisse jamais son roi en échec.', 'A king in check must get out of it RIGHT AWAY: that’s the rule. You never leave your king in check.'], fen: '4k3/8/8/8/4r3/8/8/4K3 w - - 0 1' },
+      { texte: ['Toi aussi, tu peux donner échec : ici, la dame blanche attaque le roi noir.', 'You can give check too: here the white queen attacks the black king.'], fen: '4k3/8/8/8/8/8/8/Q3K3 w - - 0 1', fleches: [{ from: 'a1', to: 'a4' }] },
+    ],
+    memo: [['Échec = le roi est attaqué.', 'Check = the king is attacked.'], ['Il faut s’en sortir tout de suite.', 'You must get out of it straight away.'], ['On ne laisse jamais son roi en échec.', 'You never leave your king in check.']],
+    exercices: (rng) => [...R(3, () => exEnEchec(rng)), ...R(3, () => exDonneEchec(rng))],
+  },
+  {
+    id: 'sortir', titre: ['Sortir de l’échec', 'Getting out of check'], sous: ['Trois façons', 'Three ways'],
+    explication: [
+      { texte: ['Première façon : bouger le roi sur une case où il n’est plus attaqué.', 'First way: move the king to a square where it is no longer attacked.'], fen: '4k3/8/8/8/8/8/8/r3K3 w - - 0 1', fleches: [{ from: 'e1', to: 'e2' }] },
+      { texte: ['Deuxième façon : prendre la pièce qui attaque.', 'Second way: capture the attacking piece.'], fen: '4k3/8/8/R7/8/8/8/r3K3 w - - 0 1', fleches: [{ from: 'a5', to: 'a1' }] },
+      { texte: ['Troisième façon : mettre une pièce entre ton roi et l’attaquant.', 'Third way: put a piece between your king and the attacker.'], fen: '4k3/8/8/8/8/8/2B5/r3K3 w - - 0 1', fleches: [{ from: 'c2', to: 'd1' }] },
+    ],
+    memo: [['Fuir : bouger le roi.', 'Flee: move the king.'], ['Prendre la pièce qui attaque.', 'Capture the attacking piece.'], ['Se protéger : mettre une pièce entre les deux.', 'Block: put a piece in between.']],
+    exercices: (rng) => [exSortir(rng, 'fuite'), exSortir(rng, 'prise'), exSortir(rng, 'parade'), ...R(3, () => exSortir(rng, rng.pick(['fuite', 'prise', 'parade'])))],
+  },
+  {
+    id: 'interdit', titre: ['Les cases interdites', 'Forbidden squares'], sous: ['Le roi ne va pas en échec', 'The king never walks into check'],
+    explication: [
+      { texte: ['Le roi n’a jamais le droit d’aller sur une case attaquée. Ici, la tour noire surveille toute la 2e rangée : le roi blanc ne peut pas y monter.', 'The king may never move to an attacked square. Here the black rook covers the whole 2nd row: the white king can’t step onto it.'], fen: '4k3/8/8/8/8/8/r7/4K3 w - - 0 1', points: montrer('4k3/8/8/8/8/8/r7/4K3 w - - 0 1', 'e1') },
+      { texte: ['C’est pour ça que deux rois ne sont jamais côte à côte : chacun attaquerait l’autre.', 'That’s why two kings are never side by side: each would attack the other.'], fen: '8/8/8/3k4/8/3K4/8/8 w - - 0 1', points: montrer('8/8/8/3k4/8/3K4/8/8 w - - 0 1', 'd3') },
+    ],
+    memo: [['Le roi ne va jamais sur une case attaquée.', 'The king never moves to an attacked square.'], ['Deux rois ne se touchent jamais.', 'Two kings never touch.'], ['Regarde toutes les pièces adverses avant de bouger ton roi.', 'Look at all the enemy pieces before moving your king.']],
+    exercices: (rng) => [...R(3, () => exToutesRoi(rng)), ...R(3, () => exEnEchec(rng))],
+  },
+  {
+    id: 'mat', titre: ['L’échec et mat', 'Checkmate'], sous: ['Le roi ne peut plus s’en sortir', 'The king can’t escape'],
+    explication: [
+      { texte: ['Échec et mat : le roi est en échec et AUCUNE des trois façons ne marche. La partie est finie : celui qui fait mat gagne.', 'Checkmate: the king is in check and NONE of the three ways works. The game is over: whoever checkmates wins.'], fen: '6k1/5ppp/8/8/8/8/8/3R2K1 w - - 0 1', fleches: [{ from: 'd1', to: 'd8' }] },
+      { texte: ['Après la tour en d8 : le roi noir est attaqué, ses pions lui bloquent la fuite, et personne ne peut prendre la tour ni se mettre devant. Mat !', 'After the rook goes to d8: the black king is attacked, its pawns block its escape, and nobody can take the rook or block. Mate!'], fen: '3R2k1/5ppp/8/8/8/8/8/6K1 b - - 1 1' },
+    ],
+    memo: [['Mat = échec, et aucune façon de s’en sortir.', 'Mate = check, and no way out.'], ['Celui qui fait mat gagne la partie.', 'Whoever checkmates wins the game.'], ['On ne prend jamais le roi : le mat suffit.', 'You never capture the king: mate is enough.']],
+    exercices: (rng) => [exEtatNoir(rng, 'mat', Q_MAT), exEtatNoir(rng, 'echec', Q_MAT), exEtatNoir(rng, 'rien', Q_MAT), ...R(3, () => exEtatNoir(rng, rng.pick(['mat', 'echec']), Q_MAT))],
+  },
+  {
+    id: 'mat1', titre: ['Mat en un coup', 'Mate in one'], sous: ['Trouve le coup qui gagne', 'Find the winning move'],
+    explication: [
+      { texte: ['À toi de trouver des mats ! Cherche le coup qui met le roi adverse en échec sans qu’il puisse s’en sortir. Ces positions viennent de vraies parties (banque de problèmes Lichess).', 'Your turn to find mates! Look for the move that checks the enemy king with no way out. These positions come from real games (Lichess puzzle database).'], fen: '6k1/5ppp/8/8/8/8/8/3R2K1 w - - 0 1', fleches: [{ from: 'd1', to: 'd8' }] },
+    ],
+    memo: [['Cherche d’abord tous les échecs possibles.', 'First look at every possible check.'], ['Pour chacun : le roi peut-il fuir, prendre, ou se protéger ?', 'For each one: can the king flee, capture, or block?'], ['Si rien ne marche : c’est mat !', 'If nothing works: it’s mate!']],
+    exercices: (rng) => R(6, () => exMatEn1(rng)),
+  },
+  {
+    id: 'pat', titre: ['Le pat', 'Stalemate'], sous: ['Pas d’échec, mais aucun coup', 'No check, but no move'],
+    explication: [
+      { texte: ['Le pat : c’est à toi de jouer, ton roi n’est PAS en échec, mais tu n’as aucun coup permis. La partie est nulle : personne ne gagne.', 'Stalemate: it’s your turn, your king is NOT in check, but you have no legal move. The game is a draw: nobody wins.'], fen: '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1' },
+      { texte: ['Attention quand tu gagnes : laisse toujours une case au roi adverse, sauf si c’est pour faire mat !', 'Careful when you are winning: always leave the enemy king a square, unless you are giving mate!'], fen: '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1' },
+    ],
+    memo: [['Pat = pas en échec, mais aucun coup possible.', 'Stalemate = not in check, but no move at all.'], ['Le pat, c’est une partie nulle.', 'Stalemate is a draw.'], ['Quand tu gagnes, fais attention à ne pas faire pat.', 'When you are winning, be careful not to stalemate.']],
+    exercices: (rng) => [exEtatNoir(rng, 'pat', Q_PAT), exEtatNoir(rng, 'mat', Q_PAT), exEtatNoir(rng, 'rien', Q_PAT), ...R(3, () => exEtatNoir(rng, rng.pick(['pat', 'mat']), Q_PAT))],
+  },
+  {
+    id: 'nulles', titre: ['Les parties nulles', 'Draws'], sous: ['Quand personne ne gagne', 'When nobody wins'],
+    explication: [
+      { texte: ['Une partie est nulle (personne ne gagne) s’il y a pat, si les deux joueurs sont d’accord, si la même position revient trois fois, ou si personne n’a assez de pièces pour faire mat.', 'A game is drawn (nobody wins) on stalemate, if both players agree, if the same position comes back three times, or if nobody has enough pieces to checkmate.'], fen: '8/8/3k4/8/8/3K4/8/8 w - - 0 1' },
+      { texte: ['Roi contre roi, ou un seul fou, ou un seul cavalier en plus : impossible de faire mat, c’est nulle. Avec une tour, une dame ou un pion, on peut encore gagner.', 'King against king, or just one extra bishop or knight: mate is impossible, it’s a draw. With a rook, a queen or a pawn, you can still win.'], fen: '8/8/3k4/8/8/3KB3/8/8 w - - 0 1' },
+    ],
+    memo: [['Nulle : pat, accord, 3 fois la même position…', 'Draw: stalemate, agreement, same position 3 times…'], ['… ou pas assez de pièces pour faire mat.', '… or not enough pieces to checkmate.'], ['Roi + fou ou roi + cavalier seul ne peut pas faire mat.', 'King + lone bishop or king + lone knight can’t checkmate.']],
+    exercices: (rng) => [...R(4, () => exAssez(rng)), exChoix(['La même position revient 3 fois. Que se passe-t-il ?', 'The same position comes back 3 times. What happens?'], [['La partie est nulle', 'The game is a draw'], ['Celui qui a joué en premier gagne', 'Whoever moved first wins']], 0), exChoix(['Les deux joueurs sont d’accord pour arrêter, à égalité. C’est…', 'Both players agree to stop, level. It’s…'], [['Une partie nulle', 'A draw'], ['Une défaite pour les deux', 'A loss for both']], 0)],
+  },
+  {
+    id: 'dame', titre: ['Mater avec la dame', 'Mate with the queen'], sous: ['Roi et dame contre roi seul', 'King and queen against a lone king'],
+    explication: [
+      { texte: ['Avec ta dame, enferme le roi adverse dans une « boîte » qui rétrécit, en restant à un saut de cavalier de lui : il recule jusqu’au bord.', 'With your queen, shut the enemy king in a shrinking “box”, staying a knight’s jump away from it: it backs off to the edge.'], fen: '8/8/3k4/8/2Q5/8/8/4K3 w - - 0 1' },
+      { texte: ['Quand il est au bord, fais venir ton roi pour protéger la dame, puis donne le mat. Attention au pat : laisse-lui toujours une case avant le dernier coup !', 'Once it’s on the edge, bring your king up to protect the queen, then give mate. Beware of stalemate: always leave it a square before the last move!'], fen: '3k4/8/3K4/8/8/8/8/6Q1 w - - 0 1', fleches: [{ from: 'g1', to: 'g8' }] },
+    ],
+    memo: [['La dame enferme le roi dans une boîte de plus en plus petite.', 'The queen shuts the king in a smaller and smaller box.'], ['Ton roi vient aider pour le dernier coup.', 'Your king comes to help for the last move.'], ['Attention au pat !', 'Beware of stalemate!']],
+    exercices: (rng) => [...R(4, () => exMatDame(rng)), exEtatNoir(rng, 'pat', Q_PAT), exMatDame(rng)],
+  },
+];
+
+// ---------- Épreuve du monde 2 : faire mat avec roi et dame contre l'ordinateur ----------
+export const DAME_FEN = '8/8/8/3k4/8/8/8/3QK3 w - - 0 1';
+export const DAME_COUPS_MAX = 40;
+export function issueDame(fen, coupsBlancs) {
+  const c = new Chess(fen);
+  if (c.isCheckmate()) return 'v';
+  if (c.isStalemate() || c.isInsufficientMaterial()) return 'n';
+  if (coupsBlancs >= DAME_COUPS_MAX) return 'n';
+  return null;
+}
+// Le roi noir se défend simplement : prend la dame si elle n'est pas protégée, sinon va là où il garde le plus de cases.
+export function coupRoiSeul(fen, rng = Math.random) {
+  const c = new Chess(fen);
+  const coups = c.moves({ verbose: true });
+  if (!coups.length) return null;
+  const prise = coups.find((m) => m.captured);
+  if (prise) return prise;
+  const libres = (m) => { const x = new Chess(fen); x.move(m); const y = new Chess(x.fen().replace(' w ', ' b ')); return y.moves().length; };
+  const notes = coups.map((m) => ({ m, n: libres(m) + rng() * 0.5 }));
+  return notes.sort((a, b) => b.n - a.n)[0].m;
+}
 
 export const coursDe = (monde, id) => (COURS[monde] || []).find((c) => c.id === id) || null;
 
