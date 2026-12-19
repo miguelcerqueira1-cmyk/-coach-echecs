@@ -204,7 +204,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await expect(rep.locator('tr[data-id]')).toHaveCount(21);
   await expect(rep.locator('tr[data-id][data-locked]')).toHaveCount(18); // 3 fiches gratuites par ouverture
   await rep.locator('[data-rep-liste-retour]').click();
-  await expect(rep.locator('[data-view]')).toHaveCount(4); // 3 ouvertures + Anti-trash
+  await expect(rep.locator('[data-rep-cartes] [data-view]')).toHaveCount(4); // 3 ouvertures + Anti-trash
   await expect(rep.locator('[data-view="gd"]')).toHaveCount(0);
   // Tous les répertoires ont désormais des fiches : l'Indienne du Roi a été vidée dans les données
   // servies à ce test (voir plus haut) pour garder la couverture de l'affichage « bientôt ».
