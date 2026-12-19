@@ -711,17 +711,79 @@ test('Je découvre : depuis l’Accueil de l’appli, « Apprendre » ouvre la l
   await expect(page.locator('#page-entrainement [data-lecon-simple]')).toBeVisible();
 });
 
-test('premier lancement : « Je ne connais pas encore les règles » → leçons gratuites de Lichess, puis continuer', async ({ page }) => {
+test('premier lancement : « Je ne connais pas encore les règles » → parcours « Apprendre à jouer », 1er cours fini', async ({ page }) => {
   await setup(page);
   await page.goto('./#/maison');
   await page.click('#page-maison [data-m-commencer]');
   const ch = page.locator('#page-ouvertures');
   await expect(ch.locator('[data-choix-q]')).toHaveText('Où en es-tu aux échecs ?');
   await ch.locator('[data-rt="cote"][data-val="regles"]').click();
-  await expect(ch).toContainText('Commence par les règles');
-  await expect(ch.locator('[data-regles-lichess]')).toHaveAttribute('href', 'https://lichess.org/learn');
-  await ch.locator('[data-regles-oui]').click();
+  await expect(page).toHaveURL(/#\/regles$/);
+  const r = page.locator('#page-regles');
+  await expect(r.locator('[data-mo-rangee="2"]')).toBeVisible(); // le pion part de la 2e rangée
+  await expect(r.locator('[data-mo-monde="2"]')).toBeDisabled();
+  await r.locator('[data-mo-monde="1"]').click();
+  await expect(page).toHaveURL(/#\/regles\/1$/);
+  await expect(r.locator('[data-mo-cours]')).toHaveCount(12);
+  await expect(r.locator('[data-mo-cours="tour"]')).toBeDisabled();
+  await r.locator('[data-mo-cours="echiquier"]').click();
+  for (let i = 0; i < 3; i++) await r.locator('[data-mo-suivant]').click();
+  // 12 exercices : toucher la case demandée, ou la bonne réponse.
+  for (let i = 0; i < 12; i++) {
+    await expect(r.locator('h1 + p')).toContainText(`Exercice ${i + 1} sur 12`);
+    const txt = await r.locator('[data-mo-consigne]').textContent();
+    const m = txt.match(/case ([a-h][1-8])/);
+    if (m) await r.locator(`[data-mo-board] [data-sq="${m[1]}"]`).click();
+    else await r.locator('[data-mo-choix]', { hasText: /^(64|Les Blancs)$/ }).click();
+  }
+  await expect(r.locator('[data-mo-etoiles="3"]')).toBeVisible();
+  await expect(r.locator('.mo-memo li')).toHaveCount(3);
+  await r.locator('[data-mo-apres]').click(); // cours suivant : la tour
+  await expect(r.locator('h1')).toHaveText('La tour');
+  // L'Accueil ramène au parcours ; « Je connais déjà les règles » mène au questionnaire.
+  await page.goto('./#/maison');
+  await page.click('#page-maison [data-m-commencer]');
+  await expect(page).toHaveURL(/#\/regles$/);
+  await expect(r.locator('[data-mo-monde="1"]')).toContainText('1/12');
+  await r.locator('[data-mo-passer]').click();
   await expect(ch.locator('[data-choix-q]')).toHaveText('Où en es-tu aux échecs ?');
+});
+
+test('Apprendre à jouer : le roque se joue sur l’échiquier, puis la bataille de pions de l’examen', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/maison');
+  await page.evaluate(() => {
+    const ids = ['echiquier', 'tour', 'fou', 'dame', 'roi', 'cavalier', 'pion', 'prendre', 'promotion'];
+    const cours = Object.fromEntries(ids.map((id) => [`1:${id}`, { etoiles: 3, fait: '2026-12-01', prochaine: '2099-01-01', reussites: 0 }]));
+    localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify({ actif: true, cours, examens: {} }));
+  });
+  await page.goto('./#/regles/1');
+  const r = page.locator('#page-regles');
+  await r.locator('[data-mo-cours="roque"]').click();
+  for (let i = 0; i < 3; i++) await r.locator('[data-mo-suivant]').click();
+  const b = r.locator('[data-mo-board]');
+  const petit = await b.locator('[data-sq="h1"] .piece').count();
+  await b.locator('[data-sq="e1"]').click();
+  await b.locator(`[data-sq="${petit ? 'g1' : 'c1'}"]`).click();
+  await expect(r.locator('[data-mo-fb]')).toHaveText('Bravo !');
+  await expect(r.locator('h1 + p')).toContainText('Exercice 2 sur 10');
+  // Tous les cours faits + exercices de l'examen réussis : il reste la bataille de pions.
+  await page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem('coach-echecs:mondes-v1'));
+    for (const id of ['roque', 'passant', 'valeur']) d.cours[`1:${id}`] = { etoiles: 2, fait: '2026-12-01', prochaine: '2099-01-01', reussites: 0 };
+    d.examensExos = { 1: true };
+    localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify(d));
+  });
+  await page.goto('./#/regles');
+  await page.goto('./#/regles/1');
+  await r.locator('[data-mo-examen]').click();
+  await expect(r.locator('h1')).toHaveText('La bataille de pions');
+  await expect(b.locator('.piece')).toHaveCount(16);
+  await b.locator('[data-sq="e2"]').click();
+  await b.locator('[data-sq="e4"]').click();
+  await expect(b.locator('.sq.last')).toHaveCount(2);
+  await expect.poll(async () => b.locator('[data-sq="e4"] .piece').count()).toBe(1);
+  await expect.poll(async () => b.locator('[data-sq="a7"] .piece, [data-sq="b7"] .piece, [data-sq="c7"] .piece, [data-sq="d7"] .piece, [data-sq="e7"] .piece, [data-sq="f7"] .piece, [data-sq="g7"] .piece, [data-sq="h7"] .piece').count()).toBe(7);
 });
 
 test('routine juste : hors ligne + « je perds au temps » → Rush dans l’appli ; 4 h → blocs réalistes et temps libre affiché', async ({ page }) => {

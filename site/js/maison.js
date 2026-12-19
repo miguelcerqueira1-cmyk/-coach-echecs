@@ -7,6 +7,7 @@ import { langue } from './i18n.js';
 import { accueilEssaiHtml } from './essai.js';
 import { carteRangHtml } from './rangs.js';
 import { aChoisi } from './mon-repertoire.js';
+import { lire as lireMondes } from './mondes-core.js';
 import { demanderEntrainement } from './demande-entrainement.js';
 import { svgIcone } from './icones.js';
 import { transitionEchiquier } from './transitions.js';
@@ -167,7 +168,8 @@ export class MaisonPage {
         if (this.enCours) return;
         this.enCours = true;
         // Nouveau visiteur : le questionnaire (règles, ouvertures, routine) ; sinon la prochaine étape.
-        const aller = () => (aChoisi() ? demanderEntrainement({ type: 'continuer' }) : (location.hash = '#/ouvertures'));
+        // … sauf qui a répondu « Je ne connais pas les règles » : son parcours « Apprendre à jouer » (5 mondes).
+        const aller = () => (aChoisi() ? demanderEntrainement({ type: 'continuer' }) : (location.hash = lireMondes().actif ? '#/regles' : '#/ouvertures'));
         transitionEchiquier(b, aller).finally(() => { this.enCours = false; });
       });
     }

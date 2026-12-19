@@ -19,6 +19,7 @@ import { parcoursPour, niveauExplications, lire as lireParcours, ecrire as ecrir
 import { charger as chargerRoutine, enregistrer as enregistrerRoutine, profilDe, normaliserProfil, OBJECTIFS, BESOINS, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES } from './routine-core.js';
 import { chargerRepertoire } from './repertoire-data.js';
 import { initialiser as initialiserQuestions, PROVISOIRE } from './questions-core.js';
+import { lire as lireMondes, ecrire as ecrireMondes } from './mondes-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -125,12 +126,12 @@ export class ChoixPage {
     this.error = '';
     this.info = '';
     this.conseil = null; // { style, theorie, niveau } pendant le conseiller
-    // « Je ne connais pas encore les règles » (1er écran) → leçons gratuites de Lichess, sans bloquer.
-    this.regles ??= 'ok';
+    // Parcours « Apprendre à jouer » fini (5 mondes) : on sait qu'il connaît les règles, la question du niveau est sautée.
+    if (this.avecRoutine && lireMondes().fini && this.etapes[0] === 'niveau') { this.profil.cote ??= 'moins1000'; this.step = 1; }
     // Questionnaire quitté en cours de route : on reprend là où on s'était arrêté (brouillon local).
     if (this.avecRoutine) {
       const b = lireBrouillon();
-      if (b) { this.sel = new Set(b.sel.filter((r) => REPERTOIRES[r])); this.profil = { ...this.profil, ...b.profil }; this.step = Math.min(b.step, this.etapes.length - 1); this.regles = 'ok'; }
+      if (b) { this.sel = new Set(b.sel.filter((r) => REPERTOIRES[r])); this.profil = { ...this.profil, ...b.profil }; this.step = Math.min(b.step, this.etapes.length - 1); }
     }
     this.render();
     if (this.counts) return;
@@ -150,7 +151,7 @@ export class ChoixPage {
     if (id === 'niveau') {
       return `<h2 data-choix-q>${L('Où en es-tu aux échecs ?', 'Where are you at with chess?')}</h2>
         <p class="small muted">${L('Un toucher suffit : l’appli s’adapte à ton niveau.', 'One tap is enough: the app adapts to your level.')}</p>
-        <div class="choix-grid choix-grid-besoins">${NIVEAUX_DEPART.map((o) => option('cote', o.id, o, p.cote === o.id)).join('')}</div>`;
+        <div class="choix-grid choix-grid-besoins">${NIVEAUX_DEPART.filter((o) => o.id !== 'regles' || !lireMondes().fini).map((o) => option('cote', o.id, o, p.cote === o.id)).join('')}</div>`;
     }
     if (id === 'objectif') {
       return `<h2 data-choix-q>${L('Qu’est-ce que tu veux, d’abord ?', 'What do you want, first?')}</h2>
@@ -272,32 +273,8 @@ export class ChoixPage {
     });
   }
 
-  // Cible du site : « je connais les règles → ≈ 1500 ». Qui ne connaît pas les règles est envoyé, gentiment,
-  // vers les leçons gratuites de Lichess (lichess.org/learn), et peut revenir ou continuer quand il veut.
-  renderRegles() {
-    const non = this.regles === 'non';
-    this.el.innerHTML = `<div class="choix regles" data-regles>
-      ${non ? `<h2>${L('Commence par les règles, on t’attend !', 'Start with the rules, we’ll be waiting!')}</h2>
-        <p>${L('BlitzRefute t’aide à progresser une fois les règles connues : ouvertures, pièges, punitions. Pour apprendre les règles en jouant, en une trentaine de minutes, les leçons gratuites de Lichess sont parfaites. Reviens ensuite, ta place est gardée.', 'BlitzRefute helps you improve once you know the rules: openings, traps, punishments. To learn the rules by playing, in about thirty minutes, Lichess’s free lessons are perfect. Come back afterwards, your place is kept.')}</p>
-        <div class="regles-actions">
-          <a class="btn-like primary" href="https://lichess.org/learn" target="_blank" rel="noopener" data-regles-lichess>${L('Apprendre les règles sur Lichess ↗', 'Learn the rules on Lichess ↗')}</a>
-          <button type="button" data-regles-oui>${L('Je connais les règles, continuer', 'I know the rules, continue')}</button>
-        </div>
-        <p class="small muted">${L('Lichess est un site d’échecs gratuit et indépendant de BlitzRefute.', 'Lichess is a free chess site, independent of BlitzRefute.')}</p>`
-      : `<h2 data-regles-q>${L('Tu connais déjà les règles des échecs ?', 'Do you already know the rules of chess?')}</h2>
-        <p class="small muted">${L('Comment bougent les pièces, l’échec et mat, le roque…', 'How the pieces move, checkmate, castling…')}</p>
-        <div class="regles-choix">
-          <button type="button" class="primary" data-regles-oui>${L('Oui, je connais les règles', 'Yes, I know the rules')}</button>
-          <button type="button" data-regles-non>${L('Non, pas encore', 'No, not yet')}</button>
-        </div>`}
-    </div>`;
-    this.el.querySelectorAll('[data-regles-oui]').forEach((b) => b.addEventListener('click', () => { this.regles = 'ok'; this.render(); window.scrollTo(0, 0); }));
-    this.el.querySelector('[data-regles-non]')?.addEventListener('click', () => { this.regles = 'non'; this.render(); window.scrollTo(0, 0); });
-  }
-
   render() {
-    if (this.avecRoutine && this.regles === 'ok' && !this.conseil) ecrireBrouillon({ step: this.step, sel: [...this.sel], profil: this.profil });
-    if (this.regles !== 'ok') { this.renderRegles(); return; }
+    if (this.avecRoutine && !this.conseil) ecrireBrouillon({ step: this.step, sel: [...this.sel], profil: this.profil });
     if (this.conseil) { this.renderConseil(); return; }
     const etape = this.etapes[this.step];
     const g = ETAPES.includes(etape) ? etape : null; // étape d'ouvertures (blancs | noirs)
@@ -377,7 +354,9 @@ export class ChoixPage {
       if (rt === 'horsligne') { p.horsLigne = !p.horsLigne; if (p.horsLigne) { p.sites = []; p.cadences = []; } }
       else if (rt === 'sites' || rt === 'cadences') { p.horsLigne = false; p[rt] = p[rt].includes(val) ? p[rt].filter((x) => x !== val) : [...p[rt], val]; }
       else if (rt === 'temps') { p.temps = Number(val); this.erreurTemps = false; this.tempsTape = ''; }
-      else if (rt === 'cote' && val === 'regles') { this.regles = 'non'; this.render(); window.scrollTo(0, 0); return; }
+      // « Je ne connais pas encore les règles » → le parcours « Apprendre à jouer » (5 mondes) ; le questionnaire
+      // reprendra à la fin du parcours (ou avec « Je connais déjà les règles »).
+      else if (rt === 'cote' && val === 'regles') { ecrireMondes({ ...lireMondes(), actif: true }); effacerBrouillon(); location.hash = '#/regles'; return; }
       else if (rt === 'cote' || rt === 'objectif') {
         // Une seule réponse : on passe tout de suite à l'écran suivant.
         p[rt === 'cote' ? 'cote' : 'objectif'] = val;

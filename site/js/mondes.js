@@ -1,0 +1,459 @@
+// « Apprendre à jouer » (#/regles) : parcours en 5 mondes pour qui ne connaît pas les règles (mondes-core.js).
+// Écrans : le parcours (marche du pion, carte « À revoir aujourd'hui », les mondes) → un monde (#/regles/<n> : ses
+// cours, puis l'examen) → un cours (explication de Miguel, puis exercices) → fin du cours (étoiles, à retenir,
+// révision conseillée). Examen : 20 exercices sans aide (80 %), puis l'épreuve pratique (monde 1 : bataille de pions).
+// Toutes les règles viennent de chess.js (mondes-core.js).
+import { Chess } from '../vendor/chess.js';
+import { Board } from './board.js';
+import * as M from './mondes-core.js';
+import { profHtml, profExpression } from './prof.js';
+import { langue } from './i18n.js';
+
+const L = (fr, en) => (langue() === 'en' ? en : fr);
+const T = (a) => (Array.isArray(a) ? (langue() === 'en' ? a[1] : a[0]) : a);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const etoilesTxt = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
+const nomPiece = (t) => M.nomPiece(t, langue());
+const Maj = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const NOMS_VAL = { p: ['pion', 'pawn'], n: ['cavalier', 'knight'], b: ['fou', 'bishop'], r: ['tour', 'rook'], q: ['dame', 'queen'] };
+
+export class MondesPage {
+  constructor({ el }) { this.el = el; }
+
+  $(s) { return this.el.querySelector(s); }
+
+  show() {
+    clearTimeout(this.minuteur);
+    this.d = M.lire();
+    const m = location.hash.match(/^#\/regles\/(\d)/);
+    if (m && M.MONDES.some((x) => x.n === Number(m[1]))) this.renderMonde(Number(m[1]));
+    else this.renderParcours();
+  }
+
+  aller(hash) { if (location.hash === hash) this.show(); else location.hash = hash; }
+
+  page(tete, corps, cls = '') {
+    this.el.innerHTML = `<div class="decouvrir mondes ${cls}">${tete}<div class="dec-feuille">${corps}</div></div>`;
+    window.scrollTo(0, 0);
+  }
+
+  tete({ titre, sous = '', retour = null, extra = '' }) {
+    return `<header class="dec-tete">${retour ? `<button type="button" class="dec-quitter" data-retour>${esc(retour)}</button>` : ''}<h1>${esc(titre)}</h1>${sous ? `<p class="small muted">${sous}</p>` : ''}${extra}</header>`;
+  }
+
+  // Marche du pion : colonne de la 2e à la 8e rangée, le pion sur sa rangée (Dame en 8e).
+  colonne() {
+    const r = M.rangeePion(M.mondesFinis(this.d));
+    return `<div class="mo-colonne" data-mo-rangee="${r}" aria-label="${L(`Ton pion est en ${r}e rangée`, `Your pawn is on rank ${r}`)}">${[2, 3, 4, 5, 6, 7, 8].map((x) => `<span class="${x < r ? 'fait' : ''}${x === r ? ' ici' : ''}${x === 8 ? ' dame' : ''}">${x === r ? `<img src="./pieces/${r === 8 ? 'wQ' : 'wP'}.svg" alt="">` : x === 8 ? '<img src="./pieces/wQ.svg" alt="">' : x}</span>`).join('')}</div>`;
+  }
+
+  // ---------- Le parcours ----------
+  renderParcours() {
+    const d = this.d;
+    const finis = M.mondesFinis(d);
+    const revoir = M.aRevoir(d);
+    const ligne = (m) => {
+      const ouvert = M.mondeOuvert(d, m.n);
+      const fini = M.mondeFini(d, m.n);
+      const dispo = M.disponible(m.n);
+      const total = (M.COURS[m.n] || []).length;
+      const faits = M.coursFaits(d, m.n);
+      const maitrises = (M.COURS[m.n] || []).filter((c) => M.estMaitrise(M.etatCours(d, m.n, c.id))).length;
+      const etat = fini ? `${faits}/${total}${maitrises ? ` · ${maitrises} ♔` : ''}` : ouvert && dispo ? L(`${faits}/${total} cours`, `${faits}/${total} lessons`) : !dispo ? L('Bientôt', 'Soon') : '';
+      const cls = fini ? 'fait' : ouvert && dispo ? 'actu' : 'ferme';
+      return `<button type="button" class="mo-monde ${cls}" data-mo-monde="${m.n}" ${ouvert && dispo ? '' : 'disabled'}><span class="mo-n">${fini ? '✓' : m.n}</span><span class="mo-txt"><strong>${esc(T(m.titre))}</strong><small>${esc(T(m.sous))}</small></span><span class="mo-etat">${esc(etat)}</span></button>`;
+    };
+    const tete = this.tete({
+      titre: L('Apprendre à jouer', 'Learn to play'),
+      sous: L('Les règles et les bonnes bases, gratuit', 'The rules and good basics, free'),
+      retour: L('‹ Accueil', '‹ Home'),
+      extra: `<div class="mo-marche"><strong>${d.fini ? L('Ton pion est devenu une Dame !', 'Your pawn became a Queen!') : L(`Ton pion avance : monde ${Math.min(finis + 1, 5)} sur 5`, `Your pawn is advancing: world ${Math.min(finis + 1, 5)} of 5`)}</strong>${this.colonne()}</div>`,
+    });
+    this.page(tete, `
+      ${d.fini ? `<div class="mo-carte mo-fin-parcours">${profHtml(`<p>${L('Tu connais les règles et les bonnes bases. Maintenant, on construit ta routine du jour.', 'You know the rules and the good basics. Now let’s build your daily routine.')}</p>`, 'fier')}<button type="button" class="primary" data-mo-routine>${L('Créer ma routine', 'Create my routine')}</button></div>` : ''}
+      ${revoir.length ? `<div class="mo-revision" data-mo-revision-carte><span><strong>${L('À revoir aujourd’hui', 'To review today')}</strong><small>${L('5 exercices · conseillé, pas obligatoire', '5 exercises · recommended, not required')}</small></span><button type="button" class="primary" data-mo-revision>${L('Go', 'Go')}</button></div>` : ''}
+      <div class="mo-mondes">${M.MONDES.map(ligne).join('')}</div>
+      ${finis === 0 && !M.coursFaits(d, 1) ? profHtml(`<p>${L('Salut ! Ici, tu apprends à jouer, pas à pas. Commence par le monde 1 : les pièces.', 'Hi! Here you learn to play, step by step. Start with world 1: the pieces.')}</p>`) : ''}
+      ${d.fini ? '' : `<p class="mo-passer"><button type="button" class="link-btn" data-mo-passer>${L('Je connais déjà les règles', 'I already know the rules')}</button></p>`}`);
+    this.$('[data-retour]').addEventListener('click', () => { location.hash = '#/maison'; });
+    this.el.querySelectorAll('[data-mo-monde]').forEach((b) => b.addEventListener('click', () => this.aller(`#/regles/${b.dataset.moMonde}`)));
+    this.$('[data-mo-revision]')?.addEventListener('click', () => this.lancer({ mode: 'revision', liste: M.revisionDuJour(this.d) }));
+    this.$('[data-mo-routine]')?.addEventListener('click', () => { location.hash = '#/ouvertures'; });
+    this.$('[data-mo-passer]')?.addEventListener('click', () => { M.ecrire({ ...M.lire(), actif: false }); location.hash = '#/ouvertures'; });
+  }
+
+  // ---------- Un monde ----------
+  renderMonde(n) {
+    const d = this.d;
+    const monde = M.MONDES.find((m) => m.n === n);
+    const cours = M.COURS[n] || [];
+    if (!M.mondeOuvert(d, n) || !cours.length) { this.aller('#/regles'); return; }
+    const today = M.jourLocal();
+    const actuel = cours.findIndex((c) => !M.etatCours(d, n, c.id));
+    const ligne = (c, i) => {
+      const e = M.etatCours(d, n, c.id);
+      const ouvert = M.coursOuvert(d, n, i);
+      const revoir = e && !M.estMaitrise(e) && e.prochaine <= today && e.revu !== today;
+      const droite = e ? `<span class="mo-etoiles">${etoilesTxt(e.etoiles)}</span>` : i === actuel ? `<span class="mo-go">${L('Go', 'Go')}</span>` : `<span class="mo-etoiles vide">☆☆☆</span>`;
+      return `<button type="button" class="mo-cours${i === actuel ? ' actu' : ''}${ouvert ? '' : ' ferme'}" data-mo-cours="${c.id}" ${ouvert ? '' : 'disabled'}><span class="mo-txt"><strong>${esc(T(c.titre))}${M.estMaitrise(e) ? ` <span class="mo-couronne" title="${L('Maîtrisé', 'Mastered')}">♔ ${L('maîtrisé', 'mastered')}</span>` : ''}${revoir ? ` <span class="mo-pastille">${L('à revoir', 'to review')}</span>` : ''}</strong><small>${esc(T(c.sous))}</small></span>${droite}</button>`;
+    };
+    const tous = M.tousFaits(d, n);
+    const exosOk = M.exercicesExamenOk(d, n);
+    const fini = M.mondeFini(d, n);
+    const examen = `<button type="button" class="mo-cours mo-examen${tous && !fini ? ' actu' : ''}${tous ? '' : ' ferme'}" data-mo-examen ${tous ? '' : 'disabled'}><span class="mo-txt"><strong>${fini ? '✓ ' : ''}${L('Examen du monde', 'World exam')}</strong><small>${exosOk && !fini ? L('Exercices réussis : il reste la bataille de pions', 'Exercises passed: the pawn battle is left') : L('20 exercices sans aide, puis une bataille de pions contre l’ordinateur', '20 exercises without help, then a pawn battle against the computer')}</small></span></button>`;
+    this.page(this.tete({ titre: L(`Monde ${n} · ${T(monde.titre)}`, `World ${n} · ${T(monde.titre)}`), sous: L(`${cours.length} cours · 1 examen`, `${cours.length} lessons · 1 exam`), retour: L('‹ Parcours', '‹ Path') }), `<div class="mo-liste">${cours.map(ligne).join('')}${examen}</div>`);
+    this.$('[data-retour]').addEventListener('click', () => this.aller('#/regles'));
+    this.el.querySelectorAll('[data-mo-cours]').forEach((b) => b.addEventListener('click', () => this.renderCours(n, b.dataset.moCours, 0)));
+    this.$('[data-mo-examen]')?.addEventListener('click', () => (exosOk && !fini ? this.renderBataille(n) : this.lancer({ mode: 'examen', monde: n, liste: M.examenDe(n, Date.now() % 1000) })));
+  }
+
+  // ---------- Un cours : l'explication ----------
+  renderCours(n, id, etape) {
+    const c = M.coursDe(n, id);
+    const ex = c.explication[etape];
+    const fen = ex.fen || M.fenDe(ex.pieces || {});
+    const dernier = etape === c.explication.length - 1;
+    this.page(this.tete({ titre: T(c.titre), sous: L(`Explication · ${etape + 1} sur ${c.explication.length}`, `Explanation · ${etape + 1} of ${c.explication.length}`), retour: '✕' }), `
+      <div class="mo-points" aria-hidden="true">${c.explication.map((_, i) => `<i class="${i <= etape ? 'on' : ''}"></i>`).join('')}</div>
+      ${profHtml(`<p data-mo-texte>${esc(T(ex.texte))}</p>`)}
+      <div class="board-wrap mo-board" data-mo-board></div>
+      <div class="mo-nav">${etape ? `<button type="button" data-mo-avant>${L('‹ Avant', '‹ Back')}</button>` : ''}<button type="button" class="primary" data-mo-suivant>${dernier ? L('Aux exercices', 'To the exercises') : L('Suivant', 'Next')}</button></div>`, 'mo-explication');
+    const board = new Board(this.$('[data-mo-board]'), {});
+    board.setPosition(M.partie(fen));
+    if (ex.fleches) board.setArrows(ex.fleches.map((f) => ({ ...f, kind: 'best' })));
+    marquer(board, { point: ex.points || [] });
+    this.$('[data-retour]').addEventListener('click', () => this.renderMonde(n));
+    this.$('[data-mo-avant]')?.addEventListener('click', () => this.renderCours(n, id, etape - 1));
+    this.$('[data-mo-suivant]').addEventListener('click', () => (dernier ? this.lancer({ mode: 'cours', monde: n, id, liste: M.exercicesDe(n, id, Date.now() % 1000) }) : this.renderCours(n, id, etape + 1)));
+  }
+
+  // ---------- Exercices (cours, révision, examen) ----------
+  lancer(run) {
+    if (!run.liste?.length) { this.aller('#/regles'); return; }
+    this.run = { ...run, i: 0, fautes: 0, resultats: [] };
+    this.renderExo();
+  }
+
+  titreRun() {
+    const r = this.run;
+    if (r.mode === 'cours') return T(M.coursDe(r.monde, r.id).titre);
+    if (r.mode === 'revision') return L('Révision du jour', 'Today’s review');
+    return L(`Examen · ${T(M.MONDES[r.monde - 1].titre)}`, `Exam · ${T(M.MONDES[r.monde - 1].titre)}`);
+  }
+
+  renderExo() {
+    const r = this.run;
+    const e = r.liste[r.i];
+    const examen = r.mode === 'examen';
+    this.page(this.tete({ titre: this.titreRun(), sous: L(`Exercice ${r.i + 1} sur ${r.liste.length}`, `Exercise ${r.i + 1} of ${r.liste.length}`), retour: '✕' }), `
+      <div class="mo-barre" aria-hidden="true"><i style="width:${Math.round((r.i / r.liste.length) * 100)}%"></i></div>
+      ${profHtml(`<p data-mo-consigne>${consigne(e)}</p>`, examen ? 'concentre' : 'content')}
+      <p class="mo-compteur" data-mo-compteur ${e.type === 'etoiles' ? '' : 'hidden'}></p>
+      <div class="board-wrap mo-board" data-mo-board ${e.type === 'choix' && !e.fen ? 'hidden' : ''}></div>
+      <div class="mo-reponses" data-mo-reponses></div>
+      <p class="mo-retour" data-mo-fb role="status"></p>
+      <div class="mo-nav" data-mo-continuer hidden><button type="button" class="primary" data-mo-continuer-btn>${L('Continuer', 'Continue')}</button></div>`, 'mo-exo');
+    this.$('[data-retour]').addEventListener('click', () => { if (confirm(L('Arrêter maintenant ? Ce que tu as fait ici ne sera pas compté.', 'Stop now? What you did here won’t be counted.'))) this.quitterRun(); });
+    this.$('[data-mo-continuer-btn]').addEventListener('click', () => this.suivant());
+    this.repondu = false;
+    const board = new Board(this.$('[data-mo-board]'), { onMove: (mv) => this.onMove(mv) });
+    this.board = board;
+    const fen = e.fen || M.fenDe({});
+    if (e.type === 'etoiles') { this.cur = e.from; this.restant = [...e.etoiles]; this.coups = 0; this.dessinerEtoiles(); }
+    else if (e.type === 'coup') { this.chess = new Chess(e.fen); board.setPosition(this.chess, { interactive: true }); if (e.fleche) board.setArrows([{ ...e.fleche, kind: 'reply' }]); }
+    else if (e.type === 'prendre' || e.type === 'mieux') { this.chess = M.partie(fen); board.setPosition(this.chess, { interactive: true }); }
+    else board.setPosition(M.partie(fen));
+    if (e.type === 'ouinon') {
+      board.selected = e.from; board.render(); // la pièce de la question est surlignée
+      marquer(board, { cible: [e.cible] });
+      this.boutons([[L('Oui', 'Yes'), true], [L('Non', 'No'), false]], (v) => {
+        const ok = v === e.reponse;
+        marquer(board, { cible: [e.cible], point: M.destinations(e.fen, e.from) });
+        this.resultat(ok, ok ? '' : e.reponse ? L(`Si : ${nomPiece(e.piece)} peut y aller. Les points montrent toutes ses cases.`, `Yes: ${nomPiece(e.piece)} can go there. The dots show all its squares.`) : L(`Non : ${nomPiece(e.piece)} ne peut pas y aller. Les points montrent ses cases.`, `No: ${nomPiece(e.piece)} can’t go there. The dots show its squares.`));
+      });
+    }
+    if (e.type === 'choix') {
+      this.boutons(e.options.map((o, i) => [T(o), i]), (v) => {
+        const ok = v === e.bonne;
+        this.resultat(ok, ok ? '' : L(`La bonne réponse : ${T(e.options[e.bonne])}.`, `The right answer: ${T(e.options[e.bonne])}.`));
+      });
+    }
+    if (e.type === 'case') {
+      board.el.classList.add('mo-cases');
+      board.el.addEventListener('click', (ev) => {
+        const sq = ev.target.closest('[data-sq]')?.dataset.sq;
+        if (!sq || this.repondu) return;
+        const ok = sq === e.cible;
+        marquer(board, ok ? { cible: [sq] } : { faux: [sq], cible: [e.cible] });
+        this.resultat(ok, ok ? '' : L(`Tu as touché ${sq}. La case ${e.cible} est entourée.`, `You tapped ${sq}. Square ${e.cible} is circled.`));
+      });
+    }
+  }
+
+  boutons(options, onChoix) {
+    const zone = this.$('[data-mo-reponses]');
+    zone.innerHTML = options.map(([txt], i) => `<button type="button" class="mo-choix" data-mo-choix="${i}">${esc(txt)}</button>`).join('');
+    zone.querySelectorAll('[data-mo-choix]').forEach((b) => b.addEventListener('click', () => {
+      if (this.repondu) return;
+      zone.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+      b.classList.add('choisi');
+      onChoix(options[Number(b.dataset.moChoix)][1]);
+    }));
+  }
+
+  dessinerEtoiles(lastMove = null) {
+    const e = this.run.liste[this.run.i];
+    const base = {};
+    for (const row of M.partie(e.fen).board()) for (const p of row) if (p && p.square !== e.from) base[p.square] = p.color === 'w' ? p.type.toUpperCase() : p.type;
+    this.fenEtoiles = M.fenDe({ ...base, [this.cur]: e.piece.toUpperCase() });
+    this.board.setPosition(M.partie(this.fenEtoiles), { interactive: !this.repondu, lastMove });
+    // Pendant un cours, la pièce est déjà sélectionnée : ses cases sont montrées (pas à l'examen).
+    if (this.run.mode !== 'examen' && !this.repondu) { this.board.selected = this.cur; this.board.render(); }
+    marquer(this.board, { etoile: this.restant });
+    const cpt = this.$('[data-mo-compteur]');
+    if (cpt) cpt.innerHTML = L(`Étoiles : <b>${e.etoiles.length - this.restant.length} / ${e.etoiles.length}</b> · Coups : <b>${this.coups}</b> (${e.optimum} au mieux)`, `Stars: <b>${e.etoiles.length - this.restant.length} / ${e.etoiles.length}</b> · Moves: <b>${this.coups}</b> (${e.optimum} at best)`);
+  }
+
+  onMove({ from, to, promotion }) {
+    if (this.repondu) return;
+    const e = this.run.liste[this.run.i];
+    if (e.type === 'etoiles') {
+      if (from !== this.cur) { this.dessinerEtoiles(); this.board.flashError(to, L(`Joue avec ${nomPiece(e.piece)}.`, `Play with ${nomPiece(e.piece)}.`)); return; }
+      this.cur = to; this.coups++;
+      this.restant = this.restant.filter((s) => s !== to);
+      if (!this.restant.length) {
+        const ok = this.coups <= e.optimum + 1;
+        this.repondu = true;
+        this.dessinerEtoiles({ from, to });
+        this.resultat(ok, ok ? '' : L(`Toutes les étoiles en ${this.coups} coups. C’était possible en ${e.optimum} : cherche le chemin le plus court !`, `All the stars in ${this.coups} moves. It was possible in ${e.optimum}: look for the shortest path!`));
+        return;
+      }
+      this.dessinerEtoiles({ from, to });
+      return;
+    }
+    if (e.type === 'prendre' || e.type === 'mieux') {
+      const avant = M.partie(e.fen);
+      let mv; try { mv = avant.move({ from, to, promotion: promotion || 'q' }); } catch { mv = null; }
+      if (!mv) return;
+      this.board.setPosition(avant, { lastMove: mv });
+      if (e.type === 'prendre') {
+        const ok = !!mv.captured;
+        if (!ok) this.montrerPrises(e);
+        this.resultat(ok, ok ? '' : L('Ce coup ne prend rien. Les flèches montrent les prises possibles.', 'That move captures nothing. The arrows show the possible captures.'));
+      } else {
+        const ok = to === e.bonne;
+        const prise = M.partie(e.fen).get(e.bonne)?.type;
+        if (!ok) this.montrerPrises(e, e.bonne);
+        this.resultat(ok, ok ? '' : mv.captured ? L(`Tu as pris : ${T(NOMS_VAL[mv.captured])} (${M.VALEURS[mv.captured]}). Mieux : ${T(NOMS_VAL[prise])} (${M.VALEURS[prise]}).`, `You took: ${T(NOMS_VAL[mv.captured])} (${M.VALEURS[mv.captured]}). Better: ${T(NOMS_VAL[prise])} (${M.VALEURS[prise]}).`) : L('Ce coup ne prend rien. La flèche montre la meilleure prise.', 'That move captures nothing. The arrow shows the best capture.'));
+      }
+      return;
+    }
+    if (e.type === 'coup') {
+      const c = new Chess(e.fen);
+      let mv; try { mv = c.move({ from, to, promotion: promotion || 'q' }); } catch { mv = null; }
+      if (!mv) return;
+      this.board.setPosition(c, { lastMove: mv });
+      const flag = { roque: /[kq]/, passant: /e/, promotion: /p/ }[e.special];
+      const ok = flag.test(mv.flags);
+      if (!ok) {
+        const bon = new Chess(e.fen).moves({ verbose: true }).filter((m) => flag.test(m.flags));
+        this.board.setArrows(bon.slice(0, 2).map((m) => ({ from: m.from, to: m.to, kind: 'best' })));
+      }
+      const msg = ok
+        ? (e.special === 'promotion' && mv.promotion !== 'q' ? L('C’est bien une promotion ! Mais la dame est presque toujours le meilleur choix.', 'That is a promotion! But the queen is almost always the best choice.') : '')
+        : { roque: L('Ce n’est pas le roque : touche le roi, puis la case à deux pas de lui (flèche verte).', 'That isn’t castling: tap the king, then the square two steps away (green arrow).'), passant: L('Ce n’est pas la prise en passant : la flèche verte la montre.', 'That isn’t the en passant capture: the green arrow shows it.'), promotion: L('Amène ton pion tout au bout (flèche verte).', 'Bring your pawn to the very end (green arrow).') }[e.special];
+      this.resultat(ok, msg);
+    }
+  }
+
+  montrerPrises(e, seule = null) {
+    const prises = M.partie(e.fen).moves({ square: e.from, verbose: true }).filter((m) => m.captured && (!seule || m.to === seule));
+    this.board.setArrows(prises.map((m) => ({ from: m.from, to: m.to, kind: 'best' })));
+  }
+
+  // Résultat d'un exercice : bravo et suite automatique, ou la bonne réponse et « Continuer ».
+  // À l'examen : ni correction ni aide, juste juste / faux, puis la suite.
+  resultat(ok, msg = '') {
+    if (this.repondu && this.run.resultats.length > this.run.i) return;
+    this.repondu = true;
+    const r = this.run;
+    const e = r.liste[r.i];
+    r.resultats.push({ ok, cours: e.cours || (r.mode === 'cours' ? { monde: r.monde, id: r.id } : null) });
+    if (!ok) r.fautes++;
+    const fb = this.$('[data-mo-fb]');
+    const examen = r.mode === 'examen';
+    profExpression(this.el, ok ? 'bravo' : examen ? 'concentre' : 'decu');
+    this.board.interactive = false;
+    this.board.render();
+    if (ok) {
+      fb.className = 'mo-retour ok';
+      fb.textContent = msg || L('Bravo !', 'Well done!');
+      this.minuteur = setTimeout(() => this.suivant(), msg ? 1800 : 900);
+    } else if (examen) {
+      fb.className = 'mo-retour ko';
+      fb.textContent = L('Raté.', 'Missed.');
+      this.minuteur = setTimeout(() => this.suivant(), 1000);
+    } else {
+      fb.className = 'mo-retour ko';
+      fb.textContent = msg || L('Pas tout à fait.', 'Not quite.');
+      this.$('[data-mo-continuer]').hidden = false;
+    }
+  }
+
+  suivant() {
+    clearTimeout(this.minuteur);
+    const r = this.run;
+    if (!r || !this.el.isConnected) return;
+    r.i++;
+    if (r.i < r.liste.length) { this.renderExo(); return; }
+    this.finRun();
+  }
+
+  quitterRun() {
+    clearTimeout(this.minuteur);
+    const r = this.run;
+    this.run = null;
+    if (r?.mode === 'revision') this.aller('#/regles'); else this.renderMonde(r?.monde || 1);
+  }
+
+  finRun() {
+    const r = this.run;
+    this.run = null;
+    this.d = M.lire();
+    if (r.mode === 'cours') {
+      const res = M.finirCours(this.d, r.monde, r.id, r.fautes);
+      this.d = M.ecrire(res.d);
+      this.renderFinCours(r.monde, r.id, res.etoiles);
+    } else if (r.mode === 'revision') {
+      this.d = M.ecrire(M.noterRevision(this.d, r.resultats.filter((x) => x.cours)));
+      const bons = r.resultats.filter((x) => x.ok).length;
+      this.page(this.tete({ titre: L('Révision faite', 'Review done') }), `${profHtml(`<p>${L(`${bons} sur ${r.resultats.length} : bien joué ! Revoir un peu chaque jour, c’est comme ça qu’on n’oublie pas.`, `${bons} out of ${r.resultats.length}: well done! A little review every day is how you don’t forget.`)}</p>`, 'bravo')}<div class="mo-nav"><button type="button" class="primary" data-mo-ok>${L('Retour au parcours', 'Back to the path')}</button></div>`);
+      this.$('[data-mo-ok]').addEventListener('click', () => this.aller('#/regles'));
+    } else this.renderFinExamen(r);
+  }
+
+  renderFinCours(n, id, etoiles) {
+    const c = M.coursDe(n, id);
+    const cours = M.COURS[n];
+    const idx = cours.findIndex((x) => x.id === id);
+    const suivant = cours[idx + 1];
+    const jours = M.INTERVALLES[etoiles];
+    const quand = jours === 1 ? L('demain', 'tomorrow') : L(`dans ${jours} jours`, `in ${jours} days`);
+    this.page(this.tete({ titre: L('Cours terminé', 'Lesson done'), sous: esc(T(c.titre)) }), `
+      <div class="mo-grandes-etoiles" data-mo-etoiles="${etoiles}" aria-label="${L(`${etoiles} étoiles sur 3`, `${etoiles} stars out of 3`)}">${etoilesTxt(etoiles)}</div>
+      ${profHtml(`<p>${etoiles === 3 ? L('Parfait !', 'Perfect!') : etoiles === 2 ? L('Bien joué !', 'Well done!') : L('C’est fait ! Tu le reverras bientôt pour bien le retenir.', 'Done! You’ll see it again soon to remember it well.')}</p>`, etoiles === 3 ? 'fier' : 'bravo')}
+      <div class="mo-memo"><strong>${L('À retenir', 'Remember')}</strong><ul>${c.memo.map((m) => `<li>${esc(T(m))}</li>`).join('')}</ul></div>
+      <p class="mo-rappel">${L(`Avec ${etoiles} étoile${etoiles > 1 ? 's' : ''}, Miguel te conseille de le revoir <strong>${quand}</strong>. Réussi plusieurs jours de suite, le cours devient <strong>maîtrisé</strong> ♔.`, `With ${etoiles} star${etoiles > 1 ? 's' : ''}, Miguel suggests reviewing it <strong>${quand}</strong>. Passed on several days, the lesson becomes <strong>mastered</strong> ♔.`)}</p>
+      <div class="mo-nav"><button type="button" data-mo-refaire>${etoiles < 3 ? L('Refaire (3 ★)', 'Redo (3 ★)') : L('Refaire', 'Redo')}</button><button type="button" class="primary" data-mo-apres>${suivant ? L('Cours suivant', 'Next lesson') : L('Passer l’examen', 'Take the exam')}</button></div>`);
+    this.$('[data-mo-refaire]').addEventListener('click', () => this.renderCours(n, id, 0));
+    this.$('[data-mo-apres]').addEventListener('click', () => (suivant ? this.renderCours(n, suivant.id, 0) : this.renderMonde(n)));
+  }
+
+  renderFinExamen(r) {
+    const bons = r.resultats.filter((x) => x.ok).length;
+    const total = r.resultats.length;
+    this.d = M.ecrire(M.noterExamenExercices(this.d, r.monde, bons, total));
+    const ok = M.examenReussi(bons, total);
+    const seuil = Math.ceil(total * M.EXAMEN_SEUIL);
+    this.page(this.tete({ titre: L('Examen', 'Exam'), sous: esc(T(M.MONDES[r.monde - 1].titre)) }), `
+      <div class="mo-res"><span><b data-mo-bons>${bons}/${total}</b>${L('réussis', 'correct')}</span><span><b>${seuil}</b>${L('demandés', 'needed')}</span></div>
+      ${ok
+    ? `${profHtml(`<p>${L('Exercices réussis ! Dernière étape : gagne une bataille de pions contre l’ordinateur.', 'Exercises passed! Last step: win a pawn battle against the computer.')}</p>`, 'fier')}<div class="mo-nav"><button type="button" class="primary" data-mo-bataille>${L('Jouer la bataille', 'Play the battle')}</button></div>`
+    : `${profHtml(`<p>${L('Pas encore, mais tu y es presque. Refais les cours où tu as hésité, puis retente quand tu veux.', 'Not yet, but you’re nearly there. Redo the lessons you hesitated on, then try again whenever you like.')}</p>`, 'decu')}<div class="mo-nav"><button type="button" data-mo-monde-retour>${L('Revoir les cours', 'Review the lessons')}</button><button type="button" class="primary" data-mo-retenter>${L('Retenter', 'Try again')}</button></div>`}`);
+    this.$('[data-mo-bataille]')?.addEventListener('click', () => this.renderBataille(r.monde));
+    this.$('[data-mo-monde-retour]')?.addEventListener('click', () => this.renderMonde(r.monde));
+    this.$('[data-mo-retenter]')?.addEventListener('click', () => this.lancer({ mode: 'examen', monde: r.monde, liste: M.examenDe(r.monde, Date.now() % 1000) }));
+  }
+
+  // ---------- Épreuve du monde 1 : la bataille de pions ----------
+  renderBataille(n) {
+    this.page(this.tete({ titre: L('La bataille de pions', 'The pawn battle'), sous: L('Tu as les Blancs', 'You play White'), retour: '✕' }), `
+      ${profHtml(`<p data-mo-bataille-txt>${L('Chacun n’a que ses pions. Le premier qui amène un pion tout au bout gagne ! Pense à prendre en biais.', 'Each side has only its pawns. The first to bring a pawn to the very end wins! Remember to capture diagonally.')}</p>`)}
+      <div class="board-wrap mo-board" data-mo-board></div>
+      <p class="mo-retour" data-mo-fb role="status"></p>
+      <div class="mo-nav" data-mo-fin hidden></div>`, 'mo-exo');
+    this.$('[data-retour]').addEventListener('click', () => this.renderMonde(n));
+    let fen = M.BATAILLE_FEN;
+    let fini = false;
+    const board = new Board(this.$('[data-mo-board]'), {
+      onMove: ({ from, to }) => {
+        if (fini) return;
+        const c = M.partie(fen);
+        let mv; try { mv = c.move({ from, to, promotion: 'q' }); } catch { mv = null; }
+        if (!mv) return;
+        fen = c.fen();
+        board.setPosition(c, { lastMove: mv });
+        if (terminer()) return;
+        this.minuteur = setTimeout(() => {
+          if (!board.el.isConnected) return;
+          const c2 = M.partie(fen);
+          const r = M.coupBataille(fen);
+          const mv2 = r && c2.move({ from: r.from, to: r.to, promotion: 'q' });
+          fen = c2.fen();
+          board.setPosition(c2, { lastMove: mv2, interactive: true });
+          terminer();
+        }, 600);
+      },
+    });
+    const terminer = () => {
+      const issue = M.issueBataille(fen);
+      if (!issue) return false;
+      fini = true;
+      board.setPosition(M.partie(fen));
+      const fb = this.$('[data-mo-fb]');
+      const nav = this.$('[data-mo-fin]');
+      nav.hidden = false;
+      if (issue === 'v') {
+        this.d = M.ecrire(M.finirMonde(M.lire(), n));
+        profExpression(this.el, 'fier');
+        fb.className = 'mo-retour ok';
+        fb.textContent = L('Gagné !', 'You won!');
+        nav.innerHTML = `<button type="button" class="primary" data-mo-suite>${L('Suite', 'Next')}</button>`;
+        this.$('[data-mo-suite]').addEventListener('click', () => this.renderMondeFini(n));
+      } else {
+        profExpression(this.el, 'decu');
+        fb.className = 'mo-retour ko';
+        fb.textContent = issue === 'n' ? L('Plus personne ne peut avancer : match nul. On rejoue ?', 'Nobody can move any more: a draw. Play again?') : L('L’ordinateur est arrivé au bout avant toi. On rejoue ?', 'The computer got to the end first. Play again?');
+        nav.innerHTML = `<button type="button" class="primary" data-mo-rejouer>${L('Rejouer', 'Play again')}</button>`;
+        this.$('[data-mo-rejouer]').addEventListener('click', () => this.renderBataille(n));
+      }
+      return true;
+    };
+    board.setPosition(M.partie(fen), { interactive: true });
+  }
+
+  renderMondeFini(n) {
+    this.d = M.lire();
+    const fin = this.d.fini;
+    const r = M.rangeePion(M.mondesFinis(this.d));
+    this.page(this.tete({ titre: fin ? L('Parcours terminé', 'Path complete') : L(`Monde ${n} terminé !`, `World ${n} complete!`), extra: `<div class="mo-marche">${this.colonne()}</div>` }), `
+      ${profHtml(`<p>${fin ? L('Ton pion devient une Dame ! Tu connais les règles et les bonnes bases. Maintenant, on construit ta routine du jour.', 'Your pawn becomes a Queen! You know the rules and the good basics. Now let’s build your daily routine.') : n === 1 ? L(`Ton pion fait son double pas : le voilà en ${r}e rangée ! Le monde suivant arrive bientôt.`, `Your pawn makes its double step: it’s now on rank ${r}! The next world is coming soon.`) : L(`Ton pion avance en ${r}e rangée !`, `Your pawn advances to rank ${r}!`)}</p>`, 'fier')}
+      <div class="mo-nav"><button type="button" class="primary" data-mo-ok>${fin ? L('Créer ma routine', 'Create my routine') : L('Voir le parcours', 'See the path')}</button></div>`);
+    this.$('[data-mo-ok]').addEventListener('click', () => (fin ? (location.hash = '#/ouvertures') : this.aller('#/regles')));
+  }
+}
+
+// Consigne de l'exercice (phrase de Miguel).
+function consigne(e) {
+  const p = e.piece ? nomPiece(e.piece) : '';
+  switch (e.type) {
+    case 'case': return L(`Touche la case <strong>${e.cible}</strong>.`, `Tap square <strong>${e.cible}</strong>.`);
+    case 'etoiles': return L(`Mange toutes les étoiles avec ${p}, en le moins de coups possible.`, `Collect all the stars with ${p}, in as few moves as possible.`);
+    case 'ouinon': return L(`${Maj(p)} peut-${['la tour', 'la dame'].includes(p) ? 'elle' : 'il'} aller sur la case entourée en un coup ?`, `Can ${p} reach the circled square in one move?`);
+    case 'prendre': return L(`Prends une pièce noire avec ${p}.`, `Capture a black piece with ${p}.`);
+    case 'mieux': return L(`${Maj(p)} peut prendre deux pièces. Prends celle qui vaut le plus.`, `${Maj(p)} can capture two pieces. Take the one worth more.`);
+    case 'coup': return { roque: L('Roque ! Touche ton roi, puis la case à deux pas de lui.', 'Castle! Tap your king, then the square two steps away.'), passant: L('Le pion noir vient de faire un double pas (flèche). Prends-le en passant !', 'The black pawn has just made a double step (arrow). Capture it en passant!'), promotion: L('Amène ton pion au bout et transforme-le.', 'Bring your pawn to the end and promote it.') }[e.special];
+    case 'choix': return esc(T(e.question));
+    default: return '';
+  }
+}
+
+// Repères sur les cases : points (cases possibles), étoiles, case entourée, case fausse.
+function marquer(board, { point = [], etoile = [], cible = [], faux = [] } = {}) {
+  for (const [name, sq] of Object.entries(board.squares)) {
+    sq.classList.toggle('mo-point', point.includes(name));
+    sq.classList.toggle('mo-etoile', etoile.includes(name));
+    sq.classList.toggle('mo-cible', cible.includes(name));
+    sq.classList.toggle('mo-faux', faux.includes(name));
+  }
+}

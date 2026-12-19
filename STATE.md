@@ -12,8 +12,8 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   « @online import Chess.com réel » (réseau GitHub ↔ Chess.com) ; **l'import marche chez l'utilisateur**.
 - **Contenu** : 29 répertoires, **574 fiches** vérifiées par Stockfish (profondeur 18), toutes traduites, « Pourquoi ce
   coup ? » pour les 29 (terminé le 2026-11-28). Fiche sm-siberien (6…Dc7 7.De2) gardée telle quelle : ne plus la signaler.
-- **Cible** : « je connais les règles → ≈ 1500 Elo », Blitz et Rapide. « Tu connais les règles ? » au 1er lancement
-  (non → leçons gratuites de Lichess).
+- **Cible** : « je connais les règles → ≈ 1500 Elo », Blitz et Rapide. 1er lancement, « Je ne connais pas encore les
+  règles » → parcours « Apprendre à jouer » en 5 mondes (#/regles, voir plus bas).
 
 ## Fait récemment (résumé ; détail dans l'historique)
 
@@ -485,3 +485,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 - `/frontend-design` existe dans le catalogue Anthropic (à activer par l'utilisateur) ; `/ui-ux-pro-max` introuvable.
 - Environnement cloud : la mémoire de conversation est plafonnée à 400 000 tokens (réglage Anthropic, constaté le
   2026-12-03) → garder ce fichier court, un chantier par session.
+- **Apprendre à jouer : monde 1 (19 déc., maquette https://claude.ai/artifact/9GDJhvDM7SY7gdrXhxkWQo)** — pour qui répond
+  « Je ne connais pas encore les règles » (sinon jamais montré) ; gratuit, même texte pour tous, **aucun chiffre de niveau**
+  (son choix) : marche du pion (2e rangée, double pas après le monde 1, … Dame après le monde 5). `mondes-core.js` (contenu,
+  exercices tirés au hasard et justes par chess.js, étoiles, révisions conseillées 1/3/7 j, « maîtrisé » ♔ après 2 révisions
+  réussies, examen 20 exercices ≥ 80 % puis bataille de pions contre un adversaire simple), `mondes.js` (#/regles,
+  #/regles/<n>). Monde 1 « Les pièces » : 12 cours. Mondes 2 à 5 : « Bientôt » (à faire, un par chantier). Fin des 5 mondes →
+  « Créer ma routine » → questionnaire sans la question du niveau. « Je connais déjà les règles » → questionnaire. Clé `mondes-v1`.
