@@ -125,7 +125,7 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   il y a… » · ↻ actualiser · roue = formulaire d'import replié ; seules les lignes « chargement » / erreur restent) ; le
   formulaire complet seulement sans partie ; « Ce qu'il faut retenir » (`retenirHtml` : théorie, point faible n°1, bilan,
   chacun avec « + routine ») ; « Voir le détail » replié (théorie, points faibles, vue d'ensemble, « Mon temps ») ; puis
-  filtres + parties. 3 écrans Accueil / Apprendre / S'entraîner : on n'y touche pas pour le moment (choix de l'utilisateur).
+  filtres + parties. 3 écrans Accueil / Apprendre / S'entraîner : faits (confirmé par l'utilisateur le 19 déc.).
 - **Puzzle Rush (17 déc., maquette https://claude.ai/artifact/CLtNz7vUEiqX533XJnRiJ4)** — ✔ 4e tuile de S'entraîner
   (`js/puzzle-rush.js`, `js/puzzle-rush-core.js`) : modes 3 min / 5 min / Survie, record par mode ; problèmes de
   `data/problemes-rush.json` (2 239 problèmes Lichess CC0 de 411 à 2 399, solutions ≤ 5 coups, tirés des banques par
@@ -537,3 +537,6 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   son compte Lichess, cherche une partie depuis l'appli, partie jouée sur Lichess puis analysée dans Mes parties), en option.
   Pas de salle de jeu maison (trop peu de joueurs connectés). Avant de coder : vérifier dans la doc de Lichess que leur outil
   le permet, puis maquette.
+- **Idées gardées (vues chez un concurrent, `docs/concurrents.md`)** : « Ouvertures virales » = rangée de cours sur des
+  ouvertures étonnantes / à la mode (ex. Gambit Alien), pas les vidéos TikTok ; « Ligues » = classement de la semaine.
+  Prochaine étape : retours de l'utilisateur après le test des 5 mondes par un débutant.
