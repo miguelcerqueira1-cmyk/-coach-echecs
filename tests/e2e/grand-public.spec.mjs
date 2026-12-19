@@ -820,11 +820,13 @@ test('Apprendre à jouer : monde 2 (le roi) — mat en un coup, puis l’épreuv
     }
     const trait = document.querySelector('#page-regles [data-mo-consigne]').textContent.includes('Noirs') ? 'b' : 'w';
     const fen = `${rangs.join('/')} ${trait} - - 0 1`;
-    return new Chess(fen).moves({ verbose: true }).find((m) => m.san.endsWith('#'));
+    const ok = new Chess(fen).moves({ verbose: true }).filter((m) => m.san.endsWith('#'));
+    return ok.find((m) => !m.promotion) || ok[0];
   });
   const b = r.locator('[data-mo-board]');
   await b.locator(`[data-sq="${coup.from}"]`).click();
   await b.locator(`[data-sq="${coup.to}"]`).click();
+  if (coup.promotion) await page.locator('[data-p="q"]').click();
   await expect(r.locator('[data-mo-fb]')).toHaveText('Bravo !');
   await expect(r.locator('h1 + p')).toContainText('Exercice 2 sur 6');
   // Épreuve : roi et dame contre le roi seul de l'ordinateur.
@@ -879,11 +881,13 @@ test('Apprendre à jouer : monde 3 (ne rien donner) — prendre la pièce gratui
       rangs.push(ligne + (vide || ''));
     }
     const fen = `${rangs.join('/')} w - - 0 1`;
-    return new Chess(fen).moves({ verbose: true }).find((m) => M.coupConvient('gratuite', fen, m));
+    const ok = new Chess(fen).moves({ verbose: true }).filter((m) => M.coupConvient('gratuite', fen, m));
+    return ok.find((m) => !m.promotion) || ok[0]; // une promotion ouvrirait le choix de la pièce
   });
   const b = r.locator('[data-mo-board]');
   await b.locator(`[data-sq="${coup.from}"]`).click();
   await b.locator(`[data-sq="${coup.to}"]`).click();
+  if (coup.promotion) await page.locator('[data-p="q"]').click();
   await expect(r.locator('[data-mo-fb]')).toHaveText('Bravo !');
   // Épreuve : 12 coups sans rien donner, le matériel est compté.
   await page.evaluate((f) => {
@@ -932,10 +936,12 @@ test('Apprendre à jouer : mondes 4 et 5 — sortir une pièce, la fourchette, p
     const coup = await page.evaluate(async ([f, sp]) => {
       const { Chess } = await import('./vendor/chess.js');
       const M = await import('./js/mondes-core.js');
-      return new Chess(f).moves({ verbose: true }).find((m) => M.coupConvient(sp, f, m));
+      const ok = new Chess(f).moves({ verbose: true }).filter((m) => M.coupConvient(sp, f, m));
+      return ok.find((m) => !m.promotion) || ok[0];
     }, [fen, special]);
     await b.locator(`[data-sq="${coup.from}"]`).click();
     await b.locator(`[data-sq="${coup.to}"]`).click();
+  if (coup.promotion) await page.locator('[data-p="q"]').click();
     await expect(r.locator('[data-mo-fb]')).toHaveText('Bravo !');
   };
   // Monde 4 : sortir un cavalier ou un fou.

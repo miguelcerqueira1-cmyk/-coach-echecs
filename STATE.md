@@ -515,4 +515,9 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   (fourchette, clouage, mat du couloir, mat de l'escalier, tout ensemble) ; épreuve : mat de l'escalier (deux tours) en
   40 coups. Après le monde 5 : « Ton pion devient une Dame » → questionnaire. Attente : retours de l'utilisateur, qui
   refait tous les mondes d'affilée.
+- **Réorganisation des mondes (19 déc., demande de l'utilisateur)** — roque et prise en passant passent du monde 1 au monde 2
+  (après « Les cases interdites » ; les étoiles déjà gagnées suivent, migration dans `lire()`), nouveau cours « Comment finit
+  une partie » (monde 2), monde 4 : Miguel présente les 3 principes de l'ouverture (centre, développement, roi à l'abri) et
+  pourquoi le centre (cavalier : 8 cases au centre, 2 dans le coin), nouveau cours « Le mat du berger » (le faire / l'empêcher).
+  Mondes : 10 · 11 · 6 · 5 · 5 cours.
 
