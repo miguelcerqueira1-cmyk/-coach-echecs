@@ -533,3 +533,7 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   `renderMondeFini` (#/regles/valide/<n> pour le revoir) : coche, étoiles (moyenne des cours), pion qui monte, Miguel +
   récap du monde suivant (`RECAPS`), le monde suivant arrive par la droite. Routine : « tic » au bloc coché, 3 notes à la
   journée complète. Fenêtres qui montent du bas. Tout coupé par « Sons » / moins d'animations.
+- **Idée notée (19 déc.) : jouer en ligne contre des inconnus** — choix de l'utilisateur : passer par Lichess (le joueur connecte
+  son compte Lichess, cherche une partie depuis l'appli, partie jouée sur Lichess puis analysée dans Mes parties), en option.
+  Pas de salle de jeu maison (trop peu de joueurs connectés). Avant de coder : vérifier dans la doc de Lichess que leur outil
+  le permet, puis maquette.
