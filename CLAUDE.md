@@ -124,7 +124,7 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/erreurs.js / erreurs-core.js  « Corrige tes erreurs » (Problèmes) : moments de mes parties analysées → exercices, quota `erreurs`
   js/revanche.js / revanche-core.js  « Ta revanche » (Problèmes, méthode Woodpecker) : ratés rejoués en tours chronométrés, bulle 1re fois
   js/mondes.js / mondes-core.js  « Apprendre à jouer » (#/regles) : 5 mondes pour qui ne connaît pas les règles (marche du pion,
-                              cours + exercices chess.js, étoiles, révisions conseillées, examen + épreuve : pions, mat avec la dame) ;
+                              cours + exercices chess.js, étoiles, révisions conseillées, examen + épreuve par monde : pions, mat dame, 12 coups sans rien donner, bon début, mat de l'escalier) ;
                               js/mondes-mats.js GÉNÉRÉ (scripts/mondes-mats.mjs : mats en 1, banque Lichess CC0)
   js/seul.js                  « Entraîne-toi seul/e » (#/seul, Accueil) : les deux camps, nom ouverture + variante, 3 coups Stockfish
   js/decouvrir.js / decouvrir-core.js  Explorateur « Je découvre » (#/decouvrir) : coups expliqués (Pourquoi) + noms ECO

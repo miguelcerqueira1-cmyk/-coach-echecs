@@ -903,6 +903,77 @@ test('Apprendre à jouer : monde 3 (ne rien donner) — prendre la pièce gratui
   await expect(b.locator('.sq.last')).toHaveCount(2);
 });
 
+test('Apprendre à jouer : mondes 4 et 5 — sortir une pièce, la fourchette, puis les épreuves', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/maison');
+  const fait = { etoiles: 3, fait: '2026-12-01', prochaine: '2099-01-01', reussites: 0 };
+  await page.evaluate(() => localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify({ actif: true, introVue: true, rangeeVue: 6, cours: {}, examens: { 1: true, 2: true, 3: true } })));
+  await page.goto('./#/regles');
+  const r = page.locator('#page-regles');
+  const b = r.locator('[data-mo-board]');
+  const lire = (trait) => page.evaluate(async (t) => {
+    const rangs = [];
+    for (let rg = 8; rg >= 1; rg--) {
+      let ligne = ''; let vide = 0;
+      for (const f of 'abcdefgh') {
+        const pc = document.querySelector(`#page-regles [data-mo-board] [data-sq="${f}${rg}"] .piece`);
+        const m = pc && /([wb])([KQRBNP])\.svg/.exec(pc.style.backgroundImage);
+        if (!m) { vide++; continue; }
+        if (vide) { ligne += vide; vide = 0; }
+        ligne += m[1] === 'w' ? m[2] : m[2].toLowerCase();
+      }
+      rangs.push(ligne + (vide || ''));
+    }
+    return `${rangs.join('/')} ${t} - - 0 1`;
+  }, trait);
+  const jouer = async (special) => {
+    const fen = await lire('w');
+    const coup = await page.evaluate(async ([f, sp]) => {
+      const { Chess } = await import('./vendor/chess.js');
+      const M = await import('./js/mondes-core.js');
+      return new Chess(f).moves({ verbose: true }).find((m) => M.coupConvient(sp, f, m));
+    }, [fen, special]);
+    await b.locator(`[data-sq="${coup.from}"]`).click();
+    await b.locator(`[data-sq="${coup.to}"]`).click();
+    await expect(r.locator('[data-mo-fb]')).toHaveText('Bravo !');
+  };
+  // Monde 4 : sortir un cavalier ou un fou.
+  await r.locator('[data-mo-monde="4"]').click();
+  await expect(r.locator('[data-mo-cours]')).toHaveCount(4);
+  await page.evaluate((f) => { const d = JSON.parse(localStorage.getItem('coach-echecs:mondes-v1')); d.cours['4:centre'] = f; localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify(d)); }, fait);
+  await page.goto('./#/regles'); await page.goto('./#/regles/4');
+  await r.locator('[data-mo-cours="developper"]').click();
+  for (let i = 0; i < 2; i++) await r.locator('[data-mo-suivant]').click();
+  await jouer('developpe');
+  // Monde 5 : la fourchette.
+  await page.evaluate((f) => {
+    const d = JSON.parse(localStorage.getItem('coach-echecs:mondes-v1'));
+    for (const id of ['centre', 'developper', 'roquer', 'conseils']) d.cours[`4:${id}`] = f;
+    d.examens[4] = true;
+    localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify(d));
+  }, fait);
+  await page.goto('./#/regles');
+  await r.locator('[data-mo-monde="5"]').click();
+  await expect(r.locator('[data-mo-cours]')).toHaveCount(5);
+  await r.locator('[data-mo-cours="fourchette"]').click();
+  for (let i = 0; i < 2; i++) await r.locator('[data-mo-suivant]').click();
+  await jouer('fourchette');
+  // Épreuves : le début de partie (avec sa liste) et le mat de l'escalier.
+  await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('coach-echecs:mondes-v1')); delete d.examens[4]; d.examensExos = { 4: true, 5: true }; localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify(d)); });
+  await page.goto('./#/regles'); await page.goto('./#/regles/4');
+  await r.locator('[data-mo-examen]').click();
+  await expect(r.locator('h1')).toHaveText('Un bon début');
+  await expect(r.locator('[data-mo-compteur]')).toContainText('Cavaliers 0/2');
+  await b.locator('[data-sq="g1"]').click();
+  await b.locator('[data-sq="f3"]').click();
+  await expect(r.locator('[data-mo-compteur]')).toContainText('Cavaliers 1/2');
+  await page.evaluate((f) => { const d = JSON.parse(localStorage.getItem('coach-echecs:mondes-v1')); d.examens[4] = true; for (const id of ['fourchette', 'clouage', 'couloir', 'escalier', 'melange']) d.cours[`5:${id}`] = f; localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify(d)); }, fait);
+  await page.goto('./#/regles'); await page.goto('./#/regles/5');
+  await r.locator('[data-mo-examen]').click();
+  await expect(r.locator('h1')).toHaveText('Le mat de l’escalier');
+  await expect(b.locator('.piece')).toHaveCount(4);
+});
+
 test('routine juste : hors ligne + « je perds au temps » → Rush dans l’appli ; 4 h → blocs réalistes et temps libre affiché', async ({ page }) => {
   await setup(page, { existant: true });
   await page.goto('./#/maison');

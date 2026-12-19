@@ -490,7 +490,7 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   (son choix) : marche du pion (2e rangée, double pas après le monde 1, … Dame après le monde 5). `mondes-core.js` (contenu,
   exercices tirés au hasard et justes par chess.js, étoiles, révisions conseillées 1/3/7 j, « maîtrisé » ♔ après 2 révisions
   réussies, examen 20 exercices ≥ 80 % puis bataille de pions contre un adversaire simple), `mondes.js` (#/regles,
-  #/regles/<n>). Monde 1 « Les pièces » : 12 cours. Mondes 3 à 5 : « Bientôt » (à faire, un par chantier). Fin des 5 mondes →
+  #/regles/<n>). Monde 1 « Les pièces » : 12 cours. Mondes 2 à 5 : faits (voir plus bas). Fin des 5 mondes →
   « Créer ma routine » → questionnaire sans la question du niveau. « Je connais déjà les règles » → questionnaire. Clé `mondes-v1`.
   Retours du 19 déc. : 5 à 7 exercices par cours (au lieu de 12), nouveau jeu « touche toutes les cases où elle peut aller »
   (+ « Vérifier »), la page ne remonte plus à chaque exercice, écran vide corrigé (pion posé sur la 1re / 8e rangée faisait
@@ -500,11 +500,19 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   CC0, ≤ 1200, `js/mondes-mats.js` GÉNÉRÉ par `scripts/mondes-mats.mjs`, échiquier tourné quand on a les Noirs), le pat,
   les parties nulles (matériel insuffisant : chess.js), mater avec la dame. Épreuve : mat roi + dame contre le roi seul de
   l'ordinateur (il prend la dame non protégée, sinon garde le plus de cases), 40 coups au plus, pat = nulle → « Rejouer ».
-  Épreuves de fin de monde réunies dans `EPREUVES` (mondes.js). Suite : monde 3 (« Ne rien donner »), sur demande.
+  Épreuves de fin de monde réunies dans `EPREUVES` (mondes.js). 
 - **Arrivée animée des mondes (19 déc., maquette https://claude.ai/artifact/YBVwNT8MA9wk9gSANQ587Q, idées 1 + 2)** — une seule
   fois (`mondes-v1.introVue`) : l'échiquier se pose case par case, le pion tombe sur e2, Miguel présente le voyage, « C'est
   parti ». Parcours : colonne de l'échiquier (rangées 1 à 8) à gauche des mondes (monde 1 en bas), le pion monte jusqu'à sa
   rangée, la Dame brille en haut, le monde en cours pulse avec « Commencer / Continuer ». Fin de monde : on revoit la colonne et
   le pion avance (double pas après le monde 1) ; `mondes-v1.rangeeVue` évite de rejouer la montée. Ensuite : mondes 3, 4, 5
   d'affilée (l'utilisateur testera tout à la fin).
+- **Mondes 3, 4, 5 (19 déc.)** — tout est tiré au hasard et vérifié par chess.js (aucune évaluation). Monde 3 « Ne rien
+  donner » : 6 cours (qui est attaqué, défendue ou en prise, mettre à l'abri, pièces gratuites, échanges, vérifier avant de
+  jouer) ; épreuve : 12 coups sans perdre de matériel (l'ordinateur ne prend que les pièces non défendues). Monde 4 « Bien
+  commencer » : 4 cours (centre, sortir ses pièces, roquer tôt, les 3 conseils ; positions de début jouées par chess.js) ;
+  épreuve : 2 cavaliers + 2 fous sortis et roque en 12 coups, rien donné. Monde 5 « Les coups qui gagnent » : 5 cours
+  (fourchette, clouage, mat du couloir, mat de l'escalier, tout ensemble) ; épreuve : mat de l'escalier (deux tours) en
+  40 coups. Après le monde 5 : « Ton pion devient une Dame » → questionnaire. Attente : retours de l'utilisateur, qui
+  refait tous les mondes d'affilée.
 

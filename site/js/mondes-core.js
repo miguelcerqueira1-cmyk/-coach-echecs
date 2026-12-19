@@ -397,6 +397,9 @@ export function coupConvient(special, fen, mv) {
   if (special === 'parade') return mv.piece !== 'k' && !mv.captured;
   if (special === 'abri') return !apres.isCheckmate() && pendues(apres.fen(), 'w').length === 0;
   if (special === 'gratuite') return !!mv.captured && pendues(fen, 'b').includes(mv.to);
+  if (special === 'developpe') return ['n', 'b'].includes(mv.piece) && ['b1', 'c1', 'f1', 'g1'].includes(mv.from) && !pendues(apres.fen(), 'w').includes(mv.to);
+  if (special === 'fourchette') return !pendues(apres.fen(), 'w').includes(mv.to) && cibles(apres, mv.to).length >= 2;
+  if (special === 'cloue') return !pendues(apres.fen(), 'w').includes(mv.to) && clouees(apres, mv.to).length > 0;
   return false;
 }
 const bonsCoups = (special, fen) => new Chess(fen).moves({ verbose: true }).filter((m) => coupConvient(special, fen, m));
@@ -766,6 +769,264 @@ export function coupRien(fen, rng = Math.random) {
   const lot = surs.length ? surs : coups;
   return lot[Math.floor(rng() * lot.length)];
 }
+
+
+// ---------- Monde 4 : bien commencer (centre, sortir ses pièces, roquer) ----------
+// Débuts de partie joués coup par coup par chess.js (aucune évaluation : seulement les règles et les conseils de base).
+const DEBUTS = ['e4 e5', 'd4 d5', 'e4 c5', 'd4 Nf6', 'e4 e6', 'e4 c6', 'c4 e5', 'Nf3 d5', 'e4 e5 Nf3 Nc6', 'd4 d5 Nf3 Nf6',
+  'e4 e5 Nf3 Nf6', 'd4 d5 c4 e6', 'e4 d5 exd5 Qxd5', 'e4 e6 d4 d5', 'e4 c6 d4 d5', 'e4 e5 Nf3 Nc6 Bc4 Bc5', 'e4 e5 Nf3 Nc6 Bb5 Nf6',
+  'e4 e5 Nf3 Nf6 Bc4 Nc6', 'd4 d5 Nf3 Nf6 e3 e6 Bd3 c5', 'd4 Nf6 Nf3 g6 g3 Bg7 Bg2 O-O', 'e4 c5 Nf3 Nc6 Bb5 g6', 'e4 e6 d4 d5 Nc3 Nf6',
+  'd4 d5 c4 e6 Nc3 Nf6 Bg5 Be7', 'e4 e5 Nf3 Nc6 Bc4 Nf6', 'd4 d5 Bf4 Nf6 e3 e6 Nf3 c5', 'e4 c6 d4 d5 Nc3 dxe4'];
+const fenDebut = (san) => { const c = new Chess(); for (const m of san.split(' ')) c.move(m); return c.fen(); };
+const FENS_DEBUT = DEBUTS.map(fenDebut);
+const DEPART = new Chess().fen();
+const nomCoup = (m) => ['fr', 'en'].map((lg) => { const t = `${nomPiece(m.piece, lg)} ${lg === 'fr' ? 'en' : 'to'} ${m.to}`; return t.charAt(0).toUpperCase() + t.slice(1); });
+function troisCoups(rng, fen, bons, mauvais, question, raison) {
+  if (!bons.length || mauvais.length < 2) return null;
+  const choix = rng.shuffle([rng.pick(bons), ...rng.shuffle(mauvais).slice(0, 2)]);
+  const noms = choix.map(nomCoup);
+  if (new Set(noms.map((n) => n[0])).size < 3) return null;
+  return { type: 'choix', fen, question, options: noms, bonne: choix.findIndex((m) => bons.includes(m)), fleches: choix.map((m) => ({ from: m.from, to: m.to })), raison };
+}
+const AU_CENTRE = ['d4', 'e4'];
+function exCentre(rng) {
+  for (let i = 0; i < 50; i++) {
+    const fen = rng() < 0.4 ? DEPART : rng.pick(FENS_DEBUT.slice(0, 8));
+    const c = new Chess(fen);
+    const coups = c.moves({ verbose: true });
+    const apres = (m) => { const x = new Chess(fen); x.move(m); return x.fen(); };
+    const bons = coups.filter((m) => m.piece === 'p' && AU_CENTRE.includes(m.to) && !pendues(apres(m), 'w').includes(m.to));
+    const mauvais = coups.filter((m) => (m.piece === 'p' && 'abgh'.includes(m.to[0])) || (m.piece === 'n' && 'ah'.includes(m.to[0])));
+    const ex = troisCoups(rng, fen, bons, mauvais, ['Lequel de ces coups prend le centre ?', 'Which of these moves takes the centre?'], ['Un pion en d4 ou en e4 occupe le centre et ouvre la route à tes fous et à ta dame.', 'A pawn on d4 or e4 holds the centre and opens the way for your bishops and queen.']);
+    if (ex) return ex;
+  }
+  return null;
+}
+function exDevelopper(rng) {
+  for (let i = 0; i < 50; i++) {
+    const fen = rng.pick([DEPART, ...FENS_DEBUT]);
+    const bons = new Chess(fen).moves({ verbose: true }).filter((m) => coupConvient('developpe', fen, m));
+    if (bons.length) return { type: 'coup', special: 'developpe', fen };
+  }
+  return null;
+}
+function exConseils(rng) {
+  for (let i = 0; i < 80; i++) {
+    const fen = rng.pick(FENS_DEBUT);
+    const coups = new Chess(fen).moves({ verbose: true });
+    const bons = coups.filter((m) => coupConvient('developpe', fen, m));
+    const mauvais = coups.filter((m) => (m.piece === 'q' && !m.captured) || (m.piece === 'p' && 'ah'.includes(m.to[0])) || (m.piece === 'r' && !m.captured));
+    const ex = troisCoups(rng, fen, bons, mauvais, ['Lequel de ces coups suit les conseils du début de partie ?', 'Which of these moves follows the opening advice?'], ['Sortir un cavalier ou un fou prépare le roque. La dame et les tours sortent plus tard, et les pions du bord n’aident pas le centre.', 'Bringing out a knight or bishop prepares castling. The queen and rooks come out later, and edge pawns don’t help the centre.']);
+    if (ex) return ex;
+  }
+  return null;
+}
+const peutRoquer = (c) => c.moves({ verbose: true }).some((m) => /[kq]/.test(m.flags));
+function exRoqueDebut(rng) {
+  for (let i = 0; i < 80; i++) {
+    const fen = rng.pick(FENS_DEBUT);
+    if (peutRoquer(new Chess(fen))) return { type: 'coup', special: 'roque', fen };
+  }
+  return null;
+}
+function exPeutRoquer(rng) {
+  const veut = rng() < 0.5;
+  for (let i = 0; i < 80; i++) {
+    const fen = rng.pick(FENS_DEBUT);
+    const c = new Chess(fen);
+    if (peutRoquer(c) !== veut) continue;
+    const raison = veut ? ['Le roi et la tour n’ont pas bougé, et plus rien n’est entre eux.', 'The king and rook haven’t moved, and nothing is left between them.'] : ['Il reste des pièces entre ton roi et tes tours : sors d’abord ton cavalier et ton fou.', 'There are still pieces between your king and rooks: bring out your knight and bishop first.'];
+    return { type: 'choix', fen, question: ['Peux-tu roquer maintenant ?', 'Can you castle now?'], options: [['Oui', 'Yes'], ['Non, pas encore', 'No, not yet']], bonne: veut ? 0 : 1, raison };
+  }
+  return null;
+}
+
+COURS[4] = [
+  {
+    id: 'centre', titre: ['Le centre', 'The centre'], sous: ['Les 4 cases du milieu', 'The 4 middle squares'],
+    explication: [
+      { texte: ['Les 4 cases du milieu (d4, e4, d5, e5) forment le centre. Des pions au centre donnent de la place à tes pièces.', 'The 4 middle squares (d4, e4, d5, e5) make up the centre. Pawns in the centre give your pieces room.'], fen: DEPART, fleches: [{ from: 'e2', to: 'e4' }, { from: 'd2', to: 'd4' }] },
+      { texte: ['Les pions du bord (a, b, g, h) n’aident presque pas au début : commence par les pions du centre.', 'Edge pawns (a, b, g, h) hardly help at the start: begin with the centre pawns.'], fen: DEPART },
+    ],
+    memo: [['Le centre : d4, e4, d5, e5.', 'The centre: d4, e4, d5, e5.'], ['Commence par un pion du centre.', 'Start with a centre pawn.'], ['Les pions du bord peuvent attendre.', 'Edge pawns can wait.']],
+    exercices: (rng) => [{ type: 'marquer', fen: fenDe({}), cases: ['d4', 'e4', 'd5', 'e5'], question: ['Touche les 4 cases du centre, puis « Vérifier ».', 'Tap the 4 centre squares, then “Check”.'] }, ...R(5, () => exCentre(rng))],
+  },
+  {
+    id: 'developper', titre: ['Sortir ses pièces', 'Developing your pieces'], sous: ['Cavaliers et fous d’abord', 'Knights and bishops first'],
+    explication: [
+      { texte: ['Au début, sors tes cavaliers et tes fous de leur case de départ : on dit qu’on les « développe ». Ils seront prêts à attaquer et à défendre.', 'At the start, bring your knights and bishops off their starting squares: that’s called “developing” them. They’ll be ready to attack and defend.'], fen: fenDebut('e4 e5'), fleches: [{ from: 'g1', to: 'f3' }, { from: 'f1', to: 'c4' }] },
+      { texte: ['Garde ta dame à la maison au début : sortie trop tôt, elle se fait chasser par les pièces adverses et tu perds du temps.', 'Keep your queen at home early on: brought out too soon, it gets chased by enemy pieces and you lose time.'], fen: fenDebut('e4 e5') },
+    ],
+    memo: [['Sors un cavalier ou un fou à chaque coup.', 'Bring out a knight or bishop each move.'], ['Pose-le sur une case sûre.', 'Put it on a safe square.'], ['La dame attend un peu.', 'The queen waits a little.']],
+    exercices: (rng) => [...R(4, () => exDevelopper(rng)), ...R(2, () => exConseils(rng))],
+  },
+  {
+    id: 'roquer', titre: ['Roquer tôt', 'Castle early'], sous: ['Ton roi à l’abri', 'Your king in safety'],
+    explication: [
+      { texte: ['Quand ton cavalier et ton fou sont sortis, roque : ton roi se met à l’abri derrière ses pions et ta tour entre en jeu.', 'Once your knight and bishop are out, castle: your king gets safe behind its pawns and your rook joins the game.'], fen: fenDebut('e4 e5 Nf3 Nc6 Bc4 Bc5'), fleches: [{ from: 'e1', to: 'g1' }] },
+    ],
+    memo: [['Sors les pièces entre le roi et la tour…', 'Bring out the pieces between king and rook…'], ['… puis roque, souvent du côté du roi.', '… then castle, often on the king’s side.'], ['Un roi au milieu est plus facile à attaquer.', 'A king in the middle is easier to attack.']],
+    exercices: (rng) => [...R(3, () => exRoqueDebut(rng)), ...R(3, () => exPeutRoquer(rng))],
+  },
+  {
+    id: 'conseils', titre: ['Les 3 conseils', 'The 3 tips'], sous: ['Centre, pièces, roque', 'Centre, pieces, castling'],
+    explication: [
+      { texte: ['Pour bien commencer une partie : 1. un pion au centre, 2. sors tes cavaliers et tes fous, 3. roque. Et ne donne aucune pièce (monde 3) !', 'To start a game well: 1. a pawn in the centre, 2. bring out your knights and bishops, 3. castle. And give nothing away (world 3)!'], fen: fenDebut('e4 e5 Nf3 Nc6 Bc4 Bc5') },
+    ],
+    memo: [['1. Un pion au centre.', '1. A pawn in the centre.'], ['2. Cavaliers et fous dehors.', '2. Knights and bishops out.'], ['3. Roque.', '3. Castle.']],
+    exercices: (rng) => [...R(4, () => exConseils(rng)), exCentre(rng), exPeutRoquer(rng)],
+  },
+];
+
+// ---------- Épreuve du monde 4 : un bon début de partie (2 cavaliers, 2 fous sortis, roque, rien donné) ----------
+export const DEBUT_COUPS = 12;
+export function etatDebut(fen) {
+  const c = partie(fen);
+  const blanches = piecesDe(c, 'w');
+  const cavaliers = Math.min(2, blanches.filter((p) => p.type === 'n' && !['b1', 'g1'].includes(p.square)).length);
+  const fous = Math.min(2, blanches.filter((p) => p.type === 'b' && !['c1', 'f1'].includes(p.square)).length);
+  const est = (sq, t) => c.get(sq)?.type === t && c.get(sq)?.color === 'w';
+  return { cavaliers, fous, roque: (est('g1', 'k') && est('f1', 'r')) || (est('c1', 'k') && est('d1', 'r')) };
+}
+export function issueDebut(fen, coupsBlancs) {
+  const c = new Chess(fen);
+  if (c.isCheckmate()) return c.turn() === 'b' ? 'v' : 'd';
+  if (c.isDraw()) return 'n';
+  if (bilanRien(fen) <= -3) return 'd';
+  if (c.turn() !== 'w') return null;
+  const e = etatDebut(fen);
+  if (e.cavaliers === 2 && e.fous === 2 && e.roque && bilanRien(fen) >= 0) return 'v';
+  return coupsBlancs >= DEBUT_COUPS ? 'd' : null;
+}
+
+// ---------- Monde 5 : les coups qui gagnent (fourchette, clouage, mats simples) ----------
+// Cibles d'une pièce blanche : le roi noir, ou une pièce noire qui vaut au moins 3.
+function cibles(c, sq) {
+  return piecesDe(c, 'b').concat(c.board().flat().filter((p) => p && p.type === 'k' && p.color === 'b'))
+    .filter((p) => (p.type === 'k' || valeur(p.type) >= 3) && c.attackers(p.square, 'w').includes(sq)).map((p) => p.square);
+}
+// Pièces noires clouées par la pièce blanche en « sq » : sans coup permis, alors qu'elles en auraient sans cette pièce.
+function clouees(c, sq) {
+  const fen = c.fen().replace(/ w /, ' b ');
+  const noir = partie(fen);
+  const sans = partie(fen); sans.remove(sq);
+  return piecesDe(noir, 'b').filter((p) => valeur(p.type) >= 3 && !noir.moves({ square: p.square }).length && sans.moves({ square: p.square }).length).map((p) => p.square);
+}
+function exFourchette(rng) {
+  for (let i = 0; i < 3000; i++) {
+    const p = avecRois(rng, ['N', rng.pick(['r', 'q', 'b']), rng.pick(['r', 'q', 'n']), ...(rng() < 0.5 ? ['p'] : [])]);
+    if (!p || p.c.inCheck()) continue;
+    const bons = bonsCoups('fourchette', p.fen);
+    if (bons.length >= 1 && bons.length <= 2 && bons.every((m) => m.piece === 'n')) return { type: 'coup', special: 'fourchette', fen: p.fen };
+  }
+  return null;
+}
+function exEstCloue(rng) {
+  const veut = rng() < 0.5;
+  for (let i = 0; i < 2000; i++) {
+    const p = avecRois(rng, [rng.pick(['N', 'B', 'R']), rng.pick(['r', 'b', 'q']), ...(rng() < 0.5 ? ['p'] : [])]);
+    if (!p || p.c.inCheck()) continue;
+    const sq = piecesDe(p.c, 'w')[0]?.square;
+    if (!sq) continue;
+    const bloque = p.c.moves({ square: sq }).length === 0;
+    const sans = partie(p.fen); for (const x of piecesDe(sans, 'b')) sans.remove(x.square);
+    const cloue = bloque && sans.moves({ square: sq }).length > 0;
+    if (cloue !== veut || (!veut && bloque)) continue;
+    return { type: 'choix', fen: p.fen, cible: sq, question: ['Ta pièce entourée peut-elle bouger ?', 'Can your circled piece move?'], options: [['Oui', 'Yes'], ['Non : elle est clouée', 'No: it’s pinned']], bonne: veut ? 1 : 0, raison: veut ? ['Si elle bougeait, ton roi serait en échec : elle ne peut pas bouger.', 'If it moved, your king would be in check: it can’t move.'] : ['Rien ne la cloue à ton roi : elle peut bouger.', 'Nothing pins it to your king: it can move.'] };
+  }
+  return null;
+}
+function exClouer(rng) {
+  for (let i = 0; i < 3000; i++) {
+    const p = avecRois(rng, [rng.pick(['B', 'R', 'Q']), rng.pick(['n', 'b', 'r']), ...(rng() < 0.5 ? ['p'] : [])]);
+    if (!p || p.c.inCheck()) continue;
+    const bons = bonsCoups('cloue', p.fen);
+    if (bons.length >= 1 && bons.length <= 3) return { type: 'coup', special: 'cloue', fen: p.fen };
+  }
+  return null;
+}
+// Mat du couloir : le roi noir enfermé derrière ses propres pions.
+function exCouloir(rng) {
+  for (let i = 0; i < 2000; i++) {
+    const f = 1 + Math.floor(rng() * 6);
+    const kn = `${FILES[f]}8`;
+    const pieces = { [kn]: 'k', [`${FILES[f - 1]}7`]: 'p', [`${FILES[f]}7`]: 'p', [`${FILES[f + 1]}7`]: 'p' };
+    const p = avecRois(rng, [rng.pick(['R', 'Q']), ...(rng() < 0.4 ? ['R'] : []), ...(rng() < 0.4 ? [rng.pick(['b', 'n'])] : [])], { rk: kn });
+    if (!p) continue;
+    const tout = { ...p.pieces };
+    for (const [sq, t] of Object.entries(pieces)) { if (tout[sq] && sq !== kn) { tout.x = 1; break; } tout[sq] = t; }
+    if (tout.x) continue;
+    const fen = fenDe(tout);
+    const c = vraie(fen);
+    if (!c || c.inCheck() || vraie(fen.replace(' w ', ' b '))?.inCheck()) continue;
+    const mats = bonsCoups('mat', fen);
+    if (mats.length >= 1 && mats.length <= 2 && mats.every((m) => m.to[1] === '8')) return { type: 'coup', special: 'mat', fen };
+  }
+  return null;
+}
+// Mat en un coup avec deux tours (« l'escalier »).
+function exEscalier(rng) {
+  for (let i = 0; i < 3000; i++) {
+    const bord = TOUTES.filter((x) => 'ah'.includes(x[0]) || '18'.includes(x[1]));
+    const p = avecRois(rng, ['R', 'R'], { rk: rng.pick(bord) });
+    if (!p || p.c.inCheck()) continue;
+    const mats = bonsCoups('mat', p.fen);
+    if (mats.length >= 1 && mats.length <= 2 && mats.every((m) => m.piece === 'r')) return { type: 'coup', special: 'mat', fen: p.fen };
+  }
+  return null;
+}
+
+COURS[5] = [
+  {
+    id: 'fourchette', titre: ['La fourchette', 'The fork'], sous: ['Attaquer deux pièces d’un coup', 'Attacking two pieces at once'],
+    explication: [
+      { texte: ['Une fourchette, c’est une pièce qui attaque deux pièces adverses en même temps. L’adversaire ne peut en sauver qu’une ! Ici, le cavalier va en c7.', 'A fork is one piece attacking two enemy pieces at once. Your opponent can only save one! Here the knight goes to c7.'], fen: 'r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1', fleches: [{ from: 'b5', to: 'c7' }] },
+      { texte: ['Le cavalier attaque le roi (échec) et la tour. Le roi doit bouger… et le cavalier prend la tour.', 'The knight attacks the king (check) and the rook. The king has to move… and the knight takes the rook.'], fen: 'r3k3/2N5/8/8/8/8/8/4K3 b - - 0 1' },
+    ],
+    memo: [['Fourchette = une pièce attaque deux cibles.', 'Fork = one piece attacks two targets.'], ['Le cavalier est le roi des fourchettes.', 'The knight is the king of forks.'], ['Le meilleur : un échec + une pièce.', 'Best of all: a check + a piece.']],
+    exercices: (rng) => R(6, () => exFourchette(rng)),
+  },
+  {
+    id: 'clouage', titre: ['Le clouage', 'The pin'], sous: ['Une pièce qui ne peut plus bouger', 'A piece that can’t move'],
+    explication: [
+      { texte: ['Le fou b5 vise le cavalier c6, et derrière lui le roi. Si le cavalier bougeait, le roi serait en échec : il est « cloué », il ne peut pas bouger.', 'The bishop on b5 targets the knight on c6, with the king behind it. If the knight moved, the king would be in check: it is “pinned” and can’t move.'], fen: 'r3k3/8/2n5/1B6/8/8/8/4K3 b - - 0 1', fleches: [{ from: 'b5', to: 'e8' }] },
+      { texte: ['Une pièce clouée ne défend plus rien et peut être attaquée encore. Cloue avec un fou, une tour ou une dame.', 'A pinned piece defends nothing and can be attacked again. Pin with a bishop, a rook or a queen.'], fen: 'r3k3/8/2n5/1B6/8/8/8/4K3 b - - 0 1' },
+    ],
+    memo: [['Clouage = une pièce bloquée devant son roi.', 'Pin = a piece stuck in front of its king.'], ['Elle ne peut pas bouger (sinon échec).', 'It can’t move (or it’s check).'], ['Fou, tour et dame peuvent clouer.', 'Bishops, rooks and queens can pin.']],
+    exercices: (rng) => [...R(3, () => exEstCloue(rng)), ...R(3, () => exClouer(rng))],
+  },
+  {
+    id: 'couloir', titre: ['Le mat du couloir', 'The back-rank mate'], sous: ['Le roi enfermé par ses pions', 'The king boxed in by its pawns'],
+    explication: [
+      { texte: ['Le roi noir est derrière ses trois pions : il n’a aucune case pour fuir. Une tour sur la dernière rangée fait mat !', 'The black king is behind its three pawns: it has no square to run to. A rook on the back rank gives mate!'], fen: '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1', fleches: [{ from: 'a1', to: 'a8' }] },
+      { texte: ['Pense aussi à ton roi : un pion avancé devant lui lui donne une case pour respirer.', 'Think of your own king too: one pawn pushed in front of it gives it room to breathe.'], fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', fleches: [{ from: 'h2', to: 'h3' }] },
+    ],
+    memo: [['Roi derrière ses pions = danger sur la dernière rangée.', 'King behind its pawns = danger on the back rank.'], ['Une tour ou une dame y fait mat.', 'A rook or queen mates there.'], ['Donne une case de fuite à ton roi.', 'Give your own king an escape square.']],
+    exercices: (rng) => R(6, () => exCouloir(rng)),
+  },
+  {
+    id: 'escalier', titre: ['Le mat de l’escalier', 'The ladder mate'], sous: ['Deux tours qui montent', 'Two rooks climbing'],
+    explication: [
+      { texte: ['Avec deux tours, c’est facile : une tour garde une rangée, l’autre donne échec sur la rangée suivante. Le roi recule comme dans un escalier.', 'With two rooks it’s easy: one rook guards a row, the other gives check on the next one. The king backs away as if down a staircase.'], fen: '3k4/8/8/8/8/R7/1R6/6K1 w - - 0 1', fleches: [{ from: 'b2', to: 'b7' }] },
+      { texte: ['La tour b7 garde la 7e rangée. La tour a3 monte en a8 : échec et mat !', 'The b7 rook guards the 7th row. The a3 rook goes up to a8: checkmate!'], fen: '3k4/1R6/8/8/8/R7/8/6K1 w - - 0 1', fleches: [{ from: 'a3', to: 'a8' }] },
+    ],
+    memo: [['Une tour garde, l’autre donne échec.', 'One rook guards, the other checks.'], ['Elles avancent à tour de rôle.', 'They take turns moving up.'], ['Garde-les loin du roi adverse.', 'Keep them away from the enemy king.']],
+    exercices: (rng) => R(6, () => exEscalier(rng)),
+  },
+  {
+    id: 'melange', titre: ['Tout ensemble', 'All together'], sous: ['Fourchettes, clouages, mats', 'Forks, pins, mates'],
+    explication: [
+      { texte: ['Dernier cours ! À chaque coup, cherche : un échec et mat ? une fourchette ? un clouage ? une pièce gratuite ?', 'Last lesson! Every move, look for: a checkmate? a fork? a pin? a free piece?'], fen: 'r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1' },
+    ],
+    memo: [['Mat d’abord.', 'Mate first.'], ['Puis les fourchettes et les clouages.', 'Then forks and pins.'], ['Et jamais de pièce donnée.', 'And never give a piece away.']],
+    exercices: (rng) => [exMatEn1(rng), exFourchette(rng), exClouer(rng), exCouloir(rng), exGratuite(rng), exEscalier(rng)],
+  },
+];
+
+// Épreuve du monde 5 : mat de l'escalier avec deux tours contre le roi seul de l'ordinateur.
+export const ESCALIER_FEN = '8/8/8/3k4/8/8/8/R3K2R w - - 0 1';
+export const ESCALIER_COUPS = 40;
+export const issueEscalier = (fen, coups) => (coups >= ESCALIER_COUPS && !new Chess(fen).isCheckmate() ? 'n' : issueDame(fen, 0));
 
 export const coursDe = (monde, id) => (COURS[monde] || []).find((c) => c.id === id) || null;
 

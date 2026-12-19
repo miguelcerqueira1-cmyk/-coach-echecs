@@ -164,3 +164,41 @@ test('Épreuve du monde 3 : 12 coups sans rien donner', () => {
   const m = M.coupRien('4k3/8/8/8/2r5/8/3N4/4K3 b - - 0 1'.replace('3N4', '2N5'), () => 0.9);
   assert.equal(m.to, 'c2');
 });
+
+test('Mondes 4 et 5 : cours complets, réponses vérifiées par chess.js', () => {
+  assert.equal(M.COURS[4].length, 4);
+  assert.equal(M.COURS[5].length, 5);
+  for (const n of [4, 5]) {
+    for (const c of M.COURS[n]) {
+      for (const t of [c.titre, c.sous, ...c.explication.map((e) => e.texte), ...c.memo]) { assert.equal(t.length, 2); assert.ok(t[0] && t[1]); }
+      for (const e of c.explication) new Chess(e.fen);
+      for (const g of [0, 1]) {
+        const ex = M.exercicesDe(n, c.id, g);
+        assert.ok(ex.length >= 5 && ex.length <= 7, `${c.id} : ${ex.length}`);
+        for (const e of ex) {
+          if (e.type === 'coup') {
+            const bons = new Chess(e.fen).moves({ verbose: true }).filter((m) => (e.special === 'roque' ? /[kq]/.test(m.flags) : M.coupConvient(e.special, e.fen, m)));
+            assert.ok(bons.length >= 1, `${c.id} ${e.special} ${e.fen}`);
+          }
+          if (e.type === 'choix') assert.ok(e.bonne >= 0 && e.bonne < e.options.length, c.id);
+        }
+      }
+    }
+  }
+  // Fourchette et clouage des explications, vus par chess.js.
+  assert.ok(M.coupConvient('fourchette', 'r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1', { from: 'b5', to: 'c7', piece: 'n' }));
+  assert.ok(M.coupConvient('cloue', 'r3k3/8/2n5/8/8/8/8/4KB2 w - - 0 1', { from: 'f1', to: 'b5', piece: 'b' }));
+  assert.ok(M.coupConvient('mat', '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1', { from: 'a1', to: 'a8', piece: 'r' }));
+});
+
+test('Épreuves des mondes 4 et 5', () => {
+  const debut = new Chess().fen();
+  assert.deepEqual(M.etatDebut(debut), { cavaliers: 0, fous: 0, roque: false });
+  const bon = (() => { const c = new Chess(); for (const m of 'e4 e5 Nf3 Nc6 Bc4 Bc5 Nc3 Nf6 d3 d6 Bg5 h6 O-O'.split(' ')) c.move(m); c.move('a6'); return c.fen(); })();
+  assert.deepEqual(M.etatDebut(bon), { cavaliers: 2, fous: 2, roque: true });
+  assert.equal(M.issueDebut(bon, 7), 'v');
+  assert.equal(M.issueDebut(debut, M.DEBUT_COUPS), 'd');
+  assert.equal(M.issueEscalier(M.ESCALIER_FEN, 0), null);
+  assert.equal(M.issueEscalier('R2k4/1R6/8/8/8/8/8/6K1 b - - 0 1', 5), 'v');
+  assert.equal(M.issueEscalier(M.ESCALIER_FEN, M.ESCALIER_COUPS), 'n');
+});
