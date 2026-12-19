@@ -32,9 +32,11 @@ export class MondesPage {
 
   aller(hash) { if (location.hash === hash) this.show(); else location.hash = hash; }
 
-  page(tete, corps, cls = '') {
+  // haut : remonter en haut de l'écran. Pas entre deux exercices ou deux écrans d'explication (retour du 19 déc. :
+  // il fallait réajuster la page à chaque fois).
+  page(tete, corps, cls = '', { haut = true } = {}) {
     this.el.innerHTML = `<div class="decouvrir mondes ${cls}">${tete}<div class="dec-feuille">${corps}</div></div>`;
-    window.scrollTo(0, 0);
+    if (haut) window.scrollTo(0, 0);
   }
 
   tete({ titre, sous = '', retour = null, extra = '' }) {
@@ -117,7 +119,7 @@ export class MondesPage {
       <div class="mo-points" aria-hidden="true">${c.explication.map((_, i) => `<i class="${i <= etape ? 'on' : ''}"></i>`).join('')}</div>
       ${profHtml(`<p data-mo-texte>${esc(T(ex.texte))}</p>`)}
       <div class="board-wrap mo-board" data-mo-board></div>
-      <div class="mo-nav">${etape ? `<button type="button" data-mo-avant>${L('‹ Avant', '‹ Back')}</button>` : ''}<button type="button" class="primary" data-mo-suivant>${dernier ? L('Aux exercices', 'To the exercises') : L('Suivant', 'Next')}</button></div>`, 'mo-explication');
+      <div class="mo-nav">${etape ? `<button type="button" data-mo-avant>${L('‹ Avant', '‹ Back')}</button>` : ''}<button type="button" class="primary" data-mo-suivant>${dernier ? L('Aux exercices', 'To the exercises') : L('Suivant', 'Next')}</button></div>`, 'mo-explication', { haut: etape === 0 });
     const board = new Board(this.$('[data-mo-board]'), {});
     board.setPosition(M.partie(fen));
     if (ex.fleches) board.setArrows(ex.fleches.map((f) => ({ ...f, kind: 'best' })));
@@ -152,7 +154,7 @@ export class MondesPage {
       <div class="board-wrap mo-board" data-mo-board ${e.type === 'choix' && !e.fen ? 'hidden' : ''}></div>
       <div class="mo-reponses" data-mo-reponses></div>
       <p class="mo-retour" data-mo-fb role="status"></p>
-      <div class="mo-nav" data-mo-continuer hidden><button type="button" class="primary" data-mo-continuer-btn>${L('Continuer', 'Continue')}</button></div>`, 'mo-exo');
+      <div class="mo-nav" data-mo-continuer hidden><button type="button" class="primary" data-mo-continuer-btn>${L('Continuer', 'Continue')}</button></div>`, 'mo-exo', { haut: r.i === 0 });
     this.$('[data-retour]').addEventListener('click', () => { if (confirm(L('Arrêter maintenant ? Ce que tu as fait ici ne sera pas compté.', 'Stop now? What you did here won’t be counted.'))) this.quitterRun(); });
     this.$('[data-mo-continuer-btn]').addEventListener('click', () => this.suivant());
     this.repondu = false;
@@ -175,7 +177,35 @@ export class MondesPage {
     if (e.type === 'choix') {
       this.boutons(e.options.map((o, i) => [T(o), i]), (v) => {
         const ok = v === e.bonne;
-        this.resultat(ok, ok ? '' : L(`La bonne réponse : ${T(e.options[e.bonne])}.`, `The right answer: ${T(e.options[e.bonne])}.`));
+        const pourquoi = e.raison ? ` ${T(e.raison)}` : '';
+        this.resultat(ok, ok ? pourquoi.trim() : L(`La bonne réponse : ${T(e.options[e.bonne])}.${pourquoi}`, `The right answer: ${T(e.options[e.bonne])}.${pourquoi}`));
+      });
+    }
+    // Toucher toutes les cases où la pièce peut aller, puis « Vérifier ».
+    if (e.type === 'toutes') {
+      const choisies = new Set();
+      board.selected = e.from; board.render();
+      board.el.classList.add('mo-cases');
+      const zone = this.$('[data-mo-reponses]');
+      zone.innerHTML = `<button type="button" class="primary mo-verifier" data-mo-verifier disabled>${L('Vérifier', 'Check')}</button>`;
+      const btn = zone.querySelector('[data-mo-verifier]');
+      board.el.addEventListener('click', (ev) => {
+        const sq = ev.target.closest('[data-sq]')?.dataset.sq;
+        if (!sq || this.repondu || sq === e.from) return;
+        if (choisies.has(sq)) choisies.delete(sq); else choisies.add(sq);
+        marquer(board, { point: [...choisies] });
+        btn.disabled = !choisies.size;
+        btn.textContent = choisies.size ? L(`Vérifier (${choisies.size})`, `Check (${choisies.size})`) : L('Vérifier', 'Check');
+      });
+      btn.addEventListener('click', () => {
+        if (this.repondu) return;
+        btn.disabled = true;
+        const bonnes = new Set(e.cases);
+        const faux = [...choisies].filter((x) => !bonnes.has(x));
+        const oublis = e.cases.filter((x) => !choisies.has(x));
+        const ok = !faux.length && !oublis.length;
+        marquer(board, { point: e.cases, faux });
+        this.resultat(ok, ok ? '' : L(`Les points montrent toutes les cases (${e.cases.length}).${faux.length ? ' En rouge : les cases où elle ne peut pas aller.' : ''}`, `The dots show all the squares (${e.cases.length}).${faux.length ? ' In red: squares it can’t reach.' : ''}`));
       });
     }
     if (e.type === 'case') {
@@ -285,10 +315,15 @@ export class MondesPage {
     profExpression(this.el, ok ? 'bravo' : examen ? 'concentre' : 'decu');
     this.board.interactive = false;
     this.board.render();
-    if (ok) {
+    if (ok && !msg) {
       fb.className = 'mo-retour ok';
-      fb.textContent = msg || L('Bravo !', 'Well done!');
-      this.minuteur = setTimeout(() => this.suivant(), msg ? 1800 : 900);
+      fb.textContent = L('Bravo !', 'Well done!');
+      this.minuteur = setTimeout(() => this.suivant(), 900);
+    } else if (ok) {
+      // Réussi avec une explication à lire : on attend « Continuer ».
+      fb.className = 'mo-retour ok';
+      fb.textContent = `${L('Bravo !', 'Well done!')} ${msg}`;
+      this.$('[data-mo-continuer]').hidden = false;
     } else if (examen) {
       fb.className = 'mo-retour ko';
       fb.textContent = L('Raté.', 'Missed.');
@@ -298,6 +333,9 @@ export class MondesPage {
       fb.textContent = msg || L('Pas tout à fait.', 'Not quite.');
       this.$('[data-mo-continuer]').hidden = false;
     }
+    // La réponse et « Continuer » restent visibles sans avoir à faire défiler (barre d'onglets en bas).
+    const c = this.$('[data-mo-continuer]');
+    (c.hidden ? fb : c).scrollIntoView?.({ block: 'center', behavior: 'smooth' });
   }
 
   suivant() {
@@ -440,6 +478,7 @@ function consigne(e) {
     case 'case': return L(`Touche la case <strong>${e.cible}</strong>.`, `Tap square <strong>${e.cible}</strong>.`);
     case 'etoiles': return L(`Mange toutes les étoiles avec ${p}, en le moins de coups possible.`, `Collect all the stars with ${p}, in as few moves as possible.`);
     case 'ouinon': return L(`${Maj(p)} peut-${['la tour', 'la dame'].includes(p) ? 'elle' : 'il'} aller sur la case entourée en un coup ?`, `Can ${p} reach the circled square in one move?`);
+    case 'toutes': return L(`Touche toutes les cases où ${p} peut aller, puis « Vérifier ».`, `Tap every square ${p} can reach, then “Check”.`);
     case 'prendre': return L(`Prends une pièce noire avec ${p}.`, `Capture a black piece with ${p}.`);
     case 'mieux': return L(`${Maj(p)} peut prendre deux pièces. Prends celle qui vaut le plus.`, `${Maj(p)} can capture two pieces. Take the one worth more.`);
     case 'coup': return { roque: L('Roque ! Touche ton roi, puis la case à deux pas de lui.', 'Castle! Tap your king, then the square two steps away.'), passant: L('Le pion noir vient de faire un double pas (flèche). Prends-le en passant !', 'The black pawn has just made a double step (arrow). Capture it en passant!'), promotion: L('Amène ton pion au bout et transforme-le.', 'Bring your pawn to the end and promote it.') }[e.special];

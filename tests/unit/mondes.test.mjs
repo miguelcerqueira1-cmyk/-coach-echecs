@@ -17,10 +17,10 @@ test('Marche du pion : 2e rangée au départ, double pas, Dame après 5 mondes',
   assert.deepEqual([0, 1, 2, 3, 4, 5].map(M.rangeePion), [2, 4, 5, 6, 7, 8]);
 });
 
-test('Exercices : au moins 8 par cours, justes d’après chess.js', () => {
+test('Exercices : 5 à 7 par cours, justes d’après chess.js', () => {
   for (const c of M.COURS[1]) {
     const ex = M.exercicesDe(1, c.id, 1);
-    assert.ok(ex.length >= 8, c.id);
+    assert.ok(ex.length >= 5 && ex.length <= 7, c.id);
     for (const e of ex) {
       if (e.type === 'etoiles') {
         assert.ok(Number.isFinite(e.optimum) && e.optimum >= e.etoiles.length);
@@ -38,6 +38,9 @@ test('Exercices : au moins 8 par cours, justes d’après chess.js', () => {
         assert.ok(new Chess(e.fen).moves({ verbose: true }).some((m) => flag.test(m.flags)), `${c.id} ${e.fen}`);
       }
       if (e.type === 'choix') assert.ok(e.bonne >= 0 && e.bonne < e.options.length);
+      if (e.type === 'toutes') assert.deepEqual([...e.cases].sort(), M.destinations(e.fen, e.from).sort());
+      // Jamais de pion sur la 1re ou la 8e rangée (chess.js plante sur une telle position).
+      if (e.fen) { const r = e.fen.split(' ')[0].split('/'); assert.doesNotMatch(r[0] + r[7], /[pP]/, `${c.id} ${e.fen}`); }
     }
   }
 });

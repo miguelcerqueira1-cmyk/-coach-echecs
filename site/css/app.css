@@ -2938,3 +2938,7 @@ dialog.dlg-revanche::backdrop { background: rgba(10, 20, 15, .45); }
 .mo-cases .sq { cursor: pointer; }
 .mo-colonne img { height: 20px; width: 20px; }
 .mo-colonne span.dame:not(.ici) img { opacity: .75; }
+.mo-verifier { flex: 1; }
+.mondes .dec-feuille { padding-bottom: 6rem; }
+/* Case possible occupée par une pièce à prendre : un anneau plutôt qu'un point (le point serait caché). */
+.sq.mo-point:has(.piece)::after { left: 6%; top: 6%; width: 88%; height: 88%; background: none; box-shadow: inset 0 0 0 4px rgba(20, 60, 40, .45); z-index: 2; }

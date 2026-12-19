@@ -492,3 +492,6 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   réussies, examen 20 exercices ≥ 80 % puis bataille de pions contre un adversaire simple), `mondes.js` (#/regles,
   #/regles/<n>). Monde 1 « Les pièces » : 12 cours. Mondes 2 à 5 : « Bientôt » (à faire, un par chantier). Fin des 5 mondes →
   « Créer ma routine » → questionnaire sans la question du niveau. « Je connais déjà les règles » → questionnaire. Clé `mondes-v1`.
+  Retours du 19 déc. : 5 à 7 exercices par cours (au lieu de 12), nouveau jeu « touche toutes les cases où elle peut aller »
+  (+ « Vérifier »), la page ne remonte plus à chaque exercice, écran vide corrigé (pion posé sur la 1re / 8e rangée faisait
+  planter chess.js), roque : plus de cas invisible (« le roi a déjà bougé ») et une explication après chaque réponse.

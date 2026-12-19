@@ -728,9 +728,9 @@ test('premier lancement : « Je ne connais pas encore les règles » → parcour
   await expect(r.locator('[data-mo-cours="tour"]')).toBeDisabled();
   await r.locator('[data-mo-cours="echiquier"]').click();
   for (let i = 0; i < 3; i++) await r.locator('[data-mo-suivant]').click();
-  // 12 exercices : toucher la case demandée, ou la bonne réponse.
-  for (let i = 0; i < 12; i++) {
-    await expect(r.locator('h1 + p')).toContainText(`Exercice ${i + 1} sur 12`);
+  // 6 exercices : toucher la case demandée, ou la bonne réponse.
+  for (let i = 0; i < 6; i++) {
+    await expect(r.locator('h1 + p')).toContainText(`Exercice ${i + 1} sur 6`);
     const txt = await r.locator('[data-mo-consigne]').textContent();
     const m = txt.match(/case ([a-h][1-8])/);
     if (m) await r.locator(`[data-mo-board] [data-sq="${m[1]}"]`).click();
@@ -766,7 +766,7 @@ test('Apprendre à jouer : le roque se joue sur l’échiquier, puis la bataille
   await b.locator('[data-sq="e1"]').click();
   await b.locator(`[data-sq="${petit ? 'g1' : 'c1'}"]`).click();
   await expect(r.locator('[data-mo-fb]')).toHaveText('Bravo !');
-  await expect(r.locator('h1 + p')).toContainText('Exercice 2 sur 10');
+  await expect(r.locator('h1 + p')).toContainText('Exercice 2 sur 6');
   // Tous les cours faits + exercices de l'examen réussis : il reste la bataille de pions.
   await page.evaluate(() => {
     const d = JSON.parse(localStorage.getItem('coach-echecs:mondes-v1'));
