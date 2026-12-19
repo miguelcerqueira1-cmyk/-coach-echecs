@@ -521,3 +521,8 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   pourquoi le centre (cavalier : 8 cases au centre, 2 dans le coin), nouveau cours « Le mat du berger » (le faire / l'empêcher).
   Mondes : 10 · 11 · 6 · 5 · 5 cours.
 
+- **Monde N sans faute dans la routine (19 déc., demande de l'utilisateur)** — après les 5 mondes (`mondes-v1.fini`), la
+  routine du jour commence par « Monde 1 sans faute » (#/regles/jour : 10 exercices du monde, sans aide, tout juste). Réussi →
+  `mondes-v1.sansFaute[n] = date`, bloc `monde` coché ; le lendemain, monde suivant ; raté → il revient (retente possible).
+  Les 5 réussis → le bloc disparaît (`blocMonde` dans routine-core.js, `mondeSansFaute` dans mondes-core.js).
+  Suite prévue : sons et transitions discrets (« que l'appli vive, sans faire appli de clown ») — maquette d'abord.

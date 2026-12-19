@@ -214,3 +214,28 @@ test('Ordre des cours : roque et prise en passant au monde 2 (après l’échec)
   assert.ok(ex.some((e) => e.special === 'mat') && ex.some((e) => e.special === 'parer'));
   for (const e of ex) assert.ok(new Chess(e.fen).moves({ verbose: true }).some((m) => M.coupConvient(e.special, e.fen, m)));
 });
+
+test('Monde N sans faute : un monde par jour dans la routine, jusqu’aux 5 réussis', async () => {
+  const R = await import('../../site/js/routine-core.js');
+  assert.equal(M.mondeSansFaute({ fini: false }, '2026-12-19'), null);
+  assert.equal(R.blocMonde({ fini: false }, '2026-12-19'), null);
+  let d = { ...M.vide(), fini: true };
+  assert.deepEqual(M.mondeSansFaute(d, '2026-12-19'), { monde: 1, fait: false });
+  assert.equal(R.blocMonde(d, '2026-12-19').titre, 'Monde 1 sans faute');
+  // Raté : rien ne change, le monde 1 revient.
+  assert.deepEqual(M.noterSansFaute(d, 1, false, '2026-12-19'), d);
+  d = M.noterSansFaute(d, 1, true, '2026-12-19');
+  assert.deepEqual(M.mondeSansFaute(d, '2026-12-19'), { monde: 1, fait: true });
+  assert.equal(R.blocMonde(d, '2026-12-19').monde, 1);
+  assert.deepEqual(M.mondeSansFaute(d, '2026-12-20'), { monde: 2, fait: false });
+  assert.equal(R.blocMonde(d, '2026-12-20').monde, 2);
+  for (const n of [2, 3, 4, 5]) d = M.noterSansFaute(d, n, true, '2026-12-20');
+  assert.equal(M.mondeSansFaute(d, '2026-12-21'), null);
+  assert.equal(R.blocMonde(d, '2026-12-21'), null);
+  // En tête de la routine du jour.
+  const blocs = R.blocsDuJour('2026-12-19', null, { fini: true }).blocs;
+  assert.equal(blocs[0].id, 'monde');
+  assert.equal(R.blocsDuJour('2026-12-19', null, null).blocs[0].id === 'monde', false);
+  // 10 exercices par monde, sans trou.
+  for (const m of [1, 2, 3, 4, 5]) assert.equal(M.sansFauteDe(m, 3).length, M.SANS_FAUTE_TAILLE);
+});

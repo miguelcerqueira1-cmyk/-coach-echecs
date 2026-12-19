@@ -1474,3 +1474,28 @@ test('Avant le drapeau : mat avant la chute du drapeau, drapeau tombé (Stockfis
   await fin.locator('[data-dr-retour]').click();
   await expect(page.locator('[data-drapeau-carte]')).toBeVisible();
 });
+
+test('Routine : « Monde N sans faute » en tête après les 5 mondes, un monde par jour, puis plus rien', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/maison');
+  const hier = await page.evaluate(() => { const t = new Date(Date.now() - 864e5); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; });
+  const mondes = (sansFaute) => page.evaluate((sf) => localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify({ actif: false, introVue: true, cours: {}, examens: { 1: true, 2: true, 3: true, 4: true, 5: true }, fini: true, sansFaute: sf })), sansFaute);
+  await mondes({});
+  await page.goto('./#/entrainement');
+  const premier = page.locator('[data-routine] .routine-list > li').first();
+  await expect(premier).toHaveAttribute('data-routine-item', 'monde');
+  await expect(premier).toContainText('Monde 1 sans faute');
+  // Le bloc ouvre 10 exercices sans aide.
+  await page.goto('./#/regles/jour');
+  const r = page.locator('#page-regles');
+  await expect(r.locator('h1')).toContainText('Monde 1 sans faute');
+  await expect(r).toContainText('Exercice 1 sur 10');
+  // Monde 1 réussi hier : aujourd'hui, le monde 2.
+  await mondes({ 1: hier });
+  await page.goto('./#/entrainement');
+  await expect(premier).toContainText('Monde 2 sans faute');
+  // Les 5 réussis : le bloc disparaît.
+  await mondes({ 1: hier, 2: hier, 3: hier, 4: hier, 5: hier });
+  await page.reload();
+  await expect(page.locator('[data-routine] .routine-list > li').first()).not.toHaveAttribute('data-routine-item', 'monde');
+});

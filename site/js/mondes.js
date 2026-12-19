@@ -8,6 +8,7 @@ import { Board } from './board.js';
 import * as M from './mondes-core.js';
 import { profHtml, profExpression } from './prof.js';
 import { langue } from './i18n.js';
+import { charger as chargerRoutine, enregistrer as enregistrerRoutine, cocher as cocherRoutine } from './routine-core.js';
 
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const T = (a) => (Array.isArray(a) ? (langue() === 'en' ? a[1] : a[0]) : a);
@@ -26,7 +27,8 @@ export class MondesPage {
     clearTimeout(this.minuteur);
     this.d = M.lire();
     const m = location.hash.match(/^#\/regles\/(\d)/);
-    if (m && M.MONDES.some((x) => x.n === Number(m[1]))) this.renderMonde(Number(m[1]));
+    if (location.hash.startsWith('#/regles/jour')) this.lancerSansFaute();
+    else if (m && M.MONDES.some((x) => x.n === Number(m[1]))) this.renderMonde(Number(m[1]));
     else if (!this.d.introVue && !M.mondesFinis(this.d) && !M.coursFaits(this.d, 1)) this.renderIntro();
     else this.renderParcours();
   }
@@ -168,6 +170,34 @@ export class MondesPage {
     this.$('[data-mo-suivant]').addEventListener('click', () => (dernier ? this.lancer({ mode: 'cours', monde: n, id, liste: M.exercicesDe(n, id, Date.now() % 1000) }) : this.renderCours(n, id, etape + 1)));
   }
 
+  // ---------- « Monde N sans faute » (routine du jour, après les 5 mondes) ----------
+  lancerSansFaute() {
+    const j = M.mondeSansFaute(this.d);
+    if (!j) { this.aller('#/regles'); return; }
+    this.lancer({ mode: 'sansfaute', monde: j.monde, liste: M.sansFauteDe(j.monde, Date.now() % 1000) });
+  }
+
+  renderFinSansFaute(r) {
+    const bons = r.resultats.filter((x) => x.ok).length;
+    const total = r.resultats.length;
+    const ok = bons === total;
+    const date = M.jourLocal();
+    if (ok) {
+      this.d = M.ecrire(M.noterSansFaute(this.d, r.monde, true, date));
+      enregistrerRoutine(cocherRoutine(chargerRoutine(), date, 'monde', true));
+    }
+    const dernier = r.monde >= M.MONDES.length;
+    const msg = !ok ? L(`${bons} sur ${total}. Il faut tout réussir : retente maintenant, ou demain dans ta routine.`, `${bons} out of ${total}. You need them all: try again now, or tomorrow in your routine.`)
+      : dernier ? L('Les 5 mondes sans faute : tu connais vraiment les règles. Ils quittent ta routine.', 'All 5 worlds without a mistake: you really know the rules. They leave your routine.')
+      : L(`Sans faute ! Demain, dans ta routine : le monde ${r.monde + 1}.`, `No mistakes! Tomorrow, in your routine: world ${r.monde + 1}.`);
+    this.page(this.tete({ titre: L(`Monde ${r.monde} sans faute`, `World ${r.monde} without a mistake`), sous: esc(T(M.MONDES[r.monde - 1].titre)) }), `
+      <div class="mo-res" data-mo-sans-faute="${ok ? 'ok' : 'ko'}"><span><b data-mo-bons>${bons}/${total}</b>${L('réussis', 'correct')}</span></div>
+      ${profHtml(`<p>${msg}</p>`, ok ? 'fier' : 'decu')}
+      <div class="mo-nav">${ok ? '' : `<button type="button" data-mo-retenter>${L('Retenter', 'Try again')}</button>`}<button type="button" class="primary" data-mo-ok>${L('Retour à ma routine', 'Back to my routine')}</button></div>`);
+    this.$('[data-mo-retenter]')?.addEventListener('click', () => this.lancerSansFaute());
+    this.$('[data-mo-ok]').addEventListener('click', () => { location.hash = '#/entrainement'; });
+  }
+
   // ---------- Exercices (cours, révision, examen) ----------
   lancer(run) {
     if (!run.liste?.length) { this.aller('#/regles'); return; }
@@ -179,13 +209,14 @@ export class MondesPage {
     const r = this.run;
     if (r.mode === 'cours') return T(M.coursDe(r.monde, r.id).titre);
     if (r.mode === 'revision') return L('Révision du jour', 'Today’s review');
+    if (r.mode === 'sansfaute') return L(`Monde ${r.monde} sans faute`, `World ${r.monde} without a mistake`);
     return L(`Examen · ${T(M.MONDES[r.monde - 1].titre)}`, `Exam · ${T(M.MONDES[r.monde - 1].titre)}`);
   }
 
   renderExo() {
     const r = this.run;
     const e = r.liste[r.i];
-    const examen = r.mode === 'examen';
+    const examen = r.mode === 'examen' || r.mode === 'sansfaute';
     this.page(this.tete({ titre: this.titreRun(), sous: L(`Exercice ${r.i + 1} sur ${r.liste.length}`, `Exercise ${r.i + 1} of ${r.liste.length}`), retour: '✕' }), `
       <div class="mo-barre" aria-hidden="true"><i style="width:${Math.round((r.i / r.liste.length) * 100)}%"></i></div>
       ${profHtml(`<p data-mo-consigne>${consigne(e)}</p>`, examen ? 'concentre' : 'content')}
@@ -280,7 +311,7 @@ export class MondesPage {
     this.fenEtoiles = M.fenDe({ ...base, [this.cur]: e.piece.toUpperCase() });
     this.board.setPosition(M.partie(this.fenEtoiles), { interactive: !this.repondu, lastMove });
     // Pendant un cours, la pièce est déjà sélectionnée : ses cases sont montrées (pas à l'examen).
-    if (this.run.mode !== 'examen' && !this.repondu) { this.board.selected = this.cur; this.board.render(); }
+    if (this.run.mode !== 'examen' && this.run.mode !== 'sansfaute' && !this.repondu) { this.board.selected = this.cur; this.board.render(); }
     marquer(this.board, { etoile: this.restant });
     const cpt = this.$('[data-mo-compteur]');
     if (cpt) cpt.innerHTML = L(`Étoiles : <b>${e.etoiles.length - this.restant.length} / ${e.etoiles.length}</b> · Coups : <b>${this.coups}</b> (${e.optimum} au mieux)`, `Stars: <b>${e.etoiles.length - this.restant.length} / ${e.etoiles.length}</b> · Moves: <b>${this.coups}</b> (${e.optimum} at best)`);
@@ -354,7 +385,7 @@ export class MondesPage {
     r.resultats.push({ ok, cours: e.cours || (r.mode === 'cours' ? { monde: r.monde, id: r.id } : null) });
     if (!ok) r.fautes++;
     const fb = this.$('[data-mo-fb]');
-    const examen = r.mode === 'examen';
+    const examen = r.mode === 'examen' || r.mode === 'sansfaute';
     profExpression(this.el, ok ? 'bravo' : examen ? 'concentre' : 'decu');
     this.board.interactive = false;
     this.board.render();
@@ -394,7 +425,8 @@ export class MondesPage {
     clearTimeout(this.minuteur);
     const r = this.run;
     this.run = null;
-    if (r?.mode === 'revision') this.aller('#/regles'); else this.renderMonde(r?.monde || 1);
+    if (r?.mode === 'sansfaute') location.hash = '#/entrainement';
+    else if (r?.mode === 'revision') this.aller('#/regles'); else this.renderMonde(r?.monde || 1);
   }
 
   finRun() {
@@ -410,7 +442,8 @@ export class MondesPage {
       const bons = r.resultats.filter((x) => x.ok).length;
       this.page(this.tete({ titre: L('Révision faite', 'Review done') }), `${profHtml(`<p>${L(`${bons} sur ${r.resultats.length} : bien joué ! Revoir un peu chaque jour, c’est comme ça qu’on n’oublie pas.`, `${bons} out of ${r.resultats.length}: well done! A little review every day is how you don’t forget.`)}</p>`, 'bravo')}<div class="mo-nav"><button type="button" class="primary" data-mo-ok>${L('Retour au parcours', 'Back to the path')}</button></div>`);
       this.$('[data-mo-ok]').addEventListener('click', () => this.aller('#/regles'));
-    } else this.renderFinExamen(r);
+    } else if (r.mode === 'sansfaute') this.renderFinSansFaute(r);
+    else this.renderFinExamen(r);
   }
 
   renderFinCours(n, id, etoiles) {

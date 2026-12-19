@@ -249,9 +249,27 @@ export function liensDe(b, p) {
 
 const avecLiens = (r, p) => ({ ...r, blocs: r.blocs.map((b) => ({ ...b, liens: liensDe(b, p) })) });
 
-export function blocsDuJour(date, profil) {
+// « Monde N sans faute » (après les 5 mondes d'« Apprendre à jouer ») : en tête de la routine, un monde par jour
+// jusqu'à ce que les 5 soient réussis à 100 %. Même règle que mondeSansFaute (mondes-core.js), relue ici sans
+// charger chess.js.
+const MONDES_KEY = 'coach-echecs:mondes-v1';
+export function lireMondes(storage = globalThis.localStorage) {
+  try { return JSON.parse(storage?.getItem(MONDES_KEY) || 'null'); } catch { return null; }
+}
+export function blocMonde(mondes, date = jour()) {
+  if (!mondes?.fini) return null;
+  const sf = mondes.sansFaute || {};
+  let n = 0;
+  for (let m = 1; m <= 5 && !n; m++) if (!sf[m] || sf[m] === date) n = m;
+  if (!n) return null;
+  return { id: 'monde', monde: n, titre: L(`Monde ${n} sans faute`, `World ${n} without a mistake`), min: 5, texte: L('10 exercices des règles, tous réussis. Réussi : demain, le monde suivant ; après le monde 5, ce bloc disparaît.', '10 rules exercises, all correct. Passed: tomorrow, the next world; after world 5, this block goes away.'), lien: { url: '#/regles/jour', label: L(`Monde ${n} sans faute`, `World ${n} without a mistake`), interne: true } };
+}
+
+export function blocsDuJour(date, profil, mondes = lireMondes()) {
   const p = profil || PROFIL_HISTORIQUE;
-  return avecLiens(blocsDuJourSansLiens(date, p), p);
+  const r = avecLiens(blocsDuJourSansLiens(date, p), p);
+  const m = blocMonde(mondes, date || jour());
+  return m ? { ...r, blocs: [{ ...m, liens: [] }, ...r.blocs] } : r;
 }
 
 function blocsDuJourSansLiens(date = jour(), profil = PROFIL_HISTORIQUE) {

@@ -1182,6 +1182,25 @@ export function finirMonde(d, monde) {
   return { ...d, examens, fini };
 }
 
+// ---------- « Monde N sans faute » dans la routine du jour (après les 5 mondes) ----------
+// Un monde par jour, dans l'ordre : 10 exercices mélangés de ses cours, sans aide, tous réussis. Réussi = le monde
+// quitte la routine (le lendemain, c'est le suivant) ; raté = il revient (on peut retenter le jour même).
+export const SANS_FAUTE_TAILLE = 10;
+export const sansFauteDe = (monde, graine = 0) => examenDe(monde, `sf${graine}`).slice(0, SANS_FAUTE_TAILLE);
+// Monde du jour : le premier pas encore réussi sans faute avant aujourd'hui ({ monde, fait }) ; null s'il n'y en a plus.
+export function mondeSansFaute(d, date = jourLocal()) {
+  if (!d?.fini) return null;
+  const sf = d.sansFaute || {};
+  for (const m of MONDES) {
+    if (!sf[m.n]) return { monde: m.n, fait: false };
+    if (sf[m.n] === date) return { monde: m.n, fait: true };
+  }
+  return null;
+}
+export function noterSansFaute(d, monde, ok, date = jourLocal()) {
+  return ok ? { ...d, sansFaute: { ...(d.sansFaute || {}), [monde]: (d.sansFaute || {})[monde] || date } } : d;
+}
+
 // ---------- Épreuve du monde 1 : la bataille de pions ----------
 // Chaque camp n'a que ses 8 pions ; le premier pion arrivé au bout gagne (ou l'adversaire n'a plus de coup / de pion).
 // L'adversaire est très simple (pas un moteur d'échecs) : il promeut s'il peut, prend s'il peut, sinon avance
