@@ -848,6 +848,61 @@ test('Apprendre à jouer : monde 2 (le roi) — mat en un coup, puis l’épreuv
   await expect(r.locator('[data-mo-rejouer]')).toBeVisible();
 });
 
+test('Apprendre à jouer : monde 3 (ne rien donner) — prendre la pièce gratuite, puis l’épreuve des 12 coups', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/maison');
+  const fait = { etoiles: 3, fait: '2026-12-01', prochaine: '2099-01-01', reussites: 0 };
+  await page.evaluate((f) => localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify({ actif: true, introVue: true, rangeeVue: 5, cours: Object.fromEntries(['attaque', 'defendue', 'abri'].map((id) => [`3:${id}`, f])), examens: { 1: true, 2: true } })), fait);
+  await page.goto('./#/regles');
+  const r = page.locator('#page-regles');
+  await expect(r.locator('[data-mo-rangee="5"]')).toBeVisible();
+  await r.locator('[data-mo-monde="3"]').click();
+  await expect(r.locator('[data-mo-cours]')).toHaveCount(6);
+  await r.locator('[data-mo-cours="gratuite"]').click();
+  for (let i = 0; i < 2; i++) await r.locator('[data-mo-suivant]').click();
+  await expect(r.locator('h1 + p')).toContainText('Exercice 1 sur 6');
+  // Position lue sur l'échiquier ; la pièce gratuite est trouvée par chess.js, puis prise au doigt.
+  const coup = await page.evaluate(async () => {
+    const { Chess } = await import('./vendor/chess.js');
+    const M = await import('./js/mondes-core.js');
+    const rangs = [];
+    for (let rg = 8; rg >= 1; rg--) {
+      let ligne = ''; let vide = 0;
+      for (const f of 'abcdefgh') {
+        const pc = document.querySelector(`#page-regles [data-mo-board] [data-sq="${f}${rg}"] .piece`);
+        const m = pc && /([wb])([KQRBNP])\.svg/.exec(pc.style.backgroundImage);
+        if (!m) { vide++; continue; }
+        if (vide) { ligne += vide; vide = 0; }
+        ligne += m[1] === 'w' ? m[2] : m[2].toLowerCase();
+      }
+      rangs.push(ligne + (vide || ''));
+    }
+    const fen = `${rangs.join('/')} w - - 0 1`;
+    return new Chess(fen).moves({ verbose: true }).find((m) => M.coupConvient('gratuite', fen, m));
+  });
+  const b = r.locator('[data-mo-board]');
+  await b.locator(`[data-sq="${coup.from}"]`).click();
+  await b.locator(`[data-sq="${coup.to}"]`).click();
+  await expect(r.locator('[data-mo-fb]')).toHaveText('Bravo !');
+  // Épreuve : 12 coups sans rien donner, le matériel est compté.
+  await page.evaluate((f) => {
+    const d = JSON.parse(localStorage.getItem('coach-echecs:mondes-v1'));
+    for (const id of ['attaque', 'defendue', 'abri', 'gratuite', 'echange', 'verifie']) d.cours[`3:${id}`] = f;
+    d.examensExos = { 3: true };
+    localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify(d));
+  }, fait);
+  await page.goto('./#/regles');
+  await page.goto('./#/regles/3');
+  await r.locator('[data-mo-examen]').click();
+  await expect(r.locator('h1')).toHaveText('Ne rien donner');
+  await expect(r.locator('[data-mo-compteur]')).toContainText('0 / 12');
+  await expect(r.locator('[data-mo-compteur]')).toContainText('Matériel : 0');
+  await b.locator('[data-sq="e1"]').click();
+  await b.locator('[data-sq="g1"]').click(); // petit roque
+  await expect(r.locator('[data-mo-compteur]')).toContainText('1 / 12');
+  await expect(b.locator('.sq.last')).toHaveCount(2);
+});
+
 test('routine juste : hors ligne + « je perds au temps » → Rush dans l’appli ; 4 h → blocs réalistes et temps libre affiché', async ({ page }) => {
   await setup(page, { existant: true });
   await page.goto('./#/maison');

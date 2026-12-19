@@ -204,6 +204,8 @@ export class MondesPage {
     else if (e.type === 'coup') { this.chess = new Chess(e.fen); if (this.chess.turn() === 'b') board.setOrientation('b'); board.setPosition(this.chess, { interactive: true }); if (e.fleche) board.setArrows([{ ...e.fleche, kind: 'reply' }]); }
     else if (e.type === 'prendre' || e.type === 'mieux') { this.chess = M.partie(fen); board.setPosition(this.chess, { interactive: true }); }
     else board.setPosition(M.partie(fen));
+    if (e.type === 'choix' && (e.fleche || e.fleches)) board.setArrows((e.fleches || [e.fleche]).map((f) => ({ ...f, kind: e.fleches ? 'stat' : 'best' })));
+    if (e.cible && (e.type === 'choix' || e.type === 'coup')) marquer(board, { cible: [e.cible] });
     if (e.type === 'ouinon') {
       board.selected = e.from; board.render(); // la pièce de la question est surlignée
       marquer(board, { cible: [e.cible] });
@@ -221,9 +223,9 @@ export class MondesPage {
       });
     }
     // Toucher toutes les cases où la pièce peut aller, puis « Vérifier ».
-    if (e.type === 'toutes') {
+    if (e.type === 'toutes' || e.type === 'marquer') {
       const choisies = new Set();
-      board.selected = e.from; board.render();
+      if (e.from) { board.selected = e.from; board.render(); }
       board.el.classList.add('mo-cases');
       const zone = this.$('[data-mo-reponses]');
       zone.innerHTML = `<button type="button" class="primary mo-verifier" data-mo-verifier disabled>${L('Vérifier', 'Check')}</button>`;
@@ -244,7 +246,8 @@ export class MondesPage {
         const oublis = e.cases.filter((x) => !choisies.has(x));
         const ok = !faux.length && !oublis.length;
         marquer(board, { point: e.cases, faux });
-        this.resultat(ok, ok ? '' : L(`Les points montrent toutes les cases (${e.cases.length}).${faux.length ? ' En rouge : les cases où elle ne peut pas aller.' : ''}`, `The dots show all the squares (${e.cases.length}).${faux.length ? ' In red: squares it can’t reach.' : ''}`));
+        if (e.type === 'marquer') this.resultat(ok, ok ? '' : L(`Les bonnes cases sont marquées (${e.cases.length}).${faux.length ? ' En rouge : tes erreurs.' : ''}`, `The right squares are marked (${e.cases.length}).${faux.length ? ' In red: your mistakes.' : ''}`));
+        else this.resultat(ok, ok ? '' : L(`Les points montrent toutes les cases (${e.cases.length}).${faux.length ? ' En rouge : les cases où elle ne peut pas aller.' : ''}`, `The dots show all the squares (${e.cases.length}).${faux.length ? ' In red: squares it can’t reach.' : ''}`));
       });
     }
     if (e.type === 'case') {
@@ -456,7 +459,7 @@ export class MondesPage {
     let fen = ep.fen;
     let coups = 0;
     let fini = false;
-    const compteur = () => { const c = this.$('[data-mo-compteur]'); if (c && ep.max) c.innerHTML = L(`Coups : <b>${coups}</b> / ${ep.max}`, `Moves: <b>${coups}</b> / ${ep.max}`); };
+    const compteur = () => { const c = this.$('[data-mo-compteur]'); if (c && ep.max) c.innerHTML = L(`Coups : <b>${coups}</b> / ${ep.max}`, `Moves: <b>${coups}</b> / ${ep.max}`) + (ep.info ? ep.info(fen) : ''); };
     const board = new Board(this.$('[data-mo-board]'), {
       onMove: ({ from, to }) => {
         if (fini) return;
@@ -472,6 +475,7 @@ export class MondesPage {
           const r = ep.ordi(fen);
           const mv2 = r && c2.move({ from: r.from, to: r.to, promotion: 'q' });
           fen = c2.fen();
+          compteur();
           board.setPosition(c2, { lastMove: mv2, interactive: true });
           terminer();
         }, 600);
@@ -524,6 +528,8 @@ const RATE_ROI = (mv, c) => ({
   fuite: L('Ici, il fallait bouger le roi lui-même (flèche verte).', 'Here you had to move the king itself (green arrow).'),
   prise: L('Ici, il fallait prendre la pièce qui attaque (flèche verte).', 'Here you had to capture the attacking piece (green arrow).'),
   parade: L('Ici, il fallait mettre une pièce entre le roi et l’attaquant (flèche verte).', 'Here you had to put a piece between the king and the attacker (green arrow).'),
+  abri: L('Une de tes pièces reste en prise après ce coup. La flèche verte montre une solution.', 'One of your pieces is still hanging after this move. The green arrow shows a solution.'),
+  gratuite: mv.captured ? L('Cette pièce était défendue : elle va être reprise. La flèche verte montre la pièce gratuite.', 'That piece was defended: it will be taken back. The green arrow shows the free piece.') : L('Ce coup ne prend rien. La flèche verte montre la pièce gratuite.', 'That move captures nothing. The green arrow shows the free piece.'),
   mat: c.inCheck() ? L('Échec, mais pas mat : le roi peut s’en sortir. La flèche verte montre le mat.', 'Check, but not mate: the king can escape. The green arrow shows the mate.') : L('Ce n’est pas un échec. La flèche verte montre le mat.', 'That isn’t check. The green arrow shows the mate.'),
 });
 
@@ -543,6 +549,15 @@ const EPREUVES = {
     fen: M.DAME_FEN, max: M.DAME_COUPS_MAX, ordi: (fen) => M.coupRoiSeul(fen), issue: (fen, coups) => M.issueDame(fen, coups), gagne: ['Échec et mat ! Gagné !', 'Checkmate! You won!'],
     perdu: (i, fen) => { const c = new Chess(fen); return c.isStalemate() ? ['Pat ! Le roi noir n’a plus aucun coup sans être en échec : partie nulle. On rejoue ?', 'Stalemate! The black king has no move left and isn’t in check: a draw. Play again?'] : c.isInsufficientMaterial() ? ['Le roi noir a pris ta dame : plus de mat possible. On rejoue ?', 'The black king took your queen: no mate possible any more. Play again?'] : [`${M.DAME_COUPS_MAX} coups sans mat. On rejoue ?`, `${M.DAME_COUPS_MAX} moves without mate. Play again?`]; },
   },
+  3: {
+    titre: ['Ne rien donner', 'Give nothing away'], court: ['12 coups sans rien donner contre l’ordinateur', '12 moves without giving anything away against the computer'],
+    reste: ['les 12 coups sans rien donner', 'the 12 moves without giving anything away'], but: ['joue 12 coups contre l’ordinateur sans perdre de matériel.', 'play 12 moves against the computer without losing material.'],
+    regle: [`Joue ${M.RIEN_COUPS} coups sans perdre de matériel. Avant chaque coup, vérifie que ta pièce sera défendue. Et si l’ordinateur laisse une pièce en prise, prends-la !`, `Play ${M.RIEN_COUPS} moves without losing material. Before each move, check that your piece will be defended. And if the computer leaves a piece hanging, take it!`],
+    fen: M.RIEN_FEN, max: M.RIEN_COUPS, ordi: (fen) => M.coupRien(fen), issue: (fen, coups) => M.issueRien(fen, coups),
+    info: (fen) => { const b = M.bilanRien(fen); return L(` · Matériel : <b>${b > 0 ? '+' : ''}${b}</b>`, ` · Material: <b>${b > 0 ? '+' : ''}${b}</b>`); },
+    gagne: ['Bravo : 12 coups sans rien donner !', 'Well done: 12 moves without giving anything away!'],
+    perdu: (i, fen) => (i === 'n' ? ['Partie nulle. On rejoue ?', 'A draw. Play again?'] : new Chess(fen).isCheckmate() ? ['Échec et mat… On rejoue ?', 'Checkmate… Play again?'] : ['Tu as perdu du matériel : une pièce était en prise. On rejoue ?', 'You lost material: a piece was hanging. Play again?']),
+  },
 };
 
 // Consigne de l'exercice (phrase de Miguel).
@@ -555,8 +570,8 @@ function consigne(e) {
     case 'toutes': return L(`Touche toutes les cases où ${p} peut aller, puis « Vérifier ».`, `Tap every square ${p} can reach, then “Check”.`);
     case 'prendre': return L(`Prends une pièce noire avec ${p}.`, `Capture a black piece with ${p}.`);
     case 'mieux': return L(`${Maj(p)} peut prendre deux pièces. Prends celle qui vaut le plus.`, `${Maj(p)} can capture two pieces. Take the one worth more.`);
-    case 'coup': return { roque: L('Roque ! Touche ton roi, puis la case à deux pas de lui.', 'Castle! Tap your king, then the square two steps away.'), passant: L('Le pion noir vient de faire un double pas (flèche). Prends-le en passant !', 'The black pawn has just made a double step (arrow). Capture it en passant!'), promotion: L('Amène ton pion au bout et transforme-le.', 'Bring your pawn to the end and promote it.'), echec: L('Donne échec au roi noir : attaque-le avec une de tes pièces.', 'Give check to the black king: attack it with one of your pieces.'), fuite: L('Ton roi est en échec. Sors-en en <strong>bougeant ton roi</strong>.', 'Your king is in check. Get out of it by <strong>moving your king</strong>.'), prise: L('Ton roi est en échec. Sors-en en <strong>prenant la pièce qui attaque</strong>.', 'Your king is in check. Get out of it by <strong>capturing the attacker</strong>.'), parade: L('Ton roi est en échec. Sors-en en <strong>mettant une pièce entre les deux</strong>.', 'Your king is in check. Get out of it by <strong>blocking with a piece</strong>.'), mat: e.fen.split(' ')[1] === 'b' ? L('Tu as les Noirs. Fais échec et mat en un coup !', 'You play Black. Checkmate in one move!') : L('Fais échec et mat en un coup !', 'Checkmate in one move!') }[e.special];
-    case 'choix': return esc(T(e.question));
+    case 'coup': return { roque: L('Roque ! Touche ton roi, puis la case à deux pas de lui.', 'Castle! Tap your king, then the square two steps away.'), passant: L('Le pion noir vient de faire un double pas (flèche). Prends-le en passant !', 'The black pawn has just made a double step (arrow). Capture it en passant!'), promotion: L('Amène ton pion au bout et transforme-le.', 'Bring your pawn to the end and promote it.'), echec: L('Donne échec au roi noir : attaque-le avec une de tes pièces.', 'Give check to the black king: attack it with one of your pieces.'), fuite: L('Ton roi est en échec. Sors-en en <strong>bougeant ton roi</strong>.', 'Your king is in check. Get out of it by <strong>moving your king</strong>.'), prise: L('Ton roi est en échec. Sors-en en <strong>prenant la pièce qui attaque</strong>.', 'Your king is in check. Get out of it by <strong>capturing the attacker</strong>.'), parade: L('Ton roi est en échec. Sors-en en <strong>mettant une pièce entre les deux</strong>.', 'Your king is in check. Get out of it by <strong>blocking with a piece</strong>.'), abri: L('Ta pièce entourée est en prise. Mets-la à l’abri : déplace-la, défends-la ou prends son attaquant.', 'Your circled piece is hanging. Get it to safety: move it, defend it or capture its attacker.'), gratuite: L('Une pièce noire est en prise. Prends-la gratuitement… mais pas une pièce défendue !', 'A black piece is hanging. Take it for free… but not a defended one!'), mat: e.fen.split(' ')[1] === 'b' ? L('Tu as les Noirs. Fais échec et mat en un coup !', 'You play Black. Checkmate in one move!') : L('Fais échec et mat en un coup !', 'Checkmate in one move!') }[e.special];
+    case 'choix': case 'marquer': return esc(T(e.question));
     default: return '';
   }
 }

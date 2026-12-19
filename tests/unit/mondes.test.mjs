@@ -96,7 +96,7 @@ test('Bataille de pions : fin de partie et coups de l’ordinateur légaux', () 
 
 test('Monde 2 (le roi) : 8 cours, exercices vérifiés par chess.js', () => {
   assert.equal(M.COURS[2].length, 8);
-  assert.ok(M.disponible(2) && !M.disponible(3));
+  assert.ok(M.disponible(2) && M.disponible(3));
   for (const c of M.COURS[2]) {
     for (const t of [c.titre, c.sous, ...c.explication.map((e) => e.texte), ...c.memo]) { assert.equal(t.length, 2); assert.ok(t[0] && t[1]); }
     for (const e of c.explication) new Chess(e.fen); // positions d'explication légales
@@ -134,4 +134,33 @@ test('Épreuve du monde 2 : roi et dame contre roi seul', () => {
   const fen = '8/8/8/3k4/8/8/8/3QK3 b - - 0 1';
   const r = M.coupRoiSeul(fen, () => 0.3);
   assert.ok(new Chess(fen).move({ from: r.from, to: r.to }));
+});
+
+test('Monde 3 (ne rien donner) : 6 cours, réponses justes d’après chess.js', () => {
+  assert.equal(M.COURS[3].length, 6);
+  assert.deepEqual(M.pendues('4k3/8/8/8/r2B4/8/8/4K3 w - - 0 1', 'w'), ['d4']);
+  assert.deepEqual(M.pendues('4k3/8/8/8/8/2N5/1P6/4K3 w - - 0 1', 'w'), []);
+  for (const c of M.COURS[3]) {
+    for (const t of [c.titre, c.sous, ...c.explication.map((e) => e.texte), ...c.memo]) { assert.equal(t.length, 2); assert.ok(t[0] && t[1]); }
+    for (const e of c.explication) new Chess(e.fen);
+    for (const g of [0, 1, 2]) {
+      const ex = M.exercicesDe(3, c.id, g);
+      assert.ok(ex.length >= 5 && ex.length <= 7, `${c.id} : ${ex.length}`);
+      for (const e of ex) {
+        if (e.type === 'marquer') assert.deepEqual([...e.cases].sort(), M.attaquees(e.fen, 'w').sort());
+        if (e.type === 'coup') assert.ok(new Chess(e.fen).moves({ verbose: true }).some((m) => M.coupConvient(e.special, e.fen, m)));
+        if (e.type === 'choix' && e.cible) assert.equal(e.bonne, M.defendue(e.fen, e.cible) ? 0 : 1);
+      }
+    }
+  }
+});
+
+test('Épreuve du monde 3 : 12 coups sans rien donner', () => {
+  assert.equal(M.issueRien(M.RIEN_FEN, 0), null);
+  assert.equal(M.bilanRien(M.RIEN_FEN), 0);
+  assert.equal(M.issueRien(M.RIEN_FEN, M.RIEN_COUPS), 'v');
+  assert.equal(M.issueRien(M.RIEN_FEN.replace('R1BQK2R', 'R1B1K2R'), 3), 'd'); // dame perdue
+  // L'ordinateur prend une pièce gratuite.
+  const m = M.coupRien('4k3/8/8/8/2r5/8/3N4/4K3 b - - 0 1'.replace('3N4', '2N5'), () => 0.9);
+  assert.equal(m.to, 'c2');
 });

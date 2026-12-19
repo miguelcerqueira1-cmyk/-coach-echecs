@@ -395,6 +395,8 @@ export function coupConvient(special, fen, mv) {
   if (special === 'fuite') return mv.piece === 'k' && !mv.captured;
   if (special === 'prise') return !!mv.captured;
   if (special === 'parade') return mv.piece !== 'k' && !mv.captured;
+  if (special === 'abri') return !apres.isCheckmate() && pendues(apres.fen(), 'w').length === 0;
+  if (special === 'gratuite') return !!mv.captured && pendues(fen, 'b').includes(mv.to);
   return false;
 }
 const bonsCoups = (special, fen) => new Chess(fen).moves({ verbose: true }).filter((m) => coupConvient(special, fen, m));
@@ -568,6 +570,201 @@ export function coupRoiSeul(fen, rng = Math.random) {
   const libres = (m) => { const x = new Chess(fen); x.move(m); const y = new Chess(x.fen().replace(' w ', ' b ')); return y.moves().length; };
   const notes = coups.map((m) => ({ m, n: libres(m) + rng() * 0.5 }));
   return notes.sort((a, b) => b.n - a.n)[0].m;
+}
+
+
+// ---------- Monde 3 : ne rien donner (pièces attaquées, défendues, en prise ; échanges) ----------
+const valeur = (t) => VALEURS[t] || 0;
+const autreCouleur = (c) => (c === 'w' ? 'b' : 'w');
+function piecesDe(c, couleur) {
+  const out = [];
+  for (const row of c.board()) for (const p of row) if (p && p.color === couleur && p.type !== 'k') out.push(p);
+  return out;
+}
+// Pièces (hors roi) de « couleur » attaquées par l'adversaire et défendues par personne : elles sont « en prise ».
+export function pendues(fen, couleur) {
+  const c = partie(fen);
+  return piecesDe(c, couleur).filter((p) => c.isAttacked(p.square, autreCouleur(couleur)) && !c.isAttacked(p.square, couleur)).map((p) => p.square);
+}
+export const attaquees = (fen, couleur) => { const c = partie(fen); return piecesDe(c, couleur).filter((p) => c.isAttacked(p.square, autreCouleur(couleur))).map((p) => p.square); };
+export const defendue = (fen, sq) => { const c = partie(fen); const p = c.get(sq); return !!p && c.isAttacked(sq, p.color); };
+export function materiel(fen, couleur) { return piecesDe(partie(fen), couleur).reduce((s, p) => s + valeur(p.type), 0); }
+const BLANCHES = ['N', 'B', 'R', 'Q'];
+const NOIRES = ['n', 'b', 'r', 'q', 'p'];
+const tire = (rng, lot, n) => Array.from({ length: n }, () => rng.pick(lot));
+
+// Toucher toutes ses pièces attaquées.
+function exAttaquees(rng) {
+  for (let i = 0; i < 400; i++) {
+    const p = avecRois(rng, [...tire(rng, [...BLANCHES, 'P'], 3), ...tire(rng, NOIRES, 3)]);
+    if (!p || p.c.inCheck()) continue;
+    const cases = attaquees(p.fen, 'w');
+    if (cases.length >= 1 && cases.length <= 3) return { type: 'marquer', fen: p.fen, cases, question: ['Touche toutes tes pièces attaquées par les Noirs, puis « Vérifier ».', 'Tap all your pieces attacked by Black, then “Check”.'] };
+  }
+  return null;
+}
+// La pièce entourée est attaquée : est-elle défendue ?
+function exDefendue(rng) {
+  const veut = rng() < 0.5;
+  for (let i = 0; i < 400; i++) {
+    const p = avecRois(rng, [...tire(rng, [...BLANCHES, 'P'], 3), ...tire(rng, NOIRES, 2)]);
+    if (!p || p.c.inCheck()) continue;
+    const cand = attaquees(p.fen, 'w').filter((sq) => defendue(p.fen, sq) === veut);
+    if (!cand.length) continue;
+    const sq = rng.pick(cand);
+    return { type: 'choix', fen: p.fen, cible: sq, question: ['Ta pièce entourée est attaquée. Est-elle défendue par une de tes pièces ?', 'Your circled piece is attacked. Is it defended by one of your pieces?'], options: [['Oui, défendue', 'Yes, defended'], ['Non : elle est en prise', 'No: it’s hanging']], bonne: veut ? 0 : 1 };
+  }
+  return null;
+}
+// Une pièce blanche est en prise : la mettre à l'abri (fuir, la défendre ou prendre l'attaquant).
+function exAbri(rng) {
+  for (let i = 0; i < 600; i++) {
+    const p = avecRois(rng, [...tire(rng, BLANCHES, 2), 'P', ...tire(rng, NOIRES, 2)]);
+    if (!p || p.c.inCheck()) continue;
+    const pend = pendues(p.fen, 'w');
+    if (pend.length !== 1 || valeur(p.c.get(pend[0]).type) < 3) continue;
+    const coups = p.c.moves({ verbose: true });
+    const bons = coups.filter((m) => coupConvient('abri', p.fen, m));
+    if (bons.length && bons.length <= coups.length / 2) return { type: 'coup', special: 'abri', fen: p.fen, cible: pend[0] };
+  }
+  return null;
+}
+// Une pièce noire est en prise : la prendre.
+function exGratuite(rng) {
+  for (let i = 0; i < 600; i++) {
+    const p = avecRois(rng, [...tire(rng, BLANCHES, 2), 'P', ...tire(rng, NOIRES, 3)]);
+    if (!p || p.c.inCheck()) continue;
+    const pend = pendues(p.fen, 'b').filter((sq) => valeur(p.c.get(sq).type) >= 3);
+    const coups = p.c.moves({ verbose: true });
+    const prises = coups.filter((m) => m.captured);
+    const bons = coups.filter((m) => coupConvient('gratuite', p.fen, m) && valeur(m.captured) >= 3);
+    // Il faut aussi une prise piégée (pièce défendue) pour qu'il y ait un vrai choix.
+    if (pend.length === 1 && bons.length && prises.length > bons.length) return { type: 'coup', special: 'gratuite', fen: p.fen };
+  }
+  return null;
+}
+// « Bonne prise ? » : tu gagnes la valeur de la pièce prise, tu perds la tienne si elle est reprise.
+function exBonnePrise(rng) {
+  const veut = rng() < 0.5;
+  for (let i = 0; i < 600; i++) {
+    const p = avecRois(rng, [...tire(rng, BLANCHES, 2), ...tire(rng, NOIRES, 3)]);
+    if (!p || p.c.inCheck()) continue;
+    const prises = p.c.moves({ verbose: true }).filter((m) => m.captured && m.piece !== 'k');
+    const bon = (m) => !defendue(p.fen, m.to) || valeur(m.captured) >= valeur(m.piece);
+    const cand = prises.filter((m) => bon(m) === veut);
+    if (!cand.length) continue;
+    const m = rng.pick(cand);
+    const def = defendue(p.fen, m.to);
+    const gagne = valeur(m.captured);
+    const perd = def ? valeur(m.piece) : 0;
+    const raison = def
+      ? [`Tu gagnes ${gagne}, puis les Noirs reprennent ta pièce : tu perds ${perd}.`, `You win ${gagne}, then Black takes back your piece: you lose ${perd}.`]
+      : [`La pièce n’est pas défendue : tu gagnes ${gagne} sans rien perdre.`, `The piece isn’t defended: you win ${gagne} and lose nothing.`];
+    return { type: 'choix', fen: p.fen, fleche: { from: m.from, to: m.to }, question: ['Tu joues le coup de la flèche. Bonne affaire ?', 'You play the arrow move. A good deal?'], options: [['Oui, je gagne du matériel', 'Yes, I win material'], ['Non, je perds plus que je gagne', 'No, I lose more than I win']], bonne: veut ? 0 : 1, raison };
+  }
+  return null;
+}
+// Avant de jouer, vérifie : lequel de ces 3 coups ne donne aucune pièce ?
+function exVerifie(rng) {
+  for (let i = 0; i < 600; i++) {
+    const p = avecRois(rng, [...tire(rng, BLANCHES, 3), ...tire(rng, NOIRES, 3)]);
+    if (!p || p.c.inCheck() || pendues(p.fen, 'w').length) continue;
+    const coups = p.c.moves({ verbose: true }).filter((m) => !m.captured && m.piece !== 'k');
+    const apres = (m) => { const c = new Chess(p.fen); c.move(m); return c.fen(); };
+    const surs = coups.filter((m) => !pendues(apres(m), 'w').length);
+    const mauvais = coups.filter((m) => pendues(apres(m), 'w').includes(m.to));
+    if (!surs.length || mauvais.length < 2) continue;
+    const choix = rng.shuffle([rng.pick(surs), ...rng.shuffle(mauvais).slice(0, 2)]);
+    const noms = choix.map((m) => [`${nomPiece(m.piece, 'fr')} en ${m.to}`, `${nomPiece(m.piece, 'en')} to ${m.to}`].map((x) => x.charAt(0).toUpperCase() + x.slice(1)));
+    if (new Set(noms.map((n) => n[0])).size < 3) continue;
+    const bonne = choix.findIndex((m) => surs.includes(m));
+    return { type: 'choix', fen: p.fen, question: ['Lequel de ces coups ne donne aucune pièce aux Noirs ?', 'Which of these moves gives Black no piece?'], options: noms, bonne, fleches: choix.map((m) => ({ from: m.from, to: m.to })), raison: ['Les deux autres coups posent ta pièce sur une case attaquée et pas défendue.', 'The other two moves put your piece on an attacked, undefended square.'] };
+  }
+  return null;
+}
+
+COURS[3] = [
+  {
+    id: 'attaque', titre: ['Qui est attaqué ?', 'What is attacked?'], sous: ['Regarde les pièces adverses', 'Look at the enemy pieces'],
+    explication: [
+      { texte: ['Une pièce est « attaquée » quand une pièce adverse pourrait la prendre au prochain coup. Ici, le fou noir attaque ton cavalier.', 'A piece is “attacked” when an enemy piece could capture it next move. Here the black bishop attacks your knight.'], fen: '4k3/8/8/1b6/8/3N4/8/4K3 w - - 0 1', fleches: [{ from: 'b5', to: 'd3' }] },
+      { texte: ['Avant chaque coup, demande-toi : « Qu’est-ce que les Noirs attaquent ? » C’est la première habitude des bons joueurs.', 'Before every move, ask yourself: “What is Black attacking?” It’s good players’ first habit.'], fen: '4k3/8/8/1b6/8/3N4/8/4K3 w - - 0 1' },
+    ],
+    memo: [['Attaquée = l’adversaire pourrait la prendre.', 'Attacked = the opponent could capture it.'], ['Regarde chaque pièce adverse et ce qu’elle vise.', 'Look at each enemy piece and what it targets.'], ['Fais-le avant chaque coup.', 'Do it before every move.']],
+    exercices: (rng) => R(6, () => exAttaquees(rng)),
+  },
+  {
+    id: 'defendue', titre: ['Défendue ou en prise ?', 'Defended or hanging?'], sous: ['Qui reprend ?', 'Who takes back?'],
+    explication: [
+      { texte: ['Une pièce est « défendue » quand une de tes pièces pourrait reprendre si on la prend. Ici, le pion b2 défend ton cavalier c3.', 'A piece is “defended” when one of your pieces could take back if it is captured. Here the b2 pawn defends your knight on c3.'], fen: '4k3/8/8/8/8/2N5/1P6/4K3 w - - 0 1', fleches: [{ from: 'b2', to: 'c3' }] },
+      { texte: ['Une pièce attaquée et pas défendue est « en prise » : l’adversaire la prend gratuitement. Ici, la tour noire va prendre ton fou pour rien.', 'An attacked piece that isn’t defended is “hanging”: the opponent takes it for free. Here the black rook will take your bishop for nothing.'], fen: '4k3/8/8/8/r2B4/8/8/4K3 w - - 0 1', fleches: [{ from: 'a4', to: 'd4' }] },
+    ],
+    memo: [['Défendue = une de tes pièces peut reprendre.', 'Defended = one of your pieces can take back.'], ['En prise = attaquée et pas défendue.', 'Hanging = attacked and not defended.'], ['Une pièce en prise, c’est un cadeau pour l’adversaire.', 'A hanging piece is a gift to your opponent.']],
+    exercices: (rng) => [...R(4, () => exDefendue(rng)), ...R(2, () => exAttaquees(rng))],
+  },
+  {
+    id: 'abri', titre: ['Mettre à l’abri', 'Getting to safety'], sous: ['Sauve ta pièce en prise', 'Save your hanging piece'],
+    explication: [
+      { texte: ['Ta pièce est en prise ? Trois solutions : la déplacer sur une case sûre, la défendre, ou prendre la pièce qui l’attaque.', 'Your piece is hanging? Three solutions: move it to a safe square, defend it, or capture the attacker.'], fen: '4k3/8/8/1b6/8/3N4/8/4K3 w - - 0 1', fleches: [{ from: 'd3', to: 'e5' }] },
+    ],
+    memo: [['Déplace-la sur une case où rien ne l’attaque…', 'Move it to a square where nothing attacks it…'], ['… ou défends-la avec une autre pièce…', '… or defend it with another piece…'], ['… ou prends la pièce qui l’attaque.', '… or capture the attacking piece.']],
+    exercices: (rng) => R(6, () => exAbri(rng)),
+  },
+  {
+    id: 'gratuite', titre: ['Les pièces gratuites', 'Free pieces'], sous: ['Prends ce qu’on te donne', 'Take what you’re given'],
+    explication: [
+      { texte: ['L’adversaire aussi se trompe ! Quand une de ses pièces est en prise, prends-la : c’est gratuit. Ici, la tour noire n’est pas défendue.', 'Your opponent makes mistakes too! When one of their pieces is hanging, take it: it’s free. Here the black rook isn’t defended.'], fen: '4k3/8/8/8/2r5/8/3N4/4K3 w - - 0 1', fleches: [{ from: 'd2', to: 'c4' }] },
+      { texte: ['Mais attention : si la pièce est défendue, ta pièce sera reprise. Vérifie toujours avant de prendre.', 'But careful: if the piece is defended, yours will be taken back. Always check before capturing.'], fen: '4k3/8/8/8/2r5/8/3N4/4K3 w - - 0 1' },
+    ],
+    memo: [['Pièce adverse en prise = prends-la.', 'Enemy piece hanging = take it.'], ['Défendue ? Alors réfléchis avant.', 'Defended? Then think first.'], ['Cherche les cadeaux à chaque coup.', 'Look for gifts every move.']],
+    exercices: (rng) => R(6, () => exGratuite(rng)),
+  },
+  {
+    id: 'echange', titre: ['Les échanges', 'Trades'], sous: ['Combien je gagne, combien je perds', 'How much I win, how much I lose'],
+    explication: [
+      { texte: ['Prendre une pièce défendue, c’est faire un échange : tu prends, puis l’adversaire reprend. Compte avec les valeurs : pion 1, cavalier 3, fou 3, tour 5, dame 9.', 'Capturing a defended piece is a trade: you take, then your opponent takes back. Count with the values: pawn 1, knight 3, bishop 3, rook 5, queen 9.'], fen: '4k3/8/2p5/3n4/8/8/8/3QK3 w - - 0 1', fleches: [{ from: 'd1', to: 'd5' }] },
+      { texte: ['Ici, ta dame (9) prend le cavalier (3), puis le pion la reprend : tu gagnes 3 mais tu perds 9. Mauvaise affaire !', 'Here your queen (9) takes the knight (3), then the pawn takes back: you win 3 but lose 9. Bad deal!'], fen: '4k3/8/2p5/3n4/8/8/8/3QK3 w - - 0 1' },
+    ],
+    memo: [['Pièce défendue : tu prends, il reprend.', 'Defended piece: you take, they take back.'], ['Bonne affaire si ce que tu prends vaut au moins ta pièce.', 'Good deal if what you take is worth at least your piece.'], ['Pièce égale contre pièce égale : un échange équilibré.', 'Equal piece for equal piece: an even trade.']],
+    exercices: (rng) => [exChoix(['Ton cavalier (3) prend un fou (3) défendu. Ce que tu gagnes et ce que tu perds…', 'Your knight (3) takes a defended bishop (3). What you win and what you lose…'], [['C’est égal : un échange', 'It’s equal: a trade'], ['Je perds beaucoup', 'I lose a lot']], 0), ...R(5, () => exBonnePrise(rng))],
+  },
+  {
+    id: 'verifie', titre: ['Avant de jouer, vérifie', 'Check before you move'], sous: ['La case est-elle sûre ?', 'Is the square safe?'],
+    explication: [
+      { texte: ['Avant de poser une pièce, regarde la case d’arrivée : est-elle attaquée ? Si oui, est-elle défendue ? Sinon, tu donnes ta pièce.', 'Before putting a piece down, look at its new square: is it attacked? If so, is it defended? If not, you’re giving your piece away.'], fen: '4k3/8/2p5/8/8/2N5/8/4K3 w - - 0 1', fleches: [{ from: 'c3', to: 'd5' }] },
+    ],
+    memo: [['Regarde la case d’arrivée.', 'Look at the destination square.'], ['Attaquée et pas défendue ? Ne joue pas ce coup.', 'Attacked and not defended? Don’t play that move.'], ['C’est l’habitude qui fait gagner le plus de parties.', 'This habit wins more games than any other.']],
+    exercices: (rng) => R(6, () => exVerifie(rng)),
+  },
+];
+
+// ---------- Épreuve du monde 3 : jouer 12 coups sans rien donner ----------
+export const RIEN_FEN = 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 1';
+export const RIEN_COUPS = 12;
+export const bilanRien = (fen) => materiel(fen, 'w') - materiel(fen, 'b');
+export function issueRien(fen, coupsBlancs) {
+  const c = new Chess(fen);
+  if (c.isCheckmate()) return c.turn() === 'b' ? 'v' : 'd';
+  if (c.isDraw() || c.isStalemate()) return 'n';
+  const bilan = bilanRien(fen);
+  if (bilan <= -3) return 'd';
+  if (c.turn() === 'w' && coupsBlancs >= RIEN_COUPS) return bilan >= 0 ? 'v' : 'd';
+  return null;
+}
+// L'ordinateur prend seulement ce qui est gratuit (la règle du cours) ; sinon il joue un coup sûr,
+// et une fois sur quatre un coup au hasard (il peut alors laisser une pièce en prise : à toi de la voir).
+export function coupRien(fen, rng = Math.random) {
+  const c = new Chess(fen);
+  const coups = c.moves({ verbose: true });
+  if (!coups.length) return null;
+  const mat = coups.find((m) => { const x = new Chess(fen); x.move(m); return x.isCheckmate(); });
+  if (mat) return mat;
+  const gains = coups.filter((m) => m.captured && !defendue(fen, m.to));
+  if (gains.length) return gains.sort((a, b) => valeur(b.captured) - valeur(a.captured))[0];
+  if (rng() < 0.25) return coups[Math.floor(rng() * coups.length)];
+  const surs = coups.filter((m) => { const x = new Chess(fen); x.move(m); return !pendues(x.fen(), 'b').length; });
+  const lot = surs.length ? surs : coups;
+  return lot[Math.floor(rng() * lot.length)];
 }
 
 export const coursDe = (monde, id) => (COURS[monde] || []).find((c) => c.id === id) || null;
