@@ -501,3 +501,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   les parties nulles (matériel insuffisant : chess.js), mater avec la dame. Épreuve : mat roi + dame contre le roi seul de
   l'ordinateur (il prend la dame non protégée, sinon garde le plus de cases), 40 coups au plus, pat = nulle → « Rejouer ».
   Épreuves de fin de monde réunies dans `EPREUVES` (mondes.js). Suite : monde 3 (« Ne rien donner »), sur demande.
+- **Arrivée animée des mondes (19 déc., maquette https://claude.ai/artifact/YBVwNT8MA9wk9gSANQ587Q, idées 1 + 2)** — une seule
+  fois (`mondes-v1.introVue`) : l'échiquier se pose case par case, le pion tombe sur e2, Miguel présente le voyage, « C'est
+  parti ». Parcours : colonne de l'échiquier (rangées 1 à 8) à gauche des mondes (monde 1 en bas), le pion monte jusqu'à sa
+  rangée, la Dame brille en haut, le monde en cours pulse avec « Commencer / Continuer ». Fin de monde : on revoit la colonne et
+  le pion avance (double pas après le monde 1) ; `mondes-v1.rangeeVue` évite de rejouer la montée. Ensuite : mondes 3, 4, 5
+  d'affilée (l'utilisateur testera tout à la fin).
+

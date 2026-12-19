@@ -720,7 +720,11 @@ test('premier lancement : « Je ne connais pas encore les règles » → parcour
   await ch.locator('[data-rt="cote"][data-val="regles"]').click();
   await expect(page).toHaveURL(/#\/regles$/);
   const r = page.locator('#page-regles');
+  // Arrivée (une seule fois) : l'échiquier se pose, le pion tombe sur e2, puis « C'est parti ».
+  await expect(r.locator('[data-mo-intro]')).toBeVisible();
+  await r.locator('[data-mo-intro-go]').click();
   await expect(r.locator('[data-mo-rangee="2"]')).toBeVisible(); // le pion part de la 2e rangée
+  await expect(r.locator('[data-mo-monde="1"]')).toContainText('Commencer');
   await expect(r.locator('[data-mo-monde="2"]')).toBeDisabled();
   await r.locator('[data-mo-monde="1"]').click();
   await expect(page).toHaveURL(/#\/regles\/1$/);

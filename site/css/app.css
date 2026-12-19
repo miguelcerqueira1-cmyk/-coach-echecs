@@ -2303,7 +2303,7 @@ body[data-page="maison"]:has(.maison.vitrine) { background: var(--feuille); } /*
 .p3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 .p3d-haut { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: calc(.8rem + env(safe-area-inset-top, 0px)) max(4vw, 16px) 0; }
-.p3d-titre { font-family: var(--font-titre, Fraunces, Georgia, serif); font-weight: 600; font-size: 1.1rem; line-height: 1.15; }
+.p3d-titre { font-family: var(--font-title); font-weight: 600; font-size: 1.1rem; line-height: 1.15; }
 .p3d-haut button { min-height: 40px; padding: .45rem .9rem; border: 0; border-radius: 999px; background: rgba(245, 241, 232, .14); color: #F5F1E8; box-shadow: none; font-weight: 600; }
 .p3d-haut button[hidden] { display: none; }
 .p3d-charge { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(245, 241, 232, .8); }
@@ -2455,7 +2455,7 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 .mini-fleche-err line { stroke: #D9534F; } .mini-fleche-err circle { fill: #D9534F; }
 .pb-melange { display: grid; width: 100%; min-height: 56px; text-align: center; gap: 2px; margin: 4px 0 6px; }
 .pb-melange span { font-weight: 400; font-size: .8rem; opacity: .85; }
-.pb-groupe { margin: 16px 0 8px; font-family: var(--font-ui, inherit); font-size: .85rem; font-weight: 600; color: var(--muted); }
+.pb-groupe { margin: 16px 0 8px; font-family: inherit; font-size: .85rem; font-weight: 600; color: var(--muted); }
 .pb-tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: 10px; }
 .pb-tuile { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; gap: 6px; align-content: start; text-align: left; padding: 8px 8px 10px; border: 0; border-radius: 4px 16px 16px 4px; background: var(--surface, #fff); color: var(--text); font: inherit; cursor: pointer; box-shadow: 0 2px 8px rgba(20, 40, 30, .07); }
 .pb-tuile strong { font-size: .92rem; line-height: 1.2; }
@@ -2465,7 +2465,7 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 
 /* Page d'une ouverture en 3 onglets : Leçons · Pièges · Variantes (maquette 2026-12) */
 .rep-onglets { display: flex; gap: 4px; padding: 3px; margin: 4px 0 10px; background: var(--sauge, #E3EADF); border-radius: 14px; }
-.rep-onglet { flex: 1; min-width: 0; padding: 7px 6px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font: 600 .9rem/1.2 var(--font-ui, inherit); cursor: pointer; }
+.rep-onglet { flex: 1; min-width: 0; padding: 7px 6px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font: 600 .9rem/1.2 inherit; cursor: pointer; }
 .rep-onglet span { font-family: var(--font-mono, monospace); font-size: .78rem; opacity: .75; }
 .rep-onglet[aria-selected="true"] { background: var(--surface, #fff); color: var(--accent); box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
 .rep-etapes { list-style: none; margin: 0; padding: 0 0 0 4px; display: grid; gap: 8px; position: relative; }
@@ -2535,7 +2535,7 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 .m-essai-fin .btn-like { margin-top: .5rem; }
 dialog.dlg-essai { max-width: min(420px, 92vw); border: 0; border-radius: 22px; padding: 0; background: var(--bg, #F5F1E8); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
 .essai-corps { padding: 1.3rem 1.2rem 1.2rem; display: grid; gap: .7rem; }
-.essai-corps h2 { font-family: var(--font-titre, Fraunces, Georgia, serif); margin: 0; font-size: 1.5rem; line-height: 1.1; }
+.essai-corps h2 { font-family: var(--font-title); margin: 0; font-size: 1.5rem; line-height: 1.1; }
 .essai-sur { margin: 0; font-size: .85rem; font-weight: 700; color: var(--muted, #5E6B63); }
 .essai-corps button small { display: block; font-weight: 500; font-size: .8rem; opacity: .8; }
 .essai-chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
@@ -2942,3 +2942,46 @@ dialog.dlg-revanche::backdrop { background: rgba(10, 20, 15, .45); }
 .mondes .dec-feuille { padding-bottom: 6rem; }
 /* Case possible occupée par une pièce à prendre : un anneau plutôt qu'un point (le point serait caché). */
 .sq.mo-point:has(.piece)::after { left: 6%; top: 6%; width: 88%; height: 88%; background: none; box-shadow: inset 0 0 0 4px rgba(20, 60, 40, .45); z-index: 2; }
+/* « Apprendre à jouer » : arrivée animée (une fois) et traversée du pion (2026-12-19, maquette YBVwNT8MA9wk9gSANQ587Q). */
+.mo-traversee { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; }
+.mo-traversee .mo-mondes { flex-direction: column-reverse; justify-content: flex-end; }
+.mo-traversee .mo-monde { flex: 1; animation: mo-entre .45s ease-out both; }
+.mo-traversee .mo-monde:nth-child(2) { animation-delay: .12s; } .mo-traversee .mo-monde:nth-child(3) { animation-delay: .24s; }
+.mo-traversee .mo-monde:nth-child(4) { animation-delay: .36s; } .mo-traversee .mo-monde:nth-child(5) { animation-delay: .48s; }
+.mo-traversee .mo-monde.actu { animation: mo-entre .45s ease-out both, mo-pulse 1.8s ease-in-out 1.4s 3; }
+.mo-traversee.seul { grid-template-columns: minmax(0, 120px); justify-content: center; }
+.mo-traversee.seul .mo-route { min-height: 300px; }
+.mo-monde .mo-go { flex: none; }
+.mo-route { position: relative; display: grid; grid-template-rows: repeat(8, 1fr); border-radius: 10px; overflow: hidden; min-height: 280px; }
+.mo-route i { position: relative; background: #EFEBDD; }
+.mo-route i.f { background: #7A9A6C; }
+.mo-route i.fait::before { content: ""; position: absolute; inset: 0; background: rgba(233, 196, 106, .35); }
+.mo-route b { position: absolute; left: 3px; top: 1px; font: 600 .62rem var(--font-mono, ui-monospace, monospace); color: rgba(31, 42, 36, .55); }
+.mo-route img { position: absolute; left: 0; right: 0; margin: 0 auto; height: 12.5%; max-width: 90%; object-fit: contain; }
+.mo-dame-loin { top: 0; opacity: .35; animation: mo-luit 2.4s ease-in-out 1.6s infinite; }
+.mo-pion { bottom: calc((var(--r, 2) - 1) * 12.5%); transition: bottom 1.2s cubic-bezier(.5, 0, .3, 1); z-index: 1; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
+.mo-pion.arrive { animation: mo-saut .5s ease-out; }
+@keyframes mo-entre { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes mo-pulse { 50% { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 6px rgba(233, 196, 106, .55); } }
+@keyframes mo-luit { 50% { opacity: .7; } }
+@keyframes mo-saut { 40% { transform: translateY(-10px) scale(1.12); } }
+/* Arrivée : l'échiquier se pose case par case, le pion tombe sur e2. */
+.mo-intro { min-height: 100svh; background: #1B4332; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1.6rem max(5vw, 16px) 6rem; text-align: center; }
+.mo-intro h1 { font-family: var(--font-title); font-size: 1.9rem; margin: 0; color: #fff; animation: mo-monte .6s ease-out 2.4s both; }
+.mo-intro h1 small { display: block; font-family: var(--font); font-size: .95rem; font-weight: 500; color: #CFE0D4; margin-top: .4rem; }
+.mo-intro-plateau { position: relative; width: min(78vw, 320px); aspect-ratio: 1; }
+.mo-intro-cases { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); border-radius: 8px; overflow: hidden; box-shadow: 0 10px 26px rgba(0, 0, 0, .3); }
+.mo-intro-cases i { background: #EFEBDD; animation: mo-pose .35s ease-out both; }
+.mo-intro-cases i.f { background: #7A9A6C; }
+.mo-intro-pion { position: absolute; left: 50%; top: 75%; width: 12.5%; height: 12.5%; animation: mo-tombe .7s cubic-bezier(.3, 1.5, .6, 1) 1.7s both; border-radius: 50%; }
+.mo-intro-pion { box-shadow: 0 0 0 0 rgba(233, 196, 106, .9); }
+.mo-intro-bulle { width: 100%; max-width: 420px; text-align: left; animation: mo-monte .5s ease-out 2.9s both; color: var(--text); }
+.mo-intro-go { width: 100%; max-width: 420px; background: #E9C46A; color: #1B4332; border: 0; border-radius: 14px; padding: 13px; font-family: var(--font); font-size: 1.05rem; font-weight: 600; box-shadow: 0 4px 0 #B8933D; animation: mo-monte .5s ease-out 3.4s both; }
+.mo-intro-go:active { transform: translateY(3px); box-shadow: 0 1px 0 #B8933D; }
+.mo-intro .mo-intro-passer { color: #CFE0D4; animation: mo-monte .5s ease-out 3.4s both; }
+@keyframes mo-pose { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+@keyframes mo-tombe { from { opacity: 0; transform: translateY(-500%); } to { opacity: 1; transform: none; } }
+@keyframes mo-monte { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .mo-intro *, .mo-traversee *, .mo-pion { animation: none !important; transition: none !important; }
+}
