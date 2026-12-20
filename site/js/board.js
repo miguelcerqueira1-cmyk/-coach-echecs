@@ -2,14 +2,17 @@
 // Il n'applique aucune règle lui-même : la liste des coups légaux vient de chess.js.
 
 import { sons, sonDuCoup } from './sons.js';
+import { pourquoiInterdit } from './interdit-core.js';
 
 const FILES = 'abcdefgh';
 const PROMO = ['q', 'r', 'b', 'n'];
 const PROMO_NAMES = { q: 'Dame', r: 'Tour', b: 'Fou', n: 'Cavalier' };
 
 export class Board {
-  constructor(el, { piecesUrl = './pieces/', onMove = () => {} } = {}) {
+  // expliquer : un coup refusé est expliqué dans une bulle (pourquoiInterdit, débutants).
+  constructor(el, { piecesUrl = './pieces/', onMove = () => {}, expliquer = false } = {}) {
     this.el = el;
+    this.expliquer = expliquer;
     this.piecesUrl = piecesUrl;
     this.onMove = onMove;
     this.orientation = 'w';
@@ -85,6 +88,7 @@ export class Board {
   setPosition(chess, { lastMove = null, interactive = false } = {}) {
     this.position = chess.board();
     this.turn = chess.turn();
+    this.fen = chess.fen();
     this.legal = interactive ? chess.moves({ verbose: true }) : [];
     this.interactive = interactive;
     // Son quand un nouveau coup apparaît (pas au premier affichage ni en redessinant le même coup).
@@ -265,8 +269,10 @@ export class Board {
         this.drag = { from: sq, el: pc, startX: e.clientX, startY: e.clientY, size: rect.width, moved: false, wasSelected: this.selected === sq };
       }
     } else {
+      const de = this.selected;
       this.selected = null;
       this.render();
+      if (this.expliquer) this._expliquer(de && de !== sq ? de : sq, de && de !== sq ? sq : null);
     }
   }
 
@@ -300,6 +306,16 @@ export class Board {
     if (!d.moved) return; // simple clic : la pièce reste sélectionnée
     const to = this._squareFromPoint(e.clientX, e.clientY);
     if (to && to !== d.from && this.legal.some((m) => m.from === d.from && m.to === to)) this._attempt(d.from, to);
+    else if (to && to !== d.from && this.expliquer) { this.selected = null; this.render(); this._expliquer(d.from, to); }
+  }
+
+  // Coup refusé (option expliquer) : case en rouge + bulle « pourquoi » ; rien si la case n'est pas à moi.
+  _expliquer(from, to) {
+    if (!this.interactive || !this.fen) return;
+    const p = this.position?.flat().find((x) => x?.square === from);
+    if (!p || p.color !== this.turn) return;
+    const t = pourquoiInterdit(this.fen, from, to);
+    if (t) this.flashError(to || from, t);
   }
 
   _cancelDrag() {

@@ -52,6 +52,7 @@ import { sousTitreMenu as erSousTitre, vueHtml as erVueHtml, analyserDernieres a
 import { sousTitreMenu as rvSousTitre, dejaVu as rvVu, ouvrirExplication as rvExplication, vueHtml as rvVueHtml, brancherVue as rvBrancher, serieEnCours as rvSerie, TourRunner as RvTour } from './revanche.js';
 import { THEMES_PROBLEMES, themeDe, lire as lireProblemes, ecrire as ecrireProblemes, difficultePour, noterProbleme, themesFaibles, signe, OBJECTIF_JOUR, reussisAujourdhui } from './problemes-core.js';
 import { StockfishGameRunner } from './partie-stockfish.js';
+import { lire as lireMondesSF } from './mondes-core.js';
 import { NIVEAUX_SF, nomSimple, lire as lireSF, ecrire as ecrireSF, departDepuis } from './partie-stockfish-core.js';
 import { CADENCES_PENDULE, cadenceDe, nomCadence } from './pendule-core.js';
 import { loadProgress, saveProgress, dashboard, pickFiches, planTheorie, recordLesson, recordEtoiles, noterPassage, SU_OBJECTIF, etoilesPour, vraiesErreurs, markCorrige, bilanFiches } from './progress.js';
@@ -397,6 +398,16 @@ export class TrainingPage {
       .sort((a, b) => (p.cours[b.id].vue || 0) - (p.cours[a.id].vue || 0)).map((e) => e.id);
   }
 
+  // Niveau de l'ordinateur : le dernier choisi (0 compris), sinon Découverte (0) pour qui apprend les règles dans les
+  // mondes, Facile (1) pendant le parcours débutant, Moyen (3) sinon.
+  niveauOrdi(dernier) {
+    const v = [this.prefs.sfNiveau, dernier].find((x) => x !== undefined && x !== null && x !== '' && Number.isFinite(Number(x)));
+    if (v !== undefined) return Number(v);
+    const m = lireMondesSF();
+    if (m.actif || m.fini || Object.keys(m.cours || {}).length) return 0;
+    return lireParcours().propose ? 1 : 3;
+  }
+
   derniereApprise() {
     const id = this.apprisesOuvertes()[0];
     return id ? this.data.entries.find((e) => e.id === id) : null;
@@ -405,7 +416,7 @@ export class TrainingPage {
   // Partie contre l'ordinateur qui commence par la ligne d'une leçon (je joue la couleur du répertoire).
   jouerOuverture(e, { premiersPas = false } = {}) {
     if (!e) { this.jouerOrdi(); return; }
-    const niv = Number(this.prefs.sfNiveau) || (lireParcours().propose ? 1 : 3);
+    const niv = this.niveauOrdi();
     const niveau = niv > 4 && !isPro() ? 4 : niv;
     let chess;
     try { chess = departDepuis(e.san); } catch { chess = departDepuis([]); }
@@ -1956,7 +1967,7 @@ export class TrainingPage {
   // menu, couleur, pendule, départ ; derniers choix gardés, « Jouer » lance la partie.
   stockfishHtml() {
     const d = lireSF();
-    const niv = Number(this.prefs.sfNiveau || d.dernier?.niveau || (lireParcours().propose ? 1 : 3));
+    const niv = this.niveauOrdi(d.dernier?.niveau);
     const camp = ['w', 'b', 'hasard'].includes(this.prefs.sfCamp) ? this.prefs.sfCamp : 'w';
     const cad = cadenceDe(d.cadence).id;
     const fiches = this.data.entries.filter((e) => e.san?.length && canOpenFiche(e.id));
@@ -2017,7 +2028,7 @@ export class TrainingPage {
     groupe('data-sf-cadence', (b) => ecrireSF({ ...lireSF(), cadence: b.dataset.sfCadence }));
     q('[data-sf-start]').addEventListener('click', () => {
       save();
-      const niveau = Number(this.prefs.sfNiveau) || 3;
+      const niveau = this.niveauOrdi();
       // Niveaux 1 à 4 gratuits ; au-delà, formule Pro.
       if (niveau > 4 && !isPro()) { openPaywall({ reason: L(`La partie contre l’ordinateur au niveau ${niveau}`, `The game against the computer at level ${niveau}`) }); return; }
       const e = this.data.entries.find((x) => x.id === this.prefs.sfDepart);

@@ -542,5 +542,11 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   (Stafford, Halloween, Fegatello, Englund, Blackburne-Shilling, Budapest ; 3 fiches chacune, toutes gratuites, pièges et
   mats vérifiés Stockfish 18, FR + EN, « Pourquoi » complets). `filtrerData` ajoute `surprises` aux fiches sans toucher à
   `choisis`. À suivre : ses retours, d'autres ouvertures surprises (ex. Gambit Alien) si ça plaît.
+- **Débutants contre l'ordinateur (20 déc., d'après l'étude des avis de débutants)** — niveau 0 « Découverte » (Skill 0 +
+  un coup sur deux au hasard, `coupOrdi`), choisi par défaut pour qui a commencé les mondes (`niveauOrdi`, training.js) ;
+  niveaux 0 à 2 sans chiffres (`sansChiffres`) ; coup refusé expliqué dans une bulle (`interdit-core.js`, option
+  `expliquer` du Board, activée dans la partie contre l'ordinateur). Indice et « Reprendre mon coup » existaient déjà.
+  Pistes restantes (selon le retour du test débutant) : Miguel plus discret en option, message de progrès après une
+  défaite, coups interdits expliqués aussi dans les mondes, jeu en ligne seulement après les mondes.
 - **Idée gardée (vue chez un concurrent, `docs/concurrents.md`)** : « Ligues » = classement de la semaine.
   Prochaine étape : retours de l'utilisateur après le test des 5 mondes par un débutant.

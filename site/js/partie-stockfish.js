@@ -5,7 +5,7 @@ import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
 import { sanFr, barreAvantage, whitePovScore } from './analysis.js';
 import { Pendule, cadenceDe, nomCadence, formatPendule, bilanTemps } from './pendule-core.js';
-import { niveauSF, nomSimple, finDePartie, pourMoi, lire, ecrire, noterPartie, niveauConseille, pgnPartie } from './partie-stockfish-core.js';
+import { niveauSF, nomSimple, sansChiffres, coupOrdi, finDePartie, pourMoi, lire, ecrire, noterPartie, niveauConseille, pgnPartie } from './partie-stockfish-core.js';
 import { langue, pl } from './i18n.js';
 import { noter as noterSuivi } from './progres-core.js';
 import { gagner, GAINS } from './succes-core.js';
@@ -76,7 +76,7 @@ export class StockfishGameRunner {
         <p class="muted tiny">${L(`L’ordinateur, c’est Stockfish. Ici : ${esc(this.niv.nom)}.`, `The computer is Stockfish. Here: ${esc(this.niv.nom)}.`)} ${L('Niveaux 1 à 6 : option « Skill Level » de Stockfish ; 7 à 9 : Elo de l’échelle officielle de Stockfish (pas celle de Lichess ou Chess.com) ; 10 : pleine force.', 'Levels 1 to 6: Stockfish “Skill Level” option; 7 to 9: Elo on Stockfish’s official scale (not that of Lichess or Chess.com); 10: full strength.')}</p></details>
       </section>
     </div>`;
-    this.board = new Board(this.$('[data-board]'), { piecesUrl: './pieces/', onMove: (mv) => this.onMove(mv) });
+    this.board = new Board(this.$('[data-board]'), { piecesUrl: './pieces/', onMove: (mv) => this.onMove(mv), expliquer: true });
     this.board.setOrientation(this.camp);
     this.$('[data-quit]').addEventListener('click', () => this.finir());
     // Changer de niveau, de couleur ou de pendule : retour aux réglages (après confirmation si la partie est en cours).
@@ -254,7 +254,7 @@ export class StockfishGameRunner {
     box.dataset.camp = b.camp || '';
     this.$('[data-sf-eval-blancs]').style.width = `${b.pct}%`;
     this.$('[data-sf-eval-phrase]').textContent = b.phrase;
-    this.$('[data-sf-eval-num]').textContent = b.num;
+    this.$('[data-sf-eval-num]').textContent = sansChiffres(this.niv.n) ? '' : b.num; // débutants : pas de chiffres
   }
 
   // Indice progressif (2026-12-17) : 1er appui, la pièce à jouer est entourée ; 2e appui, la flèche du coup. Le coup
@@ -365,7 +365,7 @@ export class StockfishGameRunner {
       this.dessiner();
       return;
     }
-    const b = r.bestmove;
+    const b = coupOrdi(this.chess, r.bestmove, this.niv);
     const m = this.chess.move({ from: b.slice(0, 2), to: b.slice(2, 4), promotion: b[4] });
     this.dessiner();
     const fin = finDePartie(this.chess);

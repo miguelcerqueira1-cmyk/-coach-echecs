@@ -33,7 +33,10 @@ test('noter un problème : thèmes, historique par jour, problèmes vus', () => 
 });
 
 test('partie contre Stockfish : niveaux, fins de partie, bilan, conseil', () => {
-  assert.equal(NIVEAUX_SF.length, 10);
+  assert.equal(NIVEAUX_SF.length, 11);
+  assert.equal(niveauSF(0).n, 0);
+  assert.equal(niveauSF(null).n, 3);
+  assert.equal(niveauSF('').n, 3);
   assert.deepEqual(niveauSF(7).force, { elo: 1500 });
   assert.equal(niveauSF(10).force, null);
   for (const n of NIVEAUX_SF) if (n.force?.elo) assert.ok(n.force.elo >= 1320 && n.force.elo <= 3190);

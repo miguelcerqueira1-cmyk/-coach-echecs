@@ -1170,3 +1170,20 @@ test('Ouvertures surprises : rangée à part dans Apprendre (Blancs et Noirs mé
   await expect(page.locator('#page-ouvertures')).toBeVisible();
   await expect(page.locator('#page-ouvertures')).not.toContainText('Stafford');
 });
+
+test('débutants contre l’ordinateur : niveau Découverte par défaut, sans chiffres, coup interdit expliqué', async ({ page }) => {
+  await setup(page, { existant: true });
+  await page.addInitScript(() => localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify({ actif: true, cours: { '1:pion': 3 } })));
+  await page.goto('./#/entrainement/jouer');
+  await expect(page.locator('[data-sf-niveau]')).toHaveValue('0');
+  await page.locator('[data-sf-start]').click();
+  const partie = page.locator('[data-partie-sf]');
+  await expect(partie.locator('h2')).toContainText('Découverte');
+  await partie.locator('[data-sq="g1"]').click();
+  await partie.locator('[data-sq="g3"]').click();
+  await expect(partie.locator('[role=status]')).toContainText('Le Cavalier saute en « L »');
+  await partie.locator('[data-sq="e2"]').click();
+  await partie.locator('[data-sq="e4"]').click();
+  await expect(page.locator('[data-status]')).toContainText('À toi', { timeout: 30000 });
+  await expect(page.locator('[data-sf-eval-num]')).toHaveText('');
+});

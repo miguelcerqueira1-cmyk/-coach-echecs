@@ -66,7 +66,8 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/game.js                  Modèle de partie (rejeu, fins de partie FIDE, PGN/FEN tolérants, jetons)
   js/engine.js                Client UCI Stockfish (Web Worker, une tâche à la fois, annulation, chien de garde)
   js/analysis.js              Conseils : validation des variantes, scores, notation française (sanFr)
-  js/board.js                 Échiquier DOM (clic/glisser, flèches SVG, promotion, setHint)
+  js/board.js                 Échiquier DOM (clic/glisser, flèches SVG, promotion, setHint) ; option `expliquer` :
+                              coup refusé expliqué (js/interdit-core.js)
   js/coach.js                 Client API Claude (Worker) + vérification des coups cités
   js/explain-free.js          Explication gratuite sans IA (faits chess.js + calculs Stockfish)
   js/hints.js                 Indices progressifs (mode « Indice d'abord »)
