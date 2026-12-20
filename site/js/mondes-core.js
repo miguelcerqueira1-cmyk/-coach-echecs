@@ -84,7 +84,7 @@ export function optimumEtoiles(fen, from, etoiles) {
 const NOMS = { r: ['la tour', 'the rook'], b: ['le fou', 'the bishop'], q: ['la dame', 'the queen'], k: ['le roi', 'the king'], n: ['le cavalier', 'the knight'], p: ['le pion', 'the pawn'] };
 export const nomPiece = (t, lang = 'fr') => NOMS[t][lang === 'en' ? 1 : 0];
 
-function exEtoiles(rng, type, { nb = 2, bloqueurs = 0 } = {}) {
+function exEtoiles(rng, type, { nb = 2, bloqueurs = 0, ecart = 3 } = {}) {
   for (let essai = 0; essai < 50; essai++) {
     const from = rng.pick(TOUTES);
     const libres = TOUTES.filter((s) => s !== from && (type !== 'b' || couleurCase(s) === couleurCase(from)));
@@ -93,7 +93,7 @@ function exEtoiles(rng, type, { nb = 2, bloqueurs = 0 } = {}) {
     for (const s of rng.shuffle(libres.filter((x) => !etoiles.includes(x) && MILIEU.includes(x))).slice(0, bloqueurs)) pieces[s] = 'P';
     const fen = fenDe(pieces);
     const opt = optimumEtoiles(fen, from, etoiles);
-    if (opt >= nb && opt <= nb + 3 && opt !== Infinity) return { type: 'etoiles', piece: type, fen, from, etoiles, optimum: opt };
+    if (opt >= nb && opt <= nb + ecart && opt !== Infinity) return { type: 'etoiles', piece: type, fen, from, etoiles, optimum: opt };
   }
   return null;
 }
@@ -160,6 +160,35 @@ function exToutes(rng, type) {
     const fen = fenDe(pieces);
     const cases = destinations(fen, from);
     if (cases.length >= 2 && cases.length <= (type === 'q' ? 16 : 12)) return { type: 'toutes', piece: type, fen, from, cases };
+  }
+  return null;
+}
+// Pion (retour du testeur, 20 déc. : trop dur, et « en biais » pas clair) : positions simples autour du pion,
+// une pièce noire en biais (qu'il peut prendre) ou une pièce juste devant (qui le bloque), jamais de pièges lointains.
+function piecesPion(rng, from) {
+  const f = FILES.indexOf(from[0]);
+  const r = Number(from[1]);
+  const pieces = { [from]: 'P' };
+  const diag = [f - 1, f + 1].filter((x) => x >= 0 && x < 8).map((x) => `${FILES[x]}${r + 1}`);
+  const cas = rng.int(4); // 0 : rien · 1 : une pièce noire en biais · 2 : une pièce juste devant · 3 : les deux
+  if (cas === 1 || cas === 3) pieces[rng.pick(diag)] = rng.pick(['p', 'n', 'b']);
+  if (cas === 2 || cas === 3) pieces[`${from[0]}${r + 1}`] = rng.pick(['p', 'n', 'P']);
+  if (rng() < 0.5) { const autre = diag.find((x) => !pieces[x]); if (autre) pieces[autre] = 'P'; } // une pièce à moi en biais : pas de prise
+  return pieces;
+}
+function exPion(rng, quoi) {
+  for (let essai = 0; essai < 50; essai++) {
+    const from = rng.pick(['b2', 'c2', 'd2', 'e2', 'f2', 'g2', 'c3', 'd3', 'e3', 'f3', 'd4', 'e4']);
+    const pieces = piecesPion(rng, from);
+    const fen = fenDe(pieces);
+    const dest = destinations(fen, from);
+    if (quoi === 'toutes') { if (dest.length >= 1) return { type: 'toutes', piece: 'p', fen, from, cases: dest }; continue; }
+    const f = FILES.indexOf(from[0]);
+    const r = Number(from[1]);
+    const proches = TOUTES.filter((s) => s !== from && Math.abs(FILES.indexOf(s[0]) - f) <= 1 && Number(s[1]) - r >= -1 && Number(s[1]) - r <= 2 && !pieces[s]?.match(/[A-Z]/));
+    const oui = rng() < 0.5;
+    const liste = proches.filter((s) => dest.includes(s) === oui);
+    if (liste.length) return { type: 'ouinon', piece: 'p', fen, from, cible: rng.pick(liste), reponse: oui };
   }
   return null;
 }
@@ -237,7 +266,7 @@ export const COURS = {
       explication: [
         { texte: ['L’échiquier a 64 cases, claires et foncées. On le pose toujours avec une case claire en bas à droite.', 'The board has 64 squares, light and dark. It always goes with a light square in the bottom right corner.'], pieces: {} },
         { texte: ['Chaque colonne a une lettre (de a à h) et chaque rangée un chiffre (de 1 à 8). Une case, c’est sa lettre puis son chiffre : ici, la case e4.', 'Each column has a letter (a to h) and each row a number (1 to 8). A square is its letter then its number: here, square e4.'], pieces: {}, points: ['e4'] },
-        { texte: ['Les Blancs commencent en bas (rangées 1 et 2), les Noirs en haut (rangées 7 et 8). Les Blancs jouent toujours le premier coup.', 'White starts at the bottom (rows 1 and 2), Black at the top (rows 7 and 8). White always makes the first move.'], fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' },
+        { texte: ['Les Blancs commencent en bas (rangées 1 et 2), les Noirs en haut (rangées 7 et 8). Ici, tu joues toujours les Blancs : les pièces en bas, en face de toi. Et les Blancs jouent toujours le premier coup.', 'White starts at the bottom (rows 1 and 2), Black at the top (rows 7 and 8). Here, you always play White: the pieces at the bottom, facing you. And White always makes the first move.'], fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' },
       ],
       memo: [['64 cases : 8 colonnes (a à h) et 8 rangées (1 à 8).', '64 squares: 8 columns (a to h) and 8 rows (1 to 8).'], ['Une case = une lettre puis un chiffre, comme e4.', 'A square = a letter then a number, like e4.'], ['Les Blancs commencent la partie.', 'White starts the game.']],
       exercices: (rng) => [...R(4, () => exCase(rng)), exChoix(['Combien de cases a l’échiquier ?', 'How many squares does the board have?'], [['32', '32'], ['64', '64'], ['100', '100']], 1), exChoix(['Qui joue le premier coup ?', 'Who makes the first move?'], [['Les Blancs', 'White'], ['Les Noirs', 'Black']], 0)],
@@ -287,17 +316,18 @@ export const COURS = {
         { texte: ['Au bord, il a beaucoup moins de cases : un cavalier est plus fort au centre.', 'On the edge, he has far fewer squares: a knight is stronger in the centre.'], pieces: { a1: 'N' }, points: montrer(fenDe({ a1: 'N' }), 'a1') },
       ],
       memo: [['Le cavalier saute en L : 2 cases + 1 sur le côté.', 'The knight jumps in an L: 2 squares + 1 to the side.'], ['Il peut sauter par-dessus les pièces.', 'He can jump over pieces.'], ['Il est plus fort au centre qu’au bord.', 'He is stronger in the centre than on the edge.']],
-      exercices: (rng) => [...R(3, (i) => exEtoiles(rng, 'n', { nb: 2 + (i > 0 ? 1 : 0), bloqueurs: i > 1 ? 3 : 0 })), exToutes(rng, 'n'), ...R(2, () => exOuiNon(rng, 'n'))],
+      // Retour du testeur (20 déc.) : étoiles proches (1 ou 2, chemin court), pas de pions qui gênent.
+      exercices: (rng) => [...R(3, (i) => exEtoiles(rng, 'n', { nb: i ? 2 : 1, ecart: 1 })), exToutes(rng, 'n'), ...R(2, () => exOuiNon(rng, 'n'))],
     },
     {
       id: 'pion', titre: ['Le pion', 'The pawn'], sous: ['Avancer, prendre en biais', 'Forward, capture diagonally'],
       explication: [
         { texte: ['Le pion avance tout droit d’une case, jamais en arrière. Depuis sa case de départ, il peut avancer de deux cases.', 'The pawn moves straight ahead one square, never backwards. From its starting square, it may move two squares.'], pieces: { e2: 'P' }, points: montrer(fenDe({ e2: 'P' }), 'e2') },
         { texte: ['Une pièce juste devant lui le bloque : il ne peut pas prendre tout droit.', 'A piece right in front of it blocks it: it cannot capture straight ahead.'], pieces: { d4: 'P', d5: 'p' } },
-        { texte: ['Il prend en biais : une case en diagonale vers l’avant.', 'It captures diagonally: one square forward on the diagonal.'], pieces: { d4: 'P', c5: 'p', e5: 'n', d5: 'p' }, points: montrer(fenDe({ d4: 'P', c5: 'p', e5: 'n', d5: 'p' }), 'd4') },
+        { texte: ['Il ne va en biais (une case en diagonale vers l’avant) QUE pour prendre une pièce adverse. S’il n’y a rien à prendre, il ne peut pas y aller.', 'It only goes diagonally (one square forward on the diagonal) to capture an enemy piece. If there is nothing to capture, it can’t go there.'], pieces: { d4: 'P', c5: 'p', e5: 'n', d5: 'p' }, points: montrer(fenDe({ d4: 'P', c5: 'p', e5: 'n', d5: 'p' }), 'd4') },
       ],
-      memo: [['Le pion avance d’une case (deux au premier coup).', 'The pawn moves one square (two on its first move).'], ['Il ne recule jamais.', 'It never moves backwards.'], ['Il prend en biais, vers l’avant.', 'It captures diagonally, forward.']],
-      exercices: (rng) => [...R(2, () => exOuiNon(rng, 'p')), exToutes(rng, 'p'), ...R(3, () => exPrendre(rng, ['p']))],
+      memo: [['Le pion avance d’une case (deux au premier coup).', 'The pawn moves one square (two on its first move).'], ['Il ne recule jamais.', 'It never moves backwards.'], ['En biais, seulement pour prendre.', 'Diagonally, only to capture.']],
+      exercices: (rng) => [...R(2, () => exPion(rng, 'ouinon')), ...R(2, () => exPion(rng, 'toutes')), ...R(2, () => exPrendre(rng, ['p']))],
     },
     {
       id: 'prendre', titre: ['Prendre une pièce', 'Capturing'], sous: ['Prendre la place d’une pièce adverse', 'Take an enemy piece’s square'],
@@ -376,6 +406,7 @@ export function coupConvient(special, fen, mv) {
   if (special === 'fuite') return mv.piece === 'k' && !mv.captured;
   if (special === 'prise') return !!mv.captured;
   if (special === 'parade') return mv.piece !== 'k' && !mv.captured;
+  if (special === 'sortir') return true; // tout coup permis sort de l'échec (chess.js refuse les autres)
   if (special === 'abri') return !apres.isCheckmate() && pendues(apres.fen(), 'w').length === 0;
   if (special === 'gratuite') return !!mv.captured && pendues(fen, 'b').includes(mv.to);
   if (special === 'parer') return !apres.moves({ verbose: true }).some((m) => { const x = new Chess(apres.fen()); x.move(m); return x.isCheckmate(); });
@@ -400,10 +431,9 @@ function exSortir(rng, facon) {
     const attaquant = facon === 'parade' ? rng.pick(['r', 'b', 'q']) : rng.pick(['r', 'b', 'q', 'n']);
     const p = avecRois(rng, [attaquant, rng.pick(['R', 'B', 'N', 'Q'])]);
     if (!p || !p.c.inCheck()) continue;
-    const bons = bonsCoups(facon, p.fen);
-    // Une seule façon possible parmi les trois rendrait l'exercice trop facile : il en faut au moins deux.
-    const autres = ['fuite', 'prise', 'parade'].filter((f) => f !== facon && bonsCoups(f, p.fen).length);
-    if (bons.length && autres.length) return { type: 'coup', special: facon, fen: p.fen };
+    // Au moins deux des trois façons possibles : il y a un vrai choix.
+    const facons = ['fuite', 'prise', 'parade'].filter((f) => bonsCoups(f, p.fen).length);
+    if (facon === 'sortir' ? facons.length >= 2 : facons.includes(facon) && facons.length >= 2) return { type: 'coup', special: facon, fen: p.fen };
   }
   return null;
 }
@@ -442,8 +472,13 @@ function exMatDame(rng) {
     const bord = TOUTES.filter((x) => 'ah'.includes(x[0]) || '18'.includes(x[1]));
     const p = avecRois(rng, ['Q'], { rk: rng.pick(bord) });
     if (!p || p.c.inCheck()) continue;
+    // Retour du testeur (20 déc.) : pour débuter, les deux rois face à face (2 cases entre eux, en ligne) ; le mat se fait sur le bord.
+    const df = Math.abs(FILES.indexOf(p.k[0]) - FILES.indexOf(p.kn[0]));
+    const dr = Math.abs(p.k[1] - p.kn[1]);
+    if (!((df === 0 && dr === 2) || (dr === 0 && df === 2))) continue;
     const mats = bonsCoups('mat', p.fen);
-    if (mats.length >= 1 && mats.length <= 2) return { type: 'coup', special: 'mat', fen: p.fen };
+    const surBord = (m) => ('18'.includes(p.kn[1]) && m.to[1] === p.kn[1]) || ('ah'.includes(p.kn[0]) && m.to[0] === p.kn[0]);
+    if (mats.length >= 1 && mats.length <= 3 && mats.some(surBord)) return { type: 'coup', special: 'mat', fen: p.fen, aide: 'face' };
   }
   return null;
 }
@@ -478,7 +513,8 @@ COURS[2] = [
       { texte: ['Troisième façon : mettre une pièce entre ton roi et l’attaquant.', 'Third way: put a piece between your king and the attacker.'], fen: '4k3/8/8/8/8/8/2B5/r3K3 w - - 0 1', fleches: [{ from: 'c2', to: 'd1' }] },
     ],
     memo: [['Fuir : bouger le roi.', 'Flee: move the king.'], ['Prendre la pièce qui attaque.', 'Capture the attacking piece.'], ['Se protéger : mettre une pièce entre les deux.', 'Block: put a piece in between.']],
-    exercices: (rng) => [exSortir(rng, 'fuite'), exSortir(rng, 'prise'), exSortir(rng, 'parade'), ...R(3, () => exSortir(rng, rng.pick(['fuite', 'prise', 'parade'])))],
+    // Retour du testeur (20 déc.) : toutes les façons de sortir de l'échec sont justes ; Miguel dit laquelle tu as utilisée.
+    exercices: (rng) => R(6, () => exSortir(rng, 'sortir')),
   },
   {
     id: 'interdit', titre: ['Les cases interdites', 'Forbidden squares'], sous: ['Le roi ne va pas en échec', 'The king never walks into check'],
@@ -493,7 +529,7 @@ COURS[2] = [
     id: 'roque', titre: ['Le roque', 'Castling'], sous: ['Le roi se met à l’abri', 'The king gets to safety'],
     explication: [
       { texte: ['Le roque met ton roi à l’abri : le roi fait deux pas vers une tour, et la tour saute de l’autre côté du roi. C’est le seul coup où deux pièces bougent.', 'Castling puts your king in safety: the king takes two steps towards a rook, and the rook jumps to the other side of the king. It is the only move where two pieces move.'], fen: '4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1', fleches: [{ from: 'e1', to: 'g1' }, { from: 'h1', to: 'f1' }] },
-      { texte: ['Pour roquer : ni le roi ni la tour n’ont encore bougé, rien entre eux, et ton roi n’est pas en échec, ne passe pas par une case attaquée et n’y arrive pas.', 'To castle: neither the king nor the rook has moved yet, nothing between them, and your king is not in check, does not pass through an attacked square and does not land on one.'], fen: 'r3k3/8/8/8/8/8/PPP5/R3K3 w Q - 0 1', fleches: [{ from: 'e1', to: 'c1' }, { from: 'a1', to: 'd1' }] },
+      { texte: ['Tu peux roquer seulement si : ton roi et ta tour n’ont encore jamais bougé ; il n’y a rien entre eux ; ton roi n’est pas en échec ; et il ne passe sur aucune case attaquée.', 'You may castle only if: your king and rook have never moved yet; there is nothing between them; your king is not in check; and it does not cross any attacked square.'], fen: 'r3k3/8/8/8/8/8/PPP5/R3K3 w Q - 0 1', fleches: [{ from: 'e1', to: 'c1' }, { from: 'a1', to: 'd1' }] },
       { texte: ['Pour roquer sur l’appli, touche ton roi puis la case à deux pas de lui.', 'To castle in the app, tap your king, then the square two steps away.'], fen: '4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1', points: ['g1'] },
     ],
     memo: [['Le roi fait 2 pas vers la tour, la tour passe de l’autre côté.', 'The king takes 2 steps towards the rook, the rook goes to his other side.'], ['Roi et tour n’ont jamais bougé, rien entre eux.', 'King and rook have never moved, nothing between them.'], ['Pas en échec, pas de case attaquée sur le chemin.', 'Not in check, no attacked square on the way.']],
@@ -571,7 +607,8 @@ COURS[2] = [
 ];
 
 // ---------- Épreuve du monde 2 : faire mat avec roi et dame contre l'ordinateur ----------
-export const DAME_FEN = '8/8/8/3k4/8/8/8/3QK3 w - - 0 1';
+// Le roi noir n'est pas sur la colonne de la dame (bug du 20 déc. : il était en échec dès le départ).
+export const DAME_FEN = '8/8/8/4k3/8/8/8/3QK3 w - - 0 1';
 export const DAME_COUPS_MAX = 40;
 export function issueDame(fen, coupsBlancs) {
   const c = new Chess(fen);
@@ -592,6 +629,40 @@ export function coupRoiSeul(fen, rng = Math.random) {
   return notes.sort((a, b) => b.n - a.n)[0].m;
 }
 
+// Aide des épreuves de mat (bouton « Aide ») : règles simples calculées par chess.js, pas une évaluation.
+// Le mat s'il existe ; sinon un coup qui ne donne aucune pièce et ne fait pas pat, qui laisse le moins de cases au roi
+// noir, puis qui rapproche ton roi du sien.
+export function aideMat(fen) {
+  const c = new Chess(fen);
+  const coups = c.moves({ verbose: true });
+  const dist = (a, b) => Math.max(Math.abs(FILES.indexOf(a[0]) - FILES.indexOf(b[0])), Math.abs(a[1] - b[1]));
+  let best = null;
+  for (const m of coups) {
+    const x = new Chess(fen); x.move(m);
+    if (x.isCheckmate()) return m;
+    if (x.isStalemate()) continue;
+    const rep = x.moves({ verbose: true });
+    if (rep.some((r) => r.captured)) continue; // le roi noir prendrait une pièce
+    const rois = x.board().flat().filter((q) => q?.type === 'k');
+    const kb = rois.find((q) => q.color === 'b')?.square;
+    const kw = rois.find((q) => q.color === 'w')?.square;
+    // Avec la dame : la « boîte » du roi noir (les cases de son côté des lignes de la dame) doit rétrécir.
+    const q = x.board().flat().find((p) => p?.type === 'q' && p.color === 'w')?.square;
+    let boite = 0;
+    if (q && kb) {
+      const [qf, qr, kf, kr] = [FILES.indexOf(q[0]), Number(q[1]) - 1, FILES.indexOf(kb[0]), Number(kb[1]) - 1];
+      const l = kf < qf ? qf : kf > qf ? 7 - qf : 8;
+      const h = kr < qr ? qr : kr > qr ? 7 - qr : 8;
+      boite = Math.max(3, l * h); // pas plus petit : sinon la dame tourne autour du roi noir au lieu de laisser venir ton roi
+    }
+    const note = boite * 100 + rep.length * 10 + (kb && kw ? dist(kb, kw) : 0) + (q && x.inCheck() ? 5 : 0); // un échec sans mat chasse le roi au lieu de l'enfermer
+    if (!best || note < best.note) best = { m, note };
+  }
+  return best?.m || null;
+}
+
+// Petit rappel du monde précédent (avant de commencer un monde) : 6 exercices mélangés.
+export const rappelDe = (monde, graine = 0) => examenDe(monde, `rappel${graine}`).filter((e) => e.type !== 'case').slice(0, 6);
 
 // ---------- Monde 3 : ne rien donner (pièces attaquées, défendues, en prise ; échanges) ----------
 const valeur = (t) => VALEURS[t] || 0;

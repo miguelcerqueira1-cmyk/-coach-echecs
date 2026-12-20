@@ -239,3 +239,44 @@ test('Monde N sans faute : un monde par jour dans la routine, jusqu’aux 5 réu
   // 10 exercices par monde, sans trou.
   for (const m of [1, 2, 3, 4, 5]) assert.equal(M.sansFauteDe(m, 3).length, M.SANS_FAUTE_TAILLE);
 });
+
+// Retours du testeur (20 déc.)
+test('Épreuves : aucune position de départ avec un roi déjà en échec (bug du mat avec la dame)', () => {
+  for (const fen of [M.DAME_FEN, M.ESCALIER_FEN, M.RIEN_FEN]) {
+    const c = new Chess(fen);
+    assert.equal(c.inCheck(), false, fen);
+    const autre = new Chess(fen.replace(' w ', ' b '));
+    assert.equal(autre.inCheck(), false, fen);
+  }
+});
+
+test('Aide du mat avec la dame : en suivant l’aide, on fait mat avant la limite', () => {
+  for (let s = 1; s <= 8; s++) {
+    let r = s; const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+    let fen = M.DAME_FEN; let n = 0; let issue = null;
+    while (!issue) {
+      const c = new Chess(fen); c.move(M.aideMat(fen)); fen = c.fen(); n++;
+      issue = M.issueDame(fen, n); if (issue) break;
+      const c2 = new Chess(fen); c2.move(M.coupRoiSeul(fen, rnd)); fen = c2.fen(); issue = M.issueDame(fen, n);
+    }
+    assert.equal(issue, 'v', `graine ${s}`);
+  }
+});
+
+test('Sortir de l’échec : toutes les façons sont justes ; pion et cavalier plus simples', () => {
+  for (let g = 0; g < 10; g++) {
+    for (const e of M.exercicesDe(2, 'sortir', g)) {
+      assert.equal(e.special, 'sortir');
+      const c = new Chess(e.fen);
+      assert.ok(c.inCheck());
+      for (const m of c.moves({ verbose: true })) assert.ok(M.coupConvient('sortir', e.fen, m));
+    }
+    for (const e of M.exercicesDe(1, 'cavalier', g).filter((x) => x.type === 'etoiles')) {
+      assert.ok(e.optimum <= e.etoiles.length + 1);
+      assert.equal(Object.keys(e).includes('from') && new Chess(e.fen, { skipValidation: true }).board().flat().filter(Boolean).length, 1);
+    }
+    for (const e of M.exercicesDe(1, 'pion', g).filter((x) => x.type === 'toutes')) assert.deepEqual([...e.cases].sort(), M.destinations(e.fen, e.from).sort());
+    for (const e of M.exercicesDe(2, 'dame', g).filter((x) => x.aide === 'face')) assert.ok(new Chess(e.fen).moves({ verbose: true }).some((m) => { const x = new Chess(e.fen); x.move(m); return x.isCheckmate(); }));
+  }
+  assert.equal(M.rappelDe(1, 3).length, 6);
+});

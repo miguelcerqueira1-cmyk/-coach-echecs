@@ -548,5 +548,14 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   `expliquer` du Board, activée dans la partie contre l'ordinateur). Indice et « Reprendre mon coup » existaient déjà.
   Pistes restantes (selon le retour du test débutant) : Miguel plus discret en option, message de progrès après une
   défaite, coups interdits expliqués aussi dans les mondes, jeu en ligne seulement après les mondes.
+- **Retours du test débutant, mondes 1-2 (20 déc.)** — défilement possible en touchant l'échiquier (sauf en glissant une
+  de ses pièces : `touch-action`) ; « tu joues les Blancs, en face de toi » (cours L'échiquier) ; cavalier : étoiles proches
+  (`ecart`) ; pion : exercices simples (`exPion`), « en biais seulement pour prendre » ; sortir de l'échec : toutes les
+  façons justes (`sortir`), Miguel dit laquelle ; roque : phrase simple ; coups refusés expliqués dans les exercices
+  « coup » des cours ; monde 2+ : « Petit rappel du monde précédent » (`rappelDe`, avant le 1er cours) + antisèche ;
+  mat avec la dame : exercices « rois face à face » ; épreuve : départ corrigé (le roi noir était en échec !) + bouton
+  « Aide » (`aideMat`, règles chess.js, mat en ≈ 11 coups). **En attente de son choix (maquette
+  https://claude.ai/artifact/TKij1efyQ8Jhrn2kWaHXDe)** : jeu de pièces plus clair (conseil : Chessnut, Apache 2.0) et
+  pièce qui saute sur ses cases dans les cours du monde 1.
 - **Idée gardée (vue chez un concurrent, `docs/concurrents.md`)** : « Ligues » = classement de la semaine.
-  Prochaine étape : retours de l'utilisateur après le test des 5 mondes par un débutant.
+  Prochaine étape : choix du jeu de pièces + animation (maquette ci-dessus), puis retours sur les mondes 3 à 5.

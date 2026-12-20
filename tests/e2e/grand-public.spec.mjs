@@ -843,6 +843,9 @@ test('Apprendre à jouer : monde 2 (le roi) — mat en un coup, puis l’épreuv
   await expect(r.locator('h1')).toHaveText('Mat avec la dame');
   await expect(b.locator('.piece')).toHaveCount(3);
   await expect(r.locator('[data-mo-compteur]')).toContainText('0 / 40');
+  // Bouton « Aide » : une flèche verte sur un bon coup.
+  await r.locator('[data-mo-aide]').click();
+  await expect(b.locator('.arrow-best')).toHaveCount(1);
   // La dame s'avance sans protection : le roi noir la prend, plus de mat possible.
   await b.locator('[data-sq="d1"]').click();
   await b.locator('[data-sq="d4"]').click();
@@ -1186,4 +1189,43 @@ test('débutants contre l’ordinateur : niveau Découverte par défaut, sans ch
   await partie.locator('[data-sq="e4"]').click();
   await expect(page.locator('[data-status]')).toContainText('À toi', { timeout: 30000 });
   await expect(page.locator('[data-sf-eval-num]')).toHaveText('');
+});
+
+test('Apprendre à jouer : monde 2 — petit rappel du monde 1 et antisèche, sortir de l’échec de n’importe quelle façon', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/maison');
+  await page.evaluate(() => localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify({ actif: true, introVue: true, cours: { '2:echec': { etoiles: 3, fait: '2026-12-01', prochaine: '2099-01-01', reussites: 0 } }, examens: { 1: true } })));
+  await page.goto('./#/regles/2');
+  const r = page.locator('#page-regles');
+  await expect(r.locator('[data-mo-antiseche] li')).toHaveCount(10);
+  await expect(r.locator('[data-mo-rappel]')).toHaveCount(0); // un cours du monde 2 est déjà fait
+  await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('coach-echecs:mondes-v1')); d.cours = {}; localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify(d)); });
+  await page.goto('./#/regles');
+  await page.goto('./#/regles/2');
+  await r.locator('[data-mo-rappel]').click();
+  await expect(r.locator('h1')).toHaveText('Rappel du monde 1');
+  await expect(r.locator('h1 + p')).toContainText('Exercice 1 sur 6');
+  // Sortir de l'échec : n'importe quel coup permis est juste, et Miguel dit quelle façon on a utilisée.
+  await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('coach-echecs:mondes-v1')); d.cours['2:echec'] = { etoiles: 3, fait: '2026-12-01', prochaine: '2099-01-01', reussites: 0 }; localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify(d)); });
+  page.on('dialog', (d) => d.accept());
+  await page.goto('./#/regles');
+  await page.goto('./#/regles/2');
+  await r.locator('[data-mo-cours="sortir"]').click();
+  for (let i = 0; i < 3; i++) await r.locator('[data-mo-suivant]').click();
+  await expect(r.locator('[data-mo-consigne]')).toContainText('Les 3 façons marchent');
+  const coup = await page.evaluate(async () => {
+    const { Chess } = await import('./vendor/chess.js');
+    const sq = [...document.querySelectorAll('#page-regles [data-mo-board] [data-sq] .piece')].map((p) => p.parentElement.dataset.sq);
+    const pieces = {};
+    document.querySelectorAll('#page-regles [data-mo-board] [data-sq]').forEach((s) => { const pc = s.querySelector('.piece'); if (pc) pieces[s.dataset.sq] = pc.dataset.key; });
+    // Reconstitue la position (trait aux Blancs) et prend le premier coup permis.
+    const rows = [];
+    for (let r = 8; r >= 1; r--) { let row = ''; let vide = 0; for (const f of 'abcdefgh') { const k = pieces[f + r]; if (!k) { vide++; continue; } if (vide) { row += vide; vide = 0; } row += k[0] === 'w' ? k[1] : k[1].toLowerCase(); } if (vide) row += vide; rows.push(row); }
+    const c = new Chess(`${rows.join('/')} w - - 0 1`);
+    const m = c.moves({ verbose: true })[0];
+    return { from: m.from, to: m.to, n: sq.length };
+  });
+  await r.locator(`[data-mo-board] [data-sq="${coup.from}"]`).click();
+  await r.locator(`[data-mo-board] [data-sq="${coup.to}"]`).click();
+  await expect(r.locator('[data-mo-fb]')).toContainText('Ton roi n’est plus en échec');
 });
