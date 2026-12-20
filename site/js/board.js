@@ -3,6 +3,7 @@
 
 import { sons, sonDuCoup } from './sons.js';
 import { pourquoiInterdit } from './interdit-core.js';
+import { profSvg } from './prof.js';
 
 const FILES = 'abcdefgh';
 const PROMO = ['q', 'r', 'b', 'n'];
@@ -151,8 +152,15 @@ export class Board {
     }
     this.bubble.className = `board-bubble ${kind}`;
     this.bubble.textContent = text;
+    if (kind === 'prof') {
+      const tete = document.createElement('span');
+      tete.className = 'bb-tete';
+      tete.setAttribute('aria-hidden', 'true');
+      tete.innerHTML = profSvg('reflechit');
+      this.bubble.prepend(tete);
+    }
     clearTimeout(this.bubbleTimer);
-    if (kind !== 'error') this.bubbleTimer = setTimeout(() => this.hideBubble(), 1200);
+    if (kind !== 'error' && kind !== 'prof') this.bubbleTimer = setTimeout(() => this.hideBubble(), 1200);
   }
 
   hideBubble() {
@@ -315,7 +323,11 @@ export class Board {
     const p = this.position?.flat().find((x) => x?.square === from);
     if (!p || p.color !== this.turn) return;
     const t = pourquoiInterdit(this.fen, from, to);
-    if (t) this.flashError(to || from, t);
+    if (!t) return;
+    // Explication de prof, pas une faute (20 déc.) : case doucement entourée, bulle claire avec Miguel, sans son.
+    const sq = this.squares[to || from];
+    if (sq) { sq.classList.remove('sq-doux'); void sq.offsetWidth; sq.classList.add('sq-doux'); setTimeout(() => sq.classList.remove('sq-doux'), 1200); }
+    this.showBubble(t, 'prof');
   }
 
   _cancelDrag() {
