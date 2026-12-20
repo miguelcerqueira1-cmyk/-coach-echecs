@@ -280,3 +280,13 @@ test('Sortir de l’échec : toutes les façons sont justes ; pion et cavalier p
   }
   assert.equal(M.rappelDe(1, 3).length, 6);
 });
+
+test('Animation des cours du monde 1 : quelques cases à montrer, toutes atteignables', () => {
+  for (const [t, de] of [['R', 'd4'], ['B', 'd4'], ['Q', 'd4'], ['K', 'e1'], ['N', 'd4'], ['P', 'e2']]) {
+    const pts = M.destinations(M.fenDe({ [de]: t }), de);
+    const v = M.casesDemo(de, pts);
+    assert.ok(v.length >= 2 && v.every((x) => pts.includes(x)), t);
+    if (t !== 'N') assert.ok(v.length <= 4);
+  }
+  assert.equal(M.casesDemo('d4', M.destinations(M.fenDe({ d4: 'N' }), 'd4')).length, 8);
+});

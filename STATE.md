@@ -554,8 +554,9 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   façons justes (`sortir`), Miguel dit laquelle ; roque : phrase simple ; coups refusés expliqués dans les exercices
   « coup » des cours ; monde 2+ : « Petit rappel du monde précédent » (`rappelDe`, avant le 1er cours) + antisèche ;
   mat avec la dame : exercices « rois face à face » ; épreuve : départ corrigé (le roi noir était en échec !) + bouton
-  « Aide » (`aideMat`, règles chess.js, mat en ≈ 11 coups). **En attente de son choix (maquette
-  https://claude.ai/artifact/TKij1efyQ8Jhrn2kWaHXDe)** : jeu de pièces plus clair (conseil : Chessnut, Apache 2.0) et
-  pièce qui saute sur ses cases dans les cours du monde 1.
+  « Aide » (`aideMat`, règles chess.js, mat en ≈ 11 coups). Pièces « Verre » : roi (grande croix), dame (perles),
+  fou (fente, un peu plus petit) retouchés en 2D (`scripts/outils-pieces/retouche-verre.py` ; la 3D du piège inchangée) ;
+  cours du monde 1 : la pièce saute sur quelques cases (`casesDemo`, `animerCases`), puis tous les points ; toucher
+  l'échiquier rejoue (maquette validée https://claude.ai/artifact/TKij1efyQ8Jhrn2kWaHXDe).
 - **Idée gardée (vue chez un concurrent, `docs/concurrents.md`)** : « Ligues » = classement de la semaine.
-  Prochaine étape : choix du jeu de pièces + animation (maquette ci-dessus), puis retours sur les mondes 3 à 5.
+  Prochaine étape : retours de l'utilisateur sur les mondes 3 à 5 (test débutant).

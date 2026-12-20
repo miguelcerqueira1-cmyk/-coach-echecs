@@ -253,6 +253,31 @@ function exPassant(rng) {
   return null;
 }
 
+// Animation des cours du monde 1 : quelques cases à montrer, une par direction (la plus loin), 4 au plus ;
+// le cavalier et le pion montrent toutes leurs cases.
+export function casesDemo(de, points, max = 4) {
+  const f0 = FILES.indexOf(de[0]);
+  const r0 = Number(de[1]);
+  const dirs = new Map();
+  for (const sq of points) {
+    const df = FILES.indexOf(sq[0]) - f0;
+    const dr = Number(sq[1]) - r0;
+    const k = `${Math.sign(df)},${Math.sign(dr)}`;
+    const d = Math.max(Math.abs(df), Math.abs(dr));
+    const pris = dirs.get(k);
+    if (!pris || d > pris.d) dirs.set(k, { sq, d });
+  }
+  const cav = points.every((sq) => { const a = Math.abs(FILES.indexOf(sq[0]) - f0); const b = Math.abs(Number(sq[1]) - r0); return a + b === 3 && a && b; });
+  if (cav || points.length <= 2) return [...points];
+  const liste = [...dirs.values()].map((x) => x.sq);
+  // 4 au plus, en alternant tout droit et en diagonale (la dame et le roi montrent les deux)
+  const droit = liste.filter((sq) => sq[0] === de[0] || sq[1] === de[1]);
+  const diag = liste.filter((sq) => !droit.includes(sq));
+  const ordre = [];
+  for (let i = 0; ordre.length < liste.length; i++) { if (droit[i]) ordre.push(droit[i]); if (diag[i]) ordre.push(diag[i]); }
+  return ordre.slice(0, max);
+}
+
 // ---------- Monde 1 : les cours ----------
 // Explication : 2 ou 3 écrans { texte [fr, en], pieces (position), points (cases montrées), fleches }.
 // memo : 3 phrases à retenir. exercices(rng) : la liste (≈ 12) tirée au hasard, différente à chaque fois.

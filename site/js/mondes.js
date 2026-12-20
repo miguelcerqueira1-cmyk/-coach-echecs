@@ -185,9 +185,50 @@ export class MondesPage {
     board.setPosition(M.partie(fen));
     if (ex.fleches) board.setArrows(ex.fleches.map((f) => ({ ...f, kind: 'best' })));
     marquer(board, { point: ex.points || [] });
+    // Monde 1 (retour du testeur, 20 déc.) : la pièce saute sur quelques-unes de ses cases, puis tous les points
+    // apparaissent ; toucher l'échiquier rejoue l'animation (maquette https://claude.ai/artifact/TKij1efyQ8Jhrn2kWaHXDe).
+    const seules = Object.entries(ex.pieces || {}).filter(([, t]) => /[A-Z]/.test(t));
+    if (n === 1 && ex.points?.length && seules.length === 1) {
+      const [de] = seules[0];
+      const vers = M.casesDemo(de, ex.points);
+      const jouer = () => this.animerCases(board, de, vers, ex.points, ex.pieces[de] === 'N');
+      board.el.addEventListener('click', jouer);
+      jouer();
+    }
     this.$('[data-retour]').addEventListener('click', () => this.renderMonde(n));
     this.$('[data-mo-avant]')?.addEventListener('click', () => this.renderCours(n, id, etape - 1));
     this.$('[data-mo-suivant]').addEventListener('click', () => (dernier ? this.lancer({ mode: 'cours', monde: n, id, liste: M.exercicesDe(n, id, Date.now() % 1000) }) : this.renderCours(n, id, etape + 1)));
+  }
+
+  // La pièce part de sa case, saute sur chaque case de « vers » et revient, en laissant un point ; à la fin, tous les points.
+  animerCases(board, de, vers, tous, saut) {
+    (this.minuteursAnim || []).forEach(clearTimeout);
+    this.minuteursAnim = [];
+    board.el.querySelector('.mo-vol')?.remove();
+    const src = board.squares[de]?.querySelector('.piece');
+    const fin = () => { board.el.querySelector('.mo-vol')?.remove(); if (src) src.style.visibility = ''; marquer(board, { point: tous }); };
+    if (!src || !vers.length || matchMedia('(prefers-reduced-motion: reduce)').matches) { fin(); return; }
+    const boite = board.el.getBoundingClientRect();
+    const place = (sq) => { const r = board.squares[sq].getBoundingClientRect(); return `translate(${r.left - boite.left}px, ${r.top - boite.top}px)`; };
+    const taille = board.squares[de].getBoundingClientRect().width;
+    const vol = src.cloneNode(true);
+    vol.className = `piece mo-vol${saut ? ' saute' : ''}`;
+    Object.assign(vol.style, { width: `${taille}px`, height: `${taille}px`, transform: place(de), visibility: '' });
+    board.el.append(vol);
+    src.style.visibility = 'hidden';
+    marquer(board, { point: [] });
+    const vus = [];
+    const bond = (sq) => { vol.style.transform = place(sq); if (saut) { vol.classList.remove('bond'); void vol.offsetWidth; vol.classList.add('bond'); } };
+    const plus = (ms, f) => this.minuteursAnim.push(setTimeout(() => { if (board.el.isConnected) f(); }, ms));
+    let t = 400;
+    for (const sq of vers) {
+      plus(t, () => bond(sq));
+      plus(t + 420, () => { vus.push(sq); marquer(board, { point: vus }); });
+      t += saut ? 600 : 750;
+      plus(t, () => bond(de));
+      t += saut ? 450 : 550;
+    }
+    plus(t, fin);
   }
 
   // ---------- « Monde N sans faute » (routine du jour, après les 5 mondes) ----------

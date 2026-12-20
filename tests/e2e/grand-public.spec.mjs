@@ -1229,3 +1229,18 @@ test('Apprendre à jouer : monde 2 — petit rappel du monde 1 et antisèche, so
   await r.locator(`[data-mo-board] [data-sq="${coup.to}"]`).click();
   await expect(r.locator('[data-mo-fb]')).toContainText('Ton roi n’est plus en échec');
 });
+
+test('Apprendre à jouer : dans le cours de la tour, la pièce saute sur ses cases, puis tous les points apparaissent', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/maison');
+  await page.evaluate(() => localStorage.setItem('coach-echecs:mondes-v1', JSON.stringify({ actif: true, introVue: true, cours: { '1:echiquier': { etoiles: 3, fait: '2026-12-01', prochaine: '2099-01-01', reussites: 0 } }, examens: {} })));
+  await page.goto('./#/regles/1');
+  const r = page.locator('#page-regles');
+  await r.locator('[data-mo-cours="tour"]').click();
+  await expect(r.locator('[data-mo-board] .mo-vol')).toHaveCount(1);
+  await expect(r.locator('[data-mo-board] .mo-vol')).toHaveCount(0, { timeout: 10000 });
+  await expect(r.locator('[data-mo-board] .mo-point')).toHaveCount(14);
+  // Toucher l'échiquier rejoue l'animation.
+  await r.locator('[data-mo-board] [data-sq="a1"]').click();
+  await expect(r.locator('[data-mo-board] .mo-vol')).toHaveCount(1);
+});

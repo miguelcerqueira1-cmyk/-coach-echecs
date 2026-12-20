@@ -9,5 +9,8 @@ Modifications : textures retirées, formes simplifiées et élargies, matériaux
 (blanc plein / fumé), rendues en images (pieces/verre/*.webp) et en géométrie allégée (data/pieces-3d.json).
 Changes: textures removed, shapes simplified and widened, materials replaced with glass (solid white / smoked),
 rendered as images (pieces/verre/*.webp) and as lightweight geometry (data/pieces-3d.json).
+2026-12-20 : roi, dame et fou retouchés pour mieux les distinguer (grande croix, perles sur la couronne, fente du fou ;
+scripts/outils-pieces/retouche-verre.py). King, queen and bishop retouched to tell them apart (big cross, crown pearls,
+bishop slit).
 
 Licence : Creative Commons Attribution 4.0 International — https://creativecommons.org/licenses/by/4.0/legalcode
