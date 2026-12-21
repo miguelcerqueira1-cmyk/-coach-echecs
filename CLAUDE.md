@@ -141,6 +141,8 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/parcours.js / debutant-core.js  Parcours débutant (#/parcours, 21 déc.) : 9 étapes × 3 temps (l'idée avec Miguel, 5 problèmes,
                               match contre Miguel validé sans pièce donnée ni avantage perdu, bilan étoiles + 2 moments) ;
                               data/parcours-problemes.json GÉNÉRÉ (scripts/parcours-problemes.mjs, banques Lichess CC0)
+  js/testeur.js               Page cachée « Testeur » (#/testeur, aucun lien) : efface la progression (secrets et Pro gardés)
+                              et place directement dans un monde, une étape du parcours, un joueur confirmé, Miguel débloqué ; jamais Pro
   js/objectif-core.js, js/rappels-core.js / rappels.js  Objectif de cote et rappel quotidien (Ma progression ; sw.js : periodicsync)
   js/defi.js / defi-core.js, js/partage.js  Défi partagé par lien (#/defi/<fiche>/<p|g>), partage ; aide.js : « Bien démarrer » (événement `ouvrir-aide`), FAQ, avis
   pieces/                     SVG « Celtic » (Maurizio Monge, MIT, LICENSE.txt) ; vendor/ et engine/ GÉNÉRÉS (postinstall)

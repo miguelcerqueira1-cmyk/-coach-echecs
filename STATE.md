@@ -587,4 +587,7 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   remplacées par celles acceptées à l'étape 9 (« Je préfère choisir moi-même » → #/ouvertures). Joueur confirmé : inchangé.
   « Pièces données » par partie contre Miguel (`miguel-v1.parties`, 50 dernières, ≥ 5 coups) : catégorie `don` de
   Mes progrès (courbe qui doit descendre, record = minimum, 3 badges « sans rien donner »).
+- **Page cachée Testeur (21 déc.)** : `#/testeur` (sans lien) — chaque bouton efface la progression de l'appareil
+  (secrets, Pro, langue gardés) et place directement : monde N (début ou tous les cours + examen), 5 mondes finis,
+  « Monde sans faute », étape du parcours (idée / problèmes / match, parcours fini), joueur confirmé, Miguel débloqué.
 - **Plus tard** : amis de l'utilisateur en personnages (photos, accord, « niveau inspiré de X »).

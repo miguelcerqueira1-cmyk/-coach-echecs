@@ -32,6 +32,7 @@ import { initRouter } from './router.js';
 import { initIcones } from './icones.js';
 import { terminerConnexion, connecter as connecterLichess } from './lichess-auth.js';
 import { aFaire as visiteAFaire, lancerVisite } from './tour.js';
+import { TesteurPage } from './testeur.js';
 import { bullePage } from './bulles-pages.js';
 import { croixFenetres } from './croix.js';
 import { ouvrirAide } from './aide.js';
@@ -158,7 +159,7 @@ async function init() {
   // Les liens partagés (défi), les pages légales et le choix des ouvertures restent accessibles ; toute autre
   // adresse (ex. « #/moteur » complétée par le navigateur) mène un nouveau visiteur à l'accueil.
   const pageDemandee = location.hash.replace(/^#\/?/, '').split('/')[0];
-  if (premiereVisite && !['defi', 'legal', 'ouvertures', 'maison', 'accueil', 'decouvrir', 'seul', 'regles', 'parcours', 'demenagement', ''].includes(pageDemandee)) history.replaceState(null, '', '#/maison');
+  if (premiereVisite && !['defi', 'legal', 'ouvertures', 'maison', 'accueil', 'decouvrir', 'seul', 'regles', 'parcours', 'testeur', 'demenagement', ''].includes(pageDemandee)) history.replaceState(null, '', '#/maison');
   // Retour de « Se connecter avec Lichess » (?code=…) : jeton enregistré sur l'appareil, pseudo
   // rempli dans Mes parties, adresse nettoyée.
   const auth = await terminerConnexion();
@@ -251,6 +252,7 @@ async function init() {
       if (page === 'entrainement') ensureTrainingPage().show();
       if (page === 'decouvrir') { decouvrirPage ??= new DecouvrirPage({ el: $('page-decouvrir') }); decouvrirPage.show(); }
       if (page === 'regles') { mondesPage ??= new MondesPage({ el: $('page-regles') }); mondesPage.show(); }
+      if (page === 'testeur') new TesteurPage({ el: $('page-testeur') }).show();
       if (page === 'parcours') { parcoursPage ??= new ParcoursPage({ el: $('page-parcours'), engine }); parcoursPage.show(); } else parcoursPage?.arreter();
       if (page === 'seul') { seulPage ??= new SeulPage({ el: $('page-seul'), engine }); seulPage.show(); }
       if (page === 'maison') { maisonPage ??= new MaisonPage({ el: $('page-maison'), prochaine: () => ensureTrainingPage().prochaineEtape() }); maisonPage.show(); }
@@ -280,6 +282,8 @@ async function init() {
       action: () => demanderEntrainement({ type: 'lecon' }),
     } }), 900);
   }
+  // Page Testeur, bouton « Miguel » : la partie contre Miguel s'ouvre tout de suite.
+  try { if (sessionStorage.getItem('testeur-jouer')) { sessionStorage.removeItem('testeur-jouer'); demanderEntrainement({ type: 'jouer' }); } } catch { /* rien */ }
   // Guide d'installation et rappels de sauvegarde (jamais pendant la visite guidée).
   demarrerInstallation();
   // Synchronisation entre appareils (si activée) : section des réglages, envoi / réception automatiques.

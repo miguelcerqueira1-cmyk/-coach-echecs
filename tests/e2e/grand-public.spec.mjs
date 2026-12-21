@@ -1326,3 +1326,21 @@ test('Parcours débutant : 9 étapes, l’idée avec Miguel, 5 problèmes, match
   await P.locator('[data-pa-etape]').click();
   await expect(P.locator('[data-pa-temps="match"]')).toContainText(/★|☆/);
 });
+
+test('page cachée Testeur : aller directement au monde 3, à l’étape « Tour » du parcours (match), à Miguel débloqué', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/testeur');
+  await page.click('[data-t="m3"]');
+  await expect(page).toHaveURL(/#\/regles\/3$/);
+  await expect(page.locator('#page-regles [data-mo-cours="attaque"]')).toBeVisible();
+  await page.goto('./#/testeur');
+  await page.selectOption('[data-t-etape]', 'tour');
+  await page.click('[data-t="pmatch"]');
+  await expect(page).toHaveURL(/#\/parcours\/tour$/);
+  await expect(page.locator('#page-parcours [data-pa-temps="match"]')).toBeVisible();
+  await page.goto('./#/testeur');
+  await page.click('[data-t="miguel"]');
+  await expect(page.locator('[data-mg-version]:not([disabled])')).toHaveCount(6);
+  // Jamais la formule Pro.
+  expect(await page.evaluate(() => localStorage.getItem('coach-echecs:pro'))).toBeNull();
+});

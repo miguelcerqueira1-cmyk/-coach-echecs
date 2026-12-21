@@ -1,0 +1,17 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+const U = 'http://localhost:4190/coach-echecs/';
+await p.goto(U + '#/testeur'); await p.waitForTimeout(1200);
+await p.screenshot({ path: process.argv[2] + '/t1.png', fullPage: true });
+const essai = async (sel, attente, nom, avant) => { await p.goto(U + '#/testeur'); await p.waitForTimeout(800); if (avant) await avant(); await p.click(sel); await p.waitForTimeout(2500); const ok = await p.locator(attente).first().isVisible().catch(() => false); console.log(nom, p.url().split('#')[1], ok); await p.screenshot({ path: `${process.argv[2]}/t-${nom}.png` }); };
+await essai('[data-t="m3"]', '[data-mo-cours="attaque"]', 'monde3');
+await essai('[data-t="mx4"]', '[data-mo-examen]', 'monde4ex');
+await essai('[data-t="mfini"]', '[data-choix-q]', 'mfini');
+await essai('[data-t="mjour"]', '[data-m-suite]', 'mjour');
+await essai('[data-t="pmatch"]', '[data-pa-temps]', 'pmatch', () => p.selectOption('[data-t-etape]', 'tour'));
+await essai('[data-t="pfini"]', '[data-pa-etape]', 'pfini');
+await essai('[data-t="confirme"]', '[data-m-suite]', 'confirme');
+await essai('[data-t="miguel"]', '[data-mg-adv], [data-mg-version]', 'miguel');
+console.log(errs.join('\n') || 'PAS D’ERREUR');
+await b.close();

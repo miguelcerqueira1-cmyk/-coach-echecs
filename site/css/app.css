@@ -3093,3 +3093,11 @@ button.mo-revision { width: 100%; text-align: left; border: 0; border-left: 4px 
 .pa-moment { background: var(--surface-2); border-radius: 4px 14px 14px 4px; border-left: 4px solid var(--best); padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
 .pa-moment.rate { border-left-color: var(--threat); }
 .pa-run { max-width: 1100px; margin: 0 auto; padding: 0 0 24px; }
+
+/* Page cachée « Testeur » (#/testeur) */
+#page-testeur .testeur { max-width: 640px; margin: 16px auto; }
+#page-testeur .testeur h2 { font-size: 1.05rem; margin: 20px 0 8px; }
+#page-testeur .testeur .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+#page-testeur .testeur-liste { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+#page-testeur .testeur-liste li { display: grid; gap: 4px; }
+#page-testeur .testeur select { width: 100%; margin-top: 4px; }
