@@ -20,7 +20,6 @@ export function toutEffacer(store = localStorage) {
   const cles = [];
   for (let i = 0; i < store.length; i++) { const k = store.key(i); if (k?.startsWith(P) && !GARDER.includes(k)) cles.push(k); }
   cles.forEach((k) => store.removeItem(k));
-  try { sessionStorage.clear(); } catch { /* rien */ }
 }
 
 // Pas de bulles d'aide ni de visite guidée : le testeur va droit au but.
