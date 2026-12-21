@@ -246,8 +246,8 @@ export class DecouvrirPage {
       </header>
       <p class="dec-question"><strong>${L('Avec quelle couleur veux-tu jouer ?', 'Which colour do you want to play?')}</strong></p>
       <div class="dec-couleurs">
-        <button type="button" class="dec-couleur" data-dec-couleur="w"><img src="pieces/wN.svg" alt="" width="56" height="56"><strong>${L('Les Blancs', 'White')}</strong><span class="small muted">${L('Tu joues le premier coup', 'You play the first move')}</span></button>
-        <button type="button" class="dec-couleur" data-dec-couleur="b"><img src="pieces/bN.svg" alt="" width="56" height="56"><strong>${L('Les Noirs', 'Black')}</strong><span class="small muted">${L('L’ordinateur commence, tu réponds', 'The computer starts, you reply')}</span></button>
+        <button type="button" class="dec-couleur" data-dec-couleur="w"><img src="pieces/verre/wN.webp" alt="" width="56" height="56"><strong>${L('Les Blancs', 'White')}</strong><span class="small muted">${L('Tu joues le premier coup', 'You play the first move')}</span></button>
+        <button type="button" class="dec-couleur" data-dec-couleur="b"><img src="pieces/verre/bN.webp" alt="" width="56" height="56"><strong>${L('Les Noirs', 'Black')}</strong><span class="small muted">${L('L’ordinateur commence, tu réponds', 'The computer starts, you reply')}</span></button>
       </div>
     </div>`;
     this.el.querySelectorAll('[data-dec-couleur]').forEach((b) => b.addEventListener('click', () => { this.couleur = b.dataset.decCouleur; this.coups = []; this.adv = null; this.render(); this.planifierAdversaire(); }));

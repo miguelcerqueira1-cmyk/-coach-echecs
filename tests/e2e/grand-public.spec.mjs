@@ -811,7 +811,7 @@ test('Apprendre à jouer : monde 2 (le roi) — mat en un coup, puis l’épreuv
       let ligne = ''; let vide = 0;
       for (const f of 'abcdefgh') {
         const pc = document.querySelector(`#page-regles [data-mo-board] [data-sq="${f}${rg}"] .piece`);
-        const m = pc && /([wb])([KQRBNP])\.svg/.exec(pc.style.backgroundImage);
+        const m = pc && /^([wb])([KQRBNP])$/.exec(pc.dataset.key || "");
         if (!m) { vide++; continue; }
         if (vide) { ligne += vide; vide = 0; }
         ligne += m[1] === 'w' ? m[2] : m[2].toLowerCase();
@@ -876,7 +876,7 @@ test('Apprendre à jouer : monde 3 (ne rien donner) — prendre la pièce gratui
       let ligne = ''; let vide = 0;
       for (const f of 'abcdefgh') {
         const pc = document.querySelector(`#page-regles [data-mo-board] [data-sq="${f}${rg}"] .piece`);
-        const m = pc && /([wb])([KQRBNP])\.svg/.exec(pc.style.backgroundImage);
+        const m = pc && /^([wb])([KQRBNP])$/.exec(pc.dataset.key || "");
         if (!m) { vide++; continue; }
         if (vide) { ligne += vide; vide = 0; }
         ligne += m[1] === 'w' ? m[2] : m[2].toLowerCase();
@@ -925,7 +925,7 @@ test('Apprendre à jouer : mondes 4 et 5 — sortir une pièce, la fourchette, p
       let ligne = ''; let vide = 0;
       for (const f of 'abcdefgh') {
         const pc = document.querySelector(`#page-regles [data-mo-board] [data-sq="${f}${rg}"] .piece`);
-        const m = pc && /([wb])([KQRBNP])\.svg/.exec(pc.style.backgroundImage);
+        const m = pc && /^([wb])([KQRBNP])$/.exec(pc.dataset.key || "");
         if (!m) { vide++; continue; }
         if (vide) { ligne += vide; vide = 0; }
         ligne += m[1] === 'w' ? m[2] : m[2].toLowerCase();

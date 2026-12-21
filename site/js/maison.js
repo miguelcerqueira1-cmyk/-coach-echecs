@@ -266,7 +266,7 @@ export class MaisonPage {
       const pos = positionDe(e.fen);
       grille.innerHTML = pos.map((c) => `<div class="sq ${c.clair ? 'light' : 'dark'}${e.de === c.nom || e.vers === c.nom ? ' last' : ''}">${
         c.rang ? `<span class="coord rank">${c.rang}</span>` : ''}${c.col ? `<span class="coord file">${c.col}</span>` : ''}${
-        c.piece ? `<div class="piece" data-key="${c.piece}" style="background-image:url(./pieces/${c.piece}.svg)"></div>` : ''}</div>`).join('');
+        c.piece ? `<div class="piece" data-key="${c.piece}" style="background-image:url(./pieces/verre/${c.piece}.webp)"></div>` : ''}</div>`).join('');
       q('[data-vt-san]').textContent = L(e.fr, e.en);
       q('[data-vt-san]').dataset.ton = e.ton;
       q('[data-vt-txt]').textContent = L(e.texteFr, e.texteEn);

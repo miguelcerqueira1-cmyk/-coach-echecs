@@ -56,7 +56,7 @@ function miniPlateau(uci) {
   return `<div class="mini-plateau" aria-hidden="true">${rangs.flatMap((r, ri) => r.map((p, ci) => {
     const sq = `${'hgfedcba'[ci]}${ri + 1}`;
     const cls = `${(ri + ci) % 2 ? 'f' : 'c'}${sq === m.from || sq === m.to ? ' coup' : ''}`;
-    return `<span class="${cls}">${p ? `<img src="./pieces/${p.color}${p.type.toUpperCase()}.svg" alt="">` : ''}</span>`;
+    return `<span class="${cls}">${p ? `<img src="./pieces/verre/${p.color}${p.type.toUpperCase()}.webp" alt="">` : ''}</span>`;
   })).join('')}</div>`;
 }
 // Niveau approximatif → difficulté des problèmes de la routine (NIVEAUX de routine-core.js).

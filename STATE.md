@@ -569,4 +569,15 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   voisine, l'autre monte) ; cavalier au bord jamais « bon coup » ; épreuve « Bon début » : pièce échangée = sortie, règle
   « gagné dès que c'est fait », message qui dit ce qui manquait ; « Défendue ou en prise ? » réexpliqué en 4 écrans
   (flèche rouge / verte) ; après les 5 mondes + questions : Accueil au lieu d'une leçon d'ouverture.
-  Prochaine étape : son avis sur la suite pour le nouveau joueur après les mondes (parcours débutant, ouvertures plus tard ?).
+- **Pièces « Verre » sur tous les styles d'échiquier (21 déc.)** : board.js charge `pieces/verre/<clé>.webp`, règles CSS
+  des pièces Verre sans condition de style ; couleurs des cases inchangées.
+- **Nouveau parcours débutant VALIDÉ (maquette https://claude.ai/artifact/ET3gz3k3imEYiywwCLwfaJ, 21 déc.)** — à coder :
+  remplace l'ancien parcours (9 étapes de problèmes) ; nouveau joueur : mondes → questionnaire → parcours directement
+  (joueur confirmé : routine, inchangé). 9 étapes, chacune en 3 temps (l'idée avec Miguel, 5 vrais problèmes faciles,
+  match contre Miguel validé si 0 pièce donnée et avantage en fin, pas besoin de gagner) : check-list avant chaque coup,
+  voir la menace, attaques cachées, mat avec une tour, finales de pions, quand tu as l'avantage, plan au milieu de partie,
+  mat en 2, ton ouverture (proposée par l'ordinateur, tout à la fin) ; pause / reprise / refaire à tout moment ; bilan de
+  match (2 moments, Stockfish) ; courbe « pièces données par partie ». **L'ordinateur devient Miguel pour tout le monde** :
+  6 versions (tranquille 0-1, joueur 2-3, sérieux 4-5, en tournoi 6-7, redoutable 8-9, à fond 10), têtes validées ;
+  une version se débloque quand la précédente est tenue (partie sans rien donner). Question en attente : durée du match
+  (20 coups dans le parcours ; partie libre jusqu'au bout ?). Idée : amis de l'utilisateur en personnages (avec leur accord).

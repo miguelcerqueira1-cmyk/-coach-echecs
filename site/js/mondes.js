@@ -66,7 +66,7 @@ export class MondesPage {
     const r = M.rangeePion(M.mondesFinis(this.d));
     const de = depuis ?? this.d.rangeeVue ?? 0;
     const cases = [8, 7, 6, 5, 4, 3, 2, 1].map((x) => `<i class="${x % 2 ? 'f' : 'c'}${x < r && x > 1 ? ' fait' : ''}"><b>${x}</b></i>`).join('');
-    return `<div class="mo-route" data-mo-rangee="${r}" aria-label="${L(`Ton pion est en ${r}e rangée`, `Your pawn is on rank ${r}`)}">${cases}<img class="mo-dame-loin" src="./pieces/wQ.svg" alt=""><img class="mo-pion" data-mo-pion data-de="${Math.min(de, r)}" data-vers="${r}" src="./pieces/${de >= 8 ? 'wQ' : 'wP'}.svg" alt="" style="--r:${Math.min(de, r)}"></div>`;
+    return `<div class="mo-route" data-mo-rangee="${r}" aria-label="${L(`Ton pion est en ${r}e rangée`, `Your pawn is on rank ${r}`)}">${cases}<img class="mo-dame-loin" src="./pieces/verre/wQ.webp" alt=""><img class="mo-pion" data-mo-pion data-de="${Math.min(de, r)}" data-vers="${r}" src="./pieces/verre/${de >= 8 ? 'wQ' : 'wP'}.webp" alt="" style="--r:${Math.min(de, r)}"></div>`;
   }
 
   // Lance la montée du pion (après l'affichage) et retient la rangée vue.
@@ -77,7 +77,7 @@ export class MondesPage {
     this.d = M.ecrire({ ...M.lire(), rangeeVue: vers });
     if (Number(p.dataset.de) === vers) return;
     const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const fin = () => { if (vers >= 8) p.src = './pieces/wQ.svg'; p.classList.add('arrive'); };
+    const fin = () => { if (vers >= 8) p.src = './pieces/verre/wQ.webp'; p.classList.add('arrive'); };
     requestAnimationFrame(() => requestAnimationFrame(() => {
       p.style.setProperty('--r', vers);
       if (reduit) fin(); else this.minuteurPion = setTimeout(fin, 1300);
@@ -90,7 +90,7 @@ export class MondesPage {
     for (let r = 8; r >= 1; r--) for (let f = 0; f < 8; f++) cases.push(`<i class="${(r + f) % 2 ? 'c' : 'f'}" style="animation-delay:${((8 - r + f) * 0.07).toFixed(2)}s"></i>`);
     this.el.innerHTML = `<div class="mo-intro" data-mo-intro>
       <h1>${L('Apprendre à jouer', 'Learn to play')}<small>${L('5 mondes · ton pion va traverser l’échiquier', '5 worlds · your pawn will cross the board')}</small></h1>
-      <div class="mo-intro-plateau"><div class="mo-intro-cases">${cases.join('')}</div><img class="mo-intro-pion" src="./pieces/wP.svg" alt=""></div>
+      <div class="mo-intro-plateau"><div class="mo-intro-cases">${cases.join('')}</div><img class="mo-intro-pion" src="./pieces/verre/wP.webp" alt=""></div>
       <div class="mo-intro-bulle">${profHtml(`<p>${L('Voici ton pion. À chaque monde réussi, il avance. Au bout, il devient une Dame !', 'Here is your pawn. Each world you complete, it moves forward. At the end, it becomes a Queen!')}</p>`, 'content')}</div>
       <button type="button" class="mo-intro-go" data-mo-intro-go>${L('C’est parti', 'Let’s go')}</button>
       <button type="button" class="link-btn mo-intro-passer" data-mo-passer>${L('Je connais déjà les règles', 'I already know the rules')}</button>
@@ -662,7 +662,7 @@ export class MondesPage {
         <div class="mo-fin-etoiles" data-mo-etoiles="${etoiles}" aria-label="${L(`${etoiles} étoiles sur 3`, `${etoiles} stars out of 3`)}">${etoilesHtml()}</div>
       </div>
       <div class="mo-fin-feuille">
-        <div class="mo-fin-route"><div class="mo-fin-col" style="--r:${de}" data-mo-rangee="${vers}">${col}<img data-mo-pion src="./pieces/wP.svg" alt=""></div>
+        <div class="mo-fin-route"><div class="mo-fin-col" style="--r:${de}" data-mo-rangee="${vers}">${col}<img data-mo-pion src="./pieces/verre/wP.webp" alt=""></div>
           <p>${fin ? L('<b>Ton pion devient une Dame !</b>Il a traversé tout l’échiquier.', '<b>Your pawn becomes a Queen!</b>It crossed the whole board.') : L(`<b>Ton pion avance</b>${n === 1 ? 'Double pas : ' : ''}le voilà en ${vers}e rangée.`, `<b>Your pawn moves up</b>${n === 1 ? 'Double step: ' : ''}it’s now on rank ${vers}.`)}</p></div>
         <div class="mo-fin-prof">${profHtml(`<p data-mo-bulle>${bulle}</p>`, 'fier')}</div>
         <div class="mo-fin-recap" data-mo-recap><strong>${fin ? L('Et maintenant', 'What’s next') : L(`Dans le monde ${n + 1}`, `In world ${n + 1}`)}</strong><ul>${recap.ce.map((x) => `<li>${esc(T(x))}</li>`).join('')}${recap.ep ? `<li class="ep">${esc(T(recap.ep))}</li>` : ''}</ul></div>
@@ -676,7 +676,7 @@ export class MondesPage {
     const pion = this.$('[data-mo-pion]');
     const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const t = (ms) => (reduit ? 0 : ms);
-    const dame = () => { if (fin) { pion.src = './pieces/wQ.svg'; pion.classList.add('luit'); } };
+    const dame = () => { if (fin) { pion.src = './pieces/verre/wQ.webp'; pion.classList.add('luit'); } };
     this.plus(t(60), () => { racine.classList.add('go1'); sons.valide(); });
     this.poserEtoiles(etoiles, 300, t(900));
     const t3 = 900 + etoiles * 300 + 250;

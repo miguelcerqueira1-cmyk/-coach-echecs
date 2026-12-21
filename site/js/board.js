@@ -202,7 +202,7 @@ export class Board {
         }
         if (pc.dataset.key !== key) {
           pc.dataset.key = key;
-          pc.style.backgroundImage = `url(${this.piecesUrl}${key}.svg)`;
+          pc.style.backgroundImage = `url(${this.piecesUrl}verre/${key}.webp)`; // pièces « Verre » sur tous les échiquiers (21 déc.)
           pc.setAttribute('role', 'img');
           pc.setAttribute('aria-label', `${p.color === 'w' ? 'blanc' : 'noir'} ${p.type}`);
         }
@@ -352,7 +352,7 @@ export class Board {
     return new Promise((resolve) => {
       this.promo.innerHTML = `<div class="promo-box" role="dialog" aria-label="Choix de la promotion">
         <p>Promotion en ${to} :</p>
-        <div class="promo-choices">${PROMO.map((p) => `<button type="button" data-p="${p}" title="${PROMO_NAMES[p]}"><span class="piece" style="background-image:url(${this.piecesUrl}${color}${p.toUpperCase()}.svg)"></span><span>${PROMO_NAMES[p]}</span></button>`).join('')}</div>
+        <div class="promo-choices">${PROMO.map((p) => `<button type="button" data-p="${p}" title="${PROMO_NAMES[p]}"><span class="piece" style="background-image:url(${this.piecesUrl}verre/${color}${p.toUpperCase()}.webp)"></span><span>${PROMO_NAMES[p]}</span></button>`).join('')}</div>
         <button type="button" class="promo-cancel">Annuler</button></div>`;
       this.promo.classList.remove('hidden');
       this.promo.onclick = (e) => {

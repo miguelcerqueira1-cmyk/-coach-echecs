@@ -70,7 +70,7 @@ export function plateauHtml(fen, { de = '', vers = '', tag = 'span', noir = fals
     const col = coords && i >= 56 ? c.nom[0] : '';
     return `<${tag} class="sq ${c.clair ? 'light' : 'dark'}${de === c.nom || vers === c.nom ? ' last' : ''}">${
       rang ? `<span class="coord rank">${rang}</span>` : ''}${col ? `<span class="coord file">${col}</span>` : ''}${
-      c.piece ? `<span class="piece" data-key="${c.piece}" style="background-image:url(./pieces/${c.piece}.svg)"></span>` : ''}</${tag}>`;
+      c.piece ? `<span class="piece" data-key="${c.piece}" style="background-image:url(./pieces/verre/${c.piece}.webp)"></span>` : ''}</${tag}>`;
   }).join('');
 }
 

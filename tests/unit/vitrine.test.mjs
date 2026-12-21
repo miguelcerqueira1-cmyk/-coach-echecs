@@ -50,9 +50,9 @@ test('Apprendre : échiquier de la fiche, vu des Blancs ou des Noirs (coordonné
   assert.equal(blanc.length, 64);
   assert.equal(noir.length, 64);
   assert.match(blanc[0], /coord rank">8</);
-  assert.match(blanc[0], /bR\.svg/);
+  assert.match(blanc[0], /verre\/bR\.webp/);
   assert.match(noir[0], /coord rank">1</);
-  assert.match(noir[0], /wR\.svg/);
+  assert.match(noir[0], /verre\/wR\.webp/);
   assert.match(noir[63], /coord file">a</);
   assert.equal(noir.filter((c) => c.includes(' last')).length, 2);
 });
