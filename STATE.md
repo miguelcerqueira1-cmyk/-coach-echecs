@@ -559,4 +559,14 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   cours du monde 1 : la pièce saute sur quelques cases (`casesDemo`, `animerCases`), puis tous les points ; toucher
   l'échiquier rejoue (maquette validée https://claude.ai/artifact/TKij1efyQ8Jhrn2kWaHXDe).
 - **Idée gardée (vue chez un concurrent, `docs/concurrents.md`)** : « Ligues » = classement de la semaine.
-  Prochaine étape : retours de l'utilisateur sur les mondes 3 à 5 (test débutant).
+- **Retours du test débutant, mondes 3 à 5 (21 déc.)** — animation des cours du monde 1 qui sortait de l'échiquier
+  (CSS `inset`) ; plus de pièce présélectionnée dans les exercices d'étoiles (on touche sa pièce, comme à l'examen) ;
+  « Tu joues les Blancs / les Noirs » en tête de chaque explication et exercice ; erreur à l'examen : bon coup + pourquoi
+  affichés, bouton « Refaire » (la 1re réponse compte) partout ; échanges comptés en entier (`bilanPrises` / `gainCoup` :
+  prises seulement, générateur interne de chess.js pour la vitesse) pour Mettre à l'abri, Pièces gratuites, Bonne affaire
+  (positions où le calcul simple est le vrai bilan, jamais égal), Vérifie ; vrais clouages (`clouage` : une seule pièce
+  noire n/b/r entre la pièce et le roi, pas d'échec) ; mat de l'escalier en 1 = vraie géométrie (tour qui garde la rangée
+  voisine, l'autre monte) ; cavalier au bord jamais « bon coup » ; épreuve « Bon début » : pièce échangée = sortie, règle
+  « gagné dès que c'est fait », message qui dit ce qui manquait ; « Défendue ou en prise ? » réexpliqué en 4 écrans
+  (flèche rouge / verte) ; après les 5 mondes + questions : Accueil au lieu d'une leçon d'ouverture.
+  Prochaine étape : son avis sur la suite pour le nouveau joueur après les mondes (parcours débutant, ouvertures plus tard ?).

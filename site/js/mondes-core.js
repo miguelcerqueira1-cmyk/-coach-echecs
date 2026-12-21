@@ -432,12 +432,13 @@ export function coupConvient(special, fen, mv) {
   if (special === 'prise') return !!mv.captured;
   if (special === 'parade') return mv.piece !== 'k' && !mv.captured;
   if (special === 'sortir') return true; // tout coup permis sort de l'échec (chess.js refuse les autres)
-  if (special === 'abri') return !apres.isCheckmate() && pendues(apres.fen(), 'w').length === 0;
-  if (special === 'gratuite') return !!mv.captured && pendues(fen, 'b').includes(mv.to);
-  if (special === 'parer') return !apres.moves({ verbose: true }).some((m) => { const x = new Chess(apres.fen()); x.move(m); return x.isCheckmate(); });
-  if (special === 'developpe') return ['n', 'b'].includes(mv.piece) && ['b1', 'c1', 'f1', 'g1'].includes(mv.from) && !pendues(apres.fen(), 'w').includes(mv.to);
+  if (special === 'abri') return gainCoup(fen, mv) >= 0;
+  if (special === 'gratuite') return !!mv.captured && gainCoup(fen, mv) >= 2;
+  if (special === 'parer') return !apres._moves({ legal: true }).some((m) => { apres._makeMove(m); const mat = apres.isCheckmate(); apres._undoMove(); return mat; });
+  // Un cavalier ou un fou sort de sa case de départ, pas vers le bord (colonnes a et h), sans être perdu.
+  if (special === 'developpe') return ['n', 'b'].includes(mv.piece) && ['b1', 'c1', 'f1', 'g1'].includes(mv.from) && !'ah'.includes(mv.to[0]) && gainCoup(fen, mv) >= 0;
   if (special === 'fourchette') return !pendues(apres.fen(), 'w').includes(mv.to) && cibles(apres, mv.to).length >= 2;
-  if (special === 'cloue') return !pendues(apres.fen(), 'w').includes(mv.to) && clouees(apres, mv.to).length > 0;
+  if (special === 'cloue') { const sq = !apres.inCheck() && !pendues(apres.fen(), 'w').includes(mv.to) && clouage(apres, mv.to); return !!sq && apres.get(sq).type !== 'p'; }
   return false;
 }
 const bonsCoups = (special, fen) => new Chess(fen).moves({ verbose: true }).filter((m) => coupConvient(special, fen, m));
@@ -705,6 +706,38 @@ export function pendues(fen, couleur) {
 export const attaquees = (fen, couleur) => { const c = partie(fen); return piecesDe(c, couleur).filter((p) => c.isAttacked(p.square, autreCouleur(couleur))).map((p) => p.square); };
 export const defendue = (fen, sq) => { const c = partie(fen); const p = c.get(sq); return !!p && c.isAttacked(sq, p.color); };
 export function materiel(fen, couleur) { return piecesDe(partie(fen), couleur).reduce((s, p) => s + valeur(p.type), 0); }
+// Bilan matériel (Blancs − Noirs) quand chaque camp, à tour de rôle, prend ce qui l'arrange ou s'arrête (seulement des
+// prises, calculées par chess.js) : il compte les échanges en entier (je prends, il reprend, je reprends…). Mat = ±100.
+// (Calcul rapide : générateur interne de chess.js, sans fabriquer la notation de chaque coup.)
+const bilanBrut = (c) => { let s = 0; for (const p of c._board) if (p && p.type !== 'k') s += (p.color === 'w' ? 1 : -1) * valeur(p.type); return s; };
+function bilanPrises(c, prof = 5, a = -1000, b = 1000) {
+  const coups = c._moves({ legal: true });
+  if (!coups.length) return c.inCheck() ? (c.turn() === 'w' ? -100 : 100) : bilanBrut(c);
+  const blanc = c.turn() === 'w';
+  let mieux = bilanBrut(c);
+  if (!prof) return mieux;
+  if (blanc) a = Math.max(a, mieux); else b = Math.min(b, mieux);
+  if (a >= b) return mieux;
+  const prises = coups.filter((m) => m.captured).sort((x, y) => valeur(y.captured) - valeur(x.captured));
+  for (const m of prises) {
+    c._makeMove(m);
+    const v = bilanPrises(c, prof - 1, a, b);
+    c._undoMove();
+    if (blanc) { mieux = Math.max(mieux, v); a = Math.max(a, v); } else { mieux = Math.min(mieux, v); b = Math.min(b, v); }
+    if (a >= b) break;
+  }
+  return mieux;
+}
+// Ce que devient le matériel après le coup « mv » des Blancs, réponses comprises (0 = rien perdu, négatif = perdu).
+export function gainCoup(fen, mv) {
+  const c = new Chess(fen);
+  const avant = bilanBrut(c);
+  c.move({ from: mv.from, to: mv.to, promotion: mv.promotion || 'q' });
+  return bilanPrises(c) - avant;
+}
+// Si les Blancs passaient leur tour : combien les Noirs gagneraient-ils (0 = rien de menacé) ?
+const menace = (fen) => { const c = partie(auxNoirs(fen)); return bilanPrises(c) - bilanBrut(c); };
+const auxNoirs = (fen) => { const p = fen.split(' '); p[1] = 'b'; p[3] = '-'; return p.join(' '); };
 const BLANCHES = ['N', 'B', 'R', 'Q'];
 const NOIRES = ['n', 'b', 'r', 'q', 'p'];
 const tire = (rng, lot, n) => Array.from({ length: n }, () => rng.pick(lot));
@@ -728,46 +761,53 @@ function exDefendue(rng) {
     const cand = attaquees(p.fen, 'w').filter((sq) => defendue(p.fen, sq) === veut);
     if (!cand.length) continue;
     const sq = rng.pick(cand);
-    return { type: 'choix', fen: p.fen, cible: sq, question: ['Ta pièce entourée est attaquée. Est-elle défendue par une de tes pièces ?', 'Your circled piece is attacked. Is it defended by one of your pieces?'], options: [['Oui, défendue', 'Yes, defended'], ['Non : elle est en prise', 'No: it’s hanging']], bonne: veut ? 0 : 1 };
+    return { type: 'choix', fen: p.fen, cible: sq, question: ['Ta pièce entourée est attaquée. Si les Noirs la prennent, peux-tu reprendre ?', 'Your circled piece is attacked. If Black takes it, can you take back?'], options: [['Oui : elle est défendue', 'Yes: it’s defended'], ['Non : elle est en prise', 'No: it’s hanging']], bonne: veut ? 0 : 1,
+      raison: veut ? ['Une de tes pièces peut aller sur sa case : elle reprendrait.', 'One of your pieces can reach its square: it would take back.'] : ['Aucune de tes pièces ne peut aller sur sa case : personne ne reprend.', 'None of your pieces can reach its square: nobody takes back.'] };
   }
   return null;
 }
-// Une pièce blanche est en prise : la mettre à l'abri (fuir, la défendre ou prendre l'attaquant).
+// Une pièce blanche est en prise : la mettre à l'abri (fuir, la défendre ou prendre l'attaquant). Un coup est bon
+// s'il ne perd rien, échanges comptés en entier (prendre la tour qui attaque, même si elle est reprise, c'est égal).
 function exAbri(rng) {
   for (let i = 0; i < 600; i++) {
     const p = avecRois(rng, [...tire(rng, BLANCHES, 2), 'P', ...tire(rng, NOIRES, 2)]);
     if (!p || p.c.inCheck()) continue;
     const pend = pendues(p.fen, 'w');
-    if (pend.length !== 1 || valeur(p.c.get(pend[0]).type) < 3) continue;
+    if (pend.length !== 1 || valeur(p.c.get(pend[0]).type) < 3 || menace(p.fen) > -3) continue;
     const coups = p.c.moves({ verbose: true });
     const bons = coups.filter((m) => coupConvient('abri', p.fen, m));
     if (bons.length && bons.length <= coups.length / 2) return { type: 'coup', special: 'abri', fen: p.fen, cible: pend[0] };
   }
   return null;
 }
-// Une pièce noire est en prise : la prendre.
+// Une pièce noire est en prise : la prendre (et rien d'autre ne se passe : aucune pièce blanche menacée).
 function exGratuite(rng) {
   for (let i = 0; i < 600; i++) {
     const p = avecRois(rng, [...tire(rng, BLANCHES, 2), 'P', ...tire(rng, NOIRES, 3)]);
     if (!p || p.c.inCheck()) continue;
     const pend = pendues(p.fen, 'b').filter((sq) => valeur(p.c.get(sq).type) >= 3);
+    if (pend.length !== 1 || menace(p.fen) < 0) continue;
     const coups = p.c.moves({ verbose: true });
     const prises = coups.filter((m) => m.captured);
-    const bons = coups.filter((m) => coupConvient('gratuite', p.fen, m) && valeur(m.captured) >= 3);
-    // Il faut aussi une prise piégée (pièce défendue) pour qu'il y ait un vrai choix.
-    if (pend.length === 1 && bons.length && prises.length > bons.length) return { type: 'coup', special: 'gratuite', fen: p.fen };
+    const bons = coups.filter((m) => coupConvient('gratuite', p.fen, m));
+    const piegees = prises.filter((m) => gainCoup(p.fen, m) < 0);
+    // Il faut aussi une prise piégée (on y perd) pour qu'il y ait un vrai choix.
+    if (pend.length === 1 && bons.length && bons.every((m) => m.to === pend[0]) && piegees.length) return { type: 'coup', special: 'gratuite', fen: p.fen };
   }
   return null;
 }
-// « Bonne prise ? » : tu gagnes la valeur de la pièce prise, tu perds la tienne si elle est reprise.
+// « Bonne affaire ? » : tu gagnes la valeur de la pièce prise, tu perds la tienne si elle est reprise. Positions
+// gardées seulement si ce calcul simple est le vrai bilan (aucune autre prise ne change l'histoire) et pas égal.
 function exBonnePrise(rng) {
   const veut = rng() < 0.5;
-  for (let i = 0; i < 600; i++) {
+  for (let i = 0; i < 800; i++) {
     const p = avecRois(rng, [...tire(rng, BLANCHES, 2), ...tire(rng, NOIRES, 3)]);
     if (!p || p.c.inCheck()) continue;
     const prises = p.c.moves({ verbose: true }).filter((m) => m.captured && m.piece !== 'k');
-    const bon = (m) => !defendue(p.fen, m.to) || valeur(m.captured) >= valeur(m.piece);
-    const cand = prises.filter((m) => bon(m) === veut);
+    if (!prises.length || menace(p.fen) < 0) continue;
+    const simple = (m) => valeur(m.captured) - (defendue(p.fen, m.to) ? valeur(m.piece) : 0);
+    const cand = prises.filter((m) => simple(m) !== 0 && (simple(m) > 0) === veut && gainCoup(p.fen, m) === simple(m)
+      && (!defendue(p.fen, m.to) || (() => { const c = new Chess(p.fen); c.move(m); return c.moves({ verbose: true }).filter((x) => x.captured).length === c.moves({ verbose: true }).filter((x) => x.to === m.to).length; })()));
     if (!cand.length) continue;
     const m = rng.pick(cand);
     const def = defendue(p.fen, m.to);
@@ -784,11 +824,12 @@ function exBonnePrise(rng) {
 function exVerifie(rng) {
   for (let i = 0; i < 600; i++) {
     const p = avecRois(rng, [...tire(rng, BLANCHES, 3), ...tire(rng, NOIRES, 3)]);
-    if (!p || p.c.inCheck() || pendues(p.fen, 'w').length) continue;
+    if (!p || p.c.inCheck() || pendues(p.fen, 'w').length || menace(p.fen) < 0) continue;
     const coups = p.c.moves({ verbose: true }).filter((m) => !m.captured && m.piece !== 'k');
     const apres = (m) => { const c = new Chess(p.fen); c.move(m); return c.fen(); };
-    const surs = coups.filter((m) => !pendues(apres(m), 'w').length);
-    const mauvais = coups.filter((m) => pendues(apres(m), 'w').includes(m.to));
+    const mauvais = coups.filter((m) => pendues(apres(m), 'w').includes(m.to) && gainCoup(p.fen, m) <= -valeur(m.piece));
+    if (mauvais.length < 2) continue;
+    const surs = rng.shuffle(coups.filter((m) => !mauvais.includes(m))).slice(0, 6).filter((m) => gainCoup(p.fen, m) >= 0);
     if (!surs.length || mauvais.length < 2) continue;
     const choix = rng.shuffle([rng.pick(surs), ...rng.shuffle(mauvais).slice(0, 2)]);
     const noms = choix.map((m) => [`${nomPiece(m.piece, 'fr')} en ${m.to}`, `${nomPiece(m.piece, 'en')} to ${m.to}`].map((x) => x.charAt(0).toUpperCase() + x.slice(1)));
@@ -812,8 +853,10 @@ COURS[3] = [
   {
     id: 'defendue', titre: ['Défendue ou en prise ?', 'Defended or hanging?'], sous: ['Qui reprend ?', 'Who takes back?'],
     explication: [
-      { texte: ['Une pièce est « défendue » quand une de tes pièces pourrait reprendre si on la prend. Ici, le pion b2 défend ton cavalier c3.', 'A piece is “defended” when one of your pieces could take back if it is captured. Here the b2 pawn defends your knight on c3.'], fen: '4k3/8/8/8/8/2N5/1P6/4K3 w - - 0 1', fleches: [{ from: 'b2', to: 'c3' }] },
-      { texte: ['Une pièce attaquée et pas défendue est « en prise » : l’adversaire la prend gratuitement. Ici, la tour noire va prendre ton fou pour rien.', 'An attacked piece that isn’t defended is “hanging”: the opponent takes it for free. Here the black rook will take your bishop for nothing.'], fen: '4k3/8/8/8/r2B4/8/8/4K3 w - - 0 1', fleches: [{ from: 'a4', to: 'd4' }] },
+      { texte: ['Le fou noir attaque ton cavalier (flèche rouge) : il peut le prendre.', 'The black bishop attacks your knight (red arrow): it can take it.'], fen: '4k3/8/8/b7/8/2N5/1P6/4K3 w - - 0 1', fleches: [{ from: 'a5', to: 'c3', kind: 'threat' }] },
+      { texte: ['Mais s’il le prend, ton pion reprend le fou (flèche verte). Ton cavalier est « défendu ».', 'But if it takes, your pawn takes the bishop back (green arrow). Your knight is “defended”.'], fen: '4k3/8/8/b7/8/2N5/1P6/4K3 w - - 0 1', fleches: [{ from: 'a5', to: 'c3', kind: 'threat' }, { from: 'b2', to: 'c3' }] },
+      { texte: ['Ici, la tour noire attaque ton fou, et aucune de tes pièces ne peut reprendre. Ton fou est « en prise » : un cadeau.', 'Here the black rook attacks your bishop, and none of your pieces can take back. Your bishop is “hanging”: a gift.'], fen: '4k3/8/8/8/r2B4/8/8/4K3 w - - 0 1', fleches: [{ from: 'a4', to: 'd4', kind: 'threat' }] },
+      { texte: ['Une seule question : « S’il la prend, est-ce que je peux reprendre ? » Oui : défendue. Non : en prise.', 'Just one question: “If it’s taken, can I take back?” Yes: defended. No: hanging.'], fen: '4k3/8/8/b7/8/2N5/1P6/4K3 w - - 0 1', fleches: [{ from: 'b2', to: 'c3' }] },
     ],
     memo: [['Défendue = une de tes pièces peut reprendre.', 'Defended = one of your pieces can take back.'], ['En prise = attaquée et pas défendue.', 'Hanging = attacked and not defended.'], ['Une pièce en prise, c’est un cadeau pour l’adversaire.', 'A hanging piece is a gift to your opponent.']],
     exercices: (rng) => [...R(4, () => exDefendue(rng)), ...R(2, () => exAttaquees(rng))],
@@ -918,8 +961,9 @@ function exCentre(rng) {
 // Mat du berger : le faire avec les Blancs, ou l'empêcher avec les Noirs (positions jouées par chess.js).
 const BERGER_MAT = ['e4 e5 Bc4 Nc6 Qh5 Nf6', 'e4 e5 Qh5 Nc6 Bc4 Nf6', 'e4 e5 Bc4 Nc6 Qf3 d6', 'e4 e5 Qf3 Nc6 Bc4 Nd4', 'e4 e5 Bc4 Bc5 Qh5 Nf6', 'e4 e5 Qh5 Nc6 Bc4 d6'].map(fenDebut);
 const BERGER_PARER = ['e4 e5 Bc4 Nc6 Qh5', 'e4 e5 Qh5 Nc6 Bc4', 'e4 e5 Bc4 Nc6 Qf3', 'e4 e5 Qf3 Nc6 Bc4', 'e4 e5 Bc4 Bc5 Qh5', 'e4 e5 Bc4 Bc5 Qf3'].map(fenDebut);
+const LOTS_BERGER = {};
 function exBerger(rng, quoi) {
-  const lot = (quoi === 'mat' ? BERGER_MAT : BERGER_PARER).filter((fen) => bonsCoups(quoi, fen).length);
+  const lot = LOTS_BERGER[quoi] ||= (quoi === 'mat' ? BERGER_MAT : BERGER_PARER).filter((fen) => bonsCoups(quoi, fen).length);
   return lot.length ? { type: 'coup', special: quoi, fen: rng.pick(lot) } : null;
 }
 function exDevelopper(rng) {
@@ -935,8 +979,8 @@ function exConseils(rng) {
     const fen = rng.pick(FENS_DEBUT);
     const coups = new Chess(fen).moves({ verbose: true });
     const bons = coups.filter((m) => coupConvient('developpe', fen, m));
-    const mauvais = coups.filter((m) => (m.piece === 'q' && !m.captured) || (m.piece === 'p' && 'ah'.includes(m.to[0])) || (m.piece === 'r' && !m.captured));
-    const ex = troisCoups(rng, fen, bons, mauvais, ['Lequel de ces coups suit les conseils du début de partie ?', 'Which of these moves follows the opening advice?'], ['Sortir un cavalier ou un fou prépare le roque. La dame et les tours sortent plus tard, et les pions du bord n’aident pas le centre.', 'Bringing out a knight or bishop prepares castling. The queen and rooks come out later, and edge pawns don’t help the centre.']);
+    const mauvais = coups.filter((m) => (m.piece === 'q' && !m.captured) || (m.piece === 'p' && 'ah'.includes(m.to[0])) || (m.piece === 'r' && !m.captured) || (m.piece === 'n' && 'ah'.includes(m.to[0])));
+    const ex = troisCoups(rng, fen, bons, mauvais, ['Lequel de ces coups suit les conseils du début de partie ?', 'Which of these moves follows the opening advice?'], ['Sortir un cavalier ou un fou vers le centre prépare le roque. La dame et les tours sortent plus tard, un cavalier au bord touche peu de cases, et les pions du bord n’aident pas le centre.', 'Bringing a knight or bishop out towards the centre prepares castling. The queen and rooks come out later, a knight on the edge reaches few squares, and edge pawns don’t help the centre.']);
     if (ex) return ex;
   }
   return null;
@@ -995,7 +1039,7 @@ COURS[4] = [
     explication: [
       { texte: ['Le piège le plus connu : la dame et le fou blancs visent ensemble la case f7, protégée seulement par le roi noir.', 'The best-known trap: the white queen and bishop both aim at f7, defended only by the black king.'], fen: fenDebut('e4 e5 Bc4 Nc6 Qh5 Nf6'), fleches: [{ from: 'c4', to: 'f7' }, { from: 'h5', to: 'f7' }] },
       { texte: ['Si les Noirs ne font rien, la dame prend en f7 : échec et mat en 4 coups ! C’est le « mat du berger ».', 'If Black does nothing, the queen takes on f7: checkmate in 4 moves! That’s the “Scholar’s mate”.'], fen: fenDebut('e4 e5 Bc4 Nc6 Qh5 Nf6'), fleches: [{ from: 'h5', to: 'f7' }] },
-      { texte: ['Avec les Noirs, regarde toujours f7 : protège-la (par exemple g6 ou Dame en e7) avant qu’il soit trop tard.', 'With Black, always watch f7: defend it (for example g6 or Queen to e7) before it’s too late.'], fen: fenDebut('e4 e5 Bc4 Nc6 Qh5'), fleches: [{ from: 'g7', to: 'g6' }] },
+      { texte: ['Avec les Noirs, regarde toujours f7 : protège-la (par exemple g6 ou Dame en e7) avant qu’il soit trop tard.', 'With Black, always watch f7: defend it (for example g6 or Queen to e7) before it’s too late.'], fen: fenDebut('e4 e5 Bc4 Nc6 Qh5'), fleches: [{ from: 'g7', to: 'g6' }], camp: 'b' },
     ],
     memo: [['Dame + fou contre f7 : attention au mat du berger.', 'Queen + bishop against f7: beware the Scholar’s mate.'], ['Avec les Noirs, protège f7 à temps.', 'With Black, defend f7 in time.'], ['Sortir sa dame tôt ne marche que si l’adversaire se trompe.', 'Bringing the queen out early only works if your opponent slips.']],
     exercices: (rng) => rng.shuffle([...R(3, () => exBerger(rng, 'mat')), ...R(3, () => exBerger(rng, 'parer'))]),
@@ -1015,8 +1059,9 @@ export const DEBUT_COUPS = 12;
 export function etatDebut(fen) {
   const c = partie(fen);
   const blanches = piecesDe(c, 'w');
-  const cavaliers = Math.min(2, blanches.filter((p) => p.type === 'n' && !['b1', 'g1'].includes(p.square)).length);
-  const fous = Math.min(2, blanches.filter((p) => p.type === 'b' && !['c1', 'f1'].includes(p.square)).length);
+  // Sorti = plus sur sa case de départ (une pièce échangée en route compte comme sortie).
+  const cavaliers = 2 - blanches.filter((p) => p.type === 'n' && ['b1', 'g1'].includes(p.square)).length;
+  const fous = 2 - blanches.filter((p) => p.type === 'b' && ['c1', 'f1'].includes(p.square)).length;
   const est = (sq, t) => c.get(sq)?.type === t && c.get(sq)?.color === 'w';
   return { cavaliers, fous, roque: (est('g1', 'k') && est('f1', 'r')) || (est('c1', 'k') && est('d1', 'r')) };
 }
@@ -1037,12 +1082,29 @@ function cibles(c, sq) {
   return piecesDe(c, 'b').concat(c.board().flat().filter((p) => p && p.type === 'k' && p.color === 'b'))
     .filter((p) => (p.type === 'k' || valeur(p.type) >= 3) && c.attackers(p.square, 'w').includes(sq)).map((p) => p.square);
 }
-// Pièces noires clouées par la pièce blanche en « sq » : sans coup permis, alors qu'elles en auraient sans cette pièce.
-function clouees(c, sq) {
-  const fen = c.fen().replace(/ w /, ' b ');
-  const noir = partie(fen);
-  const sans = partie(fen); sans.remove(sq);
-  return piecesDe(noir, 'b').filter((p) => valeur(p.type) >= 3 && !noir.moves({ square: p.square }).length && sans.moves({ square: p.square }).length).map((p) => p.square);
+// Vrai clouage : la pièce longue (fou, tour, dame) en « sq » vise le roi adverse avec exactement une pièce adverse
+// entre les deux, qui ne peut pas prendre le long de cette ligne. Renvoie la case de la pièce clouée, sinon null.
+export function clouage(c, sq) {
+  const att = c.get(sq);
+  if (!att || !['b', 'r', 'q'].includes(att.type)) return null;
+  const roi = c.board().flat().find((p) => p && p.type === 'k' && p.color !== att.color);
+  if (!roi) return null;
+  const dx = FILES.indexOf(roi.square[0]) - FILES.indexOf(sq[0]);
+  const dy = Number(roi.square[1]) - Number(sq[1]);
+  const droite = dx === 0 || dy === 0;
+  if (!droite && Math.abs(dx) !== Math.abs(dy)) return null;
+  if ((droite && att.type === 'b') || (!droite && att.type === 'r')) return null;
+  const sx = Math.sign(dx); const sy = Math.sign(dy);
+  const entre = [];
+  for (let k = 1; k < Math.max(Math.abs(dx), Math.abs(dy)); k++) {
+    const x = `${FILES[FILES.indexOf(sq[0]) + k * sx]}${Number(sq[1]) + k * sy}`;
+    const q = c.get(x);
+    if (q) entre.push({ ...q, square: x });
+  }
+  if (entre.length !== 1) return null;
+  const pc = entre[0];
+  if (pc.color === att.color || pc.type === 'q' || pc.type === (droite ? 'r' : 'b')) return null;
+  return pc.square;
 }
 function exFourchette(rng) {
   for (let i = 0; i < 3000; i++) {
@@ -1055,23 +1117,24 @@ function exFourchette(rng) {
 }
 function exEstCloue(rng) {
   const veut = rng() < 0.5;
-  for (let i = 0; i < 2000; i++) {
+  for (let i = 0; i < 3000; i++) {
     const p = avecRois(rng, [rng.pick(['N', 'B', 'R']), rng.pick(['r', 'b', 'q']), ...(rng() < 0.5 ? ['p'] : [])]);
     if (!p || p.c.inCheck()) continue;
     const sq = piecesDe(p.c, 'w')[0]?.square;
     if (!sq) continue;
+    const cloue = piecesDe(p.c, 'b').some((x) => clouage(p.c, x.square) === sq);
     const bloque = p.c.moves({ square: sq }).length === 0;
-    const sans = partie(p.fen); for (const x of piecesDe(sans, 'b')) sans.remove(x.square);
-    const cloue = bloque && sans.moves({ square: sq }).length > 0;
-    if (cloue !== veut || (!veut && bloque)) continue;
-    return { type: 'choix', fen: p.fen, cible: sq, question: ['Ta pièce entourée peut-elle bouger ?', 'Can your circled piece move?'], options: [['Oui', 'Yes'], ['Non : elle est clouée', 'No: it’s pinned']], bonne: veut ? 1 : 0, raison: veut ? ['Si elle bougeait, ton roi serait en échec : elle ne peut pas bouger.', 'If it moved, your king would be in check: it can’t move.'] : ['Rien ne la cloue à ton roi : elle peut bouger.', 'Nothing pins it to your king: it can move.'] };
+    if (cloue !== veut || bloque !== veut) continue;
+    return { type: 'choix', fen: p.fen, cible: sq, question: ['Ta pièce entourée peut-elle bouger ?', 'Can your circled piece move?'], options: [['Oui', 'Yes'], ['Non : elle est clouée', 'No: it’s pinned']], bonne: veut ? 1 : 0, raison: veut ? ['Elle est entre une pièce noire et ton roi : si elle bougeait, ton roi serait en échec.', 'It stands between a black piece and your king: if it moved, your king would be in check.'] : ['Rien ne la cloue à ton roi : elle peut bouger.', 'Nothing pins it to your king: it can move.'] };
   }
   return null;
 }
+// Clouer : la pièce blanche se place pour viser le roi noir à travers une pièce noire (sans donner échec).
 function exClouer(rng) {
-  for (let i = 0; i < 3000; i++) {
+  for (let i = 0; i < 4000; i++) {
     const p = avecRois(rng, [rng.pick(['B', 'R', 'Q']), rng.pick(['n', 'b', 'r']), ...(rng() < 0.5 ? ['p'] : [])]);
     if (!p || p.c.inCheck()) continue;
+    if (piecesDe(p.c, 'w').some((x) => clouage(p.c, x.square))) continue; // pas déjà cloué
     const bons = bonsCoups('cloue', p.fen);
     if (bons.length >= 1 && bons.length <= 3) return { type: 'coup', special: 'cloue', fen: p.fen };
   }
@@ -1096,14 +1159,29 @@ function exCouloir(rng) {
   }
   return null;
 }
-// Mat en un coup avec deux tours (« l'escalier »).
+// Mat de l'escalier en un coup : le roi noir au bord ; une tour garde la rangée juste devant lui, l'autre (sur
+// une autre rangée et une autre colonne) monte sur le bord : échec et mat. Le roi blanc reste loin.
+const SYMETRIES = [(f, r) => [f, r], (f, r) => [7 - f, r], (f, r) => [f, 7 - r], (f, r) => [7 - f, 7 - r], (f, r) => [r, f], (f, r) => [7 - r, f], (f, r) => [r, 7 - f], (f, r) => [7 - r, 7 - f]];
 function exEscalier(rng) {
   for (let i = 0; i < 3000; i++) {
-    const bord = TOUTES.filter((x) => 'ah'.includes(x[0]) || '18'.includes(x[1]));
-    const p = avecRois(rng, ['R', 'R'], { rk: rng.pick(bord) });
-    if (!p || p.c.inCheck()) continue;
-    const mats = bonsCoups('mat', p.fen);
-    if (mats.length >= 1 && mats.length <= 2 && mats.every((m) => m.piece === 'r')) return { type: 'coup', special: 'mat', fen: p.fen };
+    const kf = Math.floor(rng() * 8);
+    const loin = [0, 1, 2, 3, 4, 5, 6, 7].filter((f) => Math.abs(f - kf) >= 2);
+    const garde = rng.pick(loin);
+    const monte = rng.pick(loin.filter((f) => f !== garde));
+    const rangMonte = Math.floor(rng() * 5); // rangées 1 à 5
+    const kb = [Math.floor(rng() * 8), Math.floor(rng() * 3)]; // roi blanc loin (rangées 1 à 3)
+    const sym = rng.pick(SYMETRIES);
+    const cas = ([f, r]) => { const [x, y] = sym(f, r); return `${FILES[x]}${y + 1}`; };
+    const pieces = { [cas([kf, 7])]: 'k', [cas([garde, 6])]: 'R', [cas([monte, rangMonte])]: 'R' };
+    if (pieces[cas(kb)]) continue;
+    pieces[cas(kb)] = 'K';
+    if (Object.keys(pieces).length !== 4) continue;
+    const fen = fenDe(pieces);
+    const c = vraie(fen);
+    if (!c || c.inCheck() || vraie(fen.replace(' w ', ' b '))?.inCheck()) continue;
+    const mats = bonsCoups('mat', fen);
+    const bord = cas([monte, 7]);
+    if (mats.length === 1 && mats[0].from === cas([monte, rangMonte]) && mats[0].to === bord) return { type: 'coup', special: 'mat', fen, aide: 'escalier' };
   }
   return null;
 }

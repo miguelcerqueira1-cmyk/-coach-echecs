@@ -176,14 +176,14 @@ export class MondesPage {
     const ex = c.explication[etape];
     const fen = ex.fen || M.fenDe(ex.pieces || {});
     const dernier = etape === c.explication.length - 1;
-    this.page(this.tete({ titre: T(c.titre), sous: L(`Explication · ${etape + 1} sur ${c.explication.length}`, `Explanation · ${etape + 1} of ${c.explication.length}`), retour: '✕' }), `
+    this.page(this.tete({ titre: T(c.titre), sous: `${L(`Explication · ${etape + 1} sur ${c.explication.length}`, `Explanation · ${etape + 1} of ${c.explication.length}`)} · ${camp(ex.camp === 'b')}`, retour: '✕' }), `
       <div class="mo-points" aria-hidden="true">${c.explication.map((_, i) => `<i class="${i <= etape ? 'on' : ''}"></i>`).join('')}</div>
       ${profHtml(`<p data-mo-texte>${esc(T(ex.texte))}</p>`)}
       <div class="board-wrap mo-board" data-mo-board></div>
       <div class="mo-nav">${etape ? `<button type="button" data-mo-avant>${L('‹ Avant', '‹ Back')}</button>` : ''}<button type="button" class="primary" data-mo-suivant>${dernier ? L('Aux exercices', 'To the exercises') : L('Suivant', 'Next')}</button></div>`, 'mo-explication', { haut: etape === 0 });
     const board = new Board(this.$('[data-mo-board]'), {});
     board.setPosition(M.partie(fen));
-    if (ex.fleches) board.setArrows(ex.fleches.map((f) => ({ ...f, kind: 'best' })));
+    if (ex.fleches) board.setArrows(ex.fleches.map((f) => ({ ...f, kind: f.kind || 'best' })));
     marquer(board, { point: ex.points || [] });
     // Monde 1 (retour du testeur, 20 déc.) : la pièce saute sur quelques-unes de ses cases, puis tous les points
     // apparaissent ; toucher l'échiquier rejoue l'animation (maquette https://claude.ai/artifact/TKij1efyQ8Jhrn2kWaHXDe).
@@ -279,16 +279,19 @@ export class MondesPage {
     const r = this.run;
     const e = r.liste[r.i];
     const examen = r.mode === 'examen' || r.mode === 'sansfaute';
-    this.page(this.tete({ titre: this.titreRun(), sous: L(`Exercice ${r.i + 1} sur ${r.liste.length}`, `Exercise ${r.i + 1} of ${r.liste.length}`), retour: '✕' }), `
+    const noirs = e.type === 'coup' && e.fen?.split(' ')[1] === 'b';
+    this.page(this.tete({ titre: this.titreRun(), sous: `${L(`Exercice ${r.i + 1} sur ${r.liste.length}`, `Exercise ${r.i + 1} of ${r.liste.length}`)} · ${camp(noirs)}`, retour: '✕' }), `
       <div class="mo-barre" aria-hidden="true"><i style="width:${Math.round((r.i / r.liste.length) * 100)}%"></i></div>
       ${profHtml(`<p data-mo-consigne>${consigne(e)}</p>`, examen ? 'concentre' : 'content')}
       <p class="mo-compteur" data-mo-compteur ${e.type === 'etoiles' ? '' : 'hidden'}></p>
       <div class="board-wrap mo-board" data-mo-board ${e.type === 'choix' && !e.fen ? 'hidden' : ''}></div>
       <div class="mo-reponses" data-mo-reponses></div>
       <p class="mo-retour" data-mo-fb role="status"></p>
-      <div class="mo-nav" data-mo-continuer hidden><button type="button" class="primary" data-mo-continuer-btn>${L('Continuer', 'Continue')}</button></div>`, `mo-exo${r.i ? ' mo-glisse-in' : ''}`, { haut: r.i === 0 });
+      <div class="mo-nav" data-mo-continuer hidden><button type="button" data-mo-refaire>${L('Refaire', 'Try again')}</button><button type="button" class="primary" data-mo-continuer-btn>${L('Continuer', 'Continue')}</button></div>`, `mo-exo${r.i ? ' mo-glisse-in' : ''}`, { haut: r.i === 0 });
     this.$('[data-retour]').addEventListener('click', () => { if (confirm(L('Arrêter maintenant ? Ce que tu as fait ici ne sera pas compté.', 'Stop now? What you did here won’t be counted.'))) this.quitterRun(); });
     this.$('[data-mo-continuer-btn]').addEventListener('click', () => this.suivant());
+    // Refaire le même exercice (la 1re réponse reste celle qui compte).
+    this.$('[data-mo-refaire]').addEventListener('click', () => { clearTimeout(this.minuteur); this.renderExo(); });
     this.repondu = false;
     const board = new Board(this.$('[data-mo-board]'), { onMove: (mv) => this.onMove(mv), expliquer: e.type === 'coup' && !examen });
     this.board = board;
@@ -372,8 +375,7 @@ export class MondesPage {
     for (const row of M.partie(e.fen).board()) for (const p of row) if (p && p.square !== e.from) base[p.square] = p.color === 'w' ? p.type.toUpperCase() : p.type;
     this.fenEtoiles = M.fenDe({ ...base, [this.cur]: e.piece.toUpperCase() });
     this.board.setPosition(M.partie(this.fenEtoiles), { interactive: !this.repondu, lastMove });
-    // Pendant un cours, la pièce est déjà sélectionnée : ses cases sont montrées (pas à l'examen).
-    if (this.run.mode !== 'examen' && this.run.mode !== 'sansfaute' && !this.repondu) { this.board.selected = this.cur; this.board.render(); }
+    // Comme à l'examen (retour du testeur, 21 déc.) : on touche sa pièce pour la bouger.
     marquer(this.board, { etoile: this.restant });
     const cpt = this.$('[data-mo-compteur]');
     if (cpt) cpt.innerHTML = L(`Étoiles : <b>${e.etoiles.length - this.restant.length} / ${e.etoiles.length}</b> · Coups : <b>${this.coups}</b> (${e.optimum} au mieux)`, `Stars: <b>${e.etoiles.length - this.restant.length} / ${e.etoiles.length}</b> · Moves: <b>${this.coups}</b> (${e.optimum} at best)`);
@@ -439,14 +441,17 @@ export class MondesPage {
   }
 
   // Résultat d'un exercice : bravo et suite automatique, ou la bonne réponse et « Continuer ».
-  // À l'examen : ni correction ni aide, juste juste / faux, puis la suite.
+  // À l'examen aussi, la bonne réponse est montrée en cas d'erreur ; « Refaire » rejoue l'exercice sans changer la note.
   resultat(ok, msg = '') {
     if (this.repondu && this.run.resultats.length > this.run.i) return;
     this.repondu = true;
     const r = this.run;
     const e = r.liste[r.i];
-    r.resultats.push({ ok, cours: e.cours || (r.mode === 'cours' ? { monde: r.monde, id: r.id } : null) });
-    if (!ok) r.fautes++;
+    const refait = r.resultats.length > r.i; // « Refaire » : la 1re réponse reste celle qui compte
+    if (!refait) {
+      r.resultats.push({ ok, cours: e.cours || (r.mode === 'cours' ? { monde: r.monde, id: r.id } : null) });
+      if (!ok) r.fautes++;
+    }
     const fb = this.$('[data-mo-fb]');
     const examen = r.mode === 'examen' || r.mode === 'sansfaute';
     profExpression(this.el, ok ? 'bravo' : examen ? 'concentre' : 'decu');
@@ -463,14 +468,16 @@ export class MondesPage {
       fb.textContent = `${L('Bravo !', 'Well done!')} ${msg}`;
       this.$('[data-mo-continuer]').hidden = false;
     } else if (examen) {
+      // Retour du testeur (21 déc.) : même à l'examen, on montre le bon coup et pourquoi (la faute compte quand même).
       fb.className = 'mo-retour ko';
-      fb.textContent = L('Raté.', 'Missed.');
-      this.minuteur = setTimeout(() => this.suivant(), 1000);
+      fb.textContent = `${L('Raté.', 'Missed.')} ${msg}`.trim();
+      this.$('[data-mo-continuer]').hidden = false;
     } else {
       fb.className = 'mo-retour ko';
       fb.textContent = msg || L('Pas tout à fait.', 'Not quite.');
       this.$('[data-mo-continuer]').hidden = false;
     }
+    this.$('[data-mo-refaire]').hidden = ok;
     // La réponse et « Continuer » restent visibles sans avoir à faire défiler (barre d'onglets en bas).
     const c = this.$('[data-mo-continuer]');
     (c.hidden ? fb : c).scrollIntoView?.({ block: 'center', behavior: 'smooth' });
@@ -605,7 +612,7 @@ export class MondesPage {
         sons.monde();
         profExpression(this.el, 'fier');
         fb.className = 'mo-retour ok';
-        fb.textContent = T(ep.gagne);
+        fb.textContent = T(typeof ep.gagne === 'function' ? ep.gagne(fen, coups) : ep.gagne);
         nav.innerHTML = `<button type="button" class="primary" data-mo-suite>${L('Suite', 'Next')}</button>`;
         this.$('[data-mo-suite]').addEventListener('click', () => this.renderMondeFini(n));
       } else {
@@ -702,16 +709,18 @@ const RATE_ROI = (mv, c) => ({
   fuite: L('Ici, il fallait bouger le roi lui-même (flèche verte).', 'Here you had to move the king itself (green arrow).'),
   prise: L('Ici, il fallait prendre la pièce qui attaque (flèche verte).', 'Here you had to capture the attacking piece (green arrow).'),
   parade: L('Ici, il fallait mettre une pièce entre le roi et l’attaquant (flèche verte).', 'Here you had to put a piece between the king and the attacker (green arrow).'),
-  abri: L('Une de tes pièces reste en prise après ce coup. La flèche verte montre une solution.', 'One of your pieces is still hanging after this move. The green arrow shows a solution.'),
+  abri: L('Après ce coup, les Noirs gagnent du matériel (échanges comptés). La flèche verte montre une solution.', 'After this move, Black wins material (trades counted). The green arrow shows a solution.'),
   gratuite: mv.captured ? L('Cette pièce était défendue : elle va être reprise. La flèche verte montre la pièce gratuite.', 'That piece was defended: it will be taken back. The green arrow shows the free piece.') : L('Ce coup ne prend rien. La flèche verte montre la pièce gratuite.', 'That move captures nothing. The green arrow shows the free piece.'),
-  developpe: L('Ici, il fallait sortir un cavalier ou un fou de sa case de départ, sans le laisser en prise (flèche verte).', 'Here you had to bring a knight or bishop off its starting square without leaving it hanging (green arrow).'),
+  developpe: L('Ici, il fallait sortir un cavalier ou un fou de sa case de départ, vers le centre et sans le laisser en prise (flèche verte).', 'Here you had to bring a knight or bishop off its starting square, towards the centre and without leaving it hanging (green arrow).'),
   fourchette: L('Ce coup n’attaque pas deux cibles à la fois (ou ta pièce serait prise gratuitement). La flèche verte montre la fourchette.', 'That move doesn’t attack two targets at once (or your piece would be taken for free). The green arrow shows the fork.'),
-  cloue: L('Ce coup ne cloue aucune pièce. La flèche verte montre le clouage.', 'That move pins nothing. The green arrow shows the pin.'),
+  cloue: c.inCheck() ? L('Ça, c’est un échec, pas un clouage : il faut une pièce noire coincée entre ta pièce et le roi. La flèche verte montre le clouage.', 'That’s a check, not a pin: a black piece must be stuck between your piece and the king. The green arrow shows the pin.') : L('Ce coup ne cloue aucune pièce : il faut une pièce noire coincée entre ta pièce et le roi noir. La flèche verte montre le clouage.', 'That move pins nothing: a black piece must be stuck between your piece and the black king. The green arrow shows the pin.'),
   parer: L('Après ce coup, la dame blanche fait mat en f7. Les flèches vertes montrent des défenses.', 'After that move, the white queen mates on f7. The green arrows show defences.'),
   mat: c.inCheck() ? L('Échec, mais pas mat : le roi peut s’en sortir. La flèche verte montre le mat.', 'Check, but not mate: the king can escape. The green arrow shows the mate.') : L('Ce n’est pas un échec. La flèche verte montre le mat.', 'That isn’t check. The green arrow shows the mate.'),
 });
 
 // Épreuves pratiques de fin de monde (règles et messages, partie jouée contre l'ordinateur).
+// « Tu joues les Blancs / les Noirs », en tête de chaque leçon et de chaque exercice (retour du testeur, 21 déc.).
+const camp = (noirs) => (noirs ? L('Tu joues les Noirs', 'You play Black') : L('Tu joues les Blancs', 'You play White'));
 const EPREUVES = {
   1: {
     titre: ['La bataille de pions', 'The pawn battle'], court: ['une bataille de pions contre l’ordinateur', 'a pawn battle against the computer'],
@@ -739,11 +748,17 @@ const EPREUVES = {
   4: {
     titre: ['Un bon début', 'A good start'], court: ['un début de partie contre l’ordinateur', 'an opening against the computer'],
     reste: ['le début de partie', 'the opening'], but: ['réussis un début de partie : 2 cavaliers et 2 fous sortis, roque, rien donné.', 'play a good opening: 2 knights and 2 bishops out, castle, give nothing away.'],
-    regle: [`En ${M.DEBUT_COUPS} coups au plus : sors tes 2 cavaliers et tes 2 fous, puis roque, sans perdre de matériel.`, `In ${M.DEBUT_COUPS} moves at most: bring out your 2 knights and 2 bishops, then castle, without losing material.`],
+    regle: [`Tu as ${M.DEBUT_COUPS} coups au plus pour sortir tes 2 cavaliers et tes 2 fous, puis roquer, sans perdre de matériel. Dès que c’est fait, tu as gagné, même avant ${M.DEBUT_COUPS} coups. Une pièce échangée compte comme sortie.`, `You have ${M.DEBUT_COUPS} moves at most to bring out your 2 knights and 2 bishops, then castle, without losing material. As soon as it’s done you win, even before ${M.DEBUT_COUPS} moves. A traded piece counts as out.`],
     fen: new Chess().fen(), max: M.DEBUT_COUPS, ordi: (fen) => M.coupRien(fen), issue: (fen, coups) => M.issueDebut(fen, coups),
     info: (fen) => { const e = M.etatDebut(fen); return L(`<br>Cavaliers <b>${e.cavaliers}/2</b> · Fous <b>${e.fous}/2</b> · Roque <b>${e.roque ? '✓' : '–'}</b>`, `<br>Knights <b>${e.cavaliers}/2</b> · Bishops <b>${e.fous}/2</b> · Castled <b>${e.roque ? '✓' : '–'}</b>`); },
-    gagne: ['Bravo : un vrai bon début de partie !', 'Well done: a really good opening!'],
-    perdu: (i, fen) => (i === 'n' ? ['Partie nulle. On rejoue ?', 'A draw. Play again?'] : M.bilanRien(fen) < 0 ? ['Tu as perdu du matériel : une pièce était en prise. On rejoue ?', 'You lost material: a piece was hanging. Play again?'] : [`${M.DEBUT_COUPS} coups sont passés : il manquait une pièce à sortir ou le roque. On rejoue ?`, `${M.DEBUT_COUPS} moves are up: a piece still had to come out, or castling. Play again?`]),
+    gagne: (fen, coups) => [`Bravo : pièces sorties et roi à l’abri en ${coups} coups (${M.DEBUT_COUPS} au plus). Un vrai bon début !`, `Well done: pieces out and king safe in ${coups} moves (${M.DEBUT_COUPS} at most). A really good opening!`],
+    perdu: (i, fen) => {
+      if (i === 'n') return ['Partie nulle. On rejoue ?', 'A draw. Play again?'];
+      if (M.bilanRien(fen) < 0) return ['Tu as perdu du matériel : une pièce était en prise. On rejoue ?', 'You lost material: a piece was hanging. Play again?'];
+      const e = M.etatDebut(fen);
+      const manque = [e.cavaliers < 2 && [`${2 - e.cavaliers} cavalier`, `${2 - e.cavaliers} knight`], e.fous < 2 && [`${2 - e.fous} fou`, `${2 - e.fous} bishop`], !e.roque && ['le roque', 'castling']].filter(Boolean);
+      return [`${M.DEBUT_COUPS} coups sont passés. Il manquait : ${manque.map((x) => x[0]).join(', ')}. On rejoue ?`, `${M.DEBUT_COUPS} moves are up. Still missing: ${manque.map((x) => x[1]).join(', ')}. Play again?`];
+    },
   },
   5: {
     titre: ['Le mat de l’escalier', 'The ladder mate'], court: ['un mat avec deux tours contre l’ordinateur', 'a two-rook mate against the computer'],
@@ -764,7 +779,7 @@ function consigne(e) {
     case 'toutes': return e.piece === 'p' ? L('Touche toutes les cases où le pion peut aller (tout droit, ou en biais s’il peut y prendre une pièce noire), puis « Vérifier ».', 'Tap every square the pawn can reach (straight ahead, or diagonally if it can capture a black piece there), then “Check”.') : L(`Touche toutes les cases où ${p} peut aller, puis « Vérifier ».`, `Tap every square ${p} can reach, then “Check”.`);
     case 'prendre': return L(`Prends une pièce noire avec ${p}.`, `Capture a black piece with ${p}.`);
     case 'mieux': return L(`${Maj(p)} peut prendre deux pièces. Prends celle qui vaut le plus.`, `${Maj(p)} can capture two pieces. Take the one worth more.`);
-    case 'coup': return { roque: L('Roque ! Touche ton roi, puis la case à deux pas de lui.', 'Castle! Tap your king, then the square two steps away.'), passant: L('Le pion noir vient de faire un double pas (flèche). Prends-le en passant !', 'The black pawn has just made a double step (arrow). Capture it en passant!'), promotion: L('Amène ton pion au bout et transforme-le.', 'Bring your pawn to the end and promote it.'), echec: L('Donne échec au roi noir : attaque-le avec une de tes pièces.', 'Give check to the black king: attack it with one of your pieces.'), fuite: L('Ton roi est en échec. Sors-en en <strong>bougeant ton roi</strong>.', 'Your king is in check. Get out of it by <strong>moving your king</strong>.'), prise: L('Ton roi est en échec. Sors-en en <strong>prenant la pièce qui attaque</strong>.', 'Your king is in check. Get out of it by <strong>capturing the attacker</strong>.'), parade: L('Ton roi est en échec. Sors-en en <strong>mettant une pièce entre les deux</strong>.', 'Your king is in check. Get out of it by <strong>blocking with a piece</strong>.'), sortir: L('Ton roi est en échec : sors-en ! Les 3 façons marchent : bouger le roi, prendre la pièce qui attaque, ou mettre une pièce entre les deux.', 'Your king is in check: get out of it! All 3 ways work: move the king, capture the attacker, or put a piece in between.'), abri: L('Ta pièce entourée est en prise. Mets-la à l’abri : déplace-la, défends-la ou prends son attaquant.', 'Your circled piece is hanging. Get it to safety: move it, defend it or capture its attacker.'), gratuite: L('Une pièce noire est en prise. Prends-la gratuitement… mais pas une pièce défendue !', 'A black piece is hanging. Take it for free… but not a defended one!'), developpe: L('Sors un cavalier ou un fou de sa case de départ, sur une case sûre.', 'Bring a knight or bishop off its starting square, onto a safe square.'), fourchette: L('Trouve la fourchette : un coup de cavalier qui attaque deux pièces (ou le roi et une pièce).', 'Find the fork: a knight move that attacks two pieces (or the king and a piece).'), cloue: L('Cloue une pièce noire devant son roi.', 'Pin a black piece in front of its king.'), parer: L('Tu as les Noirs. La dame et le fou blancs menacent le mat en f7 : empêche-le !', 'You play Black. The white queen and bishop threaten mate on f7: stop it!'), mat: e.aide === 'face' ? L('Fais échec et mat en un coup ! Les deux rois sont face à face : mets ta dame sur le bord, sur la ligne du roi noir.', 'Checkmate in one move! The two kings face each other: put your queen on the edge, on the black king’s line.') : e.fen.split(' ')[1] === 'b' ? L('Tu as les Noirs. Fais échec et mat en un coup !', 'You play Black. Checkmate in one move!') : L('Fais échec et mat en un coup !', 'Checkmate in one move!') }[e.special];
+    case 'coup': return { roque: L('Roque ! Touche ton roi, puis la case à deux pas de lui.', 'Castle! Tap your king, then the square two steps away.'), passant: L('Le pion noir vient de faire un double pas (flèche). Prends-le en passant !', 'The black pawn has just made a double step (arrow). Capture it en passant!'), promotion: L('Amène ton pion au bout et transforme-le.', 'Bring your pawn to the end and promote it.'), echec: L('Donne échec au roi noir : attaque-le avec une de tes pièces.', 'Give check to the black king: attack it with one of your pieces.'), fuite: L('Ton roi est en échec. Sors-en en <strong>bougeant ton roi</strong>.', 'Your king is in check. Get out of it by <strong>moving your king</strong>.'), prise: L('Ton roi est en échec. Sors-en en <strong>prenant la pièce qui attaque</strong>.', 'Your king is in check. Get out of it by <strong>capturing the attacker</strong>.'), parade: L('Ton roi est en échec. Sors-en en <strong>mettant une pièce entre les deux</strong>.', 'Your king is in check. Get out of it by <strong>blocking with a piece</strong>.'), sortir: L('Ton roi est en échec : sors-en ! Les 3 façons marchent : bouger le roi, prendre la pièce qui attaque, ou mettre une pièce entre les deux.', 'Your king is in check: get out of it! All 3 ways work: move the king, capture the attacker, or put a piece in between.'), abri: L('Ta pièce entourée est en prise. Mets-la à l’abri : déplace-la, défends-la ou prends son attaquant.', 'Your circled piece is hanging. Get it to safety: move it, defend it or capture its attacker.'), gratuite: L('Une pièce noire est en prise. Prends-la gratuitement… mais pas une pièce défendue !', 'A black piece is hanging. Take it for free… but not a defended one!'), developpe: L('Sors un cavalier ou un fou de sa case de départ, sur une case sûre.', 'Bring a knight or bishop off its starting square, onto a safe square.'), fourchette: L('Trouve la fourchette : un coup de cavalier qui attaque deux pièces (ou le roi et une pièce).', 'Find the fork: a knight move that attacks two pieces (or the king and a piece).'), cloue: L('Cloue une pièce noire : place ta pièce pour qu’une pièce noire soit coincée entre elle et le roi noir (sans donner échec).', 'Pin a black piece: place your piece so a black piece is stuck between it and the black king (without giving check).'), parer: L('Tu as les Noirs. La dame et le fou blancs menacent le mat en f7 : empêche-le !', 'You play Black. The white queen and bishop threaten mate on f7: stop it!'), mat: e.aide === 'escalier' ? L('Mat de l’escalier ! Une tour garde déjà la rangée devant le roi noir : fais monter l’autre sur le bord.', 'Ladder mate! One rook already guards the row in front of the black king: bring the other one to the edge.') : e.aide === 'face' ? L('Fais échec et mat en un coup ! Les deux rois sont face à face : mets ta dame sur le bord, sur la ligne du roi noir.', 'Checkmate in one move! The two kings face each other: put your queen on the edge, on the black king’s line.') : e.fen.split(' ')[1] === 'b' ? L('Tu as les Noirs. Fais échec et mat en un coup !', 'You play Black. Checkmate in one move!') : L('Fais échec et mat en un coup !', 'Checkmate in one move!') }[e.special];
     case 'choix': case 'marquer': return esc(T(e.question));
     default: return '';
   }

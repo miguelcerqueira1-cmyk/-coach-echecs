@@ -3072,7 +3072,7 @@ button.mo-revision { width: 100%; text-align: left; border: 0; border-left: 4px 
 .mo-antiseche ul { margin: 8px 0 0; padding-left: 1.1em; display: grid; gap: 4px; font-size: .9rem; }
 .mo-revision > .mo-go { flex: 0 0 auto; }
 /* Cours du monde 1 : la pièce saute sur ses cases (20 déc.) */
-.piece.mo-vol { position: absolute; left: 0; top: 0; inset: auto; z-index: 4; pointer-events: none; transition: transform .42s cubic-bezier(.3, .7, .3, 1); }
+.piece.mo-vol { position: absolute; inset: 0 auto auto 0; z-index: 4; pointer-events: none; transition: transform .42s cubic-bezier(.3, .7, .3, 1); }
 .piece.mo-vol.saute.bond { animation: mo-bond .42s ease; }
 @keyframes mo-bond { 50% { scale: 1.18; translate: 0 -30%; } }
 @media (prefers-reduced-motion: reduce) { .piece.mo-vol { transition: none; animation: none; } }

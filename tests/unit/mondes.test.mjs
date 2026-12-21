@@ -290,3 +290,62 @@ test('Animation des cours du monde 1 : quelques cases à montrer, toutes atteign
   }
   assert.equal(M.casesDemo('d4', M.destinations(M.fenDe({ d4: 'N' }), 'd4')).length, 8);
 });
+
+// Retours du testeur, mondes 3 à 5 (21 déc.).
+test('abri : prendre l’attaquant même s’il est repris (échange égal) est accepté ; perdre du matériel est refusé', () => {
+  // Échange égal : la tour blanche prend la tour qui attaque, le fou noir reprend : bilan 0, donc accepté.
+  const echange = '4k3/8/8/1b6/r2B4/8/8/R3K3 w - - 0 1';
+  assert.equal(M.gainCoup(echange, { from: 'a1', to: 'a4' }), 0);
+  assert.equal(M.coupConvient('abri', echange, { from: 'a1', to: 'a4' }), true);
+  assert.equal(M.coupConvient('abri', echange, { from: 'e1', to: 'd2' }), false); // le fou reste en prise
+});
+
+test('bonne affaire : le vrai bilan compte les échanges en entier (fou défendu par la tour)', () => {
+  // Position du testeur : Fxe4 ; si Rxe4, Txc5 gagne la dame. Mais la tour d5 était déjà attaquée : position écartée.
+  const fen = '3K4/8/8/2qR4/4pk2/3B4/p7/8 w - - 0 1';
+  assert.ok(M.gainCoup(fen, { from: 'd3', to: 'e4' }) > 0);
+  for (let g = 0; g < 12; g++) for (const e of M.exercicesDe(3, 'echange', g).slice(1)) {
+    const gain = M.gainCoup(e.fen, e.fleche);
+    assert.ok(gain !== 0, e.fen);
+    assert.equal(gain > 0, e.bonne === 0, e.fen);
+  }
+});
+
+test('clouage : une vraie pièce noire coincée entre la pièce blanche et le roi, jamais un simple échec', () => {
+  for (let g = 0; g < 10; g++) for (const e of M.exercicesDe(5, 'clouage', g)) {
+    if (e.type !== 'coup') continue;
+    const c = new Chess(e.fen);
+    const bons = c.moves({ verbose: true }).filter((m) => M.coupConvient('cloue', e.fen, m));
+    assert.ok(bons.length >= 1, e.fen);
+    for (const m of bons) {
+      const x = new Chess(e.fen); x.move(m);
+      assert.equal(x.inCheck(), false, `${e.fen} ${m.san}`);
+      const sq = M.clouage(x, m.to);
+      assert.ok(sq && ['n', 'b', 'r'].includes(x.get(sq).type) && x.get(sq).color === 'b', `${e.fen} ${m.san}`);
+    }
+  }
+  // Échec avec la tour : pas un clouage.
+  assert.equal(M.coupConvient('cloue', '8/8/8/8/1k6/8/8/R5K1 w - - 0 1', { from: 'a1', to: 'b1' }), false);
+});
+
+test('mat de l’escalier : une tour garde la rangée voisine du roi, l’autre (autre rangée, autre colonne) fait mat', () => {
+  for (let g = 0; g < 10; g++) for (const e of M.exercicesDe(5, 'escalier', g)) {
+    const c = new Chess(e.fen);
+    const tours = c.board().flat().filter((p) => p && p.type === 'r').map((p) => p.square);
+    assert.equal(tours.length, 2);
+    assert.notEqual(tours[0][0], tours[1][0], e.fen);
+    assert.notEqual(tours[0][1], tours[1][1], e.fen);
+    const mats = c.moves({ verbose: true }).filter((m) => M.coupConvient('mat', e.fen, m));
+    assert.equal(mats.length, 1, e.fen);
+    assert.equal(mats[0].piece, 'r');
+  }
+});
+
+test('bon début : une pièce échangée compte comme sortie ; le cavalier au bord n’est pas un « bon » coup', () => {
+  // Fou f1 échangé (absent), cavaliers c3 / f3, fou c1 en f4, roque fait.
+  assert.deepEqual(M.etatDebut('r1bqk2r/pppp1ppp/2n2n2/4p3/4P3/2N2N2/PPPPBPPP/R1BQ1RK1 w kq - 0 1').fous, 1);
+  assert.deepEqual(M.etatDebut('r1bqk2r/pppp1ppp/2n2n2/4p3/4PB2/2N2N2/PPPP1PPP/R2Q1RK1 w kq - 0 1'), { cavaliers: 2, fous: 2, roque: true });
+  const depart = new Chess().fen();
+  assert.equal(M.coupConvient('developpe', depart, { from: 'b1', to: 'a3', piece: 'n' }), false);
+  assert.equal(M.coupConvient('developpe', depart, { from: 'b1', to: 'c3', piece: 'n' }), true);
+});

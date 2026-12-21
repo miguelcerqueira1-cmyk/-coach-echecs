@@ -324,7 +324,7 @@ export class ChoixPage {
       <p class="error-text small" data-choix-err role="alert">${esc(this.error)}</p>
       <div class="actions choix-nav">
         ${this.step ? `<button type="button" data-choix-prev>${L('← Retour', '← Back')}</button>` : ''}
-        ${etape === 'niveau' || etape === 'objectif' ? '' : `<button type="button" class="primary" data-choix-next>${last ? (this.avecRoutine ? L('C’est parti : ma 1re leçon', 'Let’s go: my first lesson') : L('Valider mes ouvertures', 'Confirm my openings')) : L('Suivant →', 'Next →')}</button>`}
+        ${etape === 'niveau' || etape === 'objectif' ? '' : `<button type="button" class="primary" data-choix-next>${last ? (this.avecRoutine ? (lireMondes().fini ? L('C’est parti', 'Let’s go') : L('C’est parti : ma 1re leçon', 'Let’s go: my first lesson')) : L('Valider mes ouvertures', 'Confirm my openings')) : L('Suivant →', 'Next →')}</button>`}
       </div>
     </div>`;
     // « Choisis pour moi » (15 déc.) : pour qui débute et ne sait pas quoi prendre, l'ouverture « Conseillé pour
@@ -478,7 +478,9 @@ export class ChoixPage {
         return;
       }
       effacerBrouillon();
-      this.onSaved?.({ debutant: !!this.debutant, premiereLecon: this.avecRoutine });
+      // Retour du testeur (21 déc.) : qui vient de finir les 5 mondes n'est pas jeté tout de suite dans une ouverture :
+      // il arrive sur l'Accueil (routine du jour, « Monde N sans faute », parcours débutant).
+      this.onSaved?.({ debutant: !!this.debutant, premiereLecon: this.avecRoutine && !lireMondes().fini });
     });
   }
 }
