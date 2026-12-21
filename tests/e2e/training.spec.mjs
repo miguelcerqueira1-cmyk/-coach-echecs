@@ -606,6 +606,7 @@ test('Finales (bloc « 1 mat à réussir » de la routine) : jouer contre Stockf
   await page.goto('./#/entrainement');
   await engineReady(page);
   const card = page.locator('[data-routine]');
+  if ((await card.getAttribute('open')) === null) await card.locator('> summary').click(); // plan du jour replié
   // Mat avec deux Tours (le 1er mat pas encore réussi) : 1.Th5 (Stockfish) puis la réponse adverse.
   await card.locator('[data-routine-finale]').click();
   const F = page.locator('#page-entrainement [data-finale="escalier"]');

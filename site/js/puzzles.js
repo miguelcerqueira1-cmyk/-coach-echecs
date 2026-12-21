@@ -318,7 +318,7 @@ export class PuzzleRunner {
     board.insertAdjacentHTML('afterend', `<div class="errbox puz-indispo" data-puz-indispo>
       <p>${L('Les problèmes viennent de Lichess, qui ne répond pas en ce moment', 'Puzzles come from Lichess, which isn’t responding right now')}${err?.message ? ` (${esc(String(err.message).replace(/\.$/, ''))})` : ''}. ${L('Vérifie ta connexion Internet, puis réessaie.', 'Check your Internet connection, then try again.')}</p>
       <div class="actions"><button type="button" class="primary" data-puz-reessayer>${L('↻ Réessayer', '↻ Try again')}</button>
-      <a class="btn-like" href="${esc(this.theme.url)}" target="_blank" rel="noopener">${L(`Faire « ${esc(this.theme.nom)} » sur Lichess ↗`, `Do “${esc(this.theme.nom)}” on Lichess ↗`)}</a></div>
+      <a class="btn-like" href="${esc(this.theme.url || `https://lichess.org/training/${this.theme.id}`)}" target="_blank" rel="noopener">${L(`Faire « ${esc(this.theme.nom)} » sur Lichess ↗`, `Do “${esc(this.theme.nom)}” on Lichess ↗`)}</a></div>
     </div>`);
     this.$('[data-puz-reessayer]').addEventListener('click', () => {
       this.$('[data-puz-indispo]')?.remove();
