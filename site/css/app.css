@@ -2452,13 +2452,13 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 .pb-nombre { margin-top: 14px; }
 
 /* Page d'une ouverture en 3 onglets : Leçons · Pièges · Variantes (maquette 2026-12) */
-.rep-onglets { display: flex; gap: 4px; padding: 3px; margin: 4px 0 10px; background: var(--sauge, #E3EADF); border-radius: 14px; }
+.rep-onglets { display: flex; gap: 4px; padding: 3px; margin: 4px 0 10px; background: var(--sage); border-radius: 14px; }
 .rep-onglet { flex: 1; min-width: 0; padding: 7px 6px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font: 600 .9rem/1.2 inherit; cursor: pointer; }
 .rep-onglet span { font-family: var(--font-mono, monospace); font-size: .78rem; opacity: .75; }
 .rep-onglet[aria-selected="true"] { background: var(--surface, #fff); color: var(--accent); box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
 .rep-etapes { list-style: none; margin: 0; padding: 0 0 0 4px; display: grid; gap: 8px; position: relative; }
 .rep-etape button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 0; border-radius: 4px 14px 14px 4px; background: var(--surface, #fff); color: inherit; text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgb(0 0 0 / .05); }
-.rep-etape-rond { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--sauge, #E3EADF); color: var(--accent); font: 700 .9rem var(--font-mono, monospace); }
+.rep-etape-rond { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--sage); color: var(--accent); font: 700 .9rem var(--font-mono, monospace); }
 .rep-etape-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .rep-etape-txt strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rep-etape.fait .rep-etape-rond { background: var(--accent); color: #fff; }
@@ -2475,7 +2475,7 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 .rep-piege-txt { min-width: 0; display: grid; gap: 4px; }
 .rep-piege-coup { font-family: var(--font-mono, monospace); font-weight: 700; color: var(--danger, #b3261e); }
 /* Tuiles de problèmes : objectif du jour (x / 5), remis à zéro chaque jour */
-.pb-barre { display: block; height: 4px; border-radius: 4px; background: var(--sauge, #E3EADF); overflow: hidden; margin-top: 4px; }
+.pb-barre { display: block; height: 4px; border-radius: 4px; background: var(--sage); overflow: hidden; margin-top: 4px; }
 .pb-barre > span { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
 .pb-tuile.fini .pb-jour { color: var(--accent); font-weight: 700; }
 /* Figurine du Fou dans la notation (js/icones.js) : remplace le « F » majuscule, lettre gardée masquée */
@@ -2501,13 +2501,13 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 /* Nouvelle leçon : 1. Apprendre puis 2. Jouer (maquette BFmiP77yQ6UEkTcVqH8iYV) */
 .ls-accueil { display: grid; gap: 10px; margin-top: 4px; }
 .ls-etapes { display: flex; gap: 8px; margin: 4px 0; }
-.ls-etapes > div { flex: 1; min-width: 0; border-radius: 12px; padding: 8px 10px; background: var(--sauge, #E3EADF); font-size: .82rem; color: var(--muted); }
+.ls-etapes > div { flex: 1; min-width: 0; border-radius: 12px; padding: 8px 10px; background: var(--sage); font-size: .82rem; color: var(--muted); }
 .ls-etapes b { display: block; color: var(--text); font-size: .9rem; }
 .ls-etapes > div.on { background: var(--surface, #fff); box-shadow: inset 3px 0 0 var(--accent); }
 .ls-etapes > div.fait b { color: var(--accent); }
 .ls-go { display: block; width: 100%; padding: 13px; font-size: 1rem; text-align: center; }
 .ls-go small { display: block; font-weight: 400; opacity: .85; font-size: .8rem; }
-.ls-second { width: 100%; border: 0; border-radius: 12px; padding: 11px; background: var(--sauge, #E3EADF); color: var(--text); font-weight: 600; }
+.ls-second { width: 100%; border: 0; border-radius: 12px; padding: 11px; background: var(--sage); color: var(--text); font-weight: 600; }
 .ls-fin-apprendre { margin: 14px 0 6px; display: grid; gap: 10px; }
 .ls-choix:has(.ls-accueil) { display: block; }
 .ls-intro .board-wrap { max-width: min(54vw, 280px); margin-inline: auto; }
@@ -2524,12 +2524,12 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 dialog.dlg-essai { max-width: min(420px, 92vw); border: 0; border-radius: 22px; padding: 0; background: var(--bg, #F5F1E8); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
 .essai-corps { padding: 1.3rem 1.2rem 1.2rem; display: grid; gap: .7rem; }
 .essai-corps h2 { font-family: var(--font-title); margin: 0; font-size: 1.5rem; line-height: 1.1; }
-.essai-sur { margin: 0; font-size: .85rem; font-weight: 700; color: var(--muted, #5E6B63); }
+.essai-sur { margin: 0; font-size: .85rem; font-weight: 700; color: var(--muted); }
 .essai-corps button small { display: block; font-weight: 500; font-size: .8rem; opacity: .8; }
 .essai-chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
 .essai-chiffres div { background: var(--surface, #fff); border-radius: 12px; padding: .6rem .3rem; text-align: center; }
 .essai-chiffres b { display: block; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 1.5rem; color: var(--accent); }
-.essai-chiffres span { font-size: .75rem; color: var(--muted, #5E6B63); line-height: 1.2; display: block; }
+.essai-chiffres span { font-size: .75rem; color: var(--muted); line-height: 1.2; display: block; }
 .essai-btn { font-size: 1.08rem; padding: .85rem 1rem; color: var(--on-accent, #F5F1E8); }
 .bq-essai { margin: 0 0 1rem; }
 
@@ -2746,7 +2746,7 @@ dialog.dlg-revanche::backdrop { background: rgba(10, 20, 15, .45); }
 .rv-pro { font-size: .7rem; font-weight: 700; color: var(--accent); margin-left: 4px; }
 .rv-tours { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
 .rv-tours li { display: grid; grid-template-columns: 4.2em 1fr auto; align-items: center; gap: 10px; font-size: .9rem; }
-.rv-tour-barre { height: 10px; border-radius: 6px; background: var(--sauge, #E3EADF); overflow: hidden; }
+.rv-tour-barre { height: 10px; border-radius: 6px; background: var(--sage); overflow: hidden; }
 .rv-tour-barre > span { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
 .rv-tour-t { font-family: var(--font-mono, monospace); font-variant-numeric: tabular-nums; font-weight: 700; }
 .rv-tours li.rv-objectif .rv-tour-barre > span { background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 10px); opacity: .55; }
@@ -2756,7 +2756,7 @@ dialog.dlg-revanche::backdrop { background: rgba(10, 20, 15, .45); }
 
 /* Leçon nouvelle : étape 1 « Regarde » (lecon-simple.js, maquette 7wVP74Kf3ixEc9Z32nf9Rw). */
 .ls-etapes2 { display: flex; gap: 6px; margin-bottom: 10px; }
-.ls-etapes2 span { flex: 1; text-align: center; font-size: .8rem; font-weight: 600; border-radius: 99px; padding: 5px; background: var(--sauge, #E3EADF); color: var(--muted); }
+.ls-etapes2 span { flex: 1; text-align: center; font-size: .8rem; font-weight: 600; border-radius: 99px; padding: 5px; background: var(--sage); color: var(--muted); }
 .ls-etapes2 .on { background: var(--accent); color: var(--accent-contrast, #fff); }
 .ls-etapes2 .fait { color: var(--accent); }
 .ls-revoir { margin: 0 0 8px; text-align: right; }
@@ -2764,7 +2764,7 @@ dialog.dlg-revanche::backdrop { background: rgba(10, 20, 15, .45); }
 .ls-demo { display: grid; gap: 8px; }
 .ls-demo .ls-go { margin-top: 2px; }
 .ls-ctrl { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; align-items: center; }
-.ls-rond { height: 46px; min-height: 46px; padding: 0; border: 0; border-radius: 14px; background: var(--sauge, #E3EADF); color: var(--accent); font-size: 1.5rem; font-weight: 700; }
+.ls-rond { height: 46px; min-height: 46px; padding: 0; border: 0; border-radius: 14px; background: var(--sage); color: var(--accent); font-size: 1.5rem; font-weight: 700; }
 .ls-rond:disabled { opacity: .4; }
 .ls-auto { width: 100%; }
 .ls-demo-aide, .ls-demo-passer { text-align: center; margin: 0; }
@@ -2803,12 +2803,12 @@ dialog.dlg-revanche::backdrop { background: rgba(10, 20, 15, .45); }
 .rep-carte .mini-ech { position: relative; }
 .rep-carte-nom { font-weight: 600; font-size: .85rem; line-height: 1.2; min-height: 2.4em; }
 .rep-carte-camp { font-weight: 400; color: var(--muted); }
-.rep-carte-barre { display: block; height: 7px; border-radius: 9px; background: var(--sauge, #E3EADF); overflow: hidden; }
+.rep-carte-barre { display: block; height: 7px; border-radius: 9px; background: var(--sage); overflow: hidden; }
 .rep-carte-barre b { display: block; height: 100%; background: var(--accent); border-radius: 9px; }
 .rep-carte-n { font-family: var(--font-mono, monospace); font-variant-numeric: tabular-nums; font-size: .78rem; color: var(--muted); }
 .rep-carte-n strong { color: var(--text); }
 .rep-carte-finie { position: absolute; top: 14px; right: 14px; z-index: 2; background: var(--accent); color: #fff; font-size: .72rem; font-weight: 700; border-radius: 20px; padding: 1px 8px; }
-.rep-carte-mini { width: 112px; justify-content: center; background: var(--sauge, #E3EADF); box-shadow: none; }
+.rep-carte-mini { width: 112px; justify-content: center; background: var(--sage); box-shadow: none; }
 .rep-carte-ajout { align-items: center; text-align: center; color: var(--accent); font-weight: 600; font-size: .88rem; background: transparent; outline: 2px dashed var(--line, #CFC7B6); outline-offset: -2px; }
 /* Petits téléphones (iPhone SE…) : cartes à l'horizontale (échiquier à gauche) pour garder les onglets sur le 1er écran. */
 @media (max-height: 760px) {
@@ -2822,7 +2822,7 @@ dialog.dlg-revanche::backdrop { background: rgba(10, 20, 15, .45); }
 }
 
 /* « Avant le drapeau » (S'entraîner, Contre la montre) : pendule, points de la série, écran de fin. */
-.dr-temps { display: flex; gap: 4px; padding: 4px; margin: .6rem 0; background: var(--sauge, #E3EADF); border-radius: 14px; }
+.dr-temps { display: flex; gap: 4px; padding: 4px; margin: .6rem 0; background: var(--sage); border-radius: 14px; }
 .dr-temps button { flex: 1; min-height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: 600 .95rem var(--font-mono, monospace); cursor: pointer; }
 .dr-temps button[aria-pressed="true"] { background: var(--surface, #fff); color: var(--text); box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
 .dr-ic { font-family: serif; }
@@ -2837,7 +2837,7 @@ dialog.dlg-revanche::backdrop { background: rgba(10, 20, 15, .45); }
 .dr-fin { text-align: center; padding: 1rem 0; max-width: 520px; margin: 0 auto; }
 .dr-fin h2 { margin: 0 0 .6rem; }
 .dr-points-fin { justify-content: center; margin: .2rem 0 .8rem; }
-.dr-points-fin span { width: 30px; height: 30px; display: grid; place-items: center; font-weight: 700; font-size: .85rem; background: var(--sauge, #E3EADF); color: var(--accent); }
+.dr-points-fin span { width: 30px; height: 30px; display: grid; place-items: center; font-weight: 700; font-size: .85rem; background: var(--sage); color: var(--accent); }
 .dr-points-fin span.ok { background: var(--accent); color: #fff; }
 .dr-points-fin span.ko { background: #B3261E; color: #fff; }
 .dr-total { font: 700 2.6rem/1 var(--font-mono, monospace); font-variant-numeric: tabular-nums; color: var(--accent); margin: .2rem 0 1rem; }
@@ -3038,7 +3038,7 @@ dialog[open] { animation: feuille-monte .28s cubic-bezier(.2, .8, .2, 1); }
 }
 
 /* « Ouvertures surprises » (Apprendre) : rangée à part, qui défile de côté, repère sauge. */
-.rep-surprises { margin-top: 14px; padding: 12px 0 2px 12px; border-radius: 18px 18px 18px 4px; background: var(--sauge, #E3EADF); }
+.rep-surprises { margin-top: 14px; padding: 12px 0 2px 12px; border-radius: 18px 18px 18px 4px; background: var(--sage); }
 .rep-surprises .rep-cartes-tete h2 { margin-top: 0; }
 .rep-surprises > p { margin: 0 12px 6px 0; }
 .rep-surprises-rang { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 12px 12px 3px; overscroll-behavior-x: contain; }
@@ -3049,7 +3049,7 @@ dialog[open] { animation: feuille-monte .28s cubic-bezier(.2, .8, .2, 1); }
 
 /* Coup refusé expliqué (débutants) : bulle claire de Miguel, case doucement entourée, pas de rouge. */
 .board-bubble.prof { display: flex; align-items: center; gap: 10px; color: var(--text); background: var(--surface, #fff); border-radius: 16px 16px 16px 4px; box-shadow: 0 6px 18px rgb(0 0 0 / .18); padding: .45rem .8rem .45rem .45rem; }
-.board-bubble.prof .bb-tete { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--sauge, #E3EADF); overflow: hidden; display: grid; place-items: center; }
+.board-bubble.prof .bb-tete { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--sage); overflow: hidden; display: grid; place-items: center; }
 .board-bubble.prof .bb-tete svg { width: 44px; height: 44px; margin-top: 8px; }
 .sq.sq-doux { box-shadow: inset 0 0 0 3px var(--accent, #1B4332); }
 /* Rappel du monde précédent + antisèche (retour du testeur, 20 déc.) */
@@ -3064,3 +3064,32 @@ button.mo-revision { width: 100%; text-align: left; border: 0; border-left: 4px 
 .piece.mo-vol.saute.bond { animation: mo-bond .42s ease; }
 @keyframes mo-bond { 50% { scale: 1.18; translate: 0 -30%; } }
 @media (prefers-reduced-motion: reduce) { .piece.mo-vol { transition: none; animation: none; } }
+
+/* Miguel adversaire (miguel-core.js) : cartes des 6 versions, tête + bulle au-dessus de l'échiquier. */
+.mg-versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 4px; }
+.mg-version { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 10px; border: 0; border-radius: 14px; background: var(--sage); color: inherit; font: inherit; text-align: center; cursor: pointer; min-width: 0; }
+.mg-version .mg-tete { width: 56px; height: 56px; display: block; }
+.mg-version .mg-tete svg, .mg-av svg { width: 100%; height: 100%; display: block; }
+.mg-version strong { font-size: .8rem; line-height: 1.15; }
+.mg-version small { font-size: .7rem; line-height: 1.2; color: var(--muted); }
+.mg-version.actif { background: var(--accent); color: var(--accent-contrast); }
+.mg-version.actif small { color: rgba(255,255,255,.85); }
+.mg-version:disabled { opacity: .5; cursor: not-allowed; filter: grayscale(.6); }
+.mg-adv { display: grid; grid-template-columns: 48px auto 1fr; align-items: center; gap: 8px; margin: 0 0 6px; min-width: 0; }
+.mg-av { width: 48px; height: 48px; display: block; }
+.mg-nom { display: flex; flex-direction: column; line-height: 1.1; }
+.mg-nom small { color: var(--muted); font-size: .72rem; }
+.mg-bulle { margin: 0; padding: 6px 10px; background: var(--sage); color: var(--text); border-radius: 12px 12px 12px 4px; font-size: .85rem; min-width: 0; overflow-wrap: anywhere; }
+.mg-bulle:empty { display: none; }
+.mg-fin { margin: 0 0 8px; }
+@media (max-width: 380px) { .mg-adv { grid-template-columns: 40px 1fr; } .mg-av { width: 40px; height: 40px; } .mg-bulle { grid-column: 1 / -1; } }
+
+/* Parcours débutant (parcours.js) : proposition d'ouverture, bilan du match (étoiles + 2 moments). */
+.pa-props { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.pa-props li { background: var(--sage); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.pa-props small, .pa-moment small { color: var(--muted); }
+.pa-etoiles { font-size: 2.2rem; letter-spacing: .15em; text-align: center; margin: 4px 0 8px; color: var(--accent); }
+.pa-moments { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.pa-moment { background: var(--surface-2); border-radius: 4px 14px 14px 4px; border-left: 4px solid var(--best); padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+.pa-moment.rate { border-left-color: var(--threat); }
+.pa-run { max-width: 1100px; margin: 0 auto; padding: 0 0 24px; }

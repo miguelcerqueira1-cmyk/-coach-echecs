@@ -250,7 +250,7 @@ export class ProgressionPage {
       </div>` : ''}
       <details class="badges" data-badges><summary class="small"><strong>${L(`🏅 Mes badges (${nb} / ${BADGES.length})`, `🏅 My badges (${nb} / ${BADGES.length})`)}</strong></summary>
         <div class="badges-grid">${BADGES.map(([id, ico, nom]) => `<div class="badge-item ${xp.badges[id] ? 'obtenu' : ''}" title="${esc(L(nom[0], nom[1]))}"><span class="badge-ico">${xp.badges[id] ? ico : '🔒'}</span><span class="tiny">${esc(L(nom[0], nom[1]))}</span></div>`).join('')}</div>
-        <p class="tiny muted">${L('Les points (XP) se gagnent en s’entraînant : ligne réussie 10, punition trouvée 10, leçon 20, erreur de partie corrigée 15, problème 5, finale 15, problème du Puzzle Rush 2, partie contre l’ordinateur 10 (20 si tu gagnes), Teste ton ouverture réussi 10.', 'Points (XP) are earned by training: line passed 10, punishment found 10, lesson 20, game mistake fixed 15, puzzle 5, endgame 15, Puzzle Rush puzzle 2, game against the computer 10 (20 if you win), Test your opening passed 10.')}</p>
+        <p class="tiny muted">${L('Les points (XP) se gagnent en s’entraînant : ligne réussie 10, punition trouvée 10, leçon 20, erreur de partie corrigée 15, problème 5, finale 15, problème du Puzzle Rush 2, partie contre Miguel 10 (20 si tu gagnes), Teste ton ouverture réussi 10.', 'Points (XP) are earned by training: line passed 10, punishment found 10, lesson 20, game mistake fixed 15, puzzle 5, endgame 15, Puzzle Rush puzzle 2, game against Miguel 10 (20 if you win), Test your opening passed 10.')}</p>
       </details>`;
   }
 

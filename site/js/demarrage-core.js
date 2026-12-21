@@ -11,7 +11,7 @@ export const KEY = 'coach-echecs:demarrage-v1';
 export const PAS = [
   { id: 'lecon1', lecons: 1, titre: L('Ta 1re leçon', 'Your 1st lesson') },
   { id: 'lecon2', lecons: 2, titre: L('Ta 2e leçon', 'Your 2nd lesson') },
-  { id: 'partie', titre: L('Une partie contre l’ordinateur avec ton ouverture', 'A game against the computer with your opening') },
+  { id: 'partie', titre: L('Une partie contre Miguel avec ton ouverture', 'A game against Miguel with your opening') },
   { id: 'lecon3', lecons: 3, titre: L('Ta 3e leçon', 'Your 3rd lesson') },
   { id: 'memoire', titre: L('Rejouer tes lignes de mémoire', 'Replay your lines from memory') },
 ];

@@ -62,6 +62,8 @@ jobs:
         run: node scripts/problemes-rush.mjs --check
       - name: Problème du jour à jour (site/data/problemes-jour.json)
         run: node scripts/problemes-jour.mjs --check
+      - name: Problèmes du parcours débutant à jour (site/data/parcours-problemes.json)
+        run: node scripts/parcours-problemes.mjs --check
       - name: Tests du Worker (auth, CORS, limites) avec Claude simulé
         run: npm test
         working-directory: worker

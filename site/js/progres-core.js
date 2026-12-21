@@ -165,10 +165,10 @@ export function categories({ suivi, problemes, rush, routineJours = {}, enLigne 
     const serie = jours.map((k) => (cumul += suivi.j[k].gag || 0));
     const v = cumul;
     c.push({
-      id: 'part', nom: L('Parties', 'Games'), unite: L('victoires', 'wins'), titre: L('victoires contre l’ordinateur', 'wins against the computer'),
+      id: 'part', nom: L('Parties', 'Games'), unite: L('victoires', 'wins'), titre: L('victoires contre Miguel', 'wins against Miguel'),
       valeur: v, serie: v ? [0, ...serie] : [], debut: 0, record: v,
       palier: palier(v, PALIERS.gag), badges: PALIERS.gag.slice(0, 5).map((p) => ({ t: L(`${p} victoire${p > 1 ? 's' : ''}`, `${p} win${p > 1 ? 's' : ''}`), ok: v >= p })),
-      vide: !v, aide: L('Gagne une partie contre l’ordinateur, ou mets ton pseudo dans Mes parties pour voir ta vraie cote.', 'Win a game against the computer, or enter your username in My games to see your real rating.'),
+      vide: !v, aide: L('Gagne une partie contre Miguel, ou mets ton pseudo dans Mes parties pour voir ta vraie cote.', 'Win a game against Miguel, or enter your username in My games to see your real rating.'),
     });
   }
   // Vitesse : scores du rush de problèmes.

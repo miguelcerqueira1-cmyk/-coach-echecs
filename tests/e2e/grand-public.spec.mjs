@@ -317,18 +317,19 @@ test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation
   await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Ta première leçon');
   await page.click('.tour-bulle [data-bulle-ok]');
   await page.click('.tabs [data-page="entrainement"]');
-  await expect(page.locator('.train-hub > [data-parcours]')).toContainText('Parcours débutant (0 → 1200)');
-  await expect(page.locator('[data-parcours-cours="ouvertures"]')).toBeVisible(); // 1re étape : tes ouvertures
+  await expect(page.locator('.train-hub > [data-parcours]')).toContainText('Parcours débutant');
+  await expect(page.locator('.train-hub > [data-parcours]')).toContainText('La check-list avant chaque coup'); // 1re étape
+  await expect(page.locator('.train-hub > [data-parcours] [data-parcours-go]')).toHaveAttribute('href', '#/parcours/check-list');
   // La routine passe en premier, le parcours juste en dessous.
   const ordre = await page.locator('.train-hub > :is([data-routine], [data-parcours])').evaluateAll((els) => els.map((e) => (e.matches('[data-parcours]') ? 'parcours' : 'routine')));
   expect(ordre).toEqual(['routine', 'parcours']);
   await expect(page.locator('.tour-bulle[data-bulle-page="entrainement"]')).toContainText('Ton parcours débutant');
   await expect(page.locator('[data-routine]')).not.toHaveAttribute('open', ''); // routine repliée, en complément
   await expect(page.locator('[data-routine-debutant]')).toContainText('Commence par l’étape en cours');
-  // Une seule entrée vers la 1re leçon : le parcours. Pas de « Continuer » en double ; le bloc Théorie de la
-  // routine propose « Je découvre » à la place.
+  // Pas de « Continuer » en double ; pendant le parcours (ouverture à l'étape 9), le bloc Théorie de la routine
+  // propose « Je découvre » à la place d'une leçon.
   await expect(page.locator('[data-continuer]')).toHaveCount(0);
-  await expect(page.locator('.train-hub [data-course]:visible')).toHaveCount(1);
+  await expect(page.locator('.train-hub [data-course]:visible')).toHaveCount(0);
   await expect(page.locator('[data-routine-item="theorie"]')).toContainText('Je découvre');
   await expect(page.locator('[data-routine-item="theorie"] a[href="#/decouvrir"]')).toHaveCount(1);
   await expect(page.locator('.hub-head')).toBeHidden(); // rien fait encore : pas de XP, badges ni compteurs à 0
@@ -381,7 +382,7 @@ test('jouer contre l’ordinateur depuis l’accueil, et « Je ne joue pas encor
   await expect(routine.locator('[data-qr-cadences]')).toBeHidden();
   await routine.locator('[data-qr-ok]').click();
   await expect(routine.locator('[data-question]')).toHaveCount(0);
-  await expect(routine).toContainText('1 partie contre l’ordinateur');
+  await expect(routine).toContainText('1 partie contre Miguel');
   await expect(routine.locator('a[href="#/entrainement/jouer"]')).toBeVisible();
   await expect(routine).not.toContainText('Blitz (récompense)');
   await expect(routine.locator('[data-routine-item="finale"]')).toContainText('1 mat à réussir');
@@ -561,7 +562,7 @@ test('version anglaise : bouton EN, interface traduite, notation anglaise, retou
   await page.goto('./#/entrainement');
   await expect(page.locator('#page-entrainement')).toContainText('Puzzle of the day');
   await page.goto('./#/maison');
-  await expect(page.locator('#page-maison')).toContainText('Play against the computer');
+  await expect(page.locator('#page-maison')).toContainText('Play against Miguel');
   // Le choix de langue n'est pas une « donnée » de visiteur : il est exporté avec le reste, pas un secret.
   await page.click('#btn-settings');
   await expect(page.locator('#set-langue')).toHaveValue('en');
@@ -1181,7 +1182,7 @@ test('débutants contre l’ordinateur : niveau Découverte par défaut, sans ch
   await expect(page.locator('[data-sf-niveau]')).toHaveValue('0');
   await page.locator('[data-sf-start]').click();
   const partie = page.locator('[data-partie-sf]');
-  await expect(partie.locator('h2')).toContainText('Découverte');
+  await expect(partie.locator('h2')).toContainText('Miguel tranquille · niveau 0');
   await partie.locator('[data-sq="g1"]').click();
   await partie.locator('[data-sq="g3"]').click();
   await expect(partie.locator('[role=status]')).toContainText('Le Cavalier saute en « L »');
@@ -1243,4 +1244,80 @@ test('Apprendre à jouer : dans le cours de la tour, la pièce saute sur ses cas
   // Toucher l'échiquier rejoue l'animation.
   await r.locator('[data-mo-board] [data-sq="a1"]').click();
   await expect(r.locator('[data-mo-board] .mo-vol')).toHaveCount(1);
+});
+
+test('Parcours débutant : 9 étapes, l’idée avec Miguel, 5 problèmes, match de 20 coups contre Miguel et bilan', async ({ page }) => {
+  test.setTimeout(300000);
+  await setup(page);
+  await page.goto('./#/parcours');
+  const P = page.locator('#page-parcours');
+  await expect(P.locator('[data-pa-etape]')).toHaveCount(9);
+  await expect(P.locator('[data-pa-etape="menace"]')).toBeDisabled();
+  await P.locator('[data-pa-etape="check-list"]').click();
+  await expect(page).toHaveURL(/#\/parcours\/check-list$/);
+  await expect(P.locator('[data-pa-temps="pb"]')).toBeDisabled();
+  // 1. L'idée : 3 écrans avec Miguel et l'échiquier.
+  await P.locator('[data-pa-temps="idee"]').click();
+  await expect(P.locator('[data-pa-texte]')).toContainText('Question 1');
+  await expect(P.locator('[data-pa-board] .board-arrows line')).toHaveCount(2);
+  await P.locator('[data-pa-suivant]').click();
+  await expect(P.locator('[data-pa-texte]')).toContainText('Question 2');
+  await P.locator('[data-pa-suivant]').click();
+  await expect(P.locator('[data-pa-suivant]')).toHaveText('Aux problèmes');
+  await P.locator('[data-pa-suivant]').click();
+  // 2. Cinq problèmes de la banque du parcours (solution affichée : ils comptent quand même).
+  for (let i = 1; i <= 5; i++) {
+    await expect(P.locator('[data-head]')).toContainText(`${i} / 5`, { timeout: 10000 });
+    await expect(P.locator('[data-status]')).toContainText('Il a joué', { timeout: 10000 });
+    await P.locator('[data-solution]').click();
+    await expect(P.locator('[data-next]')).toBeVisible({ timeout: 15000 });
+    await P.locator('[data-next]').click();
+  }
+  await expect(P.locator('[data-pa-msg]')).toContainText('Place au match');
+  expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:debutant-v1'))).pb['check-list']).toHaveLength(5);
+  // 3. Le match : Miguel tranquille, 20 coups, puis le bilan (étoiles + moments).
+  await P.locator('[data-pa-temps="match"]').click();
+  await expect(P.locator('[data-pa-regle]')).toContainText('20 coups');
+  await P.locator('[data-pa-jouer]').click();
+  await expect(P.locator('[data-partie-sf] h2')).toContainText('Miguel tranquille');
+  await expect(P.locator('[data-mg-bulle]')).not.toBeEmpty();
+  const st = P.locator('[data-status]');
+  for (let i = 0; i < 30 && !(await P.locator('[data-pa-bilan]').count()); i++) {
+    await expect(st.or(P.locator('[data-pa-bilan]'))).toContainText(/À toi|Bilan|★|☆/, { timeout: 30000 });
+    if (await P.locator('[data-pa-bilan]').count()) break;
+    const coup = await page.evaluate(async () => {
+      const { Chess } = await import('./vendor/chess.js');
+      const { estDonnee } = await import('./js/miguel-core.js');
+      const rangs = [];
+      for (let rg = 8; rg >= 1; rg--) {
+        let ligne = ''; let vide = 0;
+        for (const f of 'abcdefgh') {
+          const pc = document.querySelector(`#page-parcours [data-board] [data-sq="${f}${rg}"] .piece`);
+          const m = pc && /^([wb])([KQRBNP])$/.exec(pc.dataset.key || '');
+          if (!m) { vide++; continue; }
+          if (vide) { ligne += vide; vide = 0; }
+          ligne += m[1] === 'w' ? m[2] : m[2].toLowerCase();
+        }
+        rangs.push(ligne + (vide || ''));
+      }
+      const c = new Chess(`${rangs.join('/')} w - - 0 1`);
+      const tous = c.moves({ verbose: true }).filter((m) => !m.promotion);
+      const surs = tous.filter((m) => !estDonnee(c.fen(), m));
+      return (surs.find((m) => m.captured) || surs[0] || tous[0]);
+    });
+    if (!coup) break;
+    await P.locator(`[data-board] [data-sq="${coup.from}"]`).click();
+    await P.locator(`[data-board] [data-sq="${coup.to}"]`).click();
+    await expect(st.or(P.locator('[data-pa-bilan]'))).not.toContainText('À toi de jouer.', { timeout: 10000 }).catch(() => {});
+  }
+  const bilan = P.locator('[data-pa-bilan]');
+  await expect(bilan).toBeVisible({ timeout: 60000 });
+  await expect(bilan.locator('.pa-etoiles')).toHaveText(/^[★☆]{3}$/);
+  await expect(bilan).toContainText(/Pièces données|Aucune pièce donnée/);
+  const d = JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:debutant-v1')));
+  expect(d.match['check-list'].etoiles).toBeGreaterThanOrEqual(1);
+  // Retour à l'étape : le match est noté ; « Rejouer le match » toujours possible.
+  await expect(P.locator('[data-pa-rejouer]')).toBeVisible();
+  await P.locator('[data-pa-etape]').click();
+  await expect(P.locator('[data-pa-temps="match"]')).toContainText(/★|☆/);
 });

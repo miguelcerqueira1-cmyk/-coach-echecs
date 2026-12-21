@@ -2,15 +2,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { profSvg, profHtml, NOM_PROF, EXPRESSIONS } from '../../site/js/prof.js';
 
-test('Miguel : 8 expressions, un dessin SVG (jamais une image externe)', () => {
-  assert.deepEqual(EXPRESSIONS, ['content', 'bravo', 'fier', 'reflechit', 'concentre', 'surpris', 'decu', 'clin']);
+test('Miguel : 10 expressions, un dessin SVG (jamais une image externe)', () => {
+  assert.deepEqual(EXPRESSIONS, ['content', 'bravo', 'fier', 'reflechit', 'concentre', 'surpris', 'decu', 'clin', 'enerve', 'furieux']);
   for (const e of EXPRESSIONS) {
     const s = profSvg(e);
     assert.match(s, /^<svg /);
     assert.match(s, new RegExp(`data-prof-expr="${e}"`));
     assert.doesNotMatch(s, /<image|href=|\.jpe?g|\.png/i);
   }
-  // Chaque tête est différente des autres (8 dessins distincts, nom compris à part).
+  // Chaque tête est différente des autres (10 dessins distincts, nom compris à part).
   const dessins = EXPRESSIONS.map((e) => profSvg(e).replace(/aria-label="[^"]*" data-prof-expr="[^"]*"/, ''));
   assert.equal(new Set(dessins).size, EXPRESSIONS.length);
   // Une expression inconnue retombe sur « content ».

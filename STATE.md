@@ -571,13 +571,17 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   (flèche rouge / verte) ; après les 5 mondes + questions : Accueil au lieu d'une leçon d'ouverture.
 - **Pièces « Verre » sur tous les styles d'échiquier (21 déc.)** : board.js charge `pieces/verre/<clé>.webp`, règles CSS
   des pièces Verre sans condition de style ; couleurs des cases inchangées.
-- **Nouveau parcours débutant VALIDÉ (maquette https://claude.ai/artifact/ET3gz3k3imEYiywwCLwfaJ, 21 déc.)** — à coder :
-  remplace l'ancien parcours (9 étapes de problèmes) ; nouveau joueur : mondes → questionnaire → parcours directement
-  (joueur confirmé : routine, inchangé). 9 étapes, chacune en 3 temps (l'idée avec Miguel, 5 vrais problèmes faciles,
-  match contre Miguel validé si 0 pièce donnée et avantage en fin, pas besoin de gagner) : check-list avant chaque coup,
-  voir la menace, attaques cachées, mat avec une tour, finales de pions, quand tu as l'avantage, plan au milieu de partie,
-  mat en 2, ton ouverture (proposée par l'ordinateur, tout à la fin) ; pause / reprise / refaire à tout moment ; bilan de
-  match (2 moments, Stockfish) ; courbe « pièces données par partie ». **L'ordinateur devient Miguel pour tout le monde** :
-  6 versions (tranquille 0-1, joueur 2-3, sérieux 4-5, en tournoi 6-7, redoutable 8-9, à fond 10), têtes validées ;
-  une version se débloque quand la précédente est tenue (partie sans rien donner). Question en attente : durée du match
-  (20 coups dans le parcours ; partie libre jusqu'au bout ?). Idée : amis de l'utilisateur en personnages (avec leur accord).
+- **Miguel adversaire + nouveau parcours débutant (21 déc., maquette https://claude.ai/artifact/ET3gz3k3imEYiywwCLwfaJ)** —
+  l'ordinateur s'appelle Miguel partout (`miguel-core.js`) : 6 versions (tranquille 0-1, joueur 2-3, sérieux 4-5, en
+  tournoi 6-7, redoutable 8-9, à fond 10), cartes sur l'écran « Contre Miguel », tête + bulle au-dessus de l'échiquier,
+  phrases jamais moqueuses, « Pièces données » comptées (`estDonnee`, échanges en entier) ; version suivante débloquée
+  quand la précédente est « tenue » (≥ 10 coups, 0 pièce donnée, pas perdu ; qui jouait déjà à un niveau le garde) ;
+  partie libre jusqu'au bout. Nouveau parcours (#/parcours, `parcours.js` / `debutant-core.js`, clé `debutant-v1`) :
+  9 étapes × 3 temps (idée 2-3 écrans vérifiés par chess.js ; 5 problèmes faciles de `parcours-problemes.json` ;
+  match contre Miguel en mode `match` du runner : 20 coups, ou mat avec une Tour, ou faire une Dame ; validé sans pièce
+  donnée et sans avantage perdu, calcul Stockfish de fin ; bilan étoiles + meilleur moment + moment à revoir).
+  Étape 9 : ouvertures proposées par le conseiller (réglé pour débuter). L'ancien parcours (9 étapes de problèmes,
+  « mats de base ») n'est plus affiché : S'entraîner montre une carte qui mène à #/parcours.
+- **À faire ensuite (morceau 3)** : nouveau joueur = mondes → questionnaire → parcours directement (pas de choix
+  d'ouverture avant l'étape 9 ; joueur confirmé : routine, inchangé) ; courbe « pièces données par partie » dans
+  Mes progrès. Plus tard : amis de l'utilisateur en personnages (photos, accord, « niveau inspiré de X »).

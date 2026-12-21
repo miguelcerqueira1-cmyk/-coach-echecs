@@ -13,6 +13,8 @@ import { expliquerCoup, bilanCoups } from './coup-partie-core.js';
 import { coupDeTheorie, theorieVoisine } from './theorie-core.js';
 import { chargerOuvertures, ouverturesPretes } from './ouverture.js';
 import { loadElite } from './elite.js';
+import { profSvg } from './prof.js';
+import { versionDe, VERSIONS, phrase, expressionDe, estDonnee, lire as lireMiguel, ecrire as ecrireMiguel, noterTenue, COUPS_TENUE } from './miguel-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -23,13 +25,17 @@ export class StockfishGameRunner {
   // suite (premiers pas) : { label, run } → bouton « étape suivante » à la fin de la partie.
   // onReglages() : « ‹ Réglages » (niveau 1 à 10, couleur, pendule, départ : écran d'avant la partie, js/training.js).
   // onFin(issue) : partie terminée (routine du jour) → { suite } éventuelle pour le bouton de fin.
-  constructor({ el, engine, niveau, camp, depart, onDone, onAnalyse, suite = null, onReglages = null, onFin = null }) {
+  constructor({ el, engine, niveau, camp, depart, onDone, onAnalyse, suite = null, onReglages = null, onFin = null, match = null }) {
+    // match (parcours débutant) : { coups, objectif, onFin(res) } : partie arrêtée au bout de « coups » coups à moi
+    // (ou à la première Dame pour l'objectif « dame »), puis bilan calculé (pièces données, avantage à la fin).
+    this.match = match;
     this.suite = suite;
     this.onFin = onFin;
     this.onReglages = onReglages;
     this.el = el;
     this.engine = engine;
     this.niv = niveauSF(niveau);
+    this.miguel = versionDe(this.niv.n); // l'adversaire a le visage de Miguel (21 déc.) ; c'est Stockfish qui calcule
     this.cadence = cadenceDe(lire().cadence);
     this.camp = camp;
     this.depart = depart;
@@ -51,7 +57,8 @@ export class StockfishGameRunner {
     this.el.innerHTML = `<div class="train-layout drill" data-partie-sf>
       <section>
         <div class="train-status" data-status></div>
-        <div class="sf-pendule sf-pendule-adv${this.cadence.init ? '' : ' hidden'}" data-pendule="adv"><span>${L('Ordinateur', 'Computer')}</span><b data-pendule-t="adv"></b></div>
+        <div class="mg-adv" data-mg-adv><span class="mg-av" data-mg-av>${profSvg(this.miguel.expr, { pull: this.miguel.pull })}</span><span class="mg-nom"><strong>${esc(this.miguel.nom)}</strong><small>${L(`Niveau ${this.niv.n}`, `Level ${this.niv.n}`)}</small></span><p class="mg-bulle" data-mg-bulle aria-live="polite"></p></div>
+        <div class="sf-pendule sf-pendule-adv${this.cadence.init ? '' : ' hidden'}" data-pendule="adv"><span>Miguel</span><b data-pendule-t="adv"></b></div>
         <div class="board-wrap" data-board></div>
         <div class="sf-pendule sf-pendule-moi${this.cadence.init ? '' : ' hidden'}" data-pendule="moi"><span>${L('Toi', 'You')}</span><b data-pendule-t="moi"></b></div>
         <div class="eval-bar calcul" data-sf-eval aria-live="polite" title="${L('Calcul de Stockfish à pleine force sur cet appareil (point de vue des Blancs).', 'Full-strength Stockfish calculation on this device (from White’s point of view).')}">
@@ -68,12 +75,13 @@ export class StockfishGameRunner {
       </section>
       <section class="card train-panel">
         ${this.onReglages ? `<p class="ordi-retour"><button type="button" class="link-btn" data-sf-reglages>${L('‹ Réglages', '‹ Settings')}</button></p>` : ''}
-        <h2>${L(`Niveau ${this.niv.n} · ${esc(nomSimple(this.niv.n))}`, `Level ${this.niv.n} · ${esc(nomSimple(this.niv.n))}`)}${this.cadence.init ? ` <span class="ordi-cadence">${esc(nomCadence(this.cadence))}</span>` : ''}</h2>
+        <h2>${esc(this.miguel.nom)} · ${L(`niveau ${this.niv.n}`, `level ${this.niv.n}`)}${this.cadence.init ? ` <span class="ordi-cadence">${esc(nomCadence(this.cadence))}</span>` : ''}</h2>
         <p class="small">${L('Tu joues les', 'You play')} <strong>${this.camp === 'w' ? L('Blancs', 'White') : L('Noirs', 'Black')}</strong>${this.depart.titre ? ` · ${L('départ :', 'start:')} ${esc(this.depart.titre)}` : ''}.</p>
         <p class="small" data-coups></p>
+        <p class="small mg-donnees" data-mg-donnees></p>
         <div data-feedback class="small"></div>
         <details class="en-savoir-plus sf-detail"><summary>${L('Comment sont réglés les niveaux ?', 'How are the levels set?')}</summary>
-        <p class="muted tiny">${L(`L’ordinateur, c’est Stockfish. Ici : ${esc(this.niv.nom)}.`, `The computer is Stockfish. Here: ${esc(this.niv.nom)}.`)} ${L('Niveaux 1 à 6 : option « Skill Level » de Stockfish ; 7 à 9 : Elo de l’échelle officielle de Stockfish (pas celle de Lichess ou Chess.com) ; 10 : pleine force.', 'Levels 1 to 6: Stockfish “Skill Level” option; 7 to 9: Elo on Stockfish’s official scale (not that of Lichess or Chess.com); 10: full strength.')}</p></details>
+        <p class="muted tiny">${L(`Miguel a le visage, Stockfish calcule ses coups. Ici : ${esc(this.niv.nom)}.`, `Miguel is the face, Stockfish calculates his moves. Here: ${esc(this.niv.nom)}.`)} ${L('Niveaux 1 à 6 : option « Skill Level » de Stockfish ; 7 à 9 : Elo de l’échelle officielle de Stockfish (pas celle de Lichess ou Chess.com) ; 10 : pleine force.', 'Levels 1 to 6: Stockfish “Skill Level” option; 7 to 9: Elo on Stockfish’s official scale (not that of Lichess or Chess.com); 10: full strength.')}</p></details>
       </section>
     </div>`;
     this.board = new Board(this.$('[data-board]'), { piecesUrl: './pieces/', onMove: (mv) => this.onMove(mv), expliquer: true });
@@ -96,8 +104,8 @@ export class StockfishGameRunner {
 
   demarrer() {
     this.jeton = (this.jeton || 0) + 1;
-    this.chess = new Chess();
-    for (const m of this.depart.chess.history({ verbose: true })) this.chess.move(m.san);
+    this.chess = this.depart.fen ? new Chess(this.depart.fen) : new Chess();
+    if (!this.depart.fen) for (const m of this.depart.chess.history({ verbose: true })) this.chess.move(m.san);
     this.debut = this.chess.history().length;
     this.fini = false;
     this.attente = false;
@@ -105,6 +113,7 @@ export class StockfishGameRunner {
     this.indices = 0; // coups pour lesquels j'ai demandé un indice (bilan)
     this.indice = null; // { fen, uci, etape } : 1 = la pièce entourée, 2 = la flèche du coup
     this.notes = []; // verdict de chacun de mes coups (bilan de fin)
+    this.donnees = []; // demi-coups où j'ai donné une pièce (miguel-core : échanges comptés en entier)
     this.evalAvant = null;
     this.arreterPendule();
     this.pendule = this.cadence.init ? new Pendule(this.cadence) : null;
@@ -113,6 +122,7 @@ export class StockfishGameRunner {
     this.majPendule();
     this.montrerCoup(null);
     this.$('[data-feedback]').innerHTML = '';
+    this.dire('debut');
     this.dessiner();
     if (this.chess.turn() !== this.camp) this.repondre();
     else { this.status(L('À toi de jouer.', 'Your move.'), 'player'); this.pendule?.demarrer(this.camp); this.evaluer(); }
@@ -315,6 +325,9 @@ export class StockfishGameRunner {
     if (bi) bi.hidden = !!this.fini;
     const h = this.chess.history();
     const n = Math.floor((h.length - this.debut + 1) / 2);
+    const nd = (this.donnees || []).length;
+    const dz = this.$('[data-mg-donnees]');
+    if (dz) dz.innerHTML = L(`Pièces données : <b>${nd}</b>`, `Pieces given away: <b>${nd}</b>`);
     this.$('[data-coups]').textContent = L(`Coups joués dans la partie : ${n}${this.reprises ? ` · coups repris : ${this.reprises}` : ''}`, `Moves played in the game: ${n}${this.reprises ? ` · moves taken back: ${this.reprises}` : ''}`);
   }
 
@@ -322,8 +335,12 @@ export class StockfishGameRunner {
     if (this.fini || this.attente || !this.alive || this.chess.turn() !== this.camp) return;
     const fenAvant = this.chess.fen();
     const ev = this.evalAvant?.fen === fenAvant ? this.evalAvant : null;
+    let donnee = false;
+    try { donnee = estDonnee(fenAvant, mv); } catch { donnee = false; }
     let m;
     try { m = this.chess.move({ from: mv.from, to: mv.to, promotion: mv.promotion }); } catch { this.dessiner(); return; }
+    if (donnee) this.donnees.push(this.chess.history().length - 1);
+    if (m.captured) this.dire('tuPrends'); else if (this.chess.inCheck()) this.dire('echec');
     if (this.pendule) {
       const sec = this.pendule.arreter();
       this.tempsCoups.push({ n: Math.floor((this.chess.history().length - 1) / 2) + 1, san: sanFr(m.san), s: sec, noir: m.color === 'b' });
@@ -336,7 +353,36 @@ export class StockfishGameRunner {
       this.terminer(fin);
       return;
     }
+    if (this.match?.objectif === 'dame' && m.promotion) { this.finirMatch(); return; }
     this.repondre({ ev, uci, fenAvant });
+  }
+
+  mesCoups() { return Math.ceil((this.chess.history().length - this.debut) / 2); }
+
+  // Match du parcours débutant arrivé au bout : la partie s'arrête, Stockfish (pleine force, court calcul) donne
+  // l'avantage de la position finale, puis le parcours affiche le bilan.
+  async finirMatch(fin = null) {
+    this.pendule?.arreter({ incrementer: false });
+    this.arreterPendule();
+    this.fini = true;
+    this.attente = false;
+    const jeton = ++this.jeton;
+    const issue = fin ? pourMoi(fin.resultat, this.camp) : null;
+    let cp = null;
+    if (this.chess.isCheckmate()) cp = issue === 'v' ? 10000 : -10000;
+    else if (fin) cp = issue === 'v' ? 10000 : issue === 'd' ? -10000 : 0;
+    else if (this.engine?.state === 'ready') {
+      this.status(`<span class="spinner"></span> ${L('Fin du match : Miguel fait le bilan…', 'End of the match: Miguel is making the summary…')}`, 'opponent');
+      const fen = this.chess.fen();
+      try {
+        const r = await this.engine.analyze({ position: `position fen ${fen}`, movetime: 800, token: { gameId: 'partie-sf-match', branchId: String(jeton), revision: this.chess.history().length, ply: this.chess.history().length } });
+        const sc = r && !r.cancelled ? whitePovScore(r.info?.score, fen.split(' ')[1]) : null;
+        if (sc) cp = (sc.type === 'mate' ? (sc.value >= 0 ? 10000 : -10000) : sc.value) * (this.camp === 'w' ? 1 : -1);
+      } catch { cp = null; }
+    }
+    if (!this.alive || jeton !== this.jeton) return;
+    const dame = this.chess.history({ verbose: true }).slice(this.debut).some((m) => m.color === this.camp && m.promotion);
+    this.match.onFin?.({ issue, cp, donnees: this.donnees.length, coups: this.mesCoups(), mat: issue === 'v' && this.chess.isCheckmate(), dame, notes: this.notes.slice(), pgn: this.chess.history() });
   }
 
   async repondre(juger = null) {
@@ -344,11 +390,11 @@ export class StockfishGameRunner {
     this.attente = true;
     this.dessiner();
     if (juger) {
-      this.status(`<span class="spinner"></span> ${L('Stockfish regarde ton coup…', 'Stockfish is looking at your move…')}`, 'opponent');
+      this.status(`<span class="spinner"></span> ${L('Miguel regarde ton coup…', 'Miguel is looking at your move…')}`, 'opponent');
       await this.jugerCoup(juger.ev, juger.uci, jeton, juger.fenAvant);
       if (!this.alive || jeton !== this.jeton) return;
     }
-    this.status(`<span class="spinner"></span> ${L('Stockfish réfléchit…', 'Stockfish is thinking…')}`, 'opponent');
+    this.status(`<span class="spinner"></span> ${L('Miguel réfléchit…', 'Miguel is thinking…')}`, 'opponent');
     let r = null;
     if (this.engine?.state === 'ready') {
       this.pendule?.demarrer(this.camp === 'w' ? 'b' : 'w');
@@ -361,16 +407,18 @@ export class StockfishGameRunner {
     this.attente = false;
     if (this.pendule && this.pendule.reste[this.camp === 'w' ? 'b' : 'w'] <= 0) { this.tomberDrapeau(this.camp === 'w' ? 'b' : 'w'); return; }
     if (!r || r.cancelled || !r.bestmove || r.bestmove === '(none)') {
-      this.status(L('Stockfish n’a pas répondu. Touche « Reprendre mon coup » puis rejoue, ou réessaie dans un instant.', 'Stockfish did not respond. Tap “Take back my move” then play again, or retry in a moment.'), 'err');
+      this.status(L('Miguel (Stockfish) n’a pas répondu. Touche « Reprendre mon coup » puis rejoue, ou réessaie dans un instant.', 'Miguel (Stockfish) did not respond. Tap “Take back my move” then play again, or retry in a moment.'), 'err');
       this.dessiner();
       return;
     }
     const b = coupOrdi(this.chess, r.bestmove, this.niv);
     const m = this.chess.move({ from: b.slice(0, 2), to: b.slice(2, 4), promotion: b[4] });
+    if (m.captured) this.dire('jePrends');
     this.dessiner();
     const fin = finDePartie(this.chess);
     if (fin) { this.terminer(fin); return; }
-    this.status(L(`Stockfish a joué <strong>${esc(sanFr(m.san))}</strong>. À toi.`, `Stockfish played <strong>${esc(sanFr(m.san))}</strong>. Your move.`), 'player');
+    if (this.match && this.mesCoups() >= (this.match.coups || 20)) { this.finirMatch(); return; }
+    this.status(L(`Miguel a joué <strong>${esc(sanFr(m.san))}</strong>. À toi.`, `Miguel played <strong>${esc(sanFr(m.san))}</strong>. Your move.`), 'player');
     this.pendule?.demarrer(this.camp);
     this.majPendule();
     this.evaluer();
@@ -383,6 +431,7 @@ export class StockfishGameRunner {
     while (this.chess.history().length > this.debut && (n === 0 || this.chess.turn() !== this.camp)) { this.chess.undo(); n++; if (this.chess.turn() === this.camp) break; }
     if (!n) return;
     this.notes = (this.notes || []).filter((x) => x.ply == null || x.ply < this.chess.history().length);
+    this.donnees = (this.donnees || []).filter((ply) => ply < this.chess.history().length);
     this.montrerCoup(null);
     this.reprises++;
     this.jeton++;
@@ -406,6 +455,18 @@ export class StockfishGameRunner {
     if (this.chess.history().length - this.debut >= 10) gagner(issue === 'v' ? GAINS.partieGagnee : GAINS.partie);
     data = { ...data, dernier: { niveau: this.niv.n, camp: this.camp } };
     ecrire(data);
+    // Miguel tenu : au moins 10 coups à moi, aucune pièce donnée, pas perdu → la version suivante se débloque.
+    const mesCoups = Math.ceil((this.chess.history().length - this.debut) / 2);
+    let debloque = null;
+    if (mesCoups >= COUPS_TENUE && !this.donnees.length && issue !== 'd') {
+      const avant = lireMiguel();
+      if (!avant.tenues[this.miguel.id]) {
+        ecrireMiguel(noterTenue(avant, this.miguel.id, new Date().toISOString().slice(0, 10)));
+        debloque = VERSIONS[VERSIONS.indexOf(this.miguel) + 1] || null;
+      }
+    }
+    this.dire(issue === 'v' ? 'gagne' : issue === 'd' ? 'perd' : 'nulle');
+    if (this.match) { this.dessiner(); this.finirMatch(fin); return; }
     const fin2 = this.onFin?.(issue);
     if (fin2?.suite) this.suite = fin2.suite;
     this.dessiner();
@@ -417,11 +478,22 @@ export class StockfishGameRunner {
     const conseil = niveauConseille(data, this.niv.n);
     this.status(`${ISSUE[issue]} (${esc(fin.resultat)}, ${esc(fin.raison)})`, issue === 'v' ? 'ok' : issue === 'd' ? 'err' : '');
     this.pgn = pgnPartie(this.chess, { camp: this.camp, niveau: this.niv.n });
-    this.$('[data-feedback]').innerHTML = `${this.bilanHtml()}${this.tempsHtml(fin)}<p>${L(`Ton bilan au niveau ${this.niv.n} : ${b.v} ${pl(b.v, 'victoire', 'victoires')}, ${b.n} ${pl(b.n, 'nulle', 'nulles')}, ${b.d} ${pl(b.d, 'défaite', 'défaites')}.${conseil ? ` Bon bilan : essaie le niveau ${conseil} !` : ''}`, `Your record at level ${this.niv.n}: ${b.v} ${pl(b.v, 'win', 'wins')}, ${b.n} ${pl(b.n, 'draw', 'draws')}, ${b.d} ${pl(b.d, 'loss', 'losses')}.${conseil ? ` Good record: try level ${conseil}!` : ''}`)}</p>
+    const nd = this.donnees.length;
+    const tenueHtml = `<p class="mg-fin" data-mg-fin>${nd ? L(`Pièces données : <b>${nd}</b>. Vise 0 pour « tenir » ${esc(this.miguel.nom)}.`, `Pieces given away: <b>${nd}</b>. Aim for 0 to “hold” ${esc(this.miguel.nom)}.`) : L('Aucune pièce donnée : bravo !', 'No piece given away: well done!')}${debloque ? ` <b data-mg-debloque>${L(`Tu as tenu ${esc(this.miguel.nom)} : ${esc(debloque.nom)} est débloqué !`, `You held ${esc(this.miguel.nom)}: ${esc(debloque.nom)} is unlocked!`)}</b>` : ''}</p>`;
+    this.$('[data-feedback]').innerHTML = `${tenueHtml}${this.bilanHtml()}${this.tempsHtml(fin)}<p>${L(`Ton bilan au niveau ${this.niv.n} : ${b.v} ${pl(b.v, 'victoire', 'victoires')}, ${b.n} ${pl(b.n, 'nulle', 'nulles')}, ${b.d} ${pl(b.d, 'défaite', 'défaites')}.${conseil ? ` Bon bilan : essaie le niveau ${conseil} !` : ''}`, `Your record at level ${this.niv.n}: ${b.v} ${pl(b.v, 'win', 'wins')}, ${b.n} ${pl(b.n, 'draw', 'draws')}, ${b.d} ${pl(b.d, 'loss', 'losses')}.${conseil ? ` Good record: try level ${conseil}!` : ''}`)}</p>
       <div class="actions">${this.suite ? `<button type="button" class="primary" data-suite>${esc(this.suite.label)}</button>` : ''}<button type="button" class="${this.suite ? '' : 'primary'}" data-rejouer>↺ ${L('Rejouer', 'Play again')}</button>${this.onAnalyse ? `<button type="button" data-analyser>🔍 ${L('Analyser la partie (page Moteur)', 'Analyse the game (Engine page)')}</button>` : ''}</div>`;
     this.$('[data-rejouer]').addEventListener('click', () => this.demarrer());
     this.$('[data-suite]')?.addEventListener('click', () => { const run = this.suite.run; this.finir(); run(); });
-    this.$('[data-analyser]')?.addEventListener('click', () => { const san = this.chess.history(); this.finir(); this.onAnalyse(san, this.camp, L(`ta partie contre Stockfish (niveau ${this.niv.n})`, `your game against Stockfish (level ${this.niv.n})`)); });
+    this.$('[data-analyser]')?.addEventListener('click', () => { const san = this.chess.history(); this.finir(); this.onAnalyse(san, this.camp, L(`ta partie contre ${this.miguel.nom} (niveau ${this.niv.n})`, `your game against ${this.miguel.nom} (level ${this.niv.n})`)); });
+  }
+
+  // Miguel parle (bulle au-dessus de l'échiquier) et change d'expression selon le moment.
+  dire(moment) {
+    const b = this.$('[data-mg-bulle]');
+    if (!b) return;
+    b.textContent = phrase(moment, this.miguel.id);
+    const av = this.$('[data-mg-av]');
+    if (av) av.innerHTML = profSvg(expressionDe(moment, this.miguel), { pull: this.miguel.pull });
   }
 
   // Bilan de mon temps (partie avec pendule) : faits mesurés, sans conseil inventé.

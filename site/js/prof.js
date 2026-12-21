@@ -13,14 +13,19 @@ const C = { peau: '#EDC8AB', ligne: '#3A2A22', chev: '#211915', barbe: '#1E1714'
 
 // Expressions (18 déc., maquette « Miguel plus vivant ») : content, reflechit (indice), surpris, et
 // bravo (content + petit saut), fier (séries), decu (raté, jamais moqueur), concentre (calcul, pendule), clin (piège).
-export const EXPRESSIONS = ['content', 'bravo', 'fier', 'reflechit', 'concentre', 'surpris', 'decu', 'clin'];
+export const EXPRESSIONS = ['content', 'bravo', 'fier', 'reflechit', 'concentre', 'surpris', 'decu', 'clin', 'enerve', 'furieux'];
+// enerve / furieux (21 déc.) : Miguel adversaire « redoutable » et « à fond » (miguel-core.js), sourcils en V.
 
-export function profSvg(e = 'content') {
+// pull : couleur du pull (versions de Miguel adversaire).
+export function profSvg(e = 'content', { pull = C.pull } = {}) {
   if (!EXPRESSIONS.includes(e)) e = 'content';
-  const visage = e === 'bravo' ? 'content' : e;
+  const fache = e === 'enerve' || e === 'furieux';
+  const visage = e === 'bravo' ? 'content' : fache ? 'concentre' : e;
   const sw = `stroke="${C.ligne}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"`;
   const y = visage === 'surpris' ? -5 : visage === 'fier' ? -4 : 0;
-  const sourcils = e === 'bravo'
+  const sourcils = fache
+    ? (e === 'furieux' ? `<path d="M72 84 L95 95" ${sw} stroke-width="6"/><path d="M105 95 L128 84" ${sw} stroke-width="6"/>` : `<path d="M73 87 L94 93" ${sw} stroke-width="5"/><path d="M106 93 L127 87" ${sw} stroke-width="5"/>`)
+    : e === 'bravo'
     ? `<path d="M72 88 Q83 79 94 85" ${sw} stroke-width="5" fill="none"/><path d="M106 85 Q117 79 128 88" ${sw} stroke-width="5" fill="none"/>`
     : {
     reflechit: `<path d="M73 86 L94 82" ${sw} stroke-width="5"/><path d="M106 89 L127 90" ${sw} stroke-width="5"/>`,
@@ -38,7 +43,8 @@ export function profSvg(e = 'content') {
     concentre: `<path d="M76 102 Q84 99 92 102 Q84 104.5 76 102Z" fill="${C.ligne}" ${sw}/><path d="M108 102 Q116 99 124 102 Q116 104.5 108 102Z" fill="${C.ligne}" ${sw}/>`,
     clin: `${oeil(84)}<path d="M108 102 Q116 107 124 102" ${sw} fill="none" stroke-width="3"/>`,
   }[visage] || `${oeil(84)}${oeil(116)}`;
-  const bouche = {
+  const bouche = e === 'furieux' ? `<path d="M89 150 Q100 143 111 150" ${sw} fill="none" stroke="#F0D6CB" stroke-width="2.2"/>`
+    : e === 'enerve' ? `<path d="M91 148 L109 146" ${sw} fill="none" stroke="#F0D6CB"/>` : {
     surpris: `<ellipse cx="100" cy="148" rx="5" ry="6" fill="#7A3F35" ${sw}/>`,
     reflechit: `<path d="M90 147 Q100 148 111 144" ${sw} fill="none" stroke="#F0D6CB"/>`,
     concentre: `<path d="M92 147 L108 147" ${sw} fill="none" stroke="#F0D6CB"/>`,
@@ -51,9 +57,10 @@ export function profSvg(e = 'content') {
     content: L('Miguel, content', 'Miguel, happy'), bravo: L('Miguel, content', 'Miguel, happy'), fier: L('Miguel, fier de toi', 'Miguel, proud of you'),
     reflechit: L('Miguel réfléchit', 'Miguel is thinking'), concentre: L('Miguel, concentré', 'Miguel, focused'), surpris: L('Miguel, surpris', 'Miguel, surprised'),
     decu: L('Miguel, un peu déçu', 'Miguel, a bit disappointed'), clin: L('Miguel fait un clin d’œil', 'Miguel winks'),
+    enerve: L('Miguel, sourcils froncés', 'Miguel, frowning'), furieux: L('Miguel, à fond', 'Miguel, all out'),
   }[e];
   return `<svg class="prof-svg" viewBox="-6 -6 212 232" role="img" aria-label="${nom}" data-prof-expr="${e}">
-    <path d="M28 226 C32 198 58 186 86 183 Q100 194 114 183 C142 186 168 198 172 226Z" fill="${C.pull}" ${sw}/>
+    <path d="M28 226 C32 198 58 186 86 183 Q100 194 114 183 C142 186 168 198 172 226Z" fill="${pull}" ${sw}/>
     <path d="M84 184 Q100 198 116 184" fill="none" ${sw}/>
     <rect x="87" y="160" width="26" height="28" rx="6" fill="${C.peau}" ${sw}/>
     <g transform="translate(100 112) scale(1.08 0.88) translate(-100 -112)">

@@ -8,6 +8,7 @@ import { DecouvrirPage } from './decouvrir.js';
 import { SeulPage } from './seul.js';
 import { ChoixPage } from './choix.js';
 import { MondesPage } from './mondes.js';
+import { ParcoursPage } from './parcours.js';
 import './pwa.js'; // service worker, bandeau de mise à jour
 import { demarrer as demarrerRappels } from './rappels.js';
 import { initEssai } from './essai.js';
@@ -114,6 +115,7 @@ let maisonPage = null;
 let decouvrirPage = null;
 let seulPage = null;
 let mondesPage = null;
+let parcoursPage = null;
 let progressionPage = null;
 let choixPage = null;
 let gamesPage = null;
@@ -156,7 +158,7 @@ async function init() {
   // Les liens partagés (défi), les pages légales et le choix des ouvertures restent accessibles ; toute autre
   // adresse (ex. « #/moteur » complétée par le navigateur) mène un nouveau visiteur à l'accueil.
   const pageDemandee = location.hash.replace(/^#\/?/, '').split('/')[0];
-  if (premiereVisite && !['defi', 'legal', 'ouvertures', 'maison', 'accueil', 'decouvrir', 'seul', 'regles', 'demenagement', ''].includes(pageDemandee)) history.replaceState(null, '', '#/maison');
+  if (premiereVisite && !['defi', 'legal', 'ouvertures', 'maison', 'accueil', 'decouvrir', 'seul', 'regles', 'parcours', 'demenagement', ''].includes(pageDemandee)) history.replaceState(null, '', '#/maison');
   // Retour de « Se connecter avec Lichess » (?code=…) : jeton enregistré sur l'appareil, pseudo
   // rempli dans Mes parties, adresse nettoyée.
   const auth = await terminerConnexion();
@@ -249,6 +251,7 @@ async function init() {
       if (page === 'entrainement') ensureTrainingPage().show();
       if (page === 'decouvrir') { decouvrirPage ??= new DecouvrirPage({ el: $('page-decouvrir') }); decouvrirPage.show(); }
       if (page === 'regles') { mondesPage ??= new MondesPage({ el: $('page-regles') }); mondesPage.show(); }
+      if (page === 'parcours') { parcoursPage ??= new ParcoursPage({ el: $('page-parcours'), engine }); parcoursPage.show(); } else parcoursPage?.arreter();
       if (page === 'seul') { seulPage ??= new SeulPage({ el: $('page-seul'), engine }); seulPage.show(); }
       if (page === 'maison') { maisonPage ??= new MaisonPage({ el: $('page-maison'), prochaine: () => ensureTrainingPage().prochaineEtape() }); maisonPage.show(); }
       if (page === 'parties') ensureGamesPage().show();
@@ -556,7 +559,7 @@ function renderMoteurAide() {
   el.classList.toggle('hidden', !vide || fermee);
   if (vide && !el.dataset.rempli) {
     // Une ligne (2026-12-03, maquette https://claude.ai/artifact/Ce6oA9Tn4maWu1MB4QmPeB), refermable d'un ✕.
-    el.innerHTML = `<span>${L('Joue les coups d’une partie : Stockfish te conseille à chaque coup. <a href="#/entrainement/jouer">Contre l’ordinateur →</a>', 'Play the moves of a game: Stockfish advises you at every move. <a href="#/entrainement/jouer">Against the computer →</a>')}</span><button type="button" class="moteur-aide-x" data-aide-x aria-label="${L('Fermer', 'Close')}">✕</button>`;
+    el.innerHTML = `<span>${L('Joue les coups d’une partie : Stockfish te conseille à chaque coup. <a href="#/entrainement/jouer">Contre Miguel →</a>', 'Play the moves of a game: Stockfish advises you at every move. <a href="#/entrainement/jouer">Against the computer →</a>')}</span><button type="button" class="moteur-aide-x" data-aide-x aria-label="${L('Fermer', 'Close')}">✕</button>`;
     el.querySelector('[data-aide-x]').addEventListener('click', () => { try { localStorage.setItem(AIDE_MOTEUR, '1'); } catch { /* rien */ } el.classList.add('hidden'); });
     el.dataset.rempli = '1';
   }

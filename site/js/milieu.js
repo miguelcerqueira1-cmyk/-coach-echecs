@@ -158,7 +158,7 @@ export class MilieuRunner {
       ${suite.length ? `<p>${L('La suite de Stockfish depuis la position :', 'Stockfish’s continuation from the position:')} <span class="mono">${esc(texteSuite(this.fenDepart, suite))}</span></p>
         <p class="muted tiny">${L('Suite calculée par le moteur, pas de la théorie publiée.', 'Line calculated by the engine, not published theory.')}</p>` : ''}
       <div class="actions">
-        <button type="button" class="primary" data-milieu-jouer>${L('Jouer la suite contre l’ordinateur', 'Play on against the computer')}</button>
+        <button type="button" class="primary" data-milieu-jouer>${L('Jouer la suite contre Miguel', 'Play on against Miguel')}</button>
         <button type="button" data-milieu-rejouer>${L('Rejouer cette position', 'Replay this position')}</button>
       </div>`;
     this.$('[data-milieu-jouer]').addEventListener('click', () => { this.alive = false; this.onJouer?.(this.e); });

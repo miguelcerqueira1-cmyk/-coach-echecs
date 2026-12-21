@@ -14,7 +14,8 @@ import { DrillRunner } from './drills.js';
 import { trashDrill } from './drills-core.js';
 import { isPro, canOpenFiche, openPaywall, RUSH_GRATUITS } from './pro.js';
 import { LIMITES, restant as resteQuota, compter as compterQuota } from './quota-core.js';
-import { profHtml } from './prof.js';
+import { profHtml, profSvg } from './prof.js';
+import { VERSIONS as MIGUELS, versionDe, niveauxOuverts, debloquee as miguelOuvert, lire as lireMiguel } from './miguel-core.js';
 import { prendreDemande } from './demande-entrainement.js';
 import { charger as chargerRush, enregistrer as enregistrerRush, partiesDuJour } from './rush-core.js';
 import { svgIcone } from './icones.js';
@@ -61,7 +62,8 @@ import { LeconSimple } from './lecon-simple.js';
 import { courseOrder, courseOrderFreq, premierePhrase } from './lesson-core.js';
 import { filtrerData, REPERTOIRES, aChoisi } from './mon-repertoire.js';
 import { lireNiveaux, ecrireNiveau, NIVEAUX_PROBLEMES } from './niveaux-core.js';
-import { ETAPES as ETAPES_PARCOURS, FINALES_PARCOURS, FINALES_BONUS, OBJECTIF as OBJECTIF_PARCOURS, etat as etatParcours, enCours as etapeEnCours, etapeDe, VISE_RESULTAT, lire as lireParcours, ecrire as ecrireParcours, noter as noterParcours } from './parcours-core.js';
+import { VISE_RESULTAT, lire as lireParcours } from './parcours-core.js';
+import { ETAPES as ETAPES_PARCOURS, etat as etatDebutant, enCours as etapeEnCours, faites as faitesDebutant, lire as lireDebutant, tempsSuivant } from './debutant-core.js';
 import { couleurDe } from '../data/repertoires/meta.js';
 import { defiDe } from './defi-core.js';
 import { lire as lireDemarrage, etat as etatDemarrage, marquer as marquerDemarrage, PAS as PAS_DEMARRAGE } from './demarrage-core.js';
@@ -299,21 +301,18 @@ export class TrainingPage {
     if (pc.d.propose && pc.cur) {
       const c = pc.cur;
       const n = ETAPES_PARCOURS.findIndex((x) => x.id === c.id) + 1;
+      const t = tempsSuivant(c);
+      const quoi = t === 'idee' ? L('l’idée avec Miguel', 'the idea with Miguel') : t === 'pb' ? L(`problèmes ${c.pbOk} / 5`, `puzzles ${c.pbOk} / 5`) : L('le match contre Miguel', 'the match against Miguel');
       return { label: L(`Parcours débutant : étape ${n} / ${ETAPES_PARCOURS.length}, ${c.titre}`, `Beginner path: step ${n} / ${ETAPES_PARCOURS.length}, ${c.titre}`),
-        titre: c.titre, sous: L(`Parcours débutant · étape ${n} sur ${ETAPES_PARCOURS.length}`, `Beginner path · step ${n} of ${ETAPES_PARCOURS.length}`), ok: c.ok, objectif: c.objectif,
-        run: () => {
-          if (c.type === 'problemes') return this.runParcours(etapeDe(c.id));
-          // 1re étape « Tes ouvertures » : la première leçon s'ouvre tout de suite.
-          if (c.type === 'ouvertures' && aChoisi() && this.actifs()[0]) { this.lancerPremiereLecon(this.actifs()[0]); return; }
-          this.renderSetup(); this.el.querySelector('[data-parcours]')?.scrollIntoView({ block: 'start' });
-        } };
+        titre: c.titre, sous: L(`Parcours débutant · étape ${n} sur ${ETAPES_PARCOURS.length} · ${quoi}`, `Beginner path · step ${n} of ${ETAPES_PARCOURS.length} · ${quoi}`),
+        run: () => { location.hash = `#/parcours/${c.id}`; } };
     }
     // Routine du jour toute faite : plus de « Continuer » qui refait la même chose ; bravo, puis on explore l'appli.
     if (!sansJournee && this.journeeFaite()) {
       return { journee: true, sur: L('Ta journée est faite ✔', 'Your day is done ✔'),
         label: L('Bravo, ta journée est faite ! Explore l’appli', 'Well done, your day is done! Explore the app'),
         titre: L('Bravo ! Explore l’appli', 'Well done! Explore the app'),
-        sous: L('Je découvre, problèmes, Rush, partie contre l’ordinateur…', 'Discover, puzzles, rush, game against the computer…'),
+        sous: L('Je découvre, problèmes, Rush, partie contre Miguel…', 'Discover, puzzles, rush, game against Miguel…'),
         run: () => { this.view = null; this.renderSetup(); this.el.querySelector('[data-journee]')?.scrollIntoView({ block: 'start' }); } };
     }
     // Routine du jour en cours : le prochain exercice de la routine (le même que son bouton « Continuer »).
@@ -335,7 +334,7 @@ export class TrainingPage {
         if (e) return { label: `${dm.cur.titre} : ${nomLecon(e)}`, titre: nomLecon(e), sous: `${sousPas} · ${dm.cur.titre}`, fiche: e, run: () => this.openLesson(e.id) };
       } else if (dm.cur.id === 'partie') {
         const e = this.derniereApprise() || this.premiereLecon();
-        return { label: dm.cur.titre, titre: L('Une partie contre l’ordinateur', 'A game against the computer'), sous: `${sousPas} · ${L(`départ : ${e?.nom || ''}`, `start: ${e?.nom || ''}`)}`, run: () => this.jouerOuverture(e, { premiersPas: true }) };
+        return { label: dm.cur.titre, titre: L('Une partie contre Miguel', 'A game against Miguel'), sous: `${sousPas} · ${L(`départ : ${e?.nom || ''}`, `start: ${e?.nom || ''}`)}`, run: () => this.jouerOuverture(e, { premiersPas: true }) };
       } else if (dm.cur.id === 'memoire') {
         const ids = this.apprisesOuvertes().slice(0, 3);
         if (ids.length) return { label: dm.cur.titre, titre: L('Rejoue tes lignes de mémoire', 'Replay your lines from memory'), sous: `${sousPas} · ${L(`${ids.length} ${pl(ids.length, 'ligne apprise', 'lignes apprises')}, sans aide`, `${ids.length} learned ${pl(ids.length, 'line', 'lines')}, no help`)}`, run: () => this.rejouerMemoire(ids, { premiersPas: true }) };
@@ -378,7 +377,7 @@ export class TrainingPage {
       return { sur: L('↺ Rejouer', '↺ Replay'), label: L('Rejouer mes lignes de mémoire', 'Replay my lines from memory'), titre: L('Rejoue tes lignes de mémoire', 'Replay your lines from memory'), sous: L('Pratique gratuite · les lignes que tu connais le moins bien', 'Free practice · the lines you know least well'), gratuit: true, run: () => this.rejouerMemoire(liste) };
     }
     const e = this.derniereApprise();
-    if (e) return { sur: L('↺ Rejouer', '↺ Replay'), label: L('Une partie contre l’ordinateur avec mon ouverture', 'A game against the computer with my opening'), titre: L('Une partie contre l’ordinateur', 'A game against the computer'), sous: L(`Pratique gratuite · départ : ${e.nom}`, `Free practice · start: ${e.nom}`), gratuit: true, run: () => this.jouerOuverture(e) };
+    if (e) return { sur: L('↺ Rejouer', '↺ Replay'), label: L('Une partie contre Miguel avec mon ouverture', 'A game against Miguel with my opening'), titre: L('Une partie contre Miguel', 'A game against Miguel'), sous: L(`Pratique gratuite · départ : ${e.nom}`, `Free practice · start: ${e.nom}`), gratuit: true, run: () => this.jouerOuverture(e) };
     return { label: L('Débloquer toutes les variantes avec Pro', 'Unlock every line with Pro'), titre: L('Toutes les variantes', 'Every line'), sous: L('Avec Pro', 'With Pro'), run: () => { this.renderSetup(); openPaywall(); } };
   }
 
@@ -402,10 +401,15 @@ export class TrainingPage {
   // mondes, Facile (1) pendant le parcours débutant, Moyen (3) sinon.
   niveauOrdi(dernier) {
     const v = [this.prefs.sfNiveau, dernier].find((x) => x !== undefined && x !== null && x !== '' && Number.isFinite(Number(x)));
-    if (v !== undefined) return Number(v);
-    const m = lireMondesSF();
-    if (m.actif || m.fini || Object.keys(m.cours || {}).length) return 0;
-    return lireParcours().propose ? 1 : 3;
+    let n;
+    if (v !== undefined) n = Number(v);
+    else {
+      const m = lireMondesSF();
+      n = (m.actif || m.fini || Object.keys(m.cours || {}).length) ? 0 : lireParcours().propose ? 1 : 3;
+    }
+    // Seulement les versions de Miguel débloquées (miguel-core) : sinon le plus haut niveau ouvert en dessous.
+    const ouverts = niveauxOuverts(lireMiguel(), lireSF().niveaux || {});
+    return ouverts.includes(n) ? n : Math.max(...ouverts.filter((x) => x <= n), ouverts[0]);
   }
 
   derniereApprise() {
@@ -580,7 +584,7 @@ export class TrainingPage {
           <span class="m-etape-titre">${esc(suite.titre || suite.label)}</span>
           <span class="m-etape-sous">${L('Prochaine étape :', 'Next step:')} ${esc(suite.sous || suite.label)}</span>
         </button>`}
-        <p class="small"><button type="button" class="link-btn" data-jouer-ordi>${L('♟ Ou joue une partie contre l’ordinateur', '♟ Or play a game against the computer')}</button> · <a href="#/progression" data-lien-progression>${L('Mes points et badges', 'My points and badges')}</a></p>
+        <p class="small"><button type="button" class="link-btn" data-jouer-ordi>${L('♟ Ou joue une partie contre Miguel', '♟ Or play a game against Miguel')}</button> · <a href="#/progression" data-lien-progression>${L('Mes points et badges', 'My points and badges')}</a></p>
       </section>`}
       <div class="hub-head" data-resultats></div>
       <nav class="tuiles" aria-label="${L('Sections de l’entraînement', 'Training sections')}">
@@ -1309,7 +1313,7 @@ export class TrainingPage {
   }
 
   profilTexte(p) {
-    if (p.horsLigne) return `${L(`${p.temps} min par jour`, `${p.temps} min a day`)} · ${L('parties contre l’ordinateur', 'games against the computer')}`;
+    if (p.horsLigne) return `${L(`${p.temps} min par jour`, `${p.temps} min a day`)} · ${L('parties contre Miguel', 'games against Miguel')}`;
     return `${L(`${p.temps} min par jour`, `${p.temps} min a day`)} · ${p.sites.map((x) => SITES[x]).join(' + ')} · ${p.cadences.map((x) => CADENCES[x]).join(', ')}`;
   }
 
@@ -1364,7 +1368,7 @@ export class TrainingPage {
     const date = jour();
     // Parcours débutant à l'étape « Tes ouvertures » : la 1re leçon n'est proposée QUE dans le parcours ; le bloc
     // « Théorie » de la routine envoie alors vers « Je découvre » (les noms des ouvertures en jouant).
-    const etape1 = this.parcoursEnHaut && this.parcoursEtat().cur?.id === 'ouvertures';
+    const etape1 = this.parcoursEnHaut && this.parcoursEtat().cur?.id !== 'ouverture';
     const lecon = etape1 ? null : this.premiereLecon(); // la même leçon que « Ta prochaine étape »
     const plan = planTheorie(board, this.progress.cours, { peut: canOpenFiche });
     const theorieRevision = plan.ids.length
@@ -1611,103 +1615,25 @@ export class TrainingPage {
     const lu = lireParcours();
     // Pas de parcours débutant pour qui veut gagner des points ou préparer un tournoi (13 déc.).
     const d = { ...lu, propose: lu.propose && !VISE_RESULTAT.includes(profilDe(charger())?.objectif) };
-    const etats = etatParcours(d, { finales: chargerFinales(), aChoisi: aChoisi(), lecons: Object.keys(loadProgress().cours || {}).length });
+    const etats = etatDebutant(lireDebutant());
     const cur = etapeEnCours(etats);
-    return { d, etats, cur, fini: !cur, faits: etats.filter((e) => e.fait).length };
+    return { d, etats, cur, fini: !cur, faits: faitesDebutant(etats) };
   }
 
-  parcoursHtml({ etats, cur, fini, faits }) {
-    const ligne = (e, i) => {
-      const ico = e.fait ? '✔' : e.ouverte ? '▶' : '🔒';
-      const prog = e.type === 'ouvertures' ? '' : ` <span class="muted tiny">${e.ok} / ${e.objectif}</span>`;
-      return `<li class="parcours-etape ${e.fait ? 'fait' : e === cur ? 'cours' : e.ouverte ? '' : 'ferme'}" data-parcours-etape="${e.id}"><span class="parcours-ico" aria-hidden="true">${ico}</span> ${i + 1}. ${e.ico} ${esc(e.titre)}${prog}</li>`;
-    };
-    let detail = '';
-    if (cur) {
-      let action;
-      if (cur.type === 'problemes') {
-        const nivPb = lireNiveaux().problemes;
-        action = `<p class="small">${L('Niveau des problèmes :', 'Puzzle level:')}</p>
-          <div class="sf-niveaux" role="group" aria-label="${L('Niveau des problèmes', 'Puzzle level')}">${NIVEAUX_PROBLEMES.map((n) => `<button type="button" class="chip" data-parcours-niveau="${n.id}" aria-pressed="${n.id === nivPb}">${esc(n.nom)}</button>`).join('')}</div>
-          <div class="actions"><button type="button" class="primary" data-parcours-go="${cur.id}">${cur.ok ? L('Continuer les problèmes', 'Continue the puzzles') : L('Commencer les problèmes', 'Start the puzzles')}</button></div>
-          <p class="muted tiny">${L(`Étape passée après ${OBJECTIF_PARCOURS} problèmes terminés, même avec une erreur ou la solution. Trop facile ou trop dur ? Change le niveau, même pendant les problèmes. Problèmes de la base Lichess (CC0).`, `Step passed after ${OBJECTIF_PARCOURS} puzzles finished, even with a mistake or the solution. Too easy or too hard? Change the level, even during the puzzles. Puzzles from the Lichess database (CC0).`)}</p>`;
-      } else if (cur.type === 'finales') {
-        const p = chargerFinales();
-        const btn = (f, bonus) => `<li><button type="button" class="finale-btn" data-finale-id="${f.id}" data-finale-parcours><span>${p[f.id]?.ok ? '<span class="finale-etat">✔</span> ' : ''}<strong>${esc(f.titre)}</strong>${bonus ? ` <span class="muted tiny">${L('bonus, facultatif', 'bonus, optional')}</span>` : ''}</span></button></li>`;
-        const liste = (ids) => ids.map((id) => FINALES.find((f) => f.id === id)).filter(Boolean);
-        action = `<ul class="finales-list">${liste(FINALES_PARCOURS).map((f) => btn(f, false)).join('')}${liste(FINALES_BONUS).map((f) => btn(f, true)).join('')}</ul>
-          <p class="muted tiny">${L('Chaque mat se joue en Facile, Moyen ou Difficile (boutons au-dessus de l’échiquier) : n’importe quel niveau réussi compte.', 'Each mate can be played on Easy, Medium or Hard (buttons above the board): any level passed counts.')}</p>`;
-      } else {
-        const premier = this.actifs()[0];
-        action = `<div class="actions">${aChoisi() ? '' : `<a class="btn-like primary" href="#/ouvertures">${L('Choisir mes ouvertures', 'Choose my openings')}</a>`}${aChoisi() && premier ? `<button type="button" class="primary" data-course="${premier}" data-premiere-lecon>${L('Ma première leçon', 'My first lesson')}</button>` : ''}</div>`;
-      }
-      detail = `<div class="parcours-detail" data-parcours-cours="${cur.id}">
-        <h3>${L(`Étape ${ETAPES_PARCOURS.indexOf(ETAPES_PARCOURS.find((x) => x.id === cur.id)) + 1} / ${ETAPES_PARCOURS.length}`, `Step ${ETAPES_PARCOURS.indexOf(ETAPES_PARCOURS.find((x) => x.id === cur.id)) + 1} / ${ETAPES_PARCOURS.length}`)} · ${cur.ico} ${esc(cur.titre)}${cur.type === 'ouvertures' ? '' : ` <span class="muted small">${cur.ok} / ${cur.objectif}</span>`}</h3>
-        <p class="small">${esc(cur.explication)}</p>
-        <p class="small"><strong>${L('À retenir :', 'Remember:')}</strong> ${esc(cur.retenir)}</p>
-        ${action}
-      </div>`;
-    }
+  // Le parcours débutant a sa page (#/parcours, parcours.js) : ici, une seule carte qui y mène.
+  parcoursHtml({ cur, fini, faits }) {
+    const n = cur ? ETAPES_PARCOURS.findIndex((x) => x.id === cur.id) + 1 : ETAPES_PARCOURS.length;
     return `<section class="card hub-card hub-parcours" data-parcours>
-      <h2>${L('🌱 Parcours débutant (0 → 1200)', '🌱 Beginner path (0 → 1200)')}</h2>
-      <p class="small">${fini ? L('✔ Parcours terminé : tu as les bases. Continue avec tes ouvertures et les problèmes par thème.', '✔ Path complete: you have the basics. Keep going with your openings and the puzzles by theme.') : L(`Les bases dans l’ordre, une étape après l’autre : ${faits} / ${ETAPES_PARCOURS.length} ${pl(ETAPES_PARCOURS.length, 'faite', 'faites')}. Gratuit.`, `The basics in order, one step after another: ${faits} / ${ETAPES_PARCOURS.length} done. Free.`)}</p>
-      ${detail}
+      <h2>${L('🌱 Parcours débutant', '🌱 Beginner path')}</h2>
+      <p class="small">${fini ? L('✔ Parcours terminé : tu as les bases.', '✔ Path complete: you have the basics.') : L(`Étape ${n} sur ${ETAPES_PARCOURS.length} : ${esc(cur.titre)}. Chaque étape : l’idée avec Miguel, 5 problèmes, un match contre lui. ${faits} / ${ETAPES_PARCOURS.length} ${pl(ETAPES_PARCOURS.length, 'faite', 'faites')}.`, `Step ${n} of ${ETAPES_PARCOURS.length}: ${esc(cur.titre)}. Each step: the idea with Miguel, 5 puzzles, a match against him. ${faits} / ${ETAPES_PARCOURS.length} done.`)}</p>
+      <div class="actions"><a class="btn-like primary" href="#/parcours${cur ? `/${cur.id}` : ''}" data-parcours-go>${fini ? L('Revoir le parcours', 'Review the path') : faits || cur?.commencee ? L('Continuer', 'Continue') : L('Commencer', 'Start')}</a></div>
       ${fini && this.fichesMilieu().length ? `<div class="parcours-detail" data-parcours-suite><h3>${L('Et maintenant : le milieu de partie', 'What next: the middlegame')}</h3>
-        <p class="small">${L('Tu sais jouer tes ouvertures et voir la tactique. Prochaine marche : savoir quoi faire après l’ouverture, avec le plan de tes propres lignes.', 'You can play your openings and spot tactics. Next step: knowing what to do after the opening, with the plan of your own lines.')}</p>
+        <p class="small">${L('Prochaine marche : savoir quoi faire après l’ouverture, avec le plan de tes propres lignes.', 'Next step: knowing what to do after the opening, with the plan of your own lines.')}</p>
         <div class="actions"><button type="button" class="primary" data-milieu-go>${L('Jouer le plan d’une position', 'Play the plan of a position')}</button></div></div>` : ''}
-      ${fini ? `<ol class="parcours-liste">${etats.map(ligne).join('')}</ol>` : `<details class="parcours-tout" data-parcours-tout><summary class="small">${L(`Voir les ${ETAPES_PARCOURS.length} étapes`, `See the ${ETAPES_PARCOURS.length} steps`)}</summary><ol class="parcours-liste">${etats.map(ligne).join('')}</ol></details>`}
     </section>`;
   }
 
-  bindParcours() {
-    this.el.querySelector('[data-parcours-go]')?.addEventListener('click', (ev) => this.runParcours(etapeDe(ev.currentTarget.dataset.parcoursGo)));
-    const chips = this.el.querySelectorAll('[data-parcours-niveau]');
-    chips.forEach((b) => b.addEventListener('click', () => {
-      ecrireNiveau('problemes', b.dataset.parcoursNiveau);
-      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
-    }));
-  }
-
-  runParcours(etape) {
-    if (!etape) return;
-    // Formule gratuite : tant que l'étape n'est pas faite (démarrage d'un nouveau joueur), ses problèmes ne sont
-    // ni bloqués ni comptés dans la limite du jour (retour de l'utilisateur, 13 déc.). Une étape déjà faite et
-    // relancée compte, sinon les problèmes deviendraient sans limite.
-    const enRoute = () => (lireParcours().etapes[etape.id]?.n || 0) < OBJECTIF_PARCOURS;
-    const libre = enRoute();
-    const reste = libre ? OBJECTIF_PARCOURS : resteQuota('problemes', { pro: isPro() });
-    if (!reste) { this.doseFinie('problemes'); return; }
-    this.s = null;
-    window.scrollTo(0, 0);
-    const theme = { id: etape.theme, nom: etape.titre, url: `https://lichess.org/training/${etape.theme}` };
-    this.drill = new PuzzleRunner({
-      el: this.el, queue: this.client.queue, theme, n: Math.min(OBJECTIF_PARCOURS, reste),
-      titre: `🌱 ${etape.titre}`,
-      note: L('Parcours débutant : problèmes de la base Lichess (licence CC0), au niveau choisi. Ils comptent aussi pour ton classement problèmes de l’appli (pas sur Lichess).', 'Beginner path: puzzles from the Lichess database (CC0 licence), at the level you chose. They also count for your in-app puzzle rating (not on Lichess).'),
-      vus: lireProblemes().vus,
-      difficulty: () => lireNiveaux().problemes,
-      parcours: true,
-      niveaux: { liste: NIVEAUX_PROBLEMES, valeur: () => lireNiveaux().problemes, onChange: (n) => ecrireNiveau('problemes', n) },
-      onResultat: (p, reussi) => {
-        if (!enRoute()) compterQuota('problemes', { pro: isPro() });
-        ecrireParcours(noterParcours(lireParcours(), etape.id, reussi));
-        const r = noterProbleme(lireProblemes(), { id: p.id, theme: etape.theme, difficulte: Number(p.rating), reussi });
-        ecrireProblemes(r.data);
-        const faits = Math.min(OBJECTIF_PARCOURS, lireParcours().etapes[etape.id]?.n || 0);
-        return faits >= OBJECTIF_PARCOURS ? L(`✔ Étape « ${etape.titre} » réussie !`, `✔ Step “${etape.titre}” passed!`) : L(`Parcours : ${faits} / ${OBJECTIF_PARCOURS} ${pl(OBJECTIF_PARCOURS, 'problème fait', 'problèmes faits')}.`, `Path: ${faits} / ${OBJECTIF_PARCOURS} ${pl(OBJECTIF_PARCOURS, 'puzzle', 'puzzles')} done.`);
-      },
-      onDone: () => {
-        this.drill = null;
-        this.view = null;
-        if (this.retourAccueil(L(`${etape.titre} : séance terminée.`, `${etape.titre}: session finished.`))) return;
-        this.renderSetup();
-        const e = etatParcours(lireParcours(), { finales: chargerFinales(), aChoisi: aChoisi(), lecons: Object.keys(loadProgress().cours || {}).length }).find((x) => x.id === etape.id);
-        const msg = e?.fait ? L(`✔ Étape « ${etape.titre} » réussie : l’étape suivante est ouverte.`, `✔ Step “${etape.titre}” passed: the next step is open.`) : L(`${etape.titre} : ${e?.ok || 0} / ${OBJECTIF_PARCOURS} ${pl(OBJECTIF_PARCOURS, 'problème fait', 'problèmes faits')}. Continue quand tu veux.`, `${etape.titre}: ${e?.ok || 0} / ${OBJECTIF_PARCOURS} ${pl(OBJECTIF_PARCOURS, 'puzzle', 'puzzles')} done. Continue whenever you like.`);
-        this.el.querySelector('[data-parcours]')?.insertAdjacentHTML('afterbegin', `<p class="hub-result">${esc(msg)}</p>`);
-        this.el.querySelector('[data-parcours]')?.scrollIntoView({ block: 'start' });
-      },
-    });
-  }
+  bindParcours() {}
 
   // ---------- 🧩 Problèmes par thème (classement propre à l'appli) ----------
   // Menu de l'onglet Problèmes (maquette validée https://claude.ai/artifact/A1vTdyFCyVnUD79fmZDaji) : le classement,
@@ -1974,12 +1900,20 @@ export class TrainingPage {
     const dep = fiches.some((e) => e.id === this.prefs.sfDepart) ? this.prefs.sfDepart : '';
     const bil = Object.entries(d.niveaux || {}).sort((a, b) => a[0] - b[0]).map(([n, b]) => L(`niv. ${n} : ${b.v}-${b.n}-${b.d}`, `lvl ${n}: ${b.v}-${b.n}-${b.d}`)).join(' · ');
     const pro = isPro();
+    const dm = lireMiguel();
+    const ouverts = niveauxOuverts(dm, d.niveaux || {});
     const puce = (attr, val, cur, label) => `<button type="button" class="chip" ${attr}="${val}" aria-pressed="${cur === val}">${label}</button>`;
     return `<section class="card hub-card ordi-reglages" data-stockfish>
       <p class="ordi-retour"><button type="button" class="link-btn" data-sf-retour>${L('‹ Accueil', '‹ Home')}</button></p>
-      <h2>${L('Contre l’ordinateur', 'Against the computer')}</h2>
+      <h2>${L('Contre Miguel', 'Against Miguel')}</h2>
+      <div class="mg-versions" data-mg-versions>${MIGUELS.map((v, i) => {
+        const ouvert = miguelOuvert(dm, v.id, d.niveaux || {});
+        const actif = versionDe(niv).id === v.id;
+        return `<button type="button" class="mg-version${actif ? ' actif' : ''}" data-mg-version="${v.id}" aria-pressed="${actif}" ${ouvert ? '' : 'disabled'}><span class="mg-tete">${profSvg(v.expr, { pull: v.pull })}</span><strong>${esc(v.nom)}</strong><small>${ouvert ? esc(v.sous) : esc(L(`Tiens ${MIGUELS[i - 1].nom} pour le débloquer`, `Hold ${MIGUELS[i - 1].nom} to unlock`))}</small></button>`;
+      }).join('')}</div>
+      <p class="muted tiny">${L('Tenir Miguel : une partie d’au moins 10 coups sans lui donner de pièce. La version suivante se débloque.', 'Holding Miguel: a game of at least 10 moves without giving him a piece. The next version unlocks.')}</p>
       <label class="ordi-champ"><span>${L('Niveau', 'Level')}</span>
-        <select data-sf-niveau>${NIVEAUX_SF.map((x) => `<option value="${x.n}" ${x.n === niv ? 'selected' : ''}>${esc(L(`Niveau ${x.n} — ${nomSimple(x.n)}`, `Level ${x.n} — ${nomSimple(x.n)}`))}${x.n > 4 && !pro ? ' (Pro)' : ''}</option>`).join('')}</select>
+        <select data-sf-niveau>${NIVEAUX_SF.filter((x) => ouverts.includes(x.n)).map((x) => `<option value="${x.n}" ${x.n === niv ? 'selected' : ''}>${esc(L(`Niveau ${x.n} — ${versionDe(x.n).nom} (${nomSimple(x.n)})`, `Level ${x.n} — ${versionDe(x.n).nom} (${nomSimple(x.n)})`))}${x.n > 4 && !pro ? ' (Pro)' : ''}</option>`).join('')}</select>
       </label>
       <div class="ordi-champ"><span>${L('Ta couleur', 'Your colour')}</span><div class="chips" data-sf-camps>${puce('data-sf-camp', 'w', camp, L('Blancs', 'White'))}${puce('data-sf-camp', 'b', camp, L('Noirs', 'Black'))}${puce('data-sf-camp', 'hasard', camp, L('Au hasard', 'Random'))}</div></div>
       <div class="ordi-champ"><span>${L('Pendule', 'Clock')}</span><div class="chips" data-sf-cadences>${CADENCES_PENDULE.map((c) => puce('data-sf-cadence', c.id, cad, esc(nomCadence(c)))).join('')}</div></div>
@@ -2018,6 +1952,19 @@ export class TrainingPage {
     };
     q('[data-sf-retour]')?.addEventListener('click', () => { location.hash = '#/maison'; });
     ['[data-sf-niveau]', '[data-sf-depart]'].forEach((s) => q(s).addEventListener('change', save));
+    // Cartes des versions de Miguel : choisir une carte = choisir son premier niveau ; le menu suit (et inversement).
+    const majCartes = () => {
+      const id = versionDe(q('[data-sf-niveau]').value).id;
+      this.el.querySelectorAll('[data-mg-version]').forEach((b) => { b.classList.toggle('actif', b.dataset.mgVersion === id); b.setAttribute('aria-pressed', String(b.dataset.mgVersion === id)); });
+    };
+    this.el.querySelectorAll('[data-mg-version]').forEach((b) => b.addEventListener('click', () => {
+      const sel = q('[data-sf-niveau]');
+      const v = MIGUELS.find((x) => x.id === b.dataset.mgVersion);
+      if (!v.niveaux.includes(Number(sel.value))) sel.value = String(v.niveaux[0]);
+      save();
+      majCartes();
+    }));
+    q('[data-sf-niveau]').addEventListener('change', majCartes);
     q('[data-sf-depart]').addEventListener('change', () => { q('[data-sf-depart-aide]').hidden = !q('[data-sf-depart]').value; });
     // Couleur et pendule : mis à jour sur place (pas de nouveau rendu : l'écran ne bouge pas).
     const groupe = (attr, apres) => this.el.querySelectorAll(`[${attr}]`).forEach((b) => b.addEventListener('click', () => {
@@ -2030,7 +1977,7 @@ export class TrainingPage {
       save();
       const niveau = this.niveauOrdi();
       // Niveaux 1 à 4 gratuits ; au-delà, formule Pro.
-      if (niveau > 4 && !isPro()) { openPaywall({ reason: L(`La partie contre l’ordinateur au niveau ${niveau}`, `The game against the computer at level ${niveau}`) }); return; }
+      if (niveau > 4 && !isPro()) { openPaywall({ reason: L(`La partie contre Miguel au niveau ${niveau}`, `The game against Miguel at level ${niveau}`) }); return; }
       const e = this.data.entries.find((x) => x.id === this.prefs.sfDepart);
       let camp = this.prefs.sfCamp === 'hasard' ? (Math.random() < 0.5 ? 'w' : 'b') : this.prefs.sfCamp;
       if (e) camp = couleurDe(e.rep) || camp;
@@ -2051,7 +1998,7 @@ export class TrainingPage {
       // Premiers pas : partie finie → écran « Bravo » et prochaine étape.
       suite: premiersPas ? { label: L('Étape suivante ▶', 'Next step ▶'), run: () => this.renderBravo({
         titre: L('Partie jouée !', 'Game played!'),
-        texte: L('Tu as joué ton ouverture contre l’ordinateur, puis la suite seul : c’est le meilleur entraînement. Tu peux analyser tes parties dans « Mes parties ».', 'You played your opening against the computer, then carried on alone: that is the best practice. You can analyse your games in “My games”.'),
+        texte: L('Tu as joué ton ouverture contre Miguel, puis la suite seul : c’est le meilleur entraînement. Tu peux analyser tes parties dans « Mes parties ».', 'You played your opening against Miguel, then carried on alone: that is the best practice. You can analyse your games in “My games”.'),
       }) } : null,
       onDone: () => { this.drill = null; this.view = null; if (reglages && !this.versJournee) { this.ecranOrdi(); return; } this.versJournee = false; if (this.retourAccueil()) return; this.renderSetup(); },
       onReglages: () => { this.drill = null; this.view = null; this.ecranOrdi(); },
@@ -2158,7 +2105,7 @@ export class TrainingPage {
       idee('data-journee="decouvrir"', '🔍', L('Je découvre', 'Discover'), L('joue des coups, l’appli te dit leur nom', 'play moves, the app tells you their name')),
       pb ? idee('data-journee="problemes"', '🧩', L('Problèmes par thème', 'Puzzles by theme'), reste(pb)) : '',
       rush && this.idsRush().length ? idee('data-journee="rush"', '⚡', L('Rush réfutations', 'Refutation rush'), reste(rush)) : '',
-      idee('data-journee="ordi"', '♟', L('Une partie contre l’ordinateur', 'A game against the computer'), L('sans limite', 'unlimited')),
+      idee('data-journee="ordi"', '♟', L('Une partie contre Miguel', 'A game against Miguel'), L('sans limite', 'unlimited')),
     ].filter(Boolean).slice(0, 4);
     const rejouer = a.journee ? '' : `<button type="button" class="link-btn" data-journee-rejouer>${esc(a.gratuit ? L(`↺ Rejouer : ${a.titre || a.label}`, `↺ Replay: ${a.titre || a.label}`) : L(`Encore : ${a.titre || a.label}`, `More: ${a.titre || a.label}`))}</button>`;
     return `<div class="journee" data-journee>
@@ -2203,7 +2150,7 @@ export class TrainingPage {
       drapeau: L(`tes ${LIMITES.drapeau} séries « Avant le drapeau » du jour`, `your ${LIMITES.drapeau} “Before the flag” runs for today`),
       erreurs: L(`tes ${LIMITES.erreurs} erreurs corrigées du jour`, `your ${LIMITES.erreurs} fixed mistakes for today`),
     }[type];
-    openPaywall({ message: L(`Bravo, tu as fait ${quoi} ! Reviens demain : tu en auras de nouveau. Tes leçons et la partie contre l’ordinateur restent sans limite. Avec Pro, tu continues tout de suite.`, `Well done, you’ve done ${quoi}! Come back tomorrow for more. Your lessons and games against the computer stay unlimited. With Pro, you can keep going right now.`) });
+    openPaywall({ message: L(`Bravo, tu as fait ${quoi} ! Reviens demain : tu en auras de nouveau. Tes leçons et la partie contre Miguel restent sans limite. Avec Pro, tu continues tout de suite.`, `Well done, you’ve done ${quoi}! Come back tomorrow for more. Your lessons and games against Miguel stay unlimited. With Pro, you can keep going right now.`) });
   }
 
   // « Encore N aujourd'hui » (formule gratuite), ajouté aux messages de fin de série.

@@ -709,8 +709,8 @@ export function materiel(fen, couleur) { return piecesDe(partie(fen), couleur).r
 // Bilan matériel (Blancs − Noirs) quand chaque camp, à tour de rôle, prend ce qui l'arrange ou s'arrête (seulement des
 // prises, calculées par chess.js) : il compte les échanges en entier (je prends, il reprend, je reprends…). Mat = ±100.
 // (Calcul rapide : générateur interne de chess.js, sans fabriquer la notation de chaque coup.)
-const bilanBrut = (c) => { let s = 0; for (const p of c._board) if (p && p.type !== 'k') s += (p.color === 'w' ? 1 : -1) * valeur(p.type); return s; };
-function bilanPrises(c, prof = 5, a = -1000, b = 1000) {
+export const bilanBrut = (c) => { let s = 0; for (const p of c._board) if (p && p.type !== 'k') s += (p.color === 'w' ? 1 : -1) * valeur(p.type); return s; };
+export function bilanPrises(c, prof = 5, a = -1000, b = 1000) {
   const coups = c._moves({ legal: true });
   if (!coups.length) return c.inCheck() ? (c.turn() === 'w' ? -100 : 100) : bilanBrut(c);
   const blanc = c.turn() === 'w';
