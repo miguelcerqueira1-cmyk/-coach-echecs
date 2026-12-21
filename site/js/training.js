@@ -291,11 +291,6 @@ export class TrainingPage {
     const actifs = this.actifs();
     const pro = isPro();
     const reelles = vraiesErreurs(p);
-    // Nouveau joueur (aucune leçon suivie, 2026-12-15) : la 1re leçon de son ouverture d'abord, avant la routine.
-    if (nouveauDepart() && !Object.keys(p.cours || {}).length) {
-      const e = this.premiereLecon();
-      if (e) return { fiche: e, label: L(`Ta première leçon : ${nomLecon(e)}`, `Your first lesson: ${nomLecon(e)}`), titre: nomLecon(e), sous: L('Ta première leçon · tu joues tout de suite', 'Your first lesson · you play right away'), run: () => this.openLesson(e.id) };
-    }
     // Débutant (parcours proposé, pas fini) : un seul point de départ, l'étape en cours du parcours.
     const pc = this.parcoursEtat();
     if (pc.d.propose && pc.cur) {
@@ -306,6 +301,11 @@ export class TrainingPage {
       return { label: L(`Parcours débutant : étape ${n} / ${ETAPES_PARCOURS.length}, ${c.titre}`, `Beginner path: step ${n} / ${ETAPES_PARCOURS.length}, ${c.titre}`),
         titre: c.titre, sous: L(`Parcours débutant · étape ${n} sur ${ETAPES_PARCOURS.length} · ${quoi}`, `Beginner path · step ${n} of ${ETAPES_PARCOURS.length} · ${quoi}`),
         run: () => { location.hash = `#/parcours/${c.id}`; } };
+    }
+    // Nouveau joueur (aucune leçon suivie, 2026-12-15) : la 1re leçon de son ouverture d'abord, avant la routine.
+    if (nouveauDepart() && !Object.keys(p.cours || {}).length) {
+      const e = this.premiereLecon();
+      if (e) return { fiche: e, label: L(`Ta première leçon : ${nomLecon(e)}`, `Your first lesson: ${nomLecon(e)}`), titre: nomLecon(e), sous: L('Ta première leçon · tu joues tout de suite', 'Your first lesson · you play right away'), run: () => this.openLesson(e.id) };
     }
     // Routine du jour toute faite : plus de « Continuer » qui refait la même chose ; bravo, puis on explore l'appli.
     if (!sansJournee && this.journeeFaite()) {

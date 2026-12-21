@@ -38,7 +38,7 @@ test('paliers : prochain palier, reste et pourcentage', () => {
 
 test('catégories : vides au départ (avec un conseil), remplies avec les vraies données', () => {
   const c0 = categories({ suivi: vide(), problemes: { classement: 1200, histo: [] }, rush: { best: 0, parties: [] }, now: le('2026-12-03') });
-  assert.deepEqual(c0.map((c) => c.id), ['pb', 'ouv', 'part', 'vit', 'reg']);
+  assert.deepEqual(c0.map((c) => c.id), ['pb', 'ouv', 'part', 'don', 'vit', 'reg']);
   assert.ok(c0.find((c) => c.id === 'pb').vide);
   const c = categories({
     suivi: { j: { '2026-12-02': { gag: 2 } }, ouv: [{ d: '2026-12-01', n: 4 }] },
@@ -53,4 +53,11 @@ test('catégories : vides au départ (avec un conseil), remplies avec les vraies
   assert.equal(part.source, 'Lichess Blitz'); assert.equal(part.valeur, 1190);
   assert.equal(c.find((x) => x.id === 'ouv').valeur, 4);
   assert.equal(c.find((x) => x.id === 'vit').record, 12);
+});
+
+test('catégorie Pièces données : dernière partie, record = minimum, badges sans rien donner', () => {
+  const c = categories({ suivi: vide(), problemes: { classement: 1200, histo: [] }, rush: { best: 0, parties: [] },
+    donnees: [{ n: 3 }, { n: 0 }, { n: 0 }, { n: 0 }, { n: 1 }], now: le('2026-12-03') }).find((x) => x.id === 'don');
+  assert.equal(c.valeur, 1); assert.equal(c.record, 0); assert.ok(c.inverse);
+  assert.deepEqual(c.badges.map((b) => b.ok), [true, true, false]);
 });

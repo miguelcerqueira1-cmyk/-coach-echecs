@@ -5,6 +5,7 @@ import { categories, bilanSemaine, lire as lireSuivi } from './progres-core.js';
 import { lire as lireProblemes } from './problemes-core.js';
 import { charger as chargerRush } from './rush-core.js';
 import { charger as chargerRoutine } from './routine-core.js';
+import { lire as lireMiguel } from './miguel-core.js';
 import { langue, pl } from './i18n.js';
 import { PROBLEME } from './maison.js';
 
@@ -30,11 +31,11 @@ function figure(c) {
   const x = (i) => (i * W) / (s.length - 1);
   const y = (v) => 8 + (1 - (v - min) / span) * (H - 16);
   const pts = s.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-  const ib = s.indexOf(max);
+  const ib = s.indexOf(c.inverse ? min : max); // « Pièces données » : le meilleur est le plus bas
   return `<svg class="pg-fig" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
     <polygon class="pg-aire" points="0,${H} ${pts} ${W},${H}"/>
     <polyline class="pg-ligne" points="${pts}" pathLength="1"/>
-    <circle class="pg-record" cx="${x(ib).toFixed(1)}" cy="${y(max).toFixed(1)}" r="4"/></svg>`;
+    <circle class="pg-record" cx="${x(ib).toFixed(1)}" cy="${y(s[ib]).toFixed(1)}" r="4"/></svg>`;
 }
 
 function panneau(c) {
@@ -57,7 +58,7 @@ function panneau(c) {
   const record = c.barres ? (c.recordSerie ? `<p class="pg-recordtxt">★ ${L(`Record : ${c.recordSerie} jours de suite`, `Record: ${c.recordSerie} days in a row`)}</p>` : '')
     : c.record != null ? `<p class="pg-recordtxt">★ ${L('Record', 'Record')} : ${nombre(c.record)}</p>` : '';
   const p = c.palier;
-  const pal = p.haut == null ? `<p class="small">${L('Tous les paliers sont atteints : bravo !', 'Every milestone reached: well done!')}</p>`
+  const pal = !p ? '' : p.haut == null ? `<p class="small">${L('Tous les paliers sont atteints : bravo !', 'Every milestone reached: well done!')}</p>`
     : `<div class="pg-palier"><div class="pg-palier-t"><b>${L('Prochain palier', 'Next milestone')} : ${nombre(p.haut)}</b><span>${L(`encore ${nombre(p.reste)}`, `${nombre(p.reste)} to go`)}</span></div>
       <div class="pg-palier-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}"><i style="--pct:${p.pct}%"></i></div></div>`;
   const src = c.source ? `<p class="muted tiny">${L(`Cote publiée par ${esc(c.source)}.`, `Rating published by ${esc(c.source)}.`)}</p>` : c.id === 'pb' ? `<p class="muted tiny">${L('Calcul Elo dans l’appli, avec la difficulté publiée par Lichess ; tous tes problèmes comptent.', 'Elo calculation in the app, with the difficulty published by Lichess; all your puzzles count.')}</p>` : '';
@@ -95,7 +96,7 @@ function puzzleRushHtml() {
 export function progresHtml({ onglet = 'pb', enLigne = null } = {}) {
   const suivi = lireSuivi();
   const routineJours = chargerRoutine().jours || {};
-  const cats = categories({ suivi, problemes: lireProblemes(), rush: chargerRush(), routineJours, enLigne });
+  const cats = categories({ suivi, problemes: lireProblemes(), rush: chargerRush(), routineJours, enLigne, donnees: lireMiguel().parties });
   const cur = cats.find((c) => c.id === onglet) || cats[0];
   const sem = bilanSemaine(suivi, routineJours);
   const NOMS = { pb: L('problèmes', 'puzzles'), lec: L('leçons', 'lessons'), gag: L('parties gagnées', 'games won'), jours: L('jours actifs', 'active days') };

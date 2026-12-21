@@ -2,7 +2,8 @@
 // en 6 versions de plus en plus coriaces (niveaux 0 à 10 de partie-stockfish-core). Celui qui calcule reste Stockfish :
 // Miguel n'est qu'un visage et des phrases (jamais moqueuses). Une version se débloque quand la précédente est « tenue » :
 // une partie d'au moins 10 coups sans donner de pièce. Logique pure (node:test).
-// Données : coach-echecs:miguel-v1 { tenues: { <version>: date } }.
+// Données : coach-echecs:miguel-v1 { tenues: { <version>: date }, parties: [{ d: date, n: pièces données, c: coups }] }
+// (les 50 dernières parties d'au moins 5 coups : courbe « Pièces données » de Mes progrès).
 import { Chess } from '../vendor/chess.js';
 import { langue } from './i18n.js';
 import { bilanPrises, bilanBrut } from './mondes-core.js';
@@ -22,8 +23,14 @@ export const versionDe = (niveau) => VERSIONS.find((v) => v.niveaux.includes(Num
 export const COUPS_TENUE = 10; // coups à moi, au moins, pour qu'une partie compte
 
 export function lire(store = globalThis.localStorage) {
-  try { const v = JSON.parse(store?.getItem(KEY) || 'null'); if (v && typeof v === 'object') return { tenues: v.tenues && typeof v.tenues === 'object' ? v.tenues : {} }; } catch { /* illisible */ }
-  return { tenues: {} };
+  try { const v = JSON.parse(store?.getItem(KEY) || 'null'); if (v && typeof v === 'object') return { tenues: v.tenues && typeof v.tenues === 'object' ? v.tenues : {}, parties: Array.isArray(v.parties) ? v.parties : [] }; } catch { /* illisible */ }
+  return { tenues: {}, parties: [] };
+}
+export const MAX_PARTIES = 50;
+export const COUPS_COMPTE = 5;
+export function noterPartie(d, { donnees, coups, date }) {
+  if (coups < COUPS_COMPTE) return d;
+  return { ...d, parties: [...(d.parties || []), { d: date, n: donnees, c: coups }].slice(-MAX_PARTIES) };
 }
 export function ecrire(d, store = globalThis.localStorage) { try { store?.setItem(KEY, JSON.stringify(d)); } catch { /* stockage bloqué */ } return d; }
 

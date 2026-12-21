@@ -11,7 +11,7 @@ import { StockfishGameRunner } from './partie-stockfish.js';
 import { lire as lireSF } from './partie-stockfish-core.js';
 import { niveauxOuverts, lire as lireMiguel, versionDe } from './miguel-core.js';
 import { conseiller } from './conseiller-core.js';
-import { enregistrer as enregistrerChoix, choisis, aChoisi, REPERTOIRES } from './mon-repertoire.js';
+import { enregistrer as enregistrerChoix, choisis, aChoisi, choixAuto, REPERTOIRES } from './mon-repertoire.js';
 import { lire as lireParcours, ecrire as ecrireParcours } from './parcours-core.js';
 import { sanFr } from './analysis.js';
 
@@ -149,11 +149,11 @@ export class ParcoursPage {
     this.$('[data-retour]').addEventListener('click', () => this.renderEtape('ouverture'));
     const fini = () => { this.d = D.ecrire(D.ideeVue(D.lire(), 'ouverture')); };
     this.$('[data-pa-accord]').addEventListener('click', () => {
-      enregistrerChoix([...new Set([...(aChoisi() ? choisis() : []), ...props.flatMap((p) => p.reps)])]);
+      enregistrerChoix([...new Set([...(aChoisi() && !choixAuto() ? choisis() : []), ...props.flatMap((p) => p.reps)])]);
       fini();
       this.lancerProblemes('ouverture');
     });
-    this.$('[data-pa-choisir]').addEventListener('click', () => { fini(); location.hash = '#/repertoire'; });
+    this.$('[data-pa-choisir]').addEventListener('click', () => { fini(); location.hash = '#/ouvertures'; });
   }
 
   // ---------- 2. Cinq problèmes ----------

@@ -1,7 +1,7 @@
 // Miguel adversaire (miguel-core.js) : 6 versions, déblocage, pièces données, phrases jamais vides.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { VERSIONS, versionDe, debloquee, niveauxOuverts, noterTenue, perteCoup, estDonnee, phrase } from '../../site/js/miguel-core.js';
+import { VERSIONS, versionDe, debloquee, niveauxOuverts, noterTenue, perteCoup, estDonnee, phrase, noterPartie, MAX_PARTIES } from '../../site/js/miguel-core.js';
 
 test('6 versions couvrent les niveaux 0 à 10 sans trou', () => {
   assert.equal(VERSIONS.length, 6);
@@ -35,4 +35,14 @@ test('phrases : toujours une phrase, pour chaque moment et chaque version', () =
   for (const v of VERSIONS) for (const m of ['debut', 'jePrends', 'tuPrends', 'echec', 'gagne', 'perd', 'nulle']) {
     assert.ok(phrase(m, v.id, () => 0).length > 3, `${m} ${v.id}`);
   }
+});
+
+test('pièces données : une partie notée seulement après quelques coups, liste bornée', () => {
+  let d = { tenues: {} };
+  d = noterPartie(d, { donnees: 2, coups: 3, date: '2026-12-21' });
+  assert.equal(d.parties, undefined);
+  d = noterPartie(d, { donnees: 1, coups: 20, date: '2026-12-21' });
+  assert.deepEqual(d.parties, [{ d: '2026-12-21', n: 1, c: 20 }]);
+  for (let i = 0; i < MAX_PARTIES + 5; i++) d = noterPartie(d, { donnees: 0, coups: 12, date: 'x' });
+  assert.equal(d.parties.length, MAX_PARTIES);
 });

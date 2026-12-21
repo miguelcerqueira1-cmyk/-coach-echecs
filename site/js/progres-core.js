@@ -128,7 +128,7 @@ const PALIERS = {
 };
 
 // Les 5 catégories, prêtes à afficher. `enLigne` : série de cote d'un site ({ nom, points: [{ t, r }] }) ou null.
-export function categories({ suivi, problemes, rush, routineJours = {}, enLigne = null, now = new Date() }) {
+export function categories({ suivi, problemes, rush, routineJours = {}, enLigne = null, donnees = [], now = new Date() }) {
   const c = [];
   // Problèmes : classement de problèmes de l'appli, jour par jour.
   const histo = (problemes?.histo || []).map((h) => h.r);
@@ -171,6 +171,21 @@ export function categories({ suivi, problemes, rush, routineJours = {}, enLigne 
       vide: !v, aide: L('Gagne une partie contre Miguel, ou mets ton pseudo dans Mes parties pour voir ta vraie cote.', 'Win a game against Miguel, or enter your username in My games to see your real rating.'),
     });
   }
+  // Pièces données par partie contre Miguel (miguel-core) : le but est 0 ; la courbe doit descendre.
+  const don = donnees.map((p) => p.n);
+  const zeros = don.filter((n) => !n).length;
+  let suite = 0; let suiteMax = 0;
+  for (const n of don) { suite = n ? 0 : suite + 1; suiteMax = Math.max(suiteMax, suite); }
+  c.push({
+    id: 'don', nom: L('Pièces données', 'Pieces given'), unite: L('pièces', 'pieces'), titre: L('pièces données à la dernière partie', 'pieces given away in the last game'),
+    valeur: don.at(-1) ?? 0, serie: don, debut: don[0] ?? 0, record: don.length ? Math.min(...don) : null, inverse: true, palier: null,
+    badges: [
+      { t: L('1 partie sans rien donner', '1 game giving nothing away'), ok: zeros >= 1 },
+      { t: L('3 de suite sans rien donner', '3 in a row giving nothing'), ok: suiteMax >= 3 },
+      { t: L('10 parties sans rien donner', '10 games giving nothing'), ok: zeros >= 10 },
+    ],
+    vide: !don.length, aide: L('Joue une partie contre Miguel : le nombre de pièces que tu lui donnes s’affiche ici. Le but : 0.', 'Play a game against Miguel: the number of pieces you give him shows up here. The goal: 0.'),
+  });
   // Vitesse : scores du rush de problèmes.
   const scores = (rush?.parties || []).map((p) => p.score);
   const best = rush?.best || 0;

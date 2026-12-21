@@ -582,6 +582,9 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   donnée et sans avantage perdu, calcul Stockfish de fin ; bilan étoiles + meilleur moment + moment à revoir).
   Étape 9 : ouvertures proposées par le conseiller (réglé pour débuter). L'ancien parcours (9 étapes de problèmes,
   « mats de base ») n'est plus affiché : S'entraîner montre une carte qui mène à #/parcours.
-- **À faire ensuite (morceau 3)** : nouveau joueur = mondes → questionnaire → parcours directement (pas de choix
-  d'ouverture avant l'étape 9 ; joueur confirmé : routine, inchangé) ; courbe « pièces données par partie » dans
-  Mes progrès. Plus tard : amis de l'utilisateur en personnages (photos, accord, « niveau inspiré de X »).
+- **Morceau 3 (21 déc.)** : nouveau joueur débutant (`parcoursPour`) = questionnaire en 3 étapes (niveau, objectif,
+  compte), « C'est parti : mon parcours » → #/parcours ; 2 ouvertures simples enregistrées d'office (`auto`, `choixAuto`),
+  remplacées par celles acceptées à l'étape 9 (« Je préfère choisir moi-même » → #/ouvertures). Joueur confirmé : inchangé.
+  « Pièces données » par partie contre Miguel (`miguel-v1.parties`, 50 dernières, ≥ 5 coups) : catégorie `don` de
+  Mes progrès (courbe qui doit descendre, record = minimum, 3 badges « sans rien donner »).
+- **Plus tard** : amis de l'utilisateur en personnages (photos, accord, « niveau inspiré de X »).

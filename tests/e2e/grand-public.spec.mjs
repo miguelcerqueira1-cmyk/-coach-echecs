@@ -264,11 +264,11 @@ test('utilisateur existant : Gambit Dame + Caro-Kann gardés, choix modifié dan
   expect(keys).toContain(KEY);
 });
 
-test('« Choisis pour moi » : le débutant n’a pas à choisir, l’ouverture conseillée de chaque couleur est prise et la leçon s’ouvre', async ({ page }) => {
+test('« Choisis pour moi » : pas besoin de choisir, l’ouverture conseillée de chaque couleur est prise et la leçon s’ouvre', async ({ page }) => {
   await setup(page);
   await page.goto('./#/ouvertures');
   const ch = page.locator('#page-ouvertures');
-  await depart(page, { cote: 'moins1000', objectif: 'amuser' });
+  await depart(page, { objectif: 'amuser' });
   await expect(ch.locator('[data-choix-q]')).toHaveText('Avec les Blancs, je joue…');
   await ch.locator('[data-pour-moi]').click();
   await expect(ch.locator('[data-choix-q]')).toHaveText('Avec les Noirs, je joue…');
@@ -285,11 +285,9 @@ test('« Choisis pour moi » : le débutant n’a pas à choisir, l’ouverture 
 test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation, cochées dans le choix', async ({ page }) => {
   await setup(page);
   await page.goto('./#/ouvertures');
-  await depart(page, { cote: 'moins1000', objectif: 'bases' });
+  await depart(page, { objectif: 'amuser' });
   const ch = page.locator('#page-ouvertures');
   await ch.locator('[data-conseil-ouvrir]').click();
-  // Le niveau donné au 1er écran est déjà coché.
-  await expect(ch.locator('[data-cs="niveau"][data-val="moins1000"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(ch.locator('[data-choix-q]')).toHaveText('Je ne sais pas quoi jouer : 3 questions');
   await expect(ch.locator('[data-conseil-res]')).toHaveCount(0);
   await ch.locator('[data-cs="style"][data-val="solide"]').click();
@@ -309,37 +307,44 @@ test('« Je ne sais pas quoi jouer » : 3 questions, une ouverture par situation
   await ch.locator('[data-choix-next]').click();
   await expect(ch.locator('.choix-recap')).toHaveText(/Système de Londres · Défense scandinave$/);
   await expect(ch.locator('.choix-recap')).not.toContainText('Réti');
-  // Débutant : la 1re leçon tout de suite, puis l'Accueil propose encore cette leçon ; S'entraîner montre le parcours débutant.
   await ch.locator('[data-choix-next]').click();
   await expect(page.locator('#page-entrainement [data-lecon-simple]')).toBeVisible();
-  await page.goto('./#/maison');
-  await page.reload();
-  await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Ta première leçon');
-  await page.click('.tour-bulle [data-bulle-ok]');
-  await page.click('.tabs [data-page="entrainement"]');
-  await expect(page.locator('.train-hub > [data-parcours]')).toContainText('Parcours débutant');
-  await expect(page.locator('.train-hub > [data-parcours]')).toContainText('La check-list avant chaque coup'); // 1re étape
-  await expect(page.locator('.train-hub > [data-parcours] [data-parcours-go]')).toHaveAttribute('href', '#/parcours/check-list');
-  // La routine passe en premier, le parcours juste en dessous.
-  const ordre = await page.locator('.train-hub > :is([data-routine], [data-parcours])').evaluateAll((els) => els.map((e) => (e.matches('[data-parcours]') ? 'parcours' : 'routine')));
-  expect(ordre).toEqual(['routine', 'parcours']);
-  await expect(page.locator('.tour-bulle[data-bulle-page="entrainement"]')).toContainText('Ton parcours débutant');
-  await expect(page.locator('[data-routine]')).not.toHaveAttribute('open', ''); // routine repliée, en complément
-  await expect(page.locator('[data-routine-debutant]')).toContainText('Commence par l’étape en cours');
-  // Pas de « Continuer » en double ; pendant le parcours (ouverture à l'étape 9), le bloc Théorie de la routine
-  // propose « Je découvre » à la place d'une leçon.
-  await expect(page.locator('[data-continuer]')).toHaveCount(0);
-  await expect(page.locator('.train-hub [data-course]:visible')).toHaveCount(0);
-  await expect(page.locator('[data-routine-item="theorie"]')).toContainText('Je découvre');
-  await expect(page.locator('[data-routine-item="theorie"] a[href="#/decouvrir"]')).toHaveCount(1);
-  await expect(page.locator('.hub-head')).toBeHidden(); // rien fait encore : pas de XP, badges ni compteurs à 0
-  expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:reglages:v1'))).level).toBe('debutant');
-  await page.click('.tour-bulle [data-bulle-off]'); // plus aucune bulle
   // « (Noirs) » n'est plus écrit deux fois après « Gambit Dame refusé / Slave (Noirs) » (ajouté plus tard).
   await page.evaluate((k) => { const d = JSON.parse(localStorage.getItem(k)); d.ids.push('gdr-noirs'); localStorage.setItem(k, JSON.stringify(d)); }, KEY);
   await page.goto('./#/repertoire');
   await expect(page.locator('#page-repertoire')).toContainText('Gambit Dame refusé / Slave (Noirs)');
   await expect(page.locator('#page-repertoire')).not.toContainText('(Noirs) (Noirs)');
+});
+
+test('nouveau joueur débutant : questionnaire → parcours débutant tout de suite, sans choix d’ouverture (proposée à l’étape 9)', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/ouvertures');
+  const ch = page.locator('#page-ouvertures');
+  await ch.locator('[data-rt="cote"][data-val="moins1000"]').click();
+  await ch.locator('[data-rt="objectif"][data-val="bases"]').click();
+  await ch.locator('[data-cpt="aucun"]').click();
+  // 3 étapes seulement : niveau, objectif, compte ; pas d'écran « Avec les Blancs, je joue… ».
+  await expect(ch.locator('.choix-steps li')).toHaveCount(3);
+  await expect(ch.locator('[data-choix-next]')).toHaveText('C’est parti : mon parcours');
+  await ch.locator('[data-choix-next]').click();
+  await expect(page).toHaveURL(/#\/parcours$/);
+  await expect(page.locator('#page-parcours [data-pa-etape="check-list"]')).toBeVisible();
+  // Des ouvertures simples sont mises d'office (« auto ») ; Miguel les propose à l'étape 9.
+  const mon = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:mon-repertoire')));
+  expect(mon.auto).toBe(true);
+  expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:parcours-v1'))).propose).toBe(true);
+  expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:reglages:v1'))).level).toBe('debutant');
+  // L'Accueil et S'entraîner mènent à l'étape en cours du parcours, jamais à une leçon d'ouverture.
+  await page.goto('./#/maison');
+  await page.reload();
+  await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Parcours débutant');
+  await page.click('.tour-bulle [data-bulle-ok]');
+  await page.click('.tabs [data-page="entrainement"]');
+  await expect(page.locator('.train-hub > [data-parcours]')).toContainText('La check-list avant chaque coup');
+  await expect(page.locator('.train-hub > [data-parcours] [data-parcours-go]')).toHaveAttribute('href', '#/parcours/check-list');
+  await expect(page.locator('[data-continuer]')).toHaveCount(0);
+  await expect(page.locator('.train-hub [data-course]:visible')).toHaveCount(0);
+  await expect(page.locator('[data-routine-item="theorie"]')).toContainText('Je découvre');
 });
 
 test('nouveau visiteur arrivé sur une adresse de page (« #/moteur ») : accueil d’abord ; onglets sans ouvertures choisies → choix proposé', async ({ page }) => {

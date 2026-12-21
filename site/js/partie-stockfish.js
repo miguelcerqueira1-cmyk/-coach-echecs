@@ -14,7 +14,7 @@ import { coupDeTheorie, theorieVoisine } from './theorie-core.js';
 import { chargerOuvertures, ouverturesPretes } from './ouverture.js';
 import { loadElite } from './elite.js';
 import { profSvg } from './prof.js';
-import { versionDe, VERSIONS, phrase, expressionDe, estDonnee, lire as lireMiguel, ecrire as ecrireMiguel, noterTenue, COUPS_TENUE } from './miguel-core.js';
+import { versionDe, VERSIONS, phrase, expressionDe, estDonnee, lire as lireMiguel, ecrire as ecrireMiguel, noterTenue, noterPartie as noterPartieMiguel, COUPS_TENUE } from './miguel-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -114,6 +114,7 @@ export class StockfishGameRunner {
     this.indice = null; // { fen, uci, etape } : 1 = la pièce entourée, 2 = la flèche du coup
     this.notes = []; // verdict de chacun de mes coups (bilan de fin)
     this.donnees = []; // demi-coups où j'ai donné une pièce (miguel-core : échanges comptés en entier)
+    this.jetonPartie = (this.jetonPartie || 0) + 1;
     this.evalAvant = null;
     this.arreterPendule();
     this.pendule = this.cadence.init ? new Pendule(this.cadence) : null;
@@ -382,6 +383,7 @@ export class StockfishGameRunner {
     }
     if (!this.alive || jeton !== this.jeton) return;
     const dame = this.chess.history({ verbose: true }).slice(this.debut).some((m) => m.color === this.camp && m.promotion);
+    if (!fin) this.noterDonnees(); // fin de partie : déjà noté par terminer()
     this.match.onFin?.({ issue, cp, donnees: this.donnees.length, coups: this.mesCoups(), mat: issue === 'v' && this.chess.isCheckmate(), dame, notes: this.notes.slice(), pgn: this.chess.history() });
   }
 
@@ -455,6 +457,7 @@ export class StockfishGameRunner {
     if (this.chess.history().length - this.debut >= 10) gagner(issue === 'v' ? GAINS.partieGagnee : GAINS.partie);
     data = { ...data, dernier: { niveau: this.niv.n, camp: this.camp } };
     ecrire(data);
+    this.noterDonnees();
     // Miguel tenu : au moins 10 coups à moi, aucune pièce donnée, pas perdu → la version suivante se débloque.
     const mesCoups = Math.ceil((this.chess.history().length - this.debut) / 2);
     let debloque = null;
@@ -485,6 +488,13 @@ export class StockfishGameRunner {
     this.$('[data-rejouer]').addEventListener('click', () => this.demarrer());
     this.$('[data-suite]')?.addEventListener('click', () => { const run = this.suite.run; this.finir(); run(); });
     this.$('[data-analyser]')?.addEventListener('click', () => { const san = this.chess.history(); this.finir(); this.onAnalyse(san, this.camp, L(`ta partie contre ${this.miguel.nom} (niveau ${this.niv.n})`, `your game against ${this.miguel.nom} (level ${this.niv.n})`)); });
+  }
+
+  // Pièces données dans cette partie → courbe « Pièces données » de Mes progrès (une fois par partie).
+  noterDonnees() {
+    if (this.donneesNotees === this.jetonPartie) return;
+    this.donneesNotees = this.jetonPartie;
+    ecrireMiguel(noterPartieMiguel(lireMiguel(), { donnees: this.donnees.length, coups: this.mesCoups(), date: new Date().toISOString().slice(0, 10) }));
   }
 
   // Miguel parle (bulle au-dessus de l'échiquier) et change d'expression selon le moment.

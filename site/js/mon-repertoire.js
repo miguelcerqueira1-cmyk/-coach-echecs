@@ -44,6 +44,8 @@ export function initChoix(storage = localStorage) {
 }
 
 export function aChoisi(storage = localStorage) { return !!lire(storage); }
+// Ouvertures mises d'office (débutant du parcours, ou ancien utilisateur) : pas encore choisies par le joueur.
+export function choixAuto(storage = localStorage) { return !!lire(storage)?.auto; }
 
 // Répertoires choisis, dans l'ordre de REPERTOIRES (défaut : Gambit Dame + Caro-Kann).
 export function choisis(storage = localStorage) {

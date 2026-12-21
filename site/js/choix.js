@@ -273,7 +273,17 @@ export class ChoixPage {
     });
   }
 
+  // Nouveau joueur débutant (morceau 3, 21 déc.) : pas de choix d'ouverture au départ ; il part tout de suite dans le
+  // parcours débutant, et Miguel lui propose une ouverture à l'étape 9. Recalculé à chaque écran (niveau et objectif).
+  majEtapes() {
+    if (!this.avecRoutine) return;
+    this.sansOuverture = parcoursPour(this.profil);
+    this.etapes = this.sansOuverture ? ['niveau', 'objectif', 'compte'] : ['niveau', 'objectif', 'compte', ...ETAPES];
+    this.step = Math.min(this.step, this.etapes.length - 1);
+  }
+
   render() {
+    this.majEtapes();
     if (this.avecRoutine && !this.conseil) ecrireBrouillon({ step: this.step, sel: [...this.sel], profil: this.profil });
     if (this.conseil) { this.renderConseil(); return; }
     const etape = this.etapes[this.step];
@@ -324,7 +334,7 @@ export class ChoixPage {
       <p class="error-text small" data-choix-err role="alert">${esc(this.error)}</p>
       <div class="actions choix-nav">
         ${this.step ? `<button type="button" data-choix-prev>${L('← Retour', '← Back')}</button>` : ''}
-        ${etape === 'niveau' || etape === 'objectif' ? '' : `<button type="button" class="primary" data-choix-next>${last ? (this.avecRoutine ? (lireMondes().fini ? L('C’est parti', 'Let’s go') : L('C’est parti : ma 1re leçon', 'Let’s go: my first lesson')) : L('Valider mes ouvertures', 'Confirm my openings')) : L('Suivant →', 'Next →')}</button>`}
+        ${etape === 'niveau' || etape === 'objectif' ? '' : `<button type="button" class="primary" data-choix-next>${last ? (this.avecRoutine ? (this.sansOuverture ? L('C’est parti : mon parcours', 'Let’s go: my path') : lireMondes().fini ? L('C’est parti', 'Let’s go') : L('C’est parti : ma 1re leçon', 'Let’s go: my first lesson')) : L('Valider mes ouvertures', 'Confirm my openings')) : L('Suivant →', 'Next →')}</button>`}
       </div>
     </div>`;
     // « Choisis pour moi » (15 déc.) : pour qui débute et ne sait pas quoi prendre, l'ouverture « Conseillé pour
@@ -434,7 +444,12 @@ export class ChoixPage {
       if (!last) { this.step++; this.error = ''; this.render(); window.scrollTo(0, 0); return; }
       try {
         const premierChoix = !aChoisi();
-        enregistrer([...this.sel]);
+        // Débutant : des ouvertures simples enregistrées d'office (« auto ») pour que l'appli fonctionne ; il les
+        // confirme ou les change à l'étape 9 du parcours.
+        if (this.sansOuverture) {
+          const p = conseiller({ style: 'inconnu', theorie: 'peu', niveau: 'moins1000' }, ['blancs', 'contre-e4']);
+          enregistrer([p.blancs?.reps?.[0], p['contre-e4']?.reps?.[0]].filter(Boolean), localStorage, { auto: true });
+        } else enregistrer([...this.sel]);
         if (this.avecRoutine) {
           const d = chargerRoutine();
           // Temps et lieu de jeu provisoires : demandés plus tard, une question à la fois (questions-core.js).
@@ -471,7 +486,7 @@ export class ChoixPage {
           // Chargement tout de suite, en arrière-plan : Mes parties est déjà rempli quand on l'ouvre.
           window.dispatchEvent(new CustomEvent('charger-parties', { detail: { lichess: cpt.lichess || '', chesscom: cpt.chesscom || '' } }));
         }
-        if (premierChoix) { activerBulles(); commencerPremiersPas(); } // nouvel utilisateur : une bulle à la 1re visite de chaque page, puis « Tes premiers pas »
+        if (premierChoix) { activerBulles(); if (!this.sansOuverture) commencerPremiersPas(); } // nouvel utilisateur : une bulle à la 1re visite de chaque page, puis « Tes premiers pas »
       } catch (e) {
         this.error = e.message;
         this.render();
@@ -480,7 +495,7 @@ export class ChoixPage {
       effacerBrouillon();
       // Retour du testeur (21 déc.) : qui vient de finir les 5 mondes n'est pas jeté tout de suite dans une ouverture :
       // il arrive sur l'Accueil (routine du jour, « Monde N sans faute », parcours débutant).
-      this.onSaved?.({ debutant: !!this.debutant, premiereLecon: this.avecRoutine && !lireMondes().fini });
+      this.onSaved?.({ debutant: !!this.debutant, parcours: !!this.sansOuverture, premiereLecon: this.avecRoutine && !this.sansOuverture && !lireMondes().fini });
     });
   }
 }
