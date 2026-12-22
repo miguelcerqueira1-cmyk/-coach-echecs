@@ -1,0 +1,34 @@
+name: Parties d'un ami (Chess.com)
+
+# Récupère les parties publiques Chess.com d'un ami (avec son accord) pour ses coups d'ouverture (amis-core.js).
+# Lancé à la main, ou par un push qui modifie le script ; le résultat est un artefact (rien n'est publié).
+on:
+  workflow_dispatch:
+    inputs:
+      pseudo:
+        description: 'Pseudo Chess.com'
+        required: true
+  push:
+    branches: ['claude/**']
+    paths: ['scripts/amis-chesscom.mjs', '.github/workflows/amis.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  recuperer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: node scripts/amis-chesscom.mjs "${PSEUDO:-StrypV}" amis.json
+        env:
+          PSEUDO: ${{ inputs.pseudo }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amis
+          path: amis.json
+          retention-days: 3
