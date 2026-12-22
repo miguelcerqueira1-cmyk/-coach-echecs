@@ -32,6 +32,24 @@ export const AMIS = [
       nulle: [['Match nul ! Belle bagarre.', 'A draw! Good fight.']],
     },
   },
+  {
+    id: 'vincent', prenom: 'Vincent', perso: 'vincent', expr: 'content', niveau: 1, // ≈ 870 Chess.com (rapide, avril 2026) : Skill 0, sans coups au hasard
+    nom: 'Vincent',
+    sous: '',
+    ouvertures: { w: L('1.d4 ou 1.e4', '1.d4 or 1.e4'), b: L('1…e5 ou 1…d5', '1…e5 or 1…d5') },
+    // Livre : ses vrais coups (parties publiques Chess.com, avec son accord ; amis-livres.js GÉNÉRÉ), rien d'imposé.
+    livre: LIVRES.vincent,
+    annonces: {},
+    phrases: {
+      debut: [['Salut ! Prêt à perdre ?', 'Hi! Ready to lose?'], ['Allez, on se fait une partie.', 'Come on, let’s play a game.']],
+      jePrends: [['Merci pour la pièce !', 'Thanks for the piece!']],
+      tuPrends: [['Ah, bien joué…', 'Ah, well played…']],
+      echec: [['Échec ? Pas de panique.', 'Check? No panic.']],
+      gagne: [['Bravo, tu m’as eu ! Revanche ?', 'Well done, you got me! Rematch?']],
+      perd: [['Gagné ! Regarde le bilan, tu feras mieux la prochaine fois.', 'I won! Look at the summary, you’ll do better next time.']],
+      nulle: [['Match nul. On remet ça ?', 'A draw. Go again?']],
+    },
+  },
 ];
 export const amiDe = (id) => AMIS.find((a) => a.id === id) || null;
 

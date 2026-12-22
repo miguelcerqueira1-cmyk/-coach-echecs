@@ -43,3 +43,12 @@ test('Dimitry annonce son ouverture en la jouant, pas avant', () => {
   for (let i = 0; i < 20; i++) assert.doesNotMatch(phraseAmi(d, 'debut', () => i / 20), /Gambit|Sicilienne/);
   assert.ok(d.hasard > 0.5);
 });
+
+test('Vincent : ses vrais premiers coups (1.d4 / 1.e4 ; 1…e5 contre 1.e4), rien d’imposé', () => {
+  const v = amiDe('vincent');
+  assert.equal(coupLivre(v, [], () => 0), 'd4');
+  assert.equal(coupLivre(v, [], () => 0.99), 'e4');
+  assert.equal(coupLivre(v, ['e4']), 'e5');
+  assert.ok(['Nc6', 'Nf6'].includes(coupLivre(v, ['e4', 'e5', 'Nf3'])));
+  assert.match(profSvg('content', { perso: 'vincent' }), /data-perso="vincent"/);
+});
