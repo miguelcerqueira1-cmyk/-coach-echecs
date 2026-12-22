@@ -592,6 +592,6 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   « Monde sans faute », étape du parcours (idée / problèmes / match, parcours fini), joueur confirmé, Miguel débloqué.
 - **Amis en personnages (22 déc.)** : `js/amis-core.js` + `prof.js` (option `perso`). 1er ami : **Dimitry** (maquette validée
   https://claude.ai/artifact/MJExFQf3dE8VdiRuMnZApy : chignon, lunettes fines, petite barbe, écarteurs carrés dorés, pull taupe).
-  Rangée « Tes amis » sous les 6 Miguel (« Contre Miguel ») ; niveau 0 (≈ 400 Elo d'après l'utilisateur), « niveau inspiré de
-  Dimitry » ; joue d'office Gambit dame (Blancs) / Sicilienne (Noirs) puis Stockfish ; pas de « tenue ». Accord de l'ami : à la
+  Rangée « Tes amis » sous les 6 Miguel (« Contre Miguel ») ; niveau 0 + 3 coups sur 4 au hasard (≈ 400 Elo voulu), « niveau inspiré de
+  Dimitry » ; joue d'office Gambit dame (Blancs) / Sicilienne (Noirs) puis Stockfish ; annonce « Ok, moi je joue le Gambit dame / la Sicilienne ! » en jouant le coup (jamais au début) ; pas de « tenue ». Accord de l'ami : à la
   charge de l'utilisateur. Ajouter un ami = un dessin dans PERSOS (prof.js) + une entrée AMIS.

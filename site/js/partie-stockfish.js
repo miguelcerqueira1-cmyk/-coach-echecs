@@ -14,7 +14,7 @@ import { coupDeTheorie, theorieVoisine } from './theorie-core.js';
 import { chargerOuvertures, ouverturesPretes } from './ouverture.js';
 import { loadElite } from './elite.js';
 import { profSvg } from './prof.js';
-import { amiDe, coupLivre, phraseAmi } from './amis-core.js';
+import { amiDe, coupLivre, phraseAmi, annonceAmi } from './amis-core.js';
 import { versionDe, VERSIONS, phrase, expressionDe, estDonnee, lire as lireMiguel, ecrire as ecrireMiguel, noterTenue, noterPartie as noterPartieMiguel, COUPS_TENUE } from './miguel-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
@@ -40,6 +40,7 @@ export class StockfishGameRunner {
     this.ami = typeof ami === 'string' ? amiDe(ami) : ami;
     this.miguel = this.ami ? { id: this.ami.id, nom: this.ami.nom, expr: this.ami.expr, perso: this.ami.perso } : versionDe(this.niv.n);
     this.prenom = this.ami ? this.ami.prenom : 'Miguel';
+    if (this.ami?.hasard != null) this.niv = { ...this.niv, hasard: this.ami.hasard }; // plus faible que son niveau de base
     this.cadence = cadenceDe(lire().cadence);
     this.camp = camp;
     this.depart = depart;
@@ -409,7 +410,7 @@ export class StockfishGameRunner {
       if (!this.alive || jeton !== this.jeton) return;
       const c = new Chess(this.chess.fen());
       const mv = c.move(livre);
-      r = { bestmove: mv.from + mv.to + (mv.promotion || ''), livre: true };
+      r = { bestmove: mv.from + mv.to + (mv.promotion || ''), livre: true, annonce: annonceAmi(this.ami, this.chess.history()) };
     } else if (this.engine?.state === 'ready') {
       this.pendule?.demarrer(this.camp === 'w' ? 'b' : 'w');
       try {
@@ -428,6 +429,7 @@ export class StockfishGameRunner {
     const b = r.livre ? r.bestmove : coupOrdi(this.chess, r.bestmove, this.niv);
     const m = this.chess.move({ from: b.slice(0, 2), to: b.slice(2, 4), promotion: b[4] });
     if (m.captured) this.dire('jePrends');
+    else if (r.annonce) { const bu = this.$('[data-mg-bulle]'); if (bu) bu.textContent = r.annonce; }
     this.dessiner();
     const fin = finDePartie(this.chess);
     if (fin) { this.terminer(fin); return; }

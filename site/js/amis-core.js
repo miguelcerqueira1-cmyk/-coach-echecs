@@ -9,7 +9,7 @@ const L = (fr, en) => (langue() === 'en' ? en : fr);
 // livre : coups joués d'office, par suite de coups depuis la position de départ (SAN anglais, séparés par des espaces).
 export const AMIS = [
   {
-    id: 'dimitry', prenom: 'Dimitry', perso: 'dimitry', expr: 'content', niveau: 0, // ≈ 400 Elo d'après l'utilisateur : niveau Découverte (Skill 0, un coup sur deux au hasard)
+    id: 'dimitry', prenom: 'Dimitry', perso: 'dimitry', expr: 'content', niveau: 0, hasard: 0.75, // ≈ 400 Elo voulu par l'utilisateur : Skill 0 et 3 coups sur 4 au hasard (plus faible que le niveau 0)
     nom: 'Dimitry',
     sous: L('Gambit dame avec les Blancs, Sicilienne avec les Noirs.', 'Queen’s Gambit with White, Sicilian with Black.'),
     ouvertures: { w: L('Gambit dame', 'Queen’s Gambit'), b: L('Sicilienne', 'Sicilian') },
@@ -27,8 +27,13 @@ export const AMIS = [
       'e4 c5 Nc3': 'Nc6',
       'e4 c5 c3': 'Nf6',
     },
+    // annonces : ce qu'il dit en jouant le coup qui fait son ouverture (clé = coups joués avant).
+    annonces: {
+      'd4 d5': ['Ok, moi je joue le Gambit dame !', 'OK, I’m playing the Queen’s Gambit!'],
+      'e4': ['Ok, moi je joue la Sicilienne !', 'OK, I’m playing the Sicilian!'],
+    },
     phrases: {
-      debut: [['Salut ! On joue ? Moi, c’est Gambit dame ou Sicilienne.', 'Hi! Shall we play? For me it’s the Queen’s Gambit or the Sicilian.'], ['Allez, une petite partie !', 'Come on, a quick game!']],
+      debut: [['Salut ! On joue ?', 'Hi! Shall we play?'], ['Allez, une petite partie !', 'Come on, a quick game!']],
       jePrends: [['Hop, je prends ! Regarde qui la protégeait.', 'Hop, I’ll take it! Check what was protecting it.']],
       tuPrends: [['Aïe, bien vu !', 'Ouch, well spotted!']],
       echec: [['Échec ? J’arrive à m’en sortir.', 'Check? I’ll get out of it.']],
@@ -47,6 +52,12 @@ export function coupLivre(ami, historique) {
   if (!coup) return null;
   const c = new Chess();
   try { for (const m of historique) c.move(m); return c.move(coup) ? coup : null; } catch { return null; }
+}
+
+// Phrase dite en jouant le coup d'ouverture (« Ok, moi je joue le Gambit dame ! »), ou '' sinon.
+export function annonceAmi(ami, historique) {
+  const a = ami?.annonces?.[historique.join(' ')];
+  return a ? L(a[0], a[1]) : '';
 }
 
 export function phraseAmi(ami, moment, rng = Math.random) {

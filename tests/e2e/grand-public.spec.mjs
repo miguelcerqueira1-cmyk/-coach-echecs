@@ -1362,6 +1362,7 @@ test('ami Dimitry : carte dans « Contre Miguel », il ouvre au Gambit dame (Bla
   await partie.locator('[data-sq="d7"]').click();
   await partie.locator('[data-sq="d5"]').click();
   await expect(page.locator('[data-status]')).toContainText('c4', { timeout: 30000 });
+  await expect(partie.locator('[data-mg-bulle]')).toHaveText('Ok, moi je joue le Gambit dame !');
   // Avec les Blancs : 1.e4, Dimitry répond c5.
   page.once('dialog', (d) => d.accept());
   await partie.locator('[data-sf-reglages]').click();
