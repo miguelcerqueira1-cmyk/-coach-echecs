@@ -779,7 +779,9 @@ test('Partie contre l’ordinateur avec pendule 3+2 : temps qui tourne, incréme
   const card = page.locator('[data-stockfish]');
   await card.locator('[data-sf-niveau]').selectOption('1');
   await card.locator('[data-sf-camp="w"]').click();
-  // La pendule se choisit dans les réglages, sans que l'écran ne bouge.
+  // La pendule se choisit dans les réglages, sans que l'écran ne bouge (bouton d'abord amené à l'écran : la rangée
+  // « Tes amis » allonge la page).
+  await card.locator('[data-sf-cadence="3+2"]').scrollIntoViewIfNeeded();
   const y = await page.evaluate(() => window.scrollY);
   await card.locator('[data-sf-cadence="3+2"]').click();
   await expect(card.locator('[data-sf-cadence="3+2"]')).toHaveAttribute('aria-pressed', 'true');
