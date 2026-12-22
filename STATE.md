@@ -594,6 +594,8 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   parcours 9 étapes, Contre Miguel, pages principales. Corrigés : carte du monde en cours écrasée (titre/texte qui débordaient, bouton
   « Commencer » passe sous le texte), page des mondes finis 8 px trop large (animation d'arrivée en translateX → translateY,
   `#page-regles` overflow-x clip), nom de la marque sous « EN » et onglets du bas sur petits téléphones (≤ 360 px).
+  Tablette / ordinateur (768, 1024, 1366, 1920 px) : en-tête qui débordait sur tablette (721–1100 px : logo seul ; ≤ 880 px :
+  onglets sans icônes) ; échiquier des mondes limité à la hauteur de l'écran sur portable (bouton « Suivant » visible).
 - **Amis en personnages (22 déc.)** : `js/amis-core.js` + `prof.js` (option `perso`). 1er ami : **Dimitry** (maquette validée
   https://claude.ai/artifact/MJExFQf3dE8VdiRuMnZApy : chignon, lunettes fines, petite barbe, écarteurs carrés dorés, pull taupe).
   Rangée « Tes amis » sous les 6 Miguel (« Contre Miguel ») ; niveau 0 + 3 coups sur 4 au hasard (≈ 400 Elo voulu), « niveau inspiré de

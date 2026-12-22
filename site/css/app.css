@@ -3117,3 +3117,15 @@ button.mo-revision { width: 100%; text-align: left; border: 0; border-left: 4px 
 }
 /* Glissements d'écran des mondes (translateX) : jamais de défilement de côté pendant l'animation (iPhone élargit sinon la page). */
 #page-regles { overflow-x: clip; }
+/* Tablette (721–1100 px, check-up du 22 déc.) : l'en-tête débordait (onglets sur le logo, ⚙ hors écran) → logo seul, onglets plus serrés. */
+@media (min-width: 721px) and (max-width: 1100px) {
+  .top .brand-text { display: none; }
+  .top .tabs { min-width: 0; margin-left: .25rem; }
+  .top .tabs a { padding: .35rem .5rem; gap: .3rem; }
+}
+@media (min-width: 721px) and (max-width: 880px) {
+  .top .tabs a .ico-svg { display: none; }
+  .top .tabs a { padding: .35rem .45rem; font-size: .88rem; }
+}
+/* Ordinateur portable (écran peu haut) : l'échiquier des mondes tient dans l'écran avec le bouton « Suivant » en dessous. */
+@media (min-width: 721px) { .mo-board { max-width: min(420px, calc(100vh - 470px)); min-width: 280px; } }
