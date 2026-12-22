@@ -4,29 +4,19 @@
 // ouvertures annoncées (ses ouvertures habituelles) sont jouées d'office, tant que la partie les suit. Logique pure.
 import { Chess } from '../vendor/chess.js';
 import { langue } from './i18n.js';
+import { LIVRES } from './amis-livres.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
-// livre : coups joués d'office, par suite de coups depuis la position de départ (SAN anglais, séparés par des espaces).
+// livre : { w|b : { suite de coups depuis le départ (SAN, espaces) : [[coup, fois joué], …] } } ; tiré au sort selon les fois.
 export const AMIS = [
   {
     id: 'dimitry', prenom: 'Dimitry', perso: 'dimitry', expr: 'content', niveau: 0, hasard: 0.75, // ≈ 400 Elo voulu par l'utilisateur : Skill 0 et 3 coups sur 4 au hasard (plus faible que le niveau 0)
     nom: 'Dimitry',
     sous: L('Gambit dame avec les Blancs, Sicilienne avec les Noirs.', 'Queen’s Gambit with White, Sicilian with Black.'),
     ouvertures: { w: L('Gambit dame', 'Queen’s Gambit'), b: L('Sicilienne', 'Sicilian') },
-    livre: {
-      // Blancs : Gambit dame (1.d4 d5 2.c4), puis le développement habituel selon la réponse.
-      '': 'd4',
-      'd4 d5': 'c4',
-      'd4 d5 c4 e6': 'Nc3',
-      'd4 d5 c4 c6': 'Nf3',
-      'd4 d5 c4 dxc4': 'Nf3',
-      'd4 d5 c4 Nf6': 'Nc3',
-      // Noirs : Sicilienne (1.e4 c5), puis le coup habituel selon la suite.
-      'e4': 'c5',
-      'e4 c5 Nf3': 'd6',
-      'e4 c5 Nc3': 'Nc6',
-      'e4 c5 c3': 'Nf6',
-    },
+    // Livre : ses vrais coups (parties publiques Chess.com, avec son accord ; amis-livres.js GÉNÉRÉ), avec deux règles
+    // voulues par l'utilisateur : toujours 1.d4 puis 2.c4 (Gambit dame) avec les Blancs, toujours 1…c5 contre 1.e4.
+    livre: LIVRES.dimitry,
     // annonces : ce qu'il dit en jouant le coup qui fait son ouverture (clé = coups joués avant).
     annonces: {
       'd4 d5': ['Ok, moi je joue le Gambit dame !', 'OK, I’m playing the Queen’s Gambit!'],
@@ -47,9 +37,12 @@ export const amiDe = (id) => AMIS.find((a) => a.id === id) || null;
 
 // Coup d'ouverture de l'ami pour la partie « historique » (SAN depuis la position de départ), ou null s'il faut
 // laisser Stockfish jouer (partie sortie du livre, ou partie commencée ailleurs qu'à la position de départ).
-export function coupLivre(ami, historique) {
-  const coup = ami?.livre?.[historique.join(' ')];
-  if (!coup) return null;
+export function coupLivre(ami, historique, rng = Math.random) {
+  const lot = ami?.livre?.[historique.length % 2 ? 'b' : 'w']?.[historique.join(' ')];
+  if (!lot?.length) return null;
+  const total = lot.reduce((t, [, n]) => t + n, 0);
+  let x = rng() * total;
+  const coup = (lot.find(([, n]) => (x -= n) < 0) || lot[0])[0];
   const c = new Chess();
   try { for (const m of historique) c.move(m); return c.move(coup) ? coup : null; } catch { return null; }
 }

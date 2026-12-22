@@ -594,4 +594,6 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   https://claude.ai/artifact/MJExFQf3dE8VdiRuMnZApy : chignon, lunettes fines, petite barbe, écarteurs carrés dorés, pull taupe).
   Rangée « Tes amis » sous les 6 Miguel (« Contre Miguel ») ; niveau 0 + 3 coups sur 4 au hasard (≈ 400 Elo voulu), « niveau inspiré de
   Dimitry » ; joue d'office Gambit dame (Blancs) / Sicilienne (Noirs) puis Stockfish ; annonce « Ok, moi je joue le Gambit dame / la Sicilienne ! » en jouant le coup (jamais au début) ; pas de « tenue ». Accord de l'ami : à la
-  charge de l'utilisateur. Ajouter un ami = un dessin dans PERSOS (prof.js) + une entrée AMIS.
+  charge de l'utilisateur. Livre = ses vrais coups (935 parties publiques Chess.com, accord donné ; workflow amis.yml imprime le JSON dans le journal,
+  puis `node scripts/amis-livre.mjs dimitry <json>`), tiré au sort selon les fois, 1.d4 2.c4 / 1.e4 c5 imposés.
+  Ajouter un ami = un dessin dans PERSOS (prof.js) + une entrée AMIS (+ IMPOSES et livre si ses parties sont fournies).

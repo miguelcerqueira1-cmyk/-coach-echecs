@@ -8,22 +8,29 @@ test('Dimitry : Gambit dame avec les Blancs', () => {
   const d = amiDe('dimitry');
   assert.equal(coupLivre(d, []), 'd4');
   assert.equal(coupLivre(d, ['d4', 'd5']), 'c4');
-  assert.equal(coupLivre(d, ['d4', 'd5', 'c4', 'e6']), 'Nc3');
-  assert.equal(coupLivre(d, ['d4', 'Nf6']), null); // sorti du livre : Stockfish joue
+  assert.equal(coupLivre(d, ['d4', 'd5', 'c4', 'dxc4'], () => 0), 'e3'); // son coup le plus joué
+  assert.ok(['e3', 'e4'].includes(coupLivre(d, ['d4', 'd5', 'c4', 'dxc4'], () => 0.99)));
+  assert.equal(coupLivre(d, ['d4', 'h5', 'Nf3', 'h4']), null); // sorti du livre : Stockfish joue
+  for (let i = 0; i < 20; i++) assert.equal(coupLivre(d, [], () => i / 20), 'd4'); // toujours 1.d4
 });
 
 test('Dimitry : Sicilienne avec les Noirs', () => {
   const d = amiDe('dimitry');
   assert.equal(coupLivre(d, ['e4']), 'c5');
-  assert.equal(coupLivre(d, ['e4', 'c5', 'Nf3']), 'd6');
-  assert.equal(coupLivre(d, ['d4']), null);
+  for (let i = 0; i < 20; i++) assert.equal(coupLivre(d, ['e4'], () => i / 20), 'c5'); // toujours 1…c5
+  assert.equal(coupLivre(d, ['e4', 'c5', 'Nf3'], () => 0), 'Nc6');
+  assert.ok(coupLivre(d, ['d4'])); // contre 1.d4 : ses vraies réponses
 });
 
 test('chaque coup du livre est légal, chaque ami a son dessin et ses phrases', () => {
   for (const a of AMIS) {
     assert.ok(persoExiste(a.perso));
     assert.match(profSvg('clin', { perso: a.perso }), new RegExp(`data-perso="${a.perso}"`));
-    for (const k of Object.keys(a.livre)) assert.ok(coupLivre(a, k ? k.split(' ') : []), k);
+    for (const camp of ['w', 'b']) for (const [k, lot] of Object.entries(a.livre[camp])) for (let j = 0; j < lot.length; j++) {
+      const h = k ? k.split(' ') : [];
+      assert.equal(h.length % 2 ? 'b' : 'w', camp, k);
+      assert.ok(coupLivre(a, h, () => (j + 0.5) / lot.length * 0.999), k);
+    }
     for (const m of ['debut', 'jePrends', 'tuPrends', 'echec', 'gagne', 'perd', 'nulle']) assert.ok(phraseAmi(a, m).length > 0, m);
   }
 });

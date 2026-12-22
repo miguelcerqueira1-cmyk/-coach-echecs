@@ -88,6 +88,8 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/miguel-core.js           Miguel adversaire : 6 versions (niveaux Stockfish 0 à 10), déblocage quand la précédente est « tenue », pièces données, phrases
   js/amis-core.js             Amis en personnages (adversaires au visage d'amis, avec leur accord) : Dimitry (Gambit dame / Sicilienne,
                               niveau 0) ; dessin = prof.js option `perso` ; rangée « Tes amis » de « Contre Miguel » (prefs sfAmi)
+                              js/amis-livres.js GÉNÉRÉ (scripts/amis-livre.mjs : ses vrais coups d'ouverture, comptes seulement,
+                              depuis ses parties publiques Chess.com récupérées par .github/workflows/amis.yml + scripts/amis-chesscom.mjs)
   js/ton-core.js              Ton positif : phrases encourageantes variées, indice vrai (chess.js), séries de bons coups
   js/lecon-simple.js          Leçon simple (par défaut) : 1re fois « Regarde » (démonstration, lecture auto), puis 3 choix par coup, 1 phrase par coup
   js/cours.js / lesson-core.js   Leçon détaillée (« En savoir plus ») : étapes, nomFr (noms ECO), commentaires factuels, ordre du cours
