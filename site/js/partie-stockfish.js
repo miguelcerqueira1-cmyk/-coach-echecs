@@ -223,7 +223,7 @@ export class StockfishGameRunner {
     } catch { r = null; }
     if (!this.alive || jeton !== this.jeton || this.chess.fen() !== fen || !r || r.cancelled) return;
     const apres = whitePovScore(r.info?.score, fen.split(' ')[1]);
-    let args = { fenAvant: ev.fen, uci, avant: ev.score, apres, meilleur: ev.best, reponse: r.bestmove };
+    let args = { fenAvant: ev.fen, uci, avant: ev.score, apres, meilleur: ev.best, reponse: r.bestmove, qui: this.prenom || 'ordi' };
     let v = apres ? expliquerCoup(args) : null;
     // Coup jugé faible par les calculs courts : on vérifie avant de le dire. Deux calculs plus longs depuis la
     // position d'avant, l'un libre (meilleur coup), l'autre limité à mon coup (searchmoves) : mêmes conditions,
@@ -241,7 +241,7 @@ export class StockfishGameRunner {
       const sj = rj && !rj.cancelled ? whitePovScore(rj.info?.score, tour) : null;
       if (sb && sj) {
         const rep = rj.info?.pv?.[0] === uci && rj.info.pv[1] ? rj.info.pv[1] : r.bestmove;
-        args = { fenAvant: ev.fen, uci, avant: sb, apres: sj, meilleur: rb.bestmove || ev.best, reponse: rep };
+        args = { fenAvant: ev.fen, uci, avant: sb, apres: sj, meilleur: rb.bestmove || ev.best, reponse: rep, qui: this.prenom || 'ordi' };
         v = expliquerCoup(args) || v;
       }
     }

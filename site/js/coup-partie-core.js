@@ -38,10 +38,12 @@ export function phraseVoisine(voisine, san) {
     `With ${c(voisine.alt)} instead of ${c(voisine.orig)} (${voisine.nom}), ${san} would be a book move; here it is weaker.`);
 }
 
-// qui : 'ordi' (partie contre l'ordinateur) ou 'adversaire' (revue d'une vraie partie, « Ton adversaire peut… »).
+// qui : 'ordi' (partie contre l'ordinateur), 'adversaire' (revue d'une vraie partie, « Ton adversaire peut… ») ou un prénom
+// (adversaire nommé : Miguel, un ami → « Miguel peut répondre… »).
 export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, reponse = null, etat = null, theorie = null, voisine = null, qui = 'ordi' }) {
-  const ADV = qui === 'adversaire' ? L('Ton adversaire', 'Your opponent') : L('L’ordinateur', 'The computer');
-  const DE_ADV = qui === 'adversaire' ? L('de ton adversaire', 'from your opponent') : L('de l’ordinateur', 'from the computer');
+  const nomme = qui !== 'adversaire' && qui !== 'ordi' && typeof qui === 'string' && qui ? qui : null;
+  const ADV = nomme || (qui === 'adversaire' ? L('Ton adversaire', 'Your opponent') : L('L’ordinateur', 'The computer'));
+  const DE_ADV = nomme ? L(`de ${nomme}`, `from ${nomme}`) : qui === 'adversaire' ? L('de ton adversaire', 'from your opponent') : L('de l’ordinateur', 'from the computer');
   const m = jouerUci(fenAvant, uci);
   if (!m) return null;
   const best = jouerUci(fenAvant, meilleur);
