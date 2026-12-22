@@ -87,7 +87,7 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/prof.js                  « Miguel », le petit prof (dessin SVG, 10 expressions, petits mouvements) : bulle au-dessus de l'échiquier
   js/miguel-core.js           Miguel adversaire : 6 versions (niveaux Stockfish 0 à 10), déblocage quand la précédente est « tenue », pièces données, phrases
   js/amis-core.js             Amis en personnages (adversaires au visage d'amis, avec leur accord) : Dimitry (Gambit dame / Sicilienne,
-                              niveau 0) ; dessin = prof.js option `perso` ; rangée « Tes amis » de « Contre Miguel » (prefs sfAmi)
+                              niveau 0), Vincent (ses vrais coups, niveau 3) ; dessin = prof.js option `perso` ; rangée « Tes amis » de « Contre Miguel » (prefs sfAmi)
                               js/amis-livres.js GÉNÉRÉ (scripts/amis-livre.mjs : ses vrais coups d'ouverture, comptes seulement,
                               depuis ses parties publiques Chess.com récupérées par .github/workflows/amis.yml + scripts/amis-chesscom.mjs)
   js/ton-core.js              Ton positif : phrases encourageantes variées, indice vrai (chess.js), séries de bons coups

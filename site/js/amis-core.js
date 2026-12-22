@@ -33,7 +33,7 @@ export const AMIS = [
     },
   },
   {
-    id: 'vincent', prenom: 'Vincent', perso: 'vincent', expr: 'content', niveau: 1, // ≈ 870 Chess.com (rapide, avril 2026) : Skill 0, sans coups au hasard
+    id: 'vincent', prenom: 'Vincent', perso: 'vincent', expr: 'content', niveau: 3, // un peu au-dessus de l'utilisateur (≈ 1000 Elo) : Skill 4
     nom: 'Vincent',
     sous: '',
     ouvertures: { w: L('1.d4 ou 1.e4', '1.d4 or 1.e4'), b: L('1…e5 ou 1…d5', '1…e5 or 1…d5') },

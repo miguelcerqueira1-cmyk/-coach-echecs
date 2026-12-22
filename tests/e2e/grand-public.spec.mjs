@@ -1348,6 +1348,7 @@ test('page cachée Testeur : aller directement au monde 3, à l’étape « Tour
 test('ami Dimitry : carte dans « Contre Miguel », il ouvre au Gambit dame (Blancs) et répond en Sicilienne (Noirs)', async ({ page }) => {
   await setup(page, { existant: true });
   await page.goto('./#/entrainement/jouer');
+  await expect(page.locator('[data-mg-ami="vincent"] svg[data-perso="vincent"]')).toBeVisible(); // Vincent, à côté de Dimitry
   await page.locator('[data-mg-ami="dimitry"]').click();
   await expect(page.locator('[data-mg-ami="dimitry"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-mg-version].actif')).toHaveCount(0);
