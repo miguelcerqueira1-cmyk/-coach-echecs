@@ -590,4 +590,8 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 - **Page cachée Testeur (21 déc.)** : `#/testeur` (sans lien) — chaque bouton efface la progression de l'appareil
   (secrets, Pro, langue gardés) et place directement : monde N (début ou tous les cours + examen), 5 mondes finis,
   « Monde sans faute », étape du parcours (idée / problèmes / match, parcours fini), joueur confirmé, Miguel débloqué.
-- **Plus tard** : amis de l'utilisateur en personnages (photos, accord, « niveau inspiré de X »).
+- **Amis en personnages (22 déc.)** : `js/amis-core.js` + `prof.js` (option `perso`). 1er ami : **Dimitry** (maquette validée
+  https://claude.ai/artifact/MJExFQf3dE8VdiRuMnZApy : chignon, lunettes fines, petite barbe, écarteurs carrés dorés, pull taupe).
+  Rangée « Tes amis » sous les 6 Miguel (« Contre Miguel ») ; niveau 0 (≈ 400 Elo d'après l'utilisateur), « niveau inspiré de
+  Dimitry » ; joue d'office Gambit dame (Blancs) / Sicilienne (Noirs) puis Stockfish ; pas de « tenue ». Accord de l'ami : à la
+  charge de l'utilisateur. Ajouter un ami = un dessin dans PERSOS (prof.js) + une entrée AMIS.

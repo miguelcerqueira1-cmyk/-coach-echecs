@@ -15,6 +15,7 @@ import { trashDrill } from './drills-core.js';
 import { isPro, canOpenFiche, openPaywall, RUSH_GRATUITS } from './pro.js';
 import { LIMITES, restant as resteQuota, compter as compterQuota } from './quota-core.js';
 import { profHtml, profSvg } from './prof.js';
+import { AMIS, amiDe } from './amis-core.js';
 import { VERSIONS as MIGUELS, versionDe, niveauxOuverts, debloquee as miguelOuvert, lire as lireMiguel } from './miguel-core.js';
 import { prendreDemande } from './demande-entrainement.js';
 import { charger as chargerRush, enregistrer as enregistrerRush, partiesDuJour } from './rush-core.js';
@@ -1902,17 +1903,20 @@ export class TrainingPage {
     const pro = isPro();
     const dm = lireMiguel();
     const ouverts = niveauxOuverts(dm, d.niveaux || {});
+    const ami = amiDe(this.prefs.sfAmi);
     const puce = (attr, val, cur, label) => `<button type="button" class="chip" ${attr}="${val}" aria-pressed="${cur === val}">${label}</button>`;
     return `<section class="card hub-card ordi-reglages" data-stockfish>
       <p class="ordi-retour"><button type="button" class="link-btn" data-sf-retour>${L('‹ Accueil', '‹ Home')}</button></p>
       <h2>${L('Contre Miguel', 'Against Miguel')}</h2>
       <div class="mg-versions" data-mg-versions>${MIGUELS.map((v, i) => {
         const ouvert = miguelOuvert(dm, v.id, d.niveaux || {});
-        const actif = versionDe(niv).id === v.id;
+        const actif = !ami && versionDe(niv).id === v.id;
         return `<button type="button" class="mg-version${actif ? ' actif' : ''}" data-mg-version="${v.id}" aria-pressed="${actif}" ${ouvert ? '' : 'disabled'}><span class="mg-tete">${profSvg(v.expr, { pull: v.pull })}</span><strong>${esc(v.nom)}</strong><small>${ouvert ? esc(v.sous) : esc(L(`Tiens ${MIGUELS[i - 1].nom} pour le débloquer`, `Hold ${MIGUELS[i - 1].nom} to unlock`))}</small></button>`;
       }).join('')}</div>
       <p class="muted tiny">${L('Tenir Miguel : une partie d’au moins 10 coups sans lui donner de pièce. La version suivante se débloque.', 'Holding Miguel: a game of at least 10 moves without giving him a piece. The next version unlocks.')}</p>
-      <label class="ordi-champ"><span>${L('Niveau', 'Level')}</span>
+      <h3 class="mg-amis-titre">${L('Tes amis', 'Your friends')}</h3>
+      <div class="mg-versions mg-amis" data-mg-amis>${AMIS.map((a) => `<button type="button" class="mg-version${ami?.id === a.id ? ' actif' : ''}" data-mg-ami="${a.id}" aria-pressed="${ami?.id === a.id}"><span class="mg-tete">${profSvg(a.expr, { perso: a.perso })}</span><strong>${esc(a.nom)}</strong><small>${esc(a.sous)}</small></button>`).join('')}</div>
+      <label class="ordi-champ" data-sf-niveau-champ ${ami ? 'hidden' : ''}><span>${L('Niveau', 'Level')}</span>
         <select data-sf-niveau>${NIVEAUX_SF.filter((x) => ouverts.includes(x.n)).map((x) => `<option value="${x.n}" ${x.n === niv ? 'selected' : ''}>${esc(L(`Niveau ${x.n} — ${versionDe(x.n).nom} (${nomSimple(x.n)})`, `Level ${x.n} — ${versionDe(x.n).nom} (${nomSimple(x.n)})`))}${x.n > 4 && !pro ? ' (Pro)' : ''}</option>`).join('')}</select>
       </label>
       <div class="ordi-champ"><span>${L('Ta couleur', 'Your colour')}</span><div class="chips" data-sf-camps>${puce('data-sf-camp', 'w', camp, L('Blancs', 'White'))}${puce('data-sf-camp', 'b', camp, L('Noirs', 'Black'))}${puce('data-sf-camp', 'hasard', camp, L('Au hasard', 'Random'))}</div></div>
@@ -1948,23 +1952,28 @@ export class TrainingPage {
       this.prefs.sfNiveau = q('[data-sf-niveau]').value;
       this.prefs.sfCamp = q('[data-sf-camp][aria-pressed="true"]')?.dataset.sfCamp || 'w';
       this.prefs.sfDepart = q('[data-sf-depart]').value;
+      this.prefs.sfAmi = q('[data-mg-ami][aria-pressed="true"]')?.dataset.mgAmi || '';
       try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ }
     };
     q('[data-sf-retour]')?.addEventListener('click', () => { location.hash = '#/maison'; });
     ['[data-sf-niveau]', '[data-sf-depart]'].forEach((s) => q(s).addEventListener('change', save));
     // Cartes des versions de Miguel : choisir une carte = choisir son premier niveau ; le menu suit (et inversement).
-    const majCartes = () => {
-      const id = versionDe(q('[data-sf-niveau]').value).id;
+    const majCartes = (amiId = '') => {
+      this.el.querySelectorAll('[data-mg-ami]').forEach((b) => { b.classList.toggle('actif', b.dataset.mgAmi === amiId); b.setAttribute('aria-pressed', String(b.dataset.mgAmi === amiId)); });
+      const id = amiId ? '' : versionDe(q('[data-sf-niveau]').value).id;
+      q('[data-sf-niveau-champ]').hidden = !!amiId;
       this.el.querySelectorAll('[data-mg-version]').forEach((b) => { b.classList.toggle('actif', b.dataset.mgVersion === id); b.setAttribute('aria-pressed', String(b.dataset.mgVersion === id)); });
     };
     this.el.querySelectorAll('[data-mg-version]').forEach((b) => b.addEventListener('click', () => {
       const sel = q('[data-sf-niveau]');
       const v = MIGUELS.find((x) => x.id === b.dataset.mgVersion);
       if (!v.niveaux.includes(Number(sel.value))) sel.value = String(v.niveaux[0]);
-      save();
       majCartes();
+      save();
     }));
-    q('[data-sf-niveau]').addEventListener('change', majCartes);
+    // Un ami (amis-core) : son niveau et ses ouvertures à lui ; choisir une version de Miguel ou un niveau le désélectionne.
+    this.el.querySelectorAll('[data-mg-ami]').forEach((b) => b.addEventListener('click', () => { majCartes(b.dataset.mgAmi); save(); }));
+    q('[data-sf-niveau]').addEventListener('change', () => { majCartes(); save(); });
     q('[data-sf-depart]').addEventListener('change', () => { q('[data-sf-depart-aide]').hidden = !q('[data-sf-depart]').value; });
     // Couleur et pendule : mis à jour sur place (pas de nouveau rendu : l'écran ne bouge pas).
     const groupe = (attr, apres) => this.el.querySelectorAll(`[${attr}]`).forEach((b) => b.addEventListener('click', () => {
@@ -1975,13 +1984,14 @@ export class TrainingPage {
     groupe('data-sf-cadence', (b) => ecrireSF({ ...lireSF(), cadence: b.dataset.sfCadence }));
     q('[data-sf-start]').addEventListener('click', () => {
       save();
-      const niveau = this.niveauOrdi();
+      const ami = amiDe(this.prefs.sfAmi);
+      const niveau = ami ? ami.niveau : this.niveauOrdi();
       // Niveaux 1 à 4 gratuits ; au-delà, formule Pro.
       if (niveau > 4 && !isPro()) { openPaywall({ reason: L(`La partie contre Miguel au niveau ${niveau}`, `The game against Miguel at level ${niveau}`) }); return; }
       const e = this.data.entries.find((x) => x.id === this.prefs.sfDepart);
       let camp = this.prefs.sfCamp === 'hasard' ? (Math.random() < 0.5 ? 'w' : 'b') : this.prefs.sfCamp;
       if (e) camp = couleurDe(e.rep) || camp;
-      this.runStockfish({ niveau, camp, depart: e ? { chess: departDepuis(e.san), titre: e.nom } : { chess: departDepuis([]), titre: '' }, reglages: true });
+      this.runStockfish({ niveau, camp, depart: e ? { chess: departDepuis(e.san), titre: e.nom } : { chess: departDepuis([]), titre: '' }, reglages: true, ami: ami?.id || null });
     });
   }
 
@@ -1989,11 +1999,11 @@ export class TrainingPage {
   jouerOrdi() { this.ecranOrdi(); }
 
   // reglages : partie lancée depuis l'écran de réglages (« ‹ Réglages » et « Quitter » y ramènent).
-  runStockfish({ niveau, camp, depart, premiersPas = false, reglages = false }) {
+  runStockfish({ niveau, camp, depart, premiersPas = false, reglages = false, ami = null }) {
     this.s = null;
     window.scrollTo(0, 0);
     this.drill = new StockfishGameRunner({
-      el: this.el, engine: this.engine, niveau, camp, depart,
+      el: this.el, engine: this.engine, niveau, camp, depart, ami,
       onNiveau: (n) => { this.prefs.sfNiveau = n; try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* rien */ } },
       // Premiers pas : partie finie → écran « Bravo » et prochaine étape.
       suite: premiersPas ? { label: L('Étape suivante ▶', 'Next step ▶'), run: () => this.renderBravo({

@@ -3101,3 +3101,7 @@ button.mo-revision { width: 100%; text-align: left; border: 0; border-left: 4px 
 #page-testeur .testeur-liste { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 #page-testeur .testeur-liste li { display: grid; gap: 4px; }
 #page-testeur .testeur select { width: 100%; margin-top: 4px; }
+/* Amis en personnages (amis-core.js) : rangée « Tes amis » sous les versions de Miguel */
+.mg-amis-titre { margin: 14px 0 2px; font-size: .95rem; }
+.mg-amis .mg-version { grid-column: span 1; }
+.ordi-champ[hidden] { display: none; }

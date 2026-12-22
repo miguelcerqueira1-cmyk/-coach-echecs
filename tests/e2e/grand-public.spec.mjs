@@ -1344,3 +1344,31 @@ test('page cachée Testeur : aller directement au monde 3, à l’étape « Tour
   // Jamais la formule Pro.
   expect(await page.evaluate(() => localStorage.getItem('coach-echecs:pro'))).toBeNull();
 });
+
+test('ami Dimitry : carte dans « Contre Miguel », il ouvre au Gambit dame (Blancs) et répond en Sicilienne (Noirs)', async ({ page }) => {
+  await setup(page, { existant: true });
+  await page.goto('./#/entrainement/jouer');
+  await page.locator('[data-mg-ami="dimitry"]').click();
+  await expect(page.locator('[data-mg-ami="dimitry"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-mg-version].actif')).toHaveCount(0);
+  await expect(page.locator('[data-sf-niveau-champ]')).toBeHidden(); // son niveau à lui
+  await page.locator('[data-sf-camp="b"]').click();
+  await page.locator('[data-sf-start]').click();
+  const partie = page.locator('[data-partie-sf]');
+  await expect(partie.locator('h2')).toContainText('Dimitry · niveau inspiré de Dimitry');
+  await expect(partie.locator('[data-perso="dimitry"]').first()).toBeVisible();
+  await expect(page.locator('[data-status]')).toContainText('Dimitry a joué', { timeout: 30000 });
+  await expect(page.locator('[data-status]')).toContainText('d4');
+  await partie.locator('[data-sq="d7"]').click();
+  await partie.locator('[data-sq="d5"]').click();
+  await expect(page.locator('[data-status]')).toContainText('c4', { timeout: 30000 });
+  // Avec les Blancs : 1.e4, Dimitry répond c5.
+  page.once('dialog', (d) => d.accept());
+  await partie.locator('[data-sf-reglages]').click();
+  await expect(page.locator('[data-mg-ami="dimitry"]')).toHaveAttribute('aria-pressed', 'true'); // choix gardé
+  await page.locator('[data-sf-camp="w"]').click();
+  await page.locator('[data-sf-start]').click();
+  await partie.locator('[data-sq="e2"]').click();
+  await partie.locator('[data-sq="e4"]').click();
+  await expect(page.locator('[data-status]')).toContainText('c5', { timeout: 30000 });
+});
