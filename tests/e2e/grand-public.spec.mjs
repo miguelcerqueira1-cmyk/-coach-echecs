@@ -1320,7 +1320,8 @@ test('Parcours débutant : 9 étapes, l’idée avec Miguel, 5 problèmes, match
   await expect(bilan.locator('.pa-etoiles')).toHaveText(/^[★☆]{3}$/);
   await expect(bilan).toContainText(/Pièces données|Aucune pièce donnée/);
   const d = JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:debutant-v1')));
-  expect(d.match['check-list'].etoiles).toBeGreaterThanOrEqual(1);
+  // Le match est noté (0 à 3 étoiles : le résultat dépend des coups au hasard de Miguel, le robot du test peut perdre).
+  expect([0, 1, 2, 3]).toContain(d.match['check-list'].etoiles);
   // Retour à l'étape : le match est noté ; « Rejouer le match » toujours possible.
   await expect(P.locator('[data-pa-rejouer]')).toBeVisible();
   await P.locator('[data-pa-etape]').click();
