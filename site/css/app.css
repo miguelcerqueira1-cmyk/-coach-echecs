@@ -2933,7 +2933,7 @@ dialog.dlg-revanche::backdrop { background: rgba(10, 20, 15, .45); }
 /* « Apprendre à jouer » : arrivée animée (une fois) et traversée du pion (2026-12-19, maquette YBVwNT8MA9wk9gSANQ587Q). */
 .mo-traversee { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; }
 .mo-traversee .mo-mondes { flex-direction: column-reverse; justify-content: flex-end; }
-.mo-traversee .mo-monde { flex: 1; animation: mo-entre .45s ease-out both; }
+.mo-traversee .mo-monde { flex: 1 0 auto; animation: mo-entre .45s ease-out both; }
 .mo-traversee .mo-monde:nth-child(2) { animation-delay: .12s; } .mo-traversee .mo-monde:nth-child(3) { animation-delay: .24s; }
 .mo-traversee .mo-monde:nth-child(4) { animation-delay: .36s; } .mo-traversee .mo-monde:nth-child(5) { animation-delay: .48s; }
 .mo-traversee .mo-monde.actu { animation: mo-entre .45s ease-out both, mo-pulse 1.8s ease-in-out 1.4s 3; }
@@ -2949,7 +2949,7 @@ dialog.dlg-revanche::backdrop { background: rgba(10, 20, 15, .45); }
 .mo-dame-loin { top: 0; opacity: .35; animation: mo-luit 2.4s ease-in-out 1.6s infinite; }
 .mo-pion { bottom: calc((var(--r, 2) - 1) * 12.5%); transition: bottom 1.2s cubic-bezier(.5, 0, .3, 1); z-index: 1; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
 .mo-pion.arrive { animation: mo-saut .5s ease-out; }
-@keyframes mo-entre { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes mo-entre { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes mo-pulse { 50% { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 6px rgba(233, 196, 106, .55); } }
 @keyframes mo-luit { 50% { opacity: .7; } }
 @keyframes mo-saut { 40% { transform: translateY(-10px) scale(1.12); } }
@@ -3105,3 +3105,15 @@ button.mo-revision { width: 100%; text-align: left; border: 0; border-left: 4px 
 .mg-amis-titre { margin: 14px 0 2px; font-size: .95rem; }
 .mg-amis .mg-version { grid-column: span 1; }
 .ordi-champ[hidden] { display: none; }
+/* Monde en cours, colonne étroite (téléphone) : le bouton passe sous le texte au lieu d'écraser le titre (retour du 22 déc.). */
+.mo-traversee .mo-monde.actu { flex-wrap: wrap; }
+.mo-traversee .mo-monde.actu .mo-txt { flex: 1 1 0; min-width: 0; }
+.mo-traversee .mo-monde.actu .mo-go { flex: 1 0 100%; text-align: center; }
+/* Petits téléphones (≤ 360 px, retour du 22 déc.) : 5 onglets sans débordement, nom de la marque qui ne passe plus sous « EN ». */
+.tabs a > span:not(.ico-svg) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 360px) {
+  .top h1.brand-name { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; }
+  .tabs a { font-size: .64rem; }
+}
+/* Glissements d'écran des mondes (translateX) : jamais de défilement de côté pendant l'animation (iPhone élargit sinon la page). */
+#page-regles { overflow-x: clip; }

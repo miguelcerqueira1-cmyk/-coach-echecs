@@ -590,6 +590,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 - **Page cachée Testeur (21 déc.)** : `#/testeur` (sans lien) — chaque bouton efface la progression de l'appareil
   (secrets, Pro, langue gardés) et place directement : monde N (début ou tous les cours + examen), 5 mondes finis,
   « Monde sans faute », étape du parcours (idée / problèmes / match, parcours fini), joueur confirmé, Miguel débloqué.
+- **Check-up affichage débutants (22 déc.)** — robot Playwright (390 et 320 px) sur Testeur : mondes 1-5 (tous les cours, examens),
+  parcours 9 étapes, Contre Miguel, pages principales. Corrigés : carte du monde en cours écrasée (titre/texte qui débordaient, bouton
+  « Commencer » passe sous le texte), page des mondes finis 8 px trop large (animation d'arrivée en translateX → translateY,
+  `#page-regles` overflow-x clip), nom de la marque sous « EN » et onglets du bas sur petits téléphones (≤ 360 px).
 - **Amis en personnages (22 déc.)** : `js/amis-core.js` + `prof.js` (option `perso`). 1er ami : **Dimitry** (maquette validée
   https://claude.ai/artifact/MJExFQf3dE8VdiRuMnZApy : chignon, lunettes fines, petite barbe, écarteurs carrés dorés, pull taupe).
   Rangée « Tes amis » sous les 6 Miguel (« Contre Miguel ») ; niveau 0 + 3 coups sur 4 au hasard (≈ 400 Elo voulu), « niveau inspiré de
