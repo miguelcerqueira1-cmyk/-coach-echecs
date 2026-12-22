@@ -24,8 +24,11 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts
-      - run: node scripts/amis-chesscom.mjs "${PSEUDO:-StrypV}" amis.json
+      # Pseudos des amis qui ont donné leur accord (Dimitry : StrypV ; Vincent : Airwools), ou celui donné à la main.
+      - run: |
+          for p in ${PSEUDO:-StrypV Airwools}; do
+            node scripts/amis-chesscom.mjs "$p" "amis-$p.json"
+            echo "AMIS_GZ_B64_$p:$(gzip -9c "amis-$p.json" | base64 -w0)"
+          done
         env:
           PSEUDO: ${{ inputs.pseudo }}
-      # Le résultat est imprimé dans le journal (les artefacts ne sont pas joignables depuis l'environnement de travail).
-      - run: gzip -9c amis.json | base64 -w0 | sed 's/^/AMIS_GZ_B64:/'; echo
