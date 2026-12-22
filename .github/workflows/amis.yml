@@ -1,7 +1,7 @@
 name: Parties d'un ami (Chess.com)
 
 # Récupère les parties publiques Chess.com d'un ami (avec son accord) pour ses coups d'ouverture (amis-core.js).
-# Lancé à la main, ou par un push qui modifie le script ; le résultat est un artefact (rien n'est publié).
+# Lancé à la main, ou par un push qui modifie le script ; le résultat est imprimé dans le journal (rien n'est publié).
 on:
   workflow_dispatch:
     inputs:
@@ -27,8 +27,5 @@ jobs:
       - run: node scripts/amis-chesscom.mjs "${PSEUDO:-StrypV}" amis.json
         env:
           PSEUDO: ${{ inputs.pseudo }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: amis
-          path: amis.json
-          retention-days: 3
+      # Le résultat est imprimé dans le journal (les artefacts ne sont pas joignables depuis l'environnement de travail).
+      - run: gzip -9c amis.json | base64 -w0 | sed 's/^/AMIS_GZ_B64:/'; echo
