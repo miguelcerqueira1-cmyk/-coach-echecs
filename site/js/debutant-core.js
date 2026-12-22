@@ -146,7 +146,7 @@ export function etat(d) {
     const commencee = idee || pb > 0 || !!m;
     const ouverte = precedente || commencee;
     precedente = precedente && fait;
-    return { ...e, idee: e.idee, ideeOk: idee, pbOk: pb, matchOk: match, etoiles: m?.etoiles || 0, fait, ouverte, commencee };
+    return { ...e, idee: e.idee, ideeOk: idee, pbOk: pb, matchOk: match, matchJoue: !!m, etoiles: m?.etoiles || 0, fait, ouverte, commencee };
   });
 }
 export const enCours = (etats) => etats.find((e) => e.ouverte && !e.fait) || null;

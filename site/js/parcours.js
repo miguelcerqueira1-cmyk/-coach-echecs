@@ -103,7 +103,7 @@ export class ParcoursPage {
       <div class="mo-liste">
         ${temps('idee', L('1. L’idée', '1. The idea'), L(`${e.idee.length} écrans avec Miguel`, `${e.idee.length} screens with Miguel`), e.ideeOk, true)}
         ${temps('pb', L('2. Cinq problèmes', '2. Five puzzles'), L(`${e.pbOk} / ${D.NB_PROBLEMES} · ${e.themes}`, `${e.pbOk} / ${D.NB_PROBLEMES} · ${e.themes}`), e.pbOk >= D.NB_PROBLEMES, e.ideeOk)}
-        ${temps('match', L('3. Le match contre Miguel', '3. The match against Miguel'), `${esc(butMatch)}${e.etoiles ? ` · <span class="mo-etoiles">${etoilesTxt(e.etoiles)}</span>` : ''}`, e.matchOk, e.ideeOk && e.pbOk >= D.NB_PROBLEMES)}
+        ${temps('match', L('3. Le match contre Miguel', '3. The match against Miguel'), `${esc(butMatch)}${e.matchJoue ? ` · <span class="mo-etoiles">${etoilesTxt(e.etoiles)}</span>` : ''}`, e.matchOk, e.ideeOk && e.pbOk >= D.NB_PROBLEMES)}
       </div>
       ${e.fait ? `<p class="small muted">${L('Étape réussie. Tu peux tout refaire quand tu veux.', 'Step passed. You can redo anything whenever you like.')}</p>` : ''}`);
     this.$('[data-retour]').addEventListener('click', () => this.aller('#/parcours'));
