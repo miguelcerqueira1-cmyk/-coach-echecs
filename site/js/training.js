@@ -1915,7 +1915,7 @@ export class TrainingPage {
       }).join('')}</div>
       <p class="muted tiny">${L('Tenir Miguel : une partie d’au moins 10 coups sans lui donner de pièce. La version suivante se débloque.', 'Holding Miguel: a game of at least 10 moves without giving him a piece. The next version unlocks.')}</p>
       <h3 class="mg-amis-titre">${L('Tes amis', 'Your friends')}</h3>
-      <div class="mg-versions mg-amis" data-mg-amis>${AMIS.map((a) => `<button type="button" class="mg-version${ami?.id === a.id ? ' actif' : ''}" data-mg-ami="${a.id}" aria-pressed="${ami?.id === a.id}"><span class="mg-tete">${profSvg(a.expr, { perso: a.perso })}</span><strong>${esc(a.nom)}</strong><small>${esc(a.sous)}</small></button>`).join('')}</div>
+      <div class="mg-versions mg-amis" data-mg-amis>${AMIS.map((a) => `<button type="button" class="mg-version${ami?.id === a.id ? ' actif' : ''}" data-mg-ami="${a.id}" aria-pressed="${ami?.id === a.id}"><span class="mg-tete">${profSvg(a.expr, { perso: a.perso })}</span><strong>${esc(a.nom)}</strong></button>`).join('')}</div>
       <label class="ordi-champ" data-sf-niveau-champ ${ami ? 'hidden' : ''}><span>${L('Niveau', 'Level')}</span>
         <select data-sf-niveau>${NIVEAUX_SF.filter((x) => ouverts.includes(x.n)).map((x) => `<option value="${x.n}" ${x.n === niv ? 'selected' : ''}>${esc(L(`Niveau ${x.n} — ${versionDe(x.n).nom} (${nomSimple(x.n)})`, `Level ${x.n} — ${versionDe(x.n).nom} (${nomSimple(x.n)})`))}${x.n > 4 && !pro ? ' (Pro)' : ''}</option>`).join('')}</select>
       </label>
