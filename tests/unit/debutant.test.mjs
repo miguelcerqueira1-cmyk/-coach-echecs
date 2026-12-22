@@ -9,7 +9,7 @@ test('9 étapes, chacune avec 2 ou 3 écrans d’idée et un match', () => {
   assert.equal(ETAPES.length, 9);
   for (const e of ETAPES) {
     assert.ok(e.idee.length >= 2 && e.idee.length <= 3, e.id);
-    assert.ok(['normal', 'mat', 'dame', 'avantage'].includes(e.match.objectif), e.id);
+    assert.ok(['normal', 'mat', 'dame', 'avantage', 'menace', 'cachee', 'plan', 'mat2'].includes(e.match.objectif), e.id);
   }
 });
 

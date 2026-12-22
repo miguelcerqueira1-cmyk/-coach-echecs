@@ -1346,6 +1346,35 @@ test('page cachée Testeur : aller directement au monde 3, à l’étape « Tour
   expect(await page.evaluate(() => localStorage.getItem('coach-echecs:pro'))).toBeNull();
 });
 
+test('parcours : un match différent par étape (mat en 2 depuis une vraie position, plan coché, menaces)', async ({ page }) => {
+  await setup(page);
+  const P = page.locator('#page-parcours');
+  // Étape 8 : départ d'une vraie position (base Lichess CC0), consigne « mat en 2 » et coup de Miguel affiché.
+  await page.goto('./#/testeur');
+  await page.selectOption('[data-t-etape]', 'mat-2');
+  await page.click('[data-t="pmatch"]');
+  await expect(P.locator('[data-pa-temps="match"]')).toContainText('mat en 2');
+  await P.locator('[data-pa-temps="match"]').click();
+  await expect(P.locator('[data-pa-regle]')).toContainText('mat en 2');
+  await P.locator('[data-pa-jouer]').click();
+  await expect(P.locator('[data-pa-suivi]')).toContainText(/Miguel vient de jouer .+ Trouve le mat en 2 coups/);
+  await expect(P.locator('[data-partie-sf] [data-status]')).toContainText('À toi');
+  // Étape 7 : la liste du plan, vide au départ, se coche quand je sors un Cavalier… seulement quand les deux sont sortis.
+  await page.goto('./#/testeur');
+  await page.selectOption('[data-t-etape]', 'plan');
+  await page.click('[data-t="pmatch"]');
+  await P.locator('[data-pa-temps="match"]').click();
+  await P.locator('[data-pa-jouer]').click();
+  await expect(P.locator('[data-pa-suivi] [data-plan="false"]')).toHaveCount(3);
+  // Étape 2 : le panneau des menaces.
+  await page.goto('./#/testeur');
+  await page.selectOption('[data-t-etape]', 'menace');
+  await page.click('[data-t="pmatch"]');
+  await P.locator('[data-pa-temps="match"]').click();
+  await P.locator('[data-pa-jouer]').click();
+  await expect(P.locator('[data-pa-suivi]')).toContainText('Ses menaces');
+});
+
 test('ami Dimitry : carte dans « Contre Miguel », il ouvre au Gambit dame (Blancs) et répond en Sicilienne (Noirs)', async ({ page }) => {
   await setup(page, { existant: true });
   await page.goto('./#/entrainement/jouer');

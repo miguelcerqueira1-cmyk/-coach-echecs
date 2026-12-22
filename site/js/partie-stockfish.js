@@ -14,6 +14,7 @@ import { coupDeTheorie, theorieVoisine } from './theorie-core.js';
 import { chargerOuvertures, ouverturesPretes } from './ouverture.js';
 import { loadElite } from './elite.js';
 import { profSvg } from './prof.js';
+import { nouvellesMenaces, resoudreMenaces, planFait } from './match-parcours-core.js';
 import { amiDe, coupLivre, phraseAmi, annonceAmi } from './amis-core.js';
 import { versionDe, VERSIONS, phrase, expressionDe, estDonnee, lire as lireMiguel, ecrire as ecrireMiguel, noterTenue, noterPartie as noterPartieMiguel, COUPS_TENUE } from './miguel-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -71,6 +72,7 @@ export class StockfishGameRunner {
           <div class="eval-txt"><strong data-sf-eval-phrase>${L('Égalité', 'Equal position')}</strong><span class="eval-num" data-sf-eval-num></span></div>
         </div>
         <div class="coup-verdict sf-coup hidden" data-sf-coup aria-live="polite"></div>
+        ${this.match && ['menace', 'plan', 'cachee', 'mat2'].includes(this.match.objectif) ? '<div class="pa-suivi" data-pa-suivi aria-live="polite"></div>' : ''}
         <div class="actions">
           <button type="button" data-indice>💡 ${L('Indice', 'Hint')}</button>
           <button type="button" data-reprendre>↶ ${L('Reprendre mon coup', 'Take back my move')}</button>
@@ -119,6 +121,9 @@ export class StockfishGameRunner {
     this.indice = null; // { fen, uci, etape } : 1 = la pièce entourée, 2 = la flèche du coup
     this.notes = []; // verdict de chacun de mes coups (bilan de fin)
     this.donnees = []; // demi-coups où j'ai donné une pièce (miguel-core : échanges comptés en entier)
+    this.menaces = []; // match 'menace' : { sq, type, n, ply, statut?, plyRes? } (match-parcours-core)
+    this.premier = null; // matchs 'cachee' / 'mat2' : mon 1er coup (uci) et si un indice l'a précédé
+    this.indicesPremier = 0;
     this.jetonPartie = (this.jetonPartie || 0) + 1;
     this.evalAvant = null;
     this.arreterPendule();
@@ -334,7 +339,29 @@ export class StockfishGameRunner {
     const nd = (this.donnees || []).length;
     const dz = this.$('[data-mg-donnees]');
     if (dz) dz.innerHTML = L(`Pièces données : <b>${nd}</b>`, `Pieces given away: <b>${nd}</b>`);
+    this.majSuivi();
     this.$('[data-coups]').textContent = L(`Coups joués dans la partie : ${n}${this.reprises ? ` · coups repris : ${this.reprises}` : ''}`, `Moves played in the game: ${n}${this.reprises ? ` · moves taken back: ${this.reprises}` : ''}`);
+  }
+
+  // Panneau du match (parcours) : menaces parées, plan coché, ou consigne de la position de départ.
+  majSuivi() {
+    const z = this.$('[data-pa-suivi]');
+    if (!z) return;
+    const o = this.match.objectif;
+    const noms = { n: L('ton Cavalier', 'your knight'), b: L('ton Fou', 'your bishop'), r: L('ta Tour', 'your rook'), q: L('ta Dame', 'your queen') };
+    if (o === 'menace') {
+      const l = this.menaces;
+      z.innerHTML = `<strong>${L('Ses menaces', 'His threats')}</strong>${l.length ? `<ul>${l.map((m) => `<li data-menace="${m.statut || 'ouverte'}">${m.statut === 'paree' ? '✓' : m.statut === 'ratee' ? '✘' : '•'} ${L(`Coup ${m.n} : il attaque ${noms[m.type]} en ${m.sq}`, `Move ${m.n}: he attacks ${noms[m.type]} on ${m.sq}`)}${m.statut === 'paree' ? L(' → paré', ' → parried') : m.statut === 'ratee' ? L(' → pas paré', ' → not parried') : L(' → à toi !', ' → your move!')}</li>`).join('')}</ul>` : `<p>${L('Pas encore de menace. Regarde chacun de ses coups !', 'No threat yet. Look at each of his moves!')}</p>`}`;
+    } else if (o === 'plan') {
+      const p = planFait(this.chess.history({ verbose: true }).slice(this.debut), this.camp);
+      const li = (ok, t) => `<li data-plan="${ok}">${ok ? '✓' : '○'} ${t}</li>`;
+      z.innerHTML = `<strong>${L('Ton plan', 'Your plan')}</strong><ul>${li(p.cav, L('Sors tes 2 Cavaliers', 'Bring out both knights'))}${li(p.fous, L('Sors tes 2 Fous', 'Bring out both bishops'))}${li(p.roque, L('Roque avant ton 10e coup', 'Castle before your 10th move'))}</ul>`;
+    } else {
+      const adv = this.depart.adv ? L(`${esc(this.prenom)} vient de jouer <b>${esc(sanFr(this.depart.adv))}</b>. `, `${esc(this.prenom)} has just played <b>${esc(sanFr(this.depart.adv))}</b>. `) : '';
+      const quoi = o === 'mat2' ? L('Trouve le mat en 2 coups !', 'Find the mate in 2!') : L('Trouve l’attaque cachée qui gagne du matériel, puis garde l’avantage.', 'Find the hidden attack that wins material, then keep the advantage.');
+      const fait = this.premier ? (this.premier === this.depart.solution?.[0] ? L(' ✓ Bon premier coup !', ' ✓ Good first move!') : L(' Ce n’était pas le coup de la solution : continue, la partie n’est pas finie.', ' That wasn’t the solution move: carry on, the game isn’t over.')) : '';
+      z.innerHTML = `<p>${adv}${quoi}${fait}</p>`;
+    }
   }
 
   onMove(mv) {
@@ -346,6 +373,11 @@ export class StockfishGameRunner {
     let m;
     try { m = this.chess.move({ from: mv.from, to: mv.to, promotion: mv.promotion }); } catch { this.dessiner(); return; }
     if (donnee) this.donnees.push(this.chess.history().length - 1);
+    if (this.match?.objectif === 'menace' && this.menaces.some((x) => !x.statut)) {
+      const ply = this.chess.history().length - 1;
+      this.menaces = resoudreMenaces(this.menaces, this.chess.fen(), m, this.camp).map((x, i) => (x.statut && !this.menaces[i].statut ? { ...x, plyRes: ply } : x));
+    }
+    if (this.premier == null && this.chess.history().length - 1 === this.debut) { this.premier = `${m.from}${m.to}${m.promotion || ''}`; this.indicesPremier = this.indices; }
     if (m.captured) this.dire('tuPrends'); else if (this.chess.inCheck()) this.dire('echec');
     if (this.pendule) {
       const sec = this.pendule.arreter();
@@ -389,7 +421,9 @@ export class StockfishGameRunner {
     if (!this.alive || jeton !== this.jeton) return;
     const dame = this.chess.history({ verbose: true }).slice(this.debut).some((m) => m.color === this.camp && m.promotion);
     if (!fin) this.noterDonnees(); // fin de partie : déjà noté par terminer()
-    this.match.onFin?.({ issue, cp, donnees: this.donnees.length, coups: this.mesCoups(), mat: issue === 'v' && this.chess.isCheckmate(), dame, notes: this.notes.slice(), pgn: this.chess.history() });
+    this.match.onFin?.({ issue, cp, donnees: this.donnees.length, coups: this.mesCoups(), mat: issue === 'v' && this.chess.isCheckmate(), dame, notes: this.notes.slice(), pgn: this.chess.history(),
+      menaces: this.menaces.slice(), plan: planFait(this.chess.history({ verbose: true }).slice(this.debut), this.camp),
+      premierOk: !!this.premier && this.premier === this.depart.solution?.[0], indicesPremier: this.indicesPremier, solution: this.depart.solution || null, fenDepart: this.depart.fen || null });
   }
 
   async repondre(juger = null) {
@@ -427,7 +461,13 @@ export class StockfishGameRunner {
       return;
     }
     const b = r.livre ? r.bestmove : coupOrdi(this.chess, r.bestmove, this.niv);
+    const fenAvantAdv = this.chess.fen();
     const m = this.chess.move({ from: b.slice(0, 2), to: b.slice(2, 4), promotion: b[4] });
+    if (this.match?.objectif === 'menace') {
+      const ply = this.chess.history().length - 1;
+      const n = this.mesCoups() + 1;
+      for (const x of nouvellesMenaces(fenAvantAdv, this.chess.fen(), this.camp)) this.menaces.push({ ...x, n, ply });
+    }
     if (m.captured) this.dire('jePrends');
     else if (r.annonce) { const bu = this.$('[data-mg-bulle]'); if (bu) bu.textContent = r.annonce; }
     this.dessiner();
@@ -448,6 +488,9 @@ export class StockfishGameRunner {
     if (!n) return;
     this.notes = (this.notes || []).filter((x) => x.ply == null || x.ply < this.chess.history().length);
     this.donnees = (this.donnees || []).filter((ply) => ply < this.chess.history().length);
+    const lg = this.chess.history().length;
+    this.menaces = (this.menaces || []).filter((x) => x.ply < lg).map((x) => (x.plyRes != null && x.plyRes >= lg ? { sq: x.sq, type: x.type, n: x.n, ply: x.ply } : x));
+    if (lg <= this.debut) { this.premier = null; this.indicesPremier = 0; }
     this.montrerCoup(null);
     this.reprises++;
     this.jeton++;

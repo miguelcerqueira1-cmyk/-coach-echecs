@@ -143,7 +143,8 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/conseiller-core.js       Conseiller « Je ne sais pas quoi jouer » (3 réponses → 1 ouverture par situation)
   js/parcours-core.js         Parcours débutant : proposé ou non (questionnaire), niveau des explications
   js/parcours.js / debutant-core.js  Parcours débutant (#/parcours, 21 déc.) : 9 étapes × 3 temps (l'idée avec Miguel, 5 problèmes,
-                              match contre Miguel validé sans pièce donnée ni avantage perdu, bilan étoiles + 2 moments) ;
+                              match contre Miguel différent par étape — js/match-parcours-core.js : menaces, plan, vraie position —,
+                              bilan étoiles + 2 moments) ;
                               data/parcours-problemes.json GÉNÉRÉ (scripts/parcours-problemes.mjs, banques Lichess CC0)
   js/testeur.js               Page cachée « Testeur » (#/testeur, aucun lien) : efface la progression (secrets et Pro gardés)
                               et place directement dans un monde, une étape du parcours, un joueur confirmé, Miguel débloqué ; jamais Pro

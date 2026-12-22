@@ -20,11 +20,10 @@ const T = (a) => (Array.isArray(a) ? (langue() === 'en' ? a[1] : a[0]) : a);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const etoilesTxt = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
 
-let banque = null;
-function chargerBanque() {
-  banque ??= fetch('./data/parcours-problemes.json').then((r) => (r.ok ? r.json() : null)).then((j) => j?.etapes || {}).catch(() => { banque = null; return {}; });
-  return banque;
-}
+let fichier = null;
+const chargerFichier = () => (fichier ??= fetch('./data/parcours-problemes.json').then((r) => (r.ok ? r.json() : null)).catch(() => { fichier = null; return null; }));
+const chargerBanque = () => chargerFichier().then((j) => j?.etapes || {});
+const chargerPositions = () => chargerFichier().then((j) => j?.matchs || {});
 
 // Ouverture proposée à l'étape 9 : le conseiller, réglé pour débuter (peu de théorie), une par situation.
 export function propositionOuverture() {
@@ -94,6 +93,10 @@ export class ParcoursPage {
     const butMatch = m.objectif === 'mat' ? L('Donne mat avec ta Tour (Miguel défend)', 'Mate with your rook (Miguel defends)')
       : m.objectif === 'dame' ? L('Fais une Dame sans perdre de pion', 'Make a queen without losing a pawn')
         : m.objectif === 'avantage' ? L('20 coups avec une pièce de plus : garde-la', '20 moves with an extra piece: keep it')
+          : m.objectif === 'menace' ? L('20 coups : pare chacune de ses menaces', '20 moves: parry each of his threats')
+            : m.objectif === 'plan' ? L('20 coups : sors tes pièces et roque à temps', '20 moves: develop your pieces and castle in time')
+              : m.objectif === 'cachee' ? L('Une vraie position : trouve l’attaque cachée', 'A real position: find the hidden attack')
+                : m.objectif === 'mat2' ? L('Une vraie position : trouve le mat en 2', 'A real position: find the mate in 2')
           : L('20 coups : ne donne aucune pièce, ne perds pas l’avantage', '20 moves: give no piece away, don’t lose the advantage');
     this.page(this.tete({ titre: L(`Étape ${i + 1} · ${e.titre}`, `Step ${i + 1} · ${e.titre}`), sous: esc(e.sous), retour: L('‹ Parcours', '‹ Path') }), `
       ${msg ? `<p class="hub-result" data-pa-msg>${msg}</p>` : ''}
@@ -187,7 +190,9 @@ export class ParcoursPage {
     return ouverts.includes(n) ? n : Math.max(...ouverts.filter((x) => x <= n), ouverts[0]);
   }
 
-  departMatch(e) {
+  departMatch(e, pos = null) {
+    // Vraie position (étapes 3 et 8) : [id, fen après le coup de Miguel, son coup, coups de la solution, difficulté].
+    if (pos) return { fen: pos[1], titre: '', chess: new Chess(pos[1]), adv: pos[2], solution: pos[3] };
     if (e.match.fen) return { fen: e.match.fen, titre: '', chess: new Chess(e.match.fen) };
     const c = new Chess();
     let titre = '';
@@ -207,7 +212,11 @@ export class ParcoursPage {
     const regle = e.match.objectif === 'mat' ? L('Donne mat avec ta Tour et ton Roi. Pense au pat !', 'Mate with your rook and king. Mind stalemate!')
       : e.match.objectif === 'dame' ? L('Amène un pion jusqu’au bout pour faire une Dame, sans en perdre.', 'Get a pawn to the end to make a queen, without losing one.')
         : e.match.objectif === 'avantage' ? L('Il me manque un Cavalier. Joue 20 coups et garde ta pièce en plus.', 'I’m missing a knight. Play 20 moves and keep your extra piece.')
-          : L('On joue 20 coups. Pas besoin de gagner : ne me donne aucune pièce, et ne perds pas l’avantage.', 'We play 20 moves. No need to win: don’t give me any piece, and don’t lose the advantage.');
+          : e.match.objectif === 'menace' ? L('On joue 20 coups. Je vais attaquer tes pièces : après chacun de mes coups, regarde ce que j’attaque, et mets ta pièce à l’abri.', 'We play 20 moves. I’ll attack your pieces: after each of my moves, look at what I attack, and get your piece to safety.')
+            : e.match.objectif === 'plan' ? L('On joue 20 coups. Ton plan : sors tes 2 Cavaliers et tes 2 Fous, et roque avant ton 10e coup. La liste se coche toute seule.', 'We play 20 moves. Your plan: bring out both knights and both bishops, and castle before your 10th move. The list ticks itself.')
+              : e.match.objectif === 'cachee' ? L('On part d’une vraie partie. Une attaque cachée t’attend : trouve-la, puis garde l’avantage jusqu’à la fin du match.', 'We start from a real game. A hidden attack is waiting: find it, then keep the advantage to the end of the match.')
+                : e.match.objectif === 'mat2' ? L('On part d’une vraie partie. Tu as un mat en 2 coups : trouve-le ! Si tu le rates, je me défends.', 'We start from a real game. You have a mate in 2: find it! If you miss it, I’ll defend.')
+                  : L('On joue 20 coups. Pas besoin de gagner : ne me donne aucune pièce, et ne perds pas l’avantage.', 'We play 20 moves. No need to win: don’t give me any piece, and don’t lose the advantage.');
     this.page(this.tete({ titre: L('Le match', 'The match'), sous: esc(`${e.titre} · ${v.nom}`), retour: '✕' }), `
       ${profHtml(`<p data-pa-regle>${esc(regle)}</p>`, v.expr)}
       <div class="mo-nav"><button type="button" class="primary" data-pa-jouer>${L('Jouer', 'Play')}</button></div>`, 'mo-explication');
@@ -215,12 +224,22 @@ export class ParcoursPage {
     this.$('[data-pa-jouer]').addEventListener('click', () => this.lancerMatch(id));
   }
 
-  lancerMatch(id) {
+  async lancerMatch(id) {
     const e = D.etapeDe(id);
+    let pos = null;
+    if (e.match.positions) {
+      const l = (await chargerPositions())[e.match.positions] || [];
+      // Une autre position que la dernière jouée, au hasard.
+      const choix = l.length > 1 ? l.filter((x) => x[0] !== this.dernierePos) : l;
+      pos = choix[Math.floor(Math.random() * choix.length)] || null;
+      this.dernierePos = pos?.[0];
+    }
+    const depart = this.departMatch(e, pos);
+    const camp = depart.fen ? depart.fen.split(' ')[1] : 'w';
     this.el.innerHTML = '<div class="pa-run" data-pa-match></div>';
     window.scrollTo(0, 0);
     this.runner = new StockfishGameRunner({
-      el: this.$('.pa-run'), engine: this.engine, niveau: this.niveauMatch(e), camp: 'w', depart: this.departMatch(e),
+      el: this.$('.pa-run'), engine: this.engine, niveau: this.niveauMatch(e), camp, depart,
       match: { coups: e.match.coups || D.COUPS_MATCH, objectif: e.match.objectif, onFin: (res) => this.renderBilan(id, res) },
       onDone: () => { this.runner = null; this.renderEtape(id); },
     });
@@ -234,11 +253,18 @@ export class ParcoursPage {
     this.d = D.ecrire(D.noterMatch(D.lire(), id, r, new Date().toISOString().slice(0, 10)));
     const etapeFaite = D.etat(this.d).find((x) => x.id === id)?.fait;
     const o = e.match.objectif;
+    const nm = (res.menaces || []).length;
+    const np = (res.menaces || []).filter((m) => m.statut === 'paree').length;
+    const plan = res.plan || {};
     const faits = [
+      o === 'menace' ? (nm ? L(`Menaces parées : ${np} sur ${nm}.`, `Threats parried: ${np} of ${nm}.`) : L('Miguel n’a mis aucune pièce en prise.', 'Miguel didn’t put any piece in danger.')) : null,
+      o === 'plan' ? L(`Plan : Cavaliers ${plan.cav ? 'sortis ✓' : 'pas tous sortis'}, Fous ${plan.fous ? 'sortis ✓' : 'pas tous sortis'}, ${plan.roque ? 'roque à temps ✓' : 'pas de roque avant le 10e coup'}.`, `Plan: knights ${plan.cav ? 'out ✓' : 'not all out'}, bishops ${plan.fous ? 'out ✓' : 'not all out'}, ${plan.roque ? 'castled in time ✓' : 'no castling before move 10'}.`) : null,
+      o === 'cachee' || o === 'mat2' ? (res.premierOk ? L('Tu as trouvé le bon premier coup.', 'You found the right first move.') : res.solution ? L(`Le coup de la solution était ${sanSolution(res)}.`, `The solution move was ${sanSolution(res)}.`) : null) : null,
+      o === 'mat2' ? (res.mat ? L('Et tu as donné mat !', 'And you gave mate!') : L('Pas de mat cette fois.', 'No mate this time.')) : null,
       o === 'mat' ? (res.mat ? L(`Mat en ${res.coups} coups.`, `Mate in ${res.coups} moves.`) : L('Pas de mat cette fois.', 'No mate this time.')) : null,
       o === 'dame' ? (res.dame || res.mat ? L('Tu as fait une Dame.', 'You made a queen.') : L('Pas encore de Dame.', 'No queen yet.')) : null,
       res.donnees ? L(`Pièces données : ${res.donnees}.`, `Pieces given away: ${res.donnees}.`) : L('Aucune pièce donnée.', 'No piece given away.'),
-      o === 'normal' || o === 'avantage' ? (res.issue === 'v' ? L('Et tu as gagné !', 'And you won!') : res.cp == null ? null : res.cp >= D.SEUIL_NET ? L('À la fin, tu avais l’avantage (calcul Stockfish).', 'At the end you were ahead (Stockfish calculation).') : res.cp >= D.SEUIL_DERRIERE ? L('À la fin, la position était à peu près égale (calcul Stockfish).', 'At the end the position was about equal (Stockfish calculation).') : L('À la fin, Miguel avait l’avantage (calcul Stockfish).', 'At the end Miguel was ahead (Stockfish calculation).')) : null,
+      o === 'normal' || o === 'avantage' || o === 'menace' || o === 'cachee' ? (res.issue === 'v' ? L('Et tu as gagné !', 'And you won!') : res.cp == null ? null : res.cp >= D.SEUIL_NET ? L('À la fin, tu avais l’avantage (calcul Stockfish).', 'At the end you were ahead (Stockfish calculation).') : res.cp >= D.SEUIL_DERRIERE ? L('À la fin, la position était à peu près égale (calcul Stockfish).', 'At the end the position was about equal (Stockfish calculation).') : L('À la fin, Miguel avait l’avantage (calcul Stockfish).', 'At the end Miguel was ahead (Stockfish calculation).')) : null,
     ].filter(Boolean);
     const moments = D.deuxMoments(res.notes);
     const moment = (m) => `<li class="pa-moment ${m.genre}"><strong>${m.genre === 'bien' ? L('Ton meilleur moment', 'Your best moment') : L('Le moment à revoir', 'The moment to review')} : <span class="cv-coup">${esc(m.n)}. ${esc(m.san)}</span></strong>${m.pourquoi ? `<small>${esc(m.pourquoi)}</small>` : ''}${m.genre === 'rate' && m.mieux ? `<small>${L('Mieux :', 'Better:')} <span class="cv-coup">${esc(m.mieux)}</span></small>` : ''}</li>`;
@@ -259,6 +285,15 @@ export class ParcoursPage {
     this.$('[data-pa-rejouer]').addEventListener('click', () => this.lancerMatch(id));
     this.$('[data-pa-etape]').addEventListener('click', () => this.renderEtape(id));
   }
+}
+
+// Le premier coup de la solution d'une position de match, en notation française (départ = 1re position du PGN).
+function sanSolution(res) {
+  try {
+    const c = new Chess(res.fenDepart);
+    const u = res.solution[0];
+    return sanFr(c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san);
+  } catch { return ''; }
 }
 
 // Ligne SAN en notation française (pour les tests et l'affichage éventuel).

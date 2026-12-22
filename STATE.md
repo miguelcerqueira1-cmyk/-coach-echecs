@@ -596,6 +596,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   `#page-regles` overflow-x clip), nom de la marque sous « EN » et onglets du bas sur petits téléphones (≤ 360 px).
   Tablette / ordinateur (768, 1024, 1366, 1920 px) : en-tête qui débordait sur tablette (721–1100 px : logo seul ; ≤ 880 px :
   onglets sans icônes) ; échiquier des mondes limité à la hauteur de l'écran sur portable (bouton « Suivant » visible).
+- **Un match différent par étape du parcours débutant (22 déc., maquette https://claude.ai/artifact/LprD2jShNbYwu4RQL5AFaM)** —
+  `js/match-parcours-core.js` (chess.js) : étape 2 « menace » (ses pièces mises en prise par Miguel, parées ou non, liste en
+  direct ; 3e étoile = toutes parées), étape 3 « cachee » et étape 8 « mat2 » (départ d'une vraie position Lichess CC0 tirée au
+  hasard parmi 8, `parcours-problemes.json` → `matchs` ; étoiles : bon 1er coup / rien donné ou mat / avantage gardé ou sans
+  indice), étape 7 « plan » (Cavaliers, Fous, roque avant le 10e coup, liste cochée en direct). Bilan : « Miguel peut répondre… »
+  (prénom de l'adversaire au lieu de « L'ordinateur », `coup-partie-core.js` qui = prénom).
 - **Amis en personnages (22 déc.)** : `js/amis-core.js` + `prof.js` (option `perso`). 1er ami : **Dimitry** (maquette validée
   https://claude.ai/artifact/MJExFQf3dE8VdiRuMnZApy : chignon, lunettes fines, petite barbe, écarteurs carrés dorés, pull taupe).
   Rangée « Tes amis » sous les 6 Miguel (« Contre Miguel ») ; niveau 0 + 3 coups sur 4 au hasard (≈ 400 Elo voulu), « niveau inspiré de

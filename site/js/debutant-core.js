@@ -6,6 +6,7 @@
 // chess.js dans les tests ; aucun chiffre d'évaluation dans les textes.
 // Données : coach-echecs:debutant-v1 { idee: { id: true }, pb: { id: [ids] }, match: { id: { etoiles, ok, date } } }.
 import { langue } from './i18n.js';
+import { etoilesNouveau } from './match-parcours-core.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 export const KEY = 'coach-echecs:debutant-v1';
@@ -16,7 +17,9 @@ const DEPART = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 // Écran d'idée : texte de Miguel, position, flèches (best = vert : toujours le meilleur coup de Stockfish, contrôlé à
 // profondeur 16 le 21 déc. ; threat = rouge), camp vu en bas.
 // match : objectif 'normal' (20 coups : rien donné, pas d'avantage perdu), 'mat' (donner mat), 'dame' (faire une
-// Dame), 'avantage' (garder un gros avantage) ; fen de départ ; niveau conseillé de Miguel.
+// Dame), 'avantage' (garder un gros avantage) ; fen de départ ; niveau conseillé de Miguel. Un match différent par étape
+// (22 déc.) : 'menace' (parer ses menaces), 'cachee' et 'mat2' (départ d'une vraie position tirée au hasard dans
+// parcours-problemes.json → matchs[positions]), 'plan' (sortir Cavaliers et Fous, roquer) : match-parcours-core.js.
 export const ETAPES = [
   { id: 'check-list', titre: L('La check-list avant chaque coup', 'The checklist before every move'), sous: L('3 questions qui évitent de donner des pièces', '3 questions that stop you giving pieces away'),
     idee: [
@@ -35,7 +38,7 @@ export const ETAPES = [
       { fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4', camp: 'b', fleches: [{ from: 'd7', to: 'd5', kind: 'best' }],
         texte: L('Une fois la menace vue, on la pare : 4…d5 coupe la route du Fou vers f7.', 'Once you see the threat, you parry it: 4…d5 blocks the bishop’s path to f7.') },
     ],
-    themes: L('coups de défense', 'defensive moves'), match: { objectif: 'normal', niveau: 1 } },
+    themes: L('coups de défense', 'defensive moves'), match: { objectif: 'menace', niveau: 1 } },
   { id: 'cachees', titre: L('Les attaques cachées', 'Hidden attacks'), sous: L('Découverte, échec double, enfilade', 'Discovered attack, double check, skewer'),
     idee: [
       { fen: '4k3/1q6/8/8/4B3/8/8/4R1K1 w - - 0 1', camp: 'w', fleches: [{ from: 'e4', to: 'b7', kind: 'best' }, { from: 'e1', to: 'e8', kind: 'threat' }],
@@ -45,7 +48,7 @@ export const ETAPES = [
       { fen: '6q1/8/8/3k4/8/8/8/1B5K w - - 0 1', camp: 'w', fleches: [{ from: 'b1', to: 'a2', kind: 'best' }, { from: 'a2', to: 'g8', kind: 'threat' }],
         texte: L('Enfilade : Fa2 donne échec au Roi ; quand il s’écarte, le Fou prend la Dame cachée derrière lui.', 'Skewer: Ba2 checks the king; when it steps aside, the bishop takes the queen hidden behind it.') },
     ],
-    themes: L('attaques cachées', 'hidden attacks'), match: { objectif: 'normal', niveau: 1 } },
+    themes: L('attaques cachées', 'hidden attacks'), match: { objectif: 'cachee', niveau: 2, positions: 'cachees', coups: 8 } },
   { id: 'tour', titre: L('Le mat avec une seule Tour', 'Mate with a single rook'), sous: L('La Tour coupe, le Roi aide', 'The rook cuts off, the king helps'),
     idee: [
       { fen: '4k3/8/R7/8/8/8/8/4K3 w - - 0 1', camp: 'w',
@@ -79,7 +82,7 @@ export const ETAPES = [
       { fen: 'r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQ1RK1 w - - 0 7', camp: 'w',
         texte: L('Ensuite, cherche ta pièce la moins bien placée et améliore-la. Ici, le Cavalier b1 n’est pas encore sorti.', 'Next, find your worst-placed piece and improve it. Here, the knight on b1 has not come out yet.') },
     ],
-    themes: L('milieu de partie', 'middlegame'), match: { objectif: 'normal', niveau: 2 } },
+    themes: L('milieu de partie', 'middlegame'), match: { objectif: 'plan', niveau: 2 } },
   { id: 'mat-2', titre: L('Le mat en 2', 'Mate in 2'), sous: L('Les coups qui forcent d’abord', 'Forcing moves first'),
     idee: [
       { fen: '2r3k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1', camp: 'w', fleches: [{ from: 'd2', to: 'd8', kind: 'best' }],
@@ -87,7 +90,7 @@ export const ETAPES = [
       { fen: '3r2k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 2', camp: 'w', fleches: [{ from: 'd1', to: 'd8', kind: 'best' }],
         texte: L('… et la deuxième Tour reprend en d8 : mat du couloir. Le Roi est enfermé derrière ses propres pions.', '… and the second rook takes back on d8: back-rank mate. The king is shut in behind its own pawns.') },
     ],
-    themes: L('mats en 2', 'mates in 2'), match: { objectif: 'normal', niveau: 2 } },
+    themes: L('mats en 2', 'mates in 2'), match: { objectif: 'mat2', niveau: 2, positions: 'mat-2', coups: 6 } },
   { id: 'ouverture', titre: L('Ton ouverture', 'Your opening'), sous: L('Miguel te propose une ouverture', 'Miguel suggests an opening'),
     idee: [
       { fen: DEPART, camp: 'w', fleches: [{ from: 'e2', to: 'e4', kind: 'best' }],
@@ -161,6 +164,8 @@ export const SEUIL_NET = 150;
 export const SEUIL_GROS = 300; // « quand tu as l'avantage » : la pièce en plus doit être encore là
 export function etoilesMatch(etape, res) {
   const o = etape.match.objectif;
+  const nouveau = etoilesNouveau(o, res);
+  if (nouveau) return nouveau;
   const propre = !res.donnees;
   if (res.issue === 'd') return { etoiles: 0, ok: false };
   if (o === 'mat') {
