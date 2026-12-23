@@ -79,6 +79,17 @@ export class MaisonPage {
       if (item) lancerAjout(item, { ouvrirLigne: (x) => window.dispatchEvent(new CustomEvent('ouvrir-ligne', { detail: { san: x.san, color: x.color, label: txtAjout(x.titre) } })) });
     }));
     const commencer = this.lier();
+    // Plan du jour (23 déc.) : chaque étape se lance directement, dans l'ordre qu'on veut ; le bouton « Ta prochaine
+    // étape » suit l'ordre conseillé (leçon → exercices → partie). Parcours débutant : le temps de l'étape en cours.
+    this.el.querySelectorAll('[data-plan-etape]').forEach((li) => {
+      const go = () => {
+        const id = li.dataset.planEtape;
+        if (this.plan?.parcours) location.hash = `#/parcours/${this.plan.parcours.id}/${id}`;
+        else demanderEntrainement({ type: 'bloc', id });
+      };
+      li.addEventListener('click', go);
+      li.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+    });
     if (aChoisi() && this.prochaine) {
       const jeton = (this.jeton = (this.jeton || 0) + 1);
       this.prochaine().then((a) => {
@@ -110,18 +121,19 @@ export class MaisonPage {
   planHtml() {
     let p;
     try { p = planAujourdhui(); } catch { return ''; }
+    this.plan = p;
     if (!p.etapes.length) return '';
     const reste = p.etapes.filter((e) => e.fait < e.total);
     const phrase = p.fini
       ? L('Journée faite ! Reviens demain pour garder ta série.', 'Day done! Come back tomorrow to keep your streak.')
       : !p.commence
-        ? L('On s’y met ? Commence par le bouton juste en dessous.', 'Shall we start? Begin with the button just below.')
+        ? L('On s’y met ? Commence par le bouton juste en dessous, ou appuie sur l’étape de ton choix.', 'Shall we start? Begin with the button just below, or tap the step of your choice.')
         : reste.length === 1
           ? L(`Bien joué ! Plus qu’une étape : ${reste[0].titre}.`, `Well done! Just one step left: ${reste[0].titre}.`)
           : L(`Bien joué ! Encore ${reste.length} étapes aujourd’hui.`, `Well done! ${reste.length} more steps today.`);
     const li = p.etapes.map((e) => {
       const ok = e.fait >= e.total;
-      return `<li class="${ok ? 'fait' : e === p.prochaine ? 'suivant' : ''}" data-plan-etape="${esc(e.id)}"><span class="m-plan-ico" aria-hidden="true">${ok ? '✓' : ''}</span><span class="m-plan-nom">${esc(e.titre)}</span><span class="m-plan-n">${e.fait}/${e.total}</span></li>`;
+      return `<li class="${ok ? 'fait' : e === p.prochaine ? 'suivant' : ''}" data-plan-etape="${esc(e.id)}" role="button" tabindex="0"><span class="m-plan-ico" aria-hidden="true">${ok ? '✓' : ''}</span><span class="m-plan-nom">${esc(e.titre)}</span><span class="m-plan-n">${e.fait}/${e.total}</span></li>`;
     }).join('');
     return `${profHtml(`<p class="m-plan-phrase">${phrase}</p>`)}
       <section class="m-plan" data-m-plan aria-label="${L('Mon plan du jour', 'My plan for today')}">

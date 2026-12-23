@@ -33,7 +33,11 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   du parcours (`plan-core.js planParcours`) ; dès 800, problèmes « Tous les thèmes » / « Coup défensif » au lieu de
   « Pièce en prise » ; « Comprendre mes parties » : toujours 1 partie contre Miguel + son bilan ; « Aux Blancs de
   jouer » ; sous-titres des tuiles en mots simples sous 800 ; dès 800 la leçon commence par « À toi » (démonstration
-  au choix). Prochain audit : ajouter au script le bilan d'une partie et la partie contre Miguel.
+  au choix). Script d'audit : + partie contre Miguel (verdicts + bilan après abandon), pas encore relu.
+- **Plan du jour dans l'ordre qu'on veut (23 déc.)** : ordre conseillé leçon → exercices (piège, problèmes, finale,
+  vitesse) → partie contre Miguel qui part de la dernière leçon apprise (`#/entrainement/jouer/lecon`) ; chaque étape de
+  « Mon plan du jour » (Accueil) se lance d'un appui (`demanderEntrainement({type:'bloc'})`). Parcours débutant : les 3
+  temps toujours ouverts (l'idée surlignée en premier), `#/parcours/<étape>/<idee|pb|match>` depuis l'Accueil.
 - **1er–3 déc.** (détail dans `docs/STATE-historique.md`) : refonte (thèmes Forêt / Vert nuit, Accueil unique,
   « Je découvre », leçon simple, Carnet tactique) ; nouveaux joueurs (questionnaire, routine sur mesure, parcours
   débutant, niveaux réglables, banque locale de problèmes) ; appli allégée ; Mes progrès (Profil : ne rien changer).

@@ -40,9 +40,9 @@ test('nouveaux objectifs branchés sur la routine ; les anciens ne sont plus pro
   assert.deepEqual(proposes, ['pieces', 'parties', 'ouvertures', 'gagner', 'amuser']);
   const ids = (objectif, extra = {}) => blocsDuJour('2026-12-23', normaliserProfil({ temps: 45, sites: ['lichess'], cadences: ['blitz'], objectif, ...extra }), null).blocs.map((b) => b.id);
   const r = (objectif) => blocsDuJour('2026-12-23', normaliserProfil({ temps: 45, sites: ['lichess'], cadences: ['blitz'], objectif }), null).blocs;
-  // Ne plus donner de pièces : les problèmes « pièce en prise » d'abord, comme le besoin « pièces oubliées ».
-  assert.equal(ids('pieces')[0], 'tactique');
-  assert.ok(r('pieces')[0].besoin);
+  // Ne plus donner de pièces : les problèmes « pièce en prise » (besoin), après la leçon (ordre leçon → exercices → partie).
+  assert.equal(ids('pieces')[0], 'theorie');
+  assert.ok(r('pieces').find((b) => b.id === 'tactique').besoin);
   // Gagner plus de parties : un bloc vitesse.
   assert.ok(ids('gagner').includes('vitesse'));
   // Bien commencer : la leçon d'abord et un piège.

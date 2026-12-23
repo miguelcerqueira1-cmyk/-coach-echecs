@@ -45,9 +45,14 @@ export class ParcoursPage {
     // Le parcours est proposé dès qu'on l'ouvre (Accueil, S'entraîner, fin du questionnaire).
     const p = lireParcours();
     if (!p.propose) ecrireParcours({ ...p, propose: true });
-    const m = location.hash.match(/^#\/parcours\/([\w-]+)/);
+    // #/parcours/<étape>/<idee|pb|match> (Accueil, plan du jour) : ce temps-là directement ; l'ordre conseillé reste
+    // l'idée → les problèmes → le match, mais chacun se lance dans l'ordre qu'on veut (23 déc.).
+    const m = location.hash.match(/^#\/parcours\/([\w-]+)(?:\/(idee|pb|match))?/);
     const e = m && D.etapeDe(m[1]);
-    if (e && D.etat(this.d).find((x) => x.id === e.id)?.ouverte) this.renderEtape(e.id);
+    if (e && D.etat(this.d).find((x) => x.id === e.id)?.ouverte) {
+      this.renderEtape(e.id);
+      if (m[2]) this.$(`[data-pa-temps="${m[2]}"]`)?.click();
+    }
     else this.renderListe();
   }
 
@@ -103,8 +108,8 @@ export class ParcoursPage {
       ${msg ? `<p class="hub-result" data-pa-msg>${msg}</p>` : ''}
       <div class="mo-liste">
         ${temps('idee', L('1. L’idée', '1. The idea'), L(`${e.idee.length} écrans avec Miguel`, `${e.idee.length} screens with Miguel`), e.ideeOk, true)}
-        ${temps('pb', L('2. Cinq problèmes', '2. Five puzzles'), L(`${e.pbOk} / ${D.NB_PROBLEMES} · ${e.themes}`, `${e.pbOk} / ${D.NB_PROBLEMES} · ${e.themes}`), e.pbOk >= D.NB_PROBLEMES, e.ideeOk)}
-        ${temps('match', L('3. Le match contre Miguel', '3. The match against Miguel'), `${esc(butMatch)}${e.matchJoue ? ` · <span class="mo-etoiles">${etoilesTxt(e.etoiles)}</span>` : ''}`, e.matchOk, e.ideeOk && e.pbOk >= D.NB_PROBLEMES)}
+        ${temps('pb', L('2. Cinq problèmes', '2. Five puzzles'), L(`${e.pbOk} / ${D.NB_PROBLEMES} · ${e.themes}`, `${e.pbOk} / ${D.NB_PROBLEMES} · ${e.themes}`), e.pbOk >= D.NB_PROBLEMES, true)}
+        ${temps('match', L('3. Le match contre Miguel', '3. The match against Miguel'), `${esc(butMatch)}${e.matchJoue ? ` · <span class="mo-etoiles">${etoilesTxt(e.etoiles)}</span>` : ''}`, e.matchOk, true)}
       </div>
       ${e.fait ? `<p class="small muted">${L('Étape réussie. Tu peux tout refaire quand tu veux.', 'Step passed. You can redo anything whenever you like.')}</p>` : ''}`);
     this.$('[data-retour]').addEventListener('click', () => this.aller('#/parcours'));

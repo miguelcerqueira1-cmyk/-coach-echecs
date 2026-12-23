@@ -159,7 +159,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await expect(routine.locator('[data-routine-item="vitesse"]')).toHaveCount(1);
   await expect(routine.locator('[data-routine-item="piege"]')).toContainText('1 piège à éviter');
   await expect(routine.locator('[data-routine-besoin]')).toHaveCount(2);
-  await expect(routine.locator('[data-routine-continuer]')).toContainText('problèmes');
+  await expect(routine.locator('[data-routine-continuer]')).toContainText('leçon'); // ordre leçon → exercices → partie
   expect(await page.evaluate(() => document.querySelector('.train-hub').firstElementChild.matches('[data-routine]'))).toBe(true);
   // « 1 piège à éviter » : un piège de mes ouvertures, joué coup par coup.
   await routine.locator('[data-routine-piege]').click();
@@ -349,6 +349,12 @@ test('nouveau joueur débutant : questionnaire → parcours débutant tout de su
   await page.reload();
   await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Parcours débutant');
   await page.click('.tour-bulle [data-bulle-ok]');
+  // Plan du jour = l'étape du parcours ; chaque temps se lance dans l'ordre qu'on veut (ici le match d'abord).
+  await expect(page.locator('[data-plan-etape]')).toHaveCount(3);
+  await page.click('[data-plan-etape="match"]');
+  await expect(page).toHaveURL(/#\/parcours\/check-list\/match$/);
+  await expect(page.locator('#page-parcours [data-pa-jouer]')).toBeVisible();
+  await page.goto('./#/maison');
   await page.click('.tabs [data-page="entrainement"]');
   await expect(page.locator('.train-hub > [data-parcours]')).toContainText('La check-list avant chaque coup');
   await expect(page.locator('.train-hub > [data-parcours] [data-parcours-go]')).toHaveAttribute('href', '#/parcours/check-list');
@@ -398,9 +404,16 @@ test('jouer contre l’ordinateur depuis l’accueil, et « Je ne joue pas encor
   await routine.locator('[data-qr-ok]').click();
   await expect(routine.locator('[data-question]')).toHaveCount(0);
   await expect(routine).toContainText('1 partie contre Miguel');
-  await expect(routine.locator('a[href="#/entrainement/jouer"]')).toBeVisible();
+  await expect(routine.locator('a[href="#/entrainement/jouer/lecon"]')).toBeVisible();
   await expect(routine).not.toContainText('Blitz (récompense)');
   await expect(routine.locator('[data-routine-item="finale"]')).toContainText('1 mat à réussir');
+  // Plan du jour : ordre conseillé leçon → exercices → partie ; chaque étape se lance directement depuis l'Accueil.
+  await page.goto('./#/maison');
+  const etapes = page.locator('#page-maison [data-plan-etape]');
+  await expect(etapes.first()).toHaveAttribute('data-plan-etape', 'theorie');
+  await expect(etapes.last()).toHaveAttribute('data-plan-etape', 'rapide');
+  await page.click('#page-maison [data-plan-etape="rapide"]');
+  await expect(page.locator('#page-entrainement [data-stockfish], #page-entrainement [data-partie-sf]').first()).toBeVisible();
   // Accueil (ouvertures choisies) : « Jouer contre l'ordinateur » et « Le problème du jour ».
   await page.goto('./#/maison');
   await page.click('#page-maison [data-m-jouer]');
@@ -1050,7 +1063,8 @@ test('« Ta prochaine étape » : à la fin de l’exercice lancé depuis l’Ac
   await page.evaluate(async () => {
     localStorage.setItem('coach-echecs:mon-repertoire', JSON.stringify(['londres', 'ck']));
     const m = await import('./js/routine-core.js');
-    m.enregistrer({ jours: {}, profil: m.normaliserProfil({ temps: 20, objectif: 'points', besoins: ['pieces'], sites: ['lichess'], cadences: ['blitz'] }) });
+    // Leçon du jour déjà faite : la prochaine étape (ordre leçon → exercices → partie) = les problèmes.
+    m.enregistrer({ jours: { [m.jour()]: { faits: ['theorie'] } }, profil: m.normaliserProfil({ temps: 20, objectif: 'points', besoins: ['pieces'], sites: ['lichess'], cadences: ['blitz'] }) });
   });
   await page.reload();
   const carte = page.locator('[data-m-suite]');
@@ -1273,7 +1287,9 @@ test('Parcours débutant : 9 étapes, l’idée avec Miguel, 5 problèmes, match
   await expect(P.locator('[data-pa-etape="menace"]')).toBeDisabled();
   await P.locator('[data-pa-etape="check-list"]').click();
   await expect(page).toHaveURL(/#\/parcours\/check-list$/);
-  await expect(P.locator('[data-pa-temps="pb"]')).toBeDisabled();
+  // Les 3 temps se font dans l'ordre qu'on veut ; l'ordre conseillé (l'idée d'abord) est surligné.
+  await expect(P.locator('[data-pa-temps="pb"]')).toBeEnabled();
+  await expect(P.locator('[data-pa-temps="idee"]')).toHaveClass(/actu/);
   // 1. L'idée : 3 écrans avec Miguel et l'échiquier.
   await P.locator('[data-pa-temps="idee"]').click();
   await expect(P.locator('[data-pa-texte]')).toContainText('Question 1');

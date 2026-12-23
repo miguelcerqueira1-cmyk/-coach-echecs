@@ -194,7 +194,14 @@ export class TrainingPage {
       return;
     }
     // Lien « ♟ Jouer contre l'ordinateur » (#/entrainement/jouer : accueil, Moteur, routine) : même sans ouvertures choisies.
-    if (location.hash.startsWith('#/entrainement/jouer')) { history.replaceState(null, '', '#/entrainement'); this.arreterEnCours(); this.jouerOrdi(); return; }
+    if (location.hash.startsWith('#/entrainement/jouer')) {
+      // « /lecon » (partie du plan du jour) : départ au bout de la dernière leçon apprise, sinon partie normale.
+      const depuisLecon = location.hash.startsWith('#/entrainement/jouer/lecon');
+      history.replaceState(null, '', '#/entrainement'); this.arreterEnCours();
+      const e = depuisLecon ? this.derniereApprise() : null;
+      if (e) this.jouerOuverture(e); else this.jouerOrdi();
+      return;
+    }
     // Fin du questionnaire de départ (#/entrainement/lecon) : la 1re leçon s'ouvre tout de suite.
     if (location.hash.startsWith('#/entrainement/lecon')) { history.replaceState(null, '', '#/entrainement'); this.arreterEnCours(); this.executerDemande({ type: 'lecon' }); return; }
     const d = prendreDemande();
@@ -265,6 +272,10 @@ export class TrainingPage {
       // Fin de la visite guidée : la 1re leçon pas encore vue de l'ouverture choisie.
       const e = this.premiereLecon();
       if (e) this.openLesson(e.id); else this.prochaineAction().run();
+    } else if (d.type === 'bloc') {
+      // Accueil : une étape du plan du jour lancée directement (ordre au choix).
+      this.lancerBlocRoutine(d.id);
+      return;
     } else if (d.type === 'jouer') {
       this.jouerOrdi();
     } else if (d.type === 'rush') {
@@ -2029,7 +2040,7 @@ export class TrainingPage {
     const data = charger();
     const profil = profilDe(data);
     const date = jour();
-    const bloc = profil && blocsDuJour(date, profil).blocs.find((b) => b.id === 'rapide' && b.lien?.url === '#/entrainement/jouer');
+    const bloc = profil && blocsDuJour(date, profil).blocs.find((b) => b.id === 'rapide' && b.lien?.url?.startsWith('#/entrainement/jouer'));
     if (!bloc || (data.jours?.[date]?.faits || []).includes('rapide')) return null;
     enregistrer(cocher(data, date, 'rapide', true));
     if (this.journeeFaite()) {

@@ -2380,6 +2380,8 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 .m-plan-barre i { display: block; height: 100%; background: #B9D3B4; border-radius: 9px; transition: width .4s; }
 .m-plan-etapes { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
 .m-plan-etapes li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 12px; background: rgba(245, 241, 232, .08); font-size: .92rem; }
+.m-plan-etapes li[role="button"] { cursor: pointer; }
+.m-plan-etapes li[role="button"]:active { background: rgba(245, 241, 232, .26); }
 .m-plan-etapes li.suivant { background: rgba(245, 241, 232, .18); font-weight: 600; }
 .m-plan-etapes li.fait { opacity: .72; }
 .m-plan-etapes li.fait .m-plan-nom { text-decoration: line-through; }

@@ -219,8 +219,9 @@ function blocsSurMesure(date, p, niveauJoueur = niveauPrefs()) {
 
   const site = p.sites[0];
   const vit = VITESSE[p.sites.includes('chesscom') ? 'chesscom' : 'lichess'];
-  const ordre = ['theorie', 'tactique', 'piege', 'finale', 'vitesse', 'rapide', 'analyse'];
-  if (obj === 'points' || besoin('pieces')) ordre.splice(0, 2, 'tactique', 'theorie');
+  // Ordre conseillé (23 déc.) : apprendre (leçon), s'exercer (piège, problèmes, finale, vitesse), puis appliquer dans
+  // une partie qui part de la leçon. Chaque étape du plan reste lançable dans l'ordre qu'on veut (Accueil).
+  const ordre = ['theorie', 'piege', 'tactique', 'finale', 'vitesse', 'rapide', 'analyse'];
   return parts.sort((a, b) => ordre.indexOf(a.id) - ordre.indexOf(b.id)).map((x) => {
     const tag = x.besoin ? { besoin: true } : {};
     if (x.id === 'tactique') {
@@ -246,7 +247,8 @@ function blocsSurMesure(date, p, niveauJoueur = niveauPrefs()) {
     return { id: 'rapide', titre, min: x.min, texte: conseil, lien: JOUER[site], cadence: cad };
   });
 }
-const ORDI = { url: '#/entrainement/jouer', label: L('♟ Jouer contre Miguel', '♟ Play against Miguel'), interne: true };
+// Partie du plan : elle commence au bout de la dernière leçon apprise (training.js), pour réutiliser ce qu'on vient d'apprendre.
+const ORDI = { url: '#/entrainement/jouer/lecon', label: L('♟ Jouer contre Miguel', '♟ Play against Miguel'), interne: true };
 
 const JOUER = { lichess: { url: 'https://lichess.org/', label: L('Lichess : jouer', 'Lichess: play') }, chesscom: { url: 'https://www.chess.com/play/online', label: L('Chess.com : jouer', 'Chess.com: play') } };
 const VITESSE = {

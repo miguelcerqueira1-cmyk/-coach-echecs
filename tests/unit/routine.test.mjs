@@ -103,7 +103,7 @@ test('routine sur mesure : objectif et besoins → blocs marqués, durée totale
   const p = normaliserProfil({ temps: 20, sites: ['lichess'], cadences: ['blitz'], objectif: 'points', besoins: ['pieges', 'pieces', 'faux'] });
   assert.deepEqual(p.besoins, ['pieges', 'pieces']);
   const { blocs } = blocsDuJour('2026-12-02', p);
-  assert.deepEqual(blocs.map((b) => b.id), ['tactique', 'theorie', 'piege']);
+  assert.deepEqual(blocs.map((b) => b.id), ['theorie', 'piege', 'tactique']); // leçon → exercices → partie
   assert.equal(blocs.reduce((a, b) => a + b.min, 0), 20);
   assert.ok(blocs.find((b) => b.id === 'piege').besoin && blocs.find((b) => b.id === 'tactique').besoin);
   assert.match(pourquoiRoutine(p), /gagner des points.*pièges d’ouverture et les pièces oubliées/);
