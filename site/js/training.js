@@ -72,6 +72,8 @@ import { animerEntree } from './router.js';
 import { entreeDuJour, lireEtat as lireEtatJour, noterEtat as noterEtatJour, annonce as annonceJour } from './probleme-jour-core.js';
 import { jour, blocsDuJour, charger, enregistrer, cocher, noter, historique, serie, SUIVI, NIVEAUX, niveauProblemes, CHRONOS, chronoProblemes, profilDe, normaliserProfil, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES, OBJECTIFS, BESOINS, pourquoiRoutine } from './routine-core.js';
 import { chargerRepertoire } from './repertoire-data.js';
+import { titreAffiche } from './titre-mots-core.js';
+import { lire as lirePrefs, politique as politiquePrefs } from './prefs-core.js';
 import { questionHtml, brancherQuestion } from './questions.js';
 import { planAujourdhui } from './plan-core.js';
 import { nouveauDepart } from './questions-core.js';
@@ -86,6 +88,8 @@ const ouvertureCourte = (rep) => {
 };
 const nomLecon = (e) => {
   if (!e) return '';
+  // Moins de 800 : titre en mots (nom de l'ouverture compris), sans les coups (titre-mots-core).
+  if (politiquePrefs(lirePrefs()).titresEnMots) return titreAffiche(e, { titreRep: REPERTOIRES[e.rep]?.titre });
   const brut = String(e.nom || '');
   const nom = /^[0-9…]/.test(brut) && e.famille ? `${e.famille} (${brut})` : brut;
   const court = ouvertureCourte(e.rep);

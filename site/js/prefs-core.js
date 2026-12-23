@@ -52,7 +52,7 @@ export function changerDetails(on, storage) {
 // Ce qui s'affiche (ex-getJargonPolicy). Joueur sans niveau enregistré (installé avant le 23 déc.) : tout, comme avant.
 // maxLineDepth : demi-coups montrés dans une variante (0–400 : 1, 400–600 : 2, 600–1200 : 4).
 export function politique(p) {
-  if (!p) return { technique: true, showEngineEval: true, showPgnFenEco: true, maxLineDepth: 99, useTabularNums: true };
+  if (!p) return { technique: true, showEngineEval: true, showPgnFenEco: true, maxLineDepth: 99, useTabularNums: true, titresEnMots: false };
   const t = p.level;
   const technique = t >= NIVEAU_TECHNIQUE || !!p.showTechnicalDetails;
   return {
@@ -61,6 +61,7 @@ export function politique(p) {
     showPgnFenEco: technique,
     maxLineDepth: technique ? 99 : t === 0 ? 1 : t === 1 ? 2 : 4,
     useTabularNums: t >= 2,
+    titresEnMots: t <= 2, // moins de 800 : titres des leçons en mots (titre-mots-core)
   };
 }
 

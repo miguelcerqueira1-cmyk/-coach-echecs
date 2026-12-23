@@ -5,6 +5,7 @@
 // connexion et tant que la version ne change pas. Sans `proVersion` (FULL_CONTENT=1, tests), le
 // fichier est déjà complet.
 import { jetonValide, licenceApi } from './licence.js';
+import { retenirFiches } from './titre-mots-core.js';
 
 const CACHE = 'coach-echecs-pro';
 
@@ -70,6 +71,7 @@ export function chargerRepertoire() {
     const data = brut.proVersion && cle ? fusionner(brut, await contenuPro(brut.proVersion)) : brut;
     fichesApercu.clear();
     for (const e of data.entries) if (e.pro) fichesApercu.add(e.id);
+    retenirFiches(data.entries);
     return data;
   })();
   memo.catch(() => { memo = null; });

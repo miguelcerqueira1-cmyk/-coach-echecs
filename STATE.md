@@ -26,6 +26,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   « détails techniques » dans les Réglages à partir de 800. Pas de boutons « trop simple / trop dur » pour les
   joueurs : le calibrage = compétence `.claude/skills/audit-niveaux` + `scripts/audit-niveaux.mjs` (captures par
   niveau, verdicts de docs/PERSONAS.md). Joueurs sans niveau enregistré : tout s'affiche comme avant.
+- **Audit par niveau + titres en mots (23 déc.)** : 1er audit (45 captures) → seul blocage : titres des leçons en
+  notation sous 800. `js/titre-mots-core.js` : sous 800, titres et familles écrits en mots (« Défense scandinave : la
+  dame noire va en a5 »), doublons départagés par le coup d'avant (puis un numéro) ; Apprendre, page d'une ouverture,
+  Accueil / routine. Restent à faire (audit) : un seul chemin sur l'Accueil pendant le parcours débutant ; plan du jour
+  selon le niveau (problèmes plus durs dès 800, partie + bilan pour « Comprendre mes parties ») ; « Trait aux Blancs »,
+  « théorie », tuiles « De mémoire / Réflexes » pour les débutants ; leçon sans « Regarde » dès 800.
 - **1er–3 déc.** (détail dans `docs/STATE-historique.md`) : refonte (thèmes Forêt / Vert nuit, Accueil unique,
   « Je découvre », leçon simple, Carnet tactique) ; nouveaux joueurs (questionnaire, routine sur mesure, parcours
   débutant, niveaux réglables, banque locale de problèmes) ; appli allégée ; Mes progrès (Profil : ne rien changer).

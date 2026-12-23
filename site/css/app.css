@@ -2467,6 +2467,8 @@ html.p3d-ouvert, html.p3d-ouvert body { overflow: hidden; }
 .rep-etape-rond { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--sage); color: var(--accent); font: 700 .9rem var(--font-mono, monospace); }
 .rep-etape-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .rep-etape-txt strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Titres en mots (moins de 800) : sur 2 lignes plutôt que coupés */
+:root[data-tech="off"] .rep-etape-txt strong { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .rep-etape.fait .rep-etape-rond { background: var(--accent); color: #fff; }
 .rep-etape.actu button { box-shadow: inset 3px 0 0 var(--accent), 0 2px 8px rgb(0 0 0 / .08); }
 .rep-etape.actu .rep-etape-rond { background: var(--accent); color: #fff; }

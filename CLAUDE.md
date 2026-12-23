@@ -142,6 +142,7 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/bulles-pages.js          Bulle à la 1re visite de chaque page (nouveaux joueurs) ; js/lexique.js : mots simples (débutants)
   js/prefs-core.js            Niveau 0–4 du questionnaire (0–400 … 1200–1500+) et objectif ; règles d'affichage (PGN/FEN/ECO,
                               chiffres, longueur des variantes) : <html data-tech="off"> masque [data-tech] sous 1200
+  js/titre-mots-core.js       Sous 800 : titres des leçons et familles écrits en mots (doublons : coup d'avant), via prefs-core
   js/routine-core.js          Ma routine du jour ; routine sur mesure (objectif + ce qui fait perdre → blocs) ; « Monde N sans faute » en tête après les 5 mondes
   js/conseiller-core.js       Conseiller « Je ne sais pas quoi jouer » (3 réponses → 1 ouverture par situation)
   js/parcours-core.js         Parcours débutant : proposé ou non (questionnaire), niveau des explications

@@ -28,6 +28,7 @@ import { texteSimple } from './lexique.js';
 import { plateauHtml, finDeLigne, flecheSvg, momentPiege } from './vitrine-core.js';
 import { profHtml } from './prof.js';
 import { chargerRepertoire } from './repertoire-data.js';
+import { titreAffiche, texteAffiche } from './titre-mots-core.js';
 
 // Phrases en français ou en anglais selon la langue de l'interface.
 const L = (fr, en) => (langue() === 'en' ? en : fr);
@@ -356,7 +357,7 @@ export class RepertoirePage {
     const p = loadProgress();
     const lignes = d.choisis.map((id) => {
       const e = courseOrder(d.entries, id).find((x) => !p.cours?.[x.id] && canOpenFiche(x.id));
-      return e ? `<button type="button" class="rep-lecon" data-ma-lecon="${esc(e.id)}"><span class="small muted">${esc(REPERTOIRES[id]?.titre || '')}</span><strong>${esc(e.nom)}</strong><span class="rep-lecon-go" aria-hidden="true">→</span></button>` : '';
+      return e ? `<button type="button" class="rep-lecon" data-ma-lecon="${esc(e.id)}"><span class="small muted">${esc(REPERTOIRES[id]?.titre || '')}</span><strong>${esc(titreAffiche(e, { titreRep: REPERTOIRES[id]?.titre }))}</strong><span class="rep-lecon-go" aria-hidden="true">→</span></button>` : '';
     }).filter(Boolean);
     return `<section class="rep-lecons" data-rep-lecons><div class="rep-lecons-tete"><h2>${L('📖 Mes leçons', '📖 My lessons')}</h2><button type="button" class="link-btn" data-mes-lecons>${L('Toutes mes leçons →', 'All my lessons →')}</button></div>
       ${lignes.length ? `<div class="rep-lecons-liste">${lignes.join('')}</div>` : `<p class="small">${L('Toutes les leçons de tes ouvertures sont faites. Bravo !', 'All the lessons of your openings are done. Well done!')}</p>`}
@@ -573,9 +574,9 @@ export class RepertoirePage {
       const actu = e === prochaine;
       const cls = fait ? 'fait' : verrou ? 'verrou' : actu ? 'actu' : '';
       const rond = fait ? '✓' : verrou ? '🔒' : String(i + 1);
-      const sous = fait ? L('Faite · la revoir', 'Done · review it') : verrou ? L('Avec Pro', 'With Pro') : esc(e.famille || '');
+      const sous = fait ? L('Faite · la revoir', 'Done · review it') : verrou ? L('Avec Pro', 'With Pro') : esc(texteAffiche(e.famille || ''));
       const bulle = actu ? `<li class="rep-etape-prof">${profHtml(`<p>${L('Ta prochaine leçon. Quelques minutes, c’est parti !', 'Your next lesson. A few minutes, let’s go!')}</p>`)}</li>` : '';
-      return `${bulle}<li class="rep-etape ${cls}"><button type="button" ${verrou ? `data-lecon-pro="${esc(e.id)}"` : `data-lecon-ouvrir="${esc(e.id)}"`}><span class="rep-etape-rond" aria-hidden="true">${rond}</span><span class="rep-etape-txt"><strong>${esc(e.nom)}</strong><span class="small muted">${sous}</span></span>${actu ? `<span class="rep-etape-go">${L('C’est parti', 'Let’s go')}</span>` : ''}</button></li>`;
+      return `${bulle}<li class="rep-etape ${cls}"><button type="button" ${verrou ? `data-lecon-pro="${esc(e.id)}"` : `data-lecon-ouvrir="${esc(e.id)}"`}><span class="rep-etape-rond" aria-hidden="true">${rond}</span><span class="rep-etape-txt"><strong>${esc(titreAffiche(e))}</strong><span class="small muted">${sous}</span></span>${actu ? `<span class="rep-etape-go">${L('C’est parti', 'Let’s go')}</span>` : ''}</button></li>`;
     };
     const reste = verrous.length - Math.min(3, verrous.length);
     return `<section class="rep-chemin" data-rep-chemin>
@@ -597,7 +598,7 @@ export class RepertoirePage {
       const t = m.fen.split(' ')[1];
       const trait = type === 'tendre' ? (t === 'w' ? 'b' : 'w') : t;
       const plateau = `<span class="board mini-ech" aria-hidden="true"><span class="board-grid">${plateauHtml(m.fen, { noir, coords: false })}</span>${flecheSvg(m.de, m.vers, { noir, couleur: type === 'eviter' ? 'err' : 'best' })}</span>`;
-      return `<button type="button" class="rep-piege" data-piege-fiche="${esc(e.id)}">${plateau}<span class="rep-piege-txt"><strong>${esc(e.nom)}</strong><span class="small"><span class="rep-piege-coup">${trait === 'b' ? '…' : ''}${esc(sanFr(m.faute))} ?</span> ${esc(premierePhrase(x.texte))}</span></span></button>`;
+      return `<button type="button" class="rep-piege" data-piege-fiche="${esc(e.id)}">${plateau}<span class="rep-piege-txt"><strong>${esc(titreAffiche(e))}</strong><span class="small"><span class="rep-piege-coup">${trait === 'b' ? '…' : ''}${esc(sanFr(m.faute))} ?</span> ${esc(premierePhrase(x.texte))}</span></span></button>`;
     };
     const tendre = ouvertes.filter((e) => e.punition).map((e) => carte(e, e.punition, 'tendre')).filter(Boolean);
     const eviter = ouvertes.filter((e) => e.piege).map((e) => carte(e, e.piege, 'eviter')).filter(Boolean);
@@ -765,7 +766,7 @@ export class RepertoirePage {
 
   itemHtml(e, { verrou = false, choisie = false } = {}) {
     return `<td class="rep-item-cell" data-label="ECO · Nom" data-l="${L('Nom', 'Name')}"><button type="button" class="rep-item" data-choisir="${e.id}" aria-current="${choisie}">
-        <span class="rep-item-eco">${esc(e.eco)}</span><span class="rep-name">${esc(e.nom)}</span>${verrou
+        <span class="rep-item-eco">${esc(e.eco)}</span><span class="rep-name">${esc(titreAffiche(e))}</span>${verrou
           ? `<span class="lock-badge" title="Pro">🔒<span class="sr-only"> Pro</span></span>`
           : `<span class="rep-item-type ${BADGE_CLASS[e.badge]}">${esc({ theorie: L('Classique', 'Main line'), piege: L('Piège', 'Trap'), loufoque: L('Loufoque', 'Odd move') }[e.badge] || '')}</span>`}</button></td>`;
   }
