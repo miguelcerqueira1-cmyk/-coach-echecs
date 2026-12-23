@@ -28,7 +28,7 @@ test('explication à notre tour : prise sans reprise, menace, plan factuel', () 
   assert.match(html, /Les Noirs ont joué <strong>Cg4<\/strong>/);
   assert.match(html, /Pourquoi ce coup :/);
   assert.match(html, /Dxg4/);
-  assert.match(html, /prend le Cavalier en g4/);
+  assert.match(html, /prend le cavalier en g4/);
   assert.match(html, /\+3,20/);
   assert.match(html, /Roi est encore au centre/);
   assert.match(html, /Suite calculée/);
@@ -44,7 +44,7 @@ test('explication : menace sérieuse détectée par l’analyse « coup nul »',
   const html = renderExplication(explicationGratuite({ game: g, advice: adv, threat: thr, deviation: null }));
   assert.match(html, /Menace à surveiller :/);
   assert.match(html, /menace sérieuse/);
-  assert.match(html, /prendrait le Cavalier en f3/);
+  assert.match(html, /prendrait le cavalier en f3/);
   assert.match(html, /roque/);
 });
 

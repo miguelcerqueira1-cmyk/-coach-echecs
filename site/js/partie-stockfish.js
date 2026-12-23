@@ -14,6 +14,7 @@ import { coupDeTheorie, theorieVoisine } from './theorie-core.js';
 import { chargerOuvertures, ouverturesPretes } from './ouverture.js';
 import { loadElite } from './elite.js';
 import { profSvg } from './prof.js';
+import { avecMots } from './notation-core.js';
 import { nouvellesMenaces, resoudreMenaces, planFait } from './match-parcours-core.js';
 import { amiDe, coupLivre, phraseAmi, annonceAmi } from './amis-core.js';
 import { versionDe, VERSIONS, phrase, expressionDe, estDonnee, lire as lireMiguel, ecrire as ecrireMiguel, noterTenue, noterPartie as noterPartieMiguel, COUPS_TENUE } from './miguel-core.js';
@@ -41,6 +42,8 @@ export class StockfishGameRunner {
     this.ami = typeof ami === 'string' ? amiDe(ami) : ami;
     this.miguel = this.ami ? { id: this.ami.id, nom: this.ami.nom, expr: this.ami.expr, perso: this.ami.perso } : versionDe(this.niv.n);
     this.prenom = this.ami ? this.ami.prenom : 'Miguel';
+    // Débutants (parcours, niveaux sans chiffres) : chaque coup écrit aussi en mots, « Cf3 (le cavalier va en f3) ».
+    this.mots = !!match || sansChiffres(this.niv.n);
     if (this.ami?.hasard != null) this.niv = { ...this.niv, hasard: this.ami.hasard }; // plus faible que son niveau de base
     this.cadence = cadenceDe(lire().cadence);
     this.camp = camp;
@@ -67,7 +70,7 @@ export class StockfishGameRunner {
         <div class="sf-pendule sf-pendule-adv${this.cadence.init ? '' : ' hidden'}" data-pendule="adv"><span>${esc(this.prenom)}</span><b data-pendule-t="adv"></b></div>
         <div class="board-wrap" data-board></div>
         <div class="sf-pendule sf-pendule-moi${this.cadence.init ? '' : ' hidden'}" data-pendule="moi"><span>${L('Toi', 'You')}</span><b data-pendule-t="moi"></b></div>
-        <div class="eval-bar calcul" data-sf-eval aria-live="polite" title="${L('Calcul de Stockfish à pleine force sur cet appareil (point de vue des Blancs).', 'Full-strength Stockfish calculation on this device (from White’s point of view).')}">
+        <div class="eval-bar calcul" data-sf-eval aria-live="polite"${['mat2', 'cachee'].includes(this.match?.objectif) ? ' hidden' : ''} title="${L('Calcul de Stockfish à pleine force sur cet appareil (point de vue des Blancs).', 'Full-strength Stockfish calculation on this device (from White’s point of view).')}">
           <div class="eval-barre" aria-hidden="true"><i data-sf-eval-blancs></i></div>
           <div class="eval-txt"><strong data-sf-eval-phrase>${L('Égalité', 'Equal position')}</strong><span class="eval-num" data-sf-eval-num></span></div>
         </div>
@@ -87,8 +90,8 @@ export class StockfishGameRunner {
         <p class="small" data-coups></p>
         <p class="small mg-donnees" data-mg-donnees></p>
         <div data-feedback class="small"></div>
-        <details class="en-savoir-plus sf-detail"><summary>${L('Comment sont réglés les niveaux ?', 'How are the levels set?')}</summary>
-        <p class="muted tiny">${this.ami ? L(`${esc(this.prenom)} a le visage ; ses premiers coups sont ses ouvertures habituelles (${esc(this.ami.ouvertures.w)} avec les Blancs, ${esc(this.ami.ouvertures.b)} avec les Noirs), ensuite Stockfish calcule. Ici : ${esc(this.niv.nom)}.`, `${esc(this.prenom)} is the face; his first moves are his usual openings (${esc(this.ami.ouvertures.w)} with White, ${esc(this.ami.ouvertures.b)} with Black), then Stockfish calculates. Here: ${esc(this.niv.nom)}.`) : L(`Miguel a le visage, Stockfish calcule ses coups. Ici : ${esc(this.niv.nom)}.`, `Miguel is the face, Stockfish calculates his moves. Here: ${esc(this.niv.nom)}.`)} ${L('Niveaux 1 à 6 : option « Skill Level » de Stockfish ; 7 à 9 : Elo de l’échelle officielle de Stockfish (pas celle de Lichess ou Chess.com) ; 10 : pleine force.', 'Levels 1 to 6: Stockfish “Skill Level” option; 7 to 9: Elo on Stockfish’s official scale (not that of Lichess or Chess.com); 10: full strength.')}</p></details>
+        <details class="en-savoir-plus sf-detail"><summary>${this.mots && !this.ami ? L('Comment Miguel choisit ses coups ?', 'How does Miguel choose his moves?') : L('Comment sont réglés les niveaux ?', 'How are the levels set?')}</summary>
+        <p class="muted tiny">${this.mots && !this.ami ? L(`Miguel a le visage ; ses coups sont choisis par Stockfish, un programme d’échecs qui calcule très vite. Plus le niveau est haut, plus Miguel joue fort. Ici : ${esc(nomSimple(this.niv.n))}.`, `Miguel is the face; his moves are chosen by Stockfish, a chess program that calculates very fast. The higher the level, the stronger Miguel plays. Here: ${esc(nomSimple(this.niv.n))}.`) : this.ami ? L(`${esc(this.prenom)} a le visage ; ses premiers coups sont ses ouvertures habituelles (${esc(this.ami.ouvertures.w)} avec les Blancs, ${esc(this.ami.ouvertures.b)} avec les Noirs), ensuite Stockfish calcule. Ici : ${esc(this.niv.nom)}.`, `${esc(this.prenom)} is the face; his first moves are his usual openings (${esc(this.ami.ouvertures.w)} with White, ${esc(this.ami.ouvertures.b)} with Black), then Stockfish calculates. Here: ${esc(this.niv.nom)}.`) : L(`Miguel a le visage, Stockfish calcule ses coups. Ici : ${esc(this.niv.nom)}.`, `Miguel is the face, Stockfish calculates his moves. Here: ${esc(this.niv.nom)}.`)} ${this.mots ? '' : L('Niveaux 1 à 6 : option « Skill Level » de Stockfish ; 7 à 9 : Elo de l’échelle officielle de Stockfish (pas celle de Lichess ou Chess.com) ; 10 : pleine force.', 'Levels 1 to 6: Stockfish “Skill Level” option; 7 to 9: Elo on Stockfish’s official scale (not that of Lichess or Chess.com); 10: full strength.')}</p></details>
       </section>
     </div>`;
     this.board = new Board(this.$('[data-board]'), { piecesUrl: './pieces/', onMove: (mv) => this.onMove(mv), expliquer: true });
@@ -228,7 +231,7 @@ export class StockfishGameRunner {
     } catch { r = null; }
     if (!this.alive || jeton !== this.jeton || this.chess.fen() !== fen || !r || r.cancelled) return;
     const apres = whitePovScore(r.info?.score, fen.split(' ')[1]);
-    let args = { fenAvant: ev.fen, uci, avant: ev.score, apres, meilleur: ev.best, reponse: r.bestmove, qui: this.prenom || 'ordi' };
+    let args = { fenAvant: ev.fen, uci, avant: ev.score, apres, meilleur: ev.best, reponse: r.bestmove, qui: this.prenom || 'ordi', mots: this.mots };
     let v = apres ? expliquerCoup(args) : null;
     // Coup jugé faible par les calculs courts : on vérifie avant de le dire. Deux calculs plus longs depuis la
     // position d'avant, l'un libre (meilleur coup), l'autre limité à mon coup (searchmoves) : mêmes conditions,
@@ -246,7 +249,7 @@ export class StockfishGameRunner {
       const sj = rj && !rj.cancelled ? whitePovScore(rj.info?.score, tour) : null;
       if (sb && sj) {
         const rep = rj.info?.pv?.[0] === uci && rj.info.pv[1] ? rj.info.pv[1] : r.bestmove;
-        args = { fenAvant: ev.fen, uci, avant: sb, apres: sj, meilleur: rb.bestmove || ev.best, reponse: rep, qui: this.prenom || 'ordi' };
+        args = { fenAvant: ev.fen, uci, avant: sb, apres: sj, meilleur: rb.bestmove || ev.best, reponse: rep, qui: this.prenom || 'ordi', mots: this.mots };
         v = expliquerCoup(args) || v;
       }
     }
@@ -313,7 +316,8 @@ export class StockfishGameRunner {
       const x = new Chess(i.fen);
       let san = '';
       try { san = x.move({ from: i.uci.slice(0, 2), to: i.uci.slice(2, 4), promotion: i.uci[4] }).san; } catch { san = ''; }
-      this.status(L(`Indice : joue <strong>${esc(sanFr(san))}</strong>.`, `Hint: play <strong>${esc(sanFr(san))}</strong>.`), 'player');
+      const c = this.mots ? avecMots(san) : sanFr(san);
+      this.status(L(`Indice : joue <strong>${esc(c)}</strong>.`, `Hint: play <strong>${esc(c)}</strong>.`), 'player');
       this.$('[data-indice]').textContent = `💡 ${L('Indice', 'Hint')}`;
     } else {
       this.board.setArrows([]);
@@ -348,16 +352,16 @@ export class StockfishGameRunner {
     const z = this.$('[data-pa-suivi]');
     if (!z) return;
     const o = this.match.objectif;
-    const noms = { n: L('ton Cavalier', 'your knight'), b: L('ton Fou', 'your bishop'), r: L('ta Tour', 'your rook'), q: L('ta Dame', 'your queen') };
+    const noms = { n: L('ton cavalier', 'your knight'), b: L('ton fou', 'your bishop'), r: L('ta tour', 'your rook'), q: L('ta dame', 'your queen') };
     if (o === 'menace') {
       const l = this.menaces;
       z.innerHTML = `<strong>${L('Ses menaces', 'His threats')}</strong>${l.length ? `<ul>${l.map((m) => `<li data-menace="${m.statut || 'ouverte'}">${m.statut === 'paree' ? '✓' : m.statut === 'ratee' ? '✘' : '•'} ${L(`Coup ${m.n} : il attaque ${noms[m.type]} en ${m.sq}`, `Move ${m.n}: he attacks ${noms[m.type]} on ${m.sq}`)}${m.statut === 'paree' ? L(' → paré', ' → parried') : m.statut === 'ratee' ? L(' → pas paré', ' → not parried') : L(' → à toi !', ' → your move!')}</li>`).join('')}</ul>` : `<p>${L('Pas encore de menace. Regarde chacun de ses coups !', 'No threat yet. Look at each of his moves!')}</p>`}`;
     } else if (o === 'plan') {
       const p = planFait(this.chess.history({ verbose: true }).slice(this.debut), this.camp);
       const li = (ok, t) => `<li data-plan="${ok}">${ok ? '✓' : '○'} ${t}</li>`;
-      z.innerHTML = `<strong>${L('Ton plan', 'Your plan')}</strong><ul>${li(p.cav, L('Sors tes 2 Cavaliers', 'Bring out both knights'))}${li(p.fous, L('Sors tes 2 Fous', 'Bring out both bishops'))}${li(p.roque, L('Roque avant ton 10e coup', 'Castle before your 10th move'))}</ul>`;
+      z.innerHTML = `<strong>${L('Ton plan', 'Your plan')}</strong><ul>${li(p.cav, L('Sors tes 2 cavaliers', 'Bring out both knights'))}${li(p.fous, L('Sors tes 2 fous', 'Bring out both bishops'))}${li(p.roque, L('Roque avant ton 10e coup', 'Castle before your 10th move'))}</ul>`;
     } else {
-      const adv = this.depart.adv ? L(`${esc(this.prenom)} vient de jouer <b>${esc(sanFr(this.depart.adv))}</b>. `, `${esc(this.prenom)} has just played <b>${esc(sanFr(this.depart.adv))}</b>. `) : '';
+      const adv = this.depart.adv ? L(`${esc(this.prenom)} vient de jouer <b>${esc(avecMots(this.depart.adv))}</b>. `, `${esc(this.prenom)} has just played <b>${esc(avecMots(this.depart.adv))}</b>. `) : '';
       const quoi = o === 'mat2' ? L('Trouve le mat en 2 coups !', 'Find the mate in 2!') : L('Trouve l’attaque cachée qui gagne du matériel, puis garde l’avantage.', 'Find the hidden attack that wins material, then keep the advantage.');
       const fait = this.premier ? (this.premier === this.depart.solution?.[0] ? L(' ✓ Bon premier coup !', ' ✓ Good first move!') : L(' Ce n’était pas le coup de la solution : continue, la partie n’est pas finie.', ' That wasn’t the solution move: carry on, the game isn’t over.')) : '';
       z.innerHTML = `<p>${adv}${quoi}${fait}</p>`;
@@ -474,7 +478,8 @@ export class StockfishGameRunner {
     const fin = finDePartie(this.chess);
     if (fin) { this.terminer(fin); return; }
     if (this.match && this.mesCoups() >= (this.match.coups || 20)) { this.finirMatch(); return; }
-    this.status(L(`${esc(this.prenom)} a joué <strong>${esc(sanFr(m.san))}</strong>. À toi.`, `${esc(this.prenom)} played <strong>${esc(sanFr(m.san))}</strong>. Your move.`), 'player');
+    const joue = this.mots ? avecMots(m.san) : sanFr(m.san);
+    this.status(L(`${esc(this.prenom)} a joué <strong>${esc(joue)}</strong>. À toi.`, `${esc(this.prenom)} played <strong>${esc(joue)}</strong>. Your move.`), 'player');
     this.pendule?.demarrer(this.camp);
     this.majPendule();
     this.evaluer();

@@ -20,7 +20,7 @@ const etoilesHtml = () => '<span class="mo-et">★</span><span class="mo-et">★
 const RECAPS = {
   2: { ce: [['L’échec, et les 3 façons d’en sortir', 'Check, and the 3 ways out of it'], ['Le roque et la prise en passant', 'Castling and en passant'], ['Le mat, le pat, comment finit une partie', 'Mate, stalemate, how a game ends']], ep: ['Épreuve : faire mat avec la dame', 'Challenge: checkmate with the queen'] },
   3: { ce: [['Voir les pièces attaquées', 'Spot the attacked pieces'], ['Défendre ou mettre à l’abri', 'Defend or move to safety'], ['Prendre les pièces gratuites, bien échanger', 'Take free pieces, trade well']], ep: ['Épreuve : 12 coups sans rien perdre', 'Challenge: 12 moves without losing anything'] },
-  4: { ce: [['Les 3 principes : le centre, sortir ses pièces, roquer', 'The 3 principles: the centre, developing, castling'], ['Pourquoi le centre compte', 'Why the centre matters'], ['Le mat du berger : le faire et l’empêcher', 'Scholar’s mate: doing it and stopping it']], ep: ['Épreuve : sortir 4 pièces et roquer en 12 coups', 'Challenge: develop 4 pieces and castle in 12 moves'] },
+  4: { ce: [['Les 3 principes de l’ouverture : le centre, sortir ses pièces, roquer', 'The 3 principles: the centre, developing, castling'], ['Pourquoi le centre compte', 'Why the centre matters'], ['Le mat du berger : le faire et l’empêcher', 'Scholar’s mate: doing it and stopping it']], ep: ['Épreuve : sortir 4 pièces et roquer en 12 coups', 'Challenge: develop 4 pieces and castle in 12 moves'] },
   5: { ce: [['La fourchette et le clouage', 'The fork and the pin'], ['Le mat du couloir', 'The back-rank mate'], ['Le mat de l’escalier', 'The ladder mate']], ep: ['Épreuve : le mat de l’escalier avec deux tours', 'Challenge: the ladder mate with two rooks'] },
 };
 const RECAP_FIN = { ce: [['Quelques questions rapides sur ta façon de jouer', 'A few quick questions about how you play'], ['Ta routine du jour, faite pour toi', 'Your daily routine, made for you'], ['Chaque jour : un monde à refaire sans faute', 'Each day: one world to redo without a mistake']] };
@@ -709,7 +709,7 @@ const RATE_ROI = (mv, c) => ({
   fuite: L('Ici, il fallait bouger le roi lui-même (flèche verte).', 'Here you had to move the king itself (green arrow).'),
   prise: L('Ici, il fallait prendre la pièce qui attaque (flèche verte).', 'Here you had to capture the attacking piece (green arrow).'),
   parade: L('Ici, il fallait mettre une pièce entre le roi et l’attaquant (flèche verte).', 'Here you had to put a piece between the king and the attacker (green arrow).'),
-  abri: L('Après ce coup, les Noirs gagnent du matériel (échanges comptés). La flèche verte montre une solution.', 'After this move, Black wins material (trades counted). The green arrow shows a solution.'),
+  abri: L('Après ce coup, les Noirs gagnent des points (échanges comptés). La flèche verte montre une solution.', 'After this move, Black wins points (trades counted). The green arrow shows a solution.'),
   gratuite: mv.captured ? L('Cette pièce était défendue : elle va être reprise. La flèche verte montre la pièce gratuite.', 'That piece was defended: it will be taken back. The green arrow shows the free piece.') : L('Ce coup ne prend rien. La flèche verte montre la pièce gratuite.', 'That move captures nothing. The green arrow shows the free piece.'),
   developpe: L('Ici, il fallait sortir un cavalier ou un fou de sa case de départ, vers le centre et sans le laisser en prise (flèche verte).', 'Here you had to bring a knight or bishop off its starting square, towards the centre and without leaving it hanging (green arrow).'),
   fourchette: L('Ce coup n’attaque pas deux cibles à la fois (ou ta pièce serait prise gratuitement). La flèche verte montre la fourchette.', 'That move doesn’t attack two targets at once (or your piece would be taken for free). The green arrow shows the fork.'),
@@ -727,34 +727,34 @@ const EPREUVES = {
     reste: ['la bataille de pions', 'the pawn battle'], but: ['gagne une bataille de pions contre Miguel.', 'win a pawn battle against Miguel.'],
     regle: ['Chacun n’a que ses pions. Le premier qui amène un pion tout au bout gagne ! Pense à prendre en biais.', 'Each side has only its pawns. The first to bring a pawn to the very end wins! Remember to capture diagonally.'],
     fen: M.BATAILLE_FEN, ordi: (fen) => M.coupBataille(fen), issue: (fen) => M.issueBataille(fen), gagne: ['Gagné !', 'You won!'],
-    perdu: (i) => (i === 'n' ? ['Plus personne ne peut avancer : match nul. On rejoue ?', 'Nobody can move any more: a draw. Play again?'] : ['L’ordinateur est arrivé au bout avant toi. On rejoue ?', 'The computer got to the end first. Play again?']),
+    perdu: (i) => (i === 'n' ? ['Plus personne ne peut avancer : match nul. On rejoue ?', 'Nobody can move any more: a draw. Play again?'] : ['Miguel est arrivé au bout avant toi. On rejoue ?', 'Miguel got to the end first. Play again?']),
   },
   2: {
     titre: ['Mat avec la dame', 'Mate with the queen'], court: ['un mat avec roi et dame contre Miguel', 'a king-and-queen mate against Miguel'],
-    reste: ['le mat avec la dame', 'the queen mate'], but: ['fais mat avec ton roi et ta dame contre le roi seul de Miguel.', 'checkmate the Miguel’s lone king with your king and queen.'],
+    reste: ['le mat avec la dame', 'the queen mate'], but: ['fais mat avec ton roi et ta dame contre le roi seul de Miguel.', 'checkmate Miguel’s lone king with your king and queen.'],
     regle: [`Fais échec et mat au roi noir en ${M.DAME_COUPS_MAX} coups au plus. Pousse-le au bord avec ta dame (en restant à un saut de cavalier de lui), fais venir ton roi… et attention au pat ! Si tu bloques, touche « Aide ».`, `Checkmate the black king in at most ${M.DAME_COUPS_MAX} moves. Push it to the edge with your queen (staying a knight’s jump away), bring your king… and beware of stalemate! If you get stuck, tap “Help”.`], aide: true,
     fen: M.DAME_FEN, max: M.DAME_COUPS_MAX, ordi: (fen) => M.coupRoiSeul(fen), issue: (fen, coups) => M.issueDame(fen, coups), gagne: ['Échec et mat ! Gagné !', 'Checkmate! You won!'],
     perdu: (i, fen) => { const c = new Chess(fen); return c.isStalemate() ? ['Pat ! Le roi noir n’a plus aucun coup sans être en échec : partie nulle. On rejoue ?', 'Stalemate! The black king has no move left and isn’t in check: a draw. Play again?'] : c.isInsufficientMaterial() ? ['Le roi noir a pris ta dame : plus de mat possible. On rejoue ?', 'The black king took your queen: no mate possible any more. Play again?'] : [`${M.DAME_COUPS_MAX} coups sans mat. On rejoue ?`, `${M.DAME_COUPS_MAX} moves without mate. Play again?`]; },
   },
   3: {
     titre: ['Ne rien donner', 'Give nothing away'], court: ['12 coups sans rien donner contre Miguel', '12 moves without giving anything away against Miguel'],
-    reste: ['les 12 coups sans rien donner', 'the 12 moves without giving anything away'], but: ['joue 12 coups contre Miguel sans perdre de matériel.', 'play 12 moves against Miguel without losing material.'],
-    regle: [`Joue ${M.RIEN_COUPS} coups sans perdre de matériel. Avant chaque coup, vérifie que ta pièce sera défendue. Et si Miguel laisse une pièce en prise, prends-la !`, `Play ${M.RIEN_COUPS} moves without losing material. Before each move, check that your piece will be defended. And if the computer leaves a piece hanging, take it!`],
+    reste: ['les 12 coups sans rien donner', 'the 12 moves without giving anything away'], but: ['joue 12 coups contre Miguel sans perdre de points (les valeurs de tes pièces).', 'play 12 moves against Miguel without losing points (the values of your pieces).'],
+    regle: [`Joue ${M.RIEN_COUPS} coups sans perdre de points (pion 1, cavalier et fou 3, tour 5, dame 9). Avant chaque coup, vérifie que ta pièce sera défendue. Et si Miguel laisse une pièce en prise, prends-la !`, `Play ${M.RIEN_COUPS} moves without losing points (pawn 1, knight and bishop 3, rook 5, queen 9). Before each move, check that your piece will be defended. And if Miguel leaves a piece hanging, take it!`],
     fen: M.RIEN_FEN, max: M.RIEN_COUPS, ordi: (fen) => M.coupRien(fen), issue: (fen, coups) => M.issueRien(fen, coups),
-    info: (fen) => { const b = M.bilanRien(fen); return L(` · Matériel : <b>${b > 0 ? '+' : ''}${b}</b>`, ` · Material: <b>${b > 0 ? '+' : ''}${b}</b>`); },
+    info: (fen) => { const b = M.bilanRien(fen); return L(` · Points : <b>${b > 0 ? '+' : ''}${b}</b>`, ` · Points: <b>${b > 0 ? '+' : ''}${b}</b>`); },
     gagne: ['Bravo : 12 coups sans rien donner !', 'Well done: 12 moves without giving anything away!'],
-    perdu: (i, fen) => (i === 'n' ? ['Partie nulle. On rejoue ?', 'A draw. Play again?'] : new Chess(fen).isCheckmate() ? ['Échec et mat… On rejoue ?', 'Checkmate… Play again?'] : ['Tu as perdu du matériel : une pièce était en prise. On rejoue ?', 'You lost material: a piece was hanging. Play again?']),
+    perdu: (i, fen) => (i === 'n' ? ['Partie nulle. On rejoue ?', 'A draw. Play again?'] : new Chess(fen).isCheckmate() ? ['Échec et mat… On rejoue ?', 'Checkmate… Play again?'] : ['Tu as perdu des points : une pièce était en prise. On rejoue ?', 'You lost points: a piece was hanging. Play again?']),
   },
   4: {
     titre: ['Un bon début', 'A good start'], court: ['un début de partie contre Miguel', 'an opening against Miguel'],
     reste: ['le début de partie', 'the opening'], but: ['réussis un début de partie : 2 cavaliers et 2 fous sortis, roque, rien donné.', 'play a good opening: 2 knights and 2 bishops out, castle, give nothing away.'],
-    regle: [`Tu as ${M.DEBUT_COUPS} coups au plus pour sortir tes 2 cavaliers et tes 2 fous, puis roquer, sans perdre de matériel. Dès que c’est fait, tu as gagné, même avant ${M.DEBUT_COUPS} coups. Une pièce échangée compte comme sortie.`, `You have ${M.DEBUT_COUPS} moves at most to bring out your 2 knights and 2 bishops, then castle, without losing material. As soon as it’s done you win, even before ${M.DEBUT_COUPS} moves. A traded piece counts as out.`],
+    regle: [`Tu as ${M.DEBUT_COUPS} coups au plus pour sortir tes 2 cavaliers et tes 2 fous, puis roquer, sans perdre de points. Dès que c’est fait, tu as gagné, même avant ${M.DEBUT_COUPS} coups. Une pièce échangée compte comme sortie.`, `You have ${M.DEBUT_COUPS} moves at most to bring out your 2 knights and 2 bishops, then castle, without losing points. As soon as it’s done you win, even before ${M.DEBUT_COUPS} moves. A traded piece counts as out.`],
     fen: new Chess().fen(), max: M.DEBUT_COUPS, ordi: (fen) => M.coupRien(fen), issue: (fen, coups) => M.issueDebut(fen, coups),
     info: (fen) => { const e = M.etatDebut(fen); return L(`<br>Cavaliers <b>${e.cavaliers}/2</b> · Fous <b>${e.fous}/2</b> · Roque <b>${e.roque ? '✓' : '–'}</b>`, `<br>Knights <b>${e.cavaliers}/2</b> · Bishops <b>${e.fous}/2</b> · Castled <b>${e.roque ? '✓' : '–'}</b>`); },
     gagne: (fen, coups) => [`Bravo : pièces sorties et roi à l’abri en ${coups} coups (${M.DEBUT_COUPS} au plus). Un vrai bon début !`, `Well done: pieces out and king safe in ${coups} moves (${M.DEBUT_COUPS} at most). A really good opening!`],
     perdu: (i, fen) => {
       if (i === 'n') return ['Partie nulle. On rejoue ?', 'A draw. Play again?'];
-      if (M.bilanRien(fen) < 0) return ['Tu as perdu du matériel : une pièce était en prise. On rejoue ?', 'You lost material: a piece was hanging. Play again?'];
+      if (M.bilanRien(fen) < 0) return ['Tu as perdu des points : une pièce était en prise. On rejoue ?', 'You lost points: a piece was hanging. Play again?'];
       const e = M.etatDebut(fen);
       const manque = [e.cavaliers < 2 && [`${2 - e.cavaliers} cavalier`, `${2 - e.cavaliers} knight`], e.fous < 2 && [`${2 - e.fous} fou`, `${2 - e.fous} bishop`], !e.roque && ['le roque', 'castling']].filter(Boolean);
       return [`${M.DEBUT_COUPS} coups sont passés. Il manquait : ${manque.map((x) => x[0]).join(', ')}. On rejoue ?`, `${M.DEBUT_COUPS} moves are up. Still missing: ${manque.map((x) => x[1]).join(', ')}. Play again?`];

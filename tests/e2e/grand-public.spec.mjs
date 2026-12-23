@@ -910,7 +910,7 @@ test('Apprendre à jouer : monde 3 (ne rien donner) — prendre la pièce gratui
   await r.locator('[data-mo-examen]').click();
   await expect(r.locator('h1')).toHaveText('Ne rien donner');
   await expect(r.locator('[data-mo-compteur]')).toContainText('0 / 12');
-  await expect(r.locator('[data-mo-compteur]')).toContainText('Matériel : 0');
+  await expect(r.locator('[data-mo-compteur]')).toContainText('Points : 0');
   await b.locator('[data-sq="e1"]').click();
   await b.locator('[data-sq="g1"]').click(); // petit roque
   await expect(r.locator('[data-mo-compteur]')).toContainText('1 / 12');

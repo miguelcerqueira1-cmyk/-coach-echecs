@@ -10,8 +10,8 @@ import { langue } from './i18n.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
-const NAME = L({ p: 'pion', n: 'Cavalier', b: 'Fou', r: 'Tour', q: 'Dame', k: 'Roi' }, { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' });
-const ART = L({ p: 'le pion', n: 'le Cavalier', b: 'le Fou', r: 'la Tour', q: 'la Dame', k: 'le Roi' }, { p: 'the pawn', n: 'the knight', b: 'the bishop', r: 'the rook', q: 'the queen', k: 'the king' });
+const NAME = L({ p: 'pion', n: 'cavalier', b: 'fou', r: 'tour', q: 'dame', k: 'roi' }, { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' });
+const ART = L({ p: 'le pion', n: 'le cavalier', b: 'le fou', r: 'la tour', q: 'la dame', k: 'le roi' }, { p: 'the pawn', n: 'the knight', b: 'the bishop', r: 'the rook', q: 'the queen', k: 'the king' });
 const COULEUR = L({ w: 'Blancs', b: 'Noirs' }, { w: 'White', b: 'Black' });
 const EN_ = L(' en ', ' on ');
 const VIRG = (x) => L(x.replace('.', ','), x);

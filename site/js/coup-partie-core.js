@@ -3,6 +3,7 @@
 // - le verdict vient de deux calculs de Stockfish à pleine force (avant / après mon coup, verdict-core.js) ;
 // - le « pourquoi » d'un coup faible = la meilleure réponse adverse calculée par Stockfish, décrite par chess.js
 //   (prise, échec, mat) ; le « pourquoi » d'un bon coup = un fait chess.js sur le coup (explain-free raisonsDuCoup).
+import { avecMots } from './notation-core.js';
 import { Chess } from '../vendor/chess.js';
 import { verdictCoup } from './verdict-core.js';
 import { raisonsDuCoup, cibles, piecesEnDanger } from './explain-free.js';
@@ -11,7 +12,7 @@ import { nomFr } from './lesson-core.js';
 import { langue } from './i18n.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
-const ART = () => L({ p: 'ton pion', n: 'ton Cavalier', b: 'ton Fou', r: 'ta Tour', q: 'ta Dame', k: 'ton Roi' }, { p: 'your pawn', n: 'your knight', b: 'your bishop', r: 'your rook', q: 'your queen', k: 'your king' });
+const ART = () => L({ p: 'ton pion', n: 'ton cavalier', b: 'ton fou', r: 'ta tour', q: 'ta dame', k: 'ton roi' }, { p: 'your pawn', n: 'your knight', b: 'your bishop', r: 'your rook', q: 'your queen', k: 'your king' });
 const sansBalises = (s) => String(s || '').replace(/<[^>]*>/g, '');
 const maj = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
@@ -40,7 +41,7 @@ export function phraseVoisine(voisine, san) {
 
 // qui : 'ordi' (partie contre l'ordinateur), 'adversaire' (revue d'une vraie partie, « Ton adversaire peut… ») ou un prénom
 // (adversaire nommé : Miguel, un ami → « Miguel peut répondre… »).
-export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, reponse = null, etat = null, theorie = null, voisine = null, qui = 'ordi' }) {
+export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, reponse = null, etat = null, theorie = null, voisine = null, qui = 'ordi', mots = false }) {
   const nomme = qui !== 'adversaire' && qui !== 'ordi' && typeof qui === 'string' && qui ? qui : null;
   const ADV = nomme || (qui === 'adversaire' ? L('Ton adversaire', 'Your opponent') : L('L’ordinateur', 'The computer'));
   const DE_ADV = nomme ? L(`de ${nomme}`, `from ${nomme}`) : qui === 'adversaire' ? L('de ton adversaire', 'from your opponent') : L('de l’ordinateur', 'from the computer');
@@ -56,7 +57,7 @@ export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, re
     return {
       id: estMeilleur ? 'meilleur' : 'bon',
       label: estMeilleur ? L('Meilleur coup ★', 'Best move ★') : L('Bon coup ✔', 'Good move ✔'),
-      mark: '', san,
+      mark: '', san, sanMots: avecMots(m.san),
       pourquoi: r.length ? L(`Ton coup ${r[0]}.`, `Your move ${r[0]}.`) : '',
       mieux: null,
     };
@@ -79,7 +80,7 @@ export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, re
   let pourquoi = '';
   if (rep) {
     // Ce que la réponse fait concrètement (faits chess.js sur la position après la réponse).
-    const x = sanFr(rep.san);
+    const x = mots ? avecMots(rep.san) : sanFr(rep.san); // débutants : « Cd4 (le cavalier va en d4) »
     const apresRep = new Chess(fenApres.fen());
     apresRep.move(rep.san);
     const fenRep = apresRep.fen();
@@ -100,7 +101,8 @@ export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, re
   }
   pourquoi = [pourquoi, phraseVoisine(voisine, san), v.phrase].filter(Boolean).join(' ');
   const icone = { imprecision: '?!', erreur: '✘', gaffe: '✘✘' }[v.id];
-  return { id: v.id, label: `${maj(v.label)} ${icone}`, mark: v.mark, san, pourquoi, mieux: best ? sanFr(best.san) : null };
+  return { id: v.id, label: `${maj(v.label)} ${icone}`, mark: v.mark, san, pourquoi, mieux: best ? sanFr(best.san) : null,
+    sanMots: avecMots(m.san), mieuxMots: best ? avecMots(best.san) : null };
 }
 
 // Bilan de la partie : nombre de coups par catégorie (meilleur, bon, théorie, imprécision, erreur, gaffe).

@@ -596,6 +596,13 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   `#page-regles` overflow-x clip), nom de la marque sous « EN » et onglets du bas sur petits téléphones (≤ 360 px).
   Tablette / ordinateur (768, 1024, 1366, 1920 px) : en-tête qui débordait sur tablette (721–1100 px : logo seul ; ≤ 880 px :
   onglets sans icônes) ; échiquier des mondes limité à la hauteur de l'écran sur portable (bouton « Suivant » visible).
+- **Relecture « débutant total » : 17 corrections (23 déc.)** — coups écrits aussi en mots dans le parcours et contre Miguel
+  débutant (`js/notation-core.js` : « De7 (la dame va en e7) » ; Miguel l'annonce au 1er écran de l'étape 1) ; barre
+  d'avantage cachée pendant les matchs mat2 / cachee ; « garde la partie équilibrée » ; monde 1 : nouveau cours « Installer les
+  pièces » (après le pion) ; « points » au lieu de « matériel » (monde 3) ; petit / grand roque ; compter attaquants / défenseurs ;
+  étape 7 : relier les tours, colonne ouverte (et pourquoi), pièce la moins bien placée ; berger, clouage reformulés ; noms de
+  pièces en minuscules (parcours, explications de coups) ; « Les 3 principes de l'ouverture » partout ; plus d'« ordinateur »
+  après Miguel ; Stockfish expliqué dans le bilan ; niveaux expliqués sans jargon.
 - **Un match différent par étape du parcours débutant (22 déc., maquette https://claude.ai/artifact/LprD2jShNbYwu4RQL5AFaM)** —
   `js/match-parcours-core.js` (chess.js) : étape 2 « menace » (ses pièces mises en prise par Miguel, parées ou non, liste en
   direct ; 3e étoile = toutes parées), étape 3 « cachee » et étape 8 « mat2 » (départ d'une vraie position Lichess CC0 tirée au

@@ -133,6 +133,7 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/mondes.js / mondes-core.js  « Apprendre à jouer » (#/regles) : 5 mondes pour qui ne connaît pas les règles (marche du pion,
                               cours + exercices chess.js, étoiles, révisions conseillées, examen + épreuve par monde : pions, mat dame, 12 coups sans rien donner, bon début, mat de l'escalier) ;
                               js/mondes-mats.js GÉNÉRÉ (scripts/mondes-mats.mjs : mats en 1, banque Lichess CC0)
+  js/notation-core.js         Coup écrit en mots pour les débutants : avecMots('Qe7') = « De7 (la dame va en e7) »
   js/seul.js                  « Entraîne-toi seul/e » (#/seul, Accueil) : les deux camps, nom ouverture + variante, 3 coups Stockfish
   js/decouvrir.js / decouvrir-core.js  Explorateur « Je découvre » (#/decouvrir) : coups expliqués (Pourquoi) + noms ECO
   js/icones.js                Icônes au trait (SVG) : remplace à l'affichage les émojis des textes (émoji gardé, masqué)

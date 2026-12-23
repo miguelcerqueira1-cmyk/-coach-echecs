@@ -5,10 +5,10 @@ import { readFileSync } from 'node:fs';
 import { Chess } from '../../site/vendor/chess.js';
 import { ETAPES, etat, enCours, tempsSuivant, ideeVue, problemeFait, problemesDe, noterMatch, etoilesMatch, deuxMoments, NB_PROBLEMES } from '../../site/js/debutant-core.js';
 
-test('9 étapes, chacune avec 2 ou 3 écrans d’idée et un match', () => {
+test('9 étapes, chacune avec 2 à 4 écrans d’idée et un match', () => {
   assert.equal(ETAPES.length, 9);
   for (const e of ETAPES) {
-    assert.ok(e.idee.length >= 2 && e.idee.length <= 3, e.id);
+    assert.ok(e.idee.length >= 2 && e.idee.length <= 4, e.id);
     assert.ok(['normal', 'mat', 'dame', 'avantage', 'menace', 'cachee', 'plan', 'mat2'].includes(e.match.objectif), e.id);
   }
 });
@@ -107,4 +107,30 @@ test('bilan : mon meilleur coup et mon plus gros raté', () => {
   const m = deuxMoments(notes);
   assert.deepEqual(m.map((x) => [x.genre, x.id]), [['bien', 'meilleur'], ['rate', 'gaffe']]);
   assert.deepEqual(deuxMoments([]), []);
+});
+
+test('étape 7 : relier les tours et colonne ouverte, vrais sur l’échiquier', async () => {
+  const { Chess } = await import('../../site/vendor/chess.js');
+  const plan = ETAPES.find((e) => e.id === 'plan');
+  // Tours reliées : plus rien entre a1 et f1, roi roqué en g1.
+  const c1 = new Chess(plan.idee[1].fen);
+  for (const sq of ['b1', 'c1', 'd1', 'e1']) assert.equal(c1.get(sq), undefined, sq);
+  assert.equal(c1.get('g1')?.type, 'k');
+  // Colonne d ouverte : aucun pion de d1 à d8, tour blanche en d1.
+  const c2 = new Chess(plan.idee[2].fen);
+  assert.equal(c2.get('d1')?.type, 'r');
+  for (let r = 1; r <= 8; r++) assert.notEqual(c2.get(`d${r}`)?.type, 'p');
+  // Pièces pas encore sorties : cavalier b1 et fou c1.
+  const c3 = new Chess(plan.idee[3].fen);
+  assert.equal(c3.get('b1')?.type, 'n'); assert.equal(c3.get('c1')?.type, 'b');
+});
+
+test('coups en mots pour les débutants', async () => {
+  const { enMots, avecMots } = await import('../../site/js/notation-core.js');
+  assert.equal(avecMots('Qe7', 'fr'), 'De7 (la dame va en e7)');
+  assert.equal(enMots('exd5', 'fr'), 'le pion prend en d5');
+  assert.equal(enMots('Rd8+', 'fr'), 'la tour va en d8, échec');
+  assert.equal(enMots('O-O-O', 'fr'), 'grand roque');
+  assert.equal(enMots('e8=Q#', 'fr'), 'le pion va en e8 et devient une dame, échec et mat');
+  assert.equal(enMots('Nf3', 'en'), 'the knight goes to f3');
 });

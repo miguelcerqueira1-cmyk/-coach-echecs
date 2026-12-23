@@ -284,6 +284,7 @@ export function casesDemo(de, points, max = 4) {
 const R = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).filter(Boolean);
 const montrer = (fen, from) => destinations(fen, from);
 
+const DEPART = new Chess().fen();
 export const COURS = {
   1: [
     {
@@ -291,7 +292,7 @@ export const COURS = {
       explication: [
         { texte: ['L’échiquier a 64 cases, claires et foncées. On le pose toujours avec une case claire en bas à droite.', 'The board has 64 squares, light and dark. It always goes with a light square in the bottom right corner.'], pieces: {} },
         { texte: ['Chaque colonne a une lettre (de a à h) et chaque rangée un chiffre (de 1 à 8). Une case, c’est sa lettre puis son chiffre : ici, la case e4.', 'Each column has a letter (a to h) and each row a number (1 to 8). A square is its letter then its number: here, square e4.'], pieces: {}, points: ['e4'] },
-        { texte: ['Les Blancs commencent en bas (rangées 1 et 2), les Noirs en haut (rangées 7 et 8). Ici, tu joues toujours les Blancs : les pièces en bas, en face de toi. Et les Blancs jouent toujours le premier coup.', 'White starts at the bottom (rows 1 and 2), Black at the top (rows 7 and 8). Here, you always play White: the pieces at the bottom, facing you. And White always makes the first move.'], fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' },
+        { texte: ['Les Blancs commencent en bas (rangées 1 et 2), les Noirs en haut (rangées 7 et 8). Le plus souvent, tu joues les Blancs. Quand tu joues les Noirs, l’échiquier se retourne : tes pièces sont toujours en bas, en face de toi. Et les Blancs jouent toujours le premier coup.', 'White starts at the bottom (rows 1 and 2), Black at the top (rows 7 and 8). Most of the time you play White. When you play Black, the board turns round: your pieces are always at the bottom, facing you. And White always makes the first move.'], fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' },
       ],
       memo: [['64 cases : 8 colonnes (a à h) et 8 rangées (1 à 8).', '64 squares: 8 columns (a to h) and 8 rows (1 to 8).'], ['Une case = une lettre puis un chiffre, comme e4.', 'A square = a letter then a number, like e4.'], ['Les Blancs commencent la partie.', 'White starts the game.']],
       exercices: (rng) => [...R(4, () => exCase(rng)), exChoix(['Combien de cases a l’échiquier ?', 'How many squares does the board have?'], [['32', '32'], ['64', '64'], ['100', '100']], 1), exChoix(['Qui joue le premier coup ?', 'Who makes the first move?'], [['Les Blancs', 'White'], ['Les Noirs', 'Black']], 0)],
@@ -353,6 +354,34 @@ export const COURS = {
       ],
       memo: [['Le pion avance d’une case (deux au premier coup).', 'The pawn moves one square (two on its first move).'], ['Il ne recule jamais.', 'It never moves backwards.'], ['En biais, seulement pour prendre.', 'Diagonally, only to capture.']],
       exercices: (rng) => [...R(2, () => exPion(rng, 'ouinon')), ...R(2, () => exPion(rng, 'toutes')), ...R(2, () => exPrendre(rng, ['p']))],
+    },
+    {
+      id: 'installer', titre: ['Installer les pièces', 'Setting up the pieces'], sous: ['La position de départ', 'The starting position'],
+      explication: [
+        { texte: ['Tu connais toutes les pièces : installons-les. Au départ, chaque camp a 16 pièces : 8 pions, 2 tours, 2 cavaliers, 2 fous, 1 dame et 1 roi.', 'You know all the pieces: let’s set them up. At the start, each side has 16 pieces: 8 pawns, 2 rooks, 2 knights, 2 bishops, 1 queen and 1 king.'], fen: DEPART },
+        { texte: ['Sur la rangée du fond, des coins vers le milieu : la tour dans le coin, puis le cavalier, puis le fou. Pareil des deux côtés.', 'On the back row, from the corners to the middle: the rook in the corner, then the knight, then the bishop. The same on both sides.'], fen: DEPART, points: ['a1', 'b1', 'c1', 'f1', 'g1', 'h1'] },
+        { texte: ['Au milieu, la dame et le roi. La dame se pose sur sa couleur : la dame blanche sur la case claire (d1), la dame noire sur la case foncée (d8). Le roi prend la case d’à côté (e1 et e8).', 'In the middle, the queen and the king. The queen goes on her own colour: the white queen on the light square (d1), the black queen on the dark square (d8). The king takes the square next to her (e1 and e8).'], fen: DEPART, points: ['d1', 'd8', 'e1', 'e8'] },
+        { texte: ['Les 8 pions se mettent devant : sur la 2e rangée pour les Blancs, la 7e pour les Noirs. Et souviens-toi : une case claire en bas à droite.', 'The 8 pawns go in front: on the 2nd row for White, the 7th for Black. And remember: a light square in the bottom right corner.'], fen: DEPART, points: ['h1'] },
+      ],
+      memo: [['Tour dans le coin, puis cavalier, puis fou.', 'Rook in the corner, then knight, then bishop.'], ['La dame sur sa couleur, le roi à côté.', 'The queen on her own colour, the king next to her.'], ['Les pions devant, une case claire en bas à droite.', 'Pawns in front, a light square in the bottom right.']],
+      exercices: (rng) => {
+        const pieceDe = { a1: 'r', h1: 'r', b1: 'n', g1: 'n', c1: 'b', f1: 'b', d1: 'q', e1: 'k', a8: 'r', h8: 'r', b8: 'n', g8: 'n', c8: 'b', f8: 'b', d8: 'q', e8: 'k' };
+        const nom = (t) => [nomPiece(t, 'fr').replace(/^l[ae] |^l’/, ''), nomPiece(t, 'en').replace(/^the /, '')];
+        const cap = ([fr, en]) => [fr[0].toUpperCase() + fr.slice(1), en[0].toUpperCase() + en.slice(1)];
+        const cases = rng.shuffle(Object.keys(pieceDe)).filter((sq, i, l) => l.findIndex((x) => pieceDe[x] === pieceDe[sq]) === i).slice(0, 4);
+        return [
+          ...cases.map((sq) => {
+            const bonne = pieceDe[sq];
+            const autres = rng.shuffle(['r', 'n', 'b', 'q', 'k'].filter((t) => t !== bonne)).slice(0, 2);
+            const opts = rng.shuffle([bonne, ...autres]);
+            const c = new Chess(DEPART);
+            c.remove(sq); // la case est vidée : il faut se souvenir de la pièce qui y va
+            return exChoix(['Au départ, quelle pièce va sur la case vide entourée ?', 'At the start, which piece goes on the empty circled square?'], opts.map((t) => cap(nom(t))), opts.indexOf(bonne), { fen: c.fen(), cible: sq });
+          }),
+          exChoix(['La dame blanche commence sur une case…', 'The white queen starts on a…'], [['Claire', 'Light square'], ['Foncée', 'Dark square']], 0),
+          exChoix(['Combien de pions a chaque camp au départ ?', 'How many pawns does each side have at the start?'], [['6', '6'], ['8', '8'], ['16', '16']], 1),
+        ];
+      },
     },
     {
       id: 'prendre', titre: ['Prendre une pièce', 'Capturing'], sous: ['Prendre la place d’une pièce adverse', 'Take an enemy piece’s square'],
@@ -555,10 +584,12 @@ COURS[2] = [
     id: 'roque', titre: ['Le roque', 'Castling'], sous: ['Le roi se met à l’abri', 'The king gets to safety'],
     explication: [
       { texte: ['Le roque met ton roi à l’abri : le roi fait deux pas vers une tour, et la tour saute de l’autre côté du roi. C’est le seul coup où deux pièces bougent.', 'Castling puts your king in safety: the king takes two steps towards a rook, and the rook jumps to the other side of the king. It is the only move where two pieces move.'], fen: '4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1', fleches: [{ from: 'e1', to: 'g1' }, { from: 'h1', to: 'f1' }] },
-      { texte: ['Tu peux roquer seulement si : ton roi et ta tour n’ont encore jamais bougé ; il n’y a rien entre eux ; ton roi n’est pas en échec ; et il ne passe sur aucune case attaquée.', 'You may castle only if: your king and rook have never moved yet; there is nothing between them; your king is not in check; and it does not cross any attacked square.'], fen: 'r3k3/8/8/8/8/8/PPP5/R3K3 w Q - 0 1', fleches: [{ from: 'e1', to: 'c1' }, { from: 'a1', to: 'd1' }] },
+      { texte: ['Le petit roque se fait du côté du roi : le roi va en g1 et la tour en f1. C’est le plus courant.', 'Kingside castling (“short castling”) is on the king’s side: the king goes to g1 and the rook to f1. It is the most common.'], fen: '4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1', fleches: [{ from: 'e1', to: 'g1' }, { from: 'h1', to: 'f1' }] },
+      { texte: ['Le grand roque se fait du côté de la dame : le roi va en c1 et la tour en d1. « Grand », car la tour fait un plus long chemin (3 cases au lieu de 2).', 'Queenside castling (“long castling”) is on the queen’s side: the king goes to c1 and the rook to d1. “Long”, because the rook travels further (3 squares instead of 2).'], fen: 'r3k3/8/8/8/8/8/PPP5/R3K3 w Q - 0 1', fleches: [{ from: 'e1', to: 'c1' }, { from: 'a1', to: 'd1' }] },
+      { texte: ['Tu peux roquer seulement si : ton roi et ta tour n’ont encore jamais bougé ; il n’y a rien entre eux ; ton roi n’est pas en échec ; et il ne passe sur aucune case attaquée.', 'You may castle only if: your king and rook have never moved yet; there is nothing between them; your king is not in check; and it does not cross any attacked square.'], fen: '4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1' },
       { texte: ['Pour roquer sur l’appli, touche ton roi puis la case à deux pas de lui.', 'To castle in the app, tap your king, then the square two steps away.'], fen: '4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1', points: ['g1'] },
     ],
-    memo: [['Le roi fait 2 pas vers la tour, la tour passe de l’autre côté.', 'The king takes 2 steps towards the rook, the rook goes to his other side.'], ['Roi et tour n’ont jamais bougé, rien entre eux.', 'King and rook have never moved, nothing between them.'], ['Pas en échec, pas de case attaquée sur le chemin.', 'Not in check, no attacked square on the way.']],
+    memo: [['Petit roque côté roi, grand roque côté dame : le roi fait 2 pas, la tour passe de l’autre côté.', 'Short castling on the king’s side, long castling on the queen’s side: the king takes 2 steps, the rook goes to his other side.'], ['Roi et tour n’ont jamais bougé, rien entre eux.', 'King and rook have never moved, nothing between them.'], ['Pas en échec, pas de case attaquée sur le chemin.', 'Not in check, no attacked square on the way.']],
     exercices: (rng) => [...R(3, () => exRoque(rng)), ...R(3, () => exRoqueQuestion(rng))],
   },
   {
@@ -857,9 +888,11 @@ COURS[3] = [
       { texte: ['Mais s’il le prend, ton pion reprend le fou (flèche verte). Ton cavalier est « défendu ».', 'But if it takes, your pawn takes the bishop back (green arrow). Your knight is “defended”.'], fen: '4k3/8/8/b7/8/2N5/1P6/4K3 w - - 0 1', fleches: [{ from: 'a5', to: 'c3', kind: 'threat' }, { from: 'b2', to: 'c3' }] },
       { texte: ['Ici, la tour noire attaque ton fou, et aucune de tes pièces ne peut reprendre. Ton fou est « en prise » : un cadeau.', 'Here the black rook attacks your bishop, and none of your pieces can take back. Your bishop is “hanging”: a gift.'], fen: '4k3/8/8/8/r2B4/8/8/4K3 w - - 0 1', fleches: [{ from: 'a4', to: 'd4', kind: 'threat' }] },
       { texte: ['Une seule question : « S’il la prend, est-ce que je peux reprendre ? » Oui : défendue. Non : en prise.', 'Just one question: “If it’s taken, can I take back?” Yes: defended. No: hanging.'], fen: '4k3/8/8/b7/8/2N5/1P6/4K3 w - - 0 1', fleches: [{ from: 'b2', to: 'c3' }] },
+      { texte: ['Attention, compte ! Ton cavalier d5 est attaqué 2 fois (flèches rouges) et défendu 1 seule fois (flèche verte).', 'Careful, count! Your knight on d5 is attacked twice (red arrows) and defended only once (green arrow).'], fen: '4k3/8/1n3n2/3N4/8/2N5/8/4K3 w - - 0 1', fleches: [{ from: 'b6', to: 'd5', kind: 'threat' }, { from: 'f6', to: 'd5', kind: 'threat' }, { from: 'c3', to: 'd5' }] },
+      { texte: ['Il prend, tu reprends, il reprend encore : il a pris 2 cavaliers, toi 1 seul. Plus d’attaquants que de défenseurs : ta pièce est quand même en prise.', 'They take, you take back, they take again: they took 2 knights, you only 1. More attackers than defenders: your piece is still hanging.'], fen: '4k3/8/1n3n2/3N4/8/2N5/8/4K3 w - - 0 1', fleches: [{ from: 'b6', to: 'd5', kind: 'threat' }, { from: 'f6', to: 'd5', kind: 'threat' }, { from: 'c3', to: 'd5' }] },
     ],
-    memo: [['Défendue = une de tes pièces peut reprendre.', 'Defended = one of your pieces can take back.'], ['En prise = attaquée et pas défendue.', 'Hanging = attacked and not defended.'], ['Une pièce en prise, c’est un cadeau pour l’adversaire.', 'A hanging piece is a gift to your opponent.']],
-    exercices: (rng) => [...R(4, () => exDefendue(rng)), ...R(2, () => exAttaquees(rng))],
+    memo: [['Défendue = une de tes pièces peut reprendre.', 'Defended = one of your pieces can take back.'], ['En prise = attaquée et pas défendue.', 'Hanging = attacked and not defended.'], ['Compte : plus d’attaquants que de défenseurs = en prise.', 'Count: more attackers than defenders = hanging.']],
+    exercices: (rng) => [...R(3, () => exDefendue(rng)), exChoix(['Ta pièce est attaquée 2 fois et défendue 1 seule fois. Est-elle en sécurité ?', 'Your piece is attacked twice and defended only once. Is it safe?'], [['Oui', 'Yes'], ['Non', 'No']], 1, { raison: ['Il prend, tu reprends, il reprend encore : tu perds une pièce de plus que lui.', 'They take, you take back, they take again: you lose one piece more than they do.'] }), ...R(2, () => exAttaquees(rng))],
   },
   {
     id: 'abri', titre: ['Mettre à l’abri', 'Getting to safety'], sous: ['Sauve ta pièce en prise', 'Save your hanging piece'],
@@ -935,7 +968,6 @@ const DEBUTS = ['e4 e5', 'd4 d5', 'e4 c5', 'd4 Nf6', 'e4 e6', 'e4 c6', 'c4 e5', 
   'd4 d5 c4 e6 Nc3 Nf6 Bg5 Be7', 'e4 e5 Nf3 Nc6 Bc4 Nf6', 'd4 d5 Bf4 Nf6 e3 e6 Nf3 c5', 'e4 c6 d4 d5 Nc3 dxe4'];
 const fenDebut = (san) => { const c = new Chess(); for (const m of san.split(' ')) c.move(m); return c.fen(); };
 const FENS_DEBUT = DEBUTS.map(fenDebut);
-const DEPART = new Chess().fen();
 const nomCoup = (m) => ['fr', 'en'].map((lg) => { const t = `${nomPiece(m.piece, lg)} ${lg === 'fr' ? 'en' : 'to'} ${m.to}`; return t.charAt(0).toUpperCase() + t.slice(1); });
 function troisCoups(rng, fen, bons, mauvais, question, raison) {
   if (!bons.length || mauvais.length < 2) return null;
@@ -980,7 +1012,7 @@ function exConseils(rng) {
     const coups = new Chess(fen).moves({ verbose: true });
     const bons = coups.filter((m) => coupConvient('developpe', fen, m));
     const mauvais = coups.filter((m) => (m.piece === 'q' && !m.captured) || (m.piece === 'p' && 'ah'.includes(m.to[0])) || (m.piece === 'r' && !m.captured) || (m.piece === 'n' && 'ah'.includes(m.to[0])));
-    const ex = troisCoups(rng, fen, bons, mauvais, ['Lequel de ces coups suit les conseils du début de partie ?', 'Which of these moves follows the opening advice?'], ['Sortir un cavalier ou un fou vers le centre prépare le roque. La dame et les tours sortent plus tard, un cavalier au bord touche peu de cases, et les pions du bord n’aident pas le centre.', 'Bringing a knight or bishop out towards the centre prepares castling. The queen and rooks come out later, a knight on the edge reaches few squares, and edge pawns don’t help the centre.']);
+    const ex = troisCoups(rng, fen, bons, mauvais, ['Lequel de ces coups suit les 3 principes de l’ouverture ?', 'Which of these moves follows the 3 opening principles?'], ['Sortir un cavalier ou un fou vers le centre prépare le roque. La dame et les tours sortent plus tard, un cavalier au bord touche peu de cases, et les pions du bord n’aident pas le centre.', 'Bringing a knight or bishop out towards the centre prepares castling. The queen and rooks come out later, a knight on the edge reaches few squares, and edge pawns don’t help the centre.']);
     if (ex) return ex;
   }
   return null;
@@ -1007,9 +1039,9 @@ function exPeutRoquer(rng) {
 
 COURS[4] = [
   {
-    id: 'centre', titre: ['Les 3 principes · le centre', 'The 3 principles · the centre'], sous: ['Prendre le centre', 'Taking the centre'],
+    id: 'centre', titre: ['Les 3 principes de l’ouverture · le centre', 'The 3 opening principles · the centre'], sous: ['Prendre le centre', 'Taking the centre'],
     explication: [
-      { texte: ['Pour bien commencer une partie, il y a 3 principes : 1. prendre le centre, 2. développer ses pièces (sortir cavaliers et fous), 3. mettre son roi à l’abri (roquer). Tout ce monde parle de ça !', 'To start a game well there are 3 principles: 1. take the centre, 2. develop your pieces (bring out knights and bishops), 3. get your king to safety (castle). This whole world is about them!'], fen: DEPART },
+      { texte: ['Pour bien commencer une partie (l’ouverture), il y a 3 principes : 1. prendre le centre, 2. développer ses pièces (sortir cavaliers et fous), 3. mettre son roi à l’abri (roquer). Tout ce monde parle de ça !', 'To start a game well there are 3 principles: 1. take the centre, 2. develop your pieces (bring out knights and bishops), 3. get your king to safety (castle). This whole world is about them!'], fen: DEPART },
       { texte: ['Principe 1 : le centre, ce sont les 4 cases du milieu (d4, e4, d5, e5). Pourquoi ? Une pièce au centre touche beaucoup plus de cases : ce cavalier en e4 en contrôle 8…', 'Principle 1: the centre is the 4 middle squares (d4, e4, d5, e5). Why? A piece in the centre reaches far more squares: this knight on e4 controls 8…'], fen: '4k3/8/8/8/4N3/8/8/4K3 w - - 0 1', points: montrer('4k3/8/8/8/4N3/8/8/4K3 w - - 0 1', 'e4') },
       { texte: ['… et dans le coin, il n’en contrôle que 2. Le centre est aussi le carrefour de l’échiquier : de là, tes pièces vont vite d’un côté comme de l’autre.', '… while in the corner it controls only 2. The centre is also the crossroads of the board: from there your pieces quickly reach either side.'], fen: '4k3/8/8/8/8/8/8/N3K3 w - - 0 1', points: montrer('4k3/8/8/8/8/8/8/N3K3 w - - 0 1', 'a1') },
       { texte: ['Alors on commence par un pion du centre : il prend de la place et ouvre la route à ton fou et à ta dame. Les pions du bord (a, b, g, h) peuvent attendre.', 'So start with a centre pawn: it takes space and opens the way for your bishop and queen. Edge pawns (a, b, g, h) can wait.'], fen: DEPART, fleches: [{ from: 'e2', to: 'e4' }, { from: 'd2', to: 'd4' }] },
@@ -1039,15 +1071,15 @@ COURS[4] = [
     explication: [
       { texte: ['Le piège le plus connu : la dame et le fou blancs visent ensemble la case f7, protégée seulement par le roi noir.', 'The best-known trap: the white queen and bishop both aim at f7, defended only by the black king.'], fen: fenDebut('e4 e5 Bc4 Nc6 Qh5 Nf6'), fleches: [{ from: 'c4', to: 'f7' }, { from: 'h5', to: 'f7' }] },
       { texte: ['Si les Noirs ne font rien, la dame prend en f7 : échec et mat en 4 coups ! C’est le « mat du berger ».', 'If Black does nothing, the queen takes on f7: checkmate in 4 moves! That’s the “Scholar’s mate”.'], fen: fenDebut('e4 e5 Bc4 Nc6 Qh5 Nf6'), fleches: [{ from: 'h5', to: 'f7' }] },
-      { texte: ['Avec les Noirs, regarde toujours f7 : protège-la (par exemple g6 ou Dame en e7) avant qu’il soit trop tard.', 'With Black, always watch f7: defend it (for example g6 or Queen to e7) before it’s too late.'], fen: fenDebut('e4 e5 Bc4 Nc6 Qh5'), fleches: [{ from: 'g7', to: 'g6' }], camp: 'b' },
+      { texte: ['Avec les Noirs, regarde toujours f7 et défends-la à temps : par exemple, avance le pion de g7 en g6 pour couper la route de la dame, ou mets ta dame en e7 pour protéger f7.', 'With Black, always watch f7 and defend it in time: for example, push the g7 pawn to g6 to block the queen’s path, or put your queen on e7 to protect f7.'], fen: fenDebut('e4 e5 Bc4 Nc6 Qh5'), fleches: [{ from: 'g7', to: 'g6' }], camp: 'b' },
     ],
     memo: [['Dame + fou contre f7 : attention au mat du berger.', 'Queen + bishop against f7: beware the Scholar’s mate.'], ['Avec les Noirs, protège f7 à temps.', 'With Black, defend f7 in time.'], ['Sortir sa dame tôt ne marche que si l’adversaire se trompe.', 'Bringing the queen out early only works if your opponent slips.']],
     exercices: (rng) => rng.shuffle([...R(3, () => exBerger(rng, 'mat')), ...R(3, () => exBerger(rng, 'parer'))]),
   },
   {
-    id: 'conseils', titre: ['Les 3 conseils', 'The 3 tips'], sous: ['Centre, pièces, roque', 'Centre, pieces, castling'],
+    id: 'conseils', titre: ['Les 3 principes de l’ouverture', 'The 3 opening principles'], sous: ['Centre, pièces, roque', 'Centre, pieces, castling'],
     explication: [
-      { texte: ['Les 3 principes ensemble : 1. prendre le centre, 2. développer ses pièces, 3. mettre son roi à l’abri. Et ne donne aucune pièce (monde 3) !', 'The 3 principles together: 1. take the centre, 2. develop your pieces, 3. get your king to safety. And give nothing away (world 3)!'], fen: fenDebut('e4 e5 Nf3 Nc6 Bc4 Bc5') },
+      { texte: ['Les 3 principes de l’ouverture ensemble : 1. prendre le centre, 2. développer ses pièces, 3. mettre son roi à l’abri. Et ne donne aucune pièce (monde 3) !', 'The 3 principles together: 1. take the centre, 2. develop your pieces, 3. get your king to safety. And give nothing away (world 3)!'], fen: fenDebut('e4 e5 Nf3 Nc6 Bc4 Bc5') },
     ],
     memo: [['1. Un pion au centre.', '1. A pawn in the centre.'], ['2. Cavaliers et fous dehors.', '2. Knights and bishops out.'], ['3. Roque.', '3. Castle.']],
     exercices: (rng) => [...R(4, () => exConseils(rng)), exCentre(rng), exPeutRoquer(rng)],
@@ -1200,7 +1232,7 @@ COURS[5] = [
     id: 'clouage', titre: ['Le clouage', 'The pin'], sous: ['Une pièce qui ne peut plus bouger', 'A piece that can’t move'],
     explication: [
       { texte: ['Le fou b5 vise le cavalier c6, et derrière lui le roi. Si le cavalier bougeait, le roi serait en échec : il est « cloué », il ne peut pas bouger.', 'The bishop on b5 targets the knight on c6, with the king behind it. If the knight moved, the king would be in check: it is “pinned” and can’t move.'], fen: 'r3k3/8/2n5/1B6/8/8/8/4K3 b - - 0 1', fleches: [{ from: 'b5', to: 'e8' }] },
-      { texte: ['Une pièce clouée ne défend plus rien et peut être attaquée encore. Cloue avec un fou, une tour ou une dame.', 'A pinned piece defends nothing and can be attacked again. Pin with a bishop, a rook or a queen.'], fen: 'r3k3/8/2n5/1B6/8/8/8/4K3 b - - 0 1' },
+      { texte: ['Une pièce clouée ne peut pas quitter sa ligne : elle défend mal les autres pièces, et on peut l’attaquer encore, elle ne s’enfuira pas. Cloue avec un fou, une tour ou une dame.', 'A pinned piece can’t leave its line: it defends the other pieces badly, and you can attack it again, it won’t run away. Pin with a bishop, a rook or a queen.'], fen: 'r3k3/8/2n5/1B6/8/8/8/4K3 b - - 0 1' },
     ],
     memo: [['Clouage = une pièce bloquée devant son roi.', 'Pin = a piece stuck in front of its king.'], ['Elle ne peut pas bouger (sinon échec).', 'It can’t move (or it’s check).'], ['Fou, tour et dame peuvent clouer.', 'Bishops, rooks and queens can pin.']],
     exercices: (rng) => [...R(3, () => exEstCloue(rng)), ...R(3, () => exClouer(rng))],

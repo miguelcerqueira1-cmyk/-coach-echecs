@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { Chess } from '../../site/vendor/chess.js';
 import * as M from '../../site/js/mondes-core.js';
 
-test('Mondes : 5 mondes, 10 cours dans le monde 1, textes FR + EN', () => {
+test('Mondes : 5 mondes, 11 cours dans le monde 1 (dont « Installer les pièces »), textes FR + EN', () => {
   assert.equal(M.MONDES.length, 5);
-  assert.equal(M.COURS[1].length, 10);
-  assert.equal(new Set(M.COURS[1].map((c) => c.id)).size, 10);
+  assert.equal(M.COURS[1].length, 11);
+  assert.equal(new Set(M.COURS[1].map((c) => c.id)).size, 11);
   for (const c of M.COURS[1]) {
     for (const t of [c.titre, c.sous, ...c.explication.map((e) => e.texte), ...c.memo]) { assert.equal(t.length, 2); assert.ok(t[0] && t[1]); }
     assert.ok(c.explication.length >= 1 && c.memo.length === 3);
