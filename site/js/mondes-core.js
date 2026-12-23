@@ -909,7 +909,7 @@ COURS[3] = [
       { texte: ['Mais attention : si la pièce est défendue, ta pièce sera reprise. Vérifie toujours avant de prendre.', 'But careful: if the piece is defended, yours will be taken back. Always check before capturing.'], fen: '4k3/8/8/8/2r5/8/3N4/4K3 w - - 0 1' },
     ],
     memo: [['Pièce adverse en prise = prends-la.', 'Enemy piece hanging = take it.'], ['Défendue ? Alors réfléchis avant.', 'Defended? Then think first.'], ['Cherche les cadeaux à chaque coup.', 'Look for gifts every move.']],
-    exercices: (rng) => R(6, () => exGratuite(rng)),
+    exercices: (rng) => { const l = []; for (let i = 0; i < 30 && l.length < 6; i++) { const e = exGratuite(rng); if (e) l.push(e); } return l; }, // toujours 6 (un tirage peut échouer)
   },
   {
     id: 'echange', titre: ['Les échanges', 'Trades'], sous: ['Combien je gagne, combien je perds', 'How much I win, how much I lose'],
