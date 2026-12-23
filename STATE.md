@@ -639,3 +639,11 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   **Vincent** (Chess.com Airwools, accord donné) : cheveux relevés, barbe de quelques jours, bouc, nez fort, pull noir ;
   niveau 3 (un peu au-dessus de l'utilisateur, ≈ 1000 Elo) ; ses vrais coups seulement (47 parties rapides : 1.d4 / 1.e4, 1…e5 / 1…d5), rien d'imposé.
   Ajouter un ami = un dessin dans PERSOS (prof.js) + une entrée AMIS (+ IMPOSES et livre si ses parties sont fournies).
+
+## Pays visés (idées notées le 23 déc., pas commencé)
+- **Inde d'abord, en anglais** (déjà traduit) : prix Pro en roupies plus bas que 29 € (2e lien de paiement Stripe en INR ;
+  Worker : accepter les deux liens ; site : prix ₹ si fuseau Asia/Kolkata ou pays IN), test sur petit Android.
+- **Espagnol ensuite** (Espagne + Amérique latine, espagnol neutre, « tú ») : préparer le code pour une 3e langue, puis
+  interface + leçons gratuites, autres leçons, « Pourquoi » en dernier ; relecture par des joueurs hispanophones.
+- Hindi / tamoul plus tard si l'Inde démarre.
+
