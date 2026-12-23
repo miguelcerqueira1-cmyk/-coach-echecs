@@ -127,7 +127,7 @@ export class MaisonPage {
     const phrase = p.fini
       ? L('Journée faite ! Reviens demain pour garder ta série.', 'Day done! Come back tomorrow to keep your streak.')
       : !p.commence
-        ? L('On s’y met ? Commence par le bouton juste en dessous, ou appuie sur l’étape de ton choix.', 'Shall we start? Begin with the button just below, or tap the step of your choice.')
+        ? L('On s’y met ? Appuie sur une étape ou sur le bouton.', 'Shall we start? Tap a step or the button.')
         : reste.length === 1
           ? L(`Bien joué ! Plus qu’une étape : ${reste[0].titre}.`, `Well done! Just one step left: ${reste[0].titre}.`)
           : L(`Bien joué ! Encore ${reste.length} étapes aujourd’hui.`, `Well done! ${reste.length} more steps today.`);
