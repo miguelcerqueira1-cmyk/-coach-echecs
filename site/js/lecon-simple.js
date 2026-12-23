@@ -16,6 +16,7 @@ import { phrase, indiceCoup, messageSerie, erreurExpliquee } from './ton-core.js
 import { sanFr } from './analysis.js';
 import { cpFrom } from './training-core.js';
 import { loadProgress } from './progress.js';
+import { lire as lirePrefs } from './prefs-core.js';
 
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -56,7 +57,9 @@ export class LeconSimple {
       try { faite = !!loadProgress().cours?.[entry.id]; } catch { /* progression illisible */ }
       // 2026-12-18 (maquette validée https://claude.ai/artifact/7wVP74Kf3ixEc9Z32nf9Rw) : la 1re fois, étape 1
       // « Regarde » (la ligne montrée coup par coup), puis étape 2 « À toi ».
-      this.nouvelle = !faite && !direct;
+      // À partir de 800 (prefs-core, audit du 23 déc.) : directement « À toi » ; la ligne reste visible par « Revoir ».
+      const confirme = (lirePrefs()?.level ?? -1) >= 3;
+      this.nouvelle = !faite && !direct && !confirme;
       if (this.nouvelle) this.regarder();
       else this.demarrer();
     });

@@ -9,9 +9,18 @@ const L = (fr, en) => (langue() === 'en' ? en : fr);
 export const KEY = 'coach-echecs:routine-v1';
 
 // Thèmes de problèmes Lichess (anti-vision tunnel), en alternance un jour sur deux.
+// Niveau 0–4 du questionnaire (prefs-core), lu sans dépendance ; -1 sans niveau enregistré.
+function niveauPrefs() {
+  try { const n = JSON.parse(globalThis.localStorage?.getItem('coach-echecs:prefs-v1') || 'null')?.level; return Number.isFinite(n) ? n : -1; } catch { return -1; }
+}
 export const THEMES = [
   { id: 'hangingPiece', nom: L('Pièce en prise', 'Hanging piece'), url: 'https://lichess.org/training/hangingPiece' },
   { id: 'defensiveMove', nom: L('Coup défensif', 'Defensive move'), url: 'https://lichess.org/training/defensiveMove' },
+];
+// À partir de 800 : tous les thèmes mélangés (fourchettes, clouages, mats…) en alternance avec le coup défensif.
+export const THEMES_CONFIRMES = [
+  { id: 'mix', nom: L('Tous les thèmes', 'All themes'), url: 'https://lichess.org/training/mix' },
+  THEMES[1],
 ];
 
 // Niveau des problèmes Lichess (paramètre `difficulty` de l'API, sans compte : relatif à 1500).
@@ -132,7 +141,7 @@ function cadencePartie(p, T) {
   return null;
 }
 
-function blocsSurMesure(date, p) {
+function blocsSurMesure(date, p, niveauJoueur = niveauPrefs()) {
   const T = p.temps;
   const be = new Set(p.besoins?.includes('inconnu') ? ['pieges', 'pieces'] : p.besoins || []);
   const inconnu = !!p.besoins?.includes('inconnu');
@@ -144,7 +153,9 @@ function blocsSurMesure(date, p) {
   if (choisi === 'pieces' && !inconnu) be.add('pieces');
   const besoin = (id) => !inconnu && be.has(id);
   // Pièces oubliées : « pièce en prise » / « coup défensif » en alternance (même thème du jour que d'habitude).
-  const theme = THEMES[numJour(date) % THEMES.length];
+  // À partir de 800 (prefs-core, audit du 23 déc.), sans besoin « pièces oubliées » : tous les thèmes / coup défensif.
+  const liste = niveauJoueur >= 3 && !besoin('pieces') ? THEMES_CONFIRMES : THEMES;
+  const theme = liste[numJour(date) % liste.length];
   const poids = {
     tactique: obj === 'points' ? 1.5 : obj === 'tournoi' ? 0.8 : 1,
     theorie: obj === 'tournoi' ? 1.6 : obj === 'amuser' ? 0.6 : 1,
@@ -153,7 +164,8 @@ function blocsSurMesure(date, p) {
   };
   const max = { ...Object.fromEntries(Object.entries(DUREES).map(([k, v]) => [k, v.max])), ...(obj === 'tournoi' ? { theorie: 30 } : {}) };
   // Blocs candidats, du plus utile au moins utile : besoins d'abord, puis l'objectif, puis la partie.
-  const cad = cadencePartie(p, T);
+  // « Comprendre mes parties » : toujours une partie (contre Miguel si rien d'autre ne tient), pour avoir un bilan à lire.
+  const cad = cadencePartie(p, T) || (choisi === 'parties' && T >= 15 ? 'ordi' : null);
   const cands = [];
   if (be.has('temps')) cands.push({ id: 'vitesse', fixe: T >= 15 ? 5 : 3, besoin: true });
   else if (choisi === 'gagner') cands.push({ id: 'vitesse', fixe: T >= 15 ? 5 : 3 }); // objectif, pas un besoin déclaré
@@ -163,7 +175,9 @@ function blocsSurMesure(date, p) {
   const parObjectif = obj === 'amuser' ? ['piege', 'tactique', 'theorie'] : obj === 'points' ? ['tactique', 'theorie'] : choisi === 'ouvertures' ? ['theorie', 'piege', 'tactique'] : ['theorie', 'tactique'];
   for (const id of parObjectif) if (!cands.some((x) => x.id === id)) cands.push({ id, besoin: id === 'tactique' && besoin('pieces') });
   if (inconnu && !cands.some((x) => x.id === 'piege')) cands.push({ id: 'piege' });
-  if (cad) cands.push({ id: 'rapide', fixe: PARTIE[cad] });
+  // « Comprendre mes parties » : la partie passe avant le reste (10 min contre Miguel si le temps manque).
+  if (cad && choisi === 'parties') cands.unshift({ id: 'rapide', fixe: cad === 'ordi' && T < 30 ? 10 : PARTIE[cad] });
+  else if (cad) cands.push({ id: 'rapide', fixe: PARTIE[cad] });
   // On garde les blocs tant que leurs durées minimales tiennent dans le temps choisi.
   const parts = [];
   let pris = 0;
@@ -225,6 +239,7 @@ function blocsSurMesure(date, p) {
     if (x.id === 'analyse') return { id: 'analyse', titre: L('Analyse', 'Analysis'), min: x.min, texte: L('Rejoue ta partie moteur coupé : compte les menaces adverses ratées. Ensuite seulement, l’analyse du moteur (Mes parties).', 'Replay your game with the engine off: count the opponent threats you missed. Only then, the engine analysis (My games).'), lien: { url: '#/parties', label: L('Mes parties', 'My games'), interne: true } };
     const g = nParties;
     const conseil = be.has('temps') ? L('Joue plus vite les coups que tu connais : garde ton temps pour les moments difficiles.', 'Play the moves you know faster: keep your time for the hard moments.') : L('À CHAQUE coup : « son coup d’abord ».', 'On EVERY move: “their move first”.');
+    if (cad === 'ordi' && choisi === 'parties') return { id: 'rapide', titre: L('1 partie contre Miguel, puis son bilan', '1 game against Miguel, then its review'), min: x.min, texte: L('Ici dans l’appli. À la fin, lis le bilan : chacun de tes coups y est expliqué.', 'Here in the app. At the end, read the review: each of your moves is explained.'), lien: ORDI };
     if (cad === 'ordi') return { id: 'rapide', titre: g > 1 ? L(`${g} parties contre Miguel`, `${g} games against Miguel`) : L('1 partie contre Miguel', '1 game against Miguel'), min: x.min, texte: L(`Ici dans l’appli. ${conseil}`, `Here in the app. ${conseil}`), lien: ORDI };
     const nom = { rapide: L('en 10 minutes', '10-minute'), blitz: L('de Blitz (3 ou 5 min)', 'Blitz (3 or 5 min)'), bullet: L('de Bullet (1 ou 2 min)', 'Bullet (1 or 2 min)') }[cad];
     const titre = L(`${g} partie${g > 1 ? 's' : ''} ${nom}`, cad === 'rapide' ? `${g} ${nom} game${g > 1 ? 's' : ''}` : `${g} ${nom} game${g > 1 ? 's' : ''}`);

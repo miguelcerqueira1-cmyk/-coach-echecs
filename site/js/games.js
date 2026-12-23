@@ -430,7 +430,7 @@ export class GamesPage {
       ${vide ? `<section class="vide-promesse" data-games-vide>
         <h2>${L('Tes parties, revues coup par coup', 'Your games, reviewed move by move')}</h2>
         <ol>
-          <li>${L('Le coup où tu sors de ta théorie', 'The move where you leave your theory')}</li>
+          <li>${L('Le coup où tu quittes ce que tu as appris', 'The move where you leave what you learned')}</li>
           <li>${L('Ce qu’il fallait jouer, selon Stockfish', 'What you should have played, according to Stockfish')}</li>
           <li>${L('Tes erreurs deviennent des exercices', 'Your mistakes become exercises')}</li>
         </ol>

@@ -638,7 +638,7 @@ function renderTurn() {
   }
   const player = turn === g.playerColor;
   el.className = 'turn-banner ' + (player ? 'player' : 'opponent');
-  el.innerHTML = `<span class="dot ${turn}"></span><span>${L(`Trait aux ${COLOR_NAMES[turn]}${st.inCheck ? ' — échec !' : ''}`, `${turn === 'w' ? 'White' : 'Black'} to move${st.inCheck ? ' — check!' : ''}`)}<br>
+  el.innerHTML = `<span class="dot ${turn}"></span><span>${L(`Aux ${COLOR_NAMES[turn]} de jouer${st.inCheck ? ' — échec !' : ''}`, `${turn === 'w' ? 'White' : 'Black'} to move${st.inCheck ? ' — check!' : ''}`)}<br>
     <span class="sub">${player ? L('À toi de jouer', 'Your move') : L('Saisis le coup réellement joué par l’adversaire', 'Enter the move your opponent actually played')}</span></span>`;
 }
 

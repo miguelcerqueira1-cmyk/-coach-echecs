@@ -55,3 +55,24 @@ test('nouveaux objectifs branchés sur la routine ; les anciens ne sont plus pro
   assert.equal(parcoursPour({ cote: 'moins1000', objectif: 'pieces' }), true);
   assert.equal(parcoursPour({ cote: 'moins1000', objectif: 'gagner' }), false);
 });
+
+test('audit : plan du jour = étape du parcours débutant ; thèmes et partie selon le niveau et l’objectif', async () => {
+  const { planParcours } = await import('../../site/js/plan-core.js');
+  const m = new Map([['coach-echecs:parcours-v1', JSON.stringify({ propose: true })]]);
+  const st = { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) };
+  const p = planParcours(st);
+  assert.deepEqual(p.etapes.map((e) => [e.id, e.total]), [['idee', 1], ['pb', 5], ['match', 1]]);
+  assert.equal(p.prochaine.id, 'idee');
+  assert.equal(planParcours({ getItem: () => null }), null);
+  const prof = (objectif, temps = 45) => normaliserProfil({ temps, sites: ['lichess'], cadences: ['blitz'], objectif });
+  const old = globalThis.localStorage;
+  globalThis.localStorage = { getItem: (k) => (k === 'coach-echecs:prefs-v1' ? JSON.stringify({ level: 4 }) : null), setItem() {} };
+  try {
+    const t = blocsDuJour('2026-12-24', prof('gagner'), null).blocs.find((b) => b.id === 'tactique');
+    const t2 = blocsDuJour('2026-12-25', prof('gagner'), null).blocs.find((b) => b.id === 'tactique');
+    assert.ok([t.theme.id, t2.theme.id].includes('mix'));
+    assert.ok(![t.theme.id, t2.theme.id].includes('hangingPiece'));
+  } finally { globalThis.localStorage = old; }
+  const hors = normaliserProfil({ temps: 15, horsLigne: true, sites: [], cadences: [], objectif: 'parties' });
+  assert.ok(blocsDuJour('2026-12-24', hors, null).blocs.some((b) => b.id === 'rapide' && /bilan/.test(b.titre)));
+});

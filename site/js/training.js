@@ -580,6 +580,7 @@ export class TrainingPage {
     const parcours = this.parcoursEtat();
     const parcoursEnHaut = parcours.d.propose && !parcours.fini;
     this.parcoursEnHaut = parcoursEnHaut;
+    const motsSimplesTuiles = politiquePrefs(lirePrefs()).titresEnMots; // moins de 800 : sous-titres des tuiles en mots simples
     this.el.innerHTML = `<div class="train-hub" data-zone-actif="${zone}">
       ${this.routineHtml(board, next, seen)}
       ${parcoursEnHaut ? this.parcoursHtml(parcours) : ''}
@@ -593,8 +594,8 @@ export class TrainingPage {
       </section>`}
       <div class="hub-head" data-resultats></div>
       <nav class="tuiles" aria-label="${L('Sections de l’entraînement', 'Training sections')}">
-        ${tuile('entrainer', '📚', L('De mémoire', 'From memory'), L('rejouer mes lignes, revoir mes erreurs', 'replay my lines, review my mistakes'))}
-        ${tuile('reflexes', '⚡', L('Réflexes', 'Reflexes'), L('punir les coups douteux, vite', 'punish dubious moves, fast'))}
+        ${tuile('entrainer', '📚', L('De mémoire', 'From memory'), motsSimplesTuiles ? L('rejouer tes leçons sans aide', 'replay your lessons without help') : L('rejouer mes lignes, revoir mes erreurs', 'replay my lines, review my mistakes'))}
+        ${tuile('reflexes', '⚡', L('Réflexes', 'Reflexes'), motsSimplesTuiles ? L('profiter vite des erreurs de l’adversaire', 'quickly take advantage of the opponent’s mistakes') : L('punir les coups douteux, vite', 'punish dubious moves, fast'))}
         ${tuile('plus', '🧩', L('Problèmes', 'Puzzles'), L('tactique, finales, milieu de partie', 'tactics, endgames, middlegame'))}
         ${tuile('rush', '⏱', L('Contre la montre', 'Against the clock'), L('Puzzle Rush, avant le drapeau', 'Puzzle Rush, before the flag'))}
       </nav>
