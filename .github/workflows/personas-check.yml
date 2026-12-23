@@ -1,0 +1,18 @@
+name: Personas Check
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  check-personas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify docs/PERSONAS.md structure
+        run: |
+          test -s docs/PERSONAS.md
+          grep -q "0–400" docs/PERSONAS.md
+          grep -q "400–600" docs/PERSONAS.md
+          grep -q "Matrice jargon" docs/PERSONAS.md
