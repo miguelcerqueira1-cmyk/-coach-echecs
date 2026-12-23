@@ -61,11 +61,17 @@ export function profilDe(data) {
 
 // Routine sur mesure (2026-12-03, maquette validée https://claude.ai/artifact/58BS8fLD2xnevfrsD5CpQy) :
 // l'objectif (un choix) règle le dosage ; ce qui fait perdre (plusieurs choix) ajoute des blocs.
+// Objectifs du 1er lancement (23 déc.) : 4 grands choix + « Juste m'amuser » en lien discret. Les anciens (bases, points,
+// tournoi : ancien: true) restent pour les joueurs qui les avaient choisis, sans être proposés aux nouveaux.
 export const OBJECTIFS = {
-  bases: { nom: L('Apprendre les bases', 'Learn the basics'), sous: L('Je débute, je veux comprendre', 'I’m starting out, I want to understand'), court: L('apprendre les bases', 'learn the basics') },
-  points: { nom: L('Gagner des points', 'Gain rating points'), sous: L('Monter mon classement en ligne', 'Climb my online rating'), court: L('gagner des points', 'gain rating points') },
-  tournoi: { nom: L('Préparer un tournoi', 'Prepare for a tournament'), sous: L('Connaître mes ouvertures par cœur', 'Know my openings by heart'), court: L('préparer un tournoi', 'prepare for a tournament') },
-  amuser: { nom: L('Juste m’amuser', 'Just have fun'), sous: L('Des pièges, des petits défis', 'Traps, small challenges'), court: L('t’amuser', 'have fun') },
+  pieces: { nom: L('Ne plus donner de pièces', 'Stop giving pieces away'), sous: L('Voir avant de jouer si ma pièce peut être prise', 'See before I move whether my piece can be taken'), court: L('ne plus donner de pièces', 'stop giving pieces away') },
+  parties: { nom: L('Comprendre mes parties', 'Understand my games'), sous: L('Savoir où j’ai perdu, coup par coup', 'Know where I lost, move by move'), court: L('comprendre tes parties', 'understand your games') },
+  ouvertures: { nom: L('Bien commencer mes parties', 'Start my games well'), sous: L('Mes ouvertures et les pièges à éviter', 'My openings and the traps to avoid'), court: L('bien commencer tes parties', 'start your games well') },
+  gagner: { nom: L('Gagner plus de parties', 'Win more games'), sous: L('Problèmes, vitesse, jouer avec la pendule', 'Puzzles, speed, playing with the clock'), court: L('gagner plus de parties', 'win more games') },
+  amuser: { nom: L('Juste m’amuser', 'Just have fun'), sous: L('Des pièges et des petits défis', 'Traps and small challenges'), court: L('t’amuser', 'have fun'), discret: true },
+  bases: { ancien: true, nom: L('Apprendre les bases', 'Learn the basics'), sous: L('Je débute, je veux comprendre', 'I’m starting out, I want to understand'), court: L('apprendre les bases', 'learn the basics') },
+  points: { ancien: true, nom: L('Gagner des points', 'Gain rating points'), sous: L('Monter mon classement en ligne', 'Climb my online rating'), court: L('gagner des points', 'gain rating points') },
+  tournoi: { ancien: true, nom: L('Préparer un tournoi', 'Prepare for a tournament'), sous: L('Connaître mes ouvertures par cœur', 'Know my openings by heart'), court: L('préparer un tournoi', 'prepare for a tournament') },
 };
 export const BESOINS = {
   pieges: { nom: L('Pièges dans l’ouverture', 'Opening traps'), sous: L('Je me fais avoir dès le début', 'I get caught right from the start'), court: L('les pièges d’ouverture', 'opening traps') },
@@ -130,7 +136,13 @@ function blocsSurMesure(date, p) {
   const T = p.temps;
   const be = new Set(p.besoins?.includes('inconnu') ? ['pieges', 'pieces'] : p.besoins || []);
   const inconnu = !!p.besoins?.includes('inconnu');
-  const obj = p.objectif || 'points';
+  // Nouveaux objectifs (23 déc.) ramenés aux règles des anciens : « Ne plus donner de pièces » = besoin « pièces oubliées »
+  // + l'ordre de « gagner des points » ; « Bien commencer » = « préparer un tournoi » ; « Comprendre mes parties » :
+  // problèmes et leçon à parts égales, analyse de la partie dès 30 min ; « Gagner plus de parties » : + un bloc vitesse.
+  const choisi = p.objectif || 'points';
+  const obj = { pieces: 'points', gagner: 'points', ouvertures: 'tournoi', parties: 'equilibre' }[choisi] || choisi;
+  if (choisi === 'pieces' && !inconnu) be.add('pieces');
+  if (choisi === 'gagner') be.add('temps');
   const besoin = (id) => !inconnu && be.has(id);
   // Pièces oubliées : « pièce en prise » / « coup défensif » en alternance (même thème du jour que d'habitude).
   const theme = THEMES[numJour(date) % THEMES.length];
@@ -148,7 +160,7 @@ function blocsSurMesure(date, p) {
   if (besoin('pieces')) cands.push({ id: 'tactique', besoin: true });
   if (besoin('pieges')) cands.push({ id: 'piege', besoin: true });
   if (be.has('finales')) cands.push({ id: 'finale', besoin: true });
-  const parObjectif = obj === 'amuser' ? ['piege', 'tactique', 'theorie'] : obj === 'points' ? ['tactique', 'theorie'] : ['theorie', 'tactique'];
+  const parObjectif = obj === 'amuser' ? ['piege', 'tactique', 'theorie'] : obj === 'points' ? ['tactique', 'theorie'] : choisi === 'ouvertures' ? ['theorie', 'piege', 'tactique'] : ['theorie', 'tactique'];
   for (const id of parObjectif) if (!cands.some((x) => x.id === id)) cands.push({ id, besoin: id === 'tactique' && besoin('pieces') });
   if (inconnu && !cands.some((x) => x.id === 'piege')) cands.push({ id: 'piege' });
   if (cad) cands.push({ id: 'rapide', fixe: PARTIE[cad] });
@@ -185,7 +197,7 @@ function blocsSurMesure(date, p) {
   // Encore du temps : l'analyse de la partie (en ligne, à partir de 75 min), puis d'autres parties.
   const partie = parts.find((x) => x.id === 'rapide');
   let nParties = partie ? 1 : 0;
-  if (partie && cad !== 'ordi' && T >= 75 && reste >= 10) { parts.push({ id: 'analyse', fixe: 10, min: 10 }); reste -= 10; }
+  if (partie && cad !== 'ordi' && T >= (choisi === 'parties' ? 30 : 75) && reste >= 10) { parts.push({ id: 'analyse', fixe: 10, min: 10 }); reste -= 10; }
   while (partie && nParties < PARTIES_MAX[cad] && reste >= PARTIE[cad]) { nParties++; partie.min += PARTIE[cad]; reste -= PARTIE[cad]; }
   // Reliquat de moins de 15 min : à la leçon (révision des variantes apprises) ; au-delà, temps libre affiché.
   const lecon = parts.find((x) => x.id === 'theorie') || souples[0];

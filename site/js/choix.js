@@ -16,6 +16,7 @@ import { loadSettings, saveSettings } from './storage.js';
 import { ecrireNiveau } from './niveaux-core.js';
 import { lire as lireProblemes, ecrire as ecrireProblemes, partirDe } from './problemes-core.js';
 import { parcoursPour, niveauExplications, lire as lireParcours, ecrire as ecrireParcours } from './parcours-core.js';
+import { NIVEAUX as PREFS_NIVEAUX, terminerQuestionnaire, appliquer as appliquerPrefs } from './prefs-core.js';
 import { charger as chargerRoutine, enregistrer as enregistrerRoutine, profilDe, normaliserProfil, OBJECTIFS, BESOINS, TEMPS, TEMPS_MIN, TEMPS_MAX, tempsValide, SITES, CADENCES } from './routine-core.js';
 import { chargerRepertoire } from './repertoire-data.js';
 import { initialiser as initialiserQuestions, PROVISOIRE } from './questions-core.js';
@@ -88,11 +89,11 @@ const Q_THEORIE = [
 ];
 
 // Premier écran (2026-12-15, inspiré de l'accueil des grandes applis) : le niveau, règles comprises, en un toucher.
+// 23 déc. (docs/PERSONAS.md, maquette https://claude.ai/artifact/Y6NhWX5UeSTSK3EnbmRgtw) : 5 niveaux, la phrase d'abord et le
+// classement en petit ; « t0 » à « t4 » (prefs-core NIVEAUX), ramenés aux anciens niveaux (COTES) pour la suite.
 const NIVEAUX_DEPART = [
   { id: 'regles', nom: L('Je ne connais pas encore les règles', 'I don’t know the rules yet'), sous: L('Comment bougent les pièces, le mat…', 'How the pieces move, checkmate…') },
-  { id: 'moins1000', nom: L('Je connais les règles', 'I know the rules'), sous: L('Je débute (moins de 1000 environ)', 'I’m a beginner (under 1000 or so)') },
-  { id: '1000-1400', nom: L('Je joue régulièrement', 'I play regularly'), sous: L('En ligne ou en club, 1000 à 1400 environ', 'Online or at a club, about 1000 to 1400') },
-  { id: 'plus1400', nom: L('Je joue bien', 'I play well'), sous: L('Plus de 1400', 'Over 1400') },
+  ...PREFS_NIVEAUX.map((n) => ({ id: `t${n.tier}`, tier: n.tier, cote: n.cote, classement: n.classement, nom: n.nom(), sous: n.sous() })),
 ];
 
 const TITRES_ROUTINE = { niveau: L('Mon niveau', 'My level'), objectif: L('Mon objectif', 'My goal'), compte: L('Mon compte', 'My account'), besoins: L('Ce qui me fait perdre', 'What makes me lose'), jeu: L('Où je joue', 'Where I play'), temps: L('Mon temps', 'My time') };
@@ -127,7 +128,7 @@ export class ChoixPage {
     this.info = '';
     this.conseil = null; // { style, theorie, niveau } pendant le conseiller
     // Parcours « Apprendre à jouer » fini (5 mondes) : on sait qu'il connaît les règles, la question du niveau est sautée.
-    if (this.avecRoutine && lireMondes().fini && this.etapes[0] === 'niveau') { this.profil.cote ??= 'moins1000'; this.step = 1; }
+    if (this.avecRoutine && lireMondes().fini && this.etapes[0] === 'niveau') { this.profil.cote ??= 'moins1000'; this.profil.tier ??= 0; this.step = 1; }
     // Questionnaire quitté en cours de route : on reprend là où on s'était arrêté (brouillon local).
     if (this.avecRoutine) {
       const b = lireBrouillon();
@@ -149,14 +150,20 @@ export class ChoixPage {
     const puce = (groupe, val, label, on) => `<button type="button" class="choix-card choix-mini" data-rt="${groupe}" data-val="${esc(val)}" aria-pressed="${on}"><strong>${esc(label)}</strong><span class="choix-check" aria-hidden="true">${on ? '✔' : ''}</span></button>`;
     const option = (groupe, val, o, on) => `<button type="button" class="choix-card choix-besoin" data-rt="${groupe}" data-val="${esc(val)}" aria-pressed="${on}"><strong>${esc(o.nom)}</strong><span class="small muted">${esc(o.sous)}</span><span class="choix-check" aria-hidden="true">${on ? '✔' : ''}</span></button>`;
     if (id === 'niveau') {
+      const niv = (o) => `<button type="button" class="choix-card choix-besoin" data-rt="cote" data-val="${esc(o.id)}" aria-pressed="${p.tier === o.tier && o.tier != null}"><span class="choix-niv"><strong>${esc(o.nom)}</strong>${o.classement ? `<span class="choix-classement">${esc(o.classement)}</span>` : ''}</span><span class="small muted">${esc(o.sous)}</span><span class="choix-check" aria-hidden="true">${p.tier === o.tier && o.tier != null ? '✔' : ''}</span></button>`;
       return `<h2 data-choix-q>${L('Où en es-tu aux échecs ?', 'Where are you at with chess?')}</h2>
-        <p class="small muted">${L('Un toucher suffit : l’appli s’adapte à ton niveau.', 'One tap is enough: the app adapts to your level.')}</p>
-        <div class="choix-grid choix-grid-besoins">${NIVEAUX_DEPART.filter((o) => o.id !== 'regles' || !lireMondes().fini).map((o) => option('cote', o.id, o, p.cote === o.id)).join('')}</div>`;
+        <p class="small muted">${L('Choisis la phrase qui te ressemble. Le chiffre, c’est ton classement Chess.com à peu près (sur Lichess, enlève environ 300). Tu pourras changer.', 'Pick the sentence that sounds like you. The number is your rough Chess.com rating (on Lichess, take off about 300). You can change it later.')}</p>
+        <div class="choix-grid choix-grid-besoins">${NIVEAUX_DEPART.filter((o) => o.id !== 'regles' || !lireMondes().fini).map(niv).join('')}</div>`;
     }
     if (id === 'objectif') {
-      return `<h2 data-choix-q>${L('Qu’est-ce que tu veux, d’abord ?', 'What do you want, first?')}</h2>
-        <p class="small muted">${L('Un seul choix : l’appli te propose ce qui sert ton projet.', 'One choice: the app suggests what serves your goal.')}</p>
-        <div class="choix-grid choix-grid-besoins">${Object.entries(OBJECTIFS).map(([k, o]) => option('objectif', k, o, p.objectif === k)).join('')}</div>`;
+      // 4 grands choix, puis « Juste m'amuser » en lien discret. Ordre selon le niveau (rien n'est coché d'avance) :
+      // jusqu'à 600, « Ne plus donner de pièces » d'abord ; au-dessus de 1200, « Gagner plus de parties » d'abord.
+      const ordre = p.tier >= 4 ? ['gagner', 'ouvertures', 'parties', 'pieces'] : ['pieces', 'parties', 'ouvertures', 'gagner'];
+      const am = OBJECTIFS.amuser;
+      return `<h2 data-choix-q>${L('Qu’est-ce que tu veux en premier ?', 'What do you want first?')}</h2>
+        <p class="small muted">${L('Ta routine du jour se construit là-dessus.', 'Your daily routine is built on this.')}</p>
+        <div class="choix-grid choix-grid-besoins">${ordre.map((k) => option('objectif', k, OBJECTIFS[k], p.objectif === k)).join('')}</div>
+        <button type="button" class="lien choix-amuser" data-rt="objectif" data-val="amuser" aria-pressed="${p.objectif === 'amuser'}">${esc(L(`Ou juste m’amuser : ${am.sous.toLowerCase()}`, `Or just have fun: ${am.sous.toLowerCase()}`))}</button>`;
     }
     if (id === 'compte') {
       const c = p.comptes;
@@ -369,7 +376,11 @@ export class ChoixPage {
       else if (rt === 'cote' && val === 'regles') { ecrireMondes({ ...lireMondes(), actif: true }); effacerBrouillon(); location.hash = '#/regles'; return; }
       else if (rt === 'cote' || rt === 'objectif') {
         // Une seule réponse : on passe tout de suite à l'écran suivant.
-        p[rt === 'cote' ? 'cote' : 'objectif'] = val;
+        if (rt === 'cote') {
+          const n = NIVEAUX_DEPART.find((o) => o.id === val);
+          p.tier = n?.tier ?? null;
+          p.cote = n?.cote || val;
+        } else p.objectif = val;
         this.error = '';
         this.step++;
         this.render();
@@ -455,6 +466,10 @@ export class ChoixPage {
           // Temps et lieu de jeu provisoires : demandés plus tard, une question à la fois (questions-core.js).
           d.profil = normaliserProfil({ ...PROVISOIRE, objectif: this.profil.objectif });
           const cote = COTES.find((c) => c.id === this.profil.cote) || COTES[0];
+          // Niveau 0 à 4 et objectif gardés (prefs-core) : PGN, FEN, ECO, chiffres du moteur et longues variantes
+          // seulement à partir de 1200 (ou case des Réglages).
+          terminerQuestionnaire(this.profil.tier ?? (this.profil.cote === 'plus1400' ? 4 : this.profil.cote === '1000-1400' ? 3 : 1), this.profil.objectif);
+          appliquerPrefs();
           d.niveau = cote.niveau;
           enregistrerRoutine(d);
           // Le même niveau pour tous les problèmes : parcours débutant et problèmes par thème.

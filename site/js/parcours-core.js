@@ -104,7 +104,7 @@ export const enCours = (etats) => etats.find((e) => e.ouverte && !e.fait) || nul
 export const pourDebutant = (cote) => cote === 'moins1000' || cote === 'inconnu';
 // Parcours proposé selon les réponses du questionnaire (13 déc.) : objectif « Apprendre les bases » (sauf plus de 1400),
 // ou joueur débutant qui n'a pas choisi « Gagner des points » ni « Préparer un tournoi » (il n'en a pas besoin).
-export const VISE_RESULTAT = ['points', 'tournoi'];
+export const VISE_RESULTAT = ['points', 'tournoi', 'gagner', 'ouvertures'];
 export function parcoursPour(profil) {
   if (!profil) return false;
   if (profil.objectif === 'bases') return profil.cote !== 'plus1400';

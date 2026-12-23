@@ -25,7 +25,9 @@ export function questionHtml() {
   const carte = (rt, val, nom, sous = '') => `<button type="button" class="choix-card ${sous ? 'choix-besoin' : 'choix-mini'}" data-qr="${rt}" data-val="${esc(val)}" aria-pressed="false"><strong>${esc(nom)}</strong>${sous ? `<span class="small muted">${esc(sous)}</span>` : ''}<span class="choix-check" aria-hidden="true"></span></button>`;
   let corps = '';
   if (id === 'temps') corps = `<div class="choix-grid choix-grid-mini">${TEMPS_RAPIDES.map((t) => carte('temps', t, `${t} min`)).join('')}</div>`;
-  if (id === 'besoins') corps = `<div class="choix-grid choix-grid-besoins">${Object.entries(BESOINS).map(([k, o]) => carte('besoins', k, o.nom, o.sous)).join('')}</div>`;
+  // Objectif « Ne plus donner de pièces » : « Pièces oubliées » n'est pas reproposé (même chose, 23 déc.).
+  const objectif = charger().profil?.objectif;
+  if (id === 'besoins') corps = `<div class="choix-grid choix-grid-besoins">${Object.entries(BESOINS).filter(([k]) => !(objectif === 'pieces' && k === 'pieces')).map(([k, o]) => carte('besoins', k, o.nom, o.sous)).join('')}</div>`;
   if (id === 'jeu') {
     corps = `<div class="choix-grid choix-grid-mini">${Object.entries(SITES).map(([k, l]) => carte('sites', k, l)).join('')}${carte('horsligne', '1', L('Je ne joue pas encore en ligne', 'I don’t play online yet'))}</div>
       <p class="small muted" data-qr-cad-titre>${L('À quelle cadence ?', 'At what time control?')}</p>

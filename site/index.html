@@ -26,6 +26,13 @@
   </script>
   <style>html.i18n-attente body { visibility: hidden; }</style>
   <script>
+    // Niveau sous 1200 (js/prefs-core.js) : PGN, FEN, ECO et chiffres masqués dès l'affichage.
+    try {
+      var pr = JSON.parse(localStorage.getItem('coach-echecs:prefs-v1') || 'null');
+      if (pr && typeof pr.level === 'number') document.documentElement.dataset.tech = pr.level >= 4 || pr.showTechnicalDetails ? 'on' : 'off';
+    } catch (e) { /* stockage bloqué : tout affiché */ }
+  </script>
+  <script>
     // Apparence enregistrée appliquée avant l'affichage (même logique que js/theme.js).
     (function () {
       var s = {};
@@ -119,7 +126,7 @@
         <button id="btn-explain" type="button" class="outil-plus">Expliquer</button>
         <button id="btn-bilan" type="button" class="outil-plus">📋 Bilan de la partie</button>
         <button id="btn-import" type="button" class="outil-plus">Importer</button>
-        <button id="btn-export" type="button" class="outil-plus">Exporter</button>
+        <button id="btn-export" type="button" class="outil-plus" data-tech>Exporter</button>
         <button id="btn-outils" type="button" class="outils-toggle" aria-expanded="false">Outils ▾</button>
       </nav>
       <form id="notation-form" class="notation outil-bloc-tel" autocomplete="off">
@@ -185,8 +192,8 @@
       <fieldset>
         <legend>Position de départ</legend>
         <label><input type="radio" name="source" value="initial" checked> Position initiale</label>
-        <label><input type="radio" name="source" value="pgn"> Partie PGN</label>
-        <label><input type="radio" name="source" value="fen"> Position FEN</label>
+        <label data-tech><input type="radio" name="source" value="pgn"> Partie PGN</label>
+        <label data-tech><input type="radio" name="source" value="fen"> Position FEN</label>
       </fieldset>
       <textarea id="new-pgn" class="hidden" rows="6" placeholder="Colle ici le PGN (en-têtes facultatifs)"></textarea>
       <input id="new-fen" class="hidden" type="text" placeholder="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" spellcheck="false">
@@ -253,6 +260,7 @@
           <option value="indice">Indice d’abord</option>
         </select>
       </label>
+      <label class="check" id="set-tech-row" hidden><input type="checkbox" id="set-tech"> Afficher les détails techniques (PGN, FEN, ECO, chiffres du moteur)</label>
       <h3>Apparence</h3>
       <label class="row">Thème
         <select id="set-theme"></select>

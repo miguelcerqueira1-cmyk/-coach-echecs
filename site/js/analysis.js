@@ -1,6 +1,7 @@
 // Transforme un résultat brut du moteur en conseil affichable.
 // Chaque coup de variante est rejoué et validé par chess.js avant affichage ;
 // la variante est tronquée au premier coup qui ne serait pas légal.
+import { couperLigne } from './prefs-core.js';
 import { Chess } from '../vendor/chess.js';
 import { uciToMoveObj } from './game.js';
 import { langue } from './i18n.js';
@@ -169,7 +170,7 @@ export function buildCandidates(fen, lines, bestLan, max = 3) {
       move: line.moves[0],
       san: line.moves[0].san,
       line: line.moves.slice(0, 6),
-      lineText: formatLine(line.moves.slice(0, 6), fen),
+      lineText: formatLine(couperLigne(line.moves.slice(0, 6)), fen),
       scoreWhite,
       scoreText: formatScore(scoreWhite),
       mover: info.score,
@@ -224,7 +225,7 @@ export function buildAdvice(game, res) {
     replyDescription: reply ? describeMove(reply) : null,
     line: line.moves.slice(0, 8),
     lineTruncated: line.truncated,
-    lineText: formatLine(line.moves.slice(0, 8), fen),
+    lineText: formatLine(couperLigne(line.moves.slice(0, 8)), fen), // coupée sous 1200 (prefs-core)
     candidates: res.lines?.length > 1 ? buildCandidates(fen, res.lines, best.lan) : [],
     scoreWhite: wScore,
     scoreText: formatScore(wScore),

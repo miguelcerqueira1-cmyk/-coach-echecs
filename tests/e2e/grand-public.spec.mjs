@@ -6,7 +6,7 @@ const KEY = 'coach-echecs:mon-repertoire';
 
 // existant : données d'avant le passage grand public (réglages enregistrés) ; sinon visiteur neuf.
 // Premier lancement raccourci (2026-12-15) : le niveau puis l'objectif, un toucher chacun, avant les ouvertures.
-async function depart(page, { cote = '1000-1400', objectif = 'points' } = {}) {
+async function depart(page, { cote = 't3', objectif = 'gagner' } = {}) {
   const ch = page.locator('#page-ouvertures');
   await ch.locator(`[data-rt="cote"][data-val="${cote}"]`).click();
   await ch.locator(`[data-rt="objectif"][data-val="${objectif}"]`).click();
@@ -58,9 +58,13 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await expect(ch.locator('.choix-steps li')).toHaveText(['1. Mon niveau', '2. Mon objectif', '3. Mon compte', '4. Avec les Blancs', '5. Avec les Noirs']);
   await expect(ch.locator('[data-choix-q]')).toHaveText('Où en es-tu aux échecs ?');
   await expect(ch.locator('[data-choix-next]')).toHaveCount(0);
-  await ch.locator('[data-rt="cote"][data-val="1000-1400"]').click();
-  await expect(ch.locator('[data-choix-q]')).toHaveText('Qu’est-ce que tu veux, d’abord ?');
-  await ch.locator('[data-rt="objectif"][data-val="points"]').click();
+  await expect(ch.locator('[data-rt="cote"] .choix-classement')).toHaveText(['0–400', '400–600', '600–800', '800–1200', '1200–1500+']);
+  await ch.locator('[data-rt="cote"][data-val="t3"]').click();
+  // 5 niveaux (23 déc.) : la phrase d'abord, le classement en petit ; puis 4 objectifs + « Juste m'amuser » en lien.
+  await expect(ch.locator('[data-choix-q]')).toHaveText('Qu’est-ce que tu veux en premier ?');
+  await expect(ch.locator('[data-rt="objectif"]')).toHaveText(['Ne plus donner de piècesVoir avant de jouer si ma pièce peut être prise', 'Comprendre mes partiesSavoir où j’ai perdu, coup par coup', 'Bien commencer mes partiesMes ouvertures et les pièges à éviter', 'Gagner plus de partiesProblèmes, vitesse, jouer avec la pendule', 'Ou juste m’amuser : des pièges et des petits défis']);
+  await expect(ch.locator('[data-rt="objectif"][aria-pressed="true"]')).toHaveCount(0);
+  await ch.locator('[data-rt="objectif"][data-val="gagner"]').click();
   // Mon compte : plusieurs choix (Lichess + Chess.com), pseudo vérifié par l'API publique (simulée ici).
   await expect(ch.locator('[data-choix-q]')).toHaveText('Tu joues en ligne ?');
   await ch.locator('[data-choix-next]').click();
@@ -320,8 +324,8 @@ test('nouveau joueur débutant : questionnaire → parcours débutant tout de su
   await setup(page);
   await page.goto('./#/ouvertures');
   const ch = page.locator('#page-ouvertures');
-  await ch.locator('[data-rt="cote"][data-val="moins1000"]').click();
-  await ch.locator('[data-rt="objectif"][data-val="bases"]').click();
+  await ch.locator('[data-rt="cote"][data-val="t1"]').click();
+  await ch.locator('[data-rt="objectif"][data-val="pieces"]').click();
   await ch.locator('[data-cpt="aucun"]').click();
   // 3 étapes seulement : niveau, objectif, compte ; pas d'écran « Avec les Blancs, je joue… ».
   await expect(ch.locator('.choix-steps li')).toHaveCount(3);
@@ -334,6 +338,10 @@ test('nouveau joueur débutant : questionnaire → parcours débutant tout de su
   expect(mon.auto).toBe(true);
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:parcours-v1'))).propose).toBe(true);
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:reglages:v1'))).level).toBe('debutant');
+  // 400–600 (prefs-core) : PGN, FEN, ECO et outils techniques masqués partout ; la question « Pièces oubliées » ne reviendra pas.
+  expect(await page.evaluate(() => document.documentElement.dataset.tech)).toBe('off');
+  await page.goto('./#/');
+  await expect(page.locator('#btn-export')).toBeHidden();
   // L'Accueil et S'entraîner mènent à l'étape en cours du parcours, jamais à une leçon d'ouverture.
   await page.goto('./#/maison');
   await page.reload();
@@ -1013,10 +1021,10 @@ test('routine juste : hors ligne + « je perds au temps » → Rush dans l’app
   await expect(r.locator('[data-routine-libre]')).toContainText('temps libre');
 });
 
-test('« apprendre les bases » au-dessus de 1400 : pas de parcours débutant ; la 1re leçon tout de suite', async ({ page }) => {
+test('« ne plus donner de pièces » au-dessus de 1200 : pas de parcours débutant ; la 1re leçon tout de suite ; PGN/FEN affichés', async ({ page }) => {
   await setup(page);
   await page.goto('./#/ouvertures');
-  await depart(page, { cote: 'plus1400', objectif: 'bases' });
+  await depart(page, { cote: 't4', objectif: 'pieces' });
   const ch = page.locator('#page-ouvertures');
   await choisir(page, ['italienne']);
   await ch.locator('[data-choix-next]').click();
@@ -1029,6 +1037,9 @@ test('« apprendre les bases » au-dessus de 1400 : pas de parcours débutant ; 
   const st = await page.evaluate(() => ({ e: JSON.parse(localStorage.getItem('coach-echecs:entrainement') || '{}'), n: JSON.parse(localStorage.getItem('coach-echecs:niveaux-v1') || '{}') }));
   expect(st.e.sfNiveau).toBe('4');
   expect(st.n.finales).toBe('difficile');
+  // 1200–1500+ : détails techniques affichés (prefs-core).
+  expect(await page.evaluate(() => document.documentElement.dataset.tech)).toBe('on');
+  expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:prefs-v1'))).level).toBe(4);
 });
 
 test('« Ta prochaine étape » : à la fin de l’exercice lancé depuis l’Accueil, retour à l’Accueil', async ({ page }) => {

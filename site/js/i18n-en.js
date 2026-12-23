@@ -219,6 +219,7 @@ export const EXACT = {
   "📋 Bilan de la partie": "📋 Game review",
   "Importer": "Import",
   "Exporter": "Export",
+  "Afficher les détails techniques (PGN, FEN, ECO, chiffres du moteur)": "Show technical details (PGN, FEN, ECO, engine numbers)",
   "Saisir un coup": "Enter a move",
   "Jouer": "Play",
   "Explication": "Explanation",

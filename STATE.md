@@ -17,6 +17,15 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
 
 ## Fait récemment (résumé ; détail dans l'historique)
 
+- **Niveaux et objectifs (23 déc.)** : les modules `src/*.ts` proposés (prefs, onboarding, calibration) traduits en
+  `site/js/prefs-core.js` (pas de TypeScript sur le site ; `src/` supprimé). Questionnaire : 5 niveaux (0–400, 400–600,
+  600–800, 800–1200, 1200–1500+ ; la phrase d'abord, le classement en petit) + « je ne connais pas les règles » ;
+  4 objectifs (Ne plus donner de pièces · Comprendre mes parties · Bien commencer mes parties · Gagner plus de
+  parties) + « Juste m'amuser » en lien ; anciens objectifs gardés pour les joueurs existants. Sous 1200 : PGN, FEN,
+  ECO, chiffres du moteur et longues variantes masqués (`<html data-tech="off">`, attribut `data-tech`), case
+  « détails techniques » dans les Réglages à partir de 800. Pas de boutons « trop simple / trop dur » pour les
+  joueurs : le calibrage = compétence `.claude/skills/audit-niveaux` + `scripts/audit-niveaux.mjs` (captures par
+  niveau, verdicts de docs/PERSONAS.md). Joueurs sans niveau enregistré : tout s'affiche comme avant.
 - **1er–3 déc.** (détail dans `docs/STATE-historique.md`) : refonte (thèmes Forêt / Vert nuit, Accueil unique,
   « Je découvre », leçon simple, Carnet tactique) ; nouveaux joueurs (questionnaire, routine sur mesure, parcours
   débutant, niveaux réglables, banque locale de problèmes) ; appli allégée ; Mes progrès (Profil : ne rien changer).

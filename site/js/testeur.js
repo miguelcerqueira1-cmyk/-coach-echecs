@@ -48,6 +48,8 @@ function joueur({ debutant, ids }) {
   if (debutant) ecrire('parcours-v1', { propose: true });
   const reg = JSON.parse(localStorage.getItem(`${P}reglages:v1`) || '{}');
   ecrire('reglages:v1', { ...reg, level: debutant ? 'debutant' : 'intermediaire' });
+  // Niveau 0 à 4 (prefs-core) : 400–600 pour un débutant, 800–1200 pour un joueur confirmé.
+  ecrire('prefs-v1', { level: debutant ? 1 : 3, intent: debutant ? 'pieces' : 'gagner', showTechnicalDetails: false, calibratedAt: new Date().toISOString() });
   if (!debutant) ecrire('mondes-v1', { actif: false, introVue: true, cours: {}, examens: {} });
 }
 

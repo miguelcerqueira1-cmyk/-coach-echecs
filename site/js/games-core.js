@@ -1,6 +1,7 @@
 // Logique pure de la page « Mes parties » : lecture des formats Lichess / Chess.com,
 // sortie du répertoire, classement des erreurs (pertes d'évaluation Stockfish) et bilan.
 // Tout chiffre affiché provient de Stockfish ; toute règle (pièce en prise…) de chess.js.
+import { couperLigne } from './prefs-core.js';
 import { Chess } from '../vendor/chess.js';
 import { START_FEN } from './lines.js';
 import { buildTree, key } from './training-core.js';
@@ -666,8 +667,10 @@ export function rapport(game, plies, b, deviation, deep = {}) {
   const erreurs = [...b.errors].sort((x, y) => x.i - y.i).map((p) => {
     const d = deep[p.i] || {};
     const fenBefore = p.fenBefore;
+    // Variantes coupées selon le niveau (prefs-core : 1 à 4 demi-coups sous 1200) ; les motifs gardent la ligne entière.
     const refut = d.played?.pv ? lineSan(p.fenAfter, d.played.pv, 8) : [];
     const meilleur = d.best?.pv ? lineSan(fenBefore, d.best.pv, 8) : [];
+    const court = (l) => couperLigne(l);
     const pourquoi = [];
     if (p.hanging?.length) {
       const h = p.hanging[0];
@@ -686,10 +689,10 @@ export function rapport(game, plies, b, deviation, deep = {}) {
       i: p.i, cls: p.cls, coup: `${moveNo(p.i)} ${sanFr(p.san)}`, phase: p.phase,
       avant: pourVous(p.cpBefore, color), apres: pourVous(p.cpAfter, color), perte: dec((Math.min(p.loss, 1000) / 100).toFixed(1)),
       pourquoi,
-      refutation: refut.length ? lineText(p.fenAfter, refut) : null,
+      refutation: refut.length ? lineText(p.fenAfter, court(refut)) : null,
       refutationEval: d.played?.cp != null ? pourVous(d.played.cp, color) : null,
       meilleurCoup: sanFr(p.bestSan),
-      meilleureLigne: meilleur.length ? lineText(fenBefore, meilleur) : null,
+      meilleureLigne: meilleur.length ? lineText(fenBefore, court(meilleur)) : null,
       meilleureEval: d.best?.cp != null ? pourVous(d.best.cp, color) : pourVous(p.cpBefore, color),
       gains: gains.map((m) => (m.id === 'fourchette' ? L(`fourchette ${sanFr(m.san)}`, `fork ${sanFr(m.san)}`) : m.id === 'mat' ? L(`mat (${sanFr(m.san)})`, `mate (${sanFr(m.san)})`) : L(`gain d’environ ${m.n} ${pl(m.n, 'point', 'points')} de matériel`, `gain of about ${m.n} ${pl(m.n, 'point', 'points')} of material`))),
     };

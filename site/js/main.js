@@ -55,6 +55,7 @@ import { LegalPage } from './legal.js';
 import { rechargerReglagesSons } from './sons.js';
 import { installerVoix } from './voix.js';
 import { GamesPage } from './games.js';
+import { lire as lirePrefs, changerDetails, appliquer as appliquerPrefs, NIVEAU_CASE, NIVEAU_TECHNIQUE } from './prefs-core.js';
 import { surveillerRangs } from './rangs.js';
 import { SPEED_LABELS, bucketLabel } from './lichess.js';
 
@@ -145,6 +146,7 @@ function voirPlus(html) {
 }
 
 async function init() {
+  appliquerPrefs(); // niveau sous 1200 : PGN, FEN, ECO et chiffres masqués (déjà fait par le script de tête)
   // Langue (avant tout affichage) : en anglais, la traduction suit chaque rendu.
   try { await initLangue(); } catch { /* reste en français */ }
   initIcones(); // icônes au trait à la place des émojis (après la traduction)
@@ -790,7 +792,7 @@ function evalBlock(adv) {
     ${L(`<dt>Estimation V/N/D</dt><dd>Victoire ${pct(wdl.win)} · nulle ${pct(wdl.draw)} · défaite ${pct(wdl.loss)} <span class="muted">(pour toi)</span>`, `<dt>W/D/L estimate</dt><dd>Win ${pct(wdl.win)} · draw ${pct(wdl.draw)} · loss ${pct(wdl.loss)} <span class="muted">(for you)</span>`)}
     <div class="wdl-bar" aria-hidden="true"><span style="width:${wdl.win / 10}%"></span><span style="width:${wdl.draw / 10}%"></span><span style="width:${wdl.loss / 10}%"></span></div>
     <span class="muted small">${L('Estimation issue du modèle interne du moteur (jeu de niveau moteur des deux côtés), pas une probabilité garantie contre ton adversaire.', 'Estimate from the engine’s internal model (engine-level play on both sides), not a guaranteed probability against your opponent.')}</span></dd>` : '';
-  return `<dt>${L('Évaluation', 'Evaluation')}</dt><dd><strong>${esc(adv.scoreText)}</strong> <span class="muted">${L(`(point de vue des Blancs${adv.scoreWhite?.type === 'cp' ? ', en pions' : ''})`, `(from White’s point of view${adv.scoreWhite?.type === 'cp' ? ', in pawns' : ''})`)}</span><br><span class="small">${esc((adv.verdict || '').charAt(0).toUpperCase() + (adv.verdict || '').slice(1))}</span></dd>${wdlHtml}`;
+  return `<dt data-tech>${L('Évaluation', 'Evaluation')}</dt><dd data-tech><strong>${esc(adv.scoreText)}</strong> <span class="muted">${L(`(point de vue des Blancs${adv.scoreWhite?.type === 'cp' ? ', en pions' : ''})`, `(from White’s point of view${adv.scoreWhite?.type === 'cp' ? ', in pawns' : ''})`)}</span><br><span class="small">${esc((adv.verdict || '').charAt(0).toUpperCase() + (adv.verdict || '').slice(1))}</span></dd>${wdlHtml}`;
 }
 
 // Comparaison des meilleurs coups (MultiPV) : écart avec le premier, du point de vue du camp au trait.
@@ -809,7 +811,7 @@ function candidatesBlock(adv) {
 
 function techDetails(adv, a) {
   const nps = adv.nps ? L(`${Math.round(adv.nps / 1000)} k nœuds/s`, `${Math.round(adv.nps / 1000)} k nodes/s`) : '—';
-  return `<details><summary>${L('Détails du calcul', 'Calculation details')}</summary>
+  return `<details data-tech><summary>${L('Détails du calcul', 'Calculation details')}</summary>
     <dl>
       <dt>${L('Moteur', 'Engine')}</dt><dd>${esc(adv.engine || 'Stockfish')} ${L('(version « lite », monothread, pleine force)', '(“lite” version, single-threaded, full strength)')}</dd>
       <dt>${L('Profondeur', 'Depth')}</dt><dd>${adv.depth ?? '—'} (${L('sélective', 'selective')} ${adv.seldepth ?? '—'})</dd>
@@ -1826,6 +1828,8 @@ function openSettings() {
   $('set-voix').checked = !!s.voixMiguel;
   $('set-vibrations').checked = s.vibrations !== false;
   $('set-3d').checked = s.moments3d !== false;
+  // Détails techniques : case visible à partir de 800–1200 (prefs-core) ; sans niveau enregistré, tout est déjà affiché.
+  { const pr = lirePrefs(); $('set-tech-row').hidden = !pr || pr.level < NIVEAU_CASE || pr.level >= NIVEAU_TECHNIQUE; $('set-tech').checked = !!pr?.showTechnicalDetails; }
   $('set-ouvertures').textContent = L(`Ton répertoire : ${resume(choisis())}.`, `Your repertoire: ${resume(choisis())}.`);
   $('set-elite-camp').checked = !!s.eliteCamp;
   $('set-api').value = s.apiUrl;
@@ -1863,6 +1867,7 @@ function saveSettingsFromForm() {
   s.voixMiguel = $('set-voix').checked;
   s.vibrations = $('set-vibrations').checked;
   s.moments3d = $('set-3d').checked;
+  if (!$('set-tech-row').hidden) { changerDetails($('set-tech').checked); appliquerPrefs(); }
   const campChanged = !!s.eliteCamp !== $('set-elite-camp').checked;
   s.eliteCamp = $('set-elite-camp').checked;
   s.apiUrl = $('set-api').value.trim();

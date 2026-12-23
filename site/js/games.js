@@ -580,7 +580,7 @@ export class GamesPage {
           <button type="button" data-open="${esc(a.id)}">${L('Ouvrir la partie sur l’échiquier', 'Open the game on the board')}</button>
           <button type="button" data-analyse="${esc(a.id)}">${L('Analyser avec Stockfish', 'Analyse with Stockfish')}</button></div>
       </div>` : '';
-    return `<details class="card pgn-paste" ${this.pgnOpen ? 'open' : ''}>
+    return `<details class="card pgn-paste" data-tech ${this.pgnOpen ? 'open' : ''}>
         <summary><strong>${L('📋 Coller une partie PGN', '📋 Paste a PGN game')}</strong> <span class="muted small">(Lichess, Chess.com…)</span></summary>
         <textarea data-pgn rows="5" spellcheck="false" ${''}placeholder="[White &quot;…&quot;] [Black &quot;…&quot;]&#10;1. d4 d5 2. c4 …" aria-label="${L('Partie au format PGN', 'Game in PGN format')}">${esc(this.pgnBrut || '')}</textarea>
         <label class="row">${L('Je jouais', 'I was playing')} <select data-pgn-color><option value="auto">${L('Trouver tout seul (sinon on te demande)', 'Find it (or ask me)')}</option><option value="w">${L('Les Blancs', 'White')}</option><option value="b">${L('Les Noirs', 'Black')}</option></select></label>
@@ -1110,16 +1110,16 @@ export class GamesPage {
       <h3>${L('📝 Rapport détaillé', '📝 Detailed report')}</h3>
       <p class="report-note ${r.note.ton ? 'note-' + r.note.ton : ''}"><strong>${esc(r.note.titre)}.</strong> ${esc(r.synthese)}</p>
       <h4>${L('Déroulement', 'How the game went')}</h4>
-      <ul>${r.phases.map((x) => `<li><strong>${esc(phaseTxt(x.phase)[0].toUpperCase() + phaseTxt(x.phase).slice(1))}</strong>${L(' : ', ': ')}${esc(x.avis)}${x.coups ? ` <span class="muted">(${L(`${x.coups} coups${x.loss != null ? `, perte moyenne ${(x.loss / 100).toFixed(2).replace('.', ',')}` : ''}`, `${x.coups} moves${x.loss != null ? `, average loss ${(x.loss / 100).toFixed(2)}` : ''}`)})</span>` : ''}</li>`).join('')}</ul>
+      <ul>${r.phases.map((x) => `<li><strong>${esc(phaseTxt(x.phase)[0].toUpperCase() + phaseTxt(x.phase).slice(1))}</strong>${L(' : ', ': ')}${esc(x.avis)}${x.coups ? ` <span class="muted" data-tech>(${L(`${x.coups} coups${x.loss != null ? `, perte moyenne ${(x.loss / 100).toFixed(2).replace('.', ',')}` : ''}`, `${x.coups} moves${x.loss != null ? `, average loss ${(x.loss / 100).toFixed(2)}` : ''}`)})</span>` : ''}</li>`).join('')}</ul>
       <h4>${L('✔ Tes bons coups', '✔ Your good moves')}</h4>
       ${r.bons.length ? `<ul>${r.bons.map((x) => `<li>${at(x.i, '▸')} ${esc(x.text)}</li>`).join('')}</ul>` : `<p class="small muted">${L('Pas de coup marquant détecté (aucune erreur adverse à sanctionner, ou pas de longue série sans faute).', 'No standout move detected (no opponent mistake to punish, or no long streak without errors).')}</p>`}
       <h4>${L('✘ Tes erreurs, expliquées', '✘ Your mistakes, explained')}</h4>
       ${pending}
       ${r.erreurs.length ? r.erreurs.map((e) => `<div class="report-err">
-        <p><strong>${at(e.i, esc(e.coup))}</strong> — ${esc(e.cls.label)} (${esc(phaseTxt(e.phase))}). ${L('Évaluation pour toi : ', 'Evaluation for you: ')}${esc(e.avant)} → <strong>${esc(e.apres)}</strong> (${L(`perte ≈ ${esc(e.perte)} pion${e.perte === '1,0' ? '' : 's'}`, `loss ≈ ${esc(e.perte)} pawn${e.perte === '1.0' ? '' : 's'}`)}).</p>
+        <p><strong>${at(e.i, esc(e.coup))}</strong> — ${esc(e.cls.label)} (${esc(phaseTxt(e.phase))}).<span data-tech> ${L('Évaluation pour toi : ', 'Evaluation for you: ')}${esc(e.avant)} → <strong>${esc(e.apres)}</strong> (${L(`perte ≈ ${esc(e.perte)} pion${e.perte === '1,0' ? '' : 's'}`, `loss ≈ ${esc(e.perte)} pawn${e.perte === '1.0' ? '' : 's'}`)}).</span></p>
         ${e.pourquoi.length ? `<p><strong>${L('Pourquoi :', 'Why:')}</strong> ${esc(e.pourquoi.join(L(' ; ', '; ')))}.</p>` : ''}
-        ${e.refutation ? `<p><strong>${L('Ce qui pouvait suivre :', 'What could follow:')}</strong> <span class="line">${esc(e.refutation)}</span>${e.refutationEval ? ` → ${esc(e.refutationEval)}${L(' pour toi', ' for you')}` : ''}.</p>` : ''}
-        <p><strong>${L('Le meilleur coup :', 'The best move:')}</strong> ${esc(e.meilleurCoup)}${e.meilleureLigne ? `${L(', par exemple ', ', for example ')}<span class="line">${esc(e.meilleureLigne)}</span>` : ''} → ${esc(e.meilleureEval)}${L(' pour toi', ' for you')}${e.gains.length ? ` (${esc(e.gains.join(', '))})` : ''}.</p>
+        ${e.refutation ? `<p><strong>${L('Ce qui pouvait suivre :', 'What could follow:')}</strong> <span class="line">${esc(e.refutation)}</span>${e.refutationEval ? `<span data-tech> → ${esc(e.refutationEval)}${L(' pour toi', ' for you')}</span>` : ''}.</p>` : ''}
+        <p><strong>${L('Le meilleur coup :', 'The best move:')}</strong> ${esc(e.meilleurCoup)}${e.meilleureLigne ? `${L(', par exemple ', ', for example ')}<span class="line">${esc(e.meilleureLigne)}</span>` : ''}<span data-tech> → ${esc(e.meilleureEval)}${L(' pour toi', ' for you')}</span>${e.gains.length ? ` (${esc(e.gains.join(', '))})` : ''}.</p>
       </div>`).join('') : `<p class="small muted">${L('Aucune erreur détectée à ce niveau d’analyse. 👏', 'No mistake detected at this analysis depth. 👏')}</p>`}
       ${r.occasions.length ? `<h4>${L('💡 Occasions manquées', '💡 Missed opportunities')}</h4><ul>${r.occasions.map((x) => `<li>${at(x.i, '▸')} ${esc(x.text)}</li>`).join('')}</ul>` : ''}
       <h4>${L('🧠 À retenir pour la prochaine partie', '🧠 Remember for your next game')}</h4>
