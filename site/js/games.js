@@ -1,5 +1,6 @@
 // Page « Mes parties » : import des dernières parties (Lichess, Chess.com), repérage de la
 // sortie du répertoire, analyse Stockfish coup par coup et bilan de chaque partie.
+import { lire as lirePrefs, politique as politiquePrefs } from './prefs-core.js';
 import { Chess } from '../vendor/chess.js';
 import { localiserData } from './donnees-langue.js';
 import { Board } from './board.js';
@@ -430,7 +431,7 @@ export class GamesPage {
       ${vide ? `<section class="vide-promesse" data-games-vide>
         <h2>${L('Tes parties, revues coup par coup', 'Your games, reviewed move by move')}</h2>
         <ol>
-          <li>${L('Le coup où tu quittes ce que tu as appris', 'The move where you leave what you learned')}</li>
+          <li>${politiquePrefs(lirePrefs()).titresEnMots ? L('Le coup où tu quittes ce que tu as appris', 'The move where you leave what you learned') : L('Le coup où tu sors de ta théorie', 'The move where you leave your theory')}</li>
           <li>${L('Ce qu’il fallait jouer, selon Stockfish', 'What you should have played, according to Stockfish')}</li>
           <li>${L('Tes erreurs deviennent des exercices', 'Your mistakes become exercises')}</li>
         </ol>
