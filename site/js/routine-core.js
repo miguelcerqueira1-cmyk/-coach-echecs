@@ -142,7 +142,6 @@ function blocsSurMesure(date, p) {
   const choisi = p.objectif || 'points';
   const obj = { pieces: 'points', gagner: 'points', ouvertures: 'tournoi', parties: 'equilibre' }[choisi] || choisi;
   if (choisi === 'pieces' && !inconnu) be.add('pieces');
-  if (choisi === 'gagner') be.add('temps');
   const besoin = (id) => !inconnu && be.has(id);
   // Pièces oubliées : « pièce en prise » / « coup défensif » en alternance (même thème du jour que d'habitude).
   const theme = THEMES[numJour(date) % THEMES.length];
@@ -157,6 +156,7 @@ function blocsSurMesure(date, p) {
   const cad = cadencePartie(p, T);
   const cands = [];
   if (be.has('temps')) cands.push({ id: 'vitesse', fixe: T >= 15 ? 5 : 3, besoin: true });
+  else if (choisi === 'gagner') cands.push({ id: 'vitesse', fixe: T >= 15 ? 5 : 3 }); // objectif, pas un besoin déclaré
   if (besoin('pieces')) cands.push({ id: 'tactique', besoin: true });
   if (besoin('pieges')) cands.push({ id: 'piege', besoin: true });
   if (be.has('finales')) cands.push({ id: 'finale', besoin: true });

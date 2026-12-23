@@ -153,8 +153,10 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await routine.locator('[data-qr="cadences"][data-val="blitz"]').click();
   await routine.locator('[data-qr-ok]').click();
   await expect(routine.locator('[data-question]')).toHaveCount(0);
-  await expect(routine.locator('[data-routine-pourquoi]')).toContainText('Faite pour toi : tu veux gagner des points, et tu perds surtout sur les pièges d’ouverture et les pièces oubliées');
-  await expect(routine.locator('[data-routine-item]')).toHaveCount(3);
+  await expect(routine.locator('[data-routine-pourquoi]')).toContainText('Faite pour toi : tu veux gagner plus de parties, et tu perds surtout sur les pièges d’ouverture et les pièces oubliées');
+  // « Gagner plus de parties » ajoute un bloc vitesse (23 déc.).
+  await expect(routine.locator('[data-routine-item]')).toHaveCount(4);
+  await expect(routine.locator('[data-routine-item="vitesse"]')).toHaveCount(1);
   await expect(routine.locator('[data-routine-item="piege"]')).toContainText('1 piège à éviter');
   await expect(routine.locator('[data-routine-besoin]')).toHaveCount(2);
   await expect(routine.locator('[data-routine-continuer]')).toContainText('problèmes');
