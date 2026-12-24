@@ -3215,4 +3215,4 @@ button.mo-revision { width: 100%; text-align: left; border: 0; border-left: 4px 
 .bz-partie { text-align: center; }
 
 /* Audit 24 déc. : pied de page lisible sur le fond vert de l'Accueil */
-body[data-page="maison"] .foot, body[data-page="maison"] .foot a { color: #CFDCCB; }
+body[data-page="maison"] footer.foot.small, body[data-page="maison"] footer.foot.small :is(a, summary):not(.btn-like) { color: #CFDCCB; }
