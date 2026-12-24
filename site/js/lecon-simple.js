@@ -163,7 +163,7 @@ export class LeconSimple {
     profExpression(this.el, 'content');
     if (s) {
       const t = this.texte(s);
-      msg.innerHTML = `<b class="ls-demo-coup">${esc(s.label)}</b> ${t ? esc(texteSimple(t)) : ''}${s.nom ? ` <span class="ls-nom">${L('On entre dans : ', 'Entering: ')}<strong>${esc(s.nom[langue() === 'en' ? 'en' : 'fr'] || s.nom.fr)}</strong></span>` : ''}`;
+      msg.innerHTML = `<b class="ls-demo-coup">${esc(s.label)}</b> ${t ? texteSimple(t) : ''}${s.nom ? ` <span class="ls-nom">${L('On entre dans : ', 'Entering: ')}<strong>${esc(s.nom[langue() === 'en' ? 'en' : 'fr'] || s.nom.fr)}</strong></span>` : ''}`;
     } else this.demoFin();
   }
 
@@ -171,7 +171,7 @@ export class LeconSimple {
     this.stopAuto();
     const plan = premierePhrase(this.e.plan || '');
     const msg = this.$('[data-msg]');
-    msg.innerHTML = `<strong>${L('Tu as vu toute la ligne !', 'You have seen the whole line!')}</strong>${plan ? ` ${L('À retenir :', 'Remember:')} ${esc(texteSimple(plan))}` : ''}`;
+    msg.innerHTML = `<strong>${L('Tu as vu toute la ligne !', 'You have seen the whole line!')}</strong>${plan ? ` ${L('À retenir :', 'Remember:')} ${texteSimple(plan)}` : ''}`;
     this.$('[data-ls-demo]').innerHTML = `<button type="button" class="primary ls-go" data-ls-atoi>${L('À toi de la jouer', 'Your turn to play it')}</button>
       <button type="button" class="ls-second" data-ls-revoir-ligne>${L('Revoir la ligne', 'Watch the line again')}</button>`;
     this.$('[data-ls-atoi]').addEventListener('click', () => this.aToi());
@@ -216,7 +216,7 @@ export class LeconSimple {
     this.demoAller(this.demo.ply);
     const t = this.texte(s);
     const msg = this.$('[data-msg]');
-    msg.innerHTML = `${L('Pas dans cette ligne : ici, on joue', 'Not in this line: here, the move is')} <b>${esc(this.sanL(s.san))}</b>.${t ? ` ${esc(texteSimple(t))}` : ''} ${L('Joue la flèche verte.', 'Play the green arrow.')}`;
+    msg.innerHTML = `${L('Pas dans cette ligne : ici, on joue', 'Not in this line: here, the move is')} <b>${esc(this.sanL(s.san))}</b>.${t ? ` ${texteSimple(t)}` : ''} ${L('Joue la flèche verte.', 'Play the green arrow.')}`;
     profExpression(this.el, 'reflechit');
   }
 

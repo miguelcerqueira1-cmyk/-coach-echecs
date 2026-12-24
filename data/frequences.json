@@ -1,41 +1,41 @@
 {
  "source": "Élite (parties blitz/rapide du top Lichess et Chess.com, tournois retransmis)",
- "date": "2026-12-19",
+ "date": "2026-12-24",
  "parties": {
-  "li": 5897,
-  "cc": 5723,
-  "bc": 1404,
-  "gd": 999,
-  "italienne": 563,
-  "espagnole": 714,
-  "londres": 658,
-  "ecossaise": 183,
-  "catalane": 328,
-  "viennoise": 40,
-  "smith-morra": 382,
-  "anglaise": 364,
-  "ck": 795,
-  "e5-noirs": 349,
-  "sicilienne": 1014,
-  "francaise": 779,
-  "scandinave": 211,
-  "pirc": 184,
-  "alekhine": 110,
-  "philidor": 223,
-  "najdorf": 965,
-  "dragon": 212,
-  "indienne-roi": 749,
-  "gdr-noirs": 58,
-  "contre-londres": 713,
-  "grunfeld": 3,
-  "benoni": 154,
-  "bogo": 502,
-  "hollandaise": 63,
-  "nimzo-qid": 881,
-  "contre-anglaise": 225,
-  "contre-reti": 603,
-  "total": 13024,
-  "camp": 12990
+  "li": 5620,
+  "cc": 5805,
+  "bc": 1400,
+  "gd": 900,
+  "italienne": 601,
+  "espagnole": 672,
+  "londres": 688,
+  "ecossaise": 170,
+  "catalane": 353,
+  "viennoise": 57,
+  "smith-morra": 376,
+  "anglaise": 329,
+  "ck": 799,
+  "e5-noirs": 335,
+  "sicilienne": 984,
+  "francaise": 776,
+  "scandinave": 193,
+  "pirc": 166,
+  "alekhine": 120,
+  "philidor": 257,
+  "najdorf": 911,
+  "dragon": 185,
+  "indienne-roi": 797,
+  "gdr-noirs": 56,
+  "contre-londres": 686,
+  "grunfeld": 2,
+  "benoni": 165,
+  "bogo": 472,
+  "hollandaise": 86,
+  "nimzo-qid": 919,
+  "contre-anglaise": 196,
+  "contre-reti": 574,
+  "total": 12825,
+  "camp": 12728
  },
  "entries": {
   "gd-orthodoxe": {
@@ -45,79 +45,79 @@
    "rep": "gd"
   },
   "gd-ff4": {
-   "n": 100,
+   "n": 90,
    "ply": 7,
    "coup": "Be7",
    "rep": "gd"
   },
   "gd-echange": {
-   "n": 191,
+   "n": 192,
    "ply": 6,
    "coup": "cxd5",
    "rep": "gd"
   },
   "gd-tarrasch": {
-   "n": 32,
+   "n": 21,
    "ply": 5,
    "coup": "c5",
    "rep": "gd"
   },
   "gd-gda-central": {
-   "n": 5,
+   "n": 1,
    "ply": 5,
    "coup": "e5",
    "rep": "gd"
   },
   "gd-gda-classique": {
-   "n": 66,
+   "n": 59,
    "ply": 4,
    "coup": "Nf3",
    "rep": "gd"
   },
   "gd-slave": {
-   "n": 36,
+   "n": 32,
    "ply": 7,
    "coup": "dxc4",
    "rep": "gd"
   },
   "gd-slave-echange": {
-   "n": 28,
+   "n": 26,
    "ply": 4,
    "coup": "cxd5",
    "rep": "gd"
   },
   "gd-meran": {
-   "n": 47,
+   "n": 49,
    "ply": 8,
    "coup": "e3",
    "rep": "gd"
   },
   "gd-moscou": {
-   "n": 37,
+   "n": 34,
    "ply": 8,
    "coup": "Bg5",
    "rep": "gd"
   },
   "gd-albin": {
-   "n": 15,
+   "n": 18,
    "ply": 3,
    "coup": "e5",
    "rep": "gd"
   },
   "gd-chigorine": {
-   "n": 9,
+   "n": 7,
    "ply": 3,
    "coup": "Nc6",
    "rep": "gd"
   },
   "gd-baltique": {
-   "n": 3,
+   "n": 1,
    "ply": 3,
    "coup": "Bf5",
    "rep": "gd"
   },
   "gd-marshall": {
-   "n": 7,
+   "n": 3,
    "ply": 3,
    "coup": "Nf6",
    "rep": "gd"
@@ -129,91 +129,91 @@
    "rep": "gd"
   },
   "gd-englund": {
-   "n": 4,
+   "n": 6,
    "ply": 3,
    "coup": "Nc6",
    "rep": "gd"
   },
   "gd-ragozine": {
-   "n": 94,
+   "n": 89,
    "ply": 7,
    "coup": "Bb4",
    "rep": "gd"
   },
   "gd-semi-tarrasch": {
-   "n": 42,
+   "n": 37,
    "ply": 7,
    "coup": "c5",
    "rep": "gd"
   },
   "gd-lasker": {
-   "n": 7,
+   "n": 6,
    "ply": 11,
    "coup": "h6",
    "rep": "gd"
   },
   "gd-gda-cf6": {
-   "n": 8,
+   "n": 7,
    "ply": 5,
    "coup": "Nf6",
    "rep": "gd"
   },
   "gd-tchebanenko": {
-   "n": 24,
+   "n": 23,
    "ply": 7,
    "coup": "a6",
    "rep": "gd"
   },
   "gd-marshall-gambit": {
-   "n": 35,
+   "n": 34,
    "ply": 5,
    "coup": "c6",
    "rep": "gd"
   },
   "gd-polonaise": {
-   "n": 6,
+   "n": 8,
    "ply": 1,
    "coup": "b5",
    "rep": "gd"
   },
   "ita-pianissimo": {
-   "n": 8,
+   "n": 9,
    "ply": 11,
    "coup": "a6",
    "rep": "italienne"
   },
   "ita-evans": {
-   "n": 11,
+   "n": 9,
    "ply": 6,
    "coup": "b4",
    "rep": "italienne"
   },
   "ita-deux-cavaliers-cg5": {
-   "n": 13,
+   "n": 16,
    "ply": 11,
    "coup": "c6",
    "rep": "italienne"
   },
   "ita-deux-cavaliers-d4": {
-   "n": 9,
+   "n": 12,
    "ply": 6,
    "coup": "d4",
    "rep": "italienne"
   },
   "ita-deux-cavaliers-d3": {
-   "n": 52,
+   "n": 49,
    "ply": 7,
    "coup": "Be7",
    "rep": "italienne"
   },
   "ita-hongroise": {
-   "n": 4,
+   "n": 8,
    "ply": 5,
    "coup": "Be7",
    "rep": "italienne"
   },
   "ita-legal": {
-   "n": 19,
+   "n": 26,
    "ply": 5,
    "coup": "d6",
    "rep": "italienne"
@@ -225,49 +225,49 @@
    "rep": "italienne"
   },
   "ita-petrov": {
-   "n": 196,
+   "n": 175,
    "ply": 3,
    "coup": "Nf6",
    "rep": "italienne"
   },
   "ita-philidor": {
-   "n": 53,
+   "n": 49,
    "ply": 3,
    "coup": "d6",
    "rep": "italienne"
   },
   "ita-elephant": {
-   "n": 29,
+   "n": 59,
    "ply": 3,
    "coup": "d5",
    "rep": "italienne"
   },
   "ita-letton": {
-   "n": 8,
+   "n": 14,
    "ply": 3,
    "coup": "f5",
    "rep": "italienne"
   },
   "ita-dc-d3-fc5": {
-   "n": 52,
+   "n": 57,
    "ply": 7,
    "coup": "Bc5",
    "rep": "italienne"
   },
   "ita-dc-d3-h6": {
-   "n": 25,
+   "n": 24,
    "ply": 7,
    "coup": "h6",
    "rep": "italienne"
   },
   "ita-pianissimo-a5": {
-   "n": 23,
+   "n": 25,
    "ply": 11,
    "coup": "a5",
    "rep": "italienne"
   },
   "ita-dc-cg5-fd7": {
-   "n": 7,
+   "n": 8,
    "ply": 11,
    "coup": "Bd7",
    "rep": "italienne"
@@ -279,37 +279,37 @@
    "rep": "italienne"
   },
   "esp-fermee": {
-   "n": 20,
+   "n": 23,
    "ply": 13,
    "coup": "d6",
    "rep": "espagnole"
   },
   "esp-ouverte": {
-   "n": 22,
+   "n": 14,
    "ply": 9,
    "coup": "Nxe4",
    "rep": "espagnole"
   },
   "esp-berlinoise": {
-   "n": 104,
+   "n": 113,
    "ply": 7,
    "coup": "Nxe4",
    "rep": "espagnole"
   },
   "esp-echange": {
-   "n": 4,
+   "n": 2,
    "ply": 9,
    "coup": "f6",
    "rep": "espagnole"
   },
   "esp-steinitz": {
-   "n": 5,
+   "n": 7,
    "ply": 5,
    "coup": "d6",
    "rep": "espagnole"
   },
   "esp-cordel": {
-   "n": 16,
+   "n": 17,
    "ply": 5,
    "coup": "Bc5",
    "rep": "espagnole"
@@ -321,43 +321,43 @@
    "rep": "espagnole"
   },
   "esp-schliemann": {
-   "n": 12,
+   "n": 9,
    "ply": 5,
    "coup": "f5",
    "rep": "espagnole"
   },
   "esp-marshall": {
-   "n": 12,
+   "n": 15,
    "ply": 14,
    "coup": "c3",
    "rep": "espagnole"
   },
   "esp-anti-marshall": {
-   "n": 7,
+   "n": 5,
    "ply": 15,
    "coup": "Bb7",
    "rep": "espagnole"
   },
   "esp-petrov": {
-   "n": 196,
+   "n": 175,
    "ply": 3,
    "coup": "Nf6",
    "rep": "espagnole"
   },
   "esp-philidor": {
-   "n": 53,
+   "n": 49,
    "ply": 3,
    "coup": "d6",
    "rep": "espagnole"
   },
   "esp-elephant": {
-   "n": 29,
+   "n": 59,
    "ply": 3,
    "coup": "d5",
    "rep": "espagnole"
   },
   "esp-letton": {
-   "n": 8,
+   "n": 14,
    "ply": 3,
    "coup": "f5",
    "rep": "espagnole"
@@ -369,25 +369,25 @@
    "rep": "espagnole"
   },
   "esp-moller": {
-   "n": 26,
+   "n": 24,
    "ply": 9,
    "coup": "Bc5",
    "rep": "espagnole"
   },
   "esp-cozio-differee": {
-   "n": 16,
+   "n": 18,
    "ply": 7,
    "coup": "Nge7",
    "rep": "espagnole"
   },
   "esp-d6-fg4": {
-   "n": 11,
+   "n": 16,
    "ply": 9,
    "coup": "d6",
    "rep": "espagnole"
   },
   "esp-echange-df6": {
-   "n": 10,
+   "n": 8,
    "ply": 9,
    "coup": "Qf6",
    "rep": "espagnole"
@@ -399,127 +399,127 @@
    "rep": "espagnole"
   },
   "esp-norvegienne": {
-   "n": 13,
+   "n": 10,
    "ply": 7,
    "coup": "b5",
    "rep": "espagnole"
   },
   "esp-smyslov": {
-   "n": 7,
+   "n": 8,
    "ply": 5,
    "coup": "g6",
    "rep": "espagnole"
   },
   "esp-cozio": {
-   "n": 14,
+   "n": 11,
    "ply": 5,
    "coup": "Nge7",
    "rep": "espagnole"
   },
   "lon-classique": {
-   "n": 13,
+   "n": 10,
    "ply": 11,
    "coup": "Bd6",
    "rep": "londres"
   },
   "lon-db6": {
-   "n": 24,
+   "n": 18,
    "ply": 3,
    "coup": "c5",
    "rep": "londres"
   },
   "lon-cf6-b6": {
-   "n": 10,
+   "n": 12,
    "ply": 3,
    "coup": "e6",
    "rep": "londres"
   },
   "lon-indienne-roi": {
-   "n": 14,
+   "n": 20,
    "ply": 3,
    "coup": "g6",
    "rep": "londres"
   },
   "lon-cc6-ff5": {
-   "n": 2,
+   "n": 1,
    "ply": 3,
    "coup": "Nc6",
    "rep": "londres"
   },
   "lon-slave-db6": {
-   "n": 1,
+   "n": 2,
    "ply": 3,
    "coup": "c6",
    "rep": "londres"
   },
   "lon-englund": {
-   "n": 13,
+   "n": 12,
    "ply": 1,
    "coup": "e5",
    "rep": "londres"
   },
   "lon-cc6-e5": {
-   "n": 11,
+   "n": 9,
    "ply": 1,
    "coup": "Nc6",
    "rep": "londres"
   },
   "lon-hollandaise": {
-   "n": 47,
+   "n": 68,
    "ply": 1,
    "coup": "f5",
    "rep": "londres"
   },
   "lon-benoni": {
-   "n": 59,
+   "n": 71,
    "ply": 1,
    "coup": "c5",
    "rep": "londres"
   },
   "lon-db6-tb1": {
-   "n": 11,
+   "n": 14,
    "ply": 3,
    "coup": "c5",
    "rep": "londres"
   },
   "lon-e6": {
-   "n": 209,
+   "n": 200,
    "ply": 1,
    "coup": "e6",
    "rep": "londres"
   },
   "lon-moderne": {
-   "n": 154,
+   "n": 145,
    "ply": 1,
    "coup": "g6",
    "rep": "londres"
   },
   "lon-d6": {
-   "n": 89,
+   "n": 103,
    "ply": 1,
    "coup": "d6",
    "rep": "londres"
   },
   "lon-c6": {
-   "n": 49,
+   "n": 35,
    "ply": 1,
    "coup": "c6",
    "rep": "londres"
   },
   "lon-b6": {
-   "n": 12,
+   "n": 15,
    "ply": 1,
    "coup": "b6",
    "rep": "londres"
   },
   "lon-c5-direct": {
-   "n": 39,
+   "n": 36,
    "ply": 5,
    "coup": "c5",
    "rep": "londres"
   },
   "lon-fd6": {
-   "n": 20,
+   "n": 23,
    "ply": 7,
    "coup": "Bd6",
    "rep": "londres"
@@ -531,27 +531,21 @@
    "rep": "londres"
   },
   "lon-cxd4": {
-   "n": 10,
+   "n": 7,
    "ply": 11,
    "coup": "cxd4",
    "rep": "londres"
   },
   "eco-fc5": {
-   "n": 6,
+   "n": 3,
    "ply": 8,
    "coup": "Be3",
    "rep": "ecossaise"
   },
   "eco-cf6": {
-   "n": 42,
+   "n": 39,
    "ply": 9,
    "coup": "bxc6",
-   "rep": "ecossaise"
-  },
-  "eco-dh4": {
-   "n": 1,
-   "ply": 7,
-   "coup": "Qh4",
    "rep": "ecossaise"
   },
   "eco-gambit": {
@@ -561,115 +555,109 @@
    "rep": "ecossaise"
   },
   "eco-d6": {
-   "n": 2,
+   "n": 1,
    "ply": 5,
    "coup": "d6",
    "rep": "ecossaise"
   },
   "eco-cb3": {
-   "n": 9,
+   "n": 6,
    "ply": 8,
    "coup": "Nb3",
    "rep": "ecossaise"
   },
   "eco-cxc6-fc5": {
-   "n": 1,
+   "n": 2,
    "ply": 8,
    "coup": "Nxc6",
    "rep": "ecossaise"
   },
   "eco-4cav": {
-   "n": 15,
+   "n": 11,
    "ply": 19,
    "coup": "c6",
    "rep": "ecossaise"
   },
   "eco-4cav-oo": {
-   "n": 22,
+   "n": 21,
    "ply": 13,
    "coup": "O-O",
    "rep": "ecossaise"
   },
   "eco-4cav-8oo": {
-   "n": 17,
+   "n": 21,
    "ply": 15,
    "coup": "O-O",
    "rep": "ecossaise"
   },
   "eco-df6": {
-   "n": 24,
+   "n": 15,
    "ply": 7,
    "coup": "Qf6",
    "rep": "ecossaise"
   },
   "eco-cxe4": {
-   "n": 4,
+   "n": 9,
    "ply": 9,
    "coup": "Nxe4",
    "rep": "ecossaise"
   },
   "eco-dxc6": {
-   "n": 3,
+   "n": 1,
    "ply": 9,
    "coup": "dxc6",
    "rep": "ecossaise"
   },
   "eco-fc5-4cav": {
-   "n": 4,
+   "n": 6,
    "ply": 9,
    "coup": "Bc5",
    "rep": "ecossaise"
   },
   "eco-4cav-fe6": {
-   "n": 1,
+   "n": 2,
    "ply": 19,
    "coup": "Be6",
    "rep": "ecossaise"
   },
   "eco-gambit-cf6": {
-   "n": 10,
+   "n": 14,
    "ply": 7,
    "coup": "Nf6",
    "rep": "ecossaise"
   },
   "eco-petrov": {
-   "n": 196,
+   "n": 175,
    "ply": 3,
    "coup": "Nf6",
    "rep": "ecossaise"
   },
   "eco-philidor": {
-   "n": 53,
+   "n": 49,
    "ply": 3,
    "coup": "d6",
    "rep": "ecossaise"
   },
   "eco-elephant": {
-   "n": 29,
+   "n": 59,
    "ply": 3,
    "coup": "d5",
    "rep": "ecossaise"
   },
   "eco-letton": {
-   "n": 8,
+   "n": 14,
    "ply": 3,
    "coup": "f5",
    "rep": "ecossaise"
   },
-  "cat-fermee": {
-   "n": 4,
-   "ply": 13,
-   "coup": "c6",
-   "rep": "catalane"
-  },
   "cat-ouverte-dc2": {
-   "n": 29,
+   "n": 36,
    "ply": 13,
    "coup": "a6",
    "rep": "catalane"
   },
   "cat-ouverte-c5": {
-   "n": 8,
+   "n": 11,
    "ply": 9,
    "coup": "c5",
    "rep": "catalane"
@@ -681,49 +669,49 @@
    "rep": "catalane"
   },
   "cat-da4": {
-   "n": 1,
+   "n": 3,
    "ply": 8,
    "coup": "Qa4+",
    "rep": "catalane"
   },
   "cat-fb4": {
-   "n": 13,
+   "n": 12,
    "ply": 5,
    "coup": "Bb4+",
    "rep": "catalane"
   },
   "cat-c5": {
-   "n": 15,
+   "n": 22,
    "ply": 5,
    "coup": "c5",
    "rep": "catalane"
   },
   "cat-c6-fermee": {
-   "n": 21,
+   "n": 24,
    "ply": 11,
    "coup": "c6",
    "rep": "catalane"
   },
   "cat-fb4-5": {
-   "n": 19,
+   "n": 17,
    "ply": 9,
    "coup": "Bb4+",
    "rep": "catalane"
   },
   "cat-a5": {
-   "n": 16,
+   "n": 18,
    "ply": 11,
    "coup": "a5",
    "rep": "catalane"
   },
   "cat-fb4-4": {
-   "n": 9,
+   "n": 10,
    "ply": 7,
    "coup": "Bb4+",
    "rep": "catalane"
   },
   "cat-dc2-b5": {
-   "n": 13,
+   "n": 11,
    "ply": 13,
    "coup": "b5",
    "rep": "catalane"
@@ -735,15 +723,9 @@
    "rep": "catalane"
   },
   "cat-cc6": {
-   "n": 3,
+   "n": 11,
    "ply": 9,
    "coup": "Nc6",
-   "rep": "catalane"
-  },
-  "cat-dc2-a5": {
-   "n": 4,
-   "ply": 13,
-   "coup": "a5",
    "rep": "catalane"
   },
   "cat-cbd7": {
@@ -753,13 +735,13 @@
    "rep": "catalane"
   },
   "cat-c5-6": {
-   "n": 6,
+   "n": 7,
    "ply": 11,
    "coup": "c5",
    "rep": "catalane"
   },
   "vie-gambit": {
-   "n": 15,
+   "n": 26,
    "ply": 4,
    "coup": "f4",
    "rep": "viennoise"
@@ -771,7 +753,7 @@
    "rep": "viennoise"
   },
   "vie-dg4": {
-   "n": 3,
+   "n": 4,
    "ply": 5,
    "coup": "Bc5",
    "rep": "viennoise"
@@ -789,25 +771,25 @@
    "rep": "viennoise"
   },
   "vie-g3": {
-   "n": 7,
+   "n": 12,
    "ply": 4,
    "coup": "g3",
    "rep": "viennoise"
   },
   "vie-cc6-cf6": {
-   "n": 12,
+   "n": 23,
    "ply": 5,
    "coup": "Nf6",
    "rep": "viennoise"
   },
   "vie-fc5-4": {
-   "n": 5,
+   "n": 6,
    "ply": 7,
    "coup": "Bc5",
    "rep": "viennoise"
   },
   "vie-ca5": {
-   "n": 10,
+   "n": 15,
    "ply": 7,
    "coup": "Na5",
    "rep": "viennoise"
@@ -825,25 +807,25 @@
    "rep": "viennoise"
   },
   "vie-cf6-fc5": {
-   "n": 8,
+   "n": 7,
    "ply": 5,
    "coup": "Bc5",
    "rep": "viennoise"
   },
   "vie-fb4": {
-   "n": 2,
+   "n": 3,
    "ply": 5,
    "coup": "Bb4",
    "rep": "viennoise"
   },
   "vie-dxf6": {
-   "n": 5,
+   "n": 4,
    "ply": 11,
    "coup": "Qxf6",
    "rep": "viennoise"
   },
   "sm-cf6": {
-   "n": 8,
+   "n": 3,
    "ply": 5,
    "coup": "Nf6",
    "rep": "smith-morra"
@@ -855,13 +837,13 @@
    "rep": "smith-morra"
   },
   "sm-d3": {
-   "n": 6,
+   "n": 4,
    "ply": 5,
    "coup": "d3",
    "rep": "smith-morra"
   },
   "sm-d6-e5": {
-   "n": 1,
+   "n": 3,
    "ply": 7,
    "coup": "d6",
    "rep": "smith-morra"
@@ -890,56 +872,62 @@
    "coup": "g6",
    "rep": "smith-morra"
   },
+  "sm-2e6": {
+   "n": 2,
+   "ply": 3,
+   "coup": "e6",
+   "rep": "smith-morra"
+  },
   "ang-sicilienne-inversee": {
-   "n": 15,
+   "n": 16,
    "ply": 4,
    "coup": "g3",
    "rep": "anglaise"
   },
   "ang-quatre-cavaliers": {
-   "n": 47,
+   "n": 43,
    "ply": 4,
    "coup": "Nf3",
    "rep": "anglaise"
   },
   "ang-symetrique": {
-   "n": 58,
+   "n": 50,
    "ply": 1,
    "coup": "c5",
    "rep": "anglaise"
   },
   "ang-cf6-g6": {
-   "n": 25,
+   "n": 17,
    "ply": 3,
    "coup": "g6",
    "rep": "anglaise"
   },
   "ang-gd": {
-   "n": 100,
+   "n": 90,
    "ply": 7,
    "coup": "Be7",
    "rep": "anglaise"
   },
   "ang-e6-echange": {
-   "n": 175,
+   "n": 176,
    "ply": 7,
    "coup": "exd5",
    "rep": "anglaise"
   },
   "ang-d5": {
-   "n": 2,
+   "n": 1,
    "ply": 1,
    "coup": "d5",
    "rep": "anglaise"
   },
   "ang-ragozine": {
-   "n": 94,
+   "n": 89,
    "ply": 7,
    "coup": "Bb4",
    "rep": "anglaise"
   },
   "ang-semi-slave": {
-   "n": 79,
+   "n": 75,
    "ply": 7,
    "coup": "c6",
    "rep": "anglaise"
@@ -951,13 +939,13 @@
    "rep": "anglaise"
   },
   "ang-semi-tarrasch": {
-   "n": 42,
+   "n": 37,
    "ply": 7,
    "coup": "c5",
    "rep": "anglaise"
   },
   "ang-dxc4": {
-   "n": 28,
+   "n": 25,
    "ply": 7,
    "coup": "dxc4",
    "rep": "anglaise"
@@ -969,19 +957,19 @@
    "rep": "anglaise"
   },
   "ang-e6-c6": {
-   "n": 35,
+   "n": 34,
    "ply": 5,
    "coup": "c6",
    "rep": "anglaise"
   },
   "ang-e6-c5": {
-   "n": 32,
+   "n": 21,
    "ply": 5,
    "coup": "c5",
    "rep": "anglaise"
   },
   "ang-e6-a6": {
-   "n": 28,
+   "n": 18,
    "ply": 5,
    "coup": "a6",
    "rep": "anglaise"
@@ -993,115 +981,115 @@
    "rep": "anglaise"
   },
   "ang-c6": {
-   "n": 49,
+   "n": 41,
    "ply": 1,
    "coup": "c6",
    "rep": "anglaise"
   },
   "ang-g6": {
-   "n": 39,
+   "n": 34,
    "ply": 1,
    "coup": "g6",
    "rep": "anglaise"
   },
   "ang-e5-fb4": {
-   "n": 29,
+   "n": 27,
    "ply": 3,
    "coup": "Bb4",
    "rep": "anglaise"
   },
   "ang-b6": {
-   "n": 24,
+   "n": 20,
    "ply": 1,
    "coup": "b6",
    "rep": "anglaise"
   },
   "ang-cf6-e5": {
-   "n": 23,
+   "n": 21,
    "ply": 3,
    "coup": "e5",
    "rep": "anglaise"
   },
   "ang-e5-cc6": {
-   "n": 21,
+   "n": 11,
    "ply": 3,
    "coup": "Nc6",
    "rep": "anglaise"
   },
   "ang-f5": {
-   "n": 5,
+   "n": 8,
    "ply": 1,
    "coup": "f5",
    "rep": "anglaise"
   },
   "ck-avance-short": {
-   "n": 54,
+   "n": 56,
    "ply": 6,
    "coup": "Nf3",
    "rep": "ck"
   },
   "ck-avance-tal": {
-   "n": 62,
+   "n": 59,
    "ply": 6,
    "coup": "h4",
    "rep": "ck"
   },
   "ck-avance-cc3": {
-   "n": 9,
+   "n": 5,
    "ply": 6,
    "coup": "Nc3",
    "rep": "ck"
   },
   "ck-avance-fd3": {
-   "n": 20,
+   "n": 15,
    "ply": 6,
    "coup": "Bd3",
    "rep": "ck"
   },
   "ck-echange": {
-   "n": 46,
+   "n": 51,
    "ply": 6,
    "coup": "Bd3",
    "rep": "ck"
   },
   "ck-panov": {
-   "n": 5,
+   "n": 7,
    "ply": 9,
    "coup": "e6",
    "rep": "ck"
   },
   "ck-classique": {
-   "n": 34,
+   "n": 21,
    "ply": 8,
    "coup": "Ng3",
    "rep": "ck"
   },
   "ck-tartakower": {
-   "n": 98,
+   "n": 110,
    "ply": 7,
    "coup": "Nf6",
    "rep": "ck"
   },
   "ck-fantaisie": {
-   "n": 29,
+   "n": 32,
    "ply": 4,
    "coup": "f3",
    "rep": "ck"
   },
   "ck-deux-cavaliers": {
-   "n": 34,
+   "n": 30,
    "ply": 5,
    "coup": "Bg4",
    "rep": "ck"
   },
   "ck-panov-acceleree": {
-   "n": 28,
+   "n": 15,
    "ply": 2,
    "coup": "c4",
    "rep": "ck"
   },
   "ck-kia": {
-   "n": 10,
+   "n": 12,
    "ply": 2,
    "coup": "d3",
    "rep": "ck"
@@ -1119,7 +1107,7 @@
    "rep": "ck"
   },
   "ck-fc4": {
-   "n": 3,
+   "n": 2,
    "ply": 2,
    "coup": "Bc4",
    "rep": "ck"
@@ -1131,25 +1119,25 @@
    "rep": "ck"
   },
   "ck-avance-c5": {
-   "n": 52,
+   "n": 66,
    "ply": 5,
    "coup": "c5",
    "rep": "ck"
   },
   "ck-panov-cc6": {
-   "n": 14,
+   "n": 16,
    "ply": 9,
    "coup": "Nc6",
    "rep": "ck"
   },
   "ck-classique-cc5": {
-   "n": 3,
+   "n": 7,
    "ply": 8,
    "coup": "Nc5",
    "rep": "ck"
   },
   "ck-deux-cavaliers-cf6": {
-   "n": 24,
+   "n": 22,
    "ply": 5,
    "coup": "dxe4",
    "rep": "ck"
@@ -1167,55 +1155,61 @@
    "rep": "ck"
   },
   "e5-italienne": {
-   "n": 44,
+   "n": 45,
    "ply": 8,
    "coup": "d3",
    "rep": "e5-noirs"
   },
   "e5-deux-cavaliers": {
-   "n": 31,
+   "n": 37,
    "ply": 6,
    "coup": "Ng5",
    "rep": "e5-noirs"
   },
   "e5-berlin": {
-   "n": 56,
+   "n": 58,
    "ply": 8,
    "coup": "d4",
    "rep": "e5-noirs"
   },
   "e5-espagnole-fermee": {
-   "n": 65,
+   "n": 70,
    "ply": 10,
    "coup": "Re1",
    "rep": "e5-noirs"
   },
   "e5-ecossaise": {
-   "n": 97,
+   "n": 80,
    "ply": 6,
    "coup": "Nxd4",
    "rep": "e5-noirs"
   },
   "e5-viennoise": {
-   "n": 15,
+   "n": 26,
    "ply": 4,
    "coup": "f4",
    "rep": "e5-noirs"
   },
   "e5-gambit-roi": {
-   "n": 35,
+   "n": 27,
    "ply": 2,
    "coup": "f4",
    "rep": "e5-noirs"
   },
+  "e5-dh5": {
+   "n": 1,
+   "ply": 2,
+   "coup": "Qh5",
+   "rep": "e5-noirs"
+  },
   "e5-quatre-cavaliers": {
-   "n": 95,
+   "n": 80,
    "ply": 6,
    "coup": "Bb5",
    "rep": "e5-noirs"
   },
   "e5-quatre-cav-ecossais": {
-   "n": 75,
+   "n": 80,
    "ply": 6,
    "coup": "d4",
    "rep": "e5-noirs"
@@ -1227,73 +1221,73 @@
    "rep": "e5-noirs"
   },
   "e5-ita-d3": {
-   "n": 69,
+   "n": 70,
    "ply": 6,
    "coup": "d3",
    "rep": "e5-noirs"
   },
   "e5-ita-d4": {
-   "n": 18,
+   "n": 20,
    "ply": 8,
    "coup": "d4",
    "rep": "e5-noirs"
   },
   "e5-fou-c4": {
-   "n": 55,
+   "n": 68,
    "ply": 2,
    "coup": "Bc4",
    "rep": "e5-noirs"
   },
   "e5-berlin-d3": {
-   "n": 67,
+   "n": 69,
    "ply": 6,
    "coup": "d3",
    "rep": "e5-noirs"
   },
   "e5-berlin-te1": {
-   "n": 46,
+   "n": 54,
    "ply": 8,
    "coup": "Re1",
    "rep": "e5-noirs"
   },
   "e5-esp-echange": {
-   "n": 41,
+   "n": 31,
    "ply": 6,
    "coup": "Bxc6",
    "rep": "e5-noirs"
   },
   "e5-esp-d3": {
-   "n": 40,
+   "n": 30,
    "ply": 10,
    "coup": "d3",
    "rep": "e5-noirs"
   },
   "e5-centre": {
-   "n": 30,
+   "n": 35,
    "ply": 2,
    "coup": "d4",
    "rep": "e5-noirs"
   },
   "e5-vienne-fc4": {
-   "n": 19,
+   "n": 18,
    "ply": 4,
    "coup": "Bc4",
    "rep": "e5-noirs"
   },
   "e5-gambit-ecossais": {
-   "n": 15,
+   "n": 19,
    "ply": 6,
    "coup": "Bc4",
    "rep": "e5-noirs"
   },
   "e5-goring": {
-   "n": 8,
+   "n": 7,
    "ply": 6,
    "coup": "c3",
    "rep": "e5-noirs"
   },
   "sic-taimanov": {
-   "n": 6,
+   "n": 4,
    "ply": 10,
    "coup": "Be2",
    "rep": "sicilienne"
@@ -1311,13 +1305,13 @@
    "rep": "sicilienne"
   },
   "sic-alapin": {
-   "n": 41,
+   "n": 45,
    "ply": 6,
    "coup": "d4",
    "rep": "sicilienne"
   },
   "sic-morra": {
-   "n": 34,
+   "n": 30,
    "ply": 4,
    "coup": "c3",
    "rep": "sicilienne"
@@ -1329,13 +1323,13 @@
    "rep": "sicilienne"
   },
   "sic-wing": {
-   "n": 2,
+   "n": 3,
    "ply": 2,
    "coup": "b4",
    "rep": "sicilienne"
   },
   "sic-est-indienne": {
-   "n": 17,
+   "n": 19,
    "ply": 4,
    "coup": "d3",
    "rep": "sicilienne"
@@ -1347,37 +1341,37 @@
    "rep": "sicilienne"
   },
   "sic-c3": {
-   "n": 56,
+   "n": 51,
    "ply": 4,
    "coup": "c3",
    "rep": "sicilienne"
   },
   "sic-dame": {
-   "n": 78,
+   "n": 48,
    "ply": 4,
    "coup": "Qxd4",
    "rep": "sicilienne"
   },
   "sic-fb5": {
-   "n": 46,
+   "n": 45,
    "ply": 4,
    "coup": "Bb5",
    "rep": "sicilienne"
   },
   "sic-g3": {
-   "n": 29,
+   "n": 24,
    "ply": 4,
    "coup": "g3",
    "rep": "sicilienne"
   },
   "sic-b3": {
-   "n": 18,
+   "n": 19,
    "ply": 4,
    "coup": "b3",
    "rep": "sicilienne"
   },
   "sic-fermee": {
-   "n": 11,
+   "n": 13,
    "ply": 4,
    "coup": "g3",
    "rep": "sicilienne"
@@ -1389,13 +1383,13 @@
    "rep": "sicilienne"
   },
   "sic-cc3-fb5": {
-   "n": 25,
+   "n": 19,
    "ply": 4,
    "coup": "Nc3",
    "rep": "sicilienne"
   },
   "sic-taimanov-cxc6": {
-   "n": 4,
+   "n": 1,
    "ply": 8,
    "coup": "Nxc6",
    "rep": "sicilienne"
@@ -1407,37 +1401,37 @@
    "rep": "sicilienne"
   },
   "sic-taimanov-df3": {
-   "n": 16,
+   "n": 12,
    "ply": 12,
    "coup": "Qf3",
    "rep": "sicilienne"
   },
   "fr-avance": {
-   "n": 5,
+   "n": 4,
    "ply": 10,
    "coup": "a3",
    "rep": "francaise"
   },
   "fr-echange": {
-   "n": 67,
+   "n": 62,
    "ply": 6,
    "coup": "Nf3",
    "rep": "francaise"
   },
   "fr-tarrasch": {
-   "n": 30,
+   "n": 25,
    "ply": 6,
    "coup": "exd5",
    "rep": "francaise"
   },
   "fr-steinitz": {
-   "n": 65,
+   "n": 71,
    "ply": 10,
    "coup": "Nf3",
    "rep": "francaise"
   },
   "fr-fg5": {
-   "n": 4,
+   "n": 3,
    "ply": 10,
    "coup": "Bxe7",
    "rep": "francaise"
@@ -1449,97 +1443,97 @@
    "rep": "francaise"
   },
   "fr-est-indienne": {
-   "n": 17,
+   "n": 14,
    "ply": 4,
    "coup": "Nd2",
    "rep": "francaise"
   },
   "fr-dame-e2": {
-   "n": 18,
+   "n": 20,
    "ply": 2,
    "coup": "Qe2",
    "rep": "francaise"
   },
   "fr-cf3": {
-   "n": 17,
+   "n": 16,
    "ply": 4,
    "coup": "Nc3",
    "rep": "francaise"
   },
   "fr-cf3-e5": {
-   "n": 12,
+   "n": 9,
    "ply": 4,
    "coup": "e5",
    "rep": "francaise"
   },
   "fr-cf3-echange": {
-   "n": 13,
+   "n": 17,
    "ply": 4,
    "coup": "exd5",
    "rep": "francaise"
   },
   "fr-cc3": {
-   "n": 17,
+   "n": 19,
    "ply": 2,
    "coup": "Nc3",
    "rep": "francaise"
   },
   "fr-echange-fd3": {
-   "n": 13,
+   "n": 11,
    "ply": 6,
    "coup": "Bd3",
    "rep": "francaise"
   },
   "fr-echange-c4": {
-   "n": 11,
+   "n": 3,
    "ply": 6,
    "coup": "c4",
    "rep": "francaise"
   },
   "fr-tarrasch-cgf3": {
-   "n": 13,
+   "n": 25,
    "ply": 6,
    "coup": "Ngf3",
    "rep": "francaise"
   },
   "fr-steinitz-ce2": {
-   "n": 14,
+   "n": 18,
    "ply": 8,
    "coup": "Nce2",
    "rep": "francaise"
   },
   "fr-avance-fe2": {
-   "n": 6,
+   "n": 7,
    "ply": 10,
    "coup": "Be2",
    "rep": "francaise"
   },
   "fr-fg5-h4": {
-   "n": 5,
+   "n": 4,
    "ply": 10,
    "coup": "h4",
    "rep": "francaise"
   },
   "fr-b3": {
-   "n": 7,
+   "n": 6,
    "ply": 2,
    "coup": "b3",
    "rep": "francaise"
   },
   "fr-d3-de2": {
-   "n": 10,
+   "n": 7,
    "ply": 4,
    "coup": "Qe2",
    "rep": "francaise"
   },
   "fr-steinitz-dxc5": {
-   "n": 2,
+   "n": 3,
    "ply": 10,
    "coup": "dxc5",
    "rep": "francaise"
   },
   "scan-da5-fc4": {
-   "n": 6,
+   "n": 9,
    "ply": 6,
    "coup": "Bc4",
    "rep": "scandinave"
@@ -1551,7 +1545,7 @@
    "rep": "scandinave"
   },
   "scan-cf3": {
-   "n": 9,
+   "n": 11,
    "ply": 4,
    "coup": "Nf3",
    "rep": "scandinave"
@@ -1568,98 +1562,92 @@
    "coup": "c4",
    "rep": "scandinave"
   },
-  "scan-e5": {
-   "n": 1,
-   "ply": 2,
-   "coup": "e5",
-   "rep": "scandinave"
-  },
   "scan-cc3": {
-   "n": 4,
+   "n": 9,
    "ply": 2,
    "coup": "Nc3",
    "rep": "scandinave"
   },
   "scan-cf3-da5": {
-   "n": 6,
+   "n": 9,
    "ply": 6,
    "coup": "Nf3",
    "rep": "scandinave"
   },
-  "scan-g3": {
-   "n": 1,
-   "ply": 6,
-   "coup": "g3",
-   "rep": "scandinave"
-  },
   "scan-5fc4": {
-   "n": 4,
+   "n": 3,
    "ply": 8,
    "coup": "Bc4",
    "rep": "scandinave"
   },
   "scan-5fd2": {
-   "n": 2,
+   "n": 3,
    "ply": 8,
    "coup": "Bd2",
    "rep": "scandinave"
   },
   "scan-6fd2": {
-   "n": 1,
+   "n": 2,
    "ply": 10,
    "coup": "Bd2",
    "rep": "scandinave"
   },
+  "scan-ce5": {
+   "n": 2,
+   "ply": 10,
+   "coup": "Ne5",
+   "rep": "scandinave"
+  },
   "scan-cf6-fb5": {
-   "n": 4,
+   "n": 7,
    "ply": 4,
    "coup": "Bb5+",
    "rep": "scandinave"
   },
   "scan-2cf3": {
-   "n": 5,
+   "n": 6,
    "ply": 2,
    "coup": "Nf3",
    "rep": "scandinave"
   },
   "scan-dd6-cf3": {
-   "n": 3,
+   "n": 4,
    "ply": 6,
    "coup": "Nf3",
    "rep": "scandinave"
   },
   "scan-cf6-cf3": {
-   "n": 21,
+   "n": 20,
    "ply": 4,
    "coup": "Nf3",
    "rep": "scandinave"
   },
   "scan-d3": {
-   "n": 4,
+   "n": 3,
    "ply": 2,
    "coup": "d3",
    "rep": "scandinave"
   },
   "scan-cf6-cc3": {
-   "n": 7,
+   "n": 4,
    "ply": 4,
    "coup": "Nc3",
    "rep": "scandinave"
   },
   "pirc-classique": {
-   "n": 8,
+   "n": 6,
    "ply": 8,
    "coup": "Be2",
    "rep": "pirc"
   },
   "pirc-autrichienne": {
-   "n": 6,
+   "n": 7,
    "ply": 6,
    "coup": "f4",
    "rep": "pirc"
   },
   "pirc-150": {
-   "n": 7,
+   "n": 10,
    "ply": 6,
    "coup": "Be3",
    "rep": "pirc"
@@ -1676,14 +1664,8 @@
    "coup": "Bc4",
    "rep": "pirc"
   },
-  "pirc-cd2": {
-   "n": 2,
-   "ply": 8,
-   "coup": "Bd3",
-   "rep": "pirc"
-  },
   "pirc-2cf3": {
-   "n": 13,
+   "n": 12,
    "ply": 2,
    "coup": "Nf3",
    "rep": "pirc"
@@ -1695,15 +1677,9 @@
    "rep": "pirc"
   },
   "pirc-fd3": {
-   "n": 19,
+   "n": 15,
    "ply": 4,
    "coup": "Bd3",
-   "rep": "pirc"
-  },
-  "pirc-fb5": {
-   "n": 5,
-   "ply": 8,
-   "coup": "Bb5+",
    "rep": "pirc"
   },
   "pirc-f3": {
@@ -1713,37 +1689,37 @@
    "rep": "pirc"
   },
   "pirc-fe3": {
-   "n": 7,
+   "n": 6,
    "ply": 8,
    "coup": "Be3",
    "rep": "pirc"
   },
   "pirc-4f3": {
-   "n": 4,
+   "n": 3,
    "ply": 6,
    "coup": "f3",
    "rep": "pirc"
   },
   "pirc-h3": {
-   "n": 7,
+   "n": 3,
    "ply": 8,
    "coup": "h3",
    "rep": "pirc"
   },
   "pirc-fc4-2": {
-   "n": 4,
+   "n": 1,
    "ply": 2,
    "coup": "Bc4",
    "rep": "pirc"
   },
   "ale-larsen": {
-   "n": 9,
+   "n": 6,
    "ply": 7,
    "coup": "dxe5",
    "rep": "alekhine"
   },
   "ale-alburt": {
-   "n": 6,
+   "n": 7,
    "ply": 7,
    "coup": "g6",
    "rep": "alekhine"
@@ -1755,61 +1731,61 @@
    "rep": "alekhine"
   },
   "ale-cc3": {
-   "n": 8,
+   "n": 10,
    "ply": 4,
    "coup": "Nc3",
    "rep": "alekhine"
   },
   "ale-fc4": {
-   "n": 1,
+   "n": 2,
    "ply": 4,
    "coup": "Bc4",
    "rep": "alekhine"
   },
   "ale-2cc3": {
-   "n": 7,
+   "n": 6,
    "ply": 8,
    "coup": "Nf3",
    "rep": "alekhine"
   },
   "ale-cc3-f4": {
-   "n": 67,
+   "n": 72,
    "ply": 8,
    "coup": "f4",
    "rep": "alekhine"
   },
   "ale-cc3-ce2": {
-   "n": 14,
+   "n": 18,
    "ply": 8,
    "coup": "Nce2",
    "rep": "alekhine"
   },
   "ale-cc3-fc4": {
-   "n": 5,
+   "n": 3,
    "ply": 6,
    "coup": "Bc4",
    "rep": "alekhine"
   },
   "ale-cc3-cf3": {
-   "n": 3,
+   "n": 5,
    "ply": 6,
    "coup": "Nf3",
    "rep": "alekhine"
   },
   "ale-chase": {
-   "n": 25,
+   "n": 24,
    "ply": 4,
    "coup": "c4",
    "rep": "alekhine"
   },
   "ale-3cf3": {
-   "n": 10,
+   "n": 7,
    "ply": 4,
    "coup": "Nf3",
    "rep": "alekhine"
   },
   "ale-exd6": {
-   "n": 4,
+   "n": 5,
    "ply": 6,
    "coup": "exd6",
    "rep": "alekhine"
@@ -1821,31 +1797,25 @@
    "rep": "alekhine"
   },
   "phi-hanham": {
-   "n": 7,
+   "n": 10,
    "ply": 12,
    "coup": "Re1",
    "rep": "philidor"
   },
   "phi-exd4": {
-   "n": 11,
+   "n": 9,
    "ply": 10,
    "coup": "Bf4",
    "rep": "philidor"
   },
   "phi-fc4": {
-   "n": 9,
+   "n": 5,
    "ply": 4,
    "coup": "Bc4",
    "rep": "philidor"
   },
-  "phi-dxe5": {
-   "n": 3,
-   "ply": 6,
-   "coup": "dxe5",
-   "rep": "philidor"
-  },
   "phi-cc3": {
-   "n": 9,
+   "n": 10,
    "ply": 6,
    "coup": "d4",
    "rep": "philidor"
@@ -1857,25 +1827,25 @@
    "rep": "philidor"
   },
   "phi-g3": {
-   "n": 7,
+   "n": 8,
    "ply": 10,
    "coup": "g3",
    "rep": "philidor"
   },
   "phi-h3": {
-   "n": 8,
+   "n": 13,
    "ply": 8,
    "coup": "h3",
    "rep": "philidor"
   },
   "phi-6fc4": {
-   "n": 7,
+   "n": 5,
    "ply": 10,
    "coup": "Bc4",
    "rep": "philidor"
   },
   "phi-6a4": {
-   "n": 5,
+   "n": 6,
    "ply": 10,
    "coup": "a4",
    "rep": "philidor"
@@ -1887,121 +1857,121 @@
    "rep": "philidor"
   },
   "phi-cc3-fc4": {
-   "n": 2,
+   "n": 4,
    "ply": 6,
    "coup": "Bc4",
    "rep": "philidor"
   },
   "phi-viennoise": {
-   "n": 86,
+   "n": 116,
    "ply": 2,
    "coup": "Nc3",
    "rep": "philidor"
   },
   "phi-fou-c4": {
-   "n": 55,
+   "n": 68,
    "ply": 2,
    "coup": "Bc4",
    "rep": "philidor"
   },
   "phi-gambit-roi": {
-   "n": 35,
+   "n": 27,
    "ply": 2,
    "coup": "f4",
    "rep": "philidor"
   },
   "phi-centre": {
-   "n": 30,
+   "n": 35,
    "ply": 2,
    "coup": "d4",
    "rep": "philidor"
   },
   "naj-anglaise": {
-   "n": 22,
+   "n": 27,
    "ply": 12,
    "coup": "Nb3",
    "rep": "najdorf"
   },
   "naj-fg5": {
-   "n": 80,
+   "n": 72,
    "ply": 10,
    "coup": "Bg5",
    "rep": "najdorf"
   },
   "naj-fe2": {
-   "n": 63,
+   "n": 64,
    "ply": 10,
    "coup": "Be2",
    "rep": "najdorf"
   },
   "naj-sozin": {
-   "n": 20,
+   "n": 26,
    "ply": 10,
    "coup": "Bc4",
    "rep": "najdorf"
   },
   "naj-h3": {
-   "n": 38,
+   "n": 37,
    "ply": 10,
    "coup": "h3",
    "rep": "najdorf"
   },
   "naj-f4": {
-   "n": 17,
+   "n": 15,
    "ply": 10,
    "coup": "f4",
    "rep": "najdorf"
   },
   "naj-moscou": {
-   "n": 133,
+   "n": 121,
    "ply": 4,
    "coup": "Bb5+",
    "rep": "najdorf"
   },
   "naj-grand-prix": {
-   "n": 20,
+   "n": 16,
    "ply": 4,
    "coup": "f4",
    "rep": "najdorf"
   },
   "naj-fermee": {
-   "n": 11,
+   "n": 10,
    "ply": 4,
    "coup": "g3",
    "rep": "najdorf"
   },
   "naj-alapin": {
-   "n": 143,
+   "n": 159,
    "ply": 2,
    "coup": "c3",
    "rep": "najdorf"
   },
   "naj-morra": {
-   "n": 119,
+   "n": 87,
    "ply": 2,
    "coup": "d4",
    "rep": "najdorf"
   },
   "naj-cc3": {
-   "n": 72,
+   "n": 63,
    "ply": 4,
    "coup": "Nc3",
    "rep": "najdorf"
   },
   "naj-c3": {
-   "n": 53,
+   "n": 56,
    "ply": 4,
    "coup": "c3",
    "rep": "najdorf"
   },
   "naj-dxd4": {
-   "n": 44,
+   "n": 37,
    "ply": 6,
    "coup": "Qxd4",
    "rep": "najdorf"
   },
   "naj-fc4": {
-   "n": 42,
+   "n": 40,
    "ply": 4,
    "coup": "Bc4",
    "rep": "najdorf"
@@ -2013,25 +1983,25 @@
    "rep": "najdorf"
   },
   "naj-g3": {
-   "n": 25,
+   "n": 24,
    "ply": 10,
    "coup": "g3",
    "rep": "najdorf"
   },
   "naj-fe3-cf3": {
-   "n": 13,
+   "n": 16,
    "ply": 12,
    "coup": "Nf3",
    "rep": "najdorf"
   },
   "dragon-yougoslave": {
-   "n": 8,
+   "n": 5,
    "ply": 16,
    "coup": "Bc4",
    "rep": "dragon"
   },
   "dragon-9ooo": {
-   "n": 5,
+   "n": 4,
    "ply": 18,
    "coup": "exd5",
    "rep": "dragon"
@@ -2043,15 +2013,9 @@
    "rep": "dragon"
   },
   "dragon-classique": {
-   "n": 5,
+   "n": 6,
    "ply": 10,
    "coup": "Be2",
-   "rep": "dragon"
-  },
-  "dragon-fc4": {
-   "n": 3,
-   "ply": 10,
-   "coup": "Bc4",
    "rep": "dragon"
   },
   "dragon-g3": {
@@ -2061,55 +2025,55 @@
    "rep": "dragon"
   },
   "drg-moscou": {
-   "n": 133,
+   "n": 121,
    "ply": 4,
    "coup": "Bb5+",
    "rep": "dragon"
   },
   "drg-grand-prix": {
-   "n": 20,
+   "n": 16,
    "ply": 4,
    "coup": "f4",
    "rep": "dragon"
   },
   "drg-fermee": {
-   "n": 11,
+   "n": 10,
    "ply": 4,
    "coup": "g3",
    "rep": "dragon"
   },
   "drg-alapin": {
-   "n": 143,
+   "n": 159,
    "ply": 2,
    "coup": "c3",
    "rep": "dragon"
   },
   "drg-morra": {
-   "n": 119,
+   "n": 87,
    "ply": 2,
    "coup": "d4",
    "rep": "dragon"
   },
   "drg-cc3": {
-   "n": 72,
+   "n": 63,
    "ply": 4,
    "coup": "Nc3",
    "rep": "dragon"
   },
   "drg-c3": {
-   "n": 53,
+   "n": 56,
    "ply": 4,
    "coup": "c3",
    "rep": "dragon"
   },
   "drg-dxd4": {
-   "n": 44,
+   "n": 37,
    "ply": 6,
    "coup": "Qxd4",
    "rep": "dragon"
   },
   "drg-fc4": {
-   "n": 42,
+   "n": 40,
    "ply": 4,
    "coup": "Bc4",
    "rep": "dragon"
@@ -2121,19 +2085,19 @@
    "rep": "dragon"
   },
   "drg-10cxc6": {
-   "n": 2,
+   "n": 3,
    "ply": 18,
    "coup": "Nxc6",
    "rep": "dragon"
   },
   "drg-5f3-cb3": {
-   "n": 7,
+   "n": 11,
    "ply": 10,
    "coup": "Nb3",
    "rep": "dragon"
   },
   "drg-5fd3": {
-   "n": 3,
+   "n": 4,
    "ply": 8,
    "coup": "Bd3",
    "rep": "dragon"
@@ -2145,49 +2109,49 @@
    "rep": "dragon"
   },
   "kid-classique": {
-   "n": 3,
+   "n": 4,
    "ply": 16,
    "coup": "Ne1",
    "rep": "indienne-roi"
   },
   "kid-echange": {
-   "n": 6,
+   "n": 7,
    "ply": 12,
    "coup": "dxe5",
    "rep": "indienne-roi"
   },
   "kid-samisch": {
-   "n": 5,
+   "n": 4,
    "ply": 10,
    "coup": "Be3",
    "rep": "indienne-roi"
   },
   "kid-quatre-pions": {
-   "n": 6,
+   "n": 7,
    "ply": 8,
    "coup": "f4",
    "rep": "indienne-roi"
   },
   "kid-averbakh": {
-   "n": 15,
+   "n": 13,
    "ply": 10,
    "coup": "Bg5",
    "rep": "indienne-roi"
   },
   "kid-fianchetto": {
-   "n": 24,
+   "n": 34,
    "ply": 10,
    "coup": "O-O",
    "rep": "indienne-roi"
   },
   "kid-cxe4": {
-   "n": 168,
+   "n": 164,
    "ply": 7,
    "coup": "d6",
    "rep": "indienne-roi"
   },
   "kid-cf3-cc3": {
-   "n": 46,
+   "n": 55,
    "ply": 6,
    "coup": "Nc3",
    "rep": "indienne-roi"
@@ -2199,103 +2163,103 @@
    "rep": "indienne-roi"
   },
   "kid-averbakh-cf3": {
-   "n": 34,
+   "n": 30,
    "ply": 10,
    "coup": "Nf3",
    "rep": "indienne-roi"
   },
   "kid-be2-fe3": {
-   "n": 33,
+   "n": 26,
    "ply": 10,
    "coup": "Be3",
    "rep": "indienne-roi"
   },
   "kid-g3": {
-   "n": 27,
+   "n": 36,
    "ply": 4,
    "coup": "g3",
    "rep": "indienne-roi"
   },
   "kid-h3-cf3": {
-   "n": 20,
+   "n": 17,
    "ply": 10,
    "coup": "h3",
    "rep": "indienne-roi"
   },
   "kid-gligoric-direct": {
-   "n": 11,
+   "n": 10,
    "ply": 12,
    "coup": "Be3",
    "rep": "indienne-roi"
   },
   "kid-petrosian": {
-   "n": 14,
+   "n": 12,
    "ply": 12,
    "coup": "d5",
    "rep": "indienne-roi"
   },
   "kid-bayonet": {
-   "n": 6,
+   "n": 10,
    "ply": 16,
    "coup": "b4",
    "rep": "indienne-roi"
   },
   "kid-f3": {
-   "n": 7,
+   "n": 8,
    "ply": 4,
    "coup": "f3",
    "rep": "indienne-roi"
   },
   "kid-fianchetto-cc3": {
-   "n": 7,
+   "n": 9,
    "ply": 10,
    "coup": "Nc3",
    "rep": "indienne-roi"
   },
   "kid-samisch-fg5": {
-   "n": 9,
+   "n": 7,
    "ply": 10,
    "coup": "Bg5",
    "rep": "indienne-roi"
   },
   "kid-cf3-c4": {
-   "n": 43,
+   "n": 53,
    "ply": 4,
    "coup": "c4",
    "rep": "indienne-roi"
   },
   "kid-londres": {
-   "n": 26,
+   "n": 33,
    "ply": 4,
    "coup": "Bf4",
    "rep": "indienne-roi"
   },
   "kid-cf3-g3": {
-   "n": 31,
+   "n": 33,
    "ply": 4,
    "coup": "g3",
    "rep": "indienne-roi"
   },
   "kid-trompowsky": {
-   "n": 196,
+   "n": 215,
    "ply": 2,
    "coup": "Bg5",
    "rep": "indienne-roi"
   },
   "kid-150": {
-   "n": 82,
+   "n": 100,
    "ply": 2,
    "coup": "Bf4",
    "rep": "indienne-roi"
   },
   "gdrn-orthodoxe": {
-   "n": 7,
+   "n": 6,
    "ply": 11,
    "coup": "h6",
    "rep": "gdr-noirs"
   },
   "gdrn-echange": {
-   "n": 191,
+   "n": 192,
    "ply": 6,
    "coup": "cxd5",
    "rep": "gdr-noirs"
@@ -2307,121 +2271,121 @@
    "rep": "gdr-noirs"
   },
   "gdrn-slave": {
-   "n": 73,
+   "n": 65,
    "ply": 6,
    "coup": "Nc3",
    "rep": "gdr-noirs"
   },
   "gdrn-slave-echange": {
-   "n": 28,
+   "n": 26,
    "ply": 4,
    "coup": "cxd5",
    "rep": "gdr-noirs"
   },
   "gdrn-londres": {
-   "n": 83,
+   "n": 84,
    "ply": 2,
    "coup": "Bf4",
    "rep": "gdr-noirs"
   },
   "gdrn-colle": {
-   "n": 43,
+   "n": 40,
    "ply": 4,
    "coup": "e3",
    "rep": "gdr-noirs"
   },
   "gdrn-bdg": {
-   "n": 6,
+   "n": 9,
    "ply": 2,
    "coup": "e4",
    "rep": "gdr-noirs"
   },
   "gdrn-cf3-orthodoxe": {
-   "n": 25,
+   "n": 27,
    "ply": 8,
    "coup": "Bg5",
    "rep": "gdr-noirs"
   },
   "gdrn-cf3-cf6": {
-   "n": 201,
+   "n": 188,
    "ply": 4,
    "coup": "c4",
    "rep": "gdr-noirs"
   },
   "gdrn-cc3-ff4": {
-   "n": 42,
+   "n": 43,
    "ply": 6,
    "coup": "Nf3",
    "rep": "gdr-noirs"
   },
   "gdrn-cf3-ff4": {
-   "n": 71,
+   "n": 52,
    "ply": 8,
    "coup": "Bf4",
    "rep": "gdr-noirs"
   },
   "gdrn-catalane": {
-   "n": 235,
+   "n": 234,
    "ply": 6,
    "coup": "g3",
    "rep": "gdr-noirs"
   },
   "gdrn-londres-cf3": {
-   "n": 134,
+   "n": 136,
    "ply": 4,
    "coup": "Bf4",
    "rep": "gdr-noirs"
   },
   "gdrn-semi-slave": {
-   "n": 46,
+   "n": 48,
    "ply": 4,
    "coup": "Nc3",
    "rep": "gdr-noirs"
   },
   "gdrn-slave-e3": {
-   "n": 41,
+   "n": 30,
    "ply": 6,
    "coup": "e3",
    "rep": "gdr-noirs"
   },
   "gdrn-jobava": {
-   "n": 62,
+   "n": 55,
    "ply": 2,
    "coup": "Nc3",
    "rep": "gdr-noirs"
   },
   "gdrn-c3": {
-   "n": 36,
+   "n": 37,
    "ply": 4,
    "coup": "c3",
    "rep": "gdr-noirs"
   },
   "gdrn-slave-g3": {
-   "n": 24,
+   "n": 32,
    "ply": 6,
    "coup": "g3",
    "rep": "gdr-noirs"
   },
   "gdrn-fg5": {
-   "n": 24,
+   "n": 19,
    "ply": 2,
    "coup": "Bg5",
    "rep": "gdr-noirs"
   },
   "gdrn-torre": {
-   "n": 44,
+   "n": 50,
    "ply": 4,
    "coup": "Bg5",
    "rep": "gdr-noirs"
   },
   "gdrn-slave-cxd5": {
-   "n": 21,
+   "n": 20,
    "ply": 6,
    "coup": "cxd5",
    "rep": "gdr-noirs"
   },
   "gdrn-cf3-g3": {
-   "n": 31,
+   "n": 33,
    "ply": 4,
    "coup": "g3",
    "rep": "gdr-noirs"
@@ -2432,68 +2396,62 @@
    "coup": "Qc2",
    "rep": "gdr-noirs"
   },
-  "cl-c5-db6": {
-   "n": 7,
-   "ply": 6,
-   "coup": "c3",
-   "rep": "contre-londres"
-  },
   "cl-classique": {
-   "n": 18,
+   "n": 14,
    "ply": 8,
    "coup": "c3",
    "rep": "contre-londres"
   },
   "cl-ff5": {
-   "n": 5,
+   "n": 3,
    "ply": 3,
    "coup": "Bf5",
    "rep": "contre-londres"
   },
-  "cl-dxc5": {
+  "cl-db6-piege": {
    "n": 1,
-   "ply": 4,
-   "coup": "dxc5",
-   "rep": "contre-londres"
-  },
-  "cl-fg4": {
-   "n": 2,
-   "ply": 6,
-   "coup": "Nf3",
+   "ply": 5,
+   "coup": "Qb6",
    "rep": "contre-londres"
   },
   "cl-cd2": {
-   "n": 25,
+   "n": 21,
    "ply": 6,
    "coup": "c3",
    "rep": "contre-londres"
   },
+  "cl-g6": {
+   "n": 1,
+   "ply": 5,
+   "coup": "g6",
+   "rep": "contre-londres"
+  },
   "cl-cbd2": {
-   "n": 20,
+   "n": 22,
    "ply": 8,
    "coup": "Nbd2",
    "rep": "contre-londres"
   },
   "cl-e3c5-cf3": {
-   "n": 21,
+   "n": 17,
    "ply": 8,
    "coup": "c3",
    "rep": "contre-londres"
   },
   "cl-cbd2-db6": {
-   "n": 30,
+   "n": 27,
    "ply": 8,
    "coup": "Nbd2",
    "rep": "contre-londres"
   },
   "cl-cd2-e6": {
-   "n": 10,
+   "n": 11,
    "ply": 6,
    "coup": "Nd2",
    "rep": "contre-londres"
   },
   "cl-3cf3": {
-   "n": 6,
+   "n": 10,
    "ply": 4,
    "coup": "Nf3",
    "rep": "contre-londres"
@@ -2505,55 +2463,61 @@
    "rep": "contre-londres"
   },
   "cl-2cf3": {
-   "n": 363,
+   "n": 330,
    "ply": 2,
    "coup": "Nf3",
    "rep": "contre-londres"
   },
   "cl-jobava": {
-   "n": 62,
+   "n": 55,
    "ply": 2,
    "coup": "Nc3",
    "rep": "contre-londres"
   },
   "grun-echange": {
-   "n": 3,
+   "n": 5,
    "ply": 14,
    "coup": "Rb1",
    "rep": "grunfeld"
   },
   "grun-echange-fc4": {
-   "n": 8,
+   "n": 18,
    "ply": 12,
    "coup": "Bc4",
    "rep": "grunfeld"
   },
   "grun-russe": {
-   "n": 2,
+   "n": 8,
    "ply": 8,
    "coup": "Qb3",
    "rep": "grunfeld"
   },
   "grun-ff4": {
-   "n": 5,
+   "n": 1,
    "ply": 6,
    "coup": "Bf4",
    "rep": "grunfeld"
   },
   "grun-fg5": {
-   "n": 4,
+   "n": 1,
    "ply": 6,
    "coup": "Bg5",
    "rep": "grunfeld"
   },
+  "grun-e3": {
+   "n": 1,
+   "ply": 6,
+   "coup": "e3",
+   "rep": "grunfeld"
+  },
   "grun-f3": {
-   "n": 7,
+   "n": 8,
    "ply": 4,
    "coup": "f3",
    "rep": "grunfeld"
   },
   "grun-g3": {
-   "n": 27,
+   "n": 36,
    "ply": 4,
    "coup": "g3",
    "rep": "grunfeld"
@@ -2565,7 +2529,7 @@
    "rep": "grunfeld"
   },
   "grun-fb5": {
-   "n": 13,
+   "n": 11,
    "ply": 14,
    "coup": "Bb5+",
    "rep": "grunfeld"
@@ -2577,7 +2541,7 @@
    "rep": "grunfeld"
   },
   "grun-cf3-fg5": {
-   "n": 9,
+   "n": 11,
    "ply": 8,
    "coup": "Bg5",
    "rep": "grunfeld"
@@ -2589,19 +2553,19 @@
    "rep": "grunfeld"
   },
   "grun-cf3-g3": {
-   "n": 34,
+   "n": 32,
    "ply": 4,
    "coup": "Nf3",
    "rep": "grunfeld"
   },
   "grun-cf3-e3": {
-   "n": 3,
+   "n": 2,
    "ply": 8,
    "coup": "e3",
    "rep": "grunfeld"
   },
   "ben-moderne": {
-   "n": 1,
+   "n": 2,
    "ply": 12,
    "coup": "Nf3",
    "rep": "benoni"
@@ -2613,7 +2577,7 @@
    "rep": "benoni"
   },
   "ben-taimanov": {
-   "n": 2,
+   "n": 5,
    "ply": 12,
    "coup": "f4",
    "rep": "benoni"
@@ -2625,25 +2589,25 @@
    "rep": "benoni"
   },
   "benko-accepte": {
-   "n": 17,
+   "n": 12,
    "ply": 8,
    "coup": "bxa6",
    "rep": "benoni"
   },
   "benko-refuse": {
-   "n": 5,
+   "n": 10,
    "ply": 8,
    "coup": "e3",
    "rep": "benoni"
   },
   "benko-5b6": {
-   "n": 2,
+   "n": 3,
    "ply": 8,
    "coup": "b6",
    "rep": "benoni"
   },
   "benko-cd2": {
-   "n": 2,
+   "n": 1,
    "ply": 6,
    "coup": "Nd2",
    "rep": "benoni"
@@ -2660,74 +2624,80 @@
    "coup": "a4",
    "rep": "benoni"
   },
+  "ben-cd2": {
+   "n": 1,
+   "ply": 12,
+   "coup": "Nd2",
+   "rep": "benoni"
+  },
   "ben-h3": {
-   "n": 4,
+   "n": 7,
    "ply": 12,
    "coup": "h3",
    "rep": "benoni"
   },
   "ben-7e4": {
-   "n": 5,
+   "n": 6,
    "ply": 12,
    "coup": "e4",
    "rep": "benoni"
   },
   "ben-2cf3": {
-   "n": 601,
+   "n": 607,
    "ply": 2,
    "coup": "Nf3",
    "rep": "benoni"
   },
   "ben-fg5-ce4": {
-   "n": 15,
+   "n": 25,
    "ply": 4,
    "coup": "d5",
    "rep": "benoni"
   },
   "ben-fxf6": {
-   "n": 14,
+   "n": 12,
    "ply": 4,
    "coup": "Bxf6",
    "rep": "benoni"
   },
   "bogo-de7": {
-   "n": 11,
+   "n": 12,
    "ply": 8,
    "coup": "g3",
    "rep": "bogo"
   },
   "bogo-fxd2": {
-   "n": 10,
+   "n": 9,
    "ply": 7,
    "coup": "Bxd2+",
    "rep": "bogo"
   },
   "bogo-a5": {
-   "n": 8,
+   "n": 7,
    "ply": 7,
    "coup": "a5",
    "rep": "bogo"
   },
   "bogo-cbd2": {
-   "n": 26,
+   "n": 23,
    "ply": 6,
    "coup": "Nbd2",
    "rep": "bogo"
   },
   "bogo-fe7": {
-   "n": 55,
+   "n": 37,
    "ply": 12,
    "coup": "e3",
    "rep": "bogo"
   },
   "bogo-7a3": {
-   "n": 7,
+   "n": 8,
    "ply": 12,
    "coup": "a3",
    "rep": "bogo"
   },
   "bogo-4cc3": {
-   "n": 11,
+   "n": 5,
    "ply": 6,
    "coup": "Nc3",
    "rep": "bogo"
@@ -2739,43 +2709,49 @@
    "rep": "bogo"
   },
   "bogo-de7-e3": {
-   "n": 3,
+   "n": 4,
    "ply": 8,
    "coup": "e3",
    "rep": "bogo"
   },
   "bogo-g3": {
-   "n": 75,
+   "n": 91,
    "ply": 4,
    "coup": "g3",
    "rep": "bogo"
   },
   "bogo-nimzo": {
-   "n": 390,
+   "n": 399,
    "ply": 4,
    "coup": "Nc3",
    "rep": "bogo"
   },
   "hol-leningrad": {
-   "n": 1,
+   "n": 3,
    "ply": 13,
    "coup": "Qe8",
    "rep": "hollandaise"
   },
+  "hol-stonewall": {
+   "n": 3,
+   "ply": 4,
+   "coup": "g3",
+   "rep": "hollandaise"
+  },
   "hol-fg5": {
-   "n": 2,
+   "n": 3,
    "ply": 2,
    "coup": "Bg5",
    "rep": "hollandaise"
   },
   "hol-cc3": {
-   "n": 2,
+   "n": 4,
    "ply": 3,
    "coup": "d5",
    "rep": "hollandaise"
   },
   "hol-cf3-b3": {
-   "n": 2,
+   "n": 5,
    "ply": 4,
    "coup": "g3",
    "rep": "hollandaise"
@@ -2787,7 +2763,7 @@
    "rep": "hollandaise"
   },
   "hol-cc3-fg5": {
-   "n": 4,
+   "n": 6,
    "ply": 3,
    "coup": "Nf6",
    "rep": "hollandaise"
@@ -2799,7 +2775,7 @@
    "rep": "hollandaise"
   },
   "nimzo-rubinstein": {
-   "n": 7,
+   "n": 8,
    "ply": 10,
    "coup": "Nf3",
    "rep": "nimzo-qid"
@@ -2811,103 +2787,103 @@
    "rep": "nimzo-qid"
   },
   "nimzo-samisch": {
-   "n": 12,
+   "n": 15,
    "ply": 6,
    "coup": "a3",
    "rep": "nimzo-qid"
   },
   "nimzo-leningrad": {
-   "n": 6,
+   "n": 2,
    "ply": 6,
    "coup": "Bg5",
    "rep": "nimzo-qid"
   },
   "nimzo-cf3": {
-   "n": 36,
+   "n": 38,
    "ply": 6,
    "coup": "Nf3",
    "rep": "nimzo-qid"
   },
   "qid-principale": {
-   "n": 80,
+   "n": 78,
    "ply": 6,
    "coup": "g3",
    "rep": "nimzo-qid"
   },
   "qid-petrossian": {
-   "n": 47,
+   "n": 37,
    "ply": 6,
    "coup": "a3",
    "rep": "nimzo-qid"
   },
   "cat-ouverte": {
-   "n": 4,
+   "n": 1,
    "ply": 14,
    "coup": "Qxc4",
    "rep": "nimzo-qid"
   },
   "nq-trompowsky": {
-   "n": 196,
+   "n": 215,
    "ply": 2,
    "coup": "Bg5",
    "rep": "nimzo-qid"
   },
   "nq-londres": {
-   "n": 82,
+   "n": 100,
    "ply": 2,
    "coup": "Bf4",
    "rep": "nimzo-qid"
   },
   "nq-torre": {
-   "n": 44,
+   "n": 50,
    "ply": 4,
    "coup": "Bg5",
    "rep": "nimzo-qid"
   },
   "nq-jobava": {
-   "n": 107,
+   "n": 125,
    "ply": 2,
    "coup": "Nc3",
    "rep": "nimzo-qid"
   },
   "nq-colle": {
-   "n": 18,
+   "n": 14,
    "ply": 4,
    "coup": "e3",
    "rep": "nimzo-qid"
   },
   "nimzo-f3": {
-   "n": 14,
+   "n": 13,
    "ply": 6,
    "coup": "f3",
    "rep": "nimzo-qid"
   },
   "nimzo-fd2": {
-   "n": 25,
+   "n": 18,
    "ply": 8,
    "coup": "Bd2",
    "rep": "nimzo-qid"
   },
   "nimzo-rub-a3": {
-   "n": 15,
+   "n": 19,
    "ply": 10,
    "coup": "a3",
    "rep": "nimzo-qid"
   },
   "nq-cat-a4": {
-   "n": 24,
+   "n": 34,
    "ply": 14,
    "coup": "a4",
    "rep": "nimzo-qid"
   },
   "nq-cat-da4": {
-   "n": 13,
+   "n": 18,
    "ply": 12,
    "coup": "Qa4",
    "rep": "nimzo-qid"
   },
   "nq-cat-ce5": {
-   "n": 14,
+   "n": 18,
    "ply": 12,
    "coup": "Ne5",
    "rep": "nimzo-qid"
@@ -2919,67 +2895,67 @@
    "rep": "nimzo-qid"
   },
   "ca-dragon-inverse": {
-   "n": 15,
+   "n": 16,
    "ply": 4,
    "coup": "g3",
    "rep": "contre-anglaise"
   },
   "ca-fermee": {
-   "n": 4,
+   "n": 2,
    "ply": 4,
    "coup": "g3",
    "rep": "contre-anglaise"
   },
   "ca-4cav": {
-   "n": 13,
+   "n": 9,
    "ply": 6,
    "coup": "g3",
    "rep": "contre-anglaise"
   },
   "ca-g3": {
-   "n": 41,
+   "n": 33,
    "ply": 2,
    "coup": "g3",
    "rep": "contre-anglaise"
   },
   "ca-cf3": {
-   "n": 6,
+   "n": 7,
    "ply": 2,
    "coup": "Nf3",
    "rep": "contre-anglaise"
   },
   "ca-4cav-e4": {
-   "n": 14,
+   "n": 13,
    "ply": 6,
    "coup": "e4",
    "rep": "contre-anglaise"
   },
   "ca-4cav-d3": {
-   "n": 12,
+   "n": 13,
    "ply": 6,
    "coup": "d3",
    "rep": "contre-anglaise"
   },
   "ca-4cav-e3": {
-   "n": 9,
+   "n": 8,
    "ply": 6,
    "coup": "e3",
    "rep": "contre-anglaise"
   },
   "ca-d3": {
-   "n": 15,
+   "n": 16,
    "ply": 2,
    "coup": "d3",
    "rep": "contre-anglaise"
   },
   "ca-cc6-cf3": {
-   "n": 16,
+   "n": 8,
    "ply": 4,
    "coup": "Nf3",
    "rep": "contre-anglaise"
   },
   "ca-3e3": {
-   "n": 4,
+   "n": 2,
    "ply": 4,
    "coup": "e3",
    "rep": "contre-anglaise"
@@ -2991,7 +2967,7 @@
    "rep": "contre-anglaise"
   },
   "cr-kia": {
-   "n": 263,
+   "n": 249,
    "ply": 2,
    "coup": "g3",
    "rep": "contre-reti"
@@ -3015,43 +2991,43 @@
    "rep": "contre-reti"
   },
   "cr-d4": {
-   "n": 43,
+   "n": 40,
    "ply": 4,
    "coup": "e3",
    "rep": "contre-reti"
   },
   "cr-b3": {
-   "n": 76,
+   "n": 54,
    "ply": 2,
    "coup": "b3",
    "rep": "contre-reti"
   },
   "cr-slave": {
-   "n": 73,
+   "n": 65,
    "ply": 6,
    "coup": "Nc3",
    "rep": "contre-reti"
   },
   "cr-slave-d4": {
-   "n": 5,
+   "n": 3,
    "ply": 4,
    "coup": "d4",
    "rep": "contre-reti"
   },
   "cr-slave-e3": {
-   "n": 41,
+   "n": 30,
    "ply": 6,
    "coup": "e3",
    "rep": "contre-reti"
   },
   "cr-slave-g3": {
-   "n": 24,
+   "n": 32,
    "ply": 6,
    "coup": "g3",
    "rep": "contre-reti"
   },
   "cr-slave-cxd5": {
-   "n": 21,
+   "n": 20,
    "ply": 6,
    "coup": "cxd5",
    "rep": "contre-reti"
@@ -3063,31 +3039,31 @@
    "rep": "contre-reti"
   },
   "cr-londres": {
-   "n": 134,
+   "n": 136,
    "ply": 4,
    "coup": "Bf4",
    "rep": "contre-reti"
   },
   "cr-c3": {
-   "n": 36,
+   "n": 37,
    "ply": 4,
    "coup": "c3",
    "rep": "contre-reti"
   },
   "cr-torre": {
-   "n": 44,
+   "n": 50,
    "ply": 4,
    "coup": "Bg5",
    "rep": "contre-reti"
   },
   "cr-e3-direct": {
-   "n": 84,
+   "n": 86,
    "ply": 2,
    "coup": "e3",
    "rep": "contre-reti"
   },
   "cr-g3": {
-   "n": 31,
+   "n": 33,
    "ply": 4,
    "coup": "g3",
    "rep": "contre-reti"
@@ -3111,7 +3087,7 @@
    "rep": "fegatello"
   },
   "feg-ca5": {
-   "n": 22,
+   "n": 24,
    "ply": 9,
    "coup": "Na5",
    "rep": "fegatello"
@@ -3123,7 +3099,7 @@
    "rep": "fegatello"
   },
   "bud-e4": {
-   "n": 3,
+   "n": 4,
    "ply": 6,
    "coup": "e4",
    "rep": "budapest"

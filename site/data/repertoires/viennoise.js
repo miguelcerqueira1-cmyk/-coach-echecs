@@ -44,7 +44,7 @@ export default [
     ligne: '1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. Qg4 Qf6 5. Nd5 Qxf2+ 6. Kd1 Kf8 7. Nh3 Qd4 8. d3 Nf6',
     plan: 'Dg4 attaque g7 ; si …Df6, Cd5 attaque c7 et la Dame. Prendre en f2 coûte cher aux Noirs : Rd1, Ch3 et Tf1 chassent la Dame et les Blancs ont une forte avance de développement.',
     structure: 'Roi blanc en d1 mais pièces très actives ; Dame noire exposée.',
-    punition: {
+    punition: { minCp: 75,
       ligne: '1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. Qg4 Qf6 5. Nd5 Qxf2+? 6. Kd1 Kf8 7. Nh3 Qd4 8. d3',
       texte: 'Gagner le pion f2 avec échec semble fort, mais la Dame noire se retrouve en l’air : Ch3, d3 puis Tf1 la chassent et la menace Cxc7 reste. Les Blancs sont nettement mieux.',
     },

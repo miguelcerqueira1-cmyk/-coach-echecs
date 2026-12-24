@@ -147,7 +147,7 @@
 "r1bqk2r/pppp1ppp/2n2n2/8/2BPP3/5N2/PP1N1PPP/R2QK2R b KQkq -|d7d5":["Les Noirs frappent le centre blanc.","Black strikes at White’s centre."],
 "r1bqk2r/ppp2ppp/2n2n2/3p4/2BPP3/5N2/PP1N1PPP/R2QK2R w KQkq -|e4d5":["Les Blancs prennent et attaquent le Cavalier c6.","White takes and attacks the c6-knight."],
 "r1bqk2r/ppp2ppp/2n2n2/3P4/2BP4/5N2/PP1N1PPP/R2QK2R b KQkq -|f6d5":["Le Cavalier reprend et s’installe au centre.","The knight recaptures and settles in the centre."],
-"r1bqk2r/ppp2ppp/2n5/3n4/2BP4/5N2/PP1N1PPP/R2QK2R w KQkq -|d1b3":["La Dame vise b7 et soutient le Fou c4 contre le Cavalier d5.","The queen eyes b7 and backs the c4-bishop against the d5-knight."],
+"r1bqk2r/ppp2ppp/2n5/3n4/2BP4/5N2/PP1N1PPP/R2QK2R w KQkq -|d1b3":["La Dame vise b7 et, derrière le Fou c4, met la pression sur le Cavalier d5.","The queen eyes b7 and, behind the c4-bishop, puts pressure on the d5-knight."],
 "r1bqk2r/ppp2ppp/2n5/3n4/2BP4/1Q3N2/PP1N1PPP/R3K2R b KQkq -|c6e7":["Le Cavalier défend d5 ; Stockfish préférait …Ca5.","The knight defends d5; Stockfish preferred …Na5."],
 "r1bqk2r/ppp1nppp/8/3n4/2BP4/1Q3N2/PP1N1PPP/R3K2R w KQkq -|e1g1":["Les Blancs roquent.","White castles."],
 "r1bqk2r/ppp1nppp/8/3n4/2BP4/1Q3N2/PP1N1PPP/R4RK1 b kq -|e8g8":["Les Noirs roquent.","Black castles."],

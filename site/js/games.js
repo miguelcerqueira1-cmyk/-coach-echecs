@@ -581,11 +581,11 @@ export class GamesPage {
           <button type="button" data-open="${esc(a.id)}">${L('Ouvrir la partie sur l’échiquier', 'Open the game on the board')}</button>
           <button type="button" data-analyse="${esc(a.id)}">${L('Analyser avec Stockfish', 'Analyse with Stockfish')}</button></div>
       </div>` : '';
-    return `<details class="card pgn-paste" data-tech ${this.pgnOpen ? 'open' : ''}>
-        <summary><strong>${L('📋 Coller une partie PGN', '📋 Paste a PGN game')}</strong> <span class="muted small">(Lichess, Chess.com…)</span></summary>
+    return `<details class="card pgn-paste" ${this.pgnOpen ? 'open' : ''}>
+        <summary><strong>${L('📋 Coller le texte d’une partie', '📋 Paste a game’s text')}</strong> <span class="muted small">(Lichess, Chess.com…)</span></summary>
         <textarea data-pgn rows="5" spellcheck="false" ${''}placeholder="[White &quot;…&quot;] [Black &quot;…&quot;]&#10;1. d4 d5 2. c4 …" aria-label="${L('Partie au format PGN', 'Game in PGN format')}">${esc(this.pgnBrut || '')}</textarea>
         <label class="row">${L('Je jouais', 'I was playing')} <select data-pgn-color><option value="auto">${L('Trouver tout seul (sinon on te demande)', 'Find it (or ask me)')}</option><option value="w">${L('Les Blancs', 'White')}</option><option value="b">${L('Les Noirs', 'Black')}</option></select></label>
-        <div class="actions"><button type="button" class="primary" data-pgn-go>${L('Comparer avec mon répertoire', 'Compare with my repertoire')}</button></div>
+        <div class="actions"><button type="button" class="primary" data-pgn-go>${L('Analyser la partie', 'Analyse the game')}</button></div>
         ${question}
         <p class="error-text small" data-pgn-err></p>
       </details>${alert}`;

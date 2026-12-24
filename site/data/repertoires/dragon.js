@@ -77,8 +77,8 @@ export default [
     plan: 'Contre le Fou c4, développement normal ; l’échange en d4 puis …Cg4 active le Fou g7 sur la Dame d4.',
     structure: 'Fou g7 face à la Dame blanche centralisée.',
     punition: {
-      ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Bc4 Bg7 7. Be3 Ng4 8. Bb5+ Kf8 9. Qxg4? Bxd4 10. Bxd4 Bxg4',
-      texte: 'Avec le Fou en c4 (et non en e2), Fe3 permet …Cg4 ! qui attaque le Fou e3. Après Fb5+ …Rf8, prendre le Cavalier avec Dxg4 ? perd la Dame : …Fxd4 ! puis …Fxg4.',
+      ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Bc4 Bg7 7. Be3 Ng4 8. Bb5+ Kf8 9. Qxg4? Bxg4',
+      texte: 'Avec le Fou en c4 (et non en e2), Fe3 permet …Cg4 ! qui attaque le Fou e3. Après Fb5+ …Rf8, prendre le Cavalier avec Dxg4 ? perd la Dame : la case d7 est vide, le Fou c8 la prend tout de suite (…Fxg4).',
     },
     piege: null,
     cases: 'g4, d4, la diagonale h8-a1',
@@ -95,7 +95,7 @@ export default [
     plan: 'Contre f4 (qui prépare e5), …Cc6 ! attaque tout de suite le Cavalier d4. Après Cxc6 bxc6 et e5, le Cavalier recule en d7 ; après exd6 exd6, …Fe7 et …d5 donnent aux Noirs un bon centre.',
     structure: 'Pions noirs c6/d5 contre un pion blanc f4 qui a affaibli e3 et la diagonale du roi blanc.',
     punition: null,
-    piege: {
+    piege: { minCp: 120,
       ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. f4 Bg7 7. e5 dxe5 8. fxe5 Ng4? 9. Bb5+ Kf8 10. Ne6+ fxe6 11. Qxg4',
       texte: 'Le fianchetto automatique 6…Fg7 permet e5 ! et après …Cg4 ?, Fb5+ puis Ce6+ ! désorganise tout : les Blancs récupèrent le Cavalier g4 avec une attaque gagnante.',
     },

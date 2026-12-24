@@ -27,7 +27,7 @@ export default [
     nom: "4.Cxd4 exd4 5.O-O",
     badge: "theorie",
     ligne: "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxd4 exd4 5. O-O d6 6. c3 Nf6 7. cxd4",
-    plan: "Le plus simple pour les Blancs : échanger le Cavalier d4 et jouer c3 pour ouvrir le centre. Les Noirs doivent développer vite et roquer.",
+    plan: "Le plus simple pour les Blancs : échanger le Cavalier d4 et jouer c3 pour ouvrir le centre. Les Noirs doivent développer vite et roquer. D’après Stockfish, les Blancs sont nettement mieux à la fin de cette ligne : c’est une arme de surprise, pas une ouverture solide.",
     structure: "Centre ouvert, pion noir d4 attaqué par c3.",
     punition: null,
     piege: null,

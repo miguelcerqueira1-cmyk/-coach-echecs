@@ -99,8 +99,8 @@ export default [
     plan: 'Jouer contre le pion d4 isolé : bloquer en d5, échanger les pièces mineures, attaquer d4 avec …Cc6, …Fb4 et les Tours sur la colonne d.',
     structure: 'Pion d isolé (Blancs) : d4 sans pions c et e ; d5 est la case de blocage noire.',
     punition: {
-      ligne: '1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. c5? b6 6. b4 a5 7. Nc3 axb4 8. Nb5 bxc5',
-      texte: 'c5 ? relâche la tension trop tôt : …b6 ! sape la chaîne et les Noirs ouvrent le jeu à leur avantage.',
+      ligne: '1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. c5 b6 6. b4 a5 7. Nc3? axb4 8. Nb5 bxc5',
+      texte: 'c5 relâche la tension trop tôt : …b6 ! sape la chaîne, puis …a5 attaque b4. Cc3 ? ne défend pas b4 : …axb4 et les Noirs ouvrent le jeu à leur avantage.',
     },
     piege: null,
     cases: 'd5 (blocage), d4 (cible), e4',
@@ -416,7 +416,7 @@ export default [
     piege: {
       ligne: '1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 5. Ng5 Ngf6 6. Bd3 h6? 7. Ne6 fxe6 8. Bg6#',
       texte: 'Chasser le Cavalier avec …h6 avant …e6 permet Ce6 ! : le Cavalier ne peut pas être pris (…fxe6 ?? Fg6 est mat) et les Noirs doivent se défendre avec précision.',
-      minCp: 70,
+      minCp: 60,
     },
     cases: 'e6, f7, g6',
     echanger: 'Cavalier g5 (après …e6, …h6)',

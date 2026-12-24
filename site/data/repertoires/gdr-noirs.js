@@ -24,8 +24,8 @@ export default [
     plan: 'La Dame en a5 cloue le Cavalier c3 et prépare …Ce4 ou …Fb4 : le Fou g5 est loin de la défense. Si les Blancs ne réagissent pas avec précision (Cd2, cxd5), du matériel tombe.',
     structure: 'Structure Slave-orthodoxe (c6/d5/e6) avec une Dame noire active sur la diagonale a5-e1.',
     punition: {
-      ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7 5. e3 c6 6. Nf3 Qa5 7. Bd3? Ne4 8. Qc2 Nxg5 9. Nxg5 dxc4 10. Bxc4 Qxg5',
-      texte: 'Fd3 ? développe naturellement mais oublie le clouage : …Ce4 ! attaque le Cavalier c3 cloué et le Fou g5. Après …Cxg5 Cxg5, …dxc4 ! fait une double attaque : le pion attaque le Fou d3, et la Dame a5 vise le Cavalier g5 (la 5e rangée s’est ouverte). Les Noirs gagnent une pièce : 10.Fxc4 Dxg5.',
+      ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7 5. e3 c6 6. Nf3 Qa5 7. Bd3 Ne4 8. Qc2? Nxg5 9. Nxg5 dxc4 10. Bxc4 Qxg5',
+      texte: 'Après Fd3, …Ce4 ! attaque le Cavalier c3 cloué et le Fou g5. Dc2 ? (qui défend c3) oublie la 5e rangée : après …Cxg5 Cxg5, …dxc4 ! fait une double attaque : le pion attaque le Fou d3, et la Dame a5 vise le Cavalier g5 (la 5e rangée s’est ouverte). Les Noirs gagnent une pièce : 10.Fxc4 Dxg5.',
     },
     piege: null,
     cases: 'a5-e1 (diagonale du clouage), e4 (case du Cavalier), c3',

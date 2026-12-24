@@ -44,7 +44,7 @@ export default {
     nom: '6.Bc4 Bg7 7.O-O O-O',
     plan: 'Against the c4 bishop, normal development; the trade on d4 then …Ng4 activates the g7 bishop against the d4 queen.',
     structure: 'g7 bishop facing the centralised White queen.',
-    punition: 'With the bishop on c4 (and not on e2), Be3 allows …Ng4!, which attacks the e3 bishop. After Bb5+ …Kf8, taking the knight with Qxg4? loses the queen: …Bxd4! then …Bxg4.',
+    punition: 'With the bishop on c4 (and not on e2), Be3 allows …Ng4!, which attacks the e3 bishop. After Bb5+ …Kf8, taking the knight with Qxg4? loses the queen: d7 is empty, so the c8 bishop takes it at once (…Bxg4).',
     cases: 'g4, d4, the h8-a1 diagonal',
     echanger: 'The g4 knight for the e3 bishop',
     conserver: 'g7 bishop',

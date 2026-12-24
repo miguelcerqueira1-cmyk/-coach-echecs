@@ -14,7 +14,7 @@ export default {
   'hal-cg6': {
     famille: "5.d4 Ng6",
     nom: "5.d4 Ng6 6.e5 Nh5?",
-    plan: "After 5…Ng6, e5 chases the f6 knight. White develops with Bc4 and Qe2 and aims at f7; Black must give back material to break free.",
+    plan: "After 5…Ng6, e5 chases the f6 knight. White develops with Bc4 and Qe2 and aims at f7; Black must give back material to break free. According to Stockfish, Black is better at the end of this line: it is a surprise weapon, not a sound opening.",
     structure: "e5 pawn taking f6 and d6 away from the Black knights.",
     cases: "h5, f7, e5",
     echanger: "Nothing",

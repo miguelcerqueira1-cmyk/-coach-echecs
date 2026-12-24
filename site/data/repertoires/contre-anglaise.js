@@ -113,8 +113,8 @@ export default [
     plan: 'Contre 4.d3, …d5 ! prend le centre : après l’échange, le Cavalier d5 est bien placé. …Fe7 et roque : on joue une Sicilienne avec les couleurs inversées.',
     structure: 'Pion noir e5 contre e3-d3 ; Cavalier noir centralisé en d5.',
     punition: {
-      ligne: '1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. d3 d5 5. cxd5 Nxd5 6. Nxe5? Nxc3 7. bxc3 Nxe5',
-      texte: 'Le « coup de fourchette » Cxe5 ? ne marche pas : les Noirs échangent d’abord en c3, puis reprennent en e5 avec une pièce de plus.',
+      ligne: '1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. d3 d5 5. cxd5 Nxd5 6. Nxe5? Nxe5 7. Nxd5 Qxd5',
+      texte: 'Le « coup de fourchette » Cxe5 ? ne marche pas : reprends simplement avec …Cxe5 ! Après Cxd5 …Dxd5, les Noirs ont une pièce de plus contre un pion.',
     },
     piege: null,
     cases: 'd5 (Cavalier), d4, e5',

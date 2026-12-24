@@ -11,7 +11,7 @@ export default {
     echanger: 'Bishop g5 for the Nf6 if it weakens control of e4; dark-squared bishops after …Nd5',
     conserver: 'Light-squared bishop (pressure on h7 and d5), knight on f3',
     punition: 'Trying to keep the c4 pawn with …b5 leaves b5 without enough defence: Bxb5+ wins the pawn back with check and a clear lead in development.',
-    piege: 'Cambridge Springs: against …Qa5, Bd3? is a mistake. …Ne4! attacks the Bg5 and the Nc3, which is pinned by the queen on a5. After …Nxg5 Nxg5, material is level, but …dxc4! is a double attack: the pawn hits the Bd3, and the queen on a5 hits the Ng5 (the 5th rank has opened). White loses a piece: 10.Bxc4 Qxg5. Play Nd2 or cxd5 instead.',
+    piege: 'Cambridge Springs: after Bd3 …Ne4!, the knight attacks the Bg5 and the Nc3, which is pinned by the queen on a5. Qc2? (defending c3) is the mistake: after …Nxg5 Nxg5, …dxc4! is a double attack: the pawn hits the Bd3, and the queen on a5 hits the Ng5 (the 5th rank has opened). White loses a piece: 10.Bxc4 Qxg5. Against …Ne4, play Bxe4! instead.',
   },
   'gd-ff4': {
     famille: 'Queen’s Gambit Declined',
@@ -115,7 +115,7 @@ export default {
     cases: 'd4 (advanced pawn to attack), e5 (pawn to keep), b5 (attack against queenside castling)',
     echanger: 'A knight for the knight supporting d4',
     conserver: 'e5 pawn, bishop g2 (diagonal towards b7)',
-    piege: 'Lasker Trap: e3? opens the road for the d4 pawn. After …Bb4+ and …dxe3, Bxb4?? allows …exf2+ then the underpromotion …fxg1=N+! which wins.',
+    piege: 'Lasker Trap: e3 opens the road for the d4 pawn (Nf3 is safer). After …Bb4+ Bd2 …dxe3, Bxb4?? allows …exf2+ then the underpromotion …fxg1=N+! which wins. Take back on e3 first (fxe3).',
   },
   'gd-chigorine': {
     famille: 'Chigorin Defence',
@@ -193,7 +193,7 @@ export default {
     cases: 'd5, b5 (knight jumps), c7',
     echanger: 'Nothing: chase the queen',
     conserver: 'Lead in development',
-    punition: 'Every queen move gives a tempo: Nc3 then Bd2 and Nd5! threaten the queen and c7. The queen has no square left: …Qxd5 Bxd5, and Black has given up the queen for a knight.',
+    punition: 'Every queen move gives White a tempo: Nc3, Bxc4, Bd2. Then …e6? shuts the queen in: Nd5! uncovers the d2 bishop on the a5 queen, which has no square left: …Qxd5 Bxd5, and Black has given up the queen for a knight.',
   },
   'gd-fg4': {
     famille: 'Second-move sideline',

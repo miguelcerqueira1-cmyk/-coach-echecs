@@ -7,9 +7,9 @@ export default [
     ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Bd2 Bxd2+ 8. Nbxd2 d5 9. exd5 Nxd5 10. Qb3',
     plan: 'Préparer d4 avec c3 pour bâtir un centre e4/d4 et chasser le Fou c5. Après les échanges, les Blancs gardent un pion d4 isolé mais actif : Db3 vise d5 et b7, O-O, Tfe1 et Ce4 ou Cc4 occupent les cases centrales.',
     structure: 'Après …d5 et les échanges, pion d4 isolé blanc contre pions noirs sans faiblesse ; jeu de pièces actif pour les Blancs.',
-    punition: {
+    punition: { minCp: 70,
       ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Nc3 Nxe4 8. O-O Nxc3 9. bxc3 Bxc3? 10. Ba3',
-      texte: 'Dans l’attaque Møller, prendre aussi le pion c3 est trop gourmand : Fa3 ! empêche le roque noir et menace Te1+, les Blancs ouvrent le jeu avec une avance de développement décisive.',
+      texte: 'Dans l’attaque Møller, prendre aussi le pion c3 est trop gourmand : Fa3 ! empêche le roque noir et menace Te1+, les Blancs ouvrent le jeu avec une nette avance de développement.',
     },
     piege: {
       ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. Bxf7+? Kxf7 5. Nxe5+ Nxe5',
@@ -225,8 +225,8 @@ export default [
     plan: 'Contre la Philidor, 3.d4 prend tout de suite le centre. Après …exd4, reprendre avec le Cavalier : développement rapide (Cc3, Fc4, O-O) et plus d’espace.',
     structure: 'Les Blancs ont le pion e4 contre le pion d6 : plus d’espace au centre.',
     punition: {
-      ligne: '1. e4 e5 2. Nf3 d6 3. d4 Bg4? 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3',
-      texte: 'Le clouage …Fg4 se retourne contre les Noirs : après les échanges, Db3 attaque f7 et b7 en même temps.',
+      ligne: '1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6? 7. Qb3',
+      texte: 'Le clouage …Fg4 donne la paire de Fous aux Blancs. Après les échanges et Fc4, …Cf6 ? est la faute : Db3 attaque f7 et b7 en même temps. Il fallait …Dd7.',
     },
     piege: {
       ligne: '1. e4 e5 2. Nf3 d6 3. Nxe5? dxe5',

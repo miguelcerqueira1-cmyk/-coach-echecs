@@ -26,7 +26,7 @@ export default [
     plan: 'Contre 4.Cg5, le pion est rendu pour une grande avance de développement : …Ca5 chasse le Fou, …c6 et …h6 repoussent les pièces blanches, …e4 gagne de l’espace. Ne jamais reprendre en d5 avec le Cavalier.',
     structure: 'Les Noirs ont un pion de moins mais une forte initiative : pion e4 avancé, Fous actifs, Cavalier blanc renvoyé.',
     punition: null,
-    piege: {
+    piege: { minCp: 90,
       ligne: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5? 6. d4 exd4 7. O-O Be7 8. Nxf7 Kxf7 9. Qf3+',
       texte: 'Reprendre en d5 avec le Cavalier est le réflexe à éviter : les Blancs ouvrent le jeu et sacrifient en f7 (« Fried Liver »), le roi noir reste au centre sous le feu. Joue 5…Ca5 !',
     },

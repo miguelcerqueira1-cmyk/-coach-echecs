@@ -47,7 +47,7 @@
 "rnbqkb1r/pp2pppp/1n1p4/8/2PP4/2N5/PP3PPP/R1BQKBNR b KQkq -|g7g6":["Les Noirs préparent le fianchetto contre le pion d4.", "Black prepares the fianchetto against the d4 pawn."],
 "rnbqkb1r/pp2pp1p/1n1p2p1/8/2PP4/2N5/PP3PPP/R1BQKBNR w KQkq -|c1e3":["Le Fou protège d4 contre le futur Fou g7.", "The bishop protects d4 against the future g7 bishop."],
 "rnbqkb1r/pp2pp1p/1n1p2p1/8/2PP4/2N1B3/PP3PPP/R2QKBNR b KQkq -|f8g7":["Le Fou vise d4 sur la grande diagonale.", "The bishop targets d4 on the long diagonal."],
-"rnbqk2r/pp2ppbp/1n1p2p1/8/2PP4/2N1B3/PP3PPP/R2QKBNR w KQkq -|a1c1":["La Tour soutient le pion c4.", "The rook supports the c4 pawn."],
+"rnbqk2r/pp2ppbp/1n1p2p1/8/2PP4/2N1B3/PP3PPP/R2QKBNR w KQkq -|a1c1":["La Tour vient sur la colonne c, derrière le pion c4.","The rook comes to the c-file, behind the c4-pawn."],
 "rnbqk2r/pp2ppbp/1n1p2p1/8/2PP4/2N1B3/PP3PPP/2RQKBNR b Kkq -|e8g8":["Les Noirs roquent avant de presser le centre.", "Black castles before pressing the centre."],
 "rnbq1rk1/pp2ppbp/1n1p2p1/8/2PP4/2N1B3/PP3PPP/2RQKBNR w K -|b2b3":["Le pion b soutient c4 et prive le Cavalier b6 des cases a4 et c4.", "The b-pawn supports c4 and takes a4 and c4 away from the b6 knight."],
 "rnbqkb1r/ppp1pppp/1n1p4/4P3/2PP4/8/PP3PPP/RNBQKBNR w KQkq -|f2f4":["L’attaque des quatre pions : les Blancs prennent tout le centre.", "The Four Pawns Attack: White grabs the whole centre."],

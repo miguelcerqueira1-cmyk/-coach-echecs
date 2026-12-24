@@ -82,7 +82,7 @@
 "rnbqkb1r/ppp2ppp/4pn2/3p4/4P3/3P1N2/PPPN1PPP/R1BQKB1R b KQkq -|c7c5":["Le pion gagne de l’espace et contrôle d4.","The pawn gains space and controls d4."],
 "rnbqkb1r/pp3ppp/4pn2/2pp4/4P3/3P1N2/PPPN1PPP/R1BQKB1R w KQkq -|g2g3":["Le pion prépare Fg2.","The pawn prepares Bg2."],
 "rnbqkb1r/pp3ppp/4pn2/2pp4/4P3/3P1NP1/PPPN1P1P/R1BQKB1R b KQkq -|b8c6":["Le Cavalier se développe et contrôle d4.","The knight develops and controls d4."],
-"r1bqkb1r/pp3ppp/2n1pn2/2pp4/4P3/3P1NP1/PPPN1P1P/R1BQKB1R w KQkq -|f1g2":["Le Fou termine le fianchetto et défend e4.","The bishop completes the fianchetto and defends e4."],
+"r1bqkb1r/pp3ppp/2n1pn2/2pp4/4P3/3P1NP1/PPPN1P1P/R1BQKB1R w KQkq -|f1g2":["Le Fou termine le fianchetto et vise e4, derrière le Cavalier f3.","The bishop completes the fianchetto and eyes e4, behind the f3-knight."],
 "r1bqkb1r/pp3ppp/2n1pn2/2pp4/4P3/3P1NP1/PPPN1PBP/R1BQK2R b KQkq -|f8e7":["Le Fou se développe et prépare le roque.","The bishop develops and prepares to castle."],
 "r1bqk2r/pp2bppp/2n1pn2/2pp4/4P3/3P1NP1/PPPN1PBP/R1BQK2R w KQkq -|e1g1":["Les Blancs roquent.","White castles."],
 "r1bqk2r/pp2bppp/2n1pn2/2pp4/4P3/3P1NP1/PPPN1PBP/R1BQ1RK1 b kq -|e8g8":["Les Noirs roquent à leur tour.","Black castles as well."],

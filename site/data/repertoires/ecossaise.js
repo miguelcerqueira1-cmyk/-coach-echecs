@@ -155,8 +155,8 @@ export default [
     plan: 'Le pion f6 affaiblit la diagonale e8-h5 : prendre en e5, puis Dh5+ chasse le roi noir. Les Blancs récupèrent le pion avec une attaque énorme.',
     structure: 'Roi noir exposé, diagonale h5-e8 ouverte.',
     punition: {
-      ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 f6 4. dxe5 fxe5? 5. Nxe5 Nxe5 6. Qh5+ g6 7. Qxe5+ Qe7 8. Qxh8',
-      texte: 'Reprendre avec le pion f ouvre tout : Cxe5 ! …Cxe5 Dh5+ …g6 Dxe5+ fourchette le roi et la Tour h8. Les Blancs gagnent une Tour.',
+      ligne: '1. e4 e5 2. Nf3 Nc6 3. d4 f6 4. dxe5 Nxe5? 5. Nxe5 fxe5 6. Qh5+ g6 7. Qxe5+ Qe7 8. Qxh8',
+      texte: 'Reprendre avec le Cavalier perd : Cxe5 ! …fxe5 Dh5+ …g6 Dxe5+ fourchette le roi et la Tour h8. Les Blancs gagnent une Tour. Si les Noirs reprennent avec le pion f, joue simplement Fc4 : le roi noir reste fragile.',
     },
     piege: null,
     cases: 'h5 (échec), e5, h8',
@@ -329,8 +329,8 @@ export default [
     plan: 'Contre la Philidor, 3.d4 prend tout de suite le centre. Après …exd4, reprendre avec le Cavalier : développement rapide (Cc3, Fc4, O-O) et plus d’espace.',
     structure: 'Les Blancs ont le pion e4 contre le pion d6 : plus d’espace au centre.',
     punition: {
-      ligne: '1. e4 e5 2. Nf3 d6 3. d4 Bg4? 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3',
-      texte: 'Le clouage …Fg4 se retourne contre les Noirs : après les échanges, Db3 attaque f7 et b7 en même temps.',
+      ligne: '1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6? 7. Qb3',
+      texte: 'Le clouage …Fg4 donne la paire de Fous aux Blancs. Après les échanges et Fc4, …Cf6 ? est la faute : Db3 attaque f7 et b7 en même temps. Il fallait …Dd7.',
     },
     piege: {
       ligne: '1. e4 e5 2. Nf3 d6 3. Nxe5? dxe5',

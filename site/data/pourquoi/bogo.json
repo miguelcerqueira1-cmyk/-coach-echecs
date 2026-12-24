@@ -76,7 +76,7 @@
 "rnb1k2r/ppppqppp/4p3/8/2PPn3/2B2N2/PP2PPPP/R2QKB1R w KQkq -|a1c1":["La Tour défend le Fou c3.", "The rook defends the c3 bishop."],
 "rnb1k2r/ppppqppp/4p3/8/2PPn3/2B2N2/PP2PPPP/2RQKB1R b Kkq -|e8g8":["Les Noirs roquent.", "Black castles."],
 "rnb2rk1/ppppqppp/4p3/8/2PPn3/2B2N2/PP2PPPP/2RQKB1R w K -|g2g3":["Le pion prépare le fianchetto du Fou f1.", "The pawn prepares the f1 bishop’s fianchetto."],
-"rnb2rk1/ppppqppp/4p3/8/2PPn3/2B2NP1/PP2PP1P/2RQKB1R b K -|d7d6":["Le pion soutient le Cavalier e4.", "The pawn supports the e4 knight."],
+"rnb2rk1/ppppqppp/4p3/8/2PPn3/2B2NP1/PP2PP1P/2RQKB1R b K -|d7d6":["Le pion d6 contrôle e5 et c5.","The d6-pawn controls e5 and c5."],
 "rnb1k2r/ppppqppp/4pn2/8/1bPP4/5N2/PP1BPPPP/RN1QKB1R w KQkq -|e2e3":["Le pion ouvre la diagonale du Fou f1.", "The pawn opens the f1 bishop’s diagonal."],
 "rnb1k2r/ppppqppp/4pn2/8/1bPP4/4PN2/PP1B1PPP/RN1QKB1R b KQkq -|b4d2":["Les Noirs échangent les Fous avec échec.", "Black trades bishops with check."],
 "rnb1k2r/ppppqppp/4pn2/8/2PP4/4PN2/PP1b1PPP/RN1QKB1R w KQkq -|b1d2":["Le Cavalier reprend ; Stockfish préférait Dxd2.", "The knight recaptures; Stockfish preferred Qxd2."],

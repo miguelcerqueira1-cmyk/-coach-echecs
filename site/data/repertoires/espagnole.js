@@ -238,8 +238,8 @@ export default [
     plan: 'Contre la Philidor, 3.d4 prend tout de suite le centre. Après …exd4, reprendre avec le Cavalier : développement rapide (Cc3, Fc4, O-O) et plus d’espace.',
     structure: 'Les Blancs ont le pion e4 contre le pion d6 : plus d’espace au centre.',
     punition: {
-      ligne: '1. e4 e5 2. Nf3 d6 3. d4 Bg4? 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3',
-      texte: 'Le clouage …Fg4 se retourne contre les Noirs : après les échanges, Db3 attaque f7 et b7 en même temps.',
+      ligne: '1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6? 7. Qb3',
+      texte: 'Le clouage …Fg4 donne la paire de Fous aux Blancs. Après les échanges et Fc4, …Cf6 ? est la faute : Db3 attaque f7 et b7 en même temps. Il fallait …Dd7.',
     },
     piege: {
       ligne: '1. e4 e5 2. Nf3 d6 3. Nxe5? dxe5',

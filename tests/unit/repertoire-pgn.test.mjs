@@ -23,7 +23,7 @@ test('punitions et pièges présents en variantes, coup fautif annoté', () => {
   const pgn = entryToPgn(e, { repTitle: 'Gambit Dame', colorName: 'Blancs' });
   assert.match(pgn, /\{ Punition :/);
   assert.match(pgn, /\{ Piège à éviter :/);
-  assert.match(pgn, /Bd3 \$2/);
+  assert.match(pgn, /Qc2 \$2/);
   assert.match(pgn, /\(/);
 });
 

@@ -122,7 +122,7 @@ export default [
     plan: 'Contre 3.g3, …d5 puis prise en c4 : avant de défendre le pion, jouer …a6 pour préparer …b5 avec gain de temps sur la Dame. Puis …Fb7 neutralise le Fou g2 sur la grande diagonale.',
     structure: 'Diagonale h1-a8 disputée entre le Fou g2 et le Fou b7 ; aile dame noire avancée (a6/b5).',
     punition: null,
-    piege: {
+    piege: { minCp: 120,
       ligne: '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O dxc4 7. Qc2 b5 8. a4 c6? 9. axb5 cxb5 10. Ng5 h6 11. Nxf7 Rxf7 12. Bxa8',
       texte: 'Défendre le pion c4 par …b5 sans …a6, puis …c6 ? contre a4 : après axb5 cxb5, Cg5 démasque le Fou g2 sur la Tour a8. Les Noirs perdent du matériel. D’abord …a6, puis …b5 ; après a4, …Fb7 couvre la diagonale.',
     },

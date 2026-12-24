@@ -26,12 +26,23 @@ const args = new Set(process.argv.slice(2));
 
 const previous = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : { entries: {} };
 
+// Le coup marqué « ? » doit perdre à lui seul (audit 24 déc.) : juste après lui, l'écart atteint déjà le seuil
+// (marge de 15 cp pour le bruit du moteur). Sinon, c'est une 2e erreur non signalée qui fait tout.
+function perdSeul(r, kind) {
+  const a = r.afterError, seuil = r.minCp - 15;
+  if (a.type === 'mate') return kind === 'punition' ? a.value > 0 : a.value < 0;
+  return kind === 'punition' ? a.value >= seuil : a.value <= -seuil;
+}
+
 function check(entries = previous.entries) {
   const problems = [];
   for (const e of LIGNES) {
     const v = entries[e.id];
     if (!v || v.fp !== entryFingerprint(e) || v.depth !== DEPTH) { problems.push(`${e.id} : non vérifiée (lancer npm run verify:repertoire)`); continue; }
-    for (const k of ['punition', 'piege']) if (v[k] && !v[k].ok) problems.push(`${e.id} : ${k} non confirmée par Stockfish`);
+    for (const k of ['punition', 'piege']) {
+      if (v[k] && !v[k].ok) problems.push(`${e.id} : ${k} non confirmée par Stockfish`);
+      else if (v[k] && !perdSeul(v[k], k)) problems.push(`${e.id} : ${k} — le coup marqué « ? » (${v[k].errorSan}) ne perd pas à lui seul`);
+    }
   }
   return problems;
 }
@@ -72,6 +83,7 @@ async function verifyClaim(engine, claim, color, kind) {
   else ok = fin.type === 'mate' ? fin.value < 0 : fin.value <= -minCp;
   const expectedBy = kind === 'punition' ? (color === 'w' ? 'b' : 'w') : color;
   if (errorBy !== expectedBy) ok = false;
+  if (!perdSeul({ afterError: afterErr, minCp }, kind)) ok = false;
   return {
     ok,
     minCp,

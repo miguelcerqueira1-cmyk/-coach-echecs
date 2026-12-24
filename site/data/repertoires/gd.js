@@ -12,8 +12,8 @@ export default [
       texte: 'Vouloir garder le pion c4 avec …b5 laisse b5 sans défense suffisante : Fxb5+ récupère le pion avec échec et un net avantage de développement.',
     },
     piege: {
-      ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7 5. e3 c6 6. Nf3 Qa5 7. Bd3? Ne4 8. Qc2 Nxg5 9. Nxg5 dxc4 10. Bxc4 Qxg5',
-      texte: 'Cambridge Springs : contre …Da5, Fd3 ? est une erreur. …Ce4 ! attaque le Fou g5 et le Cavalier c3, cloué par la Dame a5. Après …Cxg5 Cxg5, le matériel est égal, mais …dxc4 ! fait une double attaque : le pion attaque le Fou d3, et la Dame a5 vise le Cavalier g5 (la 5e rangée s’est ouverte). Les Blancs perdent une pièce : 10.Fxc4 Dxg5. Jouer plutôt Cd2 ou cxd5.',
+      ligne: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7 5. e3 c6 6. Nf3 Qa5 7. Bd3 Ne4 8. Qc2? Nxg5 9. Nxg5 dxc4 10. Bxc4 Qxg5',
+      texte: 'Cambridge Springs : après Fd3 …Ce4 !, le Cavalier attaque le Fou g5 et le Cavalier c3, cloué par la Dame a5. Dc2 ? (qui défend c3) est l’erreur : après …Cxg5 Cxg5, …dxc4 ! fait une double attaque : le pion attaque le Fou d3, et la Dame a5 vise le Cavalier g5 (la 5e rangée s’est ouverte). Les Blancs perdent une pièce : 10.Fxc4 Dxg5. Contre …Ce4, joue plutôt Fxe4 !',
     },
     cases: 'e4 (poussée libératrice), c5/e5 (cases de libération noires), colonne c',
     echanger: 'Fou g5 contre Cf6 si cela affaiblit le contrôle de e4 ; Fous de cases noires après …Cd5',
@@ -208,8 +208,8 @@ export default [
     structure: 'Pion noir d4 en coin dans le camp blanc ; pion blanc supplémentaire en e5.',
     punition: null,
     piege: {
-      ligne: '1. d4 d5 2. c4 e5 3. dxe5 d4 4. e3? Bb4+ 5. Bd2 dxe3 6. Bxb4 exf2+ 7. Ke2 fxg1=N+ 8. Ke1 Qh4+',
-      texte: 'Piège de Lasker : e3 ? ouvre la route au pion d4. Après …Fb4+ et …dxe3, Fxb4 ?? permet …exf2+ puis la sous-promotion …fxg1=C+ ! qui gagne.',
+      ligne: '1. d4 d5 2. c4 e5 3. dxe5 d4 4. e3 Bb4+ 5. Bd2 dxe3 6. Bxb4? exf2+ 7. Ke2 fxg1=N+ 8. Ke1 Qh4+',
+      texte: 'Piège de Lasker : e3 ouvre la route au pion d4 (Cf3 est plus sûr). Après …Fb4+ Fd2 …dxe3, Fxb4 ?? permet …exf2+ puis la sous-promotion …fxg1=C+ ! qui gagne. Reprends d’abord en e3 (fxe3).',
     },
     cases: 'd4 (pion avancé à attaquer), e5 (pion à garder), b5 (attaque contre le grand roque)',
     echanger: 'Cavalier contre le Cavalier qui soutient d4',
@@ -350,8 +350,8 @@ export default [
     plan: 'Gagner des temps sur la Dame (Cc3, Fd2, Cf3) tout en récupérant le pion c4 : développement très supérieur.',
     structure: 'Centre d4/e3 classique, Dame noire décentrée.',
     punition: {
-      ligne: '1. d4 d5 2. c4 dxc4 3. e3 Qd5? 4. Nc3 Qa5 5. Bxc4 Nf6 6. Bd2 e6 7. Nd5 Qxd5 8. Bxd5',
-      texte: 'Chaque coup de Dame donne un temps : Cc3 puis Fd2 et Cd5 ! menacent la Dame et c7. La Dame n’a plus de case : …Dxd5 Fxd5, et les Noirs ont donné leur Dame contre un Cavalier.',
+      ligne: '1. d4 d5 2. c4 dxc4 3. e3 Qd5 4. Nc3 Qa5 5. Bxc4 Nf6 6. Bd2 e6? 7. Nd5 Qxd5 8. Bxd5',
+      texte: 'Chaque coup de Dame donne un temps aux Blancs : Cc3, Fxc4, Fd2. Puis …e6 ? enferme la Dame : Cd5 ! découvre le Fou d2 sur la Dame a5, qui n’a plus de case : …Dxd5 Fxd5, et les Noirs ont donné leur Dame contre un Cavalier.',
     },
     piege: null,
     cases: 'd5, b5 (sauts du Cavalier), c7',
@@ -493,7 +493,7 @@ export default [
     punition: {
       ligne: '1. d4 d5 2. c4 h5? 3. cxd5 Qxd5 4. Nc3 Qa5 5. Nf3',
       texte: 'Après cxd5, la Dame noire doit reprendre et se fait chasser : avance de développement nette.',
-      minCp: 120,
+      minCp: 100,
     },
     piege: null,
     cases: 'd5, e4, g5',
@@ -509,7 +509,7 @@ export default [
     punition: {
       ligne: '1. d4 d5 2. c4 Qd6? 3. cxd5 Qxd5 4. Nc3 Qa5 5. e4',
       texte: 'Trois coups de Dame pour les Noirs, trois coups de développement pour les Blancs : e4 prend tout le centre.',
-      minCp: 120,
+      minCp: 90,
     },
     piege: null,
     cases: 'd4/e4, b5 (saut du Cavalier)',

@@ -11,8 +11,8 @@ export default [
     plan: 'Contre Fe3, f3, Dd2 et grand roque : …e5 chasse le Cavalier, …Fe6 contrôle d5, puis roque et attaque immédiate à l’aile dame (…b5-b4, …Tc8). C’est une course : chaque temps compte.',
     structure: 'Pion d6 arriéré mais case d5 tenue par …Fe6 et …Cf6 ; roques opposés.',
     punition: {
-      ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 e5 7. Nf5? d5 8. exd5 Bxf5',
-      texte: 'Le Cavalier en f5 a l’air actif, mais …d5 ! ouvre le jeu : après exd5 …Fxf5, les Noirs ont gagné une pièce contre un pion.',
+      ligne: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 e5 7. Nf5 d5 8. exd5? Bxf5',
+      texte: 'Le Cavalier en f5 a l’air actif, mais …d5 ! frappe au centre. Prendre exd5 ? est la vraie faute : …Fxf5 et les Noirs ont gagné une pièce contre un pion.',
     },
     piege: null,
     cases: 'd5 (case clé), b4, c4',

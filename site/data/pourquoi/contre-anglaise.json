@@ -24,7 +24,7 @@
 "r1bqk1nr/ppp2pbp/2np2p1/4p3/2P5/2NP2P1/PP2PPBP/R1BQK1NR w KQkq -|a1b1":["La Tour prépare b4 à l’aile dame.","The rook prepares b4 on the queenside."],
 "r1bqk1nr/ppp2pbp/2np2p1/4p3/2P5/2NP2P1/PP2PPBP/1RBQK1NR b Kkq -|f7f5":["Le pion lance le jeu noir à l’aile roi.","The pawn starts Black’s play on the kingside."],
 "r1bqk1nr/ppp3bp/2np2p1/4pp2/2P5/2NP2P1/PP2PPBP/1RBQK1NR w Kkq -|b2b4":["Le pion avance à l’aile dame.","The pawn advances on the queenside."],
-"r1bqk1nr/ppp3bp/2np2p1/4pp2/1PP5/2NP2P1/P3PPBP/1RBQK1NR b Kkq -|g8f6":["Le Cavalier se développe et soutient f5.","The knight develops and supports f5."],
+"r1bqk1nr/ppp3bp/2np2p1/4pp2/1PP5/2NP2P1/P3PPBP/1RBQK1NR b Kkq -|g8f6":["Le Cavalier se développe et contrôle e4.","The knight develops and controls e4."],
 "r1bqk2r/ppp3bp/2np1np1/4pp2/1PP5/2NP2P1/P3PPBP/1RBQK1NR w Kkq -|b4b5":["Le pion chasse le Cavalier c6.","The pawn chases the c6 knight."],
 "r1bqk2r/ppp3bp/2np1np1/1P2pp2/2P5/2NP2P1/P3PPBP/1RBQK1NR b Kkq -|c6e7":["Le Cavalier recule en e7, vers l’aile roi.","The knight drops back to e7, towards the kingside."],
 "rnbqkb1r/pppp1ppp/5n2/4p3/2P5/2N5/PP1PPPPP/R1BQKBNR w KQkq -|g1f3":["Le Cavalier se développe et attaque e5.","The knight develops and attacks e5."],

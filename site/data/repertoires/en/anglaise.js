@@ -21,7 +21,7 @@ export default {
     echanger: 'The c3 knight for the b4 bishop (bishop pair)',
     conserver: 'Both the dark- and light-squared bishops',
     punition: 'Chasing the g5 knight with …h6? forgets that the e4 pawn is defended only once: Ngxe4 wins a pawn, and the …Qh4 attack gives nothing after d3.',
-    piege: 'The false fork: Nxe5? seems to win a pawn, but …Nxc3 first removes the c3 knight, then …Nxe5 recaptures: White loses a piece.',
+    piege: 'The false fork: Nxe5? seems to win a pawn, but …Nxe5! simply takes back. After Nxd5 …Qxd5, White has given a piece for a pawn.',
   },
   'ang-symetrique': {
     famille: 'Against 1…c5',

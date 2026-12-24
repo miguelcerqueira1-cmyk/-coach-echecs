@@ -2,12 +2,15 @@
 // Il n'applique aucune règle lui-même : la liste des coups légaux vient de chess.js.
 
 import { sons, sonDuCoup } from './sons.js';
+import { langue } from './i18n.js';
 import { pourquoiInterdit } from './interdit-core.js';
 import { profSvg } from './prof.js';
 
 const FILES = 'abcdefgh';
 const PROMO = ['q', 'r', 'b', 'n'];
-const PROMO_NAMES = { q: 'Dame', r: 'Tour', b: 'Fou', n: 'Cavalier' };
+const PROMO_NAMES = { q: ['Dame', 'Queen'], r: ['Tour', 'Rook'], b: ['Fou', 'Bishop'], n: ['Cavalier', 'Knight'] };
+const LB = (fr, en) => (langue() === 'en' ? en : fr);
+const nomPromo = (p) => LB(...PROMO_NAMES[p]);
 
 export class Board {
   // expliquer : un coup refusé est expliqué dans une bulle (pourquoiInterdit, débutants).
@@ -350,10 +353,10 @@ export class Board {
 
   _askPromotion(to, color) {
     return new Promise((resolve) => {
-      this.promo.innerHTML = `<div class="promo-box" role="dialog" aria-label="Choix de la promotion">
-        <p>Promotion en ${to} :</p>
-        <div class="promo-choices">${PROMO.map((p) => `<button type="button" data-p="${p}" title="${PROMO_NAMES[p]}"><span class="piece" style="background-image:url(${this.piecesUrl}verre/${color}${p.toUpperCase()}.webp)"></span><span>${PROMO_NAMES[p]}</span></button>`).join('')}</div>
-        <button type="button" class="promo-cancel">Annuler</button></div>`;
+      this.promo.innerHTML = `<div class="promo-box" role="dialog" aria-label="${LB('Choix de la promotion', 'Promotion choice')}">
+        <p>${LB(`Promotion en ${to} :`, `Promotion on ${to}:`)}</p>
+        <div class="promo-choices">${PROMO.map((p) => `<button type="button" data-p="${p}" title="${nomPromo(p)}"><span class="piece" style="background-image:url(${this.piecesUrl}verre/${color}${p.toUpperCase()}.webp)"></span><span>${nomPromo(p)}</span></button>`).join('')}</div>
+        <button type="button" class="promo-cancel">${LB('Annuler', 'Cancel')}</button></div>`;
       this.promo.classList.remove('hidden');
       this.promo.onclick = (e) => {
         const b = e.target.closest('button');

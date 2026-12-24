@@ -24,7 +24,7 @@ export default {
   'eng-cc3': {
     famille: "3…Qe7 4.Bf4",
     nom: "6.Nc3: the good defense",
-    plan: "Against …Qxb2, Nc3 and Rb1 defend without falling into the trap: the Black queen is far away and the Black king has to go to d8. Knowing this line well avoids nasty surprises.",
+    plan: "Against …Qxb2, Nc3 and Rb1 defend without falling into the trap: the Black queen is far away and the Black king has to go to d8. Knowing this line well avoids nasty surprises. According to Stockfish, White is clearly better at the end of this line: it is a surprise weapon, not a sound opening.",
     structure: "Black king on d8, Black queen on a3, active White pieces.",
     cases: "c7, d5, b7",
     echanger: "The bishops",

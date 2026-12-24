@@ -126,7 +126,7 @@ export default [
     ligne: '1. d4 Nc6 2. Bf4 e5 3. dxe5 d6 4. exd6 Bxd6 5. Bxd6 Qxd6 6. Qxd6 cxd6 7. Nc3',
     plan: 'Contre ce gambit, prendre le pion puis échanger les pièces : la finale sans Dames laisse aux Noirs un pion d6 isolé et un pion de moins. Développer ensuite Cc3, O-O-O et e4.',
     structure: 'Après les échanges, pion d6 noir isolé sur une colonne semi-ouverte.',
-    punition: {
+    punition: { minCp: 75,
       ligne: '1. d4 Nc6 2. Bf4 e5? 3. dxe5 d6 4. exd6 Bxd6 5. Bxd6 Qxd6 6. Qxd6 cxd6',
       texte: 'Le gambit …e5 ne donne pas assez de compensation : après les échanges, les Blancs ont un pion de plus et la meilleure structure.',
     },

@@ -15,7 +15,7 @@ export default {
   'bbs-cxd4': {
     famille: "4.Nxd4",
     nom: "4.Nxd4 exd4 5.O-O",
-    plan: "Simplest for White: trade the d4 knight and play c3 to open the center. Black must develop fast and castle.",
+    plan: "Simplest for White: trade the d4 knight and play c3 to open the center. Black must develop fast and castle. According to Stockfish, White is clearly better at the end of this line: it is a surprise weapon, not a sound opening.",
     structure: "Open center, Black d4 pawn attacked by c3.",
     cases: "d4, e5, f7",
     echanger: "The d4 knight",

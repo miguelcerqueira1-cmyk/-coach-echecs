@@ -139,7 +139,7 @@
 "r1bqk2r/ppp2ppp/2n1p3/3n4/QbpP4/5NP1/PP1BPPBP/RN2K2R w KQkq -|d2b4":["Les Blancs échangent les Fous.", "White trades bishops."],
 "r1bqk2r/ppp2ppp/2n1p3/3n4/QBpP4/5NP1/PP2PPBP/RN2K2R b KQkq -|d5b4":["Le Cavalier reprend.", "The knight recaptures."],
 "r1bqk2r/ppp2ppp/2n1p3/8/QnpP4/5NP1/PP2PPBP/RN2K2R w KQkq -|e1g1":["Les Blancs roquent.", "White castles."],
-"r1bqk2r/ppp2ppp/2n1p3/8/QnpP4/5NP1/PP2PPBP/RN3RK1 b kq -|a7a6":["Le pion soutient le Cavalier b4 ; Stockfish préférait …Tb8.", "The pawn supports the b4 knight; Stockfish preferred …Rb8."],
+"r1bqk2r/ppp2ppp/2n1p3/8/QnpP4/5NP1/PP2PPBP/RN3RK1 b kq -|a7a6":["Le pion a6 contrôle b5 et prépare …b5 ; Stockfish préférait …Tb8.","The a6-pawn controls b5 and prepares …b5; Stockfish preferred …Rb8."],
 "r1bqk2r/1pp2ppp/p1n1p3/8/QnpP4/5NP1/PP2PPBP/RN3RK1 w kq -|f3e5":["Le Cavalier attaque le Cavalier c6, cloué.", "The knight attacks the pinned c6 knight."],
 "r1bq1rk1/pppnbppp/4pn2/3p4/2PP4/5NP1/PPQ1PPBP/RNB2RK1 b - -|a7a5":["Le pion prend de l’espace à l’aile dame.", "The pawn gains space on the queenside."],
 "r1bq1rk1/1ppnbppp/4pn2/p2p4/2PP4/5NP1/PPQ1PPBP/RNB2RK1 w - -|f1d1":["La Tour soutient d4 et prépare e4.", "The rook supports d4 and prepares e4."],

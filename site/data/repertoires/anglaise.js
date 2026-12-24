@@ -25,13 +25,13 @@ export default [
     ligne: '1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. g3 Bb4 5. Bg2 O-O 6. O-O e4 7. Ne1 Bxc3 8. dxc3 h6 9. Nc2',
     plan: 'Après …e4, reculer le Cavalier en e1 puis c2/e3 ; reprendre en c3 avec le pion d pour ouvrir la diagonale du Fou c1. Les Blancs ont la paire de Fous ; le pion e4 noir devient une cible (f3 à un moment favorable).',
     structure: 'Pions c3-c4 doublés mais paire de Fous ; pion e4 avancé à attaquer.',
-    punition: {
+    punition: { minCp: 120,
       ligne: '1. c4 e5 2. Nc3 Nf6 3. Nf3 e4 4. Ng5 h6? 5. Ngxe4 Nxe4 6. Nxe4 Qh4 7. d3',
       texte: 'Chasser le Cavalier g5 par …h6 ? oublie que le pion e4 n’est défendu qu’une fois : Cgxe4 gagne un pion, et l’attaque …Dh4 ne donne rien après d3.',
     },
     piege: {
-      ligne: '1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. d3 d5 5. cxd5 Nxd5 6. Nxe5? Nxc3 7. bxc3 Nxe5',
-      texte: 'La fausse fourchette : Cxe5 ? semble gagner un pion, mais …Cxc3 élimine d’abord le Cavalier c3, puis …Cxe5 reprend : les Blancs perdent une pièce.',
+      ligne: '1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. d3 d5 5. cxd5 Nxd5 6. Nxe5? Nxe5 7. Nxd5 Qxd5',
+      texte: 'La fausse fourchette : Cxe5 ? semble gagner un pion, mais …Cxe5 ! reprend simplement. Après Cxd5 …Dxd5, les Blancs ont donné une pièce pour un pion.',
     },
     cases: 'e4 (pion cible), d5, f3 (levier blanc)',
     echanger: 'Cavalier c3 contre le Fou b4 (paire de Fous)',

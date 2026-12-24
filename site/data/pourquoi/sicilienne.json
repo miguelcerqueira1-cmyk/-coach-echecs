@@ -94,7 +94,7 @@
 "r1bqkbnr/pp1p1ppp/2n1p3/2p5/4P3/3P1NP1/PPP2P1P/RNBQKB1R b KQkq -|d7d5":["Les Noirs prennent l’espace au centre.","Black takes space in the centre."],
 "r1bqkbnr/pp3ppp/2n1p3/2pp4/4P3/3P1NP1/PPP2P1P/RNBQKB1R w KQkq -|b1d2":["Le Cavalier soutient e4.","The knight supports e4."],
 "r1bqkbnr/pp3ppp/2n1p3/2pp4/4P3/3P1NP1/PPPN1P1P/R1BQKB1R b KQkq -|g8f6":["Le Cavalier se développe et attaque e4.","The knight develops and attacks e4."],
-"r1bqkb1r/pp3ppp/2n1pn2/2pp4/4P3/3P1NP1/PPPN1P1P/R1BQKB1R w KQkq -|f1g2":["Le Fou termine le fianchetto et défend e4.","The bishop completes the fianchetto and defends e4."],
+"r1bqkb1r/pp3ppp/2n1pn2/2pp4/4P3/3P1NP1/PPPN1P1P/R1BQKB1R w KQkq -|f1g2":["Le Fou termine le fianchetto et vise e4, derrière le Cavalier f3.","The bishop completes the fianchetto and eyes e4, behind the f3-knight."],
 "r1bqkb1r/pp3ppp/2n1pn2/2pp4/4P3/3P1NP1/PPPN1PBP/R1BQK2R b KQkq -|f8e7":["Le Fou se développe et prépare le roque.","The bishop develops and prepares to castle."],
 "r1bqk2r/pp2bppp/2n1pn2/2pp4/4P3/3P1NP1/PPPN1PBP/R1BQK2R w KQkq -|e1g1":["Les Blancs roquent.","White castles."],
 "r1bqk2r/pp2bppp/2n1pn2/2pp4/4P3/3P1NP1/PPPN1PBP/R1BQ1RK1 b kq -|e8g8":["Les Noirs roquent à leur tour.","Black castles as well."],

@@ -66,7 +66,7 @@ export default {
     cases: 'd5 (knight), d4, e5',
     echanger: 'Nothing urgent',
     conserver: 'The d5 knight',
-    punition: 'The “fork trick” Nxe5? does not work: Black first trades on c3, then recaptures on e5 a piece up.',
+    punition: 'The “fork trick” Nxe5? does not work: just take back with …Nxe5! After Nxd5 …Qxd5, Black is a piece up for a pawn.',
   },
   'ca-4cav-e3': {
     famille: 'Four Knights',

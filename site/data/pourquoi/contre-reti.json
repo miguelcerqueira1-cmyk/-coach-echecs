@@ -285,7 +285,7 @@
 "r3k2r/1p1nbpp1/p1p1pn1p/2Pp1b2/1P1P4/2N1BNP1/1P2PPBP/R4RK1 b kq -|e8c8":["Les Noirs font le grand roque : la Tour arrive sur la colonne d.","Black castles long: the rook lands on the d-file."],
 "r2qk2r/pp1nbppp/2p1pn2/3p4/2P3b1/3P1NP1/PP1NPPBP/R1BQ1RK1 w kq -|b2b3":["Le pion b3 soutient c4 et prépare le Fou en b2.","The b3-pawn supports c4 and prepares the bishop on b2."],
 "r2qk2r/pp1nbppp/2p1pn2/3p4/2P3b1/1P1P1NP1/P2NPPBP/R1BQ1RK1 b kq -|g4h5":["Le Fou recule en h5 et garde le Cavalier f3 sous pression.","The bishop drops back to h5 and keeps the f3-knight under pressure."],
-"r2qk2r/pp1nbppp/2p1pn2/3p3b/2P5/1P1P1NP1/P2NPPBP/R1BQ1RK1 w kq -|d1c2":["La Dame se développe en c2 et contrôle e4.","The queen develops to c2 and controls e4."],
+"r2qk2r/pp1nbppp/2p1pn2/3p3b/2P5/1P1P1NP1/P2NPPBP/R1BQ1RK1 w kq -|d1c2":["La Dame se développe en c2 et vise e4.","The queen develops to c2 and eyes e4."],
 "r2qk2r/pp1nbppp/2p1pn2/3p3b/2P5/1P1P1NP1/P1QNPPBP/R1B2RK1 b kq -|h7h6":["Le pion h6 enlève g5 et prépare une case de repli en h7 pour le Fou.","The h6-pawn takes away g5 and prepares a retreat on h7 for the bishop."],
 "r2qk2r/pp1nbpp1/2p1pn1p/3p3b/2P5/1P1P1NP1/P1QNPPBP/R1B2RK1 w kq -|c1b2":["Le Fou se développe en b2 et vise le Cavalier f6.","The bishop develops to b2 and eyes the f6-knight."],
 "r2qk2r/pp1nbpp1/2p1pn1p/3p3b/2P5/1P1P1NP1/PBQNPPBP/R4RK1 b kq -|e8g8":["Les Noirs roquent et mettent leur Roi à l’abri.","Black castles and tucks the king away."],

@@ -413,7 +413,7 @@ export default [
   {
     id: 'kid-150', rep: 'indienne-roi', famille: 'Déviations', nom: '2.Ff4 g6 3.Cc3 Fg7 4.e4 d6', badge: 'theorie',
     ligne: '1. d4 Nf6 2. Bf4 g6 3. Nc3 Bg7 4. e4 d6 5. Qd2 O-O 6. O-O-O c6 7. Bh6 b5 8. f3 Qa5 9. h4 b4 10. Nb1 Nh5 11. Bxg7 Kxg7 12. Bd3 Ba6',
-    plan: 'Contre Ff4, Cc3 et Dd2 (attaque à l’aile roi), …Fg7, …d6 et roque, puis …c6 et …b5 pour attaquer le roi blanc grand-roqué.',
+    plan: 'Contre Ff4, Cc3 et Dd2 (attaque à l’aile roi), …Fg7, …d6 et roque, puis …c6 et …b5 pour attaquer le roi blanc grand-roqué. Attention : d’après Stockfish, les Blancs sont mieux à la fin de cette ligne, leur attaque arrive la première.',
     structure: 'Roques opposés : course entre l’attaque blanche (h4-h5) et l’attaque noire (…b5).',
     punition: {
       ligne: '1. d4 Nf6 2. Bf4 g6 3. Nc3 Bg7 4. e4 d6 5. Qd2 O-O 6. Bxd6? cxd6',

@@ -56,7 +56,7 @@ export default {
     nom: 'Panov Attack (4.c4)',
     plan: 'Play against the isolated d4 pawn: blockade on d5, trade minor pieces, attack d4 with …Nc6, …Bb4 and the rooks on the d-file.',
     structure: 'Isolated d-pawn (White): d4 without c- and e-pawns; d5 is Black’s blockade square.',
-    punition: 'c5? releases the tension too early: …b6! undermines the chain and Black opens the game to their advantage.',
+    punition: 'c5 releases the tension too early: …b6! undermines the chain, then …a5 hits b4. Nc3? does not defend b4: …axb4 and Black opens the game to their advantage.',
     cases: 'd5 (blockade), d4 (target), e4',
     echanger: 'Minor pieces, especially the White knight aiming at d5/e5',
     conserver: 'Knight on d5',

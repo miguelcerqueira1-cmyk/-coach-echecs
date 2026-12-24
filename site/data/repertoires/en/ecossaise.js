@@ -91,7 +91,7 @@ export default {
     cases: 'h5 (check), e5, h8',
     echanger: 'The f3 knight for the e5 pawn (Nxe5)',
     conserver: 'The active queen',
-    punition: 'Taking back with the f-pawn opens everything: Nxe5! …Nxe5 Qh5+ …g6 Qxe5+ forks the king and the h8 rook. White wins a rook.',
+    punition: 'Taking back with the knight loses: Nxe5! …fxe5 Qh5+ …g6 Qxe5+ forks the king and the h8 rook. White wins a rook. If Black takes back with the f-pawn, just play Bc4: the Black king stays weak.',
   },
   'eco-4cav-oo': {
     famille: 'Scotch 4.Nxd4',
@@ -185,7 +185,7 @@ export default {
     cases: 'd4, f7, b7',
     echanger: 'Nothing forced: develop quickly and keep the centre',
     conserver: 'The e4 pawn',
-    punition: 'The …Bg4 pin backfires: after the trades, Qb3 hits f7 and b7 at the same time.',
+    punition: 'The …Bg4 pin gives White the bishop pair. After the trades and Bc4, …Nf6? is the mistake: Qb3 hits f7 and b7 at the same time. …Qd7 was needed.',
     piege: 'The e5 pawn is defended by the d6 pawn: Nxe5? loses the knight for a pawn.',
   },
   'eco-elephant': {

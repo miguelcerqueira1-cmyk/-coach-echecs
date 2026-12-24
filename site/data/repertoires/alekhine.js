@@ -27,7 +27,7 @@ export default [
     plan: 'Prendre en e5 puis fianchettoer le Fou : …g6, …c6 (soutien du Cavalier d5), …Fg7 et roque. Le Cavalier e5 et le Fou c4 visent f7 : le roque est la meilleure défense.',
     structure: 'Centre ouvert : pion d4 blanc contre Cavalier d5, Fou g7 sur la grande diagonale.',
     punition: null,
-    piege: {
+    piege: { minCp: 100,
       ligne: '1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Nf3 dxe5 5. Nxe5 Nd7? 6. Nxf7 Kxf7 7. Qh5+ Ke6 8. c4 N5f6 9. d5+ Kd6 10. Qf7',
       texte: '…Cd7 pour échanger le Cavalier e5 laisse f7 sans défense : Cxf7 ! puis Dh5+ chasse le roi noir au centre (…Re6, c4, d5+) et l’attaque blanche est décisive.',
     },

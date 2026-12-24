@@ -229,7 +229,7 @@ export default {
   'kid-150': {
     famille: 'Sidelines',
     nom: '2.Bf4 g6 3.Nc3 Bg7 4.e4 d6',
-    plan: 'Against Bf4, Nc3 and Qd2 (a kingside attack), …Bg7, …d6 and castle, then …c6 and …b5 to attack the king castled queenside.',
+    plan: 'Against Bf4, Nc3 and Qd2 (a kingside attack), …Bg7, …d6 and castle, then …c6 and …b5 to attack the king castled queenside. Careful: according to Stockfish, White is better at the end of this line, as White’s attack comes first.',
     structure: 'Opposite-side castling: a race between White’s attack (h4-h5) and Black’s attack (…b5).',
     cases: 'b5 (push), c6, g7',
     echanger: 'Nothing urgent',

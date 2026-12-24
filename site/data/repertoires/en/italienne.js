@@ -10,7 +10,7 @@ export default {
     cases: 'd4 and e4 (centre), f7 (Black weak point), d5 (Black break square)',
     echanger: 'Dark-squared bishops (Bd2) to ease the pressure on b4',
     conserver: 'The c4 bishop (pressure on f7 and d5), the queen on b3 on the diagonal',
-    punition: 'In the Møller Attack, also taking the c3 pawn is too greedy: Ba3! stops Black from castling and threatens Re1+; White opens the game with a decisive lead in development.',
+    punition: 'In the Møller Attack, also taking the c3 pawn is too greedy: Ba3! stops Black from castling and threatens Re1+; White opens the game with a clear lead in development.',
     piege: 'The “sacrifice” Bxf7+ followed by Nxe5+ doesn’t work here: the Nc6 takes back on e5 and White has given a piece for two pawns. The reflex move to forget in Blitz.',
   },
   'ita-pianissimo': {
@@ -134,7 +134,7 @@ export default {
     cases: 'd4, f7, b7',
     echanger: 'Nothing forced: develop quickly and keep the centre',
     conserver: 'The e4 pawn',
-    punition: 'The …Bg4 pin backfires: after the trades, Qb3 hits f7 and b7 at the same time.',
+    punition: 'The …Bg4 pin gives White the bishop pair. After the trades and Bc4, …Nf6? is the mistake: Qb3 hits f7 and b7 at the same time. …Qd7 was needed.',
     piege: 'The e5 pawn is defended by the d6 pawn: Nxe5? loses the knight for a pawn.',
   },
   'ita-elephant': {

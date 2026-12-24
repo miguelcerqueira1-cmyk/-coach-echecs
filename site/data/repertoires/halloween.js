@@ -27,7 +27,7 @@ export default [
     nom: "5.d4 Cg6 6.e5 Ch5 ?",
     badge: "piege",
     ligne: "1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Nxe5 Nxe5 5. d4 Ng6 6. e5 Ng8 7. Bc4 c6 8. Qe2",
-    plan: "Après 5…Cg6, e5 chasse le Cavalier f6. Les Blancs développent avec Fc4 et De2 et visent f7 ; les Noirs doivent rendre du matériel pour se libérer.",
+    plan: "Après 5…Cg6, e5 chasse le Cavalier f6. Les Blancs développent avec Fc4 et De2 et visent f7 ; les Noirs doivent rendre du matériel pour se libérer. D’après Stockfish, les Noirs sont mieux à la fin de cette ligne : c’est une arme de surprise, pas une ouverture solide.",
     structure: "Pion e5 qui prive les Cavaliers noirs de f6 et d6.",
     punition: {"ligne": "1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Nxe5 Nxe5 5. d4 Ng6 6. e5 Nh5? 7. Qxh5", "texte": "Le Cavalier part en h5 : la Dame blanche le prend gratuitement. Il fallait reculer en g8."},
     piege: null,

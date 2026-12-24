@@ -43,7 +43,7 @@ export default [
     nom: "6.Cc3 : la bonne défense",
     badge: "theorie",
     ligne: "1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. Bf4 Qb4+ 5. Bd2 Qxb2 6. Nc3 Bb4 7. Rb1 Qa3 8. Nd5 Bxd2+ 9. Qxd2 Kd8",
-    plan: "Contre …Dxb2, Cc3 et Tb1 défendent sans tomber dans le piège : la Dame noire est loin et le Roi noir doit aller en d8. Bien connaître cette ligne évite les mauvaises surprises.",
+    plan: "Contre …Dxb2, Cc3 et Tb1 défendent sans tomber dans le piège : la Dame noire est loin et le Roi noir doit aller en d8. Bien connaître cette ligne évite les mauvaises surprises. D’après Stockfish, les Blancs sont nettement mieux à la fin de cette ligne : c’est une arme de surprise, pas une ouverture solide.",
     structure: "Roi noir en d8, Dame noire en a3, pièces blanches actives.",
     punition: null,
     piege: null,

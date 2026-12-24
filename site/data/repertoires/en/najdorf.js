@@ -7,7 +7,7 @@ export default {
     nom: '6.Be3 e5 7.Nb3 Be6',
     plan: 'Against Be3, f3, Qd2 and castling queenside: …e5 chases the knight, …Be6 controls d5, then castle and attack on the queenside at once (…b5-b4, …Rc8). It is a race: every tempo counts.',
     structure: 'Backward d6 pawn but the d5 square held by …Be6 and …Nf6; opposite-side castling.',
-    punition: 'The knight on f5 looks active, but …d5! opens the game: after exd5 …Bxf5, Black has won a piece for a pawn.',
+    punition: 'The knight on f5 looks active, but …d5! strikes in the centre. Taking with exd5? is the real mistake: …Bxf5 and Black has won a piece for a pawn.',
     cases: 'd5 (key square), b4, c4',
     echanger: 'The e6 bishop for a knight arriving on d5',
     conserver: 'Control of d5',

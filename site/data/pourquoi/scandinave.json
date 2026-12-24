@@ -44,7 +44,7 @@
 "rnbqkb1r/ppp1pppp/8/3n4/3P4/5N2/PPP2PPP/RNBQKB1R b KQkq -|g7g6":["Le pion prépare …Fg7, qui visera d4.","The pawn prepares …Bg7, which will aim at d4."],
 "rnbqkb1r/ppp1pp1p/6p1/3n4/3P4/5N2/PPP2PPP/RNBQKB1R w KQkq -|c2c4":["Le pion chasse le Cavalier d5.","The pawn chases the d5 knight."],
 "rnbqkb1r/ppp1pp1p/6p1/3n4/2PP4/5N2/PP3PPP/RNBQKB1R b KQkq -|d5b6":["Le Cavalier recule en b6 et vise c4.","The knight drops back to b6 and eyes c4."],
-"rnbqkb1r/ppp1pp1p/1n4p1/8/2PP4/5N2/PP3PPP/RNBQKB1R w KQkq -|b1c3":["Le Cavalier se développe et défend d4.","The knight develops and defends d4."],
+"rnbqkb1r/ppp1pp1p/1n4p1/8/2PP4/5N2/PP3PPP/RNBQKB1R w KQkq -|b1c3":["Le Cavalier se développe et contrôle d5 et e4.","The knight develops and controls d5 and e4."],
 "rnbqkb1r/ppp1pp1p/1n4p1/8/2PP4/2N2N2/PP3PPP/R1BQKB1R b KQkq -|f8g7":["Le Fou se développe sur la grande diagonale et vise d4.","The bishop develops on the long diagonal and aims at d4."],
 "rnbqkb1r/ppp1pppp/5n2/3P4/8/8/PPPP1PPP/RNBQKBNR w KQkq -|c2c4":["Le pion soutient d5 ; Stockfish préférait d4.","The pawn supports d5; Stockfish preferred d4."],
 "rnbqkb1r/ppp1pppp/5n2/3P4/2P5/8/PP1P1PPP/RNBQKBNR b KQkq -|c7c6":["Le pion attaque d5 : les Noirs rendent le pion pour le développement.","The pawn attacks d5: Black gives the pawn back for development."],
