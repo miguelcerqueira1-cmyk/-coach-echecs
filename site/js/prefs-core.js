@@ -72,4 +72,6 @@ export const couperLigne = (coups, p = lire()) => (coups || []).slice(0, politiq
 export function appliquer(doc = globalThis.document, p = lire()) {
   if (!doc?.documentElement) return;
   doc.documentElement.dataset.tech = politique(p).technique ? 'on' : 'off';
+  // Niveau 0–400 : [data-pas-n0] masqué (tri, filtres, « Pour aller plus loin »), audit par niveau du 24 déc.
+  if (p) doc.documentElement.dataset.niveau = String(p.level); else delete doc.documentElement.dataset.niveau;
 }

@@ -250,7 +250,7 @@ export class LeconSimple {
   mission() {
     const msg = this.$('[data-msg]');
     msg.className = 'ls-msg';
-    msg.innerHTML = `<span class="ls-mission-qui">${L('Ta mission', 'Your mission')} · ${esc(this.sousTitre)}</span> ${L('Choisis le bon coup parmi 3 (ou joue-le sur l’échiquier). Je joue l’adversaire.', 'Pick the right move from 3 (or play it on the board). I’ll play your opponent.')}`;
+    msg.innerHTML = `<span class="ls-mission-qui">${L('Ta mission', 'Your mission')} · ${esc(this.sousTitre)}</span> ${L('Choisis le bon coup parmi 3 (ou joue-le sur l’échiquier). Je joue l’adversaire.', 'Pick the right move out of 3 (or play it on the board). I’ll play your opponent.')}`;
     profExpression(this.el, 'content');
   }
 

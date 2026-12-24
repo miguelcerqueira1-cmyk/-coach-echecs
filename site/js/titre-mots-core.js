@@ -5,6 +5,7 @@
 // - titre fait seulement de coups : nom de l'ouverture + dernier coup en mots, avec la couleur ; si deux leçons du même
 //   répertoire ont alors le même titre, on ajoute le coup d'avant (« …, puis … »), puis un numéro en dernier recours.
 // Les coups restent visibles une fois la leçon ouverte. Logique pure (node:test).
+import { localiserFiche } from './donnees-langue.js';
 import { langue } from './i18n.js';
 import { enMots } from './notation-core.js';
 import { lire, politique } from './prefs-core.js';
@@ -64,7 +65,8 @@ function coupsEnMots(txt, lang) {
     return ` ${p} ${en.includes('x') ? M.prend : M[' en '].trim()} ${en.match(/[a-h][1-8]/g).pop()}`;
   });
   return out.replace(new RegExp(`(${M[' en '].trim()} [a-h][1-8])\\s*-\\s*`, 'g'), `$1 ${lang === 'en' ? 'and' : 'et'} `)
-    .replace(/\s*[?!]+/g, '').replace(/\(\s+/g, '(').replace(/\s+([,)])/g, '$1').replace(/\s+/g, ' ').trim();
+    .replace(/\s*[?!]+/g, '').replace(/\(\s+/g, '(').replace(/\s+([,)])/g, '$1').replace(/\s+/g, ' ')
+    .replace(/\b(the|le|la|les) (the|le|la|les) /gi, '$2 ').trim(); // « Against the …e6 » → pas de « the the »
 }
 
 // Titre en mots d'une fiche, sans tenir compte des doublons. n = nombre de coups décrits (titres faits de coups).
@@ -119,10 +121,11 @@ export function titreAffiche(e, { titreRep = '', p = lire() } = {}) {
   const lang = langue() === 'en' ? 'en' : 'fr';
   const cle = `${lang}|${e.rep}|${titreRep}`;
   if (!memo.has(cle)) {
-    const fiches = toutes.filter((x) => x.rep === e.rep);
-    memo.set(cle, titresRepertoire(fiches.some((x) => x.id === e.id) ? fiches : [...fiches, e], { titreRep, lang }));
+    // Anglais : les fiches retenues sont en français (repertoire.json) → noms anglais d'abord (sinon « C the pawn on c3 »).
+    const fiches = toutes.filter((x) => x.rep === e.rep).map((x) => localiserFiche(x, lang));
+    memo.set(cle, titresRepertoire(fiches.some((x) => x.id === e.id) ? fiches : [...fiches, localiserFiche(e, lang)], { titreRep, lang }));
   }
-  return memo.get(cle).get(e.id) || titreEnMots(e, { titreRep, lang });
+  return memo.get(cle).get(e.id) || titreEnMots(localiserFiche(e, lang), { titreRep, lang });
 }
 
 // Petit texte (famille « Contre 1…d5 ») : coups écrits en mots sous 800 (« Contre le pion en d5 »).

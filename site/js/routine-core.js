@@ -234,7 +234,7 @@ function blocsSurMesure(date, p, niveauJoueur = niveauPrefs()) {
     if (x.id === 'vitesse') {
       // Pas de jeu en ligne : le Rush réfutations de l'appli (chrono qui raccourcit), sinon Puzzle Storm / Rush.
       return p.horsLigne
-        ? { id: 'vitesse', titre: L('Vitesse : 1 série de punitions', 'Speed: 1 punishment streak'), min: x.min, texte: L('Une série de punitions ici dans l’appli : punis les coups douteux de tes ouvertures avant la fin du chrono.', 'A punishment streak here in the app: punish the dubious moves of your openings before the clock runs out.'), action: 'rush', ...tag }
+        ? { id: 'vitesse', titre: L('Vitesse : 1 série de punitions', 'Speed: 1 refutation streak'), min: x.min, texte: L('Une série de punitions ici dans l’appli : punis les coups douteux de tes ouvertures avant la fin du chrono.', 'A refutation streak here in the app: punish the dubious moves of your openings before the clock runs out.'), action: 'rush', ...tag }
         : { id: 'vitesse', titre: L('Vitesse', 'Speed'), min: x.min, ...vit, ...tag };
     }
     if (x.id === 'analyse') return { id: 'analyse', titre: L('Analyse', 'Analysis'), min: x.min, texte: L('Rejoue ta partie moteur coupé : compte les menaces adverses ratées. Ensuite seulement, l’analyse du moteur (Mes parties).', 'Replay your game with the engine off: count the opponent threats you missed. Only then, the engine analysis (My games).'), lien: { url: '#/parties', label: L('Mes parties', 'My games'), interne: true } };

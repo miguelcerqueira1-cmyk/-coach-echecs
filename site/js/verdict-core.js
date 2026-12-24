@@ -59,7 +59,8 @@ export function niveau(s) {
 // etat (facultatif) : score de la position affichée par la barre d'avantage (ex. après la réponse adverse) ; la
 // phrase « qui a l'avantage » le suit, pour que la bulle et la barre disent la même chose. Le verdict (catégorie)
 // reste calculé sur avant / après.
-export function verdictCoup({ avant, apres, joueur, joue, meilleur = null, lang = 'fr', etat = null }) {
+// toi : nom de l'adversaire (partie contre Miguel) → phrases à la 2e personne (« Tu gardes l'avantage », « Miguel prend l'avantage »).
+export function verdictCoup({ avant, apres, joueur, joue, meilleur = null, lang = 'fr', etat = null, toi = null }) {
   const a0 = cpBlancs(avant), a1 = cpBlancs(apres);
   if (a0 == null || a1 == null && !(apres?.type === 'mate' && apres.value === 0)) return null;
   const en = lang === 'en';
@@ -96,6 +97,7 @@ export function verdictCoup({ avant, apres, joueur, joue, meilleur = null, lang 
   } else {
     phrase = en ? 'Still equal, but there was a more precise move.' : 'L’égalité tient, mais il y avait plus précis.';
   }
+  if (toi) phrase = deuxiemePersonne(phrase, nom(joueur), nom(autre), nom(autre, false), toi, en);
   // Mat manqué : le joueur avait un mat forcé, il ne l'a plus.
   const matAvant = avant.type === 'mate' && signe * avant.value > 0;
   const matApres = apres.type === 'mate' && (apres.value === 0 || signe * apres.value > 0);
@@ -106,4 +108,16 @@ export function verdictCoup({ avant, apres, joueur, joue, meilleur = null, lang 
       : (en ? 'There was a forced mate (calculated by Stockfish). ' : 'Il y avait un mat forcé (calculé par Stockfish). ')) + phrase;
   }
   return { id: s.id, label: en ? s.en : s.fr, mark: s.mark, phrase, mieux: meilleur };
+}
+
+// « Les Blancs gardent l'avantage » → « Tu gardes l'avantage » ; « Les Noirs prennent l'avantage » → « Miguel prend l'avantage ».
+function deuxiemePersonne(phrase, moi, lui, luiMin, adv, en) {
+  if (en) {
+    return phrase.replace(`${moi} let their`, 'You let your').replace(`${moi} keep`, 'You keep')
+      .replace(`${lui} are winning`, `${adv} is winning`).replace(`${lui} get`, `${adv} gets`).replace(`${lui} take`, `${adv} takes`)
+      .replace(`${lui} increase their`, `${adv} increases their`).replace(`${lui} keep`, `${adv} keeps`);
+  }
+  return phrase.replace(`${moi} laissent filer leur`, 'Tu laisses filer ton').replace(`${moi} gardent`, 'Tu gardes')
+    .replace(`${luiMin} sont gagnants`, `${adv} est gagnant`).replace(`${lui} prennent`, `${adv} prend`)
+    .replace(`${lui} creusent`, `${adv} creuse`).replace(`${lui} gardent`, `${adv} garde`);
 }

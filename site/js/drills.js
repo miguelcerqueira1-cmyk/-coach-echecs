@@ -82,7 +82,7 @@ export class DrillRunner {
   colorOf(e) { return this.data.repertoires[e.rep].couleur; }
 
   layout() {
-    const title = this.rush ? L('⚡ Punitions en série', '⚡ Punishment streak') : { examen: L('🎯 Test de départ', '🎯 Starting test'), trash: L('⏱ Coups douteux à punir', '⏱ Dubious moves to punish'), reelles: L('🎯 Positions de mes parties', '🎯 Positions from my games') }[this.kind] || (this.guided ? L('📖 À toi : pratique guidée', '📖 Your turn: guided practice') : L('📚 Lignes du répertoire', '📚 Repertoire lines'));
+    const title = this.rush ? L('⚡ Punitions en série', '⚡ Refutation streak') : { examen: L('🎯 Test de départ', '🎯 Starting test'), trash: L('⏱ Coups douteux à punir', '⏱ Dubious moves to punish'), reelles: L('🎯 Positions de mes parties', '🎯 Positions from my games') }[this.kind] || (this.guided ? L('📖 À toi : pratique guidée', '📖 Your turn: guided practice') : L('📚 Lignes du répertoire', '📚 Repertoire lines'));
     this.el.innerHTML = `<div class="train-layout drill" data-drill="${this.kind}">
       <section>
         ${this.rush ? '<div data-rush-top></div>' : ''}

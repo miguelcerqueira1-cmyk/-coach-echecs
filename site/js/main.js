@@ -227,6 +227,11 @@ async function init() {
   bascule('btn-pourquoi', 'pourquoi-ouvert');
   bascule('btn-coups', 'coups-ouverts');
   bascule('btn-stats', 'stats-ouvertes');
+  // Audit par niveau (24 déc.) : sous 1200, le bouton dit ce qu'il montre (« Pourquoi ce coup ? ») ; à 1200+, ouvert d'office.
+  { const pr = lirePrefs(); if (pr) {
+    if (pr.level >= NIVEAU_TECHNIQUE) { $('page-moteur').classList.add('stats-ouvertes'); $('btn-stats').setAttribute('aria-expanded', 'true'); }
+    else if (!pr.showTechnicalDetails) $('btn-stats').textContent = L('Pourquoi ce coup ? ▾', 'Why this move? ▾');
+  } }
   window.addEventListener('pro-change', () => {
     renderPlan();
     if (repertoirePage) repertoirePage.render();
@@ -588,7 +593,7 @@ function renderMoteurAide() {
   el.classList.toggle('hidden', !vide || fermee);
   if (vide && !el.dataset.rempli) {
     // Une ligne (2026-12-03, maquette https://claude.ai/artifact/Ce6oA9Tn4maWu1MB4QmPeB), refermable d'un ✕.
-    el.innerHTML = `<span>${L('Joue les coups d’une partie : Stockfish te conseille à chaque coup. <a href="#/entrainement/jouer">Contre Miguel →</a>', 'Play the moves of a game: Stockfish advises you at every move. <a href="#/entrainement/jouer">Against the computer →</a>')}</span><button type="button" class="moteur-aide-x" data-aide-x aria-label="${L('Fermer', 'Close')}">✕</button>`;
+    el.innerHTML = `<span>${L('Joue les coups d’une partie : Stockfish te conseille à chaque coup. <a href="#/entrainement/jouer">Contre Miguel →</a>', 'Play the moves of a game: Stockfish advises you at every move. <a href="#/entrainement/jouer">Against Miguel →</a>')}</span><button type="button" class="moteur-aide-x" data-aide-x aria-label="${L('Fermer', 'Close')}">✕</button>`;
     el.querySelector('[data-aide-x]').addEventListener('click', () => { try { localStorage.setItem(AIDE_MOTEUR, '1'); } catch { /* rien */ } el.classList.add('hidden'); });
     el.dataset.rempli = '1';
   }
@@ -942,7 +947,7 @@ function renderMini() {
       : `<span class="muted">${L('Position consultée — Stockfish analyse…', 'Viewed position — Stockfish is analysing…')}</span>`;
   } else if (adv.isPlayerTurn && moveHidden()) el.innerHTML = `<span class="muted">${L('Mode indice : à toi de trouver le coup.', 'Hint mode: find the move yourself.')}</span>`;
   else if (adv.isPlayerTurn) {
-    el.innerHTML = `<span class="mini-txt">${L('Conseil : ', 'Advice: ')}<strong class="best">${esc(sanFr(adv.best.san))}</strong> <span class="mini-desc">— ${esc(adv.bestDescription)}</span></span><button type="button" class="primary small-btn mini-jouer" data-mini-jouer>${L(`Je joue ${esc(sanFr(adv.best.san))}`, `I play ${esc(sanFr(adv.best.san))}`)}</button>`;
+    el.innerHTML = `<span class="mini-txt">${L('Conseil : ', 'Advice: ')}<strong class="best">${esc(sanFr(adv.best.san))}</strong> <span class="mini-desc">— ${esc(adv.bestDescription)}</span></span><button type="button" class="primary small-btn mini-jouer" data-mini-jouer>${L(`Je joue ${esc(sanFr(adv.best.san))}`, `Play ${esc(sanFr(adv.best.san))}`)}</button>`;
     el.querySelector('[data-mini-jouer]').onclick = () => playMove(adv.best.lan, 'confirm');
   }
   else el.innerHTML = `${L('Meilleure réponse adverse calculée : ', 'Best calculated reply for your opponent: ')}<strong class="reply">${esc(sanFr(adv.best.san))}</strong> <span class="muted">${L('— saisis le coup réel', '— enter the actual move')}</span>`;
@@ -1022,7 +1027,7 @@ function renderAdvice() {
       </dl>
       ${candidatesBlock(adv)}${techDetails(adv, a)}`)}
       <div class="actions">
-        <button type="button" class="primary" id="btn-play-best">${L(`Confirmer : je joue ${esc(sanFr(adv.best.san))}`, `Confirm: I play ${esc(sanFr(adv.best.san))}`)}</button>
+        <button type="button" class="primary" id="btn-play-best">${L(`Confirmer : je joue ${esc(sanFr(adv.best.san))}`, `Confirm: play ${esc(sanFr(adv.best.san))}`)}</button>
       </div>
       <p class="muted small">${L('Le coup n’est enregistré qu’après confirmation. Tu peux aussi jouer un autre coup sur l’échiquier.', 'The move is only recorded after confirmation. You can also play another move on the board.')}</p>`;
   } else {

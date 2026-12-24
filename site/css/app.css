@@ -3265,3 +3265,4 @@ button.quota-off { filter: grayscale(.8); opacity: .6; box-shadow: none; }
 .file-btn { background: color-mix(in srgb, var(--text) 6%, var(--bg)); border-color: transparent; border-radius: 12px; min-height: 42px; padding: .45rem .8rem; }
 .file-btn:hover { border-color: var(--accent); }
 .games-status { scroll-margin-bottom: calc(var(--bas, 0px) + 16px); }
+:root[data-niveau="0"] [data-pas-n0] { display: none !important; }

@@ -955,7 +955,7 @@ export const MOTIFS = [
   [/^✔ Stockfish : mat pour nous$/, () => '✔ Stockfish: mate for us'],
   [/^✔ Stockfish : (.+)$/, (m) => `✔ Stockfish: ${virgule(m[1])}`],
   [/^(— )?(Pion|Cavalier|Fou|Tour|Dame|Roi) de ([a-h][1-8]) vers ([a-h][1-8])(\.?)$/, (m) => `${m[1] || ''}${PIECE[m[2]]} from ${m[3]} to ${m[4]}${m[5]}`],
-  [/^Confirmer : je joue (.+)$/, (m) => `Confirm: I play ${m[1]}`],
+  [/^Confirmer : je joue (.+)$/, (m) => `Confirm: play ${m[1]}`],
   [/^Niveau (\d+) \(Skill (\d+)\)$/, (m) => `Level ${m[1]} (Skill ${m[2]})`],
   [/^Niveau (\d+) \(Elo Stockfish (\d+)\)$/, (m) => `Level ${m[1]} (Stockfish Elo ${m[2]})`],
   [/^(.+) \(tu as les (Blancs|Noirs)\)$/, (m, t) => `${t(m[1])} (you have ${m[2] === 'Blancs' ? 'White' : 'Black'})`],

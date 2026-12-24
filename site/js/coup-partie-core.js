@@ -3,6 +3,7 @@
 // - le verdict vient de deux calculs de Stockfish à pleine force (avant / après mon coup, verdict-core.js) ;
 // - le « pourquoi » d'un coup faible = la meilleure réponse adverse calculée par Stockfish, décrite par chess.js
 //   (prise, échec, mat) ; le « pourquoi » d'un bon coup = un fait chess.js sur le coup (explain-free raisonsDuCoup).
+import { lire, politique } from './prefs-core.js';
 import { avecMots } from './notation-core.js';
 import { Chess } from '../vendor/chess.js';
 import { verdictCoup } from './verdict-core.js';
@@ -35,12 +36,16 @@ function jouerUci(fen, uci) {
 export function phraseVoisine(voisine, san) {
   if (!voisine) return '';
   const c = (x) => `${voisine.blanc ? '' : '…'}${sanFr(x)}`;
-  return L(`Avec ${c(voisine.alt)} au lieu de ${c(voisine.orig)} (${nomFr(voisine.nom)}), ${san} serait un coup de théorie ; ici, il est moins bon.`,
-    `With ${c(voisine.alt)} instead of ${c(voisine.orig)} (${voisine.nom}), ${san} would be a book move; here it is weaker.`);
+  // Nom ECO entre parenthèses seulement pour qui veut les détails (1200+) : sinon la phrase est trop longue (audit 24 déc.).
+  let tech = true;
+  try { tech = politique(lire()).technique; } catch { /* hors navigateur : comme avant */ }
+  const fr = tech ? ` (${nomFr(voisine.nom)})` : '', en = tech ? ` (${voisine.nom})` : '';
+  return L(`Avec ${c(voisine.alt)} au lieu de ${c(voisine.orig)}${fr}, ${san} serait un coup de théorie ; ici, il est moins bon.`,
+    `With ${c(voisine.alt)} instead of ${c(voisine.orig)}${en}, ${san} would be a book move; here it is weaker.`);
 }
 
 // qui : 'ordi' (partie contre l'ordinateur), 'adversaire' (revue d'une vraie partie, « Ton adversaire peut… ») ou un prénom
-// (adversaire nommé : Miguel, un ami → « Miguel peut répondre… »).
+// (adversaire nommé : Miguel, un ami → « Miguel pouvait répondre… »).
 export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, reponse = null, etat = null, theorie = null, voisine = null, qui = 'ordi', mots = false }) {
   const nomme = qui !== 'adversaire' && qui !== 'ordi' && typeof qui === 'string' && qui ? qui : null;
   const ADV = nomme || (qui === 'adversaire' ? L('Ton adversaire', 'Your opponent') : L('L’ordinateur', 'The computer'));
@@ -48,7 +53,7 @@ export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, re
   const m = jouerUci(fenAvant, uci);
   if (!m) return null;
   const best = jouerUci(fenAvant, meilleur);
-  const v = verdictCoup({ avant, apres, joueur: m.color, joue: m.san, meilleur: best?.san || null, lang: langue() === 'en' ? 'en' : 'fr', etat });
+  const v = verdictCoup({ avant, apres, joueur: m.color, joue: m.san, meilleur: best?.san || null, lang: langue() === 'en' ? 'en' : 'fr', etat, toi: ADV });
   if (!v) return null;
   const san = sanFr(m.san);
   // Partie déjà jouée (avantage énorme d'un côté) : perdre une pièce y change peu le score, mais ce n'est pas un
@@ -65,9 +70,9 @@ export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, re
       c2.move(r1.san);
       if (!c2.attackers(r1.to, m.color).length) {
         return {
-          id: 'imprecision', label: L('Pièce donnée ?!', 'Piece given away ?!'), mark: '?!', san,
-          pourquoi: L(`${ADV} peut répondre ${mots ? avecMots(r1.san) : sanFr(r1.san)} et prendre ${ART()[r1.captured]} en ${r1.to} sans que tu puisses reprendre. La partie était déjà décidée, mais garde tes pièces.`,
-            `${ADV} can answer ${sanFr(r1.san)} and take ${ART()[r1.captured]} on ${r1.to}, and you cannot take back. The game was already decided, but keep your pieces.`),
+          id: 'erreur', label: L('Pièce donnée ✘', 'Piece given away ✘'), mark: '?', san,
+          pourquoi: L(`${ADV} pouvait répondre ${mots ? avecMots(r1.san) : sanFr(r1.san)} et prendre ${ART()[r1.captured]} en ${r1.to} sans que tu puisses reprendre. La partie était déjà décidée, mais garde tes pièces.`,
+            `${ADV} could answer ${sanFr(r1.san)} and take ${ART()[r1.captured]} on ${r1.to}, and you cannot take back. The game was already decided, but keep your pieces.`),
           mieux: best && best.san !== m.san ? (mots ? avecMots(best.san) : sanFr(best.san)) : null,
           sanMots: avecMots(m.san), mieuxMots: best ? avecMots(best.san) : null,
         };
@@ -113,17 +118,17 @@ export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, re
     const ou = (p) => `${ART()[p.type]} ${L('en', 'on')} ${p.square}`;
     const visees = cibles(fenRep, rep.to).filter((p) => p.type !== 'k');
     const enPrise = piecesEnDanger(fenRep, m.color);
-    if (rep.san.endsWith('#')) pourquoi = L(`${ADV} peut faire échec et mat : ${x}.`, `${ADV} can checkmate: ${x}.`);
+    if (rep.san.endsWith('#')) pourquoi = L(`${ADV} pouvait faire échec et mat : ${x}.`, `${ADV} could checkmate: ${x}.`);
     else if (rep.captured) {
       const reprise = apresRep.attackers(rep.to, m.color).length > 0;
       const la = 'rq'.includes(rep.captured);
       pourquoi = reprise
-        ? L(`${ADV} peut répondre ${x} et prendre ${ART()[rep.captured]} en ${rep.to}.`, `${ADV} can answer ${x} and take ${ART()[rep.captured]} on ${rep.to}.`)
-        : L(`${ADV} peut répondre ${x} : il prend ${ART()[rep.captured]} en ${rep.to}, et aucune de tes pièces ne peut ${la ? 'la' : 'le'} reprendre tout de suite.`, `${ADV} can answer ${x}: it takes ${ART()[rep.captured]} on ${rep.to}, and none of your pieces can take back right away.`);
-    } else if (rep.san.endsWith('+')) pourquoi = L(`${ADV} peut répondre ${x}, avec échec.`, `${ADV} can answer ${x}, with check.`);
-    else if (visees.length) pourquoi = L(`${ADV} peut répondre ${x}, qui attaque ${ou(visees[0])}.`, `${ADV} can answer ${x}, attacking ${ou(visees[0])}.`);
-    else if (enPrise.length) pourquoi = L(`Après sa réponse ${x}, ${ou(enPrise[0])} est ${'rq'.includes(enPrise[0].type) ? 'attaquée et mal protégée' : 'attaqué et mal protégé'}.`, `After its answer ${x}, ${ou(enPrise[0])} is attacked and poorly protected.`);
-    else pourquoi = L(`La meilleure réponse ${DE_ADV} : ${x}.`, `The best answer ${DE_ADV}: ${x}.`);
+        ? L(`${ADV} pouvait répondre ${x} et prendre ${ART()[rep.captured]} en ${rep.to}.`, `${ADV} could answer ${x} and take ${ART()[rep.captured]} on ${rep.to}.`)
+        : L(`${ADV} pouvait répondre ${x} : il prend ${ART()[rep.captured]} en ${rep.to}, et aucune de tes pièces ne peut ${la ? 'la' : 'le'} reprendre tout de suite.`, `${ADV} could answer ${x}: it takes ${ART()[rep.captured]} on ${rep.to}, and none of your pieces can take back right away.`);
+    } else if (rep.san.endsWith('+')) pourquoi = L(`${ADV} pouvait répondre ${x}, avec échec.`, `${ADV} could answer ${x}, with check.`);
+    else if (visees.length) pourquoi = L(`${ADV} pouvait répondre ${x}, qui attaque ${ou(visees[0])}.`, `${ADV} could answer ${x}, attacking ${ou(visees[0])}.`);
+    else if (enPrise.length) pourquoi = L(`Après sa réponse ${x}, ${ou(enPrise[0])} était ${'rq'.includes(enPrise[0].type) ? 'attaquée et mal protégée' : 'attaqué et mal protégé'}.`, `After its answer ${x}, ${ou(enPrise[0])} was attacked and poorly protected.`);
+    else pourquoi = L(`La meilleure réponse ${DE_ADV} était ${x}.`, `The best answer ${DE_ADV} was ${x}.`);
   }
   pourquoi = [pourquoi, phraseVoisine(voisine, san), v.phrase].filter(Boolean).join(' ');
   const icone = { imprecision: '?!', erreur: '✘', gaffe: '✘✘' }[v.id];

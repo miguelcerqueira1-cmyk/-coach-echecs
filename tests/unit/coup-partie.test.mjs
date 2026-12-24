@@ -20,7 +20,7 @@ test('coup de la partie : bon coup (pas le meilleur, perte faible)', () => {
 test('coup de la partie : gaffe expliquée par la meilleure réponse de Stockfish (prise), et le meilleur coup', () => {
   const v = expliquerCoup({ fenAvant: DEPART, uci: 'f1a6', avant: { type: 'cp', value: 30 }, apres: { type: 'cp', value: -300 }, meilleur: 'f1b5', reponse: 'b7a6' });
   assert.equal(v.id, 'gaffe');
-  assert.match(v.pourquoi, /L’ordinateur peut répondre bxa6 : il prend ton fou en a6, et aucune de tes pièces ne peut le reprendre tout de suite\./);
+  assert.match(v.pourquoi, /L’ordinateur pouvait répondre bxa6 : il prend ton fou en a6, et aucune de tes pièces ne peut le reprendre tout de suite\./);
   assert.equal(v.mieux, 'Fb5');
   assert.deepEqual(bilanCoups([v, { id: 'meilleur' }, { id: 'bon' }, { id: 'bon' }]), { meilleur: 1, bon: 2, theorie: 0, imprecision: 0, erreur: 0, gaffe: 1 });
 });
@@ -33,7 +33,7 @@ test('coup de la partie : coup illégal ou score absent → rien', () => {
 test('coup de la partie : la réponse adverse qui attaque une pièce est décrite (fait chess.js)', () => {
   const v = expliquerCoup({ fenAvant: DEPART, uci: 'd2d3', avant: { type: 'cp', value: 30 }, apres: { type: 'cp', value: -120 }, meilleur: 'f1b5', reponse: 'c6d4' });
   assert.equal(v.id, 'erreur');
-  assert.match(v.pourquoi, /L’ordinateur peut répondre Cd4, qui attaque ton cavalier en f3\./);
+  assert.match(v.pourquoi, /L’ordinateur pouvait répondre Cd4, qui attaque ton cavalier en f3\./);
 });
 
 import { coupDeTheorie } from '../../site/js/theorie-core.js';
@@ -84,7 +84,7 @@ test('théorie voisine : Fg5 contre la Slave → la bulle cite le Gambit Dame re
 test('partie déjà perdue : un coup qui donne une pièce n’est pas « Bon coup » (audit 24 déc.)', () => {
   const fen = 'rnb1kbnr/ppp2ppp/8/3p4/8/2N5/PPPP1PPP/R1B1KBNR w KQkq - 0 5';
   const r = expliquerCoup({ fenAvant: fen, uci: 'c3e4', avant: { cp: -1200 }, apres: { cp: -1500 }, meilleur: 'c3d5', reponse: 'd5e4' });
-  assert.equal(r.id, 'imprecision');
+  assert.equal(r.id, 'erreur');
   assert.match(r.pourquoi, /prendre ton cavalier en e4/);
   // Le meilleur coup calculé, lui, reste « Meilleur coup ».
   const b = expliquerCoup({ fenAvant: fen, uci: 'c3d5', avant: { cp: -1200 }, apres: { cp: -1150 }, meilleur: 'c3d5', reponse: null });

@@ -428,7 +428,7 @@ export class RepertoirePage {
     const w = ids.filter((id) => couleurDe(id) === 'w'), b = ids.filter((id) => couleurDe(id) !== 'w');
     const ordre = [];
     while (w.length || b.length) { if (b.length) ordre.push(b.shift()); if (w.length) ordre.push(w.shift()); }
-    return `<section class="rep-surprises" data-rep-surprises>
+    return `<section class="rep-surprises" data-rep-surprises data-pas-n0>
       <div class="rep-cartes-tete"><h2>${L('Ouvertures surprises', 'Surprise openings')}</h2></div>
       <p class="small muted">${L('Des ouvertures bizarres, pleines de pièges, pour surprendre ton adversaire.', 'Weird openings full of traps, to surprise your opponent.')}</p>
       <div class="rep-surprises-rang">${ordre.map(carte).join('')}</div>
@@ -484,10 +484,10 @@ export class RepertoirePage {
       <div class="rep-head">
         ${this.enteteOuvertureHtml()}
         <div class="rep-filters">
-          <input type="search" data-q list="rep-joueurs" placeholder="${L('Chercher une ouverture, un coup ou un joueur', 'Search an opening, a move or a player')}" value="${esc(this.query)}">
+          <input type="search" data-q list="rep-joueurs" placeholder="${L('Ouverture, coup, joueur…', 'Opening, move, player…')}" aria-label="${L('Chercher une ouverture, un coup ou un joueur', 'Search an opening, a move or a player')}" value="${esc(this.query)}">
           <datalist id="rep-joueurs">${datalistHtml(this.joueurs, this.query)}</datalist>
         </div>
-        <details class="rep-plus" data-rep-plus ${plusOuvert ? 'open' : ''}><summary>${L('Trier et filtrer', 'Sort and filter')}${actifs.length ? ` <span class="chip-aide">· ${esc(actifs.join(' · '))}</span>` : ''}</summary>
+        <details class="rep-plus" data-rep-plus data-pas-n0 ${plusOuvert ? 'open' : ''}><summary>${L('Trier et filtrer', 'Sort and filter')}${actifs.length ? ` <span class="chip-aide">· ${esc(actifs.join(' · '))}</span>` : ''}</summary>
         <div class="chips" aria-label="${L('Type de ligne', 'Line type')}">
           ${chip('data-badge-chip', '', this.badge, L('Tous types', 'All types'))}
           ${chip('data-badge-chip', 'theorie', this.badge, L('Classique', 'Main line'))}
@@ -505,7 +505,7 @@ export class RepertoirePage {
       <div data-ranking>${this.rankingHtml(list)}</div>
       <section id="rep-players">${playersSectionHtml(this.joueurs, this.query, list.length)}</section>
       <div data-results>${this.resultsHtml(list)}</div>
-      <details class="plus-loin" data-plus-loin ${this.plusLoin ? 'open' : ''}><summary>${L('Pour aller plus loin', 'Going further')} <span class="chip-aide">· ${L('d’où viennent les chiffres, téléchargement, parties du top, coups joués', 'where the figures come from, download, top games, played moves')}</span></summary>
+      <details class="plus-loin" data-plus-loin data-pas-n0 ${this.plusLoin ? 'open' : ''}><summary>${L('Pour aller plus loin', 'Going further')} <span class="chip-aide">${L('d’où viennent les chiffres, téléchargement, parties du top, coups joués', 'where the numbers come from, download, top games, played moves')}</span></summary>
       <div class="rep-pied small muted">
         <details class="rep-sources small muted"><summary>${L('ℹ️ D’où viennent les chiffres ?', 'ℹ️ Where do the figures come from?')}</summary><p>${L(`Statistiques « mon niveau » : ${esc(filt)} (réglable dans « Coup optimal ») ; « maîtres » : joueurs titrés 2200+ FIDE ; « Élite » : parties blitz/rapide des meilleurs joueurs Lichess et Chess.com (fréquences observées, pas une évaluation). Évaluations vérifiées : ${esc(d.moteur.nom)}, profondeur ${d.moteur.profondeur}. Codes ECO et noms : base Lichess chess-openings (CC0) ; il n’existe pas de nomenclature FIDE officielle des variantes.`, `“My level” statistics: ${esc(filt)} (adjustable in “Best move”); “masters”: titled players 2200+ FIDE; “Elite”: blitz/rapid games of the best Lichess and Chess.com players (observed frequencies, not an evaluation). Verified evaluations: ${esc(d.moteur.nom)}, depth ${d.moteur.profondeur}. ECO codes and names: Lichess chess-openings database (CC0); there is no official FIDE nomenclature of variations.`)}</p></details>
           <details class="export-menu" data-tech><summary>⤓ ${L('Télécharger pour Lichess ou Chess.com', 'Download for Lichess or Chess.com')}</summary>

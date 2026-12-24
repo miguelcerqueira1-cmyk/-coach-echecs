@@ -656,7 +656,7 @@ export class TrainingPage {
         ${this.puzzleRushHtml()}
         ${this.drapeauHtml()}
         <section class="card hub-card hub-rush" data-zone="reflexes">
-          <h2>${L('⚡ Punitions en série', '⚡ Punishment streak')}</h2>
+          <h2>${L('⚡ Punitions en série', '⚡ Refutation streak')}</h2>
           <p class="small">${L('Les coups douteux de tes ouvertures s’enchaînent : punis-les avant la fin du chrono, qui raccourcit à chaque réussite. 3 vies. Bats ton record !', 'Dubious moves from your openings come one after another: punish them before the clock runs out; it gets shorter with every success. 3 lives. Beat your best!')}</p>
           <p class="small"><strong>${L(`🏆 Record : ${chargerRush().best}`, `🏆 Best: ${chargerRush().best}`)}</strong> <span class="muted">· ${L(`${this.idsRush().length} ${pl(this.idsRush().length, 'réfutation', 'réfutations')} de tes ouvertures`, `${this.idsRush().length} ${pl(this.idsRush().length, 'refutation', 'refutations')} from your openings`)}</span></p>
           ${isPro() ? '' : `<p class="small muted" data-rush-gratuit>${L(`Gratuit : ${RUSH_GRATUITS} parties par jour (${resteJour(this.rushRestants(), 'fr')}). Pro : sans limite.`, `Free: ${RUSH_GRATUITS} games a day (${resteJour(this.rushRestants(), 'en')}). Pro: unlimited.`)}</p>`}
@@ -2164,7 +2164,7 @@ export class TrainingPage {
     const idees = [
       idee('data-journee="decouvrir"', '🔍', L('Je découvre', 'Discover'), L('joue des coups, l’appli te dit leur nom', 'play moves, the app tells you their name')),
       pb ? idee('data-journee="problemes"', '🧩', L('Problèmes par thème', 'Puzzles by theme'), reste(pb)) : '',
-      rush && this.idsRush().length ? idee('data-journee="rush"', '⚡', L('Punitions en série', 'Punishment streak'), reste(rush)) : '',
+      rush && this.idsRush().length ? idee('data-journee="rush"', '⚡', L('Punitions en série', 'Refutation streak'), reste(rush)) : '',
       idee('data-journee="ordi"', '♟', L('Une partie contre Miguel', 'A game against Miguel'), L('sans limite', 'unlimited')),
     ].filter(Boolean).slice(0, 4);
     const rejouer = a.journee ? '' : `<button type="button" class="link-btn" data-journee-rejouer>${esc(a.gratuit ? L(`↺ Rejouer : ${a.titre || a.label}`, `↺ Replay: ${a.titre || a.label}`) : L(`Encore : ${a.titre || a.label}`, `More: ${a.titre || a.label}`))}</button>`;
@@ -2209,7 +2209,7 @@ export class TrainingPage {
       puzzleRush: L(`tes ${LIMITES.puzzleRush} sprints tactiques du jour`, `your ${LIMITES.puzzleRush} tactics sprints for today`),
       drapeau: L(`tes ${LIMITES.drapeau} séries « Avant le drapeau » du jour`, `your ${LIMITES.drapeau} “Before the flag” runs for today`),
       erreurs: L(`tes ${LIMITES.erreurs} erreurs corrigées du jour`, `your ${LIMITES.erreurs} fixed mistakes for today`),
-      rush: L(`tes ${RUSH_GRATUITS} séries de punitions du jour`, `your ${RUSH_GRATUITS} punishment streaks for today`),
+      rush: L(`tes ${RUSH_GRATUITS} séries de punitions du jour`, `your ${RUSH_GRATUITS} refutation streaks for today`),
     }[type];
     openPaywall({ message: L(`Bravo, tu as fait ${quoi} ! Reviens demain : tu en auras de nouveau. Tes leçons et la partie contre Miguel restent sans limite. Avec Pro, tu continues tout de suite.`, `Well done, you’ve done ${quoi}! Come back tomorrow for more. Your lessons and games against Miguel stay unlimited. With Pro, you can keep going right now.`) });
   }

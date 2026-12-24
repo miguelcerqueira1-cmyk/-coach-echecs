@@ -151,9 +151,10 @@ export class ChoixPage {
     const option = (groupe, val, o, on) => `<button type="button" class="choix-card choix-besoin" data-rt="${groupe}" data-val="${esc(val)}" aria-pressed="${on}"><strong>${esc(o.nom)}</strong><span class="small muted">${esc(o.sous)}</span><span class="choix-check" aria-hidden="true">${on ? '✔' : ''}</span></button>`;
     if (id === 'niveau') {
       const niv = (o) => `<button type="button" class="choix-card choix-besoin" data-rt="cote" data-val="${esc(o.id)}" aria-pressed="${p.tier === o.tier && o.tier != null}"><span class="choix-niv"><strong>${esc(o.nom)}</strong>${o.classement ? `<span class="choix-classement">${esc(o.classement)}</span>` : ''}</span><span class="small muted">${esc(o.sous)}</span><span class="choix-check" aria-hidden="true">${p.tier === o.tier && o.tier != null ? '✔' : ''}</span></button>`;
-      return `<h2 data-choix-q>${L('Où en es-tu aux échecs ?', 'Where are you at with chess?')}</h2>
-        <p class="small muted">${L('Choisis la phrase qui te ressemble. Le chiffre, c’est ton classement Chess.com à peu près (sur Lichess, enlève environ 300). Tu pourras changer.', 'Pick the sentence that sounds like you. The number is your rough Chess.com rating (on Lichess, take off about 300). You can change it later.')}</p>
-        <div class="choix-grid choix-grid-besoins">${NIVEAUX_DEPART.filter((o) => o.id !== 'regles' || !lireMondes().fini).map(niv).join('')}</div>`;
+      return `<h2 data-choix-q>${L('Où en es-tu aux échecs ?', 'How good are you at chess?')}</h2>
+        <p class="small muted">${L('Choisis la phrase qui te ressemble. Tu pourras changer.', 'Pick the sentence that sounds like you. You can change it later.')}</p>
+        <div class="choix-grid choix-grid-besoins">${NIVEAUX_DEPART.filter((o) => o.id !== 'regles' || !lireMondes().fini).map(niv).join('')}</div>
+        <p class="tiny muted">${L('Les chiffres : ton classement Chess.com à peu près (sur Lichess, enlève environ 300).', 'The numbers: your rough Chess.com rating (on Lichess, take off about 300).')}</p>`;
     }
     if (id === 'objectif') {
       // 4 grands choix, puis « Juste m'amuser » en lien discret. Ordre selon le niveau (rien n'est coché d'avance) :

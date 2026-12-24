@@ -1093,7 +1093,7 @@ test('écrans vides @mobile : Mes parties, Profil et Positions de mes parties ex
   const promesse = page.locator('#page-parties [data-games-vide]');
   await expect(promesse).toContainText('Tes parties, revues coup par coup');
   await expect(promesse.locator('li')).toHaveCount(3);
-  await page.locator('#page-parties [data-ouvrir-pgn]').click();
+  await page.locator('#page-parties .pgn-paste > summary').click();
   await expect(page.locator('#page-parties .pgn-paste')).toHaveAttribute('open', '');
   expect(await overflow()).toBeLessThanOrEqual(0);
   await page.goto('./#/progression');

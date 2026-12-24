@@ -29,7 +29,7 @@
     // Niveau sous 1200 (js/prefs-core.js) : PGN, FEN, ECO et chiffres masqués dès l'affichage.
     try {
       var pr = JSON.parse(localStorage.getItem('coach-echecs:prefs-v1') || 'null');
-      if (pr && typeof pr.level === 'number') document.documentElement.dataset.tech = pr.level >= 4 || pr.showTechnicalDetails ? 'on' : 'off';
+      if (pr && typeof pr.level === 'number') { document.documentElement.dataset.tech = pr.level >= 4 || pr.showTechnicalDetails ? 'on' : 'off'; document.documentElement.dataset.niveau = String(pr.level); }
     } catch (e) { /* stockage bloqué : tout affiché */ }
   </script>
   <script>

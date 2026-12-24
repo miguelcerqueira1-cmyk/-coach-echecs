@@ -207,7 +207,7 @@ export class StockfishGameRunner {
     if (!box) return;
     box.className = `coup-verdict sf-coup${v ? ` cv-${['meilleur', 'theorie'].includes(v.id) ? 'bon' : v.id} cv-${v.id}` : ' hidden'}`;
     if (!v) { box.innerHTML = ''; return; }
-    box.innerHTML = `<p class="cv-t"><b>${esc(v.label)}</b> <span class="cv-coup">${esc(v.san)}${esc(v.mark || '')}</span></p>`
+    box.innerHTML = `<p class="cv-t"><b>${esc(v.label)}</b> <span class="cv-coup">${this.mots && v.sanMots ? esc(v.sanMots) : esc(v.san)}</span></p>`
       + (v.pourquoi ? `<p class="cv-p">${esc(v.pourquoi)}</p>` : '')
       + (v.mieux ? `<p class="cv-m">${L('Mieux : ', 'Better: ')}<span class="cv-coup">${esc(v.mieux)}</span></p>` : '');
     box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
@@ -483,7 +483,7 @@ export class StockfishGameRunner {
     const V = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
     const offerte = m.captured && (!this.chess.isAttacked(m.to, this.camp) || V[m.captured] > V[m.piece]);
     if (offerte) this.dire('jePrends');
-    else if (r.annonce) { const bu = this.$('[data-mg-bulle]'); if (bu) bu.textContent = r.annonce; }
+    else { const bu = this.$('[data-mg-bulle]'); if (bu) bu.textContent = r.annonce || ''; } // sinon l'ancienne phrase (« je prends… ») restait affichée
     this.dessiner();
     const fin = finDePartie(this.chess);
     if (fin) { this.terminer(fin); return; }
@@ -551,7 +551,7 @@ export class StockfishGameRunner {
     } else if (fin.resultat === '1/2-1/2') this.afficherEval({ pct: 50, phrase: L('Nulle', 'Draw'), num: '', camp: null });
     const b = data.niveaux[this.niv.n];
     const conseil = niveauConseille(data, this.niv.n);
-    this.status(`${ISSUE[issue]} (${esc(fin.resultat)}, ${esc(fin.raison)})`, issue === 'v' ? 'ok' : issue === 'd' ? 'err' : '');
+    this.status(politiquePrefs(lirePrefs()).technique ? `${ISSUE[issue]} (${esc(fin.resultat)}, ${esc(fin.raison)})` : `${ISSUE[issue]} : ${esc(fin.raison === L('abandon', 'resignation') ? L('tu as abandonné', 'you resigned') : fin.raison)}`, issue === 'v' ? 'ok' : issue === 'd' ? 'err' : '');
     this.pgn = pgnPartie(this.chess, { camp: this.camp, niveau: this.niv.n });
     const nd = this.donnees.length;
     // Bilan : le compte des pièces données n'est dit qu'une fois (dans le bilan), pas aussi dans le compteur de la partie.
@@ -616,7 +616,7 @@ export class StockfishGameRunner {
     return `<div class="sf-bilan" data-sf-bilan>
       <p><strong>${L('Tes coups :', 'Your moves:')}</strong> ${part.map(esc).join(' · ')}</p>
       ${this.indices ? `<p class="sf-indice-n">${L(`💡 ${this.indices} ${pl(this.indices, 'coup joué avec un indice', 'coups joués avec un indice')}.`, `💡 ${this.indices} ${pl(this.indices, 'move played with a hint', 'moves played with a hint')}.`)}</p>` : ''}
-      ${fautes.length ? `<details class="en-savoir-plus"><summary>${L(`Revoir mes erreurs (${fautes.length})`, `Review my mistakes (${fautes.length})`)}</summary><ol class="sf-fautes">${liste}</ol></details>` : `<p>${L('Partie propre : aucune erreur, bravo !', 'Clean game: no mistakes, well done!')}</p>`}
+      ${fautes.length ? `<details class="en-savoir-plus"><summary>${L(`Revoir mes coups à corriger (${fautes.length})`, `Review the moves to fix (${fautes.length})`)}</summary><ol class="sf-fautes">${liste}</ol></details>` : `<p>${L('Partie propre : aucune erreur, bravo !', 'Clean game: no mistakes, well done!')}</p>`}
     </div>`;
   }
 

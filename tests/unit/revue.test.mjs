@@ -18,7 +18,7 @@ test('revue : ma gaffe expliquée avec la réponse adverse, le bon coup, et la f
   assert.equal(n.length, 4);
   assert.equal(n[2].moi, true);
   assert.equal(n[2].id, 'gaffe');
-  assert.match(n[2].phrase, /Ton adversaire peut faire échec et mat : Dh4#\./);
+  assert.match(n[2].phrase, /Ton adversaire pouvait faire échec et mat : Dh4#\./);
   assert.equal(n[2].mieux, 'g3');
   assert.equal(n[2].mieuxUci, 'g2g3');
   assert.equal(n[3].moi, false);

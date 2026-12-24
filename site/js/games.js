@@ -464,7 +464,6 @@ export class GamesPage {
       </div>
       ${vide ? `<nav class="vide-liens" aria-label="${L('Autres possibilités', 'Other options')}">
         <a href="#/entrainement/jouer">${L('Pas de compte ? Joue contre Miguel', 'No account? Play against Miguel')}<span aria-hidden="true">→</span></a>
-        <button type="button" data-ouvrir-pgn>${L('Coller le texte d’une partie', 'Paste the text of a game')}<span aria-hidden="true">→</span></button>
       </nav>` : ''}
       ${vide ? this.pgnHtml() : ''}
       ${vide ? '' : `<details class="games-detail" data-games-detail ${this.detailOuvert ? 'open' : ''}><summary>${L('Voir le détail', 'See the details')}</summary>
