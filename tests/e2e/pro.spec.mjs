@@ -134,7 +134,7 @@ test('formule gratuite : de quoi essayer (S’entraîner sur les fiches gratuite
   });
   await page.reload();
   await page.click('[data-tuile="reflexes"]');
-  await expect(page.locator('[data-rush-gratuit]')).toContainText('encore 0 aujourd’hui');
+  await expect(page.locator('[data-rush-gratuit]')).toContainText('c’est fini pour aujourd’hui');
   await page.click('[data-rush]');
   const dlg = page.locator('#dlg-pro');
   await expect(dlg).toBeVisible();

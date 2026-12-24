@@ -644,7 +644,7 @@ test('réglages simplifiés : l’essentiel en haut, le technique replié dans �
   await ouvrirReglages(page);
   for (const id of ['#set-langue', '#set-ouvertures-btn', '#set-level', '#set-help', '#connect-lichess', '#set-theme', '#data-export']) await expect(page.locator(id)).toBeVisible();
   for (const id of ['#set-budget', '#set-code', '#set-lichess', '#set-youtube', '#set-auto', '#set-api']) await expect(page.locator(id)).toBeHidden();
-  await page.locator('#set-avance summary').click();
+  await page.locator('#set-avance > summary').click();
   for (const id of ['#set-budget', '#set-code', '#set-lichess', '#set-youtube']) await expect(page.locator(id)).toBeVisible();
 });
 

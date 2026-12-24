@@ -86,6 +86,10 @@ const ouvertureCourte = (rep) => {
   const t = String(REPERTOIRES[rep]?.titre || '').replace(/^(Défense|Partie|Ouverture) /, '').replace(/ (Defence|Defense|Opening|Game)$/, '').replace(/ \([^)]*\)$/, '').split(' / ')[0];
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
+// « encore 2 aujourd'hui » / « c'est fini pour aujourd'hui » (audit 24 déc. : plus de « encore 0 »).
+const resteJour = (n, lg) => (n > 0
+  ? (lg === 'en' ? `${n} left today` : `encore ${n} aujourd’hui`)
+  : (lg === 'en' ? 'none left today, come back tomorrow' : 'c’est fini pour aujourd’hui, reviens demain'));
 const nomLecon = (e) => {
   if (!e) return '';
   // Moins de 800 : titre en mots (nom de l'ouverture compris), sans les coups (titre-mots-core).
@@ -109,7 +113,10 @@ const toObj = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] 
 // d'affilée sans faute.
 const DEFAULT_PREFS = { rep: '', source: 'lichess', length: 8, mode: 'partie', lRep: '', lN: 3, tRep: '', tN: 5, tTime: 10, complet: '1', lTemps: 0, lRepet: 1 };
 function loadPrefs() {
-  try { return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS) || '{}') }; } catch { return { ...DEFAULT_PREFS }; }
+  // Réflexes : 20 s par défaut sous 1200 (niveaux 0 à 2), 10 s au-dessus (audit 24 déc. : 10 s trop court pour un débutant).
+  const niv = lirePrefs()?.level;
+  const base = { ...DEFAULT_PREFS, tTime: niv != null && niv <= 2 ? 20 : 10 };
+  try { return { ...base, ...JSON.parse(localStorage.getItem(PREFS) || '{}') }; } catch { return base; }
 }
 function loadRevision() {
   let r = {};
@@ -652,12 +659,12 @@ export class TrainingPage {
           <h2>${L('⚡ Rush réfutations', '⚡ Refutation rush')}</h2>
           <p class="small">${L('Les coups douteux de tes ouvertures s’enchaînent : punis-les avant la fin du chrono, qui raccourcit à chaque réussite. 3 vies. Bats ton record !', 'Dubious moves from your openings come one after another: punish them before the clock runs out; it gets shorter with every success. 3 lives. Beat your best!')}</p>
           <p class="small"><strong>${L(`🏆 Record : ${chargerRush().best}`, `🏆 Best: ${chargerRush().best}`)}</strong> <span class="muted">· ${L(`${this.idsRush().length} ${pl(this.idsRush().length, 'réfutation', 'réfutations')} de tes ouvertures`, `${this.idsRush().length} ${pl(this.idsRush().length, 'refutation', 'refutations')} from your openings`)}</span></p>
-          ${isPro() ? '' : `<p class="small muted" data-rush-gratuit>${L(`Gratuit : ${RUSH_GRATUITS} parties par jour (encore ${this.rushRestants()} aujourd’hui). Pro : sans limite.`, `Free: ${RUSH_GRATUITS} games a day (${this.rushRestants()} left today). Pro: unlimited.`)}</p>`}
+          ${isPro() ? '' : `<p class="small muted" data-rush-gratuit>${L(`Gratuit : ${RUSH_GRATUITS} parties par jour (${resteJour(this.rushRestants(), 'fr')}). Pro : sans limite.`, `Free: ${RUSH_GRATUITS} games a day (${resteJour(this.rushRestants(), 'en')}). Pro: unlimited.`)}</p>`}
           <div class="actions"><button type="button" class="primary" data-rush>${L('⚡ Jouer', '⚡ Play')}</button></div>
         </section>
         <section class="card hub-card" data-zone="reflexes">
           <h2>${L('⏱ Réflexes : coups douteux à punir', '⏱ Reflexes: dubious moves to punish')}</h2>
-          ${isPro() ? '' : `<p class="small gratuit-note">${L(`Gratuit : ${LIMITES.reflexes} séries par jour, chacune différente (encore ${resteQuota('reflexes')} aujourd’hui). Pro : sans limite.`, `Free: ${LIMITES.reflexes} sets a day, each one different (${resteQuota('reflexes')} left today). Pro: unlimited.`)}</p>`}
+          ${isPro() ? '' : `<p class="small gratuit-note">${L(`Gratuit : ${LIMITES.reflexes} séries par jour, chacune différente (${resteJour(resteQuota('reflexes'), 'fr')}). Pro : sans limite.`, `Free: ${LIMITES.reflexes} sets a day, each one different (${resteJour(resteQuota('reflexes'), 'en')}). Pro: unlimited.`)}</p>`}
           <p class="small">${L(`Un coup douteux de blitz est joué : enchaîne la punition avant la fin du chrono. ${nTrash} exercices.`, `A dubious blitz move is played: find the punishment before the clock runs out. ${nTrash} exercises.`)}</p>
           <div class="actions"><button type="button" class="primary" data-trash>${L('Commencer', 'Start')}</button></div>
           <details class="hub-reglages"><summary class="small">${L(`⚙ Réglages : ${p.tN} exercices · ${p.tTime} s`, `⚙ Settings: ${p.tN} exercises · ${p.tTime} s`)}</summary>
@@ -1066,7 +1073,7 @@ export class TrainingPage {
       <p class="small">${L('Le plus de problèmes possible, du plus facile au plus dur. 3 erreurs et c’est fini.', 'As many puzzles as you can, from easiest to hardest. 3 mistakes and it’s over.')}</p>
       <div class="prush-modes" role="group" aria-label="${L('Mode', 'Mode')}">${Object.keys(MODES_RUSH).map((m) => `<button type="button" class="prush-mode" data-prush-choix="${m}" aria-pressed="${m === mode}"><span><b>${esc(nomModeRush(m))}</b><small>${sous[m]}</small></span><span class="prush-rec"><b>${d.best[m] || '—'}</b><small>${L('record', 'best')}</small></span></button>`).join('')}</div>
       <div class="actions"><button type="button" class="primary" data-prush-go>${L(`Lancer · ${nomModeRush(mode)}`, `Start · ${nomModeRush(mode)}`)}</button></div>
-      ${isPro() ? '' : `<p class="small gratuit-note" data-quota="puzzleRush">${L(`Gratuit : ${LIMITES.puzzleRush} Puzzle Rush par jour (encore ${resteQuota('puzzleRush')} aujourd’hui). Pro : sans limite.`, `Free: ${LIMITES.puzzleRush} Puzzle Rush runs a day (${resteQuota('puzzleRush')} left today). Pro: unlimited.`)}</p>`}
+      ${isPro() ? '' : `<p class="small gratuit-note" data-quota="puzzleRush">${L(`Gratuit : ${LIMITES.puzzleRush} Puzzle Rush par jour (${resteJour(resteQuota('puzzleRush'), 'fr')}). Pro : sans limite.`, `Free: ${LIMITES.puzzleRush} Puzzle Rush runs a day (${resteJour(resteQuota('puzzleRush'), 'en')}). Pro: unlimited.`)}</p>`}
     </section>`;
   }
 
@@ -1083,7 +1090,7 @@ export class TrainingPage {
       <div class="prush-modes" role="group" aria-label="${L('Quoi gagner', 'What to win')}">${CATS_DRAPEAU.map((c) => `<button type="button" class="prush-mode" data-dr-cat="${c}" aria-pressed="${c === cat}"><span><b><span class="dr-ic" aria-hidden="true">${ic[c]}</span> ${esc(nomCatDrapeau(c))}</b><small>${esc(sousCatDrapeau(c))}</small></span><span class="prush-rec"><b>${d.best[`${c}-${temps}`] != null ? `${d.best[`${c}-${temps}`]}/5` : '—'}</b><small>${L('record', 'best')}</small></span></button>`).join('')}</div>
       <div class="dr-temps" role="group" aria-label="${L('Ta pendule', 'Your clock')}">${TEMPS_DRAPEAU.map((t) => `<button type="button" data-dr-temps="${t}" aria-pressed="${t === temps}">${t < 60 ? `${t} s` : '1 min'}</button>`).join('')}</div>
       <div class="actions"><button type="button" class="primary" data-dr-go>${L('C’est parti', 'Let’s go')}</button></div>
-      ${isPro() ? '' : `<p class="small gratuit-note" data-quota="drapeau">${L(`Gratuit : ${LIMITES.drapeau} séries par jour (encore ${resteQuota('drapeau')} aujourd’hui). Pro : sans limite.`, `Free: ${LIMITES.drapeau} runs a day (${resteQuota('drapeau')} left today). Pro: unlimited.`)}</p>`}
+      ${isPro() ? '' : `<p class="small gratuit-note" data-quota="drapeau">${L(`Gratuit : ${LIMITES.drapeau} séries par jour (${resteJour(resteQuota('drapeau'), 'fr')}). Pro : sans limite.`, `Free: ${LIMITES.drapeau} runs a day (${resteJour(resteQuota('drapeau'), 'en')}). Pro: unlimited.`)}</p>`}
     </section>`;
   }
 
@@ -1916,7 +1923,9 @@ export class TrainingPage {
     const niv = this.niveauOrdi(d.dernier?.niveau);
     const camp = ['w', 'b', 'hasard'].includes(this.prefs.sfCamp) ? this.prefs.sfCamp : 'w';
     const cad = cadenceDe(d.cadence).id;
-    const fiches = this.data.entries.filter((e) => e.san?.length && canOpenFiche(e.id));
+    // Seulement les leçons de mes ouvertures (audit 24 déc. : la liste était envahie d'ouvertures non choisies).
+    const mesReps = new Set(this.actifs());
+    const fiches = this.data.entries.filter((e) => e.san?.length && canOpenFiche(e.id) && (!mesReps.size || mesReps.has(e.rep)));
     const dep = fiches.some((e) => e.id === this.prefs.sfDepart) ? this.prefs.sfDepart : '';
     const bil = Object.entries(d.niveaux || {}).sort((a, b) => a[0] - b[0]).map(([n, b]) => L(`niv. ${n} : ${b.v}-${b.n}-${b.d}`, `lvl ${n}: ${b.v}-${b.n}-${b.d}`)).join(' · ');
     const pro = isPro();
@@ -1930,7 +1939,7 @@ export class TrainingPage {
       <div class="mg-versions" data-mg-versions>${MIGUELS.map((v, i) => {
         const ouvert = miguelOuvert(dm, v.id, d.niveaux || {});
         const actif = !ami && versionDe(niv).id === v.id;
-        return `<button type="button" class="mg-version${actif ? ' actif' : ''}" data-mg-version="${v.id}" aria-pressed="${actif}" ${ouvert ? '' : 'disabled'}><span class="mg-tete">${profSvg(v.expr, { pull: v.pull })}</span><strong>${esc(v.nom)}</strong><small>${ouvert ? esc(v.sous) : esc(L(`Tiens ${MIGUELS[i - 1].nom} pour le débloquer`, `Hold ${MIGUELS[i - 1].nom} to unlock`))}</small></button>`;
+        return `<button type="button" class="mg-version${actif ? ' actif' : ''}" data-mg-version="${v.id}" aria-pressed="${actif}" ${ouvert ? '' : 'disabled'}><span class="mg-tete">${profSvg(v.expr, { pull: v.pull })}</span><strong>${esc(v.nom)}</strong><small>${ouvert ? esc(v.sous) : esc(L(`Tiens ${MIGUELS[i - 1].nom} pour le débloquer`, `Hold ${MIGUELS[i - 1].nom} to unlock`))}</small>${!pro && Math.min(...v.niveaux) >= 5 ? `<small class="mg-pro">🔒 Pro</small>` : ''}</button>`;
       }).join('')}</div>
       <p class="muted tiny">${L('Tenir Miguel : une partie d’au moins 10 coups sans lui donner de pièce. La version suivante se débloque.', 'Holding Miguel: a game of at least 10 moves without giving him a piece. The next version unlocks.')}</p>
       <h3 class="mg-amis-titre">${L('Tes amis', 'Your friends')}</h3>
@@ -2163,8 +2172,8 @@ export class TrainingPage {
     if (isPro()) return '';
     const n = LIMITES[type], r = resteQuota(type);
     const t = {
-      problemes: L(`Gratuit : ${n} problèmes par jour (encore ${r} aujourd’hui). Pro : sans limite.`, `Free: ${n} puzzles a day (${r} left today). Pro: unlimited.`),
-      finales: L(`Gratuit : ${n} finales par jour (encore ${r} aujourd’hui). Pro : sans limite.`, `Free: ${n} endgames a day (${r} left today). Pro: unlimited.`),
+      problemes: L(`Gratuit : ${n} problèmes par jour (${resteJour(r, 'fr')}). Pro : sans limite.`, `Free: ${n} puzzles a day (${resteJour(r, 'en')}). Pro: unlimited.`),
+      finales: L(`Gratuit : ${n} finales par jour (${resteJour(r, 'fr')}). Pro : sans limite.`, `Free: ${n} endgames a day (${resteJour(r, 'en')}). Pro: unlimited.`),
     }[type];
     return `<p class="small muted" data-quota="${type}">${t}</p>`;
   }

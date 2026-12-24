@@ -285,7 +285,7 @@ test('Leçon simple : on joue la ligne tout de suite (3 choix, l’appli joue l�
   await finirLecon(page);
   const fin = page.locator('[data-ecran-bravo]');
   await expect(fin).toContainText('Leçon terminée !');
-  await expect(fin).toContainText('Tu sais maintenant jouer « Variante orthodoxe');
+  await expect(fin).toContainText('Tu sais maintenant jouer « Gambit Dame : Variante orthodoxe');
   await expect(fin).toContainText('10 coups sur 11 du premier coup');
   await expect(fin.locator('[data-bravo-retenir]')).toContainText('Le piège à éviter');
   await expect(fin.locator('[data-bravo-suite]')).toContainText('Ta prochaine étape');
