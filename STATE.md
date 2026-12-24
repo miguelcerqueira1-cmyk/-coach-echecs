@@ -47,7 +47,11 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
      pièce restée à la maison, casser le centre, échanger, approcher le roi adverse, roi actif en finale), séries de 5
      thèmes mélangés ; thème = chess.js sur de vrais coups ; Stockfish prof. 18 : coup du maître ≤ 0,4 pion du meilleur,
      TOUS les coups de chaque mauvais plan ≥ 1 pion de moins. Ajouter : `node scripts/maitre.mjs --choisir <dossier .pgn>`.
-  3. **Gagner en Blitz** À FAIRE : cours de 5 leçons sur la pendule + exercice « je réfléchis / je joue vite ».
+  3. **Gagner en Blitz** FAIT (24 déc.) : #/blitz, 5 leçons courtes (Miguel parle) + exercice chronométré après chacune ;
+     68 positions de championnats du monde classées par Stockfish (prof. 18, scripts/blitz.mjs → data/blitz.json) :
+     24 « je réfléchis » (un seul bon coup), 24 « je joue vite » (3 coups se valent), 20 « coup sûr » (2 prises/échecs
+     tentants qui perdent ≥ 2 pions) ; leçon 5 → partie avec pendule contre Miguel. Clé `blitz-v1`.
+  - Légendes : menus « Trier » (date, joueur, difficulté, pas encore jouées) et « Joueur » (24 déc., demande utilisateur).
 - **Retours testeur monde 1 (24 déc.)** : animation des pièces mesurée à chaque saut (la pièce sortait de l'échiquier
   quand la page défilait) ; tour : étape « une pièce noire sur son chemin, elle peut la prendre » + consigne et réponse
   qui expliquent la case de prise ; dame : « tous les déplacements de la tour et du fou » ; cavalier : « 2 + 1 ou 1 + 2 ».

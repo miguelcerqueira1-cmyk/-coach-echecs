@@ -66,6 +66,29 @@ export const EPOQUES = [
   { id: 'femmes', fr: 'Championnes', en: 'Women', ok: (p) => /women/i.test(p.evenement) },
 ];
 
+// Tri de la liste (menu « Trier ») : par date, par joueur (nom du gagnant), par difficulté, pas encore jouées d'abord.
+export const TRIS = [
+  { id: 'ancien', fr: 'Plus anciennes d’abord', en: 'Oldest first' },
+  { id: 'recent', fr: 'Plus récentes d’abord', en: 'Newest first' },
+  { id: 'joueur', fr: 'Par joueur (A → Z)', en: 'By player (A → Z)' },
+  { id: 'facile', fr: 'Plus faciles d’abord', en: 'Easiest first' },
+  { id: 'nouvelles', fr: 'Pas encore jouées d’abord', en: 'Not played yet first' },
+];
+export function trier(parties, tri, etat = { parties: {} }) {
+  const t = [...parties].sort((a, b) => a.annee - b.annee || a.id.localeCompare(b.id));
+  const nomFamille = (p) => champion(p).split(' ').slice(-1)[0];
+  if (tri === 'recent') t.reverse();
+  else if (tri === 'joueur') t.sort((a, b) => nomFamille(a).localeCompare(nomFamille(b)) || a.annee - b.annee);
+  else if (tri === 'facile') t.sort((a, b) => difficulte(a) - difficulte(b) || a.annee - b.annee);
+  else if (tri === 'nouvelles') t.sort((a, b) => Number(Boolean(etat.parties[a.id])) - Number(Boolean(etat.parties[b.id])) || a.annee - b.annee);
+  return t;
+}
+// Joueurs de la liste (menu « Joueur »), triés par nom de famille.
+export function joueurs(parties) {
+  const n = new Set(parties.flatMap((p) => [p.blancs, p.noirs]));
+  return [...n].sort((a, b) => a.split(' ').slice(-1)[0].localeCompare(b.split(' ').slice(-1)[0]));
+}
+
 // Difficulté (1 à 3) : part des moments « calmes » (ni prise, ni échec), plus difficiles à voir.
 export function difficulte(p) {
   if (!p.moments.length) return 1;

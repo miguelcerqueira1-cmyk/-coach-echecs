@@ -1453,6 +1453,13 @@ test('Parties légendaires : carte dans Apprendre, liste, devine les coups du ch
   await expect(page).toHaveURL(/#\/legendes$/);
   const P = page.locator('#page-legendes');
   await expect(P.locator('.lg-liste .lg-carte')).toHaveCount(30);
+  await P.locator('[data-lg-tri]').selectOption('recent');
+  await expect(P.locator('.lg-liste .lg-annee').first()).toHaveText('2020');
+  await P.locator('[data-lg-joueur]').selectOption('Garry Kasparov');
+  const nk = await P.locator('.lg-liste .lg-carte').count();
+  expect(nk).toBeGreaterThan(1);
+  await expect(P.locator('.lg-liste .lg-carte').first()).toContainText('Kasparov');
+  await P.locator('[data-lg-joueur]').selectOption('');
   await P.locator('[data-lg-epoque="femmes"]').click();
   await expect(P.locator('.lg-liste .lg-carte')).toHaveCount(6);
   await P.locator('.lg-liste .lg-carte').first().click();
@@ -1492,4 +1499,27 @@ test('Pense comme un maître : carte dans Apprendre, série de 5 positions, 3 pl
   await expect(P.locator('.lg-bilan')).toContainText('sur 5 bons plans');
   await P.locator('[data-mt-accueil]').click();
   await expect(P.locator('.lg-progres')).toContainText('sur 40 positions réussies');
+});
+
+test('Gagner en Blitz : carte dans Apprendre, leçon avec Miguel, exercice chronométré (je réfléchis / je joue vite), bilan', async ({ page }) => {
+  await setup(page, { existant: true });
+  await page.goto('./#/repertoire');
+  await page.locator('[data-rep-blitz]').click();
+  await expect(page).toHaveURL(/#\/blitz$/);
+  const P = page.locator('#page-blitz');
+  await expect(P.locator('.bz-lecon')).toHaveCount(5);
+  await P.locator('.bz-go').click();
+  await expect(P.locator('.prof')).toContainText('pendule');
+  for (let i = 0; i < 3; i++) await P.locator('[data-bz-suivant]').click();
+  await expect(P.locator('[data-bz-chrono]')).toBeVisible();
+  // 1re position : on répond ; 2e : on laisse filer le temps (« Trop tard ! »).
+  await P.locator('[data-bz-rep]').first().click();
+  await expect(P.locator('.lg-retour')).toContainText('Stockfish');
+  await P.locator('[data-bz-suite]').click();
+  await expect(P.locator('.lg-retour')).toContainText('Trop tard', { timeout: 9000 });
+  for (let i = 2; i < 6; i++) { await P.locator('[data-bz-suite]').click(); await P.locator('[data-bz-rep]').first().click(); }
+  await P.locator('[data-bz-suite]').click();
+  await expect(P.locator('.lg-bilan')).toContainText('sur 6 bonnes réponses');
+  await P.locator('[data-bz-cours]').click();
+  await expect(P.locator('.bz-lecon.faite')).toHaveCount(1);
 });

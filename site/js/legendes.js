@@ -19,6 +19,8 @@ export class LegendesPage {
   constructor({ el }) {
     this.el = el;
     this.epoque = 'toutes';
+    this.tri = 'ancien';
+    this.joueur = '';
   }
 
   mots() { try { return politiquePrefs(lirePrefs()).titresEnMots; } catch { return false; } }
@@ -40,6 +42,7 @@ export class LegendesPage {
     const faites = parties.filter((p) => etat.parties[p.id]).length;
     const jour = G.partieDuJour(parties);
     const ep = G.EPOQUES.find((e) => e.id === this.epoque) || G.EPOQUES[0];
+    const liste = G.trier(parties.filter(ep.ok), this.tri, etat).filter((p) => !this.joueur || p.blancs === this.joueur || p.noirs === this.joueur);
     const carte = (p, cls = '') => {
       const e = etat.parties[p.id];
       return `<a class="lg-carte ${cls}" href="#/legendes/${encodeURIComponent(p.id)}" data-lg-partie="${esc(p.id)}">
@@ -61,11 +64,17 @@ export class LegendesPage {
         ${jour ? `<h2>${L('La partie du jour', 'Game of the day')}</h2>${carte(jour, 'lg-jour')}` : ''}
         <h2>${L('Toutes les parties', 'All games')}</h2>
         <div class="lg-filtres" role="group" aria-label="${L('Époque', 'Era')}">${G.EPOQUES.map((e) => `<button type="button" data-lg-epoque="${e.id}" aria-pressed="${e.id === ep.id}">${L(e.fr, e.en)}</button>`).join('')}</div>
-        <div class="lg-liste">${parties.filter(ep.ok).map((p) => carte(p)).join('')}</div>
+        <div class="lg-menus">
+          <label>${L('Trier', 'Sort')}<select data-lg-tri>${G.TRIS.map((t) => `<option value="${t.id}" ${t.id === this.tri ? 'selected' : ''}>${L(t.fr, t.en)}</option>`).join('')}</select></label>
+          <label>${L('Joueur', 'Player')}<select data-lg-joueur><option value="">${L('Tous les joueurs', 'All players')}</option>${G.joueurs(parties).map((j) => `<option ${j === this.joueur ? 'selected' : ''}>${esc(j)}</option>`).join('')}</select></label>
+        </div>
+        <div class="lg-liste">${liste.length ? liste.map((p) => carte(p)).join('') : `<p class="small muted">${L('Aucune partie avec ce choix.', 'No game with this choice.')}</p>`}</div>
         <p class="muted tiny">${L('Parties des championnats du monde, tirées des études publiques de Lichess. Les coups à deviner et les autres choix sont calculés par Stockfish.', 'World Championship games, from Lichess public studies. The moves to guess and the other choices are calculated by Stockfish.')}</p>
       </div>
     </div>`;
     this.el.querySelector('[data-lg-retour]').addEventListener('click', () => { location.hash = '#/repertoire'; });
+    this.el.querySelector('[data-lg-tri]').addEventListener('change', (ev) => { this.tri = ev.target.value; this.liste(); });
+    this.el.querySelector('[data-lg-joueur]').addEventListener('change', (ev) => { this.joueur = ev.target.value; this.liste(); });
     this.el.querySelectorAll('[data-lg-epoque]').forEach((b) => b.addEventListener('click', () => { this.epoque = b.dataset.lgEpoque; this.liste(); }));
   }
 

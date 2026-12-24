@@ -8,6 +8,7 @@ import { DecouvrirPage } from './decouvrir.js';
 import { SeulPage } from './seul.js';
 import { LegendesPage } from './legendes.js';
 import { MaitrePage } from './maitre.js';
+import { BlitzPage } from './blitz.js';
 import { ChoixPage } from './choix.js';
 import { MondesPage } from './mondes.js';
 import { ParcoursPage } from './parcours.js';
@@ -120,6 +121,7 @@ let decouvrirPage = null;
 let seulPage = null;
 let legendesPage = null;
 let maitrePage = null;
+let blitzPage = null;
 let mondesPage = null;
 let parcoursPage = null;
 let progressionPage = null;
@@ -165,7 +167,7 @@ async function init() {
   // Les liens partagés (défi), les pages légales et le choix des ouvertures restent accessibles ; toute autre
   // adresse (ex. « #/moteur » complétée par le navigateur) mène un nouveau visiteur à l'accueil.
   const pageDemandee = location.hash.replace(/^#\/?/, '').split('/')[0];
-  if (premiereVisite && !['defi', 'legal', 'ouvertures', 'maison', 'accueil', 'decouvrir', 'seul', 'regles', 'parcours', 'testeur', 'legendes', 'maitre', 'demenagement', ''].includes(pageDemandee)) history.replaceState(null, '', '#/maison');
+  if (premiereVisite && !['defi', 'legal', 'ouvertures', 'maison', 'accueil', 'decouvrir', 'seul', 'regles', 'parcours', 'testeur', 'legendes', 'maitre', 'blitz', 'demenagement', ''].includes(pageDemandee)) history.replaceState(null, '', '#/maison');
   // Retour de « Se connecter avec Lichess » (?code=…) : jeton enregistré sur l'appareil, pseudo
   // rempli dans Mes parties, adresse nettoyée.
   const auth = await terminerConnexion();
@@ -263,6 +265,7 @@ async function init() {
       if (page === 'seul') { seulPage ??= new SeulPage({ el: $('page-seul'), engine }); seulPage.show(); }
       if (page === 'legendes') { legendesPage ??= new LegendesPage({ el: $('page-legendes') }); legendesPage.show(); }
       if (page === 'maitre') { maitrePage ??= new MaitrePage({ el: $('page-maitre') }); maitrePage.show(); }
+      if (page === 'blitz') { blitzPage ??= new BlitzPage({ el: $('page-blitz') }); blitzPage.show(); } else blitzPage?.arreter();
       if (page === 'maison') { maisonPage ??= new MaisonPage({ el: $('page-maison'), prochaine: () => ensureTrainingPage().prochaineEtape() }); maisonPage.show(); }
       if (page === 'parties') ensureGamesPage().show();
       if (page === 'boutique') afficherBoutique($('page-boutique'));

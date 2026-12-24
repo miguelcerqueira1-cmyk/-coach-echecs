@@ -48,3 +48,15 @@ test('legendes : nom de l’événement en clair', () => {
   assert.equal(G.evenementFr({ evenement: 'FIDE World Championship Match 2018 Rapid Tie-break', annee: 2018, ronde: '3' }), 'Championnat du monde 2018 (départage en rapide), partie 3');
   assert.equal(G.evenementFr({ evenement: 'Anderssen-Morphy Match 1858', annee: 1858, ronde: '6' }), 'Match Anderssen – Morphy 1858, partie 6');
 });
+
+test('legendes : tri par date, par joueur, filtre joueur', () => {
+  const P = data.parties;
+  const anc = G.trier(P, 'ancien'), rec = G.trier(P, 'recent');
+  assert.ok(anc[0].annee <= anc.at(-1).annee);
+  assert.equal(rec[0].annee, anc.at(-1).annee);
+  const j = G.trier(P, 'joueur').map((p) => G.champion(p).split(' ').slice(-1)[0]);
+  assert.deepEqual(j, [...j].sort((a, b) => a.localeCompare(b)));
+  assert.ok(G.joueurs(P).includes('Garry Kasparov'));
+  const nouv = G.trier(P, 'nouvelles', { parties: { [anc[0].id]: { etoiles: 3 } } });
+  assert.equal(nouv.at(-1).id, anc[0].id);
+});
