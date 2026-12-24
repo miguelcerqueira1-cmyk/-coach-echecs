@@ -282,7 +282,7 @@ test('rapport détaillé : erreur expliquée avec la suite du moteur, bon coup, 
   const bulle = revue.locator('[data-revue-bulle]');
   await expect(bulle).toContainText('2. g4');
   await expect(bulle).toContainText('Gaffe');
-  await expect(bulle).toContainText('Ton adversaire peut faire échec et mat : Dh4#.');
+  await expect(bulle).toContainText('Ton adversaire pouvait faire échec et mat : Dh4#.');
   await expect(bulle).toContainText('Il fallait jouer');
   await bulle.locator('[data-rv="essai"]').click();
   await expect(bulle).toContainText('Trouve le meilleur coup pour les Blancs.');

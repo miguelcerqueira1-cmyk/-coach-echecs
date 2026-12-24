@@ -763,7 +763,7 @@ test('Partie contre Stockfish : niveau 1, Stockfish répond, reprise du coup, ab
   const coup = page.locator('#page-entrainement [data-sf-coup]');
   await expect(coup).toBeVisible();
   await expect(coup.locator('.cv-t')).toContainText(/Meilleur coup|Bon coup|Imprécision|Erreur|Gaffe/u);
-  await expect(coup.locator('.cv-coup')).toHaveText('e4');
+  await expect(coup.locator('.cv-coup')).toHaveText('e4 (le pion va en e4)');
   // Barre d'avantage sous l'échiquier (calcul à pleine force, point de vue des Blancs).
   const evalBar = page.locator('#page-entrainement [data-sf-eval]');
   await expect(evalBar).not.toHaveClass(/calcul/, { timeout: 15000 });
