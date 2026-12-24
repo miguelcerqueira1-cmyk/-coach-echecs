@@ -51,6 +51,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
      68 positions de championnats du monde classées par Stockfish (prof. 18, scripts/blitz.mjs → data/blitz.json) :
      24 « je réfléchis » (un seul bon coup), 24 « je joue vite » (3 coups se valent), 20 « coup sûr » (2 prises/échecs
      tentants qui perdent ≥ 2 pions) ; leçon 5 → partie avec pendule contre Miguel. Clé `blitz-v1`.
+- **Audit complet (24 déc.)** : docs/AUDIT-2026-12-24.md, 7 lots. Décisions de l'utilisateur : échiquier Verre GARDÉ par
+  défaut mais amélioré (pièces noires plus foncées) ; barre d'onglets cachée pendant leçons / exercices / parties ;
+  « Puzzle Rush » → « Sprint tactique » (EN « Tactics Sprint ») ; un seul nom « Ton plan du jour ». Ordre : lot 1 (coups
+  faux des fiches) + lot 2 (bugs bloquants), puis lots 3 → 7, publication après chaque lot.
   - Légendes : menus « Trier » (date, joueur, difficulté, pas encore jouées) et « Joueur » (24 déc., demande utilisateur).
 - **Retours testeur monde 1 (24 déc.)** : animation des pièces mesurée à chaque saut (la pièce sortait de l'échiquier
   quand la page défilait) ; tour : étape « une pièce noire sur son chemin, elle peut la prendre » + consigne et réponse
