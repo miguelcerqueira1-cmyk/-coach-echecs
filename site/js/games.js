@@ -812,10 +812,14 @@ export class GamesPage {
     const barre = onglets.length > 1 ? `<div class="parties-onglets" role="tablist" aria-label="${L('Trier mes parties', 'Sort my games')}">${onglets.map((o) => `<button type="button" role="tab" data-onglet="${o.id}" aria-selected="${o === actif}">${o.lib} <span class="nb">${o.n}</span></button>`).join('')}</div>` : '';
     const plus = reste > 0 ? `<button type="button" class="parties-plus" data-parties-plus>${L(`Voir ${Math.min(reste, 10)} de plus (${reste} ${pl(reste, 'restante', 'restantes')})`, `Show ${Math.min(reste, 10)} more (${reste} left)`)}</button>` : '';
     return `${barre}<div class="games-list" data-onglet-actif="${actif.id}">${montrees.map((g) => {
-      const opp = g.color === 'w' ? `${g.black} (${g.blackElo ?? '?'})` : `${g.white} (${g.whiteElo ?? '?'})`;
+      // Classement seulement s'il est connu (audit 24 déc. : « Boris Spassky (?) »).
+      const [nOpp, eOpp] = g.color === 'w' ? [g.black, g.blackElo] : [g.white, g.whiteElo];
+      const opp = `${nOpp || L('adversaire inconnu', 'unknown opponent')}${eOpp ? ` (${eOpp})` : ''}`;
+      // Cadence avec le temps quand il est connu : « Blitz 3+2 ».
+      const cad = g.tc?.initial ? ` ${Math.round(g.tc.initial / 60) || '½'}+${g.tc.increment || 0}` : '';
       const done = this.cache[g.id];
       return `<article class="card game-card ${g.id === this.selected ? 'selected' : ''}">
-        <div class="game-top">${g.isNew ? `<span class="badge ok">${L('Nouveau', 'New')}</span> ` : ''}<span class="badge">${esc(siteTxt(g.site))}</span> <span class="badge">${esc(L(g.speed, { Rapide: 'Rapid', Classique: 'Classical', Correspondance: 'Correspondence' }[g.speed] || g.speed))}</span>
+        <div class="game-top">${g.isNew ? `<span class="badge ok">${L('Nouveau', 'New')}</span> ` : ''}<span class="badge">${esc(siteTxt(g.site))}</span> <span class="badge">${esc(L(g.speed, { Rapide: 'Rapid', Classique: 'Classical', Correspondance: 'Correspondence' }[g.speed] || g.speed))}${cad}</span>
           <span class="res ${g.outcome === 'victoire' ? 'ok' : g.outcome === 'défaite' ? 'ko' : ''}">${esc(outcomeTxt(g.outcome))}</span>${g.finTemps === 'moi' ? L(' <span class="badge err" title="Partie perdue au temps">⌛ Perdue au temps</span>', ' <span class="badge err" title="Game lost on time">⌛ Lost on time</span>') : g.finTemps === 'adversaire' ? L(' <span class="badge" title="L’adversaire a perdu au temps">⌛ Gagnée au temps</span>', ' <span class="badge" title="The opponent lost on time">⌛ Won on time</span>') : ''}
           <span class="muted small">${new Date(g.date).toLocaleDateString(L('fr-FR', 'en-GB'))}</span></div>
         <p><span class="dot ${g.color}"></span> ${L(`${g.color === 'w' ? 'Blancs' : 'Noirs'} contre <strong>${esc(opp)}</strong> · ${Math.ceil(g.san.length / 2)} coups`, `${g.color === 'w' ? 'White' : 'Black'} against <strong>${esc(opp)}</strong> · ${Math.ceil(g.san.length / 2)} moves`)}</p>

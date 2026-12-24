@@ -3223,3 +3223,7 @@ body[data-page="maison"] footer.foot.small, body[data-page="maison"] footer.foot
 }
 .lg-rates ul { list-style: none; padding: 0; margin: .2rem 0 .6rem; display: flex; flex-wrap: wrap; gap: .3rem .8rem; }
 .lg-rates button { font-family: var(--font-mono, monospace); }
+.fn-liste h3 { margin: 14px 0 6px; font-size: 1rem; }
+.fn-grille { display: flex; flex-direction: column; gap: 6px; }
+/* Limite du jour atteinte (formule gratuite) : bouton éteint ; le toucher explique pourquoi (doseFinie). */
+button.quota-off { filter: grayscale(.8); opacity: .6; box-shadow: none; }

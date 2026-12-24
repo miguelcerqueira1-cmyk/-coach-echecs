@@ -51,6 +51,29 @@ export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, re
   const v = verdictCoup({ avant, apres, joueur: m.color, joue: m.san, meilleur: best?.san || null, lang: langue() === 'en' ? 'en' : 'fr', etat });
   if (!v) return null;
   const san = sanFr(m.san);
+  // Partie déjà jouée (avantage énorme d'un côté) : perdre une pièce y change peu le score, mais ce n'est pas un
+  // « bon coup » (audit 24 déc.). Si la meilleure réponse prend une pièce sans reprise possible, on le dit.
+  if (v.id === 'bon' && reponse) {
+    const apres1 = new Chess(fenAvant);
+    apres1.move(m.san);
+    const r1 = jouerUci(apres1.fen(), reponse);
+    const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+    const echange = m.captured && VAL[m.captured] >= VAL[r1?.captured];
+    const meilleurCoup = !best || best.san === m.san;
+    if (r1?.captured && 'nbrq'.includes(r1.captured) && !echange && !meilleurCoup) {
+      const c2 = new Chess(apres1.fen());
+      c2.move(r1.san);
+      if (!c2.attackers(r1.to, m.color).length) {
+        return {
+          id: 'imprecision', label: L('Pièce donnée ?!', 'Piece given away ?!'), mark: '?!', san,
+          pourquoi: L(`${ADV} peut répondre ${mots ? avecMots(r1.san) : sanFr(r1.san)} et prendre ${ART()[r1.captured]} en ${r1.to} sans que tu puisses reprendre. La partie était déjà décidée, mais garde tes pièces.`,
+            `${ADV} can answer ${sanFr(r1.san)} and take ${ART()[r1.captured]} on ${r1.to}, and you cannot take back. The game was already decided, but keep your pieces.`),
+          mieux: best && best.san !== m.san ? (mots ? avecMots(best.san) : sanFr(best.san)) : null,
+          sanMots: avecMots(m.san), mieuxMots: best ? avecMots(best.san) : null,
+        };
+      }
+    }
+  }
   if (v.id === 'bon') {
     const r = raisonsDuCoup(fenAvant, m).map(sansBalises).filter((x) => !x.startsWith('('));
     const estMeilleur = !best || best.san === m.san;

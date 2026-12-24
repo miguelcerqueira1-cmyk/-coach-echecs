@@ -127,7 +127,7 @@ test('formule gratuite : de quoi essayer (S’entraîner sur les fiches gratuite
   expect(ids.length).toBeGreaterThan(0);
   expect(ids.every((id) => ['gd-orthodoxe', 'gd-ff4', 'gd-echange', 'ck-classique', 'ck-avance-short', 'ck-avance-tal'].includes(id))).toBe(true);
   await page.click('#page-entrainement [data-quit]');
-  // Rush : 3 parties gratuites par jour, puis la fenêtre Pro.
+  // Rush : 3 parties gratuites par jour, puis la même fenêtre « journée faite » que les autres modes.
   await page.evaluate(() => {
     const now = new Date().toISOString();
     localStorage.setItem('coach-echecs:rush-v1', JSON.stringify({ best: 4, parties: [{ date: now, score: 1 }, { date: now, score: 4 }, { date: now, score: 2 }] }));
@@ -138,7 +138,7 @@ test('formule gratuite : de quoi essayer (S’entraîner sur les fiches gratuite
   await page.click('[data-rush]');
   const dlg = page.locator('#dlg-pro');
   await expect(dlg).toBeVisible();
-  await expect(dlg.locator('[data-pro-reason]')).toContainText('Plus de 3 parties de Rush par jour');
+  await expect(dlg.locator('[data-pro-reason]')).toContainText('tes 3 parties de Rush réfutations du jour');
   // Fenêtre courte : mes ouvertures en chiffres réels, garantie, « Préviens-moi », comparatif replié.
   await expect(dlg.locator('.pro-perso')).toContainText('Gambit Dame, Défense Caro-Kann');
   await expect(dlg.locator('.pro-perso')).toContainText(/6 variantes gratuites → \d+ avec Pro/);

@@ -562,6 +562,19 @@ test('Routine : 10 problèmes Lichess dans l’appli (dernier coup adverse, coup
   await expect(page.locator('.hub-result')).toContainText('Problèmes : 0 / 2');
 });
 
+test('Finales essentielles : la liste des 22 finales dans Problèmes, une finale se lance (audit 24 déc.)', async ({ page }) => {
+  await setup(page);
+  await page.goto('./#/entrainement');
+  await page.click('[data-tuile="plus"]');
+  await page.click('[data-pb-menu-item="finales"]');
+  const liste = page.locator('[data-finales-liste]');
+  await expect(liste).toContainText('Mater');
+  await expect(liste.locator('[data-finale-id]')).toHaveCount(22);
+  await liste.locator('[data-finale-id]').first().click();
+  await expect(page.locator('#page-entrainement')).toContainText('Mat avec deux Tours');
+  await expect(page.locator('[data-finales-liste]')).toHaveCount(0);
+});
+
 test('Milieu de partie : position de fin de ligne, plan et cases clés, coup jugé par Stockfish, suite contre l’ordinateur', async ({ page }) => {
   await setup(page);
   await page.goto('./#/entrainement');

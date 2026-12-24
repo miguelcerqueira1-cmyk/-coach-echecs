@@ -237,8 +237,44 @@ export function repertoireDeviation(game, entries, reps = null) {
   return best;
 }
 
+// Interversion de coups (audit 24 déc.) : la même position que dans une fiche, atteinte dans un autre ordre, n'est pas
+// une sortie du répertoire. Positions de l'arbre (sans les compteurs de coups) → chemin de la fiche.
+const POSITIONS = new WeakMap();
+const fen4 = (fen) => fen.split(' ').slice(0, 4).join(' ');
+function positionsArbre(tree) {
+  if (POSITIONS.has(tree)) return POSITIONS.get(tree);
+  const m = new Map();
+  for (const k of new Set([...tree.ours.keys(), ...tree.theirs.keys()])) {
+    const ucis = k ? k.split(',') : [];
+    const c = new Chess();
+    try { for (const u of ucis) c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); } catch { continue; }
+    const f = fen4(c.fen());
+    if (!m.has(f)) m.set(f, []);
+    m.get(f).push(ucis);
+  }
+  POSITIONS.set(tree, m);
+  return m;
+}
+
 function deviationDans(game, tree, rep) {
-  const c = new Chess();
+  let c = new Chess();
+  // Après un coup hors fiche, la partie retrouve-t-elle une position des fiches dans les 6 demi-coups suivants ?
+  const rejoint = (cc, i) => {
+    const pos = positionsArbre(tree);
+    const x = new Chess(cc.fen());
+    for (let j = i; j < Math.min(game.san.length, i + 7); j++) {
+      if (j > i) { try { x.move(game.san[j]); } catch { return null; } }
+      const ts = pos.get(fen4(x.fen()));
+      if (ts) {
+        // Plusieurs chemins mènent à cette position : celui dont les fiches prévoient le coup suivant de la partie.
+        let suivant = null;
+        try { suivant = game.san[j + 1] ? new Chess(x.fen()).move(game.san[j + 1]).lan : null; } catch { /* rien */ }
+        const bon = ts.find((t) => suivant && (tree.ours.get(key(t))?.has(suivant) || tree.theirs.get(key(t))?.has(suivant))) || ts[0];
+        return { c: x, j, path: bon };
+      }
+    }
+    return null;
+  };
   const path = [];
   for (let i = 0; i < game.san.length; i++) {
     const mover = i % 2 === 0 ? 'w' : 'b';
@@ -250,6 +286,8 @@ function deviationDans(game, tree, rep) {
       const trap = tree.traps.get(k);
       if (trap && trap.uci === mv.lan) return { rep, who: 'moi', ply: i, played: mv.san, expected: [...book.keys()].map((u) => sanOf(path, u)), trap };
       if (!book.has(mv.lan)) {
+        const r = rejoint(c, i);
+        if (r) { c = r.c; i = r.j; path.length = 0; path.push(...r.path); continue; }
         const fiche = book.get([...book.keys()][0])[0];
         return { rep, who: 'moi', ply: i, played: mv.san, expected: [...book.keys()].map((u) => sanOf(path, u)), fiche };
       }
@@ -257,6 +295,8 @@ function deviationDans(game, tree, rep) {
       const theirs = tree.theirs.get(k);
       const ours = tree.ours.get(key([...path, mv.lan]));
       if (!theirs || (!theirs.has(mv.lan) && !ours)) {
+        const r = rejoint(c, i);
+        if (r) { c = r.c; i = r.j; path.length = 0; path.push(...r.path); continue; }
         path.push(mv.lan);
         const err = tree.errors.get(key(path));
         return { rep, who: 'adversaire', ply: i, played: mv.san, err };

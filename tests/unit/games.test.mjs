@@ -44,6 +44,14 @@ test('sortie du répertoire par le joueur, avec la fiche attendue', () => {
   assert.deepEqual(d.expected, ['c4']);
 });
 
+test('interversion de coups : même position que dans une fiche, pas de faux reproche de sortie (audit 24 déc.)', () => {
+  for (const san of [['d4', 'Nf6', 'c4', 'e6', 'Nc3', 'd5', 'Bg5'], ['d4', 'e6', 'c4', 'd5', 'Nc3', 'Nf6', 'Bg5']]) {
+    const d = repertoireDeviation(game(san, 'w'), data.entries);
+    assert.equal(d.rep, 'gd', san.join(' '));
+    assert.notEqual(d.who, 'moi', san.join(' '));
+  }
+});
+
 test('erreur adverse connue non punie (2…Fg4 ? 3.cxd5 au lieu de Db3)', () => {
   const d = repertoireDeviation(game(['d4', 'd5', 'c4', 'Bg4', 'cxd5'], 'w'), data.entries);
   assert.equal(d.who, 'adversaire-erreur');

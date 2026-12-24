@@ -80,3 +80,13 @@ test('théorie voisine : Fg5 contre la Slave → la bulle cite le Gambit Dame re
   assert.equal(theorieVoisine({ ouv, sans: ['d4', 'd5', 'c4', 'e6', 'Nc3', 'Nf6', 'Bg5'] }), null);
   assert.equal(theorieVoisine({ ouv: { eco: {}, pos: {}, err: {} }, sans }), null);
 });
+
+test('partie déjà perdue : un coup qui donne une pièce n’est pas « Bon coup » (audit 24 déc.)', () => {
+  const fen = 'rnb1kbnr/ppp2ppp/8/3p4/8/2N5/PPPP1PPP/R1B1KBNR w KQkq - 0 5';
+  const r = expliquerCoup({ fenAvant: fen, uci: 'c3e4', avant: { cp: -1200 }, apres: { cp: -1500 }, meilleur: 'c3d5', reponse: 'd5e4' });
+  assert.equal(r.id, 'imprecision');
+  assert.match(r.pourquoi, /prendre ton cavalier en e4/);
+  // Le meilleur coup calculé, lui, reste « Meilleur coup ».
+  const b = expliquerCoup({ fenAvant: fen, uci: 'c3d5', avant: { cp: -1200 }, apres: { cp: -1150 }, meilleur: 'c3d5', reponse: null });
+  assert.equal(b.id, 'meilleur');
+});
