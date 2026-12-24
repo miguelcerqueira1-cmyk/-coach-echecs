@@ -962,9 +962,9 @@ test('Problèmes : menu par catégories (une seule à la fois, « ‹ Problèmes
   await page.click('[data-tuile="plus"]');
   const menu = page.locator('[data-pb-menu]');
   await expect(menu).toBeVisible();
-  await expect(menu.locator('[data-pb-menu-item]')).toHaveCount(7);
+  await expect(menu.locator('[data-pb-menu-item]')).toHaveCount(8);
   await expect(menu.locator('[data-pb-menu-item="ordi"]')).toHaveCount(0);
-  await expect(menu.locator('[data-pb-menu-item="finales"]')).toHaveCount(0);
+  await expect(menu.locator('[data-pb-menu-item="finales"]')).toHaveCount(1);
   await expect(page.locator('[data-milieu-hub]')).toBeHidden();
   await expect(page.locator('[data-pb-tuile]').first()).toBeHidden();
   await page.click('[data-pb-menu-item="milieu"]');
