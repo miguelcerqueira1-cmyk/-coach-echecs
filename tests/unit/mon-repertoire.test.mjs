@@ -86,7 +86,7 @@ test('sortie de répertoire générique : Sicilienne, et plusieurs répertoires 
   const d2 = repertoireDeviation(g2, entries, ['gd', 'londres']);
   assert.equal(d2.rep, 'londres');
   assert.equal(d2.who, 'adversaire');
-  assert.match(alertePgn(g2, d2).texte, /l’adversaire quitte tes fiches/);
+  assert.match(alertePgn(g2, d2).texte, /l’adversaire quitte tes leçons/);
   // 1.e4 avec les Blancs alors que le répertoire Blancs commence par 1.d4 : hors répertoire.
   assert.equal(repertoireDeviation({ san: ['e4', 'e5'], color: 'w' }, entries, ['gd', 'londres']).rep, null);
   // 1…e5 contre 1.e4 avec la Sicilienne : sortie dès le 1er coup, avec le rappel du répertoire.

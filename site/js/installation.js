@@ -271,7 +271,7 @@ export function proposerRecuperation() {
 }
 
 // ---------- Réglages : section « Application sur l'écran d'accueil » + date de sauvegarde ----------
-const HORS_LIGNE = L('Après une première visite en ligne, le moteur, les fiches du répertoire et l’entraînement fonctionnent hors connexion.', 'After a first online visit, the engine, the repertoire lines and training work offline.');
+const HORS_LIGNE = L('Après une première visite en ligne, le moteur, les leçons du répertoire et l’entraînement fonctionnent hors connexion.', 'After a first online visit, the engine, the repertoire lines and training work offline.');
 
 async function majReglages() {
   const text = $('pwa-install-text');

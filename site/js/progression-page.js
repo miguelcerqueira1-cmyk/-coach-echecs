@@ -250,7 +250,7 @@ export class ProgressionPage {
       </div>` : ''}
       <details class="badges" data-badges><summary class="small"><strong>${L(`🏅 Mes badges (${nb} / ${BADGES.length})`, `🏅 My badges (${nb} / ${BADGES.length})`)}</strong></summary>
         <div class="badges-grid">${BADGES.map(([id, ico, nom]) => `<div class="badge-item ${xp.badges[id] ? 'obtenu' : ''}" title="${esc(L(nom[0], nom[1]))}"><span class="badge-ico">${xp.badges[id] ? ico : '🔒'}</span><span class="tiny">${esc(L(nom[0], nom[1]))}</span></div>`).join('')}</div>
-        <p class="tiny muted">${L('Les points (XP) se gagnent en s’entraînant : ligne réussie 10, punition trouvée 10, leçon 20, erreur de partie corrigée 15, problème 5, finale 15, problème du Puzzle Rush 2, partie contre Miguel 10 (20 si tu gagnes), Teste ton ouverture réussi 10.', 'Points (XP) are earned by training: line passed 10, punishment found 10, lesson 20, game mistake fixed 15, puzzle 5, endgame 15, Puzzle Rush puzzle 2, game against Miguel 10 (20 if you win), Test your opening passed 10.')}</p>
+        <p class="tiny muted">${L('Les points (XP) se gagnent en s’entraînant : ligne réussie 10, punition trouvée 10, leçon 20, erreur de partie corrigée 15, problème 5, finale 15, problème du Sprint tactique 2, partie contre Miguel 10 (20 si tu gagnes), Teste ton ouverture réussi 10.', 'Points (XP) are earned by training: line passed 10, punishment found 10, lesson 20, game mistake fixed 15, puzzle 5, endgame 15, Tactics Sprint puzzle 2, game against Miguel 10 (20 if you win), Test your opening passed 10.')}</p>
       </details>`;
   }
 
@@ -311,7 +311,7 @@ export class ProgressionPage {
       ${this.pseudos().chesscom ? `<section class="card" data-prog-chesscom><h3>Chess.com · ${esc(this.pseudos().chesscom)}</h3>${this.chessComHtml()}</section>` : ''}
       ${this.pseudos().lichess || this.pseudos().chesscom ? '' : `<section class="card"><p class="small">${L('Tu joues en ligne ? Mets ton pseudo dans <a href="#/parties">Mes parties</a> : ta vraie cote et sa courbe s’afficheront ici.', 'Do you play online? Add your username in <a href="#/parties">My games</a>: your real rating and its curve will show here.')}</p></section>`}
       <details class="card prog-plus" data-prog-plus><summary><strong>${L('Mes tableaux détaillés', 'My detailed tables')}</strong> <span class="small muted">${L('routine des 4 dernières semaines, entraînement', 'routine over the last 4 weeks, training')}</span></summary>
-        <section data-prog-routine><h3>📅 ${L('Ma routine (4 dernières semaines)', 'My routine (last 4 weeks)')}</h3>${this.routineHtml()}</section>
+        <section data-prog-routine><h3>📅 ${L('Mes plans du jour (4 dernières semaines)', 'My daily plans (last 4 weeks)')}</h3>${this.routineHtml()}</section>
         <section data-prog-entrainement><h3>🎯 ${L('Mon entraînement', 'My training')}</h3>${this.entrainementHtml()}</section>
       </details>
     </div>`;

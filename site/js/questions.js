@@ -13,7 +13,7 @@ const TITRES = {
   jeu: () => L('Où joues-tu tes parties ?', 'Where do you play your games?'),
 };
 const SOUS = {
-  temps: () => L('Ta routine du jour sera faite pour ce temps-là.', 'Your daily routine will fit that time.'),
+  temps: () => L('Ton plan du jour sera fait pour ce temps-là.', 'Your plan for today will fit that time.'),
   besoins: () => L('Plusieurs choix possibles : chacun ajoute un exercice à ta routine.', 'Several choices allowed: each one adds an exercise to your routine.'),
   jeu: () => L('Ta routine te proposera les bons liens et le bon rythme.', 'Your routine will suggest the right links and pace.'),
 };

@@ -167,12 +167,12 @@ export class PuzzleRushRunner {
     const titre = { temps: L('Temps écoulé !', 'Time’s up!'), erreurs: L(`${ERREURS} erreurs, c’est fini`, `${ERREURS} mistakes, it’s over`), vide: L('Tu as fait tous les problèmes !', 'You did every puzzle!') }[raison] || L('Partie arrêtée', 'Run stopped');
     const d = lire();
     this.el.innerHTML = `<div class="prush prush-fin" data-prush-fin>
-      <div class="prush-haut"><h2>${titre}</h2><p>${L('Puzzle Rush', 'Puzzle Rush')} · ${esc(nomMode(this.mode))}</p></div>
+      <div class="prush-haut"><h2>${titre}</h2><p>${L('Sprint tactique', 'Tactics Sprint')} · ${esc(nomMode(this.mode))}</p></div>
       <div class="prush-feuille">
         <div class="prush-gros"><div class="n" data-prush-final>${this.score}</div>
           <div class="t">${r.record ? L('Nouveau record !', 'New best!') : L(`Record : ${r.best}`, `Best: ${r.best}`)}</div>
           ${r.record && r.avant ? `<span class="chip">${L(`Avant : ${r.avant}`, `Before: ${r.avant}`)}</span>` : ''}</div>
-        <div class="card prush-carte"><h3>${L(`Tes derniers Puzzle Rush (${esc(nomMode(this.mode))})`, `Your latest Puzzle Rush runs (${esc(nomMode(this.mode))})`)}</h3>${courbeHtml(derniers(d, this.mode))}</div>
+        <div class="card prush-carte"><h3>${L(`Tes derniers sprints (${esc(nomMode(this.mode))})`, `Your latest sprints (${esc(nomMode(this.mode))})`)}</h3>${courbeHtml(derniers(d, this.mode))}</div>
         ${this.maxReussi ? `<p class="small prush-max">${L('Problème le plus dur réussi :', 'Hardest puzzle solved:')} <b>≈ ${this.maxReussi}</b> <span class="muted">${L('(difficulté Lichess)', '(Lichess difficulty)')}</span></p>` : ''}
         <div class="prush-boutons"><button type="button" class="primary" data-prush-rejouer>${L('Rejouer', 'Play again')}</button>
         <button type="button" data-prush-modes>${L('Changer de mode', 'Change mode')}</button></div>

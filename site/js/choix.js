@@ -161,7 +161,7 @@ export class ChoixPage {
       const ordre = p.tier >= 4 ? ['gagner', 'ouvertures', 'parties', 'pieces'] : ['pieces', 'parties', 'ouvertures', 'gagner'];
       const am = OBJECTIFS.amuser;
       return `<h2 data-choix-q>${L('Qu’est-ce que tu veux en premier ?', 'What do you want first?')}</h2>
-        <p class="small muted">${L('Ta routine du jour se construit là-dessus.', 'Your daily routine is built on this.')}</p>
+        <p class="small muted">${L('Ton plan du jour se construit là-dessus.', 'Your plan for today is built on this.')}</p>
         <div class="choix-grid choix-grid-besoins">${ordre.map((k) => option('objectif', k, OBJECTIFS[k], p.objectif === k)).join('')}</div>
         <button type="button" class="lien choix-amuser" data-rt="objectif" data-val="amuser" aria-pressed="${p.objectif === 'amuser'}">${esc(L(`Ou juste m’amuser : ${am.sous.toLowerCase()}`, `Or just have fun: ${am.sous.toLowerCase()}`))}</button>`;
     }
@@ -184,7 +184,7 @@ export class ChoixPage {
     }
     if (id === 'jeu') {
       return `<h2 data-choix-q>${L('Où et à quelle cadence joues-tu ?', 'Where and at what time control do you play?')}</h2>
-        <p class="small muted">${L('Ta routine du jour te proposera des liens et des exercices adaptés (par exemple Puzzle Storm sur Lichess, Puzzle Rush sur Chess.com).', 'Your daily routine will offer matching links and exercises (for example Puzzle Storm on Lichess, Puzzle Rush on Chess.com).')}</p>
+        <p class="small muted">${L('Ton plan du jour te proposera des liens et des exercices adaptés (par exemple Puzzle Storm sur Lichess, Puzzle Rush sur Chess.com).', 'Your plan for today will offer matching links and exercises (for example Puzzle Storm on Lichess, Puzzle Rush on Chess.com).')}</p>
         <h3 class="small">${L('🌐 Sites', '🌐 Sites')}</h3>
         <div class="choix-grid choix-grid-mini">${Object.entries(SITES).map(([k, l]) => puce('sites', k, l, p.sites.includes(k))).join('')}${puce('horsligne', '1', L('🙋 Je ne joue pas encore en ligne', '🙋 I don’t play online yet'), !!p.horsLigne)}</div>
         ${p.horsLigne ? `<p class="small muted">${L('Pas de souci : ta routine te proposera de jouer contre Miguel, ici dans l’appli. Tu pourras ajouter un site plus tard.', 'No problem: your routine will suggest playing against Miguel, here in the app. You can add a site later.')}</p>` : `<h3 class="small">${L('⚡ Cadences', '⚡ Time controls')}</h3>
@@ -198,7 +198,7 @@ export class ChoixPage {
       <h3 class="small">${L('📈 Ta cote environ (pour régler la difficulté des problèmes)', '📈 Your rating, roughly (to set the puzzle difficulty)')}</h3>
       <div class="choix-grid choix-grid-mini">${COTES.map((c) => puce('cote', c.id, c.nom, p.cote === c.id)).join('')}</div>
       <p class="small choix-recap">${L('Ta routine sera bâtie sur :', 'Your routine will be built on:')} <strong>${recap.map(esc).join(' · ')}</strong> · <span data-recap-temps>${p.temps == null ? esc(L('temps à choisir', 'time to choose')) : esc(L(`${p.temps} min par jour`, `${p.temps} min a day`))}</span> · ${p.horsLigne ? esc(L('parties contre Miguel', 'games against Miguel')) : `${esc(p.sites.map((x) => SITES[x]).join(' + '))} · ${esc(p.cadences.map((x) => CADENCES[x]).join(', '))}`}.
-      <span class="muted">${L('Tout reste sur ton appareil ; modifiable ensuite (Entraînement → Ma routine → ⚙ Modifier).', 'Everything stays on your device; you can change it later (Training → My routine → ⚙ Edit).')}</span></p>`;
+      <span class="muted">${L('Tout reste sur ton appareil ; modifiable ensuite (S’entraîner → Ton plan du jour → ⚙ Modifier).', 'Everything stays on your device; you can change it later (Train → Your plan for today → ⚙ Edit).')}</span></p>`;
   }
 
   // Vérifie qu'un pseudo existe (API publiques Lichess / Chess.com) et montre son vrai classement blitz.

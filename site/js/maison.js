@@ -111,7 +111,7 @@ export class MaisonPage {
           pl8.innerHTML = `<span class="board m-board"><span class="board-grid">${plateauHtml(fin.fen, fin)}</span></span><span class="m-plateau-coup"><span class="m-plateau-san">${esc(coup)}</span><span>${L('La position où mène la leçon', 'Where the lesson leads')}</span></span>`;
           pl8.hidden = false;
         }
-        commencer.setAttribute('aria-label', `${L('Ta prochaine étape', 'Your next step')} : ${a.titre}`);
+        commencer.setAttribute('aria-label', `${L('Ta prochaine étape :', 'Your next step:')} ${a.titre}`);
       }).catch(() => { /* titre générique gardé */ });
     }
   }
@@ -136,8 +136,8 @@ export class MaisonPage {
       return `<li class="${ok ? 'fait' : e === p.prochaine ? 'suivant' : ''}" data-plan-etape="${esc(e.id)}" role="button" tabindex="0"><span class="m-plan-ico" aria-hidden="true">${ok ? '✓' : ''}</span><span class="m-plan-nom">${esc(e.titre)}</span><span class="m-plan-n">${e.fait}/${e.total}</span></li>`;
     }).join('');
     return `${profHtml(`<p class="m-plan-phrase">${phrase}</p>`)}
-      <section class="m-plan" data-m-plan aria-label="${L('Mon plan du jour', 'My plan for today')}">
-        <div class="m-plan-haut"><span>${L('Mon plan du jour', 'My plan for today')}</span><span data-m-plan-pct>${p.pct} %</span></div>
+      <section class="m-plan" data-m-plan aria-label="${L('Ton plan du jour', 'Your plan for today')}">
+        <div class="m-plan-haut"><span>${L('Ton plan du jour', 'Your plan for today')}</span><span data-m-plan-pct>${p.pct} %</span></div>
         <div class="m-plan-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}"><i style="width:${p.pct}%"></i></div>
         <ul class="m-plan-etapes">${li}</ul>
       </section>`;

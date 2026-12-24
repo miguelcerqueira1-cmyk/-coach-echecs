@@ -150,7 +150,7 @@ test('Mes parties : import Lichess + Chess.com, sorties du répertoire, analyse 
   // Mes parties dans cette variante → la leçon s'ouvre sur l'écart, comparaison théorie / ma partie.
   const det = page.locator('.course-item').first().locator('[data-mes-parties]');
   await det.locator('summary').click();
-  await expect(det).toContainText('je quitte la fiche au coup 2.');
+  await expect(det).toContainText('je quitte la leçon au coup 2.');
   await det.locator('[data-replay]').first().click();
   const cmp = page.locator('[data-cmp]');
   await expect(cmp).toContainText('Ta partie quitte la théorie au coup');
@@ -298,7 +298,7 @@ test('rapport détaillé : erreur expliquée avec la suite du moteur, bon coup, 
   await expect(fb).toContainText('Fautes dans l’ouverture');
   await page.locator('[data-games-detail] > summary').click(); // détail replié sous « Ce qu’il faut retenir »
   await fb.locator('[data-faiblesses-routine]').click();
-  await expect(page.locator('#page-parties [data-faiblesses]')).toContainText('C’est noté : ta routine du jour travaille maintenant les pièges d’ouverture');
+  await expect(page.locator('#page-parties [data-faiblesses]')).toContainText('C’est noté : ton plan du jour travaille maintenant les pièges d’ouverture');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:routine-v1')).profil.besoins)).toContain('pieges');
 });
 

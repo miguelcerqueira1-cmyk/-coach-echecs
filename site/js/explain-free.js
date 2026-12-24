@@ -246,5 +246,5 @@ export function explicationGratuite({ game, advice, threat, deviation, masquer =
 }
 
 export function renderExplication(sections) {
-  return sections.map((s) => `<p><strong>${esc(s.titre)} :</strong> ${s.html}</p>`).join('');
+  return sections.map((s) => `<p><strong>${esc(s.titre)}${L(' :', ':')}</strong> ${s.html}</p>`).join('');
 }

@@ -163,7 +163,7 @@ export class DrillRunner {
       this.startTrash();
       return;
     }
-    this.$('[data-head]').innerHTML = `<p><strong>${this.idx + 1} / ${this.items.length}</strong> ${L(`— fiche « ${esc(it.e.nom)} »`, `— line “${esc(it.e.nom)}”`)} <span class="badge eco">${esc(it.e.eco)}</span></p>`;
+    this.$('[data-head]').innerHTML = `<p><strong>${this.idx + 1} / ${this.items.length}</strong> ${L(`— leçon « ${esc(it.e.nom)} »`, `— line “${esc(it.e.nom)}”`)} <span class="badge eco">${esc(it.e.eco)}</span></p>`;
     if (this.kind === 'trash') this.startTrash(); else this.startLine();
   }
 
@@ -328,7 +328,7 @@ export class DrillRunner {
     const arrow = { from: step.uci.slice(0, 2), to: step.uci.slice(2, 4), kind: 'best' };
     // Autre coup de ton répertoire (transposition d'une autre fiche) : pas une faute.
     if (t.ours.get(k)?.has(mv.lan)) {
-      this.log(L(`≈ ${esc(sanFr(mv.san))} est aussi dans ton répertoire, mais cette fiche continue par <strong>${esc(good)}</strong>.`, `≈ ${esc(sanFr(mv.san))} is also in your repertoire, but this line continues with <strong>${esc(good)}</strong>.`), 'muted');
+      this.log(L(`≈ ${esc(sanFr(mv.san))} est aussi dans ton répertoire, mais cette leçon continue par <strong>${esc(good)}</strong>.`, `≈ ${esc(sanFr(mv.san))} is also in your repertoire, but this line continues with <strong>${esc(good)}</strong>.`), 'muted');
       c.wait = true;
       this.draw({ arrows: [arrow] });
       this.later(() => { c.wait = false; this.chess.move(toObj(step.uci)); c.i++; this.advance(); }, 1300);
@@ -344,13 +344,13 @@ export class DrillRunner {
     this.refuse(c, mv, step);
     const trap = t.traps.get(k);
     const isTrap = trap?.uci === mv.lan;
-    const plan = c.e.plan ? `<p class="small"><strong>${L('Plan de la fiche :', 'Line plan:')}</strong> ${esc(c.e.plan)}</p>` : '';
+    const plan = c.e.plan ? `<p class="small"><strong>${L('Plan de la leçon :', 'Line plan:')}</strong> ${esc(c.e.plan)}</p>` : '';
     const q = !step.moteur && pourquoi(this.pq?.[c.e.rep], this.chess.fen(), step.uci, langue());
     const pq = q ? `<p class="small lesson-pourquoi"><strong>${L(`💡 Pourquoi ${esc(good)} ?`, `💡 Why ${esc(good)}?`)}</strong> ${texteSimple(q)}</p>` : '';
     this.feedback(`<div class="drill-fb ko">
       <p>${L(`✘ <strong>${esc(sanFr(mv.san))}</strong> n’est pas le coup de la ligne. Le bon coup : <strong>${esc(good)}</strong> (flèche verte).`, `✘ <strong>${esc(sanFr(mv.san))}</strong> is not the line’s move. The right move: <strong>${esc(good)}</strong> (green arrow).`)}</p>
-      ${isTrap ? `<p class="small">${L('⚠ C’est le piège de la fiche : ', '⚠ This is the line’s trap: ')}${esc(trap.texte)}</p>` : ''}
-      ${step.moteur ? L('<p class="small muted">🤖 Ce coup fait partie de la suite conseillée par Stockfish, au-delà de la fiche.</p>', '<p class="small muted">🤖 This move is part of the continuation recommended by Stockfish, beyond the line.</p>') : ''}
+      ${isTrap ? `<p class="small">${L('⚠ C’est le piège de la leçon : ', '⚠ This is the line’s trap: ')}${esc(trap.texte)}</p>` : ''}
+      ${step.moteur ? L('<p class="small muted">🤖 Ce coup fait partie de la suite conseillée par Stockfish, au-delà de la leçon.</p>', '<p class="small muted">🤖 This move is part of the continuation recommended by Stockfish, beyond the line.</p>') : ''}
       ${pq || plan}
       <p class="small muted">${L('Elle sera proposée dans « Refaire mes erreurs de la séance » à la fin.', 'It will come back in “Redo my mistakes from this session” at the end.')}</p>
       <div class="actions"><button type="button" class="primary" data-continue>${L('J’ai compris, continuer', 'Got it, continue')}</button></div>
@@ -470,7 +470,7 @@ export class DrillRunner {
     const m = this.queue[0];
     this.board.setOrientation(m.color);
     if (m.kind === 'pos') { this.showPos(m); return; }
-    this.$('[data-head]').innerHTML = `<p>${L(`<strong>Révision ciblée</strong> — encore ${this.queue.length} ${pl(this.queue.length, 'position', 'positions')} · fiche « ${esc(m.e.nom)} »`, `<strong>Targeted review</strong> — ${this.queue.length} ${pl(this.queue.length, 'position', 'positions')} left · line “${esc(m.e.nom)}”`)}</p>`;
+    this.$('[data-head]').innerHTML = `<p>${L(`<strong>Révision ciblée</strong> — encore ${this.queue.length} ${pl(this.queue.length, 'position', 'positions')} · leçon « ${esc(m.e.nom)} »`, `<strong>Targeted review</strong> — ${this.queue.length} ${pl(this.queue.length, 'position', 'positions')} left · line “${esc(m.e.nom)}”`)}</p>`;
     if (m.kind === 'trash') {
       this.cur = { e: m.e, d: trashDrill(m.e, m.color), color: m.color, errors: 0, i: 0, review: m };
       this.startTrash();
@@ -490,7 +490,7 @@ export class DrillRunner {
     for (const u of m.moves) this.chess.move(toObj(u));
     this.cur = { pos: true, review: m, color: m.color };
     const quand = m.date ? new Date(m.date).toLocaleDateString(L('fr-FR', 'en-GB')) : '';
-    this.$('[data-head]').innerHTML = `<p><strong>${L(`Encore ${this.queue.length} ${pl(this.queue.length, 'position', 'positions')}`, `${this.queue.length} ${pl(this.queue.length, 'position', 'positions')} left`)}</strong>${L(' — partie', ' — game')}${quand ? L(` du ${esc(quand)}`, ` of ${esc(quand)}`) : ''}${m.opp ? L(` contre ${esc(m.opp)}`, ` vs ${esc(m.opp)}`) : ''}${m.url ? ` <a class="tiny" href="${esc(m.url)}" target="_blank" rel="noopener">↗</a>` : ''}${m.ficheNom ? L(` · fiche « ${esc(m.ficheNom)} »`, ` · line “${esc(m.ficheNom)}”`) : ''}</p>`;
+    this.$('[data-head]').innerHTML = `<p><strong>${L(`Encore ${this.queue.length} ${pl(this.queue.length, 'position', 'positions')}`, `${this.queue.length} ${pl(this.queue.length, 'position', 'positions')} left`)}</strong>${L(' — partie', ' — game')}${quand ? L(` du ${esc(quand)}`, ` of ${esc(quand)}`) : ''}${m.opp ? L(` contre ${esc(m.opp)}`, ` vs ${esc(m.opp)}`) : ''}${m.url ? ` <a class="tiny" href="${esc(m.url)}" target="_blank" rel="noopener">↗</a>` : ''}${m.ficheNom ? L(` · leçon « ${esc(m.ficheNom)} »`, ` · line “${esc(m.ficheNom)}”`) : ''}</p>`;
     if (m.examen) {
       const fait = this.results.length;
       this.$('[data-head]').innerHTML = `<p><strong>${L(`Position ${fait + 1} / ${fait + this.queue.length}`, `Position ${fait + 1} / ${fait + this.queue.length}`)}</strong> · ${esc(this.data.repertoires[m.rep]?.titre || '')}</p>`;
@@ -501,10 +501,10 @@ export class DrillRunner {
     const vous = m.played ? L(`tu avais joué <strong>${esc(sanFr(m.played))}</strong>`, `you played <strong>${esc(sanFr(m.played))}</strong>`) : L('la partie s’est arrêtée là', 'the game stopped there');
     // Texte dans un seul <span> : la boîte de statut est en flex (sinon le <strong> forme une colonne à part).
     this.status('<span>' + (m.posKind === 'punition'
-      ? L(`L’adversaire vient de faire l’erreur prévue par la fiche (${vous}) : punis-la !`, `Your opponent has just made the mistake covered by the line (${vous}): punish it!`)
+      ? L(`L’adversaire vient de faire l’erreur prévue par la leçon (${vous}) : punis-la !`, `Your opponent has just made the mistake covered by the line (${vous}): punish it!`)
       : m.posKind === 'moment'
         ? L(`Moment clé de ta partie : ${vous}. Trouve le meilleur coup (calculé par Stockfish).`, `Key moment of your game: ${vous}. Find the best move (calculated by Stockfish).`)
-        : L(`Ici, ${vous} et tu es sorti du répertoire : quel est le coup de tes fiches ?`, `Here, ${vous} and left your repertoire: what is the move from your lines?`)) + '</span>', 'player');
+        : L(`Ici, ${vous} et tu es sorti du répertoire : quel est le coup de tes leçons ?`, `Here, ${vous} and left your repertoire: what is the move from your lines?`)) + '</span>', 'player');
     this.draw({ interactive: true });
   }
 
@@ -692,7 +692,7 @@ export class DrillRunner {
     if (cp != null && cp >= seuil) {
       this.chess.move(mv.san);
       this.log(L(`✔ ${esc(sanFr(mv.san))} — autre coup gagnant (Stockfish : ${cp >= 9000 ? 'mat' : `+${(cp / 100).toFixed(1).replace('.', ',')}`})`, `✔ ${esc(sanFr(mv.san))} — another winning move (Stockfish: ${cp >= 9000 ? 'mate' : `+${(cp / 100).toFixed(1)}`})`), 'ok');
-      c.alt = L(`${sanFr(mv.san)} (la fiche jouait ${sanFr(step.san)})`, `${sanFr(mv.san)} (the line played ${sanFr(step.san)})`);
+      c.alt = L(`${sanFr(mv.san)} (la leçon jouait ${sanFr(step.san)})`, `${sanFr(mv.san)} (the line played ${sanFr(step.san)})`);
       this.endTrash(true);
       return;
     }

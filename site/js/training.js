@@ -155,7 +155,7 @@ function bravoRoutine() {
   t.className = 'toast-bravo';
   t.setAttribute('role', 'status');
   t.dataset.bravoRoutine = '';
-  t.textContent = L('Bravo, routine du jour terminée !', 'Well done, today’s routine is complete!');
+  t.textContent = L('Bravo, plan du jour terminé !', 'Well done, today’s plan is complete!');
   document.body.append(t);
   setTimeout(() => t.remove(), 3200);
 }
@@ -266,7 +266,7 @@ export class TrainingPage {
     if (d.type === 'fiche') {
       const e = this.data.entries.find((x) => x.id === d.id);
       if (!e) { this.renderSetup(); return; }
-      if (!canOpenFiche(e.id)) { this.renderSetup(); openPaywall({ reason: L(`La fiche « ${e.nom} »`, `The line “${e.nom}”`) }); return; }
+      if (!canOpenFiche(e.id)) { this.renderSetup(); openPaywall({ reason: L(`La leçon « ${e.nom} »`, `The line “${e.nom}”`) }); return; }
       // Leçon pas encore suivie (ou formule gratuite) : la leçon ; sinon révision de la variante.
       if (!this.progress.cours?.[e.id] || !isPro()) this.openLesson(e.id);
       else this.runDrill('lignes', [e.id], { preset: { complet: '0', lTemps: 0, lRepet: 1 } });
@@ -345,7 +345,7 @@ export class TrainingPage {
       const b = rs.bloc;
       const e = b.action === 'theorie' ? this.premiereLecon() : null;
       const titre = e ? L(`${b.titre} : ${nomLecon(e)}`, `${b.titre}: ${nomLecon(e)}`) : b.titre;
-      return { routine: b.id, fiche: e, label: titre, titre, sous: L(`Ma routine du jour · ${rs.n} sur ${rs.total} · ${b.min} min`, `My daily routine · ${rs.n} of ${rs.total} · ${b.min} min`), run: () => this.lancerBlocRoutine(b.id) };
+      return { routine: b.id, fiche: e, label: titre, titre, sous: L(`Ton plan du jour · ${rs.n} sur ${rs.total} · ${b.min} min`, `Your plan for today · ${rs.n} of ${rs.total} · ${b.min} min`), run: () => this.lancerBlocRoutine(b.id) };
     }
     // Premiers pas (nouveau joueur, sans routine) : le pas en cours.
     const dm = this.demarrageEtat();
@@ -553,7 +553,7 @@ export class TrainingPage {
     if (!aChoisi()) {
       this.el.innerHTML = `<section class="card hub-card choix-dabord" data-choix-dabord>
         <h2>${L('👋 Bienvenue ! Commençons par tes ouvertures', '👋 Welcome! Let’s start with your openings')}</h2>
-        <p class="small">${L('L’entraînement se construit sur les ouvertures que tu joues. Choisis-les en quelques secondes (ou laisse-toi conseiller si tu ne sais pas quoi jouer), puis dis combien de temps tu as : ta routine du jour sera prête.', 'Training is built on the openings you play. Pick them in a few seconds (or get advice if you don’t know what to play), then say how much time you have: your daily routine will be ready.')}</p>
+        <p class="small">${L('L’entraînement se construit sur les ouvertures que tu joues. Choisis-les en quelques secondes (ou laisse-toi conseiller si tu ne sais pas quoi jouer), puis dis combien de temps tu as : ton plan du jour sera prêt.', 'Training is built on the openings you play. Pick them in a few seconds (or get advice if you don’t know what to play), then say how much time you have: your plan for today will be ready.')}</p>
         <div class="actions"><a class="btn-like primary" href="#/ouvertures">${L('Choisir mes ouvertures →', 'Choose my openings →')}</a></div>
       </section>`;
       return;
@@ -616,7 +616,7 @@ export class TrainingPage {
         ${tuile('entrainer', '📚', L('De mémoire', 'From memory'), motsSimplesTuiles ? L('rejouer tes leçons sans aide', 'replay your lessons without help') : L('rejouer mes lignes, revoir mes erreurs', 'replay my lines, review my mistakes'))}
         ${tuile('reflexes', '⚡', L('Réflexes', 'Reflexes'), motsSimplesTuiles ? L('profiter vite des erreurs de l’adversaire', 'quickly take advantage of the opponent’s mistakes') : L('punir les coups douteux, vite', 'punish dubious moves, fast'))}
         ${tuile('plus', '🧩', L('Problèmes', 'Puzzles'), L('tactique, finales, milieu de partie', 'tactics, endgames, middlegame'))}
-        ${tuile('rush', '⏱', L('Contre la montre', 'Against the clock'), L('Puzzle Rush, avant le drapeau', 'Puzzle Rush, before the flag'))}
+        ${tuile('rush', '⏱', L('Contre la montre', 'Against the clock'), L('Sprint tactique, avant le drapeau', 'Tactics Sprint, before the flag'))}
       </nav>
       <div class="hub-grid">
         <section class="card hub-card hub-learn" data-zone="apprendre">
@@ -632,7 +632,7 @@ export class TrainingPage {
                 ${n ? `<span class="small">${L(`Prochaine : ${esc(n.nom)}`, `Next: ${esc(n.nom)}`)}</span>` : `<span class="small">${L('Toutes les leçons sont suivies ✔', 'All lessons done ✔')}</span>`}
               </button>`;
             }).join('')}
-            ${bientot.map((rep) => `<div class="hub-course soon" aria-disabled="true"><strong>${repLabel(rep, { camp: false })}</strong><span class="small muted">${L('Fiches en préparation — bientôt', 'Lines in preparation — coming soon')}</span></div>`).join('')}
+            ${bientot.map((rep) => `<div class="hub-course soon" aria-disabled="true"><strong>${repLabel(rep, { camp: false })}</strong><span class="small muted">${L('Leçons en préparation — bientôt', 'Lines in preparation — coming soon')}</span></div>`).join('')}
           </div>
         </section>
         <section class="card hub-card hub-teste" data-zone="entrainer" data-teste-carte>
@@ -645,10 +645,10 @@ export class TrainingPage {
           ${isPro() ? '' : `<p class="small gratuit-note">${L('Gratuit : sur les 3 variantes gratuites de chaque ouverture. Pro : toutes tes variantes.', 'Free: on the 3 free lines of each opening. Pro: all your lines.')}</p>`}
           <p class="small">${L('L’application joue l’adversaire, tu joues la théorie de mémoire. Erreur : le plan et le bon coup, et la position revient en fin de séance.', 'The app plays the opponent, you play the theory from memory. Mistake: the plan and the right move, and the position comes back at the end of the session.')}</p>
           <div class="actions"><button type="button" class="primary" data-lines>${L('Commencer', 'Start')}</button></div>
-          <details class="hub-reglages"><summary class="small">${L(`⚙ Réglages : ${p.lN} lignes`, `⚙ Settings: ${p.lN} lines`)} · ${p.complet === '0' ? L('fiche seule', 'line only') : L('ligne complète', 'full line')} · ${Number(p.lTemps) ? L(`${p.lTemps} s par coup`, `${p.lTemps} s per move`) : L('temps libre', 'no time limit')}${Number(p.lRepet) > 1 ? ` · ${L(`${p.lRepet} fois sans faute`, `${p.lRepet} times without a mistake`)}` : ''}</summary>
+          <details class="hub-reglages"><summary class="small">${L(`⚙ Réglages : ${p.lN} lignes`, `⚙ Settings: ${p.lN} lines`)} · ${p.complet === '0' ? L('leçon seule', 'line only') : L('ligne complète', 'full line')} · ${Number(p.lTemps) ? L(`${p.lTemps} s par coup`, `${p.lTemps} s per move`) : L('temps libre', 'no time limit')}${Number(p.lRepet) > 1 ? ` · ${L(`${p.lRepet} fois sans faute`, `${p.lRepet} times without a mistake`)}` : ''}</summary>
           <label class="row">${L('Répertoire', 'Repertoire')} ${repSel('lRep', p.lRep)}</label>
           <label class="row">${L('Lignes', 'Lines')} ${opt('lN', [3, 5, 8], p.lN)}</label>
-          <label class="row">${L('Longueur', 'Length')} ${opt('complet', ['1', '0'], p.complet, (v) => (v === '1' ? L('Complète (jusqu’au 15e coup)', 'Full (up to move 15)') : L('Fiche seule', 'Line only')))}</label>
+          <label class="row">${L('Longueur', 'Length')} ${opt('complet', ['1', '0'], p.complet, (v) => (v === '1' ? L('Complète (jusqu’au 15e coup)', 'Full (up to move 15)') : L('Leçon seule', 'Line only')))}</label>
           <label class="row">${L('Temps par coup', 'Time per move')} ${opt('lTemps', [0, 10, 5, 3], p.lTemps, (v) => (Number(v) ? L(`${v} s (rythme Blitz)`, `${v} s (Blitz pace)`) : L('Libre', 'Unlimited')))}</label>
           <label class="row">${L('Répétitions', 'Repetitions')} ${opt('lRepet', [1, 3], p.lRepet, (v) => (Number(v) > 1 ? L(`Jusqu’à ${v} fois d’affilée sans faute`, `Up to ${v} times in a row without a mistake`) : L('1 fois', 'Once')))}</label>
           </details>
@@ -834,7 +834,7 @@ export class TrainingPage {
     const b = this.bientot();
     this.el.innerHTML = `<div class="train-hub"><section class="card hub-empty" data-empty>
       <h2>${L('📖 Entraînement', '📖 Training')}</h2>
-      <p>${L(`Les fiches de ${b.length > 1 ? 'tes ouvertures' : 'ton ouverture'} (${b.map((id) => esc(REPERTOIRES[id].titre)).join(', ')}) sont en préparation : chaque ligne y sera vérifiée par Stockfish avant publication.`, `The lines for ${b.length > 1 ? 'your openings' : 'your opening'} (${b.map((id) => esc(REPERTOIRES[id].titre)).join(', ')}) are being prepared: each line will be checked by Stockfish before publication.`)}</p>
+      <p>${L(`Les leçons de ${b.length > 1 ? 'tes ouvertures' : 'ton ouverture'} (${b.map((id) => esc(REPERTOIRES[id].titre)).join(', ')}) sont en préparation : chaque ligne y sera vérifiée par Stockfish avant publication.`, `The lines for ${b.length > 1 ? 'your openings' : 'your opening'} (${b.map((id) => esc(REPERTOIRES[id].titre)).join(', ')}) are being prepared: each line will be checked by Stockfish before publication.`)}</p>
       <p class="small muted">${L('En attendant : le Moteur d’analyse et Mes parties marchent pour toutes les ouvertures, et tu peux ajouter une ouverture déjà prête (Gambit Dame, Caro-Kann).', 'Meanwhile: the analysis Engine and My games work for every opening, and you can add an opening that is already available (Queen’s Gambit, Caro-Kann).')}</p>
       <div class="actions"><a class="btn-like primary" href="#/ouvertures">${L('Modifier mes ouvertures', 'Change my openings')}</a><a class="btn-like" href="#/moteur">${L('Ouvrir le Moteur', 'Open the Engine')}</a></div>
     </section></div>`;
@@ -900,7 +900,7 @@ export class TrainingPage {
         const isNext = next?.id === e.id;
         return `<li class="course-item ${isNext ? 'next' : ''}">
           <div class="course-main"><strong>${esc(e.nom)}</strong>${this.progress.etoiles?.[e.id] ? ` <span class="cours-etoiles" data-etoiles-lecon="${e.id}" aria-label="${L(`${this.progress.etoiles[e.id]} ${pl(this.progress.etoiles[e.id], 'étoile', 'étoiles')} sur 3`, `${this.progress.etoiles[e.id]} ${pl(this.progress.etoiles[e.id], 'star', 'stars')} out of 3`)}">${'★'.repeat(this.progress.etoiles[e.id])}<span class="vide">${'★'.repeat(3 - this.progress.etoiles[e.id])}</span></span>` : ''}
-            ${bilan[e.id] ? (() => { const b = bilan[e.id]; return `<div class="small var-bilan ${b.etat}" data-bilan="${e.id}">${{ revoir: L('⚠ À revoir', '⚠ To review'), solide: L('✅ Solide', '✅ Solid'), neutre: '🎮' }[b.etat]} · ${L(`${b.n} ${pl(b.n, 'partie', 'parties')} : ${b.v} V · ${b.nul} N · ${b.d} D`, `${b.n} ${pl(b.n, 'game', 'games')}: ${b.v} W · ${b.nul} D · ${b.d} L`)}${b.sorties ? L(` · ${b.sorties} ${pl(b.sorties, 'sortie', 'sorties')} de fiche`, ` · left the line ${b.sorties} ${pl(b.sorties, 'time', 'times')}`) : ''}${b.punitions ? L(` · ${b.punitions} ${pl(b.punitions, 'punition ratée', 'punitions ratées')}`, ` · ${b.punitions} missed ${pl(b.punitions, 'punishment', 'punishments')}`) : ''}</div>${this.mesPartiesHtml(e)}`; })() : ''}
+            ${bilan[e.id] ? (() => { const b = bilan[e.id]; return `<div class="small var-bilan ${b.etat}" data-bilan="${e.id}">${{ revoir: L('⚠ À revoir', '⚠ To review'), solide: L('✅ Solide', '✅ Solid'), neutre: '🎮' }[b.etat]} · ${L(`${b.n} ${pl(b.n, 'partie', 'parties')} : ${b.v} V · ${b.nul} N · ${b.d} D`, `${b.n} ${pl(b.n, 'game', 'games')}: ${b.v} W · ${b.nul} D · ${b.d} L`)}${b.sorties ? L(` · ${b.sorties} ${pl(b.sorties, 'sortie', 'sorties')} de leçon`, ` · left the line ${b.sorties} ${pl(b.sorties, 'time', 'times')}`) : ''}${b.punitions ? L(` · ${b.punitions} ${pl(b.punitions, 'punition ratée', 'punitions ratées')}`, ` · ${b.punitions} missed ${pl(b.punitions, 'punishment', 'punishments')}`) : ''}</div>${this.mesPartiesHtml(e)}`; })() : ''}
             <div class="small muted">${this.progress.cours?.[e.id] ? L('📖 Leçon suivie', '📖 Lesson done') : isNext ? L('👉 Prochaine leçon conseillée', '👉 Recommended next lesson') : L('Pas encore vue', 'Not seen yet')}${f.pct ? ` · ${L('maîtrise', 'mastery')} ${f.pct} %` : ''}${parFreq && e.freq ? ` · <span class="freq" title="${L(`Parties du top où ${esc(e.freq.coup)} a été joué dans cette position`, `Top games in which ${esc(e.freq.coup)} was played in this position`)}">${L(`📊 ${e.freq.n} ${pl(e.freq.n, 'partie', 'parties')} du top`, `📊 ${e.freq.n} top ${pl(e.freq.n, 'game', 'games')}`)}</span>` : (parFreq && !e.freq ? L(' · 📊 rare au top', ' · 📊 rare at the top') : '')}</div></div>
           ${f.pct ? `<div class="dash-bar"><span style="width:${f.pct}%" class="${f.pct >= 80 ? 'hi' : f.pct >= 40 ? 'mid' : 'lo'}"></span></div>` : '<span class="dash-vide" aria-hidden="true"></span>'}
           <button type="button" class="${isNext ? 'primary' : ''} small-btn" data-lesson="${e.id}">${!canOpenFiche(e.id) ? '🔒 Pro' : this.progress.cours?.[e.id] ? L('Revoir', 'Review') : L('Commencer', 'Start')}</button>
@@ -920,8 +920,8 @@ export class TrainingPage {
         ? `<p class="small"><strong>${L(`🎮 D’après mes ${joues.reduce((a, e) => a + bilan[e.id].n, 0)} ${pl(joues.reduce((a, e) => a + bilan[e.id].n, 0), 'partie', 'parties')} dans ces variantes :`, `🎮 Based on my ${joues.reduce((a, e) => a + bilan[e.id].n, 0)} ${pl(joues.reduce((a, e) => a + bilan[e.id].n, 0), 'game', 'games')} in these lines:`)}</strong></p>
           ${aRevoir.length ? `<p class="small">${L('⚠ <strong>À revoir :</strong>', '⚠ <strong>To review:</strong>')} ${aRevoir.map((e) => `<button type="button" class="link-btn" data-lesson="${e.id}">${esc(e.nom)}</button>`).join(', ')}</p>` : L('<p class="small">Aucune variante à revoir pour l’instant 👍</p>', '<p class="small">No line to review for now 👍</p>')}
           ${solides.length ? `<p class="small">${L('✅ <strong>Solides :</strong>', '✅ <strong>Solid:</strong>')} ${solides.map((e) => esc(e.nom)).join(', ')}</p>` : ''}
-          <p class="muted tiny">${L('« À revoir » : tu es sorti de la fiche, tu as raté une punition prévue, ou tu as perdu plus de 60 % des points sur 2 parties ou plus. Une défaite ne vient pas forcément de l’ouverture.', '“To review”: you left the line, missed a planned punishment, or lost more than 60% of the points over 2 or more games. A loss does not necessarily come from the opening.')}</p>`
-        : L('<p class="small muted">🎮 Importe tes parties dans « Mes parties » : chaque variante affichera ici tes résultats (gagnées, perdues, sorties de fiche).</p>', '<p class="small muted">🎮 Import your games in “My games”: each line will show your results here (won, lost, left the line).</p>')}</div>
+          <p class="muted tiny">${L('« À revoir » : tu es sorti de la leçon, tu as raté une punition prévue, ou tu as perdu plus de 60 % des points sur 2 parties ou plus. Une défaite ne vient pas forcément de l’ouverture.', '“To review”: you left the line, missed a planned punishment, or lost more than 60% of the points over 2 or more games. A loss does not necessarily come from the opening.')}</p>`
+        : L('<p class="small muted">🎮 Importe tes parties dans « Mes parties » : chaque variante affichera ici tes résultats (gagnées, perdues, sorties de leçon).</p>', '<p class="small muted">🎮 Import your games in “My games”: each line will show your results here (won, lost, left the line).</p>')}</div>
       <details class="small muted cours-classement"><summary>${L('ℹ️ Comment sont classées les leçons ?', 'ℹ️ How are the lessons sorted?')}</summary><p>${parFreq ? L(`Classées par fréquence réelle : nombre de parties du top blitz/rapide (Lichess, Chess.com, tournois) où le coup qui définit la variante a été joué${src ? `, données du ${esc(new Date(src.date).toLocaleDateString(LOC))}` : ''}. Fréquence observée, pas une évaluation ; à ton niveau, les coups loufoques sont plus fréquents qu’au top.`, `Sorted by real frequency: number of top blitz/rapid games (Lichess, Chess.com, tournaments) in which the move that defines the line was played${src ? `, data from ${esc(new Date(src.date).toLocaleDateString(LOC))}` : ''}. Observed frequency, not an evaluation; at your level, odd moves are more frequent than at the top.`) : (revoir ? L('Les variantes à revoir d’après mes vraies parties en tête, puis celles jouées sans souci, puis les autres.', 'Lines to review based on my real games first, then those played without trouble, then the others.') : L('Dans l’ordre conseillé : la théorie principale d’abord, puis les pièges et les coups loufoques.', 'In the recommended order: main theory first, then traps and odd moves.'))} ${L('Chaque leçon : présentation → les coups un par un (tu devines d’abord les tiens, jusqu’à 3 étoiles) → à retenir → à toi.', 'Each lesson: introduction → the moves one by one (you guess yours first, up to 3 stars) → key points → your turn.')}</p></details>
       ${groups.filter(({ items }) => libres(items).length).map(({ g, items }) => `<h3 class="course-group">${esc(g)}</h3><ol class="course-list" start="${n + 1}">${libres(items).map(item).join('')}</ol>`).join('')}
       ${verrou.length ? `<details class="cours-pro" data-cours-pro><summary>${L(`🔒 ${verrou.length} autres leçons avec Pro`, `🔒 ${verrou.length} more lessons with Pro`)}</summary><ol class="course-list">${verrou.map(item).join('')}</ol><p class="small"><a href="#/boutique">${L('Voir Pro', 'See Pro')}</a></p></details>` : ''}
@@ -1070,11 +1070,11 @@ export class TrainingPage {
     const d = lireRushPuzzles();
     const sous = { m3: L('Vite, très vite', 'Fast, very fast'), m5: L('Un peu plus de réflexion', 'A bit more thinking time'), survie: L('Sans chrono', 'No clock') };
     return `<section class="card hub-card hub-prush" data-zone="rush" data-prush-carte>
-      <h2>${L('⏱ Puzzle Rush', '⏱ Puzzle Rush')}</h2>
+      <h2>${L('⏱ Sprint tactique', '⏱ Tactics Sprint')}</h2>
       <p class="small">${L('Le plus de problèmes possible, du plus facile au plus dur. 3 erreurs et c’est fini.', 'As many puzzles as you can, from easiest to hardest. 3 mistakes and it’s over.')}</p>
       <div class="prush-modes" role="group" aria-label="${L('Mode', 'Mode')}">${Object.keys(MODES_RUSH).map((m) => `<button type="button" class="prush-mode" data-prush-choix="${m}" aria-pressed="${m === mode}"><span><b>${esc(nomModeRush(m))}</b><small>${sous[m]}</small></span><span class="prush-rec"><b>${d.best[m] || '—'}</b><small>${L('record', 'best')}</small></span></button>`).join('')}</div>
       <div class="actions"><button type="button" class="primary${resteQuota('puzzleRush', { pro: isPro() }) ? '' : ' quota-off'}" data-prush-go>${L(`Lancer · ${nomModeRush(mode)}`, `Start · ${nomModeRush(mode)}`)}</button></div>
-      ${isPro() ? '' : `<p class="small gratuit-note" data-quota="puzzleRush">${L(`Gratuit : ${LIMITES.puzzleRush} Puzzle Rush par jour (${resteJour(resteQuota('puzzleRush'), 'fr')}). Pro : sans limite.`, `Free: ${LIMITES.puzzleRush} Puzzle Rush runs a day (${resteJour(resteQuota('puzzleRush'), 'en')}). Pro: unlimited.`)}</p>`}
+      ${isPro() ? '' : `<p class="small gratuit-note" data-quota="puzzleRush">${L(`Gratuit : ${LIMITES.puzzleRush} sprints par jour (${resteJour(resteQuota('puzzleRush'), 'fr')}). Pro : sans limite.`, `Free: ${LIMITES.puzzleRush} sprints a day (${resteJour(resteQuota('puzzleRush'), 'en')}). Pro: unlimited.`)}</p>`}
     </section>`;
   }
 
@@ -1299,7 +1299,7 @@ export class TrainingPage {
     const ecart = (x) => {
       if (x.ecart == null) return '';
       const no = `${Math.floor(x.ecart / 2) + 1}${x.ecart % 2 ? '…' : '.'}`;
-      return x.sortie ? L(` · je quitte la fiche au coup ${no}`, ` · I leave the line on move ${no}`) : x.ecart >= e.uci.length ? L(' · fiche suivie jusqu’au bout', ' · line followed to the end') : L(` · l’adversaire quitte la fiche au coup ${no}`, ` · the opponent leaves the line on move ${no}`);
+      return x.sortie ? L(` · je quitte la leçon au coup ${no}`, ` · I leave the line on move ${no}`) : x.ecart >= e.uci.length ? L(' · leçon suivie jusqu’au bout', ' · line followed to the end') : L(` · l’adversaire quitte la leçon au coup ${no}`, ` · the opponent leaves the line on move ${no}`);
     };
     return `<details class="mes-parties-var" data-mes-parties="${e.id}"><summary class="small">${L('🎮 Mes parties dans cette variante', '🎮 My games in this line')} (${list.length})</summary>
       <ul class="small">${list.map((x) => `<li><span>${esc(x.date ? new Date(x.date).toLocaleDateString(LOC) : '')}${x.opp ? ` · ${L('contre', 'vs')} ${esc(x.opp)}` : ''} · ${res[x.outcome] || ''}${ecart(x)}</span>
@@ -1434,7 +1434,7 @@ export class TrainingPage {
     // Une question rapide en attente : ouverte, pour qu'on la voie.
     const question = questionHtml();
     return `<details class="card routine" data-routine ${(question && !debutant) || this.routineFermee === false ? 'open' : ''}>
-      <summary><h2>${L('📅 Mon plan du jour', '📅 My plan for today')}</h2> <span class="routine-mini-barre" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="routine-pct">${pct} %</span> <span class="routine-prog">${faits} / ${blocs.length}</span>${s ? ` <span class="badge ok">🔥 ${L(`${s} ${pl(s, 'jour complet', 'jours complets')}`, `${s} full ${pl(s, 'day', 'days')}`)}</span>` : ''}</summary>
+      <summary><h2>${L('📅 Ton plan du jour', '📅 Your plan for today')}</h2> <span class="routine-mini-barre" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="routine-pct">${pct} %</span> <span class="routine-prog">${faits} / ${blocs.length}</span>${s ? ` <span class="badge ok">🔥 ${L(`${s} ${pl(s, 'jour complet', 'jours complets')}`, `${s} full ${pl(s, 'day', 'days')}`)}</span>` : ''}</summary>
       ${debutant ? `<p class="small routine-debutant" data-routine-debutant>${L('🌱 Commence par l’étape en cours du <strong>parcours débutant</strong> (juste en dessous) ; la routine vient en plus, quand tu as le temps.', '🌱 Start with the current step of the <strong>beginner path</strong> (just below); the routine comes on top, when you have time.')}</p>` : ''}
       ${question}
       <ol class="routine-list">${blocs.map((b) => {
@@ -1457,7 +1457,7 @@ export class TrainingPage {
       }).join('')}</ol>
       ${profil.temps - total >= 5 ? `<p class="small muted routine-libre" data-routine-libre>${L(`Le reste de tes ${profil.temps} min (${profil.temps - total} min) : temps libre, joue des parties pour le plaisir.`, `The rest of your ${profil.temps} min (${profil.temps - total} min): free time, play games for fun.`)}</p>` : ''}
       <details class="routine-infos" data-routine-infos><summary class="small">${L(`${total} min · Pourquoi ces exercices ? Réglages`, `${total} min · Why these exercises? Settings`)}</summary>
-        ${pourquoiRoutine(profil) ? `<p class="small routine-pourquoi" data-routine-pourquoi>${esc(pourquoiRoutine(profil))}. <button type="button" class="link-btn" data-routine-edit>${L('Modifier', 'Edit')}</button></p>` : `<p class="small muted routine-profil">${L('Ma routine :', 'My routine:')} ${esc(this.profilTexte(profil))} · <button type="button" class="link-btn" data-routine-edit>${L('⚙ Modifier', '⚙ Edit')}</button></p>`}
+        ${pourquoiRoutine(profil) ? `<p class="small routine-pourquoi" data-routine-pourquoi>${esc(pourquoiRoutine(profil))}. <button type="button" class="link-btn" data-routine-edit>${L('Modifier', 'Edit')}</button></p>` : `<p class="small muted routine-profil">${L('Ton plan :', 'Your plan:')} ${esc(this.profilTexte(profil))} · <button type="button" class="link-btn" data-routine-edit>${L('⚙ Modifier', '⚙ Edit')}</button></p>`}
         <p class="routine-rule">${L('<strong>Son coup d’abord :</strong> avant chaque coup, un coup d’œil à la pièce qu’il vient de bouger (que menace-t-elle ?), puis mon coup est-il sûr ?', '<strong>Their move first:</strong> before every move, glance at the piece they just moved (what does it threaten?), then: is my move safe?')}</p>
         ${blocs.map((b, i) => {
           const bloque = b.id === 'blitz' && !blocs.filter((x) => x.id !== 'blitz').every((x) => j.faits.includes(x.id));
@@ -1621,7 +1621,7 @@ export class TrainingPage {
       <h3>${L('Dans tes ouvertures', 'In your openings')}</h3>
       <ul class="milieu-exemples">${x.fiches.slice(0, 6).map((e) => `<li><strong>${esc(e.nom)}</strong><br><span class="small muted">${esc(e.structure || '')}</span><br><button type="button" data-milieu-exemple="${esc(e.id)}">${L('Jouer cette position', 'Play this position')}</button></li>`).join('')}</ul>
       ${!isPro() && x.total > x.n ? `<p class="small" data-milieu-pro>${L(`+ ${x.total - x.n} ${pl(x.total - x.n, 'autre position', 'autres positions')} de tes ouvertures avec Pro`, `+ ${x.total - x.n} more ${pl(x.total - x.n, 'position', 'positions')} from your openings with Pro`)} · <a href="#/boutique">${L('Voir Pro', 'See Pro')}</a></p>` : ''}
-      <p class="muted tiny">${L('Exemples choisis parce que le texte de la fiche parle de ce thème.', 'Examples chosen because the line’s text mentions this theme.')}</p>
+      <p class="muted tiny">${L('Exemples choisis parce que le texte de la leçon parle de ce thème.', 'Examples chosen because the line’s text mentions this theme.')}</p>
       <div class="actions"><button type="button" data-milieu-retour>${L('Retour', 'Back')}</button></div>
     </section>`;
     this.el.querySelectorAll('[data-milieu-exemple]').forEach((b) => b.addEventListener('click', () => this.runMilieu(b.dataset.milieuExemple)));
@@ -2081,7 +2081,7 @@ export class TrainingPage {
       const msg = { v: L('Victoire !', 'You won!'), n: L('Nulle.', 'Draw.'), d: L('Partie perdue, mais jouée !', 'Lost, but played!') }[issue] || '';
       setTimeout(() => {
         if (this.drill !== runner || !runner?.alive) return;
-        toast(L(`${msg} Ta routine du jour est faite ✔`, `${msg} Your daily routine is done ✔`));
+        toast(L(`${msg} Ton plan du jour est fait ✔`, `${msg} Your plan for today is done ✔`));
         this.versJournee = true; // routine finie : l'écran « Bravo ! Envie de plus ? », pas les réglages
         runner.finir();
         window.scrollTo(0, 0);
@@ -2205,7 +2205,7 @@ export class TrainingPage {
       problemes: L(`tes ${LIMITES.problemes} problèmes du jour`, `your ${LIMITES.problemes} puzzles for today`),
       finales: L(`tes ${LIMITES.finales} finales du jour`, `your ${LIMITES.finales} endgames for today`),
       reflexes: L(`tes ${LIMITES.reflexes} séries de Réflexes du jour`, `your ${LIMITES.reflexes} reflex sets for today`),
-      puzzleRush: L(`tes ${LIMITES.puzzleRush} Puzzle Rush du jour`, `your ${LIMITES.puzzleRush} Puzzle Rush runs for today`),
+      puzzleRush: L(`tes ${LIMITES.puzzleRush} sprints tactiques du jour`, `your ${LIMITES.puzzleRush} tactics sprints for today`),
       drapeau: L(`tes ${LIMITES.drapeau} séries « Avant le drapeau » du jour`, `your ${LIMITES.drapeau} “Before the flag” runs for today`),
       erreurs: L(`tes ${LIMITES.erreurs} erreurs corrigées du jour`, `your ${LIMITES.erreurs} fixed mistakes for today`),
       rush: L(`tes ${RUSH_GRATUITS} parties de Rush réfutations du jour`, `your ${RUSH_GRATUITS} refutation rush games for today`),
@@ -2281,7 +2281,7 @@ export class TrainingPage {
       <div class="chips">${actifs.map(tab).join('')}</div>
       <p class="small">${L(`Maîtrise moyenne <strong>${r.pct} %</strong> · ${r.maitrisees} / ${r.total} ${pl(r.total, 'variante maîtrisée', 'variantes maîtrisées')} (≥ 80 %) · ${r.due} ${pl(r.due, 'position', 'positions')} à revoir.`, `Average mastery <strong>${r.pct}%</strong> · ${r.maitrisees} / ${r.total} ${pl(r.total, 'line', 'lines')} mastered (≥ 80%) · ${r.due} ${pl(r.due, 'position', 'positions')} to review.`)}
         ${board.bestDrill ? L(` · Record réflexes : ${(board.bestDrill / 1000).toFixed(1).replace('.', ',')} s`, ` · Anti-trash record: ${(board.bestDrill / 1000).toFixed(1)} s`) : ''}</p>
-      <p class="muted tiny">${L('Maîtrise = positions révisées avec succès (70 %) + réussite aux exercices de la fiche (30 %). Les variantes les plus faibles sont en haut ; ⚠ = tu en es sorti dans une vraie partie (Mes parties).', 'Mastery = positions reviewed successfully (70%) + success in the line’s exercises (30%). The weakest lines are at the top; ⚠ = you left it in a real game (My games).')}</p>
+      <p class="muted tiny">${L('Maîtrise = positions révisées avec succès (70 %) + réussite aux exercices de la leçon (30 %). Les variantes les plus faibles sont en haut ; ⚠ = tu en es sorti dans une vraie partie (Mes parties).', 'Mastery = positions reviewed successfully (70%) + success in the line’s exercises (30%). The weakest lines are at the top; ⚠ = you left it in a real game (My games).')}</p>
       ${(() => {
     const row = (f) => `<li class="dash-row">
         <div class="dash-name"><span class="badge eco">${esc(f.eco)}</span> ${esc(f.nom)}${f.cours ? ` <span title="${L('Leçon suivie', 'Lesson done')}">📖</span>` : ''}${f.sorties ? ` <span class="badge err" title="${L('Là où tu as quitté tes ouvertures', 'Where you left your openings')}">⚠ ${f.sorties}</span>` : ''}${f.due ? ` <span class="badge">${L(`${f.due} à revoir`, `${f.due} to review`)}</span>` : ''}</div>
@@ -2437,23 +2437,23 @@ export class TrainingPage {
         pick = weightedPick(moves);
         if (pick) info = L(`joué dans ${pct((100 * pick.weight) / total)} des ${total.toLocaleString(LOC)} parties de ce niveau`, `played in ${pct((100 * pick.weight) / total)} of the ${total.toLocaleString(LOC)} games at this level`);
       } catch (e) {
-        this.msg(L(`Lichess indisponible (${esc(e.message)}) : coups tirés des fiches.`, `Lichess unavailable (${esc(e.message)}): moves taken from the repertoire lines.`), 'muted');
+        this.msg(L(`Lichess indisponible (${esc(e.message)}) : coups tirés des leçons.`, `Lichess unavailable (${esc(e.message)}): moves taken from the repertoire lines.`), 'muted');
       }
     }
     if (!pick) {
       const opts = s.tree.theirs.get(key(s.path));
       if (opts) {
         pick = weightedPick([...opts.entries()].map(([uci, infos]) => ({ uci, weight: infos.length })));
-        if (pick) info = info || L('ligne des fiches', 'repertoire line');
+        if (pick) info = info || L('ligne des leçons', 'repertoire line');
       }
     }
     if (!this.alive(s)) return;
     s.busy = false;
-    if (!pick) { this.finish(s.source === 'lichess' ? L('Plus aucune partie connue dans cette position avec ce filtre.', 'No more known games in this position with this filter.') : L('Fin des lignes des fiches.', 'End of the repertoire lines.')); return; }
+    if (!pick) { this.finish(s.source === 'lichess' ? L('Plus aucune partie connue dans cette position avec ce filtre.', 'No more known games in this position with this filter.') : L('Fin des lignes des leçons.', 'End of the repertoire lines.')); return; }
     const mv = this.play(pick.uci);
     this.msg(`${L('Adversaire :', 'Opponent:')} <strong>${esc(sanFr(mv.san))}</strong> <span class="muted">(${esc(info)})</span>`);
     const err = s.tree.errors.get(key(s.path));
-    if (err) this.msg(L(`⚠ Erreur adverse connue (fiche « ${esc(err.nom)} ») : trouve la punition !`, `⚠ Known opponent mistake (line “${esc(err.nom)}”): find the punishment!`), 'warn');
+    if (err) this.msg(L(`⚠ Erreur adverse connue (leçon « ${esc(err.nom)} ») : trouve la punition !`, `⚠ Known opponent mistake (line “${esc(err.nom)}”): find the punishment!`), 'warn');
     if (s.chess.isGameOver()) { this.finish(L('Fin de partie sur l’échiquier.', 'Game over on the board.')); return; }
     this.render();
   }

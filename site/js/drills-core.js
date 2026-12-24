@@ -66,7 +66,7 @@ const ART_EN = { p: 'your pawn', n: 'your knight', b: 'your bishop', r: 'your ro
 // (ligne vérifiée par Stockfish) ou une pièce laissée en prise selon chess.js ; sinon, le simple
 // rappel du coup de la ligne. Aucune évaluation inventée.
 export function raisonErreur({ fen, uci, expectedSan = null, trap = null }) {
-  if (trap && trap.uci === uci) return L(`Erreur ! C’est le piège de la fiche : ${trap.texte}`, `Mistake! This is the line’s trap: ${trap.texte}`);
+  if (trap && trap.uci === uci) return L(`Erreur ! C’est le piège de la leçon : ${trap.texte}`, `Mistake! This is the line’s trap: ${trap.texte}`);
   const c = new Chess(fen);
   let mv;
   try { mv = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch { return L('Coup impossible ici.', 'Impossible move here.'); }

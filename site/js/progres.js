@@ -56,10 +56,10 @@ function panneau(c) {
       ? `<b>${ecart(c.valeur - c.debut)}</b><span>${L(`${esc(c.unite)} depuis le début`, `${esc(c.unite)} since the start`)} (${esc(c.titre)} : ${nombre(c.valeur)})</span>`
       : `<b>${nombre(c.valeur)}</b><span>${esc(c.titre)}</span>`;
   const record = c.barres ? (c.recordSerie ? `<p class="pg-recordtxt">★ ${L(`Record : ${c.recordSerie} jours de suite`, `Record: ${c.recordSerie} days in a row`)}</p>` : '')
-    : c.record != null ? `<p class="pg-recordtxt">★ ${L('Record', 'Record')} : ${nombre(c.record)}</p>` : '';
+    : c.record != null ? `<p class="pg-recordtxt">★ ${L('Record :', 'Record:')} ${nombre(c.record)}</p>` : '';
   const p = c.palier;
   const pal = !p ? '' : p.haut == null ? `<p class="small">${L('Tous les paliers sont atteints : bravo !', 'Every milestone reached: well done!')}</p>`
-    : `<div class="pg-palier"><div class="pg-palier-t"><b>${L('Prochain palier', 'Next milestone')} : ${nombre(p.haut)}</b><span>${L(`encore ${nombre(p.reste)}`, `${nombre(p.reste)} to go`)}</span></div>
+    : `<div class="pg-palier"><div class="pg-palier-t"><b>${L('Prochain palier :', 'Next milestone:')} ${nombre(p.haut)}</b><span>${L(`encore ${nombre(p.reste)}`, `${nombre(p.reste)} to go`)}</span></div>
       <div class="pg-palier-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}"><i style="--pct:${p.pct}%"></i></div></div>`;
   const src = c.source ? `<p class="muted tiny">${L(`Cote publiée par ${esc(c.source)}.`, `Rating published by ${esc(c.source)}.`)}</p>` : c.id === 'pb' ? `<p class="muted tiny">${L('Calcul Elo dans l’appli, avec la difficulté publiée par Lichess ; tous tes problèmes comptent.', 'Elo calculation in the app, with the difficulty published by Lichess; all your puzzles count.')}</p>` : '';
   return `<div class="pg-panneau" data-pg-panneau="${c.id}"><p class="pg-gros">${gros}</p>${record}
@@ -87,7 +87,7 @@ function puzzleRushHtml() {
   if (!d.parties.length) return '';
   const n = (m) => d.parties.filter((p) => p.mode === m).length;
   const mode = Object.keys(MODES_RUSH).sort((a, b) => n(b) - n(a))[0];
-  return `<div class="pg-prush" data-pg-prush><h3>Puzzle Rush</h3>
+  return `<div class="pg-prush" data-pg-prush><h3>${L('Sprint tactique', 'Tactics Sprint')}</h3>
     <p class="small">${Object.keys(MODES_RUSH).filter((m) => d.best[m]).map((m) => `${esc(L(MODES_RUSH[m].fr, MODES_RUSH[m].en))} : <b>${d.best[m]}</b>`).join(' · ')} <span class="muted">${L('(records)', '(bests)')}</span></p>
     <p class="muted tiny">${L(`Tes derniers scores (${esc(MODES_RUSH[mode].fr)})`, `Your latest scores (${esc(MODES_RUSH[mode].en)})`)}</p>
     ${courbeHtml(derniers(d, mode))}</div>`;

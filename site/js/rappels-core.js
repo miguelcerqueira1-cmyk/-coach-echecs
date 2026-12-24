@@ -42,8 +42,8 @@ export function message({ aRevoir = 0 } = {}) {
   return {
     titre: L('BlitzRefute : ton entraînement du jour', 'BlitzRefute: today’s training'),
     texte: aRevoir > 0
-      ? L(`${aRevoir} ${pl(aRevoir, 'position', 'positions')} à revoir t’attendent, et ta routine du jour.`, `${aRevoir} ${pl(aRevoir, 'position', 'positions')} to review are waiting for you, and your daily routine.`)
-      : L('Ta routine du jour t’attend : quelques minutes suffisent.', 'Your daily routine is waiting: a few minutes is enough.'),
+      ? L(`${aRevoir} ${pl(aRevoir, 'position', 'positions')} à revoir t’attendent, et ton plan du jour.`, `${aRevoir} ${pl(aRevoir, 'position', 'positions')} to review are waiting for you, and your plan for today.`)
+      : L('Ton plan du jour t’attend : quelques minutes suffisent.', 'Your plan for today is waiting: a few minutes is enough.'),
   };
 }
 

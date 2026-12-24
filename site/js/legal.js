@@ -16,11 +16,11 @@ function mentions() {
   return `<h2>${L('Mentions légales', 'Legal notice')}</h2>
   <h3>${L('Éditeur', 'Publisher')}</h3>
   <p>${L('BlitzRefute est édité par', 'BlitzRefute is published by')} ${v(e.editeur)}, ${esc(L(e.statut, 'Sole trader (French micro-enterprise)'))}.<br>
-  SIRET : ${v(e.siret)}<br>${L('Adresse', 'Address')} : ${v(e.adresse)}<br>${L('Contact', 'Contact')} : <a href="mailto:${esc(e.email)}">${esc(e.email)}</a><br>
-  ${L('Directeur de la publication', 'Publication director')} : ${v(e.editeur)}.</p>
+  SIRET : ${v(e.siret)}<br>${L('Adresse :', 'Address:')} ${v(e.adresse)}<br>${L('Contact :', 'Contact:')} <a href="mailto:${esc(e.email)}">${esc(e.email)}</a><br>
+  ${L('Directeur de la publication :', 'Publication director:')} ${v(e.editeur)}.</p>
   <h3>${L('Hébergement', 'Hosting')}</h3>
-  <p>${L('Site', 'Website')} : GitHub Pages — GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, ${L('États-Unis', 'USA')}.<br>
-  ${L('Serveur (synchronisation, compteur de visites)', 'Server (sync, visit counter)')} : Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, ${L('États-Unis', 'USA')}.</p>
+  <p>${L('Site :', 'Website:')} GitHub Pages — GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, ${L('États-Unis', 'USA')}.<br>
+  ${L('Serveur (synchronisation, compteur de visites) :', 'Server (sync, visit counter):')} Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, ${L('États-Unis', 'USA')}.</p>
   <h3>${L('Propriété intellectuelle et licences', 'Intellectual property and licences')}</h3>
   <p>${L('Les textes, fiches, leçons et la présentation de BlitzRefute sont protégés ; toute reproduction sans accord est interdite. Composants tiers utilisés selon leur licence : moteur Stockfish (GPL v3, code source disponible sur stockfishchess.org), chess.js (BSD), pièces « Celtic » de Maurizio Monge (MIT), pièces en verre d’après « A Beautiful Game » de MaterialX Project / ASWF et Ed Mackey (CC BY 4.0, modifiées : passées en verre), noms d’ouvertures de la base lichess-org/chess-openings (CC0), problèmes d’échecs de la base publique Lichess (CC0).', 'BlitzRefute’s texts, lines, lessons and layout are protected; reproduction without permission is prohibited. Third-party components used under their licence: Stockfish engine (GPL v3, source code at stockfishchess.org), chess.js (BSD), “Celtic” pieces by Maurizio Monge (MIT), glass pieces based on “A Beautiful Game” by MaterialX Project / ASWF and Ed Mackey (CC BY 4.0, modified: turned into glass), opening names from lichess-org/chess-openings (CC0), chess puzzles from the public Lichess database (CC0).')}</p>
   <p>${L('BlitzRefute est une application indépendante, ni affiliée ni approuvée par Lichess ou Chess.com. Ces noms sont cités uniquement comme sources de données ou sites où jouer.', 'BlitzRefute is an independent app, neither affiliated with nor endorsed by Lichess or Chess.com. These names are cited only as data sources or places to play.')}</p>`;
@@ -43,7 +43,7 @@ function cgv() {
   <h3>6. ${L('Fonctionnement et limites', 'How it works and limits')}</h3>
   <p>${L('BlitzRefute fonctionne dans un navigateur récent ou installé sur l’écran d’accueil. Vos données d’entraînement restent sur votre appareil : pensez à les sauvegarder (⚙ Réglages → Mes données). Les évaluations proviennent du moteur Stockfish ; certaines fonctions utilisent des services tiers (Lichess, Chess.com) dont la disponibilité ne dépend pas de nous. BlitzRefute est un outil d’entraînement, à utiliser uniquement là où l’assistance est autorisée (jamais pendant une partie en cours).', 'BlitzRefute runs in a recent browser or installed on the home screen. Your training data stays on your device: remember to back it up (⚙ Settings → My data). Evaluations come from the Stockfish engine; some features rely on third-party services (Lichess, Chess.com) whose availability does not depend on us. BlitzRefute is a training tool, to be used only where assistance is allowed (never during a game in progress).')}</p>
   <h3>7. ${L('Réclamations et médiation', 'Complaints and mediation')}</h3>
-  <p>${L('Pour toute question ou réclamation', 'For any question or complaint')} : <a href="mailto:${esc(e.email)}">${esc(e.email)}</a>. ${L('En cas de litige non résolu, vous pouvez recourir gratuitement au médiateur de la consommation', 'If a dispute is not resolved, you may refer it free of charge to the consumer mediator')} : ${v(e.mediateur)}.</p>
+  <p>${L('Pour toute question ou réclamation :', 'For any question or complaint:')} <a href="mailto:${esc(e.email)}">${esc(e.email)}</a>. ${L('En cas de litige non résolu, vous pouvez recourir gratuitement au médiateur de la consommation :', 'If a dispute is not resolved, you may refer it free of charge to the consumer mediator:')} ${v(e.mediateur)}.</p>
   <h3>8. ${L('Droit applicable', 'Governing law')}</h3>
   <p>${L('Droit français. Ces conditions ne privent pas le consommateur des protections impératives de son pays de résidence.', 'French law. These terms do not deprive consumers of the mandatory protections of their country of residence.')}</p>`;
 }
@@ -77,7 +77,7 @@ export class LegalPage {
       <div class="chips">${tab('mentions', L('Mentions légales', 'Legal notice'))}${tab('cgv', L('Conditions de vente', 'Terms of sale'))}${tab('confidentialite', L('Confidentialité', 'Privacy'))}</div>
       ${brouillon ? `<p class="legal-brouillon small">${L('Version provisoire : ces textes seront complétés et s’appliqueront à l’ouverture de la vente.', 'Provisional version: these texts will be completed and will apply when sales open.')}</p>` : ''}
       <article class="card legal-texte">${{ mentions, cgv, confidentialite }[cur]()}
-        <p class="muted small">${L('Mise à jour', 'Updated')} : ${esc(LEGAL.majLe)}</p></article>
+        <p class="muted small">${L('Mise à jour :', 'Updated:')} ${esc(LEGAL.majLe)}</p></article>
     </div>`;
     window.scrollTo(0, 0);
   }

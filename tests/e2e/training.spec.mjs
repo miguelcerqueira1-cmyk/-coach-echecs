@@ -452,7 +452,7 @@ test('Ma routine du jour : blocs à cocher (gardés), suivi du soir, théorie pr
   await q.locator('[data-profil-ok]').click();
   const r = page.locator('[data-routine]');
   if ((await r.getAttribute('open')) === null) await r.locator('summary').first().click();
-  await expect(r).toContainText('Ma routine : 20 min par jour · Lichess · Blitz');
+  await expect(r).toContainText('Ton plan : 20 min par jour · Lichess · Blitz');
   // 20 min : tactique (5 problèmes) + théorie, tous les jours.
   expect(await r.locator('[data-bloc]').count()).toBe(2);
   // Modifier : 90 min, Lichess + Chess.com, Blitz + Rapide → la routine complète de 6 blocs.
@@ -462,7 +462,7 @@ test('Ma routine du jour : blocs à cocher (gardés), suivi du soir, théorie pr
   await q.locator('input[name="rp-sites"][value="chesscom"]').check();
   await q.locator('input[name="rp-cadences"][value="rapide"]').check();
   await q.locator('[data-profil-ok]').click();
-  await expect(r).toContainText('Mon plan du jour');
+  await expect(r).toContainText('Ton plan du jour');
   await expect(r).toContainText('Son coup d’abord');
   const n = await r.locator('[data-bloc]').count();
   expect([1, 6]).toContain(n);

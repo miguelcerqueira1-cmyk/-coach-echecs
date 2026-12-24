@@ -282,7 +282,7 @@ function deviationDans(game, tree, rep) {
     const mv = c.move(game.san[i]);
     if (mover === game.color) {
       const book = tree.ours.get(k);
-      if (!book) return { rep, who: 'fin', ply: i, note: L('Fin de la théorie des fiches.', 'End of the theory in your lines.') };
+      if (!book) return { rep, who: 'fin', ply: i, note: L('Fin de la théorie des leçons.', 'End of the theory in your lines.') };
       const trap = tree.traps.get(k);
       if (trap && trap.uci === mv.lan) return { rep, who: 'moi', ply: i, played: mv.san, expected: [...book.keys()].map((u) => sanOf(path, u)), trap };
       if (!book.has(mv.lan)) {
@@ -334,7 +334,7 @@ export function alertePgn(game, d, mes = []) {
     const camp = blancs ? L('les Blancs', 'White') : L('les Noirs', 'Black');
     const liste = mes.join(L(' ou ', ' or '));
     return { niveau: 'info', ligne: null, texte: mes.length
-      ? L(`Avec ${camp}, tes ouvertures sont : ${liste}. Cette partie prend un autre chemin : rien à comparer avec tes fiches.`, `With ${camp}, your openings are: ${liste}. This game goes another way: nothing to compare with your lines.`)
+      ? L(`Avec ${camp}, tes ouvertures sont : ${liste}. Cette partie prend un autre chemin : rien à comparer avec tes leçons.`, `With ${camp}, your openings are: ${liste}. This game goes another way: nothing to compare with your lines.`)
       : L(`Tu n’as pas encore choisi d’ouverture avec ${camp} : rien à comparer.`, `You haven’t chosen an opening with ${camp} yet: nothing to compare.`) };
   }
   const err = d.err;
@@ -343,18 +343,18 @@ export function alertePgn(game, d, mes = []) {
     const puni = d.who === 'adversaire-erreur' && d.punished;
     return {
       niveau: puni ? 'ok' : 'warn',
-      texte: L(`Au coup ${coup(d.ply, d.played)}, l’adversaire a joué une déviation connue (fiche « ${err.nom} ») ! ${puni ? 'Tu l’as punie ✔' : `Elle se punit : ${err.texte}`}`, `On move ${coup(d.ply, d.played)}, your opponent played a known deviation (line “${err.nom}”)! ${puni ? 'You punished it ✔' : `It can be punished: ${err.texte}`}`),
+      texte: L(`Au coup ${coup(d.ply, d.played)}, l’adversaire a joué une déviation connue (leçon « ${err.nom} ») ! ${puni ? 'Tu l’as punie ✔' : `Elle se punit : ${err.texte}`}`, `On move ${coup(d.ply, d.played)}, your opponent played a known deviation (line “${err.nom}”)! ${puni ? 'You punished it ✔' : `It can be punished: ${err.texte}`}`),
       ligne, bouton: L('Voir la réfutation', 'Show the refutation'),
     };
   }
-  if (d.who === 'adversaire') return { niveau: 'info', texte: L(`Au coup ${coup(d.ply, d.played)}, l’adversaire quitte tes fiches avec un coup qu’elles ne couvrent pas : à partir d’ici, c’est le moteur qui juge.`, `On move ${coup(d.ply, d.played)}, your opponent leaves your lines with a move they don’t cover: from here on, the engine is the judge.`), ligne: null };
+  if (d.who === 'adversaire') return { niveau: 'info', texte: L(`Au coup ${coup(d.ply, d.played)}, l’adversaire quitte tes leçons avec un coup qu’elles ne couvrent pas : à partir d’ici, c’est le moteur qui juge.`, `On move ${coup(d.ply, d.played)}, your opponent leaves your lines with a move they don’t cover: from here on, the engine is the judge.`), ligne: null };
   if (d.who === 'moi') {
     const attendu = (d.expected || []).map(sanFr).join(L(' ou ', ' or '));
     const ligne = d.expected?.length ? (() => { const c = new Chess(); try { const l = game.san.slice(0, d.ply).map((s) => c.move(s).san); l.push(c.move(d.expected[0]).san); return l; } catch { return null; } })() : null;
-    if (d.trap) return { niveau: 'warn', texte: L(`Au coup ${coup(d.ply, d.played)}, tu es tombé dans le piège de la fiche « ${d.trap.nom} » : ${d.trap.texte}`, `On move ${coup(d.ply, d.played)}, you fell into the trap of the line “${d.trap.nom}”: ${d.trap.texte}`), ligne, bouton: L('Voir le bon coup', 'Show the right move') };
-    return { niveau: 'warn', texte: L(`Au coup ${coup(d.ply, d.played)}, tu sors de la théorie de tes fiches : le coup prévu était ${attendu}.${d.note ? ` ${d.note}` : ''}`, `On move ${coup(d.ply, d.played)}, you leave the theory of your lines: the planned move was ${attendu}.${d.note ? ` ${d.note}` : ''}`), ligne, bouton: L('Voir le coup de la fiche', 'Show the line’s move') };
+    if (d.trap) return { niveau: 'warn', texte: L(`Au coup ${coup(d.ply, d.played)}, tu es tombé dans le piège de la leçon « ${d.trap.nom} » : ${d.trap.texte}`, `On move ${coup(d.ply, d.played)}, you fell into the trap of the line “${d.trap.nom}”: ${d.trap.texte}`), ligne, bouton: L('Voir le bon coup', 'Show the right move') };
+    return { niveau: 'warn', texte: L(`Au coup ${coup(d.ply, d.played)}, tu sors de la théorie de tes leçons : le coup prévu était ${attendu}.${d.note ? ` ${d.note}` : ''}`, `On move ${coup(d.ply, d.played)}, you leave the theory of your lines: the planned move was ${attendu}.${d.note ? ` ${d.note}` : ''}`), ligne, bouton: L('Voir le coup de la leçon', 'Show the line’s move') };
   }
-  return { niveau: 'ok', texte: L('Tu as suivi tes fiches jusqu’au bout ✔', 'You followed your lines to the end ✔'), ligne: null };
+  return { niveau: 'ok', texte: L('Tu as suivi tes leçons jusqu’au bout ✔', 'You followed your lines to the end ✔'), ligne: null };
 }
 
 // Variante (fiche) jouée dans une vraie partie : la fiche de mes répertoires choisis, de ma couleur,
@@ -560,7 +560,7 @@ export function bilan(game, plies, deviation) {
   if (deviation?.who === 'moi' && deviation.expected?.length) {
     pistes.push({ id: 'repertoire', text: L(`Revoir l’ouverture : au coup ${moveNo(deviation.ply)} tu as joué ${sanFr(deviation.played)}, ton répertoire prévoit ${deviation.expected.map(sanFr).join(' ou ')}${deviation.fiche ? ` (par exemple fiche « ${deviation.fiche.nom} »)` : ''}. Le mode Entraînement permet de le répéter.`, `Review the opening: on move ${moveNo(deviation.ply)} you played ${sanFr(deviation.played)}, your repertoire expects ${deviation.expected.map(sanFr).join(' or ')}${deviation.fiche ? ` (for example line “${deviation.fiche.nom}”)` : ''}. Training mode lets you drill it.`) });
   } else if (deviation?.who === 'adversaire-erreur' && !deviation.punished) {
-    pistes.push({ id: 'punition', text: L(`L’adversaire a commis une erreur connue au coup ${moveNo(deviation.ply)} (${sanFr(deviation.played)}) : la punition était ${sanFr(deviation.expected[0])} (fiche « ${deviation.err.nom} »).`, `Your opponent made a known mistake on move ${moveNo(deviation.ply)} (${sanFr(deviation.played)}): the punishment was ${sanFr(deviation.expected[0])} (line “${deviation.err.nom}”).`) });
+    pistes.push({ id: 'punition', text: L(`L’adversaire a commis une erreur connue au coup ${moveNo(deviation.ply)} (${sanFr(deviation.played)}) : la punition était ${sanFr(deviation.expected[0])} (leçon « ${deviation.err.nom} »).`, `Your opponent made a known mistake on move ${moveNo(deviation.ply)} (${sanFr(deviation.played)}): the punishment was ${sanFr(deviation.expected[0])} (line “${deviation.err.nom}”).`) });
   }
   const hangingBlunder = errors.find((p) => p.cls.id === 'gaffe' && p.hanging?.length);
   if (hangingBlunder) {
@@ -686,7 +686,7 @@ export function rapport(game, plies, b, deviation, deep = {}) {
     return { phase: ph, coups: ps.length, avis, loss };
   }).filter(Boolean);
   if (deviation?.who === 'moi' && deviation.expected) phases.unshift({ phase: 'répertoire', avis: L(`sorti au coup ${moveNo(deviation.ply)} (${sanFr(deviation.played)} au lieu de ${deviation.expected.map(sanFr).join(' ou ')})`, `left on move ${moveNo(deviation.ply)} (${sanFr(deviation.played)} instead of ${deviation.expected.map(sanFr).join(' or ')})`) });
-  else if (deviation?.who === 'aucun' || deviation?.who === 'fin' || deviation?.who === 'adversaire') phases.unshift({ phase: 'répertoire', avis: L('suivi jusqu’à la sortie des fiches ✔', 'followed to the end of your lines ✔') });
+  else if (deviation?.who === 'aucun' || deviation?.who === 'fin' || deviation?.who === 'adversaire') phases.unshift({ phase: 'répertoire', avis: L('suivi jusqu’à la sortie des leçons ✔', 'followed to the end of your lines ✔') });
 
   // Bons coups : erreurs adverses sanctionnées, plus longue série de coups exacts.
   const bons = [];

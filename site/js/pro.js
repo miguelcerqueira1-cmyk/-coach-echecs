@@ -45,7 +45,7 @@ export function comparatif() {
     [L('Moteur d’analyse Stockfish', 'Stockfish analysis engine'), '✔', '✔'],
     [L('Mes parties : import, analyse, rapport', 'My games: import, analysis, report'), '✔', '✔'],
     [L('🌱 Parcours débutant (9 étapes)', '🌱 Beginner path (9 steps)'), '✔', '✔'],
-    [L('Variantes de mes ouvertures (fiches)', 'Lines of my openings'), L('3 par ouverture', '3 per opening'), L('Toutes, et les nouvelles', 'All, and new ones')],
+    [L('Variantes de mes ouvertures (leçons)', 'Lines of my openings'), L('3 par ouverture', '3 per opening'), L('Toutes, et les nouvelles', 'All, and new ones')],
     [L('Leçons pas à pas', 'Step-by-step lessons'), L('3 par ouverture, sans limite', '3 per opening, unlimited'), L('Toutes', 'All')],
     [L('S’entraîner (répétition espacée)', 'Practice (spaced repetition)'), L('Variantes gratuites', 'Free lines'), L('Toutes mes variantes', 'All my lines')],
     [L('Réflexes chronométrés (coups douteux)', 'Timed reflexes (dubious moves)'), L(`Toutes mes ouvertures, ${LIMITES.reflexes} séries par jour`, `All my openings, ${LIMITES.reflexes} sets a day`), L('Sans limite', 'Unlimited')],

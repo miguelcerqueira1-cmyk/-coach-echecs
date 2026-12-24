@@ -34,7 +34,7 @@ test('rappel : dû après l’heure choisie, une seule fois par jour, jamais apr
   assert.equal(estDu(c, soir, [jourLocal(soir)]), false);
   assert.equal(heureValide('07:45'), true);
   assert.equal(heureValide('25:00'), false);
-  assert.match(message().texte, /routine du jour/);
+  assert.match(message().texte, /plan du jour/);
   assert.match(message({ aRevoir: 3 }).texte, /^3 position/);
   assert.equal(capacite({ notification: true, ios: true, installee: false }), 'ios-navigateur');
   assert.equal(capacite({ notification: true, ios: true, installee: true }), 'notif');

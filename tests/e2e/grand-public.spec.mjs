@@ -129,7 +129,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await expect(page.locator('[data-m-suite] [data-m-sous]')).toContainText('Ta première leçon');
   // S'entraîner : les questions rapides, une à la fois, puis la routine sur mesure (pourquoi ces blocs, « ton besoin »).
   await page.click('.tabs [data-page="entrainement"]');
-  await expect(bulle).toContainText('Ta routine du jour');
+  await expect(bulle).toContainText('Ton plan du jour');
   await bulle.locator('[data-bulle-ok]').click();
   const routine = page.locator('[data-routine]');
   await expect(routine.locator('[data-question]')).toHaveAttribute('data-question', 'temps');
@@ -515,7 +515,7 @@ test('Ma progression : objectif de cote (départ = cote actuelle, avancement), r
   expect((await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:rappels-v1')))).heure).toBe('00:00');
   await page.reload();
   const bandeau = page.locator('.rappel-bandeau');
-  await expect(bandeau).toContainText('Ta routine du jour t’attend');
+  await expect(bandeau).toContainText('Ton plan du jour t’attend');
   await bandeau.locator('[data-rappel-go]').click();
   await expect(page).toHaveURL(/#\/entrainement$/);
   await expect(bandeau).toHaveCount(0);

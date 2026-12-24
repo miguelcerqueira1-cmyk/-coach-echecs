@@ -37,7 +37,7 @@ const BADGE = () => ({ theorie: L('Théorie', 'Theory'), piege: L('Piège Blitz'
 export class LessonView {
   // mesParties : mes vraies parties dans cette variante (coups gardés), pour la comparaison.
   constructor({ el, data, entry, onPractice = null, onRejouer = null, onClose, complet = false, mesParties = [], cmpGameId = null, onDrillFini = null }) {
-    this.onDrillFini = onDrillFini; // séquence (piège / punition) jouée jusqu'au bout : routine du jour
+    this.onDrillFini = onDrillFini; // séquence (piège / punition) jouée jusqu'au bout : plan du jour
     this.onRejouer = onRejouer;
     this.mesParties = mesParties;
     this.cmp = null; // { idx, vue: 'theorie' | 'partie' } : comparaison avec une de mes parties
@@ -210,7 +210,7 @@ export class LessonView {
         under.querySelector('[data-rejouer]')?.addEventListener('click', () => this.rejouer());
       }
       panel.innerHTML = `<h2>${L('Les coups de la ligne', 'The moves of the line')}</h2><p class="small muted">${L('Touche un coup pour y aller. En vert : tes coups.', 'Tap a move to go there. In green: your moves.')}</p>
-        <p class="moves-annot">${this.steps.map((x) => `${x.ply === this.nFiche ? L('<span class="suite-sep small muted" title="Au-delà de la fiche : meilleurs coups de Stockfish">🤖 suite Stockfish :</span> ', '<span class="suite-sep small muted" title="Beyond the line: Stockfish’s best moves">🤖 Stockfish continuation:</span> ') : ''}<button type="button" class="m ${x.ours ? 'mine' : ''} ${x.moteur ? 'moteur' : ''} ${x.ply === this.ply ? 'current' : ''}" data-ply="${x.ply}">${esc(x.label)}</button>`).join(' ')}</p>`;
+        <p class="moves-annot">${this.steps.map((x) => `${x.ply === this.nFiche ? L('<span class="suite-sep small muted" title="Au-delà de la leçon : meilleurs coups de Stockfish">🤖 suite Stockfish :</span> ', '<span class="suite-sep small muted" title="Beyond the line: Stockfish’s best moves">🤖 Stockfish continuation:</span> ') : ''}<button type="button" class="m ${x.ours ? 'mine' : ''} ${x.moteur ? 'moteur' : ''} ${x.ply === this.ply ? 'current' : ''}" data-ply="${x.ply}">${esc(x.label)}</button>`).join(' ')}</p>`;
       panel.insertAdjacentHTML('beforeend', this.cmpPanelHtml());
       panel.querySelectorAll('[data-ply]').forEach((b) => b.addEventListener('click', () => { this.stop(); this.ply = Number(b.dataset.ply); this.render(); this.voirPlateau(); }));
       panel.querySelector('[data-cmp-select]')?.addEventListener('change', (ev) => {

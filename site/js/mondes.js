@@ -23,7 +23,7 @@ const RECAPS = {
   4: { ce: [['Les 3 principes de l’ouverture : le centre, sortir ses pièces, roquer', 'The 3 principles: the centre, developing, castling'], ['Pourquoi le centre compte', 'Why the centre matters'], ['Le mat du berger : le faire et l’empêcher', 'Scholar’s mate: doing it and stopping it']], ep: ['Épreuve : sortir 4 pièces et roquer en 12 coups', 'Challenge: develop 4 pieces and castle in 12 moves'] },
   5: { ce: [['La fourchette et le clouage', 'The fork and the pin'], ['Le mat du couloir', 'The back-rank mate'], ['Le mat de l’escalier', 'The ladder mate']], ep: ['Épreuve : le mat de l’escalier avec deux tours', 'Challenge: the ladder mate with two rooks'] },
 };
-const RECAP_FIN = { ce: [['Quelques questions rapides sur ta façon de jouer', 'A few quick questions about how you play'], ['Ta routine du jour, faite pour toi', 'Your daily routine, made for you'], ['Chaque jour : un monde à refaire sans faute', 'Each day: one world to redo without a mistake']] };
+const RECAP_FIN = { ce: [['Quelques questions rapides sur ta façon de jouer', 'A few quick questions about how you play'], ['Ton plan du jour, fait pour toi', 'Your plan for today, made for you'], ['Chaque jour : un monde à refaire sans faute', 'Each day: one world to redo without a mistake']] };
 const nomPiece = (t) => M.nomPiece(t, langue());
 const Maj = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const NOMS_VAL = { p: ['pion', 'pawn'], n: ['cavalier', 'knight'], b: ['fou', 'bishop'], r: ['tour', 'rook'], q: ['dame', 'queen'] };
@@ -125,7 +125,7 @@ export class MondesPage {
       retour: L('‹ Accueil', '‹ Home'),
     });
     this.page(tete, `
-      ${d.fini ? `<div class="mo-carte mo-fin-parcours">${profHtml(`<p>${L('Tu connais les règles et les bonnes bases. Maintenant, on construit ta routine du jour.', 'You know the rules and the good basics. Now let’s build your daily routine.')}</p>`, 'fier')}<button type="button" class="primary" data-mo-routine>${L('Créer ma routine', 'Create my routine')}</button></div>` : ''}
+      ${d.fini ? `<div class="mo-carte mo-fin-parcours">${profHtml(`<p>${L('Tu connais les règles et les bonnes bases. Maintenant, on construit ton plan du jour.', 'You know the rules and the good basics. Now let’s build your plan for today.')}</p>`, 'fier')}<button type="button" class="primary" data-mo-routine>${L('Créer ma routine', 'Create my routine')}</button></div>` : ''}
       ${revoir.length ? `<div class="mo-revision" data-mo-revision-carte><span><strong>${L('À revoir aujourd’hui', 'To review today')}</strong><small>${L('5 exercices · conseillé, pas obligatoire', '5 exercises · recommended, not required')}</small></span><button type="button" class="primary" data-mo-revision>${L('Go', 'Go')}</button></div>` : ''}
       <div class="mo-traversee">${this.route()}<div class="mo-mondes">${M.MONDES.map(ligne).join('')}</div></div>
       ${finis === 0 && !M.coursFaits(d, 1) ? profHtml(`<p>${L('Salut ! Ici, tu apprends à jouer, pas à pas. Commence par le monde 1 : les pièces.', 'Hi! Here you learn to play, step by step. Start with world 1: the pieces.')}</p>`) : ''}
@@ -664,7 +664,7 @@ export class MondesPage {
     const suiv = M.MONDES[n];
     const recap = fin ? RECAP_FIN : RECAPS[n + 1];
     const col = [8, 7, 6, 5, 4, 3, 2, 1].map((x) => `<i class="${x % 2 ? 'f' : 'c'}"></i>`).join('');
-    const bulle = fin ? L('Bravo, tu as validé les 5 mondes ! Tu connais les règles et les bonnes bases. Maintenant, on construit ta routine du jour.', 'Well done, you’ve completed all 5 worlds! You know the rules and the good basics. Now let’s build your daily routine.')
+    const bulle = fin ? L('Bravo, tu as validé les 5 mondes ! Tu connais les règles et les bonnes bases. Maintenant, on construit ton plan du jour.', 'Well done, you’ve completed all 5 worlds! You know the rules and the good basics. Now let’s build your plan for today.')
       : L(`Bravo, tu as validé le monde ${n} ! Maintenant, on passe au monde ${n + 1} : ${T(suiv.titre).toLowerCase()}.`, `Well done, you’ve completed world ${n}! Now on to world ${n + 1}: ${T(suiv.titre).toLowerCase()}.`);
     this.el.innerHTML = `<div class="mo-fin" data-mo-fin-monde="${n}">
       <div class="mo-fin-haut">

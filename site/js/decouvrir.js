@@ -186,7 +186,7 @@ export class DecouvrirPage {
         <button type="button" data-dec-zero ${ply ? '' : 'disabled'}>${L('Recommencer', 'Start again')}</button>
       </div>
       <label class="small dec-auto"><input type="checkbox" data-dec-auto ${this.auto ? 'checked' : ''}> ${L('L’ordinateur joue les coups de ton adversaire', 'The computer plays your opponent’s moves')}</label>
-      <p class="muted tiny dec-source">${L('Explications rédigées pour les fiches de BlitzRefute et vérifiées sur la position ; noms officiels de la base des ouvertures (ECO). Ce sont des idées, pas une évaluation.', 'Explanations written for BlitzRefute’s lines and checked on the position; official names from the openings database (ECO). These are ideas, not an evaluation.')}</p>
+      <p class="muted tiny dec-source">${L('Explications rédigées pour les leçons de BlitzRefute et vérifiées sur la position ; noms officiels de la base des ouvertures (ECO). Ce sont des idées, pas une évaluation.', 'Explanations written for BlitzRefute’s lines and checked on the position; official names from the openings database (ECO). These are ideas, not an evaluation.')}</p>
       </div>
     </div>`;
 

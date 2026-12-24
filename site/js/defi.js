@@ -110,7 +110,7 @@ export class DefiPage {
     const suite = d.suite.map((m, i) => numerote(m, d.erreur.ply + 1 + i, fmt)).join(' ');
     const suiv = this.suivant();
     const cta = aChoisi()
-      ? `<button type="button" class="link-btn" data-defi-fiche>${L('Voir la fiche →', 'Open the line →')}</button>`
+      ? `<button type="button" class="link-btn" data-defi-fiche>${L('Voir la leçon →', 'Open the line →')}</button>`
       : `<a class="pro-cta acc-mini" href="#/maison">${L('Découvrir BlitzRefute (gratuit) →', 'Discover BlitzRefute (free) →')}</a>`;
     return `<p><strong>✔ ${L(`Bravo : ${esc(fmt(san))} !`, `Well done: ${esc(fmt(san))}!`)}</strong> ${esc(d.texte)}</p>
       <p class="tiny muted">${L('Suite vérifiée par Stockfish (profondeur 18) :', 'Continuation checked by Stockfish (depth 18):')} ${esc(suite)}</p>

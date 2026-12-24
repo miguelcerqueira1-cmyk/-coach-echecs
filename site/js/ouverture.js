@@ -83,18 +83,18 @@ export function ligneOuvertureHtml(etat, { startFen, boutons = true, camp = null
     const erreurDe = (e.ply % 2 === 1) === (trait0 === 'w') ? 'w' : 'b';
     if (camp && erreurDe === camp) {
       // Mon erreur : punie par l'adversaire ou non.
-      if (e.trouvee === true) txt = L(`⚠ Ton coup ${coup} est une erreur connue, et l’adversaire l’a punie : ${ref} (fiche ${fiche})`, `⚠ Your move ${coup} is a known mistake, and your opponent punished it: ${ref} (line ${fiche})`);
-      else if (e.trouvee === false) txt = L(`⚠ Ton coup ${coup} est une erreur connue ; l’adversaire ne l’a pas punie (la réfutation était ${ref}, fiche ${fiche})`, `⚠ Your move ${coup} is a known mistake; your opponent did not punish it (the refutation was ${ref}, line ${fiche})`);
-      else txt = L(`⚠ Ton coup ${coup} est une erreur connue — la réfutation est ${ref} (fiche ${fiche})`, `⚠ Your move ${coup} is a known mistake — the refutation is ${ref} (line ${fiche})`);
+      if (e.trouvee === true) txt = L(`⚠ Ton coup ${coup} est une erreur connue, et l’adversaire l’a punie : ${ref} (leçon ${fiche})`, `⚠ Your move ${coup} is a known mistake, and your opponent punished it: ${ref} (line ${fiche})`);
+      else if (e.trouvee === false) txt = L(`⚠ Ton coup ${coup} est une erreur connue ; l’adversaire ne l’a pas punie (la réfutation était ${ref}, leçon ${fiche})`, `⚠ Your move ${coup} is a known mistake; your opponent did not punish it (the refutation was ${ref}, line ${fiche})`);
+      else txt = L(`⚠ Ton coup ${coup} est une erreur connue — la réfutation est ${ref} (leçon ${fiche})`, `⚠ Your move ${coup} is a known mistake — the refutation is ${ref} (line ${fiche})`);
       morceaux.push(`<span class="ouv-alerte">${txt}</span>`);
     } else if (e.kind === 'd') {
       // Coup douteux (pas une réfutation chiffrée ≥ 1,5) : la fiche montre simplement la bonne réponse.
-      if (e.trouvee === true) txt = L(`✅ Bonne réponse au coup douteux : ${ref} (fiche ${fiche})`, `✅ Good answer to the dubious move: ${ref} (line ${fiche})`);
-      else if (e.trouvee === false) txt = e.visible ? L(`ℹ La fiche ${fiche} répondait ${ref} à ${coup}`, `ℹ The line ${fiche} answered ${coup} with ${ref}`) : L(`ℹ Coup douteux ${coup} : réponse dans la fiche Pro ${fiche}`, `ℹ Dubious move ${coup}: answer in the Pro line ${fiche}`);
-      else txt = e.visible ? L(`⚠ Coup douteux connu : ${coup} — la fiche ${fiche} répond ${ref}`, `⚠ Known dubious move: ${coup} — the line ${fiche} answers ${ref}`) : L(`⚠ Coup douteux connu : ${coup} — réponse dans la fiche Pro ${fiche}`, `⚠ Known dubious move: ${coup} — answer in the Pro line ${fiche}`);
-    } else if (e.trouvee === true) txt = L(`✅ Réfutation jouée : ${ref} (fiche ${fiche})`, `✅ Refutation played: ${ref} (line ${fiche})`);
-    else if (e.trouvee === false) txt = e.visible ? L(`⚠ Réfutation manquée : ${ref} punissait ${coup} (fiche ${fiche})`, `⚠ Refutation missed: ${ref} punished ${coup} (line ${fiche})`) : L(`⚠ Réfutation manquée après ${coup} : voir la fiche Pro ${fiche}`, `⚠ Refutation missed after ${coup}: see the Pro line ${fiche}`);
-    else txt = e.visible ? L(`⚠ Erreur connue : ${coup} — la réfutation est ${ref} (fiche ${fiche})`, `⚠ Known mistake: ${coup} — the refutation is ${ref} (line ${fiche})`) : L(`⚠ Erreur connue : ${coup} — réfutation dans la fiche Pro ${fiche}`, `⚠ Known mistake: ${coup} — refutation in the Pro line ${fiche}`);
+      if (e.trouvee === true) txt = L(`✅ Bonne réponse au coup douteux : ${ref} (leçon ${fiche})`, `✅ Good answer to the dubious move: ${ref} (line ${fiche})`);
+      else if (e.trouvee === false) txt = e.visible ? L(`ℹ La leçon ${fiche} répondait ${ref} à ${coup}`, `ℹ The line ${fiche} answered ${coup} with ${ref}`) : L(`ℹ Coup douteux ${coup} : réponse dans la leçon Pro ${fiche}`, `ℹ Dubious move ${coup}: answer in the Pro line ${fiche}`);
+      else txt = e.visible ? L(`⚠ Coup douteux connu : ${coup} — la leçon ${fiche} répond ${ref}`, `⚠ Known dubious move: ${coup} — the line ${fiche} answers ${ref}`) : L(`⚠ Coup douteux connu : ${coup} — réponse dans la leçon Pro ${fiche}`, `⚠ Known dubious move: ${coup} — answer in the Pro line ${fiche}`);
+    } else if (e.trouvee === true) txt = L(`✅ Réfutation jouée : ${ref} (leçon ${fiche})`, `✅ Refutation played: ${ref} (line ${fiche})`);
+    else if (e.trouvee === false) txt = e.visible ? L(`⚠ Réfutation manquée : ${ref} punissait ${coup} (leçon ${fiche})`, `⚠ Refutation missed: ${ref} punished ${coup} (line ${fiche})`) : L(`⚠ Réfutation manquée après ${coup} : voir la leçon Pro ${fiche}`, `⚠ Refutation missed after ${coup}: see the Pro line ${fiche}`);
+    else txt = e.visible ? L(`⚠ Erreur connue : ${coup} — la réfutation est ${ref} (leçon ${fiche})`, `⚠ Known mistake: ${coup} — the refutation is ${ref} (line ${fiche})`) : L(`⚠ Erreur connue : ${coup} — réfutation dans la leçon Pro ${fiche}`, `⚠ Known mistake: ${coup} — refutation in the Pro line ${fiche}`);
     if (!(camp && erreurDe === camp)) morceaux.push(`<span class="ouv-alerte ${e.trouvee === true ? 'ok' : ''}">${txt}</span>`);
   } else if (etat.sortie) {
     const s = etat.sortie.san ? `${numero(etat.sortie.ply, startFen)}${sanFr(etat.sortie.san)}` : '';
@@ -102,7 +102,7 @@ export function ligneOuvertureHtml(etat, { startFen, boutons = true, camp = null
   }
   const f = etat.erreur?.choisie ? { id: etat.erreur.id, nom: etat.erreur.nom } : etat.fiche;
   if (boutons && f) {
-    morceaux.push(`<span class="ouv-actions"><button type="button" class="link-btn" data-ouv-fiche="${esc(f.id)}">${L('Voir la fiche', 'Open the line')}</button>${canOpenFiche(f.id) ? ` · <button type="button" class="link-btn" data-ouv-entrainer="${esc(f.id)}">${L('S’entraîner', 'Train')}</button>` : ''}</span>`);
+    morceaux.push(`<span class="ouv-actions"><button type="button" class="link-btn" data-ouv-fiche="${esc(f.id)}">${L('Voir la leçon', 'Open the line')}</button>${canOpenFiche(f.id) ? ` · <button type="button" class="link-btn" data-ouv-entrainer="${esc(f.id)}">${L('S’entraîner', 'Train')}</button>` : ''}</span>`);
   }
   return morceaux.join(' ');
 }

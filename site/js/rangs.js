@@ -49,7 +49,7 @@ export function echelleHtml() {
   }).join('');
   const marches = r.suivante ? L(`Prochaine marche : ${nomMarche(r.suivante, 'fr')}, dans ${nombre(r.reste)} points.`, `Next step: ${nomMarche(r.suivante, 'en')}, in ${nombre(r.reste)} points.`) : '';
   return `<section class="rangs" data-rangs><h2>${L('Mes rangs', 'My ranks')}</h2>
-    <p class="small muted">${L('Chaque pièce a 3 marches (I, II, III). On monte en s’entraînant : leçons, variantes, problèmes, finales, Puzzle Rush, parties contre Miguel, Teste ton ouverture.', 'Each piece has 3 steps (I, II, III). You climb by training: lessons, lines, puzzles, endgames, Puzzle Rush, games against Miguel, Test your opening.')}</p>
+    <p class="small muted">${L('Chaque pièce a 3 marches (I, II, III). On monte en s’entraînant : leçons, variantes, problèmes, finales, Sprint tactique, parties contre Miguel, Teste ton ouverture.', 'Each piece has 3 steps (I, II, III). You climb by training: lessons, lines, puzzles, endgames, Tactics Sprint, games against Miguel, Test your opening.')}</p>
     <ol class="rang-echelle">${rows}</ol>
     <p class="small">${marches}</p>
     ${parJour > 0 ? `<p class="tiny muted">${L('« ≈ » : calculé sur tes points des 7 derniers jours.', '“≈”: based on your points over the last 7 days.')}</p>` : ''}</section>`;

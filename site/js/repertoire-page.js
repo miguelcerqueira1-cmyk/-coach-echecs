@@ -311,7 +311,7 @@ export class RepertoirePage {
       return `<div class="card ranking small"><strong>${L('La variante la plus favorable pour toi', 'The most favourable line for you')}</strong> ${L(`(fin de la ligne, profondeur ${this.data.moteur.profondeur}) :`, `(end of the line, depth ${this.data.moteur.profondeur}):`)} ${top.map((e) => `${name(e)} (${esc(scoreText(toWhite(e.verification.main, 'w')))})`).join(' · ')}<p class="muted tiny">${L('Qui est mieux à la fin de la ligne, selon l’ordinateur (+ : les Blancs, − : les Noirs).', 'Who is better at the end of the line, according to the computer (+: White, −: Black).')}</p></div>`;
     }
     const withStats = list.map((e) => ({ e, s: this.sortStats(e) })).filter((x) => x.s?.total);
-    if (!withStats.length) return `<p class="muted small">${L(`Aucune statistique (${src}) pour ces fiches.`, `No statistics (${src}) for these lines.`)}</p>`;
+    if (!withStats.length) return `<p class="muted small">${L(`Aucune statistique (${src}) pour ces leçons.`, `No statistics (${src}) for these lines.`)}</p>`;
     const most = withStats.reduce((a, b) => (b.s.total > a.s.total ? b : a));
     const scored = withStats.filter((x) => x.s.total >= SCORE_MIN_GAMES);
     const best = scored.length ? scored.reduce((a, b) => (this.myScore(b.e, b.s) > this.myScore(a.e, a.s) ? b : a)) : null;
@@ -631,7 +631,7 @@ export class RepertoirePage {
     return `<section class="card soon-card" data-soon="${esc(id)}">
       <h2>${couleurDe(id) === 'w' ? '♙' : '♟'} ${esc(r.titre)} <span class="badge soon-badge">${L('bientôt', 'soon')}</span></h2>
       <p class="small muted">${esc(r.sousTitre)}</p>
-      <p>${L('Les fiches de cette ouverture sont en préparation : chaque piège et chaque punition sera vérifié par Stockfish avant publication.', 'The lines of this opening are being prepared: every trap and every punishment will be checked by Stockfish before publication.')}</p>
+      <p>${L('Les leçons de cette ouverture sont en préparation : chaque piège et chaque punition sera vérifié par Stockfish avant publication.', 'The lines of this opening are being prepared: every trap and every punishment will be checked by Stockfish before publication.')}</p>
       <p class="small">${L('En attendant, l’<strong>arbre des coups joués</strong> ci-dessous (statistiques Lichess, à ton niveau ou chez les maîtres) et le <strong>Moteur</strong> fonctionnent déjà pour cette ouverture.', 'Meanwhile, the <strong>tree of played moves</strong> below (Lichess statistics, at your level or among masters) and the <strong>Engine</strong> already work for this opening.')}</p>
     </section>`;
   }
@@ -684,7 +684,7 @@ export class RepertoirePage {
     const choisie = this.choisieDe(list);
     return `<div class="rep-table-wrap rep-md" data-md>
       <table class="rep-table">
-        <tbody>${(this.groupes() ? this.groupesHtml(list, choisie) : list.map((e) => this.row(e, { choisie })).join('')) || `<tr><td colspan="2" class="muted">${L('Aucune fiche pour ce filtre.', 'No line for this filter.')}</td></tr>`}</tbody>
+        <tbody>${(this.groupes() ? this.groupesHtml(list, choisie) : list.map((e) => this.row(e, { choisie })).join('')) || `<tr><td colspan="2" class="muted">${L('Aucune leçon pour ce filtre.', 'No line for this filter.')}</td></tr>`}</tbody>
       </table>
     </div>`;
   }
@@ -801,7 +801,7 @@ export class RepertoirePage {
         ${this.teaser(e)}
         <p class="small locked-blur" aria-hidden="true">${esc(e.plan)}</p>
         <p class="small muted">${L('Plan, pièges, réfutation vérifiée par Stockfish, statistiques et vidéos dans BlitzRefute Pro.', 'Plan, traps, Stockfish-verified refutation, statistics and videos in BlitzRefute Pro.')}</p>
-        <button type="button" class="primary unlock-btn" data-unlock="${L(`La fiche « ${esc(e.nom)} »`, `The line “${esc(e.nom)}”`)}">${L('Débloquer avec Pro', 'Unlock with Pro')}</button>
+        <button type="button" class="primary unlock-btn" data-unlock="${L(`La leçon « ${esc(e.nom)} »`, `The line “${esc(e.nom)}”`)}">${L('Débloquer avec Pro', 'Unlock with Pro')}</button>
       </td>
     </tr>`;
   }
@@ -822,14 +822,14 @@ export class RepertoirePage {
             <p class="line rf-ligne" data-label="Séquence">${esc(sanLine(e.san))}</p>
           </div>
           <div class="rf-droite">
-            <p class="rf-sur"><span class="badge eco">${esc(e.eco)}</span> <button type="button" class="badge badge-btn ${BADGE_CLASS[e.badge]}" data-badge-filter="${e.badge}" title="${L('Afficher toutes les fiches de ce type', 'Show all lines of this type')}">${esc(BADGE_LABEL[e.badge])}</button> <span class="etat-fiche">${this.etatHtml(e)}</span></p>
+            <p class="rf-sur"><span class="badge eco">${esc(e.eco)}</span> <button type="button" class="badge badge-btn ${BADGE_CLASS[e.badge]}" data-badge-filter="${e.badge}" title="${L('Afficher toutes les leçons de ce type', 'Show all lines of this type')}">${esc(BADGE_LABEL[e.badge])}</button> <span class="etat-fiche">${this.etatHtml(e)}</span></p>
             <h2 class="rf-nom">${esc(e.nom)}</h2>
             <p class="muted small">${esc(nomFr(e.ecoNom))}</p>
             <div class="row-actions">
               <button type="button" class="primary" data-entrainer="${e.id}">${this.etat(e).cours ? L('S’entraîner sur cette ligne', 'Practise this line') : L('Apprendre cette ligne', 'Learn this line')}</button>
               <button type="button" class="rf-tester" data-test="${e.id}">${L('Me tester', 'Test me')}</button>
             </div>
-            <div class="rf-onglets" role="tablist" aria-label="${L('Détails de la fiche', 'Line details')}">${onglets.map(([k, l]) => `<button type="button" role="tab" data-onglet-btn="${k}" aria-selected="${k === 'plan'}">${l}</button>`).join('')}</div>
+            <div class="rf-onglets" role="tablist" aria-label="${L('Détails de la leçon', 'Line details')}">${onglets.map(([k, l]) => `<button type="button" role="tab" data-onglet-btn="${k}" aria-selected="${k === 'plan'}">${l}</button>`).join('')}</div>
             <div class="rf-panneau" data-panneau="plan" data-label="Plan & structure" data-l="${L('Plan & structure', 'Plan & structure')}">
               <p>${texteSimple(e.plan)}</p><p class="small"><strong>${L('Structure :', 'Structure:')}</strong> ${texteSimple(e.structure)}</p>
               <div class="rf-cases" data-label="Cases & pièces">
@@ -949,13 +949,13 @@ export class RepertoirePage {
         <p class="small"><strong>${kind === 'punition' ? L('Réfutation immédiate', 'Immediate refutation') : L('Sanction', 'Penalty')}${L(' :', ':')}</strong> <span class="line">${markedLineHtml(c.san, -1, c.marked + 1) || '—'}</span></p>
         <p class="small">${esc(c.texte)}</p>
         <div class="actions"><button type="button" class="primary small-btn" data-test-claim="${e.id}:${kind}">▶ ${L('Tester', 'Test')}</button>
-          <button type="button" class="link-btn" data-goto="${e.id}">${L('Voir la fiche', 'View the line')}</button></div>
+          <button type="button" class="link-btn" data-goto="${e.id}">${L('Voir la leçon', 'View the line')}</button></div>
       </article>`;
     };
     const plain = (e) => (!canOpenFiche(e.id) ? lockedCard(e) : `<article class="card trash-card">
         <div class="trash-top"><span class="badge">${esc(reps[e.rep].titre)}</span> <span class="badge eco">${esc(e.eco)}</span></div>
         <h3>${esc(e.nom)}</h3><p class="small line">${esc(sanLine(e.san))}</p><p class="small">${esc(e.plan)}</p>
-        <div class="actions"><button type="button" class="primary small-btn" data-test="${e.id}">▶ ${L('Tester', 'Test')}</button><button type="button" class="link-btn" data-goto="${e.id}">${L('Voir la fiche', 'View the line')}</button></div>
+        <div class="actions"><button type="button" class="primary small-btn" data-test="${e.id}">▶ ${L('Tester', 'Test')}</button><button type="button" class="link-btn" data-goto="${e.id}">${L('Voir la leçon', 'View the line')}</button></div>
       </article>`);
     // Rangé comme les ouvertures (demande de l'utilisateur) : dans chaque partie, un groupe repliable par ouverture
     // (le tout premier ouvert) ; les fiches réservées à Pro dans un volet replié en fin de groupe.
@@ -1055,7 +1055,7 @@ export class RepertoirePage {
     const toggle = `<div class="seg"><button type="button" data-tree-src="niveau" aria-selected="${src === 'niveau'}">${L('Mon niveau', 'My level')}</button><button type="button" data-tree-src="maitres" aria-selected="${src === 'maitres'}">${L('Maîtres', 'Masters')}</button><button type="button" data-tree-src="elite" aria-selected="${src === 'elite'}">${L('Élite blitz/rapide', 'Elite blitz/rapid')}</button></div>`;
     const titre = `<h2>${L('Arbre des coups joués', 'Tree of played moves')}</h2>`;
     if (!this.tree) {
-      return `${titre}${toggle}<p class="muted small">${L('Touche « Arbre des coups joués » sur une fiche, ou', 'Tap “Tree of played moves” on a line, or')} <button type="button" class="link-btn" data-tree-root>${L('pars de la racine du répertoire', 'start from the root of the repertoire')}</button>${L(', pour explorer tous les coups réellement joués — à ton niveau (coups loufoques compris), chez les maîtres ou chez les meilleurs joueurs blitz/rapide en ligne.', ', to explore every move actually played — at your level (odd moves included), among masters or among the best online blitz/rapid players.')}</p>`;
+      return `${titre}${toggle}<p class="muted small">${L('Touche « Arbre des coups joués » sur une leçon, ou', 'Tap “Tree of played moves” on a line, or')} <button type="button" class="link-btn" data-tree-root>${L('pars de la racine du répertoire', 'start from the root of the repertoire')}</button>${L(', pour explorer tous les coups réellement joués — à ton niveau (coups loufoques compris), chez les maîtres ou chez les meilleurs joueurs blitz/rapide en ligne.', ', to explore every move actually played — at your level (odd moves included), among masters or among the best online blitz/rapid players.')}</p>`;
     }
     const t = this.tree;
     const c = new Chess();
@@ -1076,7 +1076,7 @@ export class RepertoirePage {
         const s = m.stats;
         const tag = known.get(m.uci);
         return `<tr>
-          <td><button type="button" class="link-btn" data-child="${m.uci}">${esc(sanFr(m.san))}</button>${tag ? ` <span class="badge tiny" title="${esc(tag)}">${L('fiche', 'line')}</span>` : ''}</td>
+          <td><button type="button" class="link-btn" data-child="${m.uci}">${esc(sanFr(m.san))}</button>${tag ? ` <span class="badge tiny" title="${esc(tag)}">${L('leçon', 'line')}</span>` : ''}</td>
           <td class="num">${s.total.toLocaleString(LOC())}</td>
           <td>${bar(s)}<span class="tiny">${p1(s.white)} / ${p1(s.draws)} / ${p1(s.black)}</span></td>
           <td class="num">${p1(m.win)}</td>
@@ -1098,7 +1098,7 @@ export class RepertoirePage {
     return `${titre}${toggle}
       <p class="crumbs"><button type="button" class="link-btn" data-crumb="0">${L('Départ', 'Start')}</button> ${crumbs}</p>
       ${body}
-      <p class="muted small">${L('« fiche » : coup couvert par une fiche du répertoire. Coups validés par chess.js avant affichage.', '“line”: move covered by a repertoire line. Moves validated by chess.js before display.')}</p>`;
+      <p class="muted small">${L('« leçon » : coup couvert par une leçon du répertoire. Coups validés par chess.js avant affichage.', '“line”: move covered by a repertoire line. Moves validated by chess.js before display.')}</p>`;
   }
 
   knownChildren(path) {

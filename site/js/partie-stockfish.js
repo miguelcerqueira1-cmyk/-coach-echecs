@@ -593,7 +593,7 @@ export class StockfishGameRunner {
     const coup = (c) => `${c.n}${c.noir ? '…' : '.'} ${esc(c.san)}`;
     const perdu = /temps|time/.test(fin?.raison || '') && pourMoi(fin.resultat, this.camp) === 'd';
     return `<div class="sf-temps" data-sf-temps>
-      <p><strong>${L('Ton temps', 'Your time')} (${esc(this.cadence.id)}) :</strong> ${L(`${formatPendule(b.total * 1000)} au total, ${sec(b.moy)} par coup en moyenne.`, `${formatPendule(b.total * 1000)} in total, ${sec(b.moy)} per move on average.`)}${perdu ? ` <b>${L('Tu as perdu au temps.', 'You lost on time.')}</b>` : ''}</p>
+      <p><strong>${L('Ton temps', 'Your time')} (${esc(this.cadence.id)})${L(' :', ':')}</strong> ${L(`${formatPendule(b.total * 1000)} au total, ${sec(b.moy)} par coup en moyenne.`, `${formatPendule(b.total * 1000)} in total, ${sec(b.moy)} per move on average.`)}${perdu ? ` <b>${L('Tu as perdu au temps.', 'You lost on time.')}</b>` : ''}</p>
       <p class="small">${L('Tes plus longues réflexions :', 'Your longest thinks:')} ${b.longs.map((c) => `${coup(c)} (${sec(c.s)})`).join(' · ')}${b.rapides ? L(` · ${b.rapides} ${pl(b.rapides, 'coup joué', 'coups joués')} en moins de 2 s`, ` · ${b.rapides} ${pl(b.rapides, 'move', 'moves')} played in under 2 s`) : ''}.</p>
     </div>`;
   }

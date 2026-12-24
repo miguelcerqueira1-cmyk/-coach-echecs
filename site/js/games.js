@@ -559,7 +559,7 @@ export class GamesPage {
     const avant = d.profil || PROFIL_HISTORIQUE;
     d.profil = normaliserProfil({ ...avant, objectif: avant.objectif || 'points', besoins: [...new Set([...(avant.besoins || []).filter((b) => b !== 'inconnu'), ...besoins])] });
     enregistrerRoutine(d);
-    this.msgFaiblesses = L(`C’est noté : ta routine du jour travaille maintenant ${besoins.map((b) => BESOINS[b].court).join(' et ')}.`, `Done: your daily routine now works on ${besoins.map((b) => BESOINS[b].court).join(' and ')}.`);
+    this.msgFaiblesses = L(`C’est noté : ton plan du jour travaille maintenant ${besoins.map((b) => BESOINS[b].court).join(' et ')}.`, `Done: your plan for today now works on ${besoins.map((b) => BESOINS[b].court).join(' and ')}.`);
     this.render();
   }
 
@@ -758,8 +758,8 @@ export class GamesPage {
     if (!d || !d.rep) return `<span class="muted">${L('Hors répertoire', 'Outside repertoire')}</span>`;
     if (d.who === 'moi') return `<span class="ko">${L(`Ici tu as quitté ta ligne : ${moveNo(d.ply)} ${fr(d.played)} au lieu de ${d.expected.map(fr).join(' ou ')}`, `Here you left your line: ${moveNo(d.ply)} ${fr(d.played)} instead of ${d.expected.map(fr).join(' or ')}`)}</span>`;
     if (d.who === 'adversaire-erreur') return d.punished ? `<span class="ok">${L(`Erreur adverse ${moveNo(d.ply)} ${fr(d.played)} punie ✔`, `Opponent’s mistake ${moveNo(d.ply)} ${fr(d.played)} punished ✔`)}</span>` : `<span class="ko">${L(`Erreur adverse ${moveNo(d.ply)} ${fr(d.played)} non punie (${fr(d.expected[0])})`, `Opponent’s mistake ${moveNo(d.ply)} ${fr(d.played)} not punished (${fr(d.expected[0])})`)}</span>`;
-    if (d.who === 'adversaire') return `<span class="muted">${L(`L’adversaire sort des fiches : ${moveNo(d.ply)} ${fr(d.played)}`, `Your opponent leaves your lines: ${moveNo(d.ply)} ${fr(d.played)}`)}</span>`;
-    return `<span class="ok">${L('Répertoire suivi jusqu’au bout des fiches ✔', 'Repertoire followed to the end of your lines ✔')}</span>`;
+    if (d.who === 'adversaire') return `<span class="muted">${L(`L’adversaire sort des leçons : ${moveNo(d.ply)} ${fr(d.played)}`, `Your opponent leaves your lines: ${moveNo(d.ply)} ${fr(d.played)}`)}</span>`;
+    return `<span class="ok">${L('Répertoire suivi jusqu’au bout des leçons ✔', 'Repertoire followed to the end of your lines ✔')}</span>`;
   }
 
   // Résumé du temps sur les parties affichées : défaites au temps, temps moyen par coup et par phase.
@@ -1252,7 +1252,7 @@ export class GamesPage {
     this.el.querySelectorAll('[data-pgn-camp]').forEach((b) => b.addEventListener('click', () => this.pastePgn(b.dataset.pgnCamp)));
     this.el.querySelector('[data-pgn-line]')?.addEventListener('click', () => {
       const a = this.pgnAlert;
-      if (a?.ligne) this.openLine?.(a.ligne, a.color, a.bouton === L('Voir la réfutation', 'Show the refutation') ? L('la réfutation de la fiche', 'the line’s refutation') : L('le coup de la fiche', 'the line’s move'));
+      if (a?.ligne) this.openLine?.(a.ligne, a.color, a.bouton === L('Voir la réfutation', 'Show the refutation') ? L('la réfutation de la leçon', 'the line’s refutation') : L('le coup de la leçon', 'the line’s move'));
     });
     this.el.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => {
       const g = this.games.find((x) => x.id === b.dataset.open);

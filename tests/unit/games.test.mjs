@@ -173,10 +173,10 @@ test('PGN collé : alerte de déviation (erreur adverse connue, sortie de théor
   const al = (san, color) => { const g = game(san, color); return alertePgn(g, repertoireDeviation(g, data.entries)); };
   const a1 = al(['d4', 'd5', 'c4', 'Bg4', 'cxd5'], 'w');
   assert.equal(a1.niveau, 'warn');
-  assert.match(a1.texte, /^Au coup 2… Fg4, l’adversaire a joué une déviation connue \(fiche « .+ »\) ! Elle se punit/);
+  assert.match(a1.texte, /^Au coup 2… Fg4, l’adversaire a joué une déviation connue \(leçon « .+ »\) ! Elle se punit/);
   assert.deepEqual(a1.ligne.slice(0, 5), ['d4', 'd5', 'c4', 'Bg4', 'Qb3']);
   const a2 = al(['d4', 'd5', 'Nf3'], 'w');
-  assert.match(a2.texte, /^Au coup 2\. Cf3, tu sors de la théorie de tes fiches : le coup prévu était c4\./);
+  assert.match(a2.texte, /^Au coup 2\. Cf3, tu sors de la théorie de tes leçons : le coup prévu était c4\./);
   assert.deepEqual(a2.ligne, ['d4', 'd5', 'c4']);
   assert.equal(al(['f4', 'e5'], 'w').niveau, 'info');
 });
