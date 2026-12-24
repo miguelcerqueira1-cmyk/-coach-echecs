@@ -356,7 +356,7 @@ test('nouveau joueur débutant : questionnaire → parcours débutant tout de su
   await expect(page.locator('#page-parcours [data-pa-jouer]')).toBeVisible();
   await page.goto('./#/maison');
   await page.click('.tabs [data-page="entrainement"]');
-  await expect(page.locator('.train-hub > [data-parcours]')).toContainText('La check-list avant chaque coup');
+  await expect(page.locator('.train-hub > [data-parcours]')).toContainText('Les 3 questions avant chaque coup');
   await expect(page.locator('.train-hub > [data-parcours] [data-parcours-go]')).toHaveAttribute('href', '#/parcours/check-list');
   await expect(page.locator('[data-continuer]')).toHaveCount(0);
   await expect(page.locator('.train-hub [data-course]:visible')).toHaveCount(0);
