@@ -27,14 +27,14 @@ export default [
   {
     id: 'lon-db6', rep: 'londres', famille: 'Contre 1…d5', nom: '…c5 et …Db6 précoces : 4.Cc3 !', badge: 'piege',
     ligne: '1. d4 d5 2. Bf4 c5 3. e3 Qb6 4. Nc3 e6 5. Nf3',
-    plan: 'Contre …Db6, ne pas défendre b2 à tout prix : 4.Cc3 développe et prépare Cb5 (case c7). Si les Noirs prennent en b2, Cb5 et Tb1 donnent une forte initiative ; sinon, jeu normal avec Cf3, Fd3 et O-O.',
+    plan: 'Contre …Db6, ne pas défendre b2 à tout prix : 4.Cc3 développe et prépare Cb5 (case c7). Si les Noirs prennent en b2 (4…Dxb2 ?), 5.Cxd5 ! menace Cc7+ et la Tour a8 : gros avantage blanc selon Stockfish ; sinon, jeu normal avec Cf3, Fd3 et O-O.',
     structure: 'Structure du Londres ; la Dame noire en b6 est souvent une cible pour Cb5, Tb1 ou a4-a5.',
     punition: {
       ligne: '1. d4 d5 2. Bf4 c5 3. e3 Qb6 4. Nc3 c4? 5. Nxd5',
       texte: 'L’avance …c4 (pour gêner Fd3) oublie que d5 n’est plus défendu par la Dame : Cxd5 gagne un pion central avec un net avantage.',
     },
     piege: null,
-    cases: 'b5 et c7 (Cavalier), d5 (pion noir à surveiller), b2',
+    cases: 'd5 et c7 (Cavalier), b5, b2',
     echanger: 'Rien de particulier : développer et viser la Dame noire',
     conserver: 'Cavalier c3 (sauts en b5 et d5), Fou f4 (contrôle de c7)',
     video: { recherche: 'London System early Qb6 Nc3 trap', url: null,

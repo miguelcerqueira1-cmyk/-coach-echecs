@@ -16,9 +16,9 @@ export default {
   'lon-db6': {
     famille: 'Against 1…d5',
     nom: 'Early …c5 and …Qb6: 4.Nc3!',
-    plan: 'Against …Qb6, don’t defend b2 at all costs: 4.Nc3 develops and prepares Nb5 (c7 square). If Black takes on b2, Nb5 and Rb1 give a strong initiative; otherwise, normal play with Nf3, Bd3 and O-O.',
+    plan: 'Against …Qb6, don’t defend b2 at all costs: 4.Nc3 develops and prepares Nb5 (c7 square). If Black takes on b2 (4…Qxb2?), 5.Nxd5! threatens Nc7+ and the a8 rook: a big advantage for White according to Stockfish; otherwise, normal play with Nf3, Bd3 and O-O.',
     structure: 'London structure; the Black queen on b6 is often a target for Nb5, Rb1 or a4-a5.',
-    cases: 'b5 and c7 (knight), d5 (Black pawn to watch), b2',
+    cases: 'd5 and c7 (knight), b5, b2',
     echanger: 'Nothing in particular: develop and aim at the Black queen',
     conserver: 'The c3 knight (jumps to b5 and d5), the f4 bishop (control of c7)',
     punition: 'The …c4 push (to hinder Bd3) forgets that d5 is no longer defended by the queen: Nxd5 wins a central pawn with a clear advantage.',

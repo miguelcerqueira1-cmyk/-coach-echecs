@@ -689,7 +689,7 @@ export class TrainingPage {
       <div data-pb-vue="finales" ${this.pbVue === 'finales' ? '' : 'hidden'}>${this.finalesHtml()}</div>
       <div data-pb-vue="milieu" ${this.pbVue === 'milieu' ? '' : 'hidden'}>${this.milieuHtml()}</div>
       <div data-pb-vue="autres" ${this.pbVue === 'autres' ? '' : 'hidden'}><details class="card hub-other" data-other-modes open>
-        <summary>${L('Autres modes : partie contre l’adversaire, positions isolées', 'Other modes: game against the opponent, single positions')}</summary>
+        <summary>${L('Rejouer tes ouvertures · revoir tes positions ratées', 'Replay your openings · review the positions you missed')}</summary>
         <div class="train-setup">
           <p class="small">${L('L’appli joue l’adversaire, tu joues tes coups de mémoire.', 'The app plays the opponent, you play your moves from memory.')}</p>
       <label class="row">${L('Répertoire', 'Repertoire')}
@@ -700,14 +700,14 @@ export class TrainingPage {
       <label class="row">Mode
         <select data-p="mode">
           <option value="partie" ${p.mode !== 'revision' ? 'selected' : ''}>${L('Partie contre l’adversaire', 'Game against the opponent')}</option>
-          <option value="revision" ${p.mode === 'revision' ? 'selected' : ''}>${L('Révision espacée (positions à revoir)', 'Spaced repetition (positions to review)')}</option>
+          <option value="revision" ${p.mode === 'revision' ? 'selected' : ''}>${L('Revoir mes positions ratées (elles reviennent au bon moment)', 'Review my missed positions (they come back at the right time)')}</option>
         </select>
       </label>
       <p class="small" data-rev-stats>${this.revisionLine(p.rep)}</p>
       <label class="row">${L('Coups de l’adversaire', 'Opponent’s moves')}
         <select data-p="source">
           <option value="lichess" ${p.source === 'lichess' ? 'selected' : ''} ${hasLichess ? '' : 'disabled'}>${L('Parties réelles Lichess', 'Real Lichess games')} (${esc(this.filterLabel())})</option>
-          <option value="fiches" ${p.source === 'fiches' || !hasLichess ? 'selected' : ''}>${L('Lignes des fiches seulement', 'Repertoire lines only')}</option>
+          <option value="fiches" ${p.source === 'fiches' || !hasLichess ? 'selected' : ''}>${L('Coups de mes leçons seulement', 'Moves from my lessons only')}</option>
         </select>
       </label>
       ${hasLichess ? '' : L('<p class="muted small">Connecte ton compte Lichess (⚙) pour affronter les coups que jouent vraiment les joueurs de ton niveau.</p>', '<p class="muted small">Connect your Lichess account (⚙) to face the moves players at your level really play.</p>')}
@@ -1714,7 +1714,7 @@ export class TrainingPage {
         ${ligne('milieu', 'courbe', L('Milieu de partie', 'Middlegame'), L('Jouer le plan de tes ouvertures', 'Play the plan of your openings'))}
         ${parcoursEnHaut ? '' : ligne('parcours', 'pousse', L('Parcours débutant', 'Beginner path'), L('0 → 1200, étape par étape', '0 → 1200, step by step'), `${parcours.etats.filter((e) => e.fait).length}/${parcours.etats.length}`)}
         ${ligne('depart', 'cible', L('Test de départ', 'Starting test'), L('5 positions de tes ouvertures', '5 positions from your openings'), dep ? `${dep.ok}/${dep.total}` : '')}
-        ${ligne('autres', 'liste', L('Autres modes', 'Other modes'), L('Partie contre l’adversaire, positions', 'Game against the opponent, positions'))}
+        ${ligne('autres', 'liste', L('Rejouer et revoir', 'Replay and review'), L('Tes ouvertures contre l’appli, tes positions ratées', 'Your openings against the app, your missed positions'))}
       </nav>
       <p class="muted tiny">${L('Ton classement ici est propre à l’appli (problèmes de la base publique Lichess).', 'Your rating here belongs to the app (puzzles from the public Lichess database).')}</p>
     </section>`;
@@ -2395,7 +2395,7 @@ export class TrainingPage {
     const ok = s.results.filter((r) => r.ok).length;
     const book = s.results.filter((r) => r.level === 'repertoire').length;
     this.el.querySelector('[data-score]').innerHTML = `<h2>${L('Score :', 'Score:')} ${ok} / ${s.results.length}</h2>
-      <p class="small muted">${s.mode === 'revision' ? L(`Révision espacée · position ${s.ours} / ${s.length} ${pl(s.length, 'réussie', 'réussies')} ou ${pl(s.length, 'passée', 'passées')}`, `Spaced repetition · position ${s.ours} / ${s.length} solved or skipped`) : L(`${book} ${pl(book, 'coup', 'coups')} du répertoire · coup ${s.ours} / ${s.length} · adversaire : ${s.source === 'lichess' ? 'parties Lichess (' + esc(this.filterLabel()) + ')' : 'lignes des fiches'}`, `${book} repertoire ${pl(book, 'move', 'moves')} · move ${s.ours} / ${s.length} · opponent: ${s.source === 'lichess' ? 'Lichess games (' + esc(this.filterLabel()) + ')' : 'repertoire lines'}`)}</p>
+      <p class="small muted">${s.mode === 'revision' ? L(`Positions à revoir · position ${s.ours} / ${s.length} ${pl(s.length, 'réussie', 'réussies')} ou ${pl(s.length, 'passée', 'passées')}`, `Positions to review · position ${s.ours} / ${s.length} solved or skipped`) : L(`${book} ${pl(book, 'coup', 'coups')} du répertoire · coup ${s.ours} / ${s.length} · adversaire : ${s.source === 'lichess' ? 'parties Lichess (' + esc(this.filterLabel()) + ')' : 'lignes des fiches'}`, `${book} repertoire ${pl(book, 'move', 'moves')} · move ${s.ours} / ${s.length} · opponent: ${s.source === 'lichess' ? 'Lichess games (' + esc(this.filterLabel()) + ')' : 'repertoire lines'}`)}</p>
       ${s.pending ? `<div class="actions"><button type="button" data-retry>${L('↺ Réessayer', '↺ Retry')}</button><button type="button" class="primary" data-fix>${s.mode === 'revision' ? L('Voir le bon coup et passer à la suite', 'Show the right move and go on') : L('Continuer avec', 'Continue with')} ${esc(sanFr(s.pending.bestSan))}</button></div>` : ''}
       ${s.done ? `<div class="actions"><button type="button" class="primary" data-again>${L('Nouvelle session', 'New session')}</button><button type="button" data-setup>${L('Changer de réglages', 'Change settings')}</button></div>` : ''}`;
     this.el.querySelector('[data-log]').innerHTML = s.log.map((l) => `<li class="${l.cls}">${l.html}</li>`).join('');

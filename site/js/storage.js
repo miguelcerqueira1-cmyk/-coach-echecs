@@ -60,8 +60,20 @@ export function migrerDesign(s) {
   return { ...s, theme: 'foret', board: 'auto', accent: '', design: 2 };
 }
 
+// Niveau des explications : tant qu'il n'a pas été choisi dans les Réglages (levelChoisi), il suit le niveau du
+// questionnaire (prefs-v1 : 0–2 → débutant, 3 → intermédiaire, 4 → confirmé) — un seul niveau pour le joueur (audit 24 déc.).
+function niveauQuestionnaire() {
+  try {
+    const n = Number(JSON.parse(get('coach-echecs:prefs-v1') || 'null')?.level);
+    if (!Number.isFinite(n)) return null;
+    return n <= 2 ? 'debutant' : n === 3 ? 'intermediaire' : 'confirme';
+  } catch { return null; }
+}
 export function loadSettings() {
-  try { return { ...DEFAULT_SETTINGS, ...migrerDesign(JSON.parse(get(KEY_SETTINGS) || '{}') || {}) }; } catch { return { ...DEFAULT_SETTINGS }; }
+  let s;
+  try { s = { ...DEFAULT_SETTINGS, ...migrerDesign(JSON.parse(get(KEY_SETTINGS) || '{}') || {}) }; } catch { s = { ...DEFAULT_SETTINGS }; }
+  if (!s.levelChoisi) s.level = niveauQuestionnaire() || s.level;
+  return s;
 }
 export function saveSettings(s) { set(KEY_SETTINGS, JSON.stringify(s)); }
 

@@ -307,10 +307,13 @@ export class ProgressionPage {
       </section>
       <section class="card" data-prog-objectif>${this.objectifHtml()}</section>
       <section class="card" data-prog-rappels>${this.rappelsHtml()}</section>
-      <section class="card" data-prog-lichess><h3>Lichess${this.pseudos().lichess ? ` · ${esc(this.pseudos().lichess)}` : ''}</h3>${this.lichessHtml()}</section>
-      <section class="card" data-prog-chesscom><h3>Chess.com${this.pseudos().chesscom ? ` · ${esc(this.pseudos().chesscom)}` : ''}</h3>${this.chessComHtml()}</section>
-      <section class="card" data-prog-routine><h3>📅 ${L('Ma routine (4 dernières semaines)', 'My routine (last 4 weeks)')}</h3>${this.routineHtml()}</section>
-      <section class="card" data-prog-entrainement><h3>🎯 ${L('Mon entraînement', 'My training')}</h3>${this.entrainementHtml()}</section>
+      ${this.pseudos().lichess ? `<section class="card" data-prog-lichess><h3>Lichess · ${esc(this.pseudos().lichess)}</h3>${this.lichessHtml()}</section>` : ''}
+      ${this.pseudos().chesscom ? `<section class="card" data-prog-chesscom><h3>Chess.com · ${esc(this.pseudos().chesscom)}</h3>${this.chessComHtml()}</section>` : ''}
+      ${this.pseudos().lichess || this.pseudos().chesscom ? '' : `<section class="card"><p class="small">${L('Tu joues en ligne ? Mets ton pseudo dans <a href="#/parties">Mes parties</a> : ta vraie cote et sa courbe s’afficheront ici.', 'Do you play online? Add your username in <a href="#/parties">My games</a>: your real rating and its curve will show here.')}</p></section>`}
+      <details class="card prog-plus" data-prog-plus><summary><strong>${L('Mes tableaux détaillés', 'My detailed tables')}</strong> <span class="small muted">${L('routine des 4 dernières semaines, entraînement', 'routine over the last 4 weeks, training')}</span></summary>
+        <section data-prog-routine><h3>📅 ${L('Ma routine (4 dernières semaines)', 'My routine (last 4 weeks)')}</h3>${this.routineHtml()}</section>
+        <section data-prog-entrainement><h3>🎯 ${L('Mon entraînement', 'My training')}</h3>${this.entrainementHtml()}</section>
+      </details>
     </div>`;
     this.el.querySelectorAll('[data-periode]').forEach((b) => b.addEventListener('click', () => { this.periode = Number(b.dataset.periode); this.render(); }));
     this.el.querySelector('[data-prog-aide]')?.addEventListener('click', () => window.dispatchEvent(new CustomEvent('ouvrir-aide')));

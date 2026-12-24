@@ -1875,6 +1875,7 @@ function saveSettingsFromForm() {
   const s = state.settings;
   const budgetChanged = s.budget !== $('set-budget').value;
   s.budget = $('set-budget').value;
+  if (s.level !== $('set-level').value) s.levelChoisi = true; // choisi à la main : ne suit plus le questionnaire
   s.level = $('set-level').value;
   s.autoExplain = $('set-auto').checked;
   s.helpMode = $('set-help').value;

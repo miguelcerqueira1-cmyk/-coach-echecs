@@ -653,7 +653,7 @@ const RAPPELS = {
   mat: L('Quand le Roi est exposé, cherche d’abord les échecs adverses (échecs, prises, menaces : dans cet ordre).', 'When the king is exposed, look for the opponent’s checks first (checks, captures, threats: in that order).'),
   'materiel-perdu': L('Calcule la réponse forcée de l’adversaire (prises et échecs) avant de jouer un coup qui semble actif.', 'Calculate the opponent’s forcing replies (captures and checks) before playing a move that looks active.'),
   occasion: L('Après chaque coup adverse, demande-toi : « qu’est-ce qui a changé ? une pièce ne se défend plus ? un échec est possible ? »', 'After each opponent’s move, ask yourself: “what has changed? is a piece no longer defended? is a check possible?”'),
-  repertoire: L('Révise la ligne de ton répertoire (Entraînement → Révision espacée) jusqu’au coup où tu en es sorti.', 'Review the line of your repertoire (Training → Spaced repetition) up to the move where you left it.'),
+  repertoire: L('Révise cette leçon (S’entraîner → Problèmes → Rejouer et revoir) jusqu’au coup où tu en es sorti.', 'Review this lesson (Train → Puzzles → Replay and review) up to the move where you left it.'),
   finale: L('En finale, active le Roi et compte les tempos des pions passés avant de te lancer.', 'In the endgame, activate the king and count the tempi of passed pawns before committing.'),
   ouverture: L('Dans l’ouverture : développe, roque, ne bouge pas deux fois la même pièce sans raison.', 'In the opening: develop, castle, don’t move the same piece twice without a reason.'),
 };
