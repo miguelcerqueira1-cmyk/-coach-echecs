@@ -36,7 +36,7 @@ export const LECONS = [
   {
     id: 'sur', titre: ['Peu de temps : joue des coups sûrs', 'Short on time: play safe moves'],
     textes: [
-      ['Quand ta pendule est presque vide, évite les prises et les échecs joués sans regarder : ce sont eux qui perdent des pièces.', 'When your clock is almost empty, avoid captures and checks played without looking: they are the ones that lose pieces.'],
+      ['Quand ta pendule est presque vide, ne joue pas une prise ou un échec sans regarder ce qui revient : c’est comme ça qu’on perd des pièces. Un coup sûr peut être une prise, à condition que rien ne soit laissé en prise après.', 'When your clock is almost empty, don’t play a capture or a check without looking at what comes back: that’s how pieces get lost. A safe move can be a capture, as long as nothing is left hanging afterwards.'],
       ['Exercice : parmi 3 coups, trouve le coup sûr. Les 2 autres sont tentants, mais Stockfish les trouve nettement moins bons.', 'Exercise: among 3 moves, find the safe one. The other 2 are tempting, but Stockfish finds them clearly weaker.'],
     ],
     tirage: { sur: 6 }, secondes: 8,
@@ -94,4 +94,7 @@ export function noter(etat, id, bons, total, date = new Date().toISOString().sli
   etat.lecons[id] = { bons: mieux ? bons : a.bons, total: mieux ? total : a.total, essais: (a?.essais || 0) + 1, fait: date };
   return etat;
 }
-export const prochaine = (etat) => LECONS.find((l) => !etat.lecons[l.id]) || null;
+// Leçon réussie : au moins 2 bonnes réponses sur 3 à son meilleur essai (audit 24 déc. : 0 sur 6 ne compte plus).
+export const SEUIL_REUSSITE = 2 / 3;
+export const reussie = (r) => !!r && r.total > 0 && r.bons / r.total >= SEUIL_REUSSITE - 1e-9;
+export const prochaine = (etat) => LECONS.find((l) => !reussie(etat.lecons[l.id])) || null;

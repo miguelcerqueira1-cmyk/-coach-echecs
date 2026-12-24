@@ -24,6 +24,18 @@ export class LegendesPage {
   }
 
   mots() { try { return politiquePrefs(lirePrefs()).titresEnMots; } catch { return false; } }
+  // Phrase de la question, variée d'un coup à l'autre (audit 24 déc. : la même 7 fois de suite).
+  question(nom) {
+    const n = esc(nom);
+    const q = [
+      [`${n} a trouvé un très bon coup. À toi : lequel ?`, `${n} found a very strong move. Your turn: which one?`],
+      [`Moment clé : qu’a joué ${n} ?`, `Key moment: what did ${n} play?`],
+      [`Ici, ${n} a vu le meilleur coup. Et toi ?`, `Here ${n} saw the best move. Can you?`],
+      [`Mets-toi à la place de ${n} : quel coup ?`, `Put yourself in ${n}’s shoes: which move?`],
+    ][this.i % 4];
+    return L(q[0], q[1]);
+  }
+
   coup(san) { return this.mots() ? avecMots(san) : sanFr(san); }
 
   async show() {
@@ -57,7 +69,7 @@ export class LegendesPage {
       <header class="dec-tete">
         <button type="button" class="dec-quitter" data-lg-retour>‹ ${L('Apprendre', 'Learn')}</button>
         <h1>${L('Parties légendaires', 'Legendary games')}</h1>
-        <p>${L('Joue avec le champion et devine ses meilleurs coups.', 'Play as the champion and guess their best moves.')}</p>
+        <p>${L('Joue avec le grand joueur qui a gagné et devine ses meilleurs coups.', 'Play as the great player who won and guess their best moves.')}</p>
       </header>
       <div class="dec-feuille lg-feuille">
         <p class="lg-progres"><b>${faites}</b> ${L(`sur ${parties.length} parties jouées`, `of ${parties.length} games played`)}</p>
@@ -69,7 +81,7 @@ export class LegendesPage {
           <label>${L('Joueur', 'Player')}<select data-lg-joueur><option value="">${L('Tous les joueurs', 'All players')}</option>${G.joueurs(parties).map((j) => `<option ${j === this.joueur ? 'selected' : ''}>${esc(j)}</option>`).join('')}</select></label>
         </div>
         <div class="lg-liste">${liste.length ? liste.map((p) => carte(p)).join('') : `<p class="small muted">${L('Aucune partie avec ce choix.', 'No game with this choice.')}</p>`}</div>
-        <p class="muted tiny">${L('Parties des championnats du monde, tirées des études publiques de Lichess. Les coups à deviner et les autres choix sont calculés par Stockfish.', 'World Championship games, from Lichess public studies. The moves to guess and the other choices are calculated by Stockfish.')}</p>
+        <p class="muted tiny">${L('Parties de grands matchs, la plupart pour le titre de champion du monde, tirées des études publiques de Lichess. Les coups à deviner et les autres choix sont calculés par Stockfish.', 'Games from great matches, most of them for the World Championship title, from Lichess public studies. The moves to guess and the other choices are calculated by Stockfish.')}</p>
       </div>
     </div>`;
     this.el.querySelector('[data-lg-retour]').addEventListener('click', () => { location.hash = '#/repertoire'; });
@@ -117,7 +129,7 @@ export class LegendesPage {
     this.board.setArrows([]);
     const ch = G.choix(m);
     zone.innerHTML = `<p class="lg-etape small muted">${L(`Coup à deviner ${this.i + 1} sur ${p.moments.length}`, `Move to guess ${this.i + 1} of ${p.moments.length}`)}</p>
-      <p class="lg-q"><b>${L(`Coup ${G.numeroCoup(m.ply)}`, `Move ${G.numeroCoup(m.ply)}`)}</b> ${L(`${esc(G.champion(p))} a trouvé un très bon coup. À toi : lequel ?`, `${esc(G.champion(p))} found a very strong move. Your turn: which one?`)}</p>
+      <p class="lg-q"><b>${L(`Coup ${G.numeroCoup(m.ply)}`, `Move ${G.numeroCoup(m.ply)}`)}</b> ${this.question(G.champion(p))}</p>
       <div class="lg-choix">${ch.map((s) => `<button type="button" class="lg-coup" data-lg-coup="${esc(s)}">${esc(this.coup(s))}</button>`).join('')}</div>
       <div data-lg-retour-coup></div>`;
     zone.querySelectorAll('[data-lg-coup]').forEach((b) => b.addEventListener('click', () => this.repondre(b.dataset.lgCoup)));
@@ -168,7 +180,7 @@ export class LegendesPage {
         <button type="button" data-lg-encore>${L('Rejouer cette partie', 'Play this game again')}</button>
         <a href="#/legendes" class="lg-lien">${L('Choisir une autre partie', 'Pick another game')}</a>
       </div>
-      <p class="muted tiny">${L('Source :', 'Source:')} <a href="${esc(p.source)}" target="_blank" rel="noopener">${L('étude Lichess', 'Lichess study')}</a> · ${esc(p.lieu)}</p>
+      <p class="muted tiny">${L('Source :', 'Source:')} <a href="${esc(p.source)}" target="_blank" rel="noopener">${L('étude Lichess', 'Lichess study')}</a> · ${esc(G.lieuFr(p.lieu, langue() === 'en'))}</p>
     </div>`;
     zone.querySelector('[data-lg-encore]').addEventListener('click', () => this.jouer(p));
     zone.querySelector('[data-lg-revoir]').addEventListener('click', () => this.revoir(0));

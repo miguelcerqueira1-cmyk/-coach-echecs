@@ -12,7 +12,23 @@ export async function chargerLegendes(url = './data/legendes.json') {
   const r = await fetch(url);
   if (!r.ok) throw new Error(`legendes ${r.status}`);
   cache = await r.json();
+  for (const p of cache.parties || []) { p.blancs = nomJoueur(p.blancs); p.noirs = nomJoueur(p.noirs); }
   return cache;
+}
+
+// Noms chinois dans l'ordre habituel (nom de famille d'abord), comme les écrit la FIDE (audit 24 déc.).
+const NOMS = { 'Wenjun Ju': 'Ju Wenjun', 'Jun Xie': 'Xie Jun', 'Yifan Hou': 'Hou Yifan', 'Jose Capablanca': 'José Raúl Capablanca' };
+export const nomJoueur = (n) => NOMS[n] || n;
+
+// Lieu en clair : « Moscow URS » → « Moscou (URSS) » (villes et pays connus traduits, sinon laissés tels quels).
+const PAYS = { URS: ['URSS', 'USSR'], USA: ['États-Unis', 'USA'], FRA: ['France', 'France'], AUT: ['Autriche', 'Austria'], CUB: ['Cuba', 'Cuba'], ARG: ['Argentine', 'Argentina'], NED: ['Pays-Bas', 'Netherlands'], ISL: ['Islande', 'Iceland'], PHI: ['Philippines', 'Philippines'], ESP: ['Espagne', 'Spain'], GBR: ['Royaume-Uni', 'UK'], GER: ['Allemagne', 'Germany'], ALB: ['Albanie', 'Albania'], RUS: ['Russie', 'Russia'], CHN: ['Chine', 'China'], IND: ['Inde', 'India'], UAE: ['Émirats arabes unis', 'UAE'], SIN: ['Singapour', 'Singapore'], NOR: ['Norvège', 'Norway'], KAZ: ['Kazakhstan', 'Kazakhstan'] };
+const VILLES = { Moscow: 'Moscou', Vienna: 'Vienne', Havana: 'La Havane', 'The Hague': 'La Haye', 's-Hertogenbosch': 'Bois-le-Duc', Seville: 'Séville', London: 'Londres', Jaen: 'Jaén', 'St. Louis': 'Saint-Louis', 'New York': 'New York', Reykjavik: 'Reykjavik' };
+export function lieuFr(lieu, en = false) {
+  const m = /^(.*?)\s+([A-Z]{3})$/.exec(String(lieu || '').trim());
+  if (!m) return String(lieu || '');
+  const pays = PAYS[m[2]]?.[en ? 1 : 0] || m[2];
+  const ville = en ? m[1] : (VILLES[m[1]] || m[1]);
+  return `${ville} (${pays})`;
 }
 
 export function lire(store = globalThis.localStorage) {

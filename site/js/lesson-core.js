@@ -8,6 +8,76 @@ import { sanFr } from './analysis.js';
 import { langue } from './i18n.js';
 
 const HEADS = [
+  // Audit du 24 déc. : noms les plus vus dans les leçons, restés à moitié en anglais.
+  ['Two Knights Defense', 'Défense des deux Cavaliers'],
+  ['Four Knights Game', 'Partie des quatre Cavaliers'],
+  ['Nimzo-Indian Defense', 'Défense nimzo-indienne'],
+  ["Queen's Indian Defense", 'Défense ouest-indienne'],
+  ['English Defense', 'Défense anglaise'],
+  ["Petrov's Defense", 'Défense Petrov'],
+  ['Latvian Gambit Accepted', 'Gambit letton accepté'],
+  ['Latvian Gambit', 'Gambit letton'],
+  ['Benko Gambit Declined', 'Gambit Benko refusé'],
+  ['Open', 'Variante ouverte'],
+  ['Normal', 'Normale'],
+  ['French Variation', 'Variante française'],
+  ['Knight Attack', 'Attaque du Cavalier'],
+  ['Knight Defense', 'Défense du Cavalier'],
+  ['Knight Variation', 'Variante du Cavalier'],
+  ["Modern Bishop's Opening", 'Ouverture du Fou moderne'],
+  ['Modern Steinitz Defense', 'Défense Steinitz moderne'],
+  ['Steinitz Deferred', 'Steinitz différée'],
+  ['Center Attack', 'Attaque du centre'],
+  ['Classical Attack', 'Attaque classique'],
+  ['Bishop Check Line', 'Ligne de l’échec du Fou'],
+  ['Bishop Sacrifice Line', 'Ligne du sacrifice du Fou'],
+  ['Fianchetto Attack', 'Attaque en fianchetto'],
+  ['Fianchetto Defense', 'Défense en fianchetto'],
+  ['Classical Fianchetto', 'Fianchetto classique'],
+  ['Classical Main Line', 'Ligne principale classique'],
+  ['Modern Main Line', 'Ligne principale moderne'],
+  ['Open System', 'Système ouvert'],
+  ['Symmetrical Line', 'Ligne symétrique'],
+  ['Ultra-Symmetrical Variation', 'Variante ultra-symétrique'],
+  ['Three Knights', 'Trois Cavaliers'],
+  ['Spanish Variation', 'Variante espagnole'],
+  ['Double Spanish', 'Double espagnole'],
+  ['Scotch Variation', 'Variante écossaise'],
+  ['Scotch Variation Accepted', 'Variante écossaise acceptée'],
+  ['Italian Four Knights Variation', 'Variante italienne des quatre Cavaliers'],
+  ['Italian Variation', 'Variante italienne'],
+  ['Center Formation', 'Formation au centre'],
+  ['Wayward Queen Attack', 'Attaque de la Dame vagabonde'],
+  ['Paulsen Attack Variation', 'Variante de l’attaque Paulsen'],
+  ['Pawn Return Variation', 'Variante du pion rendu'],
+  ['Big Center Variation', 'Variante du grand centre'],
+  ['Four Knights System', 'Système des quatre Cavaliers'],
+  ['Open Variation', 'Variante ouverte'],
+  ['Open Defense', 'Défense ouverte'],
+  ['Hedgehog Variation', 'Variante du hérisson'],
+  ['Modern Sharp Variation', 'Variante moderne tranchante'],
+  ['Reversed Spanish', 'Espagnole inversée'],
+  ['St. Petersburg Variation', 'Variante de Saint-Pétersbourg'],
+  ['Delayed Alapin Variation', 'Variante Alapin retardée'],
+  ['Double Gambit Accepted', 'Double gambit accepté'],
+  ['Semi-Meran Variation', 'Variante semi-Meran'],
+  ['Semi-Leningrad Variation', 'Variante semi-Leningrad'],
+  ['Quiet Line', 'Ligne calme'],
+  ['Bishop Attack', 'Attaque du Fou'],
+  ['Polish Gambit', 'Gambit polonais'],
+  ['Swiss Gambit', 'Gambit suisse'],
+  ['French Benoni', 'Benoni française'],
+  ["King's Indian System", 'Système est-indien'],
+  ["Knight's Tour Variation", 'Variante du tour du Cavalier'],
+  ['Mujannah Formation', 'Formation Mujannah'],
+  ['Double Duck Formation', 'Formation du double canard'],
+  ['Classical', 'Classique'],
+  ['Normal Attack', 'Attaque normale'],
+  ['Anglo-Dutch Defense', 'Défense anglo-hollandaise'],
+  ['Dutch System', 'Système hollandais'],
+  ['English Hybrid', 'Hybride anglaise'],
+  ['Panov Transfer', 'Transfert Panov'],
+  ['Botvinnik System Reversed', 'Système Botvinnik inversé'],
   // Noms rencontrés dans « Je découvre » (2026-12).
   ['Three Knights Opening', 'Partie des trois Cavaliers'],
   ['Center Game Accepted', 'Partie du centre acceptée'],
@@ -177,6 +247,13 @@ const HEADS = [
   ['Yugoslav', 'Yougoslave'],
 ];
 const GENERIC = [
+  [/^(.+) Gambit Accepted$/, 'Gambit $1 accepté'],
+  [/^(.+) Gambit Declined$/, 'Gambit $1 refusé'],
+  [/^(.+) Counterattack$/, 'Contre-attaque $1'],
+  [/^(.+) Formation$/, 'Formation $1'],
+  [/^(.+) Opening$/, 'Ouverture $1'],
+  [/^(.+) Game$/, 'Partie $1'],
+  [/^with (.+)$/, 'avec $1'],
   [/^(.+) Variation$/, 'Variante $1'],
   [/^(.+) Attack$/, 'Attaque $1'],
   [/^(.+) Defense$/, 'Défense $1'],
@@ -197,8 +274,12 @@ export function nomFr(name) {
     const head = HEADS.find(([en]) => en === p);
     let fr = head ? head[1] : null;
     if (!fr) for (const [re, rep] of GENERIC) if (re.test(p)) { fr = p.replace(re, rep); break; }
-    fr = (fr || p).replace(/\b([KQRBN])([a-h]?[1-8]?x?[a-h][1-8])\b/g, (m) => sanFr(m));
-    return i > 0 && parts[i - 1] === ', ' ? fr[0].toLowerCase() + fr.slice(1) : fr;
+    // « Anderssen's Opening » → « Ouverture Anderssen » (le « 's » anglais ne se dit pas en français).
+    fr = (fr || p).replace(/\b(?!King|Queen|Bishop|Knight|Pawn)([A-Z][\p{L}-]+)'s\b/gu, '$1');
+    fr = fr.replace(/\b([KQRBN])([a-h]?[1-8]?x?[a-h][1-8])\b/g, (m) => sanFr(m));
+    // Après une virgule, minuscule seulement pour un mot ordinaire (« variante », « attaque »…), pas pour un nom propre.
+    const ordinaire = /^(Variante|Attaque|Défense|Contre-|Gambit|Système|Ligne|Piège|Formation|Ouverture|Partie|Double|Normale|Trois|Steinitz différée|Fianchetto|Espagnole|Classique|Hybride|Transfert)/.test(fr);
+    return i > 0 && parts[i - 1] === ', ' && ordinaire ? fr[0].toLowerCase() + fr.slice(1) : fr;
   }).join('');
 }
 

@@ -50,9 +50,9 @@ export function describeMove(m) {
   if (en()) {
     if (m.san.startsWith('O-O-O')) return 'Queenside castling';
     if (m.san.startsWith('O-O')) return 'Kingside castling';
-    let s = `${PIECE_EN[m.piece]} from ${m.from} to ${m.to}`;
-    if (m.isEnPassant()) s = `Pawn from ${m.from} takes en passant on ${m.to}`;
-    else if (m.captured) s += ` (takes ${PIECE_EN[m.captured].toLowerCase()})`;
+    const p = PIECE_EN[m.piece];
+    let s = m.captured ? `The ${p.toLowerCase()} on ${m.from} takes the ${PIECE_EN[m.captured].toLowerCase()} on ${m.to}` : `The ${p.toLowerCase()} goes from ${m.from} to ${m.to}`;
+    if (m.isEnPassant()) s = `The pawn on ${m.from} takes en passant on ${m.to}`;
     if (m.promotion) s += `, promotes to ${PIECE_EN[m.promotion].toLowerCase()}`;
     if (m.san.endsWith('#')) s += ', checkmate';
     else if (m.san.endsWith('+')) s += ', check';
@@ -60,9 +60,12 @@ export function describeMove(m) {
   }
   if (m.san.startsWith('O-O-O')) return 'Grand roque';
   if (m.san.startsWith('O-O')) return 'Petit roque';
-  let s = `${PIECE_NAMES[m.piece]} de ${m.from} vers ${m.to}`;
-  if (m.isEnPassant()) s = `Pion de ${m.from} prend en passant en ${m.to}`;
-  else if (m.captured) s += ` (prend ${PIECE_NAMES[m.captured].toLowerCase()})`;
+  // Phrase naturelle (audit 24 déc. : « Pion de b2 vers c3 (prend pion) » sonnait robotique).
+  const LE = { p: 'le pion', n: 'le Cavalier', b: 'le Fou', r: 'la Tour', q: 'la Dame', k: 'le Roi' };
+  const nom = LE[m.piece] || PIECE_NAMES[m.piece];
+  const Nom = nom[0].toUpperCase() + nom.slice(1);
+  let s = m.captured ? `${Nom} ${m.from} prend ${LE[m.captured]} en ${m.to}` : `${Nom} va de ${m.from} à ${m.to}`;
+  if (m.isEnPassant()) s = `Le pion ${m.from} prend en passant en ${m.to}`;
   if (m.promotion) s += `, promotion en ${PIECE_NAMES[m.promotion].toLowerCase()}`;
   if (m.san.endsWith('#')) s += ', échec et mat';
   else if (m.san.endsWith('+')) s += ', échec';

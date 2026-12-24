@@ -69,6 +69,9 @@ async function moments(e, pgn, depth, seuls = null, ecart = ECART) {
     const joue = new Chess(fens[i]).move(sans[i]);
     const uci = joue.from + joue.to + (joue.promotion || '');
     if (pv[0].uci !== uci) continue;
+    // Simple reprise de la pièce qui vient de prendre (audit 24 déc.) : évidente, pas un vrai moment à deviner.
+    const avant = i > 0 ? new Chess(fens[i - 1]).move(sans[i - 1]) : null;
+    if (avant?.captured && joue.captured && joue.to === avant.to) continue;
     if (pv[0].cp - pv[1].cp < ecart || pv[0].cp - pv[2].cp < ecart) continue;
     if (pv[1].cp > 600) continue; // déjà tout gagné quoi qu'on joue : pas un vrai moment
     out.push({ ply: i, san: sans[i], autres: [enSan(fens[i], pv[1].uci), enSan(fens[i], pv[2].uci)], mat: pv[0].cp > 50000 });

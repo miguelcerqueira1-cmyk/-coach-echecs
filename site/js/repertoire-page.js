@@ -413,7 +413,7 @@ export class RepertoirePage {
         <span><b>${titre}</b><span class="small muted">${texte}</span></span></a>`;
     return `<section class="rep-nouveau" data-rep-nouveau>
       <div class="rep-cartes-tete"><h2>${L('Nouveau', 'New')}</h2></div>
-      ${carte('#/legendes', 'data-rep-legendes', '🏆', L('Parties légendaires', 'Legendary games'), L('Devine les coups des champions du monde.', 'Guess the moves of world champions.'))}
+      ${carte('#/legendes', 'data-rep-legendes', '🏆', L('Parties légendaires', 'Legendary games'), L('Devine les coups des plus grands joueurs.', 'Guess the moves of the greatest players.'))}
       ${carte('#/maitre', 'data-rep-maitre', '🧠', L('Pense comme un maître', 'Think like a master'), L('Pas de coup à trouver : choisis le bon plan parmi 3.', 'No move to find: pick the right plan out of 3.'))}
       ${carte('#/blitz', 'data-rep-blitz', '⏱', L('Gagner en Blitz', 'Winning at Blitz'), L('Un cours sur la pendule : quand jouer vite, quand réfléchir.', 'A course on the clock: when to play fast, when to think.'))}
     </section>`;

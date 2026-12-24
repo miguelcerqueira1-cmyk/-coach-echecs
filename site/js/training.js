@@ -1164,7 +1164,9 @@ export class TrainingPage {
     const retenir = c ? `<div class="bravo-retenir" data-bravo-retenir><h3>${e2.piege ? L('Le piège à éviter', 'The trap to avoid') : L('La punition à connaître', 'The punishment to know')}</h3>${ecart}<p>${esc(premierePhrase(c.texte))}</p>${voir3d}</div>` : '';
     this.renderBravo({
       titre: L('Leçon terminée !', 'Lesson completed!'),
-      texte: L(`Tu sais maintenant jouer « ${e2.nom} ». Tu as trouvé ${bons} ${pl(bons, 'coup', 'coups')} sur ${total} du premier coup.`, `You can now play “${e2.nom}”. You found ${bons} ${pl(bons, 'move', 'moves')} out of ${total} on the first try.`),
+      texte: bons >= total * 0.7
+        ? L(`Tu sais maintenant jouer « ${e2.nom} ». Tu as trouvé ${bons} ${pl(bons, 'coup', 'coups')} sur ${total} du premier coup.`, `You can now play “${e2.nom}”. You found ${bons} ${pl(bons, 'move', 'moves')} out of ${total} on the first try.`)
+        : L(`Tu as fait « ${e2.nom} » jusqu’au bout. Tu as trouvé ${bons} ${pl(bons, 'coup', 'coups')} sur ${total} du premier coup : rejoue-la bientôt pour la retenir.`, `You played “${e2.nom}” to the end. You found ${bons} ${pl(bons, 'move', 'moves')} out of ${total} on the first try: play it again soon to remember it.`),
       entry: e2,
       etoiles: (p.etoiles || {})[fid] || 0,
       avant: retenir,

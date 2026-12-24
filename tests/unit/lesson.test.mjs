@@ -61,3 +61,12 @@ test('mots simples : 1re apparition de chaque mot technique soulignée, texte é
   assert.doesNotMatch(annoter('Le déclouage', false), /data-mot/); // pas au milieu d'un mot
   assert.match(annoter('The bishop pins the knight.', true), /data-mot="clouer"[^>]*>pins</);
 });
+
+test('nomFr : noms courants des leçons entièrement en français (audit 24 déc.)', () => {
+  assert.equal(nomFr('Italian Game: Two Knights Defense, Knight Attack'), 'Partie italienne : Défense des deux Cavaliers, attaque du Cavalier');
+  assert.equal(nomFr('Four Knights Game: Spanish Variation'), 'Partie des quatre Cavaliers : Variante espagnole');
+  assert.equal(nomFr('Nimzo-Indian Defense'), 'Défense nimzo-indienne');
+  assert.equal(nomFr("Petrov's Defense: Stafford Gambit Accepted"), 'Défense Petrov : Gambit Stafford accepté');
+  assert.equal(nomFr('Italian Game: Two Knights Defense, Traxler Counterattack'), 'Partie italienne : Défense des deux Cavaliers, contre-attaque Traxler');
+  assert.equal(nomFr('London System, with Be2'), 'Système de Londres, avec Fe2');
+});

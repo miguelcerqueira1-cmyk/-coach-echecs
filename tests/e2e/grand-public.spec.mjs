@@ -1521,5 +1521,5 @@ test('Gagner en Blitz : carte dans Apprendre, leçon avec Miguel, exercice chron
   await P.locator('[data-bz-suite]').click();
   await expect(P.locator('.lg-bilan')).toContainText('sur 6 bonnes réponses');
   await P.locator('[data-bz-cours]').click();
-  await expect(P.locator('.bz-lecon.faite')).toHaveCount(1);
+  await expect(P.locator('.bz-score')).toHaveCount(1); // essai noté (réussie seulement à partir de 4 sur 6)
 });

@@ -9,6 +9,7 @@ import { avecMots } from './notation-core.js';
 import { lire as lirePrefs, politique as politiquePrefs } from './prefs-core.js';
 import { profHtml } from './prof.js';
 import * as B from './blitz-core.js';
+import { lire as lireSF, ecrire as ecrireSF } from './partie-stockfish-core.js';
 
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 const T = (paire) => (langue() === 'en' ? paire[1] : paire[0]);
@@ -32,22 +33,24 @@ export class BlitzPage {
   accueil() {
     this.arreter();
     const etat = B.lire();
-    const faites = B.LECONS.filter((l) => etat.lecons[l.id]).length;
+    const faites = B.LECONS.filter((l) => B.reussie(etat.lecons[l.id])).length;
+    const rienFait = !Object.keys(etat.lecons).length;
     const suite = B.prochaine(etat);
     this.el.innerHTML = `<div class="decouvrir legendes blitz" data-blitz>
       <header class="dec-tete">
         <button type="button" class="dec-quitter" data-bz-retour>‹ ${L('Apprendre', 'Learn')}</button>
-        <p class="small lg-ou">${L(`Cours · ${B.LECONS.length} leçons · ${faites} faites`, `Course · ${B.LECONS.length} lessons · ${faites} done`)}</p>
+        <p class="small lg-ou">${L(`Cours · ${B.LECONS.length} leçons · ${faites} réussies`, `Course · ${B.LECONS.length} lessons · ${faites} passed`)}</p>
         <h1>${L('Gagner en Blitz', 'Winning at Blitz')}</h1>
         <p>${L('En Blitz, le temps compte autant que les pièces.', 'In Blitz, time counts as much as the pieces.')}</p>
       </header>
       <div class="dec-feuille lg-feuille">
         <ol class="bz-lecons">${B.LECONS.map((l, i) => {
           const r = etat.lecons[l.id];
-          return `<li><button type="button" class="bz-lecon${r ? ' faite' : ''}${suite?.id === l.id ? ' actu' : ''}" data-bz-lecon="${l.id}">
-            <span class="bz-num">${r ? '✓' : i + 1}</span><span class="bz-nom">${esc(T(l.titre))}</span>${r ? `<span class="bz-score">${r.bons} / ${r.total}</span>` : ''}</button></li>`;
+          const ok = B.reussie(r);
+          return `<li><button type="button" class="bz-lecon${ok ? ' faite' : ''}${suite?.id === l.id ? ' actu' : ''}" data-bz-lecon="${l.id}">
+            <span class="bz-num">${ok ? '✓' : i + 1}</span><span class="bz-nom">${esc(T(l.titre))}</span>${r ? `<span class="bz-score">${r.bons} / ${r.total}</span>` : ''}</button></li>`;
         }).join('')}</ol>
-        <button type="button" class="primary bz-go" data-bz-lecon="${(suite || B.LECONS[0]).id}">${suite ? L(`Continuer : leçon ${B.LECONS.indexOf(suite) + 1}`, `Continue: lesson ${B.LECONS.indexOf(suite) + 1}`) : L('Recommencer le cours', 'Start the course again')}</button>
+        <button type="button" class="primary bz-go" data-bz-lecon="${(suite || B.LECONS[0]).id}">${rienFait ? L('Commencer le cours', 'Start the course') : suite ? L(`Continuer : leçon ${B.LECONS.indexOf(suite) + 1}`, `Continue: lesson ${B.LECONS.indexOf(suite) + 1}`) : L('Recommencer le cours', 'Start the course again')}</button>
         <p class="muted tiny">${L('Positions tirées de parties de championnats du monde (études publiques de Lichess), classées par Stockfish.', 'Positions from World Championship games (Lichess public studies), classified by Stockfish.')}</p>
       </div>
     </div>`;
@@ -169,19 +172,27 @@ export class BlitzPage {
     const l = this.l;
     B.enregistrer(B.noter(B.lire(), l.id, this.bons, this.liste.length));
     const suite = B.LECONS[B.LECONS.indexOf(l) + 1];
+    const valide = B.reussie({ bons: this.bons, total: this.liste.length });
+    const besoin = Math.ceil(this.liste.length * B.SEUIL_REUSSITE - 1e-9);
     this.el.querySelector('[data-bz-titre]').textContent = L('Exercice terminé', 'Exercise complete');
     const zone = this.el.querySelector('[data-bz-zone]');
     zone.innerHTML = `<div class="lg-bilan">
-      <p><b>${L(`${this.bons} sur ${this.liste.length} bonnes réponses.`, `${this.bons} of ${this.liste.length} correct answers.`)}</b></p>
+      <p><b>${L(`${this.bons} sur ${this.liste.length} bonnes réponses.`, `${this.bons} of ${this.liste.length} correct answers.`)}</b>
+        ${valide ? L(' Leçon réussie !', ' Lesson passed!') : L(` Il en faut ${besoin} pour réussir la leçon : refais l’exercice, les positions changent.`, ` You need ${besoin} to pass the lesson: try the exercise again, the positions change.`)}</p>
       <div class="lg-actions">
         ${l.partie ? `<a class="primary-link bz-partie" href="#/entrainement/jouer" data-bz-partie-miguel>${L('Jouer contre Miguel avec une pendule', 'Play Miguel with a clock')}</a>` : ''}
-        ${suite ? `<button type="button" class="primary" data-bz-suivante>${L(`Leçon suivante : ${esc(T(suite.titre))}`, `Next lesson: ${esc(T(suite.titre))}`)}</button>` : ''}
-        <button type="button" data-bz-encore>${L('Refaire l’exercice', 'Do the exercise again')}</button>
+        ${suite ? `<button type="button" class="${valide ? 'primary' : ''}" data-bz-suivante>${L(`Leçon suivante : ${esc(T(suite.titre))}`, `Next lesson: ${esc(T(suite.titre))}`)}</button>` : ''}
+        <button type="button" class="${valide ? '' : 'primary'}" data-bz-encore>${L('Refaire l’exercice', 'Do the exercise again')}</button>
         <button type="button" data-bz-cours>${L('Retour au cours', 'Back to the course')}</button>
       </div>
     </div>`;
     zone.querySelector('[data-bz-suivante]')?.addEventListener('click', () => this.lecon(suite));
     zone.querySelector('[data-bz-encore]').addEventListener('click', () => this.exercice(l));
     zone.querySelector('[data-bz-cours]').addEventListener('click', () => this.accueil());
+    // « avec une pendule » : la partie contre Miguel démarre en 3+2 si aucune pendule n'était choisie (audit 24 déc.).
+    zone.querySelector('[data-bz-partie-miguel]')?.addEventListener('click', () => {
+      const d = lireSF();
+      if (!d.cadence || d.cadence === 'libre') ecrireSF({ ...d, cadence: '3+2' });
+    });
   }
 }

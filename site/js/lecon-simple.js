@@ -294,6 +294,7 @@ export class LeconSimple {
     this.essais = 0;
     this.attente = s;
     const autres = this.pq ? Object.keys(this.pq).filter((k) => k.startsWith(`${s.fen.split(' ').slice(0, 4).join(' ')}|`)).map((k) => k.split('|')[1]) : [];
+    this.autres = autres;
     const choix = choixDevinette(s.fen, s.uci, autres);
     this.$('[data-question]').hidden = false;
     this.$('[data-choix]').innerHTML = choix.map((x) => `<button type="button" class="devine-btn ls-btn" data-ls-choix="${x.uci}">${esc(x.sanFr)}</button>`).join('');
@@ -320,6 +321,15 @@ export class LeconSimple {
       this.$('[data-choix]').innerHTML = '';
       this.jouer(s);
       this.suite();
+      return;
+    }
+    // Coup juste d'une autre leçon de mon répertoire (audit 24 déc.) : pas une erreur, on le dit et on continue.
+    if ((this.autres || []).some((u) => u.slice(0, 4) === uci.slice(0, 4))) {
+      if (surEchiquier) this.board.setPosition(this.chess, { lastMove: this.chess.history({ verbose: true }).at(-1) || null, interactive: true });
+      const msg = this.$('[data-msg]');
+      msg.className = 'ls-msg';
+      msg.textContent = L('Bon coup aussi : il se joue dans une autre leçon de ton répertoire. Ici, on apprend une autre suite : cherche-la !', 'A good move too: it’s played in another lesson of your repertoire. Here we learn a different line: find it!');
+      profExpression(this.el, 'clin');
       return;
     }
     sons.erreur?.();

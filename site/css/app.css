@@ -3216,3 +3216,8 @@ button.mo-revision { width: 100%; text-align: left; border: 0; border-left: 4px 
 
 /* Audit 24 déc. : pied de page lisible sur le fond vert de l'Accueil */
 body[data-page="maison"] footer.foot.small, body[data-page="maison"] footer.foot.small :is(a, summary):not(.btn-like) { color: #CFDCCB; }
+/* Légendes, Maître, Blitz sur téléphone (audit 24 déc.) : échiquier un peu plus petit pour voir les 3 choix sans défiler. */
+@media (max-width: 899px) {
+  .legendes .dec-board { width: min(100%, calc(100svh - 360px)); min-width: 240px; }
+  .legendes .dec-tete h1 { font-size: 1.25rem; }
+}

@@ -99,7 +99,7 @@ const lichess = new LichessClient({
 const optimal = new OptimalPanel({
   el: $('optimal'),
   client: lichess,
-  getFilter: () => ({ ...DEFAULT_FILTER, ...(state.settings.explorerFilter || {}) }),
+  getFilter: () => ({ ...filtreParDefaut(), ...(state.settings.explorerFilter || {}) }),
   setFilter: (f) => { state.settings.explorerFilter = f; store.saveSettings(state.settings); },
   onChange: () => renderBoard(),
   onOpenMaster: (id) => openMasterGame(id, state.game.playerColor),
@@ -128,7 +128,16 @@ let progressionPage = null;
 let choixPage = null;
 let gamesPage = null;
 
-const currentFilter = () => ({ ...DEFAULT_FILTER, ...(state.settings.explorerFilter || {}) });
+// Filtre de l'explorateur par défaut selon le niveau du questionnaire (audit 24 déc. : il restait toujours « < 1200 »).
+// Tranches Lichess (classements en général plus hauts que Chess.com) : sous 800 → < 1000 ; 800–1200 → 1000–1200 ;
+// 1200–1500+ → 1200–1600.
+function filtreParDefaut() {
+  const n = lirePrefs()?.level;
+  if (n === 3) return { ...DEFAULT_FILTER, preset: 'perso', ratings: [1000, 1200] };
+  if (n === 4) return { ...DEFAULT_FILTER, preset: 'perso', ratings: [1200, 1400, 1600] };
+  return DEFAULT_FILTER;
+}
+const currentFilter = () => ({ ...filtreParDefaut(), ...(state.settings.explorerFilter || {}) });
 function filterLabel() {
   const f = currentFilter();
   const sp = f.speeds.length ? f.speeds.map((x) => SPEED_LABELS[x]).join(', ') : L('toutes cadences', 'all time controls');
@@ -246,7 +255,7 @@ async function init() {
         repertoirePage ??= new RepertoirePage({
           el: $('page-repertoire'),
           client: lichess,
-          getFilter: () => ({ ...DEFAULT_FILTER, ...(state.settings.explorerFilter || {}) }),
+          getFilter: () => ({ ...filtreParDefaut(), ...(state.settings.explorerFilter || {}) }),
           openSan: (san, color, label) => openSanInBoard(san, color, label, { animate: true }),
           openMaster: openMasterGame,
           openGame: (san, color, label, headers) => openSanInBoard(san, color, label, { headers }),

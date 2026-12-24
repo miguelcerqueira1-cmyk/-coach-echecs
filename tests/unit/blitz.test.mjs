@@ -33,3 +33,11 @@ test('blitz : 5 leçons FR + EN, tirage par leçon, nouveaux essais décalés, m
   assert.equal(e.lecons.pendule.essais, 2);
   assert.equal(B.prochaine(e).id, 'ouverture');
 });
+
+test('Blitz : leçon réussie à partir de 2 bonnes réponses sur 3', async () => {
+  const B = await import('../../site/js/blitz-core.js');
+  assert.equal(B.reussie({ bons: 4, total: 6 }), true);
+  assert.equal(B.reussie({ bons: 3, total: 6 }), false);
+  const e = B.noter({ lecons: {} }, 'pendule', 0, 6);
+  assert.equal(B.prochaine(e).id, 'pendule');
+});
