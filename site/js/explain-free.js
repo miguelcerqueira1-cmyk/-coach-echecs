@@ -69,7 +69,10 @@ export function raisonsDuCoup(fenAvant, m) {
     const repris = after.attackers(m.to, other(m.color)).length > 0;
     const gain = VALUE[m.captured] - (repris ? VALUE[m.piece] : 0);
     r.push(`${L('prend', 'takes')} ${ART[m.captured]}${EN_}${m.to}${repris
-      ? (gain > 0 ? L(', et gagne du matériel même si la pièce est reprise', ', and wins material even if the piece is taken back') : L(' : la pièce peut être reprise, c’est un échange', ': the piece can be taken back, it is a trade'))
+      ? (gain > 0 ? L(', et gagne du matériel même si la pièce est reprise', ', and wins material even if the piece is taken back')
+        : gain === 0 ? L(' : la pièce peut être reprise, c’est un échange', ': the piece can be taken back, it is a trade')
+          // Fou contre pion, par exemple (audit 24 déc.) : ce n'est pas « un échange », on donne plus qu'on ne prend.
+          : L(' : mais la pièce peut être reprise, et elle vaut plus que ce qu’elle a pris', ': but the piece can be taken back, and it is worth more than what it took'))
       : L(', et la pièce <strong>ne peut pas être reprise</strong>', ', and the piece <strong>cannot be taken back</strong>')}`);
   }
   if (m.san.endsWith('+')) r.push(L('donne échec : l’adversaire doit d’abord protéger son Roi', 'gives check: the opponent must first protect their king'));

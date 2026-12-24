@@ -600,6 +600,7 @@ test('réglages : visites par page indisponibles sans serveur (site local)', asy
   await page.goto('./#/moteur');
   await ouvrirReglages(page);
   await page.locator('#form-settings details summary', { hasText: 'Avancé' }).click();
+  await page.locator('#outils-proprio summary').click();
   await page.click('#btn-vues');
   await expect(page.locator('#vues-resultat')).toContainText('Serveur non configuré');
 });
@@ -609,6 +610,7 @@ test('réglages : empreinte d’un nouveau code Pro, sans enregistrer le code', 
   await page.goto('./#/moteur');
   await ouvrirReglages(page);
   await page.locator('#form-settings details summary', { hasText: 'Avancé' }).click();
+  await page.locator('#outils-proprio summary').click();
   await page.fill('#empreinte-code', 'court');
   await page.click('#btn-empreinte');
   await expect(page.locator('#empreinte-resultat')).toContainText('au moins 8');

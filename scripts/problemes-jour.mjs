@@ -13,7 +13,7 @@ const JOURS = 366;
 const THEMES = ['mateIn2', 'fork', 'pin', 'hangingPiece', 'mateIn3', 'skewer', 'discoveredAttack', 'backRankMate', 'deflection',
   'attraction', 'sacrifice', 'trappedPiece', 'doubleCheck', 'capturingDefender', 'intermezzo', 'quietMove', 'xRayAttack',
   'defensiveMove', 'mateIn1', 'promotion', 'endgame', 'kingsideAttack', 'exposedKing', 'middlegame', 'opening'];
-const NIVEAUX = [900, 1500, 1100, 1900, 1300, 2100, 1700, 1000];
+const NIVEAUX = [900, 1200, 1000, 1400, 1100, 1500, 1300, 1000]; // public visé 1000–1400 (audit 24 déc. : il montait à 2100)
 
 const valide = ([, fen, coups]) => {
   const ucis = String(coups).split(' ');

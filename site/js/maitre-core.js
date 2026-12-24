@@ -57,7 +57,8 @@ export function themeDuCoup(mv, ply) {
       const x = apres.get(nomCase(f, r));
       return x && x.type === 'p' && x.color === lui;
     });
-    if (mv.captured === 'p' || attaque) return 'centre';
+    // Vraie poussée de rupture (audit 24 déc.) : une prise de pion (souvent une simple reprise) n'est plus « casser le centre ».
+    if (!mv.captured && attaque) return 'centre';
   }
   if (mv.captured && mv.captured !== 'p' && VAL[mv.captured] === VAL[mv.piece]) return 'echange';
   const rk = roiDe(avant, lui);

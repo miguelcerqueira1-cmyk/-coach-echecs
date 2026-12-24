@@ -479,7 +479,10 @@ export class StockfishGameRunner {
       const n = this.mesCoups() + 1;
       for (const x of nouvellesMenaces(fenAvantAdv, this.chess.fen(), this.camp)) this.menaces.push({ ...x, n, ply });
     }
-    if (m.captured) this.dire('jePrends');
+    // « Je prends » seulement pour une pièce offerte (audit 24 déc.) : pas dans un échange normal où l'on reprend.
+    const V = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+    const offerte = m.captured && (!this.chess.isAttacked(m.to, this.camp) || V[m.captured] > V[m.piece]);
+    if (offerte) this.dire('jePrends');
     else if (r.annonce) { const bu = this.$('[data-mg-bulle]'); if (bu) bu.textContent = r.annonce; }
     this.dessiner();
     const fin = finDePartie(this.chess);

@@ -58,8 +58,8 @@ for (const f of readdirSync(dossier).filter((x) => x.endsWith('.pgn')).sort()) {
   for (const pgn of decouper(readFileSync(`${dossier}/${f}`, 'utf8'))) {
     let c; try { c = new Chess(); c.loadPgn(pgn); } catch { continue; }
     const h = c.history({ verbose: true });
-    // Quelques positions par partie : ouverture (coups 5 à 10) et milieu de partie.
-    for (const ply of [10, 14, 18, 26, 34, 42]) if (h[ply]) cands.push({ pgn, ply, fen: h[ply].before, dernier: h[ply - 1] });
+    // Quelques positions par partie : ouverture (coups 5 à 10) et milieu de partie, Blancs OU Noirs au trait (audit 24 déc.).
+    for (const ply of [10, 11, 14, 15, 18, 19, 26, 27, 34, 35, 42, 43]) if (h[ply]) cands.push({ pgn, ply, fen: h[ply].before, dernier: h[ply - 1] });
   }
 }
 const ordre = cands.map((x, i) => [((i * 2654435761) >>> 0) % 1000003, x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);

@@ -468,7 +468,7 @@ export class TrainingPage {
       ${etoiles ? `<p class="devine-etoiles bravo-etoiles" aria-label="${L(`${etoiles} ${pl(etoiles, 'étoile', 'étoiles')} sur 3`, `${etoiles} ${pl(etoiles, 'star', 'stars')} out of 3`)}">${'★'.repeat(etoiles)}<span class="vide">${'★'.repeat(3 - etoiles)}</span></p>` : ''}
       <h2 class="bravo-titre">${esc(titre)}</h2>
       <p class="bravo-texte">${esc(texte)}</p>
-      ${entry ? `<p class="bravo-ligne">${esc(this.coupsTexte(entry))}</p>` : ''}
+      ${entry ? `<p class="bravo-ligne" data-tech>${esc(this.coupsTexte(entry))}</p>` : ''}
       ${avant}
       <button type="button" class="m-etape bravo-suite" data-bravo-suite>
         <span class="m-etape-haut"><span class="m-sur">${esc(suite.sur || L('Ta prochaine étape', 'Your next step'))}</span><span class="m-go">${svgIcone('fleche')}</span></span>
@@ -1045,7 +1045,7 @@ export class TrainingPage {
     const su = n >= SU_OBJECTIF;
     this.renderBravo({
       titre: su ? L('Tu la sais !', 'You know it!') : sansFaute ? L('Sans faute !', 'Flawless!') : L('Presque !', 'Almost!'),
-      texte: su ? L(`« ${e2.nom} » : 3 fois sans faute d’affilée. Elle reviendra en révision pour que tu ne l’oublies pas.`, `“${e2.nom}”: 3 flawless runs in a row. It will come back in your reviews so you don’t forget it.`)
+      texte: su ? L(`« ${nomLecon(e2)} » : 3 fois sans faute d’affilée. Elle reviendra en révision pour que tu ne l’oublies pas.`, `“${e2.nom}”: 3 flawless runs in a row. It will come back in your reviews so you don’t forget it.`)
         : sansFaute ? L(`Encore ${SU_OBJECTIF - n} ${pl(SU_OBJECTIF - n, 'fois', 'fois')} sans faute et tu la sais.`, `${SU_OBJECTIF - n} more flawless ${pl(SU_OBJECTIF - n, 'run', 'runs')} and you know it.`)
           : L('Une erreur : le compteur repart de zéro. Recommence, tu y es presque.', 'One mistake: the count starts again from zero. Try again, you’re nearly there.'),
       entry: e2,
@@ -1165,8 +1165,8 @@ export class TrainingPage {
     this.renderBravo({
       titre: L('Leçon terminée !', 'Lesson completed!'),
       texte: bons >= total * 0.7
-        ? L(`Tu sais maintenant jouer « ${e2.nom} ». Tu as trouvé ${bons} ${pl(bons, 'coup', 'coups')} sur ${total} du premier coup.`, `You can now play “${e2.nom}”. You found ${bons} ${pl(bons, 'move', 'moves')} out of ${total} on the first try.`)
-        : L(`Tu as fait « ${e2.nom} » jusqu’au bout. Tu as trouvé ${bons} ${pl(bons, 'coup', 'coups')} sur ${total} du premier coup : rejoue-la bientôt pour la retenir.`, `You played “${e2.nom}” to the end. You found ${bons} ${pl(bons, 'move', 'moves')} out of ${total} on the first try: play it again soon to remember it.`),
+        ? L(`Tu sais maintenant jouer « ${nomLecon(e2)} ». Tu as trouvé ${bons} ${pl(bons, 'coup', 'coups')} sur ${total} du premier coup.`, `You can now play “${e2.nom}”. You found ${bons} ${pl(bons, 'move', 'moves')} out of ${total} on the first try.`)
+        : L(`Tu as fait « ${nomLecon(e2)} » jusqu’au bout. Tu as trouvé ${bons} ${pl(bons, 'coup', 'coups')} sur ${total} du premier coup : rejoue-la bientôt pour la retenir.`, `You played “${e2.nom}” to the end. You found ${bons} ${pl(bons, 'move', 'moves')} out of ${total} on the first try: play it again soon to remember it.`),
       entry: e2,
       etoiles: (p.etoiles || {})[fid] || 0,
       avant: retenir,
@@ -1678,7 +1678,7 @@ export class TrainingPage {
       <button type="button" class="primary pb-melange${finJour ? ' pb-off' : ''}" data-pb-start>${L('Mélange : un peu de tout', 'Mix: a bit of everything')}<span>${finJour ? L('De nouveau ouvert demain', 'Open again tomorrow') : L('Des problèmes à ton niveau', 'Puzzles at your level')}</span></button>
       ${gratuit && !finJour ? `<div class="pb-quota" data-quota="problemes"><p class="pb-quota-tete"><strong>${L('Aujourd’hui', 'Today')}</strong><span class="pb-quota-n">${LIMITES.problemes - reste} / ${LIMITES.problemes}</span></p><span class="pb-barre" aria-hidden="true"><span style="width:${(100 * (LIMITES.problemes - reste)) / LIMITES.problemes}%"></span></span><p class="small muted">${L(`Gratuit : ${LIMITES.problemes} problèmes par jour. Pro : sans limite.`, `Free: ${LIMITES.problemes} puzzles a day. Pro: unlimited.`)}</p></div>` : ''}
       ${faibles.length ? `<p class="small">${L('Mes thèmes les plus faibles :', 'My weakest themes:')} ${faibles.map((f) => `<button type="button" class="link-btn" data-pb-go="${f.id}">${esc(f.nom)} (${f.pct} %)</button>`).join(' · ')}</p>` : ''}
-      <button type="button" class="pb-jour-carte${pj ? ' fait' : ''}" data-pb-jour-go><span class="pb-ligne-ico" aria-hidden="true">${svgIcone('calendrier')}</span><span class="pb-ligne-txt"><strong>${L('Problème du jour', 'Puzzle of the day')}</strong><span class="small muted">${pj ? (pj.reussi ? L('Résolu aujourd’hui. Reviens demain !', 'Solved today. Come back tomorrow!') : L('Fait aujourd’hui. Reviens demain !', 'Done today. Come back tomorrow!')) : L('Le même pour tous, de tout niveau : Miguel te dit le thème', 'The same for everyone, any level: Miguel tells you the theme')}</span></span>${pj ? `<span class="pb-ligne-info">${pj.reussi ? '✓' : '·'}</span>` : ''}<span class="pb-ligne-chev" aria-hidden="true">${svgIcone('suivant')}</span></button>
+      <button type="button" class="pb-jour-carte${pj ? ' fait' : ''}" data-pb-jour-go><span class="pb-ligne-ico" aria-hidden="true">${svgIcone('calendrier')}</span><span class="pb-ligne-txt"><strong>${L('Problème du jour', 'Puzzle of the day')}</strong><span class="small muted">${pj ? (pj.reussi ? L('Résolu aujourd’hui. Reviens demain !', 'Solved today. Come back tomorrow!') : L('Fait aujourd’hui. Reviens demain !', 'Done today. Come back tomorrow!')) : L('Le même pour tous : Miguel te dit le thème', 'The same for everyone: Miguel tells you the theme')}</span></span>${pj ? `<span class="pb-ligne-info">${pj.reussi ? '✓' : '·'}</span>` : ''}<span class="pb-ligne-chev" aria-hidden="true">${svgIcone('suivant')}</span></button>
       <nav class="pb-menu" aria-label="${L('Catégories de problèmes', 'Puzzle categories')}">
         ${ligne('erreurs', 'loupe', L('Corrige tes erreurs', 'Fix your mistakes'), esc(erSousTitre()), erLire().ex.length ? '' : `<span class="chip rv-nouveau">${L('Nouveau', 'New')}</span>`)}
         ${ligne('revanche', 'recommencer', L('Ta revanche', 'Your revenge'), esc(rvSousTitre()), rvVu() ? '' : `<span class="chip rv-nouveau">${L('Nouveau', 'New')}</span>`)}

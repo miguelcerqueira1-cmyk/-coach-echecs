@@ -94,6 +94,7 @@ export class LegendesPage {
     this.p = p;
     this.i = 0;
     this.bons = 0;
+    this.rates = [];
     this.reponse = null;
     this.el.innerHTML = `<div class="decouvrir legendes" data-legendes>
       <header class="dec-tete">
@@ -141,7 +142,7 @@ export class LegendesPage {
     if (this.reponse != null) return;
     this.reponse = san;
     const ok = san === m.san;
-    if (ok) this.bons++;
+    if (ok) this.bons++; else this.rates.push(m);
     const zone = this.el.querySelector('[data-lg-zone]');
     zone.querySelectorAll('[data-lg-coup]').forEach((b) => {
       b.disabled = true;
@@ -175,6 +176,7 @@ export class LegendesPage {
     zone.innerHTML = `<div class="lg-bilan">
       <p class="lg-score">${etoilesHtml(e)}</p>
       <p><b>${L(`${this.bons} sur ${total} coups trouvés.`, `${this.bons} of ${total} moves found.`)}</b> ${fin}</p>
+      ${this.rates.length ? `<div class="lg-rates"><p class="small"><b>${L('Les coups à revoir :', 'Moves to review:')}</b></p><ul>${this.rates.map((m) => `<li><button type="button" class="link-btn" data-lg-voir="${m.ply}">${esc(G.numeroCoup(m.ply))} ${esc(this.coup(m.san))}</button></li>`).join('')}</ul></div>` : ''}
       <div class="lg-actions">
         <button type="button" class="primary" data-lg-revoir>${L('Revoir la partie coup par coup', 'Replay the game move by move')}</button>
         <button type="button" data-lg-encore>${L('Rejouer cette partie', 'Play this game again')}</button>
@@ -184,6 +186,8 @@ export class LegendesPage {
     </div>`;
     zone.querySelector('[data-lg-encore]').addEventListener('click', () => this.jouer(p));
     zone.querySelector('[data-lg-revoir]').addEventListener('click', () => this.revoir(0));
+    // Coup manqué : on revoit la partie à ce moment-là (audit 24 déc.).
+    zone.querySelectorAll('[data-lg-voir]').forEach((b) => b.addEventListener('click', () => this.revoir(Number(b.dataset.lgVoir))));
   }
 
   revoir(ply) {

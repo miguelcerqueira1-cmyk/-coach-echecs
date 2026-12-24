@@ -273,6 +273,7 @@ export const EXACT = {
   "Position FEN": "FEN position",
   "Une FEN ne contient pas l’historique : les répétitions antérieures seront inconnues.": "A FEN has no history: earlier repetitions will be unknown.",
   "Mon niveau": "My level",
+  "Outils du propriétaire du site": "Site owner tools",
   "Débutant": "Beginner",
   "Intermédiaire": "Intermediate",
   "Confirmé": "Advanced",

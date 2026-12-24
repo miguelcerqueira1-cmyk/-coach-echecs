@@ -680,7 +680,7 @@ export class GamesPage {
     const nTombe = (id) => b.tombes.filter((t) => t.id === id).length;
     trous.forEach((t, i) => {
       this.ajoutsItems[`t${i}`] = { cle: `trou:${t.san.join(' ')}`, type: 'trou', san: t.san, color: t.color,
-        titre: [`Ligne contre ${ligneTxt(t.san, fr)}`, `Line against ${ligneTxt(t.san, (s) => s)}`], tag: ['Trou', 'Gap'] };
+        titre: [`Ligne contre ${ligneTxt(t.san, fr)}`, `Line against ${ligneTxt(t.san, (s) => s)}`], tag: ['À apprendre', 'To learn'] };
     });
     tombes.forEach((t, i) => {
       this.ajoutsItems[`p${i}`] = { cle: `fiche:${t.id}`, type: 'fiche', id: t.id, titre: [`Piège : ${t.nom}`, `Trap: ${t.nom}`], tag: ['Piège', 'Trap'] };
@@ -698,7 +698,7 @@ export class GamesPage {
         ${tombes.map((t, i) => `<div class="th-trou" data-theorie-tombe="${esc(t.id)}"><b>${esc(t.nom)}</b>${nTombe(t.id) > 1 ? L(` · ${nTombe(t.id)} fois`, ` · ${nTombe(t.id)} times`) : ''}<br>${boutonAjoutHtml(`p${i}`, this.ajoutsItems[`p${i}`], L('Apprendre ce piège dans ma routine', 'Learn this trap in my routine'))}</div>`).join('')}` : ''}
       ${noms.length ? `<p class="small th-noms">${L('Évités : ', 'Avoided: ')}${noms.map(esc).join(' · ')}</p>` : ''}
       ${b.sortie ? `<div class="th-carte"><div class="th-lab">${L('TU SORS DE TA THÉORIE', 'YOU LEAVE YOUR THEORY')}</div>${barre(L('avant', 'before'), b.sortie.avant, max)}${barre(L(`${b.sortie.nRecentes} dernières`, `last ${b.sortie.nRecentes}`), b.sortie.recentes, max)}</div>` : ''}
-      ${trous.length ? `<div class="th-lab">${L('LES TROUS DE TON RÉPERTOIRE', 'THE GAPS IN YOUR REPERTOIRE')}</div>
+      ${trous.length ? `<div class="th-lab">${L('COUPS ADVERSES QUE TES LEÇONS NE COUVRENT PAS ENCORE', 'OPPONENT MOVES YOUR LESSONS DON’T COVER YET')}</div>
         ${trous.map((t, i) => `<div class="th-trou" data-theorie-trou="${i}">${L('On t’a joué', 'You faced')} <b>${esc(ligneTxt(t.san, fr))}</b>${t.n > 1 ? L(` · ${t.n} fois`, ` · ${t.n} times`) : ''}<br><span class="muted small">${L('Tes leçons ne prévoient pas ce coup.', 'Your lessons don’t cover this move.')}</span>${this.openLine ? ` <button type="button" class="link-btn" data-theorie-voir="${i}">${L('Voir ce que conseille Stockfish', 'See what Stockfish suggests')}</button>` : ''}<br>${boutonAjoutHtml(`t${i}`, this.ajoutsItems[`t${i}`], L('Ajouter à ma routine', 'Add to my routine'))}</div>`).join('')}` : ''}
     </section>`;
   }
