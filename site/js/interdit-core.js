@@ -57,25 +57,25 @@ export function pourquoiInterdit(fen, from, to) {
     if (c.moves({ square: from }).length) return null;
     if (c.inCheck()) return L('Ton Roi est en échec : joue un coup qui le protège.', 'Your king is in check: play a move that protects it.');
     if (sansRoi) return L('Cette pièce ne peut pas bouger pour l’instant : elle est bloquée.', 'This piece cannot move right now: it is blocked.');
-    return L('Cette pièce ne peut pas bouger pour l’instant : elle est bloquée ou elle protège ton Roi.', 'This piece cannot move right now: it is blocked or it is protecting your king.');
+    return L('Cette pièce ne peut pas bouger pour l’instant : elle est bloquée ou elle protège ton roi.', 'This piece cannot move right now: it is blocked or it is protecting your king.');
   }
   if (c.moves({ square: from, verbose: true }).some((m) => m.to === to)) return null;
   const cible = c.get(to);
   if (cible && cible.color === trait) return L('Tu ne peux pas prendre tes propres pièces.', 'You cannot capture your own pieces.');
   const raison = marche(c, p, from, to);
   if (raison === 'marche') return MARCHE[p.type]();
-  if (raison === 'bloque') return L('Une pièce bloque le chemin : seul le Cavalier peut sauter par-dessus.', 'A piece is in the way: only the knight can jump over pieces.');
+  if (raison === 'bloque') return L('Une pièce bloque le chemin : seul le cavalier peut sauter par-dessus.', 'A piece is in the way: only the knight can jump over pieces.');
   if (raison === 'pion-devant') return L('Le pion ne prend jamais tout droit : une pièce le bloque devant lui.', 'A pawn never captures straight ahead: a piece is blocking it.');
   if (raison === 'pion-deux') return L('Le pion avance de deux cases seulement à son tout premier coup.', 'A pawn moves two squares only on its very first move.');
   if (raison === 'pion-diag') return L('Le pion va en diagonale seulement pour prendre une pièce adverse.', 'A pawn moves diagonally only to capture an enemy piece.');
   if (raison === 'pion-recul') return L('Le pion ne recule jamais.', 'A pawn never moves backwards.');
   if (raison === 'roque') {
-    if (c.inCheck()) return L('On ne peut pas roquer quand son Roi est en échec.', 'You cannot castle while your king is in check.');
-    return L('Pour roquer, le Roi et la Tour ne doivent jamais avoir bougé, les cases entre eux doivent être vides, et le Roi ne doit pas passer par une case attaquée.', 'To castle, the king and rook must never have moved, the squares between them must be empty, and the king must not cross an attacked square.');
+    if (c.inCheck()) return L('On ne peut pas roquer quand son roi est en échec.', 'You cannot castle while your king is in check.');
+    return L('Pour roquer, le roi et la tour ne doivent jamais avoir bougé, les cases entre eux doivent être vides, et le roi ne doit pas passer par une case attaquée.', 'To castle, the king and rook must never have moved, the squares between them must be empty, and the king must not cross an attacked square.');
   }
   // La marche est bonne : le coup est refusé à cause de l'échec.
   if (sansRoi) return null;
   if (p.type === 'k') return L('Ton Roi serait en échec sur cette case : une pièce adverse l’attaque.', 'Your king would be in check on that square: an enemy piece attacks it.');
   if (c.inCheck()) return L('Ton Roi est en échec : ce coup ne le protège pas.', 'Your king is in check: this move does not protect it.');
-  return L('Cette pièce protège ton Roi : si elle bouge, ton Roi serait en échec.', 'This piece is shielding your king: if it moves, your king would be in check.');
+  return L('Cette pièce protège ton roi : si elle bouge, ton roi serait en échec.', 'This piece is shielding your king: if it moves, your king would be in check.');
 }

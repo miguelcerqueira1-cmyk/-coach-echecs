@@ -250,6 +250,7 @@
         <select id="set-langue"><option value="fr">Français</option><option value="en">English</option></select>
       </label>
       <div class="dlg-actions left"><button type="button" id="set-aide-btn">❓ Aide, questions fréquentes et contact</button></div>
+      <details class="set-bloc" id="set-jeu"><summary>Jeu et conseils</summary>
       <h3>Mes ouvertures</h3>
       <p class="small" id="set-ouvertures"></p>
       <div class="dlg-actions left"><button type="button" id="set-ouvertures-btn">Modifier mes ouvertures</button> <button type="button" id="set-visite-btn">Revoir la visite guidée</button></div>
@@ -264,7 +265,8 @@
         </select>
       </label>
       <label class="check" id="set-tech-row" hidden><input type="checkbox" id="set-tech"> Afficher les détails techniques (PGN, FEN, ECO, chiffres du moteur)</label>
-      <h3>Apparence</h3>
+      </details>
+      <details class="set-bloc" id="set-apparence"><summary>Apparence</summary>
       <label class="row">Thème
         <select id="set-theme"></select>
       </label>
@@ -281,6 +283,8 @@
       <label class="check"><input type="checkbox" id="set-sons"> 🔊 Sons (coups, réussites, erreurs)</label>
       <label class="check"><input type="checkbox" id="set-voix"> 🔊 Miguel lit ses bulles à voix haute tout seul</label>
       <label class="check"><input type="checkbox" id="set-vibrations"> 📳 Vibration sur erreur (Android)</label>
+      </details>
+      <details class="set-bloc" id="set-donnees"><summary>Mes données et comptes</summary>
       <h3>Lichess (mes parties, Opening Explorer)</h3>
       <div class="dlg-actions left"><button type="button" class="primary" id="connect-lichess">♞ Se connecter avec Lichess</button></div>
       <p class="muted small">Pour importer tes parties : connexion officielle sur lichess.org, ton mot de passe n’est jamais vu par l’appli.</p>
@@ -303,6 +307,7 @@
       </div>
       <p id="data-last" class="muted small"></p>
       <p id="data-msg" class="muted small" role="status"></p>
+      </details>
       <details id="set-avance">
         <summary>Avancé</summary>
         <p class="muted small">Réglages techniques, facultatifs : la plupart des joueurs n’en ont pas besoin.</p>

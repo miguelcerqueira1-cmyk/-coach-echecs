@@ -85,6 +85,7 @@ test('rappel de sauvegarde (ordinateur) et Réglages : guide, date de la derniè
   await dl;
   await expect(bandeau).toHaveCount(0);
   await page.click('#btn-settings');
+  await page.evaluate(() => document.querySelectorAll('#dlg-settings details.set-bloc').forEach((d) => { d.open = true; })); // Réglages : 3 volets repliés
   await expect(page.locator('#data-last')).toContainText('aujourd’hui');
   await expect(page.locator('#pwa-install')).toContainText('hors connexion');
   await page.click('#pwa-guide-btn');
@@ -99,6 +100,7 @@ test('iPhone avec des données : le guide explique comment emporter ses données
   await setup(page, { jours: [hier], premiereDonnee: hier }, { 'coach-echecs:progression-v1': JSON.stringify({ lignes: { 'gd-orthodoxe': { ok: 1, ko: 0 } }, drills: {}, jours: [], sorties: [], cours: {} }) });
   await page.goto('./#/repertoire/o');
   await page.click('#btn-settings');
+  await page.evaluate(() => document.querySelectorAll('#dlg-settings details.set-bloc').forEach((d) => { d.open = true; })); // Réglages : 3 volets repliés
   await page.click('#pwa-guide-btn');
   const dlg = page.locator('#dlg-installer');
   await expect(dlg.locator('.inst-alerte')).toContainText('emporte tes données');

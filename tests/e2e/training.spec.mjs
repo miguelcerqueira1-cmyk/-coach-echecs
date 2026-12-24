@@ -698,6 +698,7 @@ test('Contre l’ordinateur : Indice progressif (la pièce, puis la flèche du c
   // Une seule partie contre l'ordinateur : l'écran de réglages ouvert depuis l'Accueil (plus dans Problèmes).
   await page.goto('./#/entrainement/jouer');
   const card = page.locator('[data-stockfish]');
+  await card.locator('[data-sf-niveau-champ] > summary').click(); // niveau précis rangé dans un volet
   await card.locator('[data-sf-niveau]').selectOption('1');
   await card.locator('[data-sf-camp="w"]').click();
   await card.locator('[data-sf-start]').click();
@@ -745,6 +746,7 @@ test('Partie contre Stockfish : niveau 1, Stockfish répond, reprise du coup, ab
   // Une seule partie contre l'ordinateur : l'écran de réglages ouvert depuis l'Accueil (plus dans Problèmes).
   await page.goto('./#/entrainement/jouer');
   const card = page.locator('[data-stockfish]');
+  await card.locator('[data-sf-niveau-champ] > summary').click(); // niveau précis rangé dans un volet
   await card.locator('[data-sf-niveau]').selectOption('1');
   await card.locator('[data-sf-camp="w"]').click();
   await card.locator('[data-sf-start]').click();
@@ -790,6 +792,7 @@ test('Partie contre l’ordinateur avec pendule 3+2 : temps qui tourne, incréme
   // Une seule partie contre l'ordinateur : l'écran de réglages ouvert depuis l'Accueil (plus dans Problèmes).
   await page.goto('./#/entrainement/jouer');
   const card = page.locator('[data-stockfish]');
+  await card.locator('[data-sf-niveau-champ] > summary').click(); // niveau précis rangé dans un volet
   await card.locator('[data-sf-niveau]').selectOption('1');
   await card.locator('[data-sf-camp="w"]').click();
   // La pendule se choisit dans les réglages, sans que l'écran ne bouge (bouton d'abord amené à l'écran : la rangée

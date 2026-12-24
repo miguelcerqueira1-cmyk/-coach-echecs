@@ -64,7 +64,7 @@ export function raisonsDuCoup(fenAvant, m) {
   after.move(m.san);
   const fenApres = after.fen();
   if (m.san.endsWith('#')) r.push(L('donne <strong>échec et mat</strong>', 'gives <strong>checkmate</strong>'));
-  if (m.san.startsWith('O-O')) r.push(L('met le Roi à l’abri et active la Tour (roque)', 'puts the king in safety and activates the rook (castling)'));
+  if (m.san.startsWith('O-O')) r.push(L('met le roi à l’abri et active la tour (roque)', 'puts the king in safety and activates the rook (castling)'));
   if (m.captured) {
     const repris = after.attackers(m.to, other(m.color)).length > 0;
     const gain = VALUE[m.captured] - (repris ? VALUE[m.piece] : 0);
@@ -75,7 +75,7 @@ export function raisonsDuCoup(fenAvant, m) {
           : L(' : mais la pièce peut être reprise, et elle vaut plus que ce qu’elle a pris', ': but the piece can be taken back, and it is worth more than what it took'))
       : L(', et la pièce <strong>ne peut pas être reprise</strong>', ', and the piece <strong>cannot be taken back</strong>')}`);
   }
-  if (m.san.endsWith('+')) r.push(L('donne échec : l’adversaire doit d’abord protéger son Roi', 'gives check: the opponent must first protect their king'));
+  if (m.san.endsWith('+')) r.push(L('donne échec : l’adversaire doit d’abord protéger son roi', 'gives check: the opponent must first protect their king'));
   if (m.promotion) r.push(L(`promeut le pion en ${NAME[m.promotion]}`, `promotes the pawn to a ${NAME[m.promotion]}`));
   const home = m.color === 'w' ? '1' : '8';
   if ('nb'.includes(m.piece) && m.from[1] === home) r.push(m.piece === 'n' ? L('sort le cavalier de sa case de départ', 'brings the knight out from its starting square') : L('sort le fou de sa case de départ', 'brings the bishop out from its starting square'));
@@ -94,7 +94,7 @@ function planFactuel(fen, color) {
   const rights = c.getCastlingRights(color);
   const kingHome = color === 'w' ? 'e1' : 'e8';
   const k = pieces(c, color).find((p) => p.type === 'k');
-  if (k?.square === kingHome && (rights.k || rights.q)) out.push(L('ton Roi est encore au centre : le roque reste possible et souvent utile', 'your king is still in the centre: castling is still possible and often useful'));
+  if (k?.square === kingHome && (rights.k || rights.q)) out.push(L('ton roi est encore au centre : le roque reste possible et souvent utile', 'your king is still in the centre: castling is still possible and often useful'));
   const home = color === 'w' ? { b1: 'n', g1: 'n', c1: 'b', f1: 'b' } : { b8: 'n', g8: 'n', c8: 'b', f8: 'b' };
   const nonDev = Object.entries(home).filter(([sq, t]) => { const p = c.get(sq); return p && p.type === t && p.color === color; });
   if (nonDev.length) out.push(`${L('pièces mineures pas encore développées : ', 'minor pieces not yet developed: ')}${plural(nonDev, ([sq, t]) => `${ART[t]}${EN_}${sq}`)}`);

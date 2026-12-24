@@ -27,7 +27,7 @@ test('coup interdit expliqué : échec, clouage, Roi, roque', () => {
   assert.match(pourquoiInterdit(echec, 'a7', 'a6'), /en échec : ce coup ne le protège pas/);
   assert.match(pourquoiInterdit(echec, 'a7'), /en échec : joue un coup/);
   const cloue = fenDe(['e4', 'e5', 'Nf3', 'd6', 'Bb5+', 'Nc6', 'a3']); // Cc6 cloué par le Fou b5
-  assert.match(pourquoiInterdit(cloue, 'c6', 'd4'), /protège ton Roi/);
+  assert.match(pourquoiInterdit(cloue, 'c6', 'd4'), /protège ton roi/);
   assert.match(pourquoiInterdit(cloue, 'c6'), /ne peut pas bouger/);
   const roi = fenDe(['e4', 'e5', 'Ke2', 'Bc5', 'd3']);
   assert.match(pourquoiInterdit(roi, 'e8', 'e6'), /une seule case/);

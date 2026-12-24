@@ -38,6 +38,7 @@ const waitAdvice = (page) => page.waitForFunction(() => {
 async function ouvrirReglages(page) {
   if (!(await page.locator('#btn-settings').isVisible())) await page.evaluate(() => { location.hash = '#/moteur'; });
   await page.click('#btn-settings');
+  await page.evaluate(() => document.querySelectorAll('#dlg-settings details.set-bloc').forEach((d) => { d.open = true; })); // Réglages : 3 volets repliés
 }
 
 test('manifeste : nom, portée relative, icônes servies', async ({ page, request }) => {

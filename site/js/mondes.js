@@ -91,7 +91,7 @@ export class MondesPage {
     this.el.innerHTML = `<div class="mo-intro" data-mo-intro>
       <h1>${L('Apprendre à jouer', 'Learn to play')}<small>${L('5 mondes · ton pion va traverser l’échiquier', '5 worlds · your pawn will cross the board')}</small></h1>
       <div class="mo-intro-plateau"><div class="mo-intro-cases">${cases.join('')}</div><img class="mo-intro-pion" src="./pieces/verre/wP.webp" alt=""></div>
-      <div class="mo-intro-bulle">${profHtml(`<p>${L('Voici ton pion. À chaque monde réussi, il avance. Au bout, il devient une Dame !', 'Here is your pawn. Each world you complete, it moves forward. At the end, it becomes a Queen!')}</p>`, 'content')}</div>
+      <div class="mo-intro-bulle">${profHtml(`<p>${L('Voici ton pion. À chaque monde réussi, il avance. Au bout, il devient une dame !', 'Here is your pawn. Each world you complete, it moves forward. At the end, it becomes a Queen!')}</p>`, 'content')}</div>
       <button type="button" class="mo-intro-go" data-mo-intro-go>${L('C’est parti', 'Let’s go')}</button>
       <button type="button" class="link-btn mo-intro-passer" data-mo-passer>${L('Je connais déjà les règles', 'I already know the rules')}</button>
     </div>`;
@@ -121,7 +121,7 @@ export class MondesPage {
     };
     const tete = this.tete({
       titre: L('Apprendre à jouer', 'Learn to play'),
-      sous: d.fini ? L('Ton pion est devenu une Dame !', 'Your pawn became a Queen!') : L(`Ton pion avance : monde ${Math.min(finis + 1, 5)} sur 5`, `Your pawn is advancing: world ${Math.min(finis + 1, 5)} of 5`),
+      sous: d.fini ? L('Ton pion est devenu une dame !', 'Your pawn became a Queen!') : L(`Ton pion avance : monde ${Math.min(finis + 1, 5)} sur 5`, `Your pawn is advancing: world ${Math.min(finis + 1, 5)} of 5`),
       retour: L('‹ Accueil', '‹ Home'),
     });
     this.page(tete, `
@@ -674,7 +674,7 @@ export class MondesPage {
       </div>
       <div class="mo-fin-feuille">
         <div class="mo-fin-route"><div class="mo-fin-col" style="--r:${de}" data-mo-rangee="${vers}">${col}<img data-mo-pion src="./pieces/verre/wP.webp" alt=""></div>
-          <p>${fin ? L('<b>Ton pion devient une Dame !</b>Il a traversé tout l’échiquier.', '<b>Your pawn becomes a Queen!</b>It crossed the whole board.') : L(`<b>Ton pion avance</b>${n === 1 ? 'Double pas : ' : ''}le voilà en ${vers}e rangée.`, `<b>Your pawn moves up</b>${n === 1 ? 'Double step: ' : ''}it’s now on rank ${vers}.`)}</p></div>
+          <p>${fin ? L('<b>Ton pion devient une dame !</b>Il a traversé tout l’échiquier.', '<b>Your pawn becomes a Queen!</b>It crossed the whole board.') : L(`<b>Ton pion avance</b>${n === 1 ? 'Double pas : ' : ''}le voilà en ${vers}e rangée.`, `<b>Your pawn moves up</b>${n === 1 ? 'Double step: ' : ''}it’s now on rank ${vers}.`)}</p></div>
         <div class="mo-fin-prof">${profHtml(`<p data-mo-bulle>${bulle}</p>`, 'fier')}</div>
         <div class="mo-fin-recap" data-mo-recap><strong>${fin ? L('Et maintenant', 'What’s next') : L(`Dans le monde ${n + 1}`, `In world ${n + 1}`)}</strong><ul>${recap.ce.map((x) => `<li>${esc(T(x))}</li>`).join('')}${recap.ep ? `<li class="ep">${esc(T(recap.ep))}</li>` : ''}</ul></div>
         <div class="mo-fin-boutons"><button type="button" class="primary" data-mo-ok>${fin ? L('Créer ma routine', 'Create my routine') : L(`Commencer le monde ${n + 1}`, `Start world ${n + 1}`)}</button>${fin ? '' : `<button type="button" class="link-btn" data-mo-plus-tard>${L('Plus tard', 'Later')}</button>`}</div>

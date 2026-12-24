@@ -14,7 +14,7 @@ import { chargerRepertoire } from './repertoire-data.js';
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const NOM = { p: L('ton pion', 'pawn'), n: L('ton Cavalier', 'knight'), b: L('ton Fou', 'bishop'), r: L('ta Tour', 'rook'), q: L('ta Dame', 'queen'), k: L('ton Roi', 'king') };
+const NOM = { p: L('ton pion', 'pawn'), n: L('ton cavalier', 'knight'), b: L('ton fou', 'bishop'), r: L('ta tour', 'rook'), q: L('ta dame', 'queen'), k: L('ton roi', 'king') };
 const fmt = (s) => (langue() === 'en' ? s : sanFr(s));
 
 export class DefiPage {

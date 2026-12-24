@@ -262,6 +262,7 @@ export function proposerRecuperation() {
         vu();
         $('btn-settings')?.click();
         setTimeout(() => {
+          const bloc = $('set-donnees'); if (bloc) bloc.open = true; // volet « Mes données » des Réglages
           $('data-paste-box')?.classList.remove('hidden');
           $('data-titre')?.scrollIntoView({ block: 'start' });
         }, 200);

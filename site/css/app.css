@@ -3240,3 +3240,15 @@ button.quota-off { filter: grayscale(.8); opacity: .6; box-shadow: none; }
   input[type="checkbox"], input[type="radio"] { min-width: 22px; min-height: 22px; }
   label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-height: 40px; }
 }
+
+/* Contre Miguel : le niveau précis est rangé dans un volet (les cartes suffisent ; audit du 24 déc.) */
+.ordi-avance { margin: .2rem 0 .6rem; }
+.ordi-avance > summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+.ordi-avance[open] > summary { margin-bottom: .4rem; }
+
+/* Réglages en 3 volets repliés (audit du 24 déc.) : Jeu et conseils · Apparence · Mes données et comptes */
+#dlg-settings .set-bloc { margin: .5rem 0; padding: .1rem .9rem; border-radius: 14px; background: var(--sage, #E3EADF); }
+#dlg-settings .set-bloc > summary { cursor: pointer; font-family: var(--font-title); font-weight: 600; font-size: 1.05rem; padding-block: .7rem; }
+#dlg-settings .set-bloc[open] { padding-bottom: .8rem; }
+#dlg-settings .set-bloc > h3:first-of-type { margin-top: .2rem; }
+:root[data-theme="nuit"] #dlg-settings .set-bloc { background: color-mix(in srgb, var(--surface) 80%, var(--accent)); }

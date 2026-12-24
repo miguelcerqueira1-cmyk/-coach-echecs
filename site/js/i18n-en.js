@@ -871,6 +871,8 @@ export const EXACT = {
   "Forêt (crème et vert)": "Forest (cream and green)",
   "Verre (pièces sculptées)": "Glass (sculpted pieces)",
   "Néon": "Neon",
+  "Jeu et conseils": "Play and advice",
+  "Mes données et comptes": "My data and accounts",
   "Je découvre": "Discover",
   "Apprendre à jouer": "Learn to play",
   "Parties légendaires": "Legendary games",

@@ -240,6 +240,7 @@ test('utilisateur existant : Gambit Dame + Caro-Kann gardés, choix modifié dan
   await page.goto('./#/repertoire/o');
   await expect(page.locator('#page-repertoire tr[data-id="gd-orthodoxe"]')).toBeVisible();
   await page.click('#btn-settings');
+  await page.evaluate(() => document.querySelectorAll('#dlg-settings details.set-bloc').forEach((d) => { d.open = true; })); // Réglages : 3 volets repliés
   await expect(page.locator('#set-ouvertures')).toHaveText('Ton répertoire : Gambit Dame · Défense Caro-Kann.');
   await page.click('#set-ouvertures-btn');
   const ch = page.locator('#page-ouvertures');
@@ -417,7 +418,8 @@ test('jouer contre l’ordinateur depuis l’accueil, et « Je ne joue pas encor
   // Accueil (ouvertures choisies) : « Jouer contre l'ordinateur » et « Le problème du jour ».
   await page.goto('./#/maison');
   await page.click('#page-maison [data-m-jouer]');
-  await expect(page.locator('#page-entrainement [data-stockfish] [data-sf-niveau]')).toBeVisible();
+  await expect(page.locator('#page-entrainement [data-stockfish] [data-mg-version].actif')).toBeVisible(); // les cartes de Miguel suffisent
+  await expect(page.locator('#page-entrainement [data-stockfish] [data-sf-niveau]')).toBeHidden(); // niveau précis replié
   await page.click('#page-entrainement [data-sf-start]');
   await expect(page.locator('#page-entrainement [data-partie-sf]')).toBeVisible();
   await expect(page).toHaveURL(/#\/entrainement$/);
@@ -444,6 +446,7 @@ test('Aide : questions fréquentes, signaler un problème (message préparé, di
   await setup(page, { existant: true });
   await page.goto('./#/moteur');
   await page.click('#btn-settings');
+  await page.evaluate(() => document.querySelectorAll('#dlg-settings details.set-bloc').forEach((d) => { d.open = true; })); // Réglages : 3 volets repliés
   await page.click('#set-aide-btn');
   const dlg = page.locator('#dlg-aide');
   await expect(dlg).toBeVisible();
@@ -536,7 +539,7 @@ test('Défi partagé : lien ouvert à la première visite, indice, coup gagnant,
   await expect(d).toContainText('Le coup 6…Cxb5 ? est une erreur connue. Tu as les Blancs');
   await d.locator('[data-sq="b3"]').click();
   await d.locator('[data-sq="f7"]').click();
-  await expect(d.locator('[data-defi-msg]')).toContainText('Indice : c’est ta Dame h5 qui joue.');
+  await expect(d.locator('[data-defi-msg]')).toContainText('Indice : c’est ta dame h5 qui joue.');
   await d.locator('[data-sq="h5"]').click();
   await d.locator('[data-sq="f7"]').click();
   await expect(d.locator('[data-defi-msg]')).toContainText('Bravo : Dxf7# !');
@@ -593,6 +596,7 @@ test('version anglaise : bouton EN, interface traduite, notation anglaise, retou
   await expect(page.locator('#page-maison')).toContainText('Play against Miguel');
   // Le choix de langue n'est pas une « donnée » de visiteur : il est exporté avec le reste, pas un secret.
   await page.click('#btn-settings');
+  await page.evaluate(() => document.querySelectorAll('#dlg-settings details.set-bloc').forEach((d) => { d.open = true; })); // Réglages : 3 volets repliés
   await expect(page.locator('#set-langue')).toHaveValue('en');
   await page.selectOption('#set-langue', 'fr');
   await expect(page.locator('.tabs [data-page="entrainement"]')).toContainText('S’entraîner');

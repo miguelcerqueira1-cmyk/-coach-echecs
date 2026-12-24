@@ -66,6 +66,30 @@ if (process.env.PAGES_PUBLIQUES !== '0') {
 // à déclencher la mise à jour). Exclus : le WASM de Stockfish (engine.js le met lui-même en
 // cache), les gros jeux Élite (relus en ligne, mis en cache à l'usage), la source du répertoire,
 // et fc-creations/ (redirection vers le site FC Créations, qui a son propre dépôt).
+// Chargement plus rapide (audit du 24 déc.) : sans bundler, le navigateur découvre les modules ES un
+// étage à la fois (main.js → ses imports → leurs imports…), soit une dizaine d'allers-retours réseau
+// avant le premier affichage. On liste donc tous les modules importés au démarrage dans des
+// <link rel="modulepreload"> : ils sont demandés tous ensemble, dès la lecture de la page.
+{
+  const vus = new Set();
+  const visiter = (rel) => {
+    if (vus.has(rel)) return;
+    const p = join(dist, rel);
+    if (!existsSync(p)) return;
+    vus.add(rel);
+    const src = readFileSync(p, 'utf8');
+    for (const m of src.matchAll(/^\s*(?:import|export)\s+(?:[^;'"]*?\sfrom\s+)?['"](\.{1,2}\/[^'"]+)['"]/gm)) {
+      visiter(join(dirname(rel), m[1]).split(sep).join('/'));
+    }
+  };
+  visiter('js/main.js');
+  const liens = [...vus].filter((f) => f !== 'js/main.js').sort().map((f) => `  <link rel="modulepreload" href="${f}">`).join('\n');
+  const idx = join(dist, 'index.html');
+  const html = readFileSync(idx, 'utf8');
+  if (!html.includes('</head>')) throw new Error('index.html : </head> introuvable.');
+  writeFileSync(idx, html.replace('</head>', `${liens}\n</head>`));
+  console.log(`build: ${vus.size - 1} modules préchargés (modulepreload)`);
+}
 const NOT_PRECACHED = new Set(['sw.js', 'config.json', '.nojekyll', 'engine/stockfish.wasm', 'engine/COPYING.txt',
   'data/elite.json', 'data/joueurs.json', 'data/repertoire.js', 'sitemap.xml', 'robots.txt',
   // Moments en 3D : chargés à la première utilisation (puis gardés en cache par sw.js), pas au premier lancement.

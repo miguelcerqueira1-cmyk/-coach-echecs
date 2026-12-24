@@ -30,7 +30,7 @@ test('explication à notre tour : prise sans reprise, menace, plan factuel', () 
   assert.match(html, /Dxg4/);
   assert.match(html, /prend le cavalier en g4/);
   assert.match(html, /\+3,20/);
-  assert.match(html, /Roi est encore au centre/);
+  assert.match(html, /roi est encore au centre/);
   assert.match(html, /Suite calculée/);
 });
 

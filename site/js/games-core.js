@@ -649,12 +649,12 @@ export function motifs(fen, sans, color) {
 
 const RAPPELS = {
   'en-prise': L('Avant de jouer, vérifie chaque pièce : est-elle attaquée ? est-elle défendue ? (une pièce non défendue est une cible)', 'Before moving, check every piece: is it attacked? is it defended? (an undefended piece is a target)'),
-  fourchette: L('Repère les cases de fourchette des Cavaliers et de la Dame adverses avant de placer deux pièces sur des cases attaquables ensemble.', 'Spot the fork squares of the opponent’s knights and queen before putting two pieces on squares that can be attacked together.'),
-  mat: L('Quand le Roi est exposé, cherche d’abord les échecs adverses (échecs, prises, menaces : dans cet ordre).', 'When the king is exposed, look for the opponent’s checks first (checks, captures, threats: in that order).'),
+  fourchette: L('Repère les cases de fourchette des cavaliers et de la dame adverses avant de placer deux pièces sur des cases attaquables ensemble.', 'Spot the fork squares of the opponent’s knights and queen before putting two pieces on squares that can be attacked together.'),
+  mat: L('Quand le roi est exposé, cherche d’abord les échecs adverses (échecs, prises, menaces : dans cet ordre).', 'When the king is exposed, look for the opponent’s checks first (checks, captures, threats: in that order).'),
   'materiel-perdu': L('Calcule la réponse forcée de l’adversaire (prises et échecs) avant de jouer un coup qui semble actif.', 'Calculate the opponent’s forcing replies (captures and checks) before playing a move that looks active.'),
   occasion: L('Après chaque coup adverse, demande-toi : « qu’est-ce qui a changé ? une pièce ne se défend plus ? un échec est possible ? »', 'After each opponent’s move, ask yourself: “what has changed? is a piece no longer defended? is a check possible?”'),
   repertoire: L('Révise cette leçon (S’entraîner → Problèmes → Rejouer et revoir) jusqu’au coup où tu en es sorti.', 'Review this lesson (Train → Puzzles → Replay and review) up to the move where you left it.'),
-  finale: L('En finale, active le Roi et compte les tempos des pions passés avant de te lancer.', 'In the endgame, activate the king and count the tempi of passed pawns before committing.'),
+  finale: L('En finale, active le roi et compte les tempos des pions passés avant de te lancer.', 'In the endgame, activate the king and count the tempi of passed pawns before committing.'),
   ouverture: L('Dans l’ouverture : développe, roque, ne bouge pas deux fois la même pièce sans raison.', 'In the opening: develop, castle, don’t move the same piece twice without a reason.'),
 };
 
@@ -719,11 +719,11 @@ export function rapport(game, plies, b, deviation, deep = {}) {
     }
     for (const m of motifs(p.fenAfter, refut, color)) {
       if (m.id === 'fourchette' && m.qui === 'adv') { pourquoi.push(L(`l’adversaire dispose d’une fourchette (${sanFr(m.san)} attaque ${m.cibles.map((x) => `${NOM[x.type]} ${x.square}`).join(' et ')})`, `the opponent has a fork (${sanFr(m.san)} attacks ${m.cibles.map((x) => `${NOM[x.type]} ${x.square}`).join(' and ')})`)); themes.add('fourchette'); }
-      if (m.id === 'mat' && m.qui === 'adv') { pourquoi.push(L('le Roi peut être maté', 'the king can be mated')); themes.add('mat'); }
+      if (m.id === 'mat' && m.qui === 'adv') { pourquoi.push(L('le roi peut être maté', 'the king can be mated')); themes.add('mat'); }
       if (m.id === 'materiel-perdu') { pourquoi.push(L(`la suite fait perdre environ ${m.n} ${pl(m.n, 'point', 'points')} de matériel`, `the continuation loses about ${m.n} ${pl(m.n, 'point', 'points')} of material`)); themes.add('materiel-perdu'); }
     }
     // Un mat possible prime sur le reste : c'est la vraie raison de l'erreur.
-    if (pourquoi.some((x) => x.includes(L('maté', 'mated')))) pourquoi.splice(0, pourquoi.length, L('le Roi peut être maté', 'the king can be mated'));
+    if (pourquoi.some((x) => x.includes(L('maté', 'mated')))) pourquoi.splice(0, pourquoi.length, L('le roi peut être maté', 'the king can be mated'));
     const gains = meilleur.length ? motifs(fenBefore, meilleur, color).filter((m) => m.qui === 'moi' || m.id === 'materiel-gagne') : [];
     return {
       i: p.i, cls: p.cls, coup: `${moveNo(p.i)} ${sanFr(p.san)}`, phase: p.phase,

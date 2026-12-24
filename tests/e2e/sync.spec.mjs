@@ -50,6 +50,7 @@ test('activer sur un appareil, récupérer sur un autre, envoi automatique, donn
   const A = await appareil(browser, srv, { 'coach-echecs:progression-v1': JSON.stringify({ lignes: { 'gd-orthodoxe': { ok: 3, ko: 0 } }, drills: {}, jours: ['2026-11-23'], sorties: [], cours: {} }), 'coach-echecs:jeton-lichess': 'lip_secret' });
   await A.page.goto('./#/repertoire/o');
   await A.page.click('#btn-settings');
+  await A.page.evaluate(() => document.querySelectorAll('#dlg-settings details.set-bloc').forEach((d) => { d.open = true; })); // Réglages : 3 volets repliés
   await expect(A.page.locator('#sync-section')).toContainText('chiffrées');
   await A.page.click('#sync-activer');
   await expect(A.page.locator('#sync-msg')).toContainText('Synchronisation activée');
@@ -63,6 +64,7 @@ test('activer sur un appareil, récupérer sur un autre, envoi automatique, donn
   const B = await appareil(browser, srv);
   await B.page.goto('./#/repertoire/o');
   await B.page.click('#btn-settings');
+  await B.page.evaluate(() => document.querySelectorAll('#dlg-settings details.set-bloc').forEach((d) => { d.open = true; })); // Réglages : 3 volets repliés
   await B.page.fill('#sync-code-saisi', code.toLowerCase().replace(/-/g, ' '));
   B.page.once('dialog', (d) => d.accept());
   await B.page.click('#sync-utiliser');

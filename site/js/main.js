@@ -4,18 +4,9 @@ import { bindPaywall, renderPlan, openPaywall, setPaymentUrl, setSupportEmail, s
 import { setLicenceApi } from './licence.js';
 import { initChoix, choisis, resume } from './mon-repertoire.js';
 import { MaisonPage } from './maison.js';
-import { DecouvrirPage } from './decouvrir.js';
-import { SeulPage } from './seul.js';
-import { LegendesPage } from './legendes.js';
-import { MaitrePage } from './maitre.js';
-import { BlitzPage } from './blitz.js';
-import { ChoixPage } from './choix.js';
-import { MondesPage } from './mondes.js';
-import { ParcoursPage } from './parcours.js';
 import './pwa.js'; // service worker, bandeau de mise à jour
 import { demarrer as demarrerRappels } from './rappels.js';
 import { initEssai } from './essai.js';
-import { DefiPage } from './defi.js';
 import { demarrer as demarrerInstallation, sauvegarder, copierDonnees } from './installation.js';
 import { demarrerSync, recupererDemenagement } from './sync.js';
 import { demarrerStats, lireVues, resumeVues } from './stats.js';
@@ -35,12 +26,10 @@ import { initRouter } from './router.js';
 import { initIcones } from './icones.js';
 import { terminerConnexion, connecter as connecterLichess } from './lichess-auth.js';
 import { aFaire as visiteAFaire, lancerVisite } from './tour.js';
-import { TesteurPage } from './testeur.js';
 import { bullePage } from './bulles-pages.js';
 import { croixFenetres } from './croix.js';
 import { suivreBarreJeu } from './barre-jeu.js';
 import { ouvrirAide } from './aide.js';
-import { ProgressionPage } from './progression-page.js';
 import { explicationGratuite, renderExplication, menaceSerieuse } from './explain-free.js';
 import { indicesNiveau1, indiceNiveau2 } from './hints.js';
 import { RepertoirePage } from './repertoire-page.js';
@@ -55,7 +44,6 @@ import { YouTubeClient } from './youtube.js';
 import { THEMES, BOARDS, applyAppearance } from './theme.js';
 import { importData, describe } from './transfer.js';
 import { TrainingPage } from './training.js';
-import { LegalPage } from './legal.js';
 import { rechargerReglagesSons } from './sons.js';
 import { installerVoix } from './voix.js';
 import { GamesPage } from './games.js';
@@ -250,8 +238,23 @@ async function init() {
   suivreBarreJeu(); // barre d'onglets du bas cachée pendant les leçons, exercices et parties
   initEssai(); // essai Pro de 7 jours : fin d'essai et bilan
   demarrerRappels(); // rappel d'entraînement quotidien (bandeau à l'heure choisie, appli ouverte)
+  // Pages chargées à la demande (audit du 24 déc. : premier chargement plus léger) : le module n'est
+  // téléchargé qu'à la 1re visite de la page ; s'il arrive après qu'on a changé de page, rien ne s'affiche.
+  let pageActuelle = '';
+  const toast = (texte) => {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.setAttribute('role', 'status');
+    t.textContent = texte;
+    document.body.append(t);
+    setTimeout(() => t.remove(), 4200);
+  };
+  const charger = (fichier, page, faire) => import(fichier)
+    .then((m) => { if (pageActuelle === page) faire(m); })
+    .catch((e) => { console.error(e); toast(L('Page indisponible hors connexion pour l’instant : réessaie avec Internet.', 'Page not available offline yet: try again with Internet.')); });
   initRouter({
     onShow: (page) => {
+      pageActuelle = page;
       setTimeout(() => bullePage(page), 600); // nouveau joueur : bulle à la 1re visite de la page
       if (page === 'repertoire') {
         repertoirePage ??= new RepertoirePage({
@@ -269,25 +272,25 @@ async function init() {
         });
       }
       if (page === 'entrainement') ensureTrainingPage().show();
-      if (page === 'decouvrir') { decouvrirPage ??= new DecouvrirPage({ el: $('page-decouvrir') }); decouvrirPage.show(); }
-      if (page === 'regles') { mondesPage ??= new MondesPage({ el: $('page-regles') }); mondesPage.show(); }
-      if (page === 'testeur') new TesteurPage({ el: $('page-testeur') }).show();
-      if (page === 'parcours') { parcoursPage ??= new ParcoursPage({ el: $('page-parcours'), engine }); parcoursPage.show(); } else parcoursPage?.arreter();
-      if (page === 'seul') { seulPage ??= new SeulPage({ el: $('page-seul'), engine }); seulPage.show(); }
-      if (page === 'legendes') { legendesPage ??= new LegendesPage({ el: $('page-legendes') }); legendesPage.show(); }
-      if (page === 'maitre') { maitrePage ??= new MaitrePage({ el: $('page-maitre') }); maitrePage.show(); }
-      if (page === 'blitz') { blitzPage ??= new BlitzPage({ el: $('page-blitz') }); blitzPage.show(); } else blitzPage?.arreter();
+      if (page === 'decouvrir') charger('./decouvrir.js', page, ({ DecouvrirPage }) => { decouvrirPage ??= new DecouvrirPage({ el: $('page-decouvrir') }); decouvrirPage.show(); });
+      if (page === 'regles') charger('./mondes.js', page, ({ MondesPage }) => { mondesPage ??= new MondesPage({ el: $('page-regles') }); mondesPage.show(); });
+      if (page === 'testeur') charger('./testeur.js', page, ({ TesteurPage }) => new TesteurPage({ el: $('page-testeur') }).show());
+      if (page === 'parcours') charger('./parcours.js', page, ({ ParcoursPage }) => { parcoursPage ??= new ParcoursPage({ el: $('page-parcours'), engine }); parcoursPage.show(); }); else parcoursPage?.arreter();
+      if (page === 'seul') charger('./seul.js', page, ({ SeulPage }) => { seulPage ??= new SeulPage({ el: $('page-seul'), engine }); seulPage.show(); });
+      if (page === 'legendes') charger('./legendes.js', page, ({ LegendesPage }) => { legendesPage ??= new LegendesPage({ el: $('page-legendes') }); legendesPage.show(); });
+      if (page === 'maitre') charger('./maitre.js', page, ({ MaitrePage }) => { maitrePage ??= new MaitrePage({ el: $('page-maitre') }); maitrePage.show(); });
+      if (page === 'blitz') charger('./blitz.js', page, ({ BlitzPage }) => { blitzPage ??= new BlitzPage({ el: $('page-blitz') }); blitzPage.show(); }); else blitzPage?.arreter();
       if (page === 'maison') { maisonPage ??= new MaisonPage({ el: $('page-maison'), prochaine: () => ensureTrainingPage().prochaineEtape() }); maisonPage.show(); }
       if (page === 'parties') ensureGamesPage().show();
       if (page === 'boutique') afficherBoutique($('page-boutique'));
-      if (page === 'legal') { legalPage ??= new LegalPage({ el: $('page-legal') }); legalPage.show(); }
-      if (page === 'defi') { defiPage ??= new DefiPage({ el: $('page-defi'), onVoirFiche: (id) => ouvrirFicheRepertoire(id) }); defiPage.show(); }
-      if (page === 'progression') { progressionPage ??= new ProgressionPage({ el: $('page-progression'), client: lichess }); progressionPage.show(); }
-      if (page === 'ouvertures') {
+      if (page === 'legal') charger('./legal.js', page, ({ LegalPage }) => { legalPage ??= new LegalPage({ el: $('page-legal') }); legalPage.show(); });
+      if (page === 'defi') charger('./defi.js', page, ({ DefiPage }) => { defiPage ??= new DefiPage({ el: $('page-defi'), onVoirFiche: (id) => ouvrirFicheRepertoire(id) }); defiPage.show(); });
+      if (page === 'progression') charger('./progression-page.js', page, ({ ProgressionPage }) => { progressionPage ??= new ProgressionPage({ el: $('page-progression'), client: lichess }); progressionPage.show(); });
+      if (page === 'ouvertures') charger('./choix.js', page, ({ ChoixPage }) => {
         // Choix enregistré : rechargement, pour que toutes les pages suivent les nouvelles ouvertures.
         choixPage ??= new ChoixPage({ el: $('page-ouvertures'), onSaved: ({ premiereLecon, parcours } = {}) => { location.hash = parcours ? '#/parcours' : premiereLecon ? '#/entrainement/lecon' : '#/maison'; location.reload(); } /* premier lancement : la 1re leçon tout de suite ; sinon l'Accueil et « Ta prochaine étape » */ });
         choixPage.show();
-      }
+      });
       // Le moteur est partagé : en revenant sur la page Moteur, on relance le calcul si
       // une autre page l'a interrompu.
       if (page === 'moteur' && state.game && state.analysis.status !== 'ready' && !state.game.status().over && engine.state === 'ready') {

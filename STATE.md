@@ -71,8 +71,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   « fiche » à l'écran, erreurs en anglais (`Lerr`), Worker au tutoiement, aide à jour, Boutique (Sprint, Miguel 3/6, prix EN),
   « Entraîne-toi en solo ». **Lot 7 fait** : barre du bas cachée en jeu (`js/barre-jeu.js`, `<html class="en-jeu">`),
   pièces noires Verre plus foncées, retour Android ferme la fenêtre ouverte (croix.js), zones à toucher agrandies,
-  lecteurs d'écran « Cavalier blanc », « Chess.com : injoignable ». Non faits (petits / à voir) : majuscules des pièces,
-  sélecteur de niveau en double, calcul des mondes hors fil principal, chargement à la demande, Réglages en 3 blocs.
+  lecteurs d'écran « Cavalier blanc », « Chess.com : injoignable ». **Suite (24 déc.)** : niveau précis de « Contre Miguel »
+  replié (les cartes suffisent), Réglages en 3 volets (`details.set-bloc` : Jeu et conseils · Apparence · Mes données et
+  comptes ; les tests e2e les ouvrent après #btn-settings), chargement plus léger (build : `<link rel="modulepreload">` des
+  modules du démarrage ; 12 pages chargées à la demande par `charger()` dans main.js), pièces en minuscules dans les textes
+  (« ton roi », sauf noms d'ouverture). Reste possible : charger aussi S'entraîner / Mes parties / Apprendre à la demande
+  (gros morceau : main.js les appelle partout), calcul des mondes hors fil principal.
   - Légendes : menus « Trier » (date, joueur, difficulté, pas encore jouées) et « Joueur » (24 déc., demande utilisateur).
 - **Retours testeur monde 1 (24 déc.)** : animation des pièces mesurée à chaque saut (la pièce sortait de l'échiquier
   quand la page défilait) ; tour : étape « une pièce noire sur son chemin, elle peut la prendre » + consigne et réponse
