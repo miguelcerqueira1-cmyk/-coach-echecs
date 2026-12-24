@@ -21,7 +21,7 @@ const DEPART = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 // (22 déc.) : 'menace' (parer ses menaces), 'cachee' et 'mat2' (départ d'une vraie position tirée au hasard dans
 // parcours-problemes.json → matchs[positions]), 'plan' (sortir cavaliers et fous, roquer) : match-parcours-core.js.
 export const ETAPES = [
-  { id: 'check-list', titre: L('La check-list avant chaque coup', 'The checklist before every move'), sous: L('3 questions qui évitent de donner des pièces', '3 questions that stop you giving pieces away'),
+  { id: 'check-list', titre: L('Les 3 questions avant chaque coup', 'The 3 questions before every move'), sous: L('3 questions qui évitent de donner des pièces', '3 questions that stop you giving pieces away'),
     idee: [
       { fen: 'rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2', camp: 'b', fleches: [{ from: 'h5', to: 'e5', kind: 'threat' }, { from: 'h5', to: 'f7', kind: 'threat' }],
         texte: L('Petite chose avant de commencer : j’écris les coups en abrégé (R = roi, D = dame, T = tour, F = fou, C = cavalier, rien = pion), et je t’écris toujours en mots à côté. Question 1 : qu’attaque son dernier coup ? Ici, la dame blanche vise le pion e5 et le pion f7.', 'One small thing first: I write moves in short (K = king, Q = queen, R = rook, B = bishop, N = knight, nothing = pawn), and I always write them in words next to it. Question 1: what does their last move attack? Here the white queen eyes the e5 pawn and the f7 pawn.') },

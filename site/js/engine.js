@@ -1,3 +1,5 @@
+import { langue as langueErr } from './i18n.js';
+const Lerr = (fr, en) => (langueErr() === 'en' ? en : fr); // messages d'erreur dans la langue choisie (audit 24 déc.)
 // Client UCI pour Stockfish (WebAssembly, monothread) exécuté dans un Web Worker.
 // Un seul calcul à la fois ; une nouvelle demande arrête le calcul en cours,
 // dont le résultat est alors marqué « annulé » et jamais affiché.
@@ -123,7 +125,7 @@ export class Engine {
     } catch { cache = null; }
 
     const res = await fetch(key);
-    if (!res.ok) throw new Error(`Téléchargement du moteur impossible (HTTP ${res.status})`);
+    if (!res.ok) throw new Error(Lerr(`Téléchargement du moteur impossible (HTTP ${res.status})`, `Could not download the engine (HTTP ${res.status})`));
     const total = manifest.wasmBytes || Number(res.headers.get('content-length')) || 0;
     const reader = res.body.getReader();
     const chunks = [];
@@ -212,7 +214,7 @@ export class Engine {
   // searchmoves (facultatif) : limite le calcul à ces coups (UCI, séparés par des espaces) — sert à juger un coup
   // joué avec la même recherche que le meilleur coup (scores comparables).
   analyze({ position, movetime, token, onInfo, multipv = 1, force = null, searchmoves = null }) {
-    if (this.state !== 'ready') return Promise.reject(new Error('Moteur indisponible'));
+    if (this.state !== 'ready') return Promise.reject(new Error(Lerr('Moteur indisponible', 'Engine unavailable')));
     return new Promise((resolve, reject) => {
       const job = { position, movetime, token, onInfo, force, searchmoves, multipv: Math.min(5, Math.max(1, multipv | 0)), lines: [], byDepth: [], resolve, reject, cancelled: false };
       if (this.pending) this.pending.resolve({ cancelled: true, token: this.pending.token });

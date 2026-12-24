@@ -691,7 +691,7 @@ test('Problèmes par thème : thème choisi, difficulté selon le classement, cl
   expect(d.themes.fork).toEqual({ n: 1, ok: 1 });
 });
 
-test('Contre l’ordinateur : Indice progressif (la pièce, puis la flèche du coup) ; Entraîne-toi seul/e depuis l’Accueil', async ({ page }) => {
+test('Contre l’ordinateur : Indice progressif (la pièce, puis la flèche du coup) ; Entraîne-toi en solo depuis l’Accueil', async ({ page }) => {
   await setup(page);
   await page.goto('./#/entrainement');
   await engineReady(page);
@@ -710,12 +710,12 @@ test('Contre l’ordinateur : Indice progressif (la pièce, puis la flèche du c
   await page.click('#page-entrainement [data-indice]');
   await expect(st).toContainText('Indice : joue');
   await expect(page.locator('#page-entrainement .arrow-best')).toHaveCount(1);
-  // Entraîne-toi seul/e : je joue les deux camps ; nom de l'ouverture + 3 coups de Stockfish pour le camp au trait.
+  // Entraîne-toi en solo : je joue les deux camps ; nom de l'ouverture + 3 coups de Stockfish pour le camp au trait.
   await page.goto('./#/maison');
   await page.click('#page-maison [data-m-seul]');
   await expect(page).toHaveURL(/#\/seul$/);
   const S = page.locator('#page-seul');
-  await expect(S.locator('h1')).toContainText('Entraîne-toi seul/e');
+  await expect(S.locator('h1')).toContainText('Entraîne-toi en solo');
   await expect(S.locator('[data-seul-coup]')).toHaveCount(3, { timeout: 15000 });
   await expect(S.locator('[data-seul-sf]')).toContainText('Stockfish conseille aux Blancs');
   await S.locator('[data-sq="e2"]').click();

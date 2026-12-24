@@ -6,6 +6,8 @@
 //   Caro-Kann, enregistré automatiquement pour que rien ne change.
 import { REPERTOIRES, GROUPES, CHOIX_HISTORIQUE } from '../data/repertoires/meta.js';
 import { localiserData } from './donnees-langue.js';
+import { langue as langueErr } from './i18n.js';
+const Lerr = (fr, en) => (langueErr() === 'en' ? en : fr); // messages d'erreur dans la langue choisie (audit 24 déc.)
 
 export const KEY = 'coach-echecs:mon-repertoire';
 
@@ -55,7 +57,7 @@ export function choisis(storage = localStorage) {
 
 export function enregistrer(ids, storage = localStorage, { auto = false } = {}) {
   const ok = Object.keys(REPERTOIRES).filter((id) => ids.includes(id));
-  if (!ok.length) throw new Error('Choisis au moins une ouverture.');
+  if (!ok.length) throw new Error(Lerr('Choisis au moins une ouverture.', 'Pick at least one opening.'));
   try { storage.setItem(KEY, JSON.stringify({ ids: ok, auto, at: new Date().toISOString() })); } catch { /* stockage plein */ }
   return ok;
 }

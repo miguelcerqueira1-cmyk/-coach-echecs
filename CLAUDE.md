@@ -134,7 +134,7 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
                               cours + exercices chess.js, étoiles, révisions conseillées, examen + épreuve par monde : pions, mat dame, 12 coups sans rien donner, bon début, mat de l'escalier) ;
                               js/mondes-mats.js GÉNÉRÉ (scripts/mondes-mats.mjs : mats en 1, banque Lichess CC0)
   js/notation-core.js         Coup écrit en mots pour les débutants : avecMots('Qe7') = « De7 (la dame va en e7) »
-  js/seul.js                  « Entraîne-toi seul/e » (#/seul, Accueil) : les deux camps, nom ouverture + variante, 3 coups Stockfish
+  js/seul.js                  « Entraîne-toi en solo » (#/seul, Accueil) : les deux camps, nom ouverture + variante, 3 coups Stockfish
   js/decouvrir.js / decouvrir-core.js  Explorateur « Je découvre » (#/decouvrir) : coups expliqués (Pourquoi) + noms ECO
   js/legendes.js / legendes-core.js  « Parties légendaires » (#/legendes, Apprendre → Nouveau) : devine le coup du champion (3 choix) ;
                               data/legendes.json GÉNÉRÉ (scripts/legendes.mjs : 30 parties de data/legendes/parties.pgn, tirées des
@@ -199,7 +199,7 @@ site/data/repertoires/en/<id>.js  Textes anglais des fiches (mêmes ids)
   verte en haut + grande feuille crème arrondie qui monte du bas (téléphone) ; pages de consultation sur fond crème ; **icônes au trait (SVG locales), jamais d'émojis** dans
   l'interface ; **barre d'onglets en bas sur téléphone** (Accueil · Apprendre · S'entraîner · Mes parties · Profil) ;
   Accueil unique très simple (fond vert forêt, sans bloc « Mes ouvertures », 4 boutons empilés : Commencer · Parcourir
-  les ouvertures · Entraîne-toi seul/e · Jouer contre l'ordinateur ; le problème du jour est seulement dans S'entraîner → Problèmes ; panier en haut à droite → boutique) ; **mode sombre en
+  les ouvertures · Entraîne-toi en solo · Jouer contre l'ordinateur ; le problème du jour est seulement dans S'entraîner → Problèmes ; panier en haut à droite → boutique) ; **mode sombre en
   option** (« vert nuit »). Dans le code, on peut garder des émojis dans les textes : js/icones.js les dessine (ajouter
   tout nouvel émoji à `EMOJIS`). À éviter (« fait appli IA ») : néon violet, dégradés, émojis partout, cartes
   identiques empilées, trop de texte affiché. Principe : peu d'informations à l'écran, le détail apparaît au clic.

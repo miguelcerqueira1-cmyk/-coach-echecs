@@ -2,6 +2,8 @@
 // L'application trouve et classe des vidéos ; elle ne les « regarde » pas et n'en tire
 // aucune donnée échiquéenne. Sans clé : liens de recherche YouTube par langue.
 import { langue } from './i18n.js';
+import { langue as langueErr } from './i18n.js';
+const Lerr = (fr, en) => (langueErr() === 'en' ? en : fr); // messages d'erreur dans la langue choisie (audit 24 déc.)
 const L = (fr, en) => (langue() === 'en' ? en : fr);
 
 export const LANGS = {
@@ -54,16 +56,16 @@ export class YouTubeClient {
     const cache = loadCache();
     if (cache[ck] && Date.now() - cache[ck].at < TTL) return cache[ck].items;
     const key = this.getKey();
-    if (!key) throw new Error('Clé API YouTube non configurée (⚙ Réglages).');
+    if (!key) throw new Error(Lerr('Clé API YouTube non configurée (⚙ Réglages).', 'YouTube API key not set (⚙ Settings).'));
     const sp = new URLSearchParams({ part: 'snippet', type: 'video', maxResults: String(max), q, relevanceLanguage: lang, safeSearch: 'strict', key });
     const r = await this.fetchImpl(`${API}/search?${sp}`);
     const data = await r.json().catch(() => ({}));
     if (!r.ok) {
       const reason = data?.error?.errors?.[0]?.reason || data?.error?.status || r.status;
-      if (reason === 'quotaExceeded') throw new Error('Quota YouTube du jour épuisé (environ 100 recherches par jour) : réessaie demain.');
+      if (reason === 'quotaExceeded') throw new Error(Lerr('Quota YouTube du jour épuisé (environ 100 recherches par jour) : réessaie demain.', 'Today’s YouTube quota is used up (about 100 searches a day): try again tomorrow.'));
       if (reason === 'keyInvalid' || r.status === 400) throw new Error(L('ta clé YouTube personnelle est refusée : vérifie-la ou retire-la dans ⚙ Réglages → Avancé', 'your personal YouTube key is refused: check it or remove it in ⚙ Settings → Advanced'));
-      if (r.status === 403) throw new Error('Clé API YouTube non autorisée pour ce site (vérifie les restrictions de la clé).');
-      throw new Error(`YouTube : erreur ${reason}`);
+      if (r.status === 403) throw new Error(Lerr('Clé API YouTube non autorisée pour ce site (vérifie les restrictions de la clé).', 'YouTube API key not allowed for this site (check the key’s restrictions).'));
+      throw new Error(Lerr(`YouTube : erreur ${reason}`, `YouTube: error ${reason}`));
     }
     const ids = (data.items || []).map((it) => it.id?.videoId).filter(Boolean);
     let details = {};

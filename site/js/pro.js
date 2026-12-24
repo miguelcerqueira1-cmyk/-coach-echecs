@@ -55,7 +55,8 @@ export function comparatif() {
     [L('Corrige tes erreurs (tes vraies parties)', 'Fix your mistakes (your real games)'), L(`${LIMITES.erreurs} par jour`, `${LIMITES.erreurs} a day`), L('Sans limite', 'Unlimited')],
     [L('Avant le drapeau (gagner contre la montre)', 'Before the flag (win against the clock)'), L(`${LIMITES.drapeau} séries par jour`, `${LIMITES.drapeau} runs a day`), L('Sans limite', 'Unlimited')],
     [L('Finales essentielles', 'Essential endgames'), L(`${nFi}, ${LIMITES.finales} par jour`, `${nFi}, ${LIMITES.finales} a day`), L('Sans limite', 'Unlimited')],
-    [L('Partie contre Stockfish', 'Game against Stockfish'), L('Niveaux 1 à 4, sans limite', 'Levels 1 to 4, unlimited'), L('10 niveaux', '10 levels')],
+    [L('⏱ Sprint tactique', '⏱ Tactics Sprint'), L(`${LIMITES.puzzleRush} par jour`, `${LIMITES.puzzleRush} a day`), L('Sans limite', 'Unlimited')],
+    [L('Parties contre Miguel', 'Games against Miguel'), L('3 premières versions, sans limite', 'First 3 versions, unlimited'), L('Les 6 versions', 'All 6 versions')],
   ];
 }
 
@@ -86,7 +87,7 @@ export function comparatifHtml() {
   return `<table class="pro-compare">
     <thead><tr><th scope="col"></th><th scope="col">${L('Gratuit', 'Free')}</th><th scope="col" class="pro-col">Pro</th></tr></thead>
     <tbody>${comparatif().map(([f, g, p]) => `<tr><th scope="row">${esc(f)}</th><td>${cell(g)}</td><td class="pro-col">${cell(p)}</td></tr>`).join('')}</tbody>
-    <tfoot><tr><th scope="row">${L('Prix', 'Price')}</th><td>0 €</td><td class="pro-col"><strong>29 €</strong></td></tr></tfoot>
+    <tfoot><tr><th scope="row">${L('Prix', 'Price')}</th><td>${L('0 €', '€0')}</td><td class="pro-col"><strong>${L('29 €', '€29')}</strong></td></tr></tfoot>
   </table>
   <p class="pro-price-note small">${L('<strong>29 € une seule fois</strong> : accès à vie, sans abonnement, mises à jour et nouvelles variantes comprises.', '<strong>€29 one-off</strong>: lifetime access, no subscription, updates and new lines included.')}</p>`;
 }
@@ -211,7 +212,7 @@ export function afficherBoutique(el) {
     <section class="bq-haut">
       <p class="bq-sur">${L('Boutique', 'Shop')}</p>
       <h1>BlitzRefute Pro</h1>
-      <p class="bq-prix"><b>29 €</b> <span>${L('Une seule fois · accès à vie · sans abonnement', 'One-off · lifetime access · no subscription')}</span></p>
+      <p class="bq-prix"><b>${L('29 €', '€29')}</b> <span>${L('Une seule fois · accès à vie · sans abonnement', 'One-off · lifetime access · no subscription')}</span></p>
     </section>
     <div class="bq-feuille">
       ${pro ? `<p class="bq-actif ok-text" data-bq-actif>✔ ${L('BlitzRefute Pro est actif sur cet appareil.', 'BlitzRefute Pro is active on this device.')}</p>${autreAppareilHtml()}` : ''}

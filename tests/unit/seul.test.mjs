@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-test('Entraîne-toi seul/e : nom découpé en ouverture + variante, dernier nom connu de la ligne', async () => {
+test('Entraîne-toi en solo : nom découpé en ouverture + variante, dernier nom connu de la ligne', async () => {
   globalThis.window ??= { addEventListener() {} };
   const { decouperNom, dernierNom } = await import('../../site/js/seul.js');
   assert.deepEqual(decouperNom('Italian Game: Giuoco Piano'), { famille: 'Italian Game', variante: 'Giuoco Piano' });

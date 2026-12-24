@@ -94,7 +94,7 @@ export class ParcoursPage {
     const e = D.etat(this.d).find((x) => x.id === id);
     const i = D.ETAPES.findIndex((x) => x.id === id);
     const suivant = D.tempsSuivant(e);
-    const temps = (cle, titre, sous, ok, ouvert) => `<button type="button" class="mo-cours${suivant === cle ? ' actu' : ''}${ouvert ? '' : ' ferme'}" data-pa-temps="${cle}" ${ouvert ? '' : 'disabled'}><span class="mo-txt"><strong>${ok ? '✓ ' : ''}${esc(titre)}</strong><small>${sous}</small></span>${suivant === cle ? `<span class="mo-go">${L('Go', 'Go')}</span>` : ok && cle !== 'match' ? `<span class="mo-etat">${L('Refaire', 'Redo')}</span>` : ''}</button>`;
+    const temps = (cle, titre, sous, ok, ouvert) => `<button type="button" class="mo-cours${suivant === cle ? ' actu' : ''}${ouvert ? '' : ' ferme'}" data-pa-temps="${cle}" ${ouvert ? '' : 'disabled'}><span class="mo-txt"><strong>${ok ? '✓ ' : ''}${esc(titre)}</strong><small>${sous}</small></span>${suivant === cle ? `<span class="mo-go">${L('À toi', 'Your turn')}</span>` : ok && cle !== 'match' ? `<span class="mo-etat">${L('Refaire', 'Redo')}</span>` : ''}</button>`;
     const m = e.match;
     const butMatch = m.objectif === 'mat' ? L('Donne mat avec ta tour (Miguel défend)', 'Mate with your rook (Miguel defends)')
       : m.objectif === 'dame' ? L('Fais une dame sans perdre de pion', 'Make a queen without losing a pawn')

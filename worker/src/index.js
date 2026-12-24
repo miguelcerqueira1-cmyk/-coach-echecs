@@ -140,7 +140,7 @@ async function syncRoute(request, env, url, headers) {
   if (!env.SYNC) return json({ error: 'Synchronisation non configurée sur ce serveur.' }, 503, headers);
   const gate = env.GATE.get(env.GATE.idFromName('global'));
   const ip = request.headers.get('cf-connecting-ip') || 'inconnue';
-  if (!(await gate.consumeSync(ip, Number(env.SYNC_PER_HOUR || 120)))) return json({ error: 'Trop de synchronisations cette heure-ci. Réessayez plus tard.' }, 429, headers);
+  if (!(await gate.consumeSync(ip, Number(env.SYNC_PER_HOUR || 120)))) return json({ error: 'Trop de synchronisations cette heure-ci. Réessaie plus tard.' }, 429, headers);
   const store = env.SYNC.get(env.SYNC.idFromName(id));
   if (request.method === 'GET') {
     const r = await store.lire();
@@ -207,7 +207,7 @@ async function checkCode(provided, expected) {
 async function explorerRelay(url, env, gate, headers) {
   if (!env.LICHESS_TOKEN) return json({ error: 'Relais Lichess non configuré (secret LICHESS_TOKEN absent).' }, 503, headers);
   if (!(await gate.consumeExplorer(Number(env.EXPLORER_PER_MINUTE || 60)))) {
-    return json({ error: 'Trop de requêtes vers l’explorateur, patientez une minute.' }, 429, headers);
+    return json({ error: 'Trop de requêtes vers l’explorateur, patiente une minute.' }, 429, headers);
   }
   const qs = new URLSearchParams();
   for (const k of EXPLORER_PARAMS) if (url.searchParams.has(k)) qs.set(k, url.searchParams.get(k).slice(0, 2000));
@@ -223,7 +223,7 @@ async function explorerRelay(url, env, gate, headers) {
   } catch {
     return json({ error: 'Opening Explorer injoignable.' }, 502, headers);
   }
-  if (res.status === 429) return json({ error: 'Lichess limite les requêtes : réessayez dans une minute.' }, 429, headers);
+  if (res.status === 429) return json({ error: 'Lichess limite les requêtes : réessaie dans une minute.' }, 429, headers);
   if (res.status === 401) return json({ error: 'Jeton Lichess du relais refusé (secret LICHESS_TOKEN).' }, 502, headers);
   if (!res.ok) return json({ error: `Opening Explorer : HTTP ${res.status}` }, 502, headers);
   const body = await res.text();
@@ -256,7 +256,7 @@ export default {
 
     const gate = env.GATE.get(env.GATE.idFromName('global'));
     const ip = request.headers.get('cf-connecting-ip') || 'inconnue';
-    if (await gate.authBlocked(ip)) return json({ error: 'Trop d’échecs d’authentification. Réessayez dans une heure.' }, 429, cors.headers);
+    if (await gate.authBlocked(ip)) return json({ error: 'Trop d’échecs d’authentification. Réessaie dans une heure.' }, 429, cors.headers);
     const auth = request.headers.get('authorization') || '';
     const code = auth.startsWith('Bearer ') ? auth.slice(7) : '';
     if (!(await checkCode(code, env.ACCESS_CODE))) {
@@ -287,7 +287,7 @@ export default {
     if (!quota.ok) {
       const msg = quota.reason === 'daily'
         ? `Plafond quotidien atteint (${dailyLimit} explications). Il se réinitialise à minuit UTC.`
-        : 'Trop de demandes en une minute. Patientez un instant.';
+        : 'Trop de demandes en une minute. Patiente un instant.';
       return json({ error: msg }, 429, cors.headers);
     }
 
@@ -313,8 +313,8 @@ export default {
     try {
       msg = await client.beta.messages.create(params);
     } catch (e) {
-      if (e instanceof Anthropic.AuthenticationError) return json({ error: 'Clé API Anthropic refusée (vérifiez le secret ANTHROPIC_API_KEY).' }, 502, cors.headers);
-      if (e instanceof Anthropic.RateLimitError) return json({ error: 'Limite de débit Anthropic atteinte, réessayez plus tard.' }, 429, cors.headers);
+      if (e instanceof Anthropic.AuthenticationError) return json({ error: 'Clé API Anthropic refusée (vérifier le secret ANTHROPIC_API_KEY).' }, 502, cors.headers);
+      if (e instanceof Anthropic.RateLimitError) return json({ error: 'Limite de débit Anthropic atteinte, réessaie plus tard.' }, 429, cors.headers);
       if (e instanceof Anthropic.BadRequestError) return json({ error: 'Requête refusée par l’API Anthropic : ' + (e.message || '').slice(0, 200) }, 502, cors.headers);
       if (e instanceof Anthropic.APIError && e.status === 402) return json({ error: 'Crédits API Anthropic épuisés.' }, 502, cors.headers);
       if (e instanceof Anthropic.APIConnectionError) return json({ error: 'API Anthropic injoignable.' }, 502, cors.headers);

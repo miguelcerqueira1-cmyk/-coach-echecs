@@ -1,4 +1,4 @@
-// Page « Entraîne-toi seul/e » (#/seul, bouton de l'Accueil, maquette validée
+// Page « Entraîne-toi en solo » (#/seul, bouton de l'Accueil, maquette validée
 // https://claude.ai/artifact/WgvM4t2eBR3SUNXfdLi2MQ, 2026-12-17) : on part de la position de départ et l'on joue
 // soi-même les coups des deux camps. En haut, le nom de l'ouverture et de la variante (base ECO, dernier nom connu
 // de la ligne) ; sous l'échiquier, les 3 meilleurs coups calculés par Stockfish pour le camp qui doit jouer, flèche
@@ -79,7 +79,7 @@ export class SeulPage {
     this.el.innerHTML = `<div class="decouvrir seul" data-seul>
       <header class="dec-tete">
         <button type="button" class="dec-quitter" data-seul-quitter>‹ ${L('Retour', 'Back')}</button>
-        <h1>${L('Entraîne-toi seul/e', 'Practise on your own')}</h1>
+        <h1>${L('Entraîne-toi en solo', 'Practise on your own')}</h1>
         <p class="seul-ouv" data-seul-nom>${parts
     ? `<strong>${esc(nomFr(parts.famille))}</strong>${parts.variante ? `<span>${L('Variante :', 'Variation:')} ${esc(nomFr(parts.variante))}</span>` : ''}`
     : `<span>${L('Tu joues les Blancs et les Noirs. Le nom de l’ouverture apparaît ici dès le premier coup.', 'You play both White and Black. The opening name shows here from the first move.')}</span>`}</p>

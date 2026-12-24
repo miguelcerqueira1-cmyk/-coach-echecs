@@ -1,6 +1,8 @@
 // Brouillon d'analyse (page Moteur) : coups essayés à partir d'une position de la partie,
 // gardés à part. La partie réelle (Game) n'est jamais modifiée par un brouillon.
 import { Chess } from '../vendor/chess.js';
+import { langue as langueErr } from './i18n.js';
+const Lerr = (fr, en) => (langueErr() === 'en' ? en : fr); // messages d'erreur dans la langue choisie (audit 24 déc.)
 
 const uciObj = (uci) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), ...(uci.length === 5 ? { promotion: uci[4] } : {}) });
 
@@ -37,7 +39,7 @@ export class Variante {
   play(input) {
     const c = this.chessAt();
     let mv;
-    try { mv = c.move(typeof input === 'string' ? uciObj(input) : input); } catch { throw new Error('Coup illégal dans cette position'); }
+    try { mv = c.move(typeof input === 'string' ? uciObj(input) : input); } catch { throw new Error(Lerr('Coup illégal dans cette position', 'Illegal move in this position')); }
     this.coups = this.coups.slice(0, this.cur);
     this.coups.push(mv);
     this.cur = this.coups.length;

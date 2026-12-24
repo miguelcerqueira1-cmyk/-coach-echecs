@@ -1,3 +1,5 @@
+import { langue as langueErr } from './i18n.js';
+const Lerr = (fr, en) => (langueErr() === 'en' ? en : fr); // messages d'erreur dans la langue choisie (audit 24 déc.)
 // Synchronisation entre appareils (logique pure, testée par node:test avec WebCrypto).
 // Un CODE secret (160 bits, alphabet base32 de Crockford, groupé par 4) est créé sur le premier
 // appareil et saisi sur les autres. De ce code sont dérivés :
@@ -61,11 +63,11 @@ export async function chiffrer(objet, code) {
 
 export async function dechiffrer(texte, code) {
   const [v, gz, iv, ct] = String(texte).split('.');
-  if (v !== 'v1' || !iv || !ct) throw new Error('Données de synchronisation illisibles.');
+  if (v !== 'v1' || !iv || !ct) throw new Error(Lerr('Données de synchronisation illisibles.', 'Unreadable sync data.'));
   let bytes;
-  try { bytes = new Uint8Array(await subtle().decrypt({ name: 'AES-GCM', iv: deb64(iv) }, await cle(code), deb64(ct))); } catch { throw new Error('Code de synchronisation incorrect (déchiffrement impossible).'); }
+  try { bytes = new Uint8Array(await subtle().decrypt({ name: 'AES-GCM', iv: deb64(iv) }, await cle(code), deb64(ct))); } catch { throw new Error(Lerr('Code de synchronisation incorrect (déchiffrement impossible).', 'Wrong sync code (could not decrypt).')); }
   if (gz === '1') {
-    if (typeof DecompressionStream === 'undefined') throw new Error('Ce navigateur ne sait pas décompresser ces données : mets-le à jour.');
+    if (typeof DecompressionStream === 'undefined') throw new Error(Lerr('Ce navigateur ne sait pas décompresser ces données : mets-le à jour.', 'This browser cannot decompress this data: please update it.'));
     bytes = await transformer(bytes, DecompressionStream);
   }
   return JSON.parse(td.decode(bytes));

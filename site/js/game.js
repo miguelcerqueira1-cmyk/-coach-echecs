@@ -2,6 +2,8 @@
 // Toute position est reconstruite en rejouant les coups réellement joués
 // depuis la position de départ ; rien n'est déduit de la mémoire de Claude.
 import { Chess, validateFen, DEFAULT_POSITION } from '../vendor/chess.js';
+import { langue as langueErr } from './i18n.js';
+const Lerr = (fr, en) => (langueErr() === 'en' ? en : fr); // messages d'erreur dans la langue choisie (audit 24 déc.)
 
 export const RECORD_VERSION = 1;
 export const MAIN_BRANCH = 'main';
@@ -71,7 +73,7 @@ export class Game {
   }
 
   static fromRecord(record) {
-    if (!record || record.v !== RECORD_VERSION) throw new Error('Sauvegarde incompatible');
+    if (!record || record.v !== RECORD_VERSION) throw new Error(Lerr('Sauvegarde incompatible', 'Incompatible save'));
     return new Game(record);
   }
 
@@ -110,7 +112,7 @@ export class Game {
       try {
         mv = c.move(uciToMoveObj(m.uci));
       } catch {
-        throw new Error(`Coup ${i + 1} (${m.san || m.uci}) illégal lors du rejeu`);
+        throw new Error(Lerr(`Coup ${i + 1} (${m.san || m.uci}) illégal lors du rejeu`, `Move ${i + 1} (${m.san || m.uci}) is illegal on replay`));
       }
       verbose.push(mv);
       fens.push(c.fen());
@@ -162,13 +164,13 @@ export class Game {
 
   // `input` : {from, to, promotion} ou chaîne UCI. Lève une erreur si le coup est illégal.
   play(input) {
-    if (this.status().over) throw new Error('La partie est terminée');
+    if (this.status().over) throw new Error(Lerr('La partie est terminée', 'The game is over'));
     const obj = typeof input === 'string' ? uciToMoveObj(input) : input;
     let mv;
     try {
       mv = this._chess.move(obj);
     } catch {
-      throw new Error('Coup illégal dans cette position');
+      throw new Error(Lerr('Coup illégal dans cette position', 'Illegal move in this position'));
     }
     this.record.moves.push({ uci: mv.lan, san: mv.san });
     this._verbose.push(mv);
@@ -297,10 +299,10 @@ export function frenchToEnglishPgn(text) {
 
 export function loadPgnTolerant(raw) {
   const text = cleanPgn(raw);
-  if (!String(raw || '').trim()) throw new Error('Le texte est vide : colle le PGN de la partie.');
-  if (!text) throw new Error('Ce texte n’est pas un PGN lisible (aucun coup trouvé).');
+  if (!String(raw || '').trim()) throw new Error(Lerr('Le texte est vide : colle le PGN de la partie.', 'The text is empty: paste the game’s PGN.'));
+  if (!text) throw new Error(Lerr('Ce texte n’est pas un PGN lisible (aucun coup trouvé).', 'This text is not a readable PGN (no moves found).'));
   if (/^https?:\/\//i.test(text)) {
-    throw new Error('Tu as collé un lien. Colle plutôt le texte PGN : sur Lichess, « Partager & exporter » → PGN ; sur Chess.com, « Partager » → onglet PGN → Copier.');
+    throw new Error(Lerr('Tu as collé un lien. Colle plutôt le texte PGN : sur Lichess, « Partager & exporter » → PGN ; sur Chess.com, « Partager » → onglet PGN → Copier.', 'You pasted a link. Paste the PGN text instead: on Lichess, “Share & export” → PGN; on Chess.com, “Share” → PGN tab → Copy.'));
   }
   let firstError;
   for (const candidate of [text, frenchToEnglishPgn(text)]) {
@@ -313,8 +315,8 @@ export function loadPgnTolerant(raw) {
     }
   }
   const m = String(firstError?.message || '').match(/Invalid move in PGN: (\S+)/);
-  if (m) throw new Error(`Coup illégal ou non reconnu dans le PGN : « ${m[1]} ». Vérifie que le PGN est complet et commence bien à la position initiale (ou contient l’en-tête FEN).`);
-  throw new Error('Ce texte n’est pas un PGN lisible. Copie le PGN complet depuis Lichess (« Partager & exporter » → PGN) ou Chess.com (« Partager » → PGN).');
+  if (m) throw new Error(Lerr(`Coup illégal ou non reconnu dans le PGN : « ${m[1]} ». Vérifie que le PGN est complet et commence bien à la position initiale (ou contient l’en-tête FEN).`, `Illegal or unrecognised move in the PGN: “${m[1]}”. Check that the PGN is complete and starts from the initial position (or has a FEN header).`));
+  throw new Error(Lerr('Ce texte n’est pas un PGN lisible. Copie le PGN complet depuis Lichess (« Partager & exporter » → PGN) ou Chess.com (« Partager » → PGN).', 'This text is not a readable PGN. Copy the full PGN from Lichess (“Share & export” → PGN) or Chess.com (“Share” → PGN).'));
 }
 
 // ---------- Saisie en notation ----------

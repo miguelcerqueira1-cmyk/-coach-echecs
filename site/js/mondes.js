@@ -126,7 +126,7 @@ export class MondesPage {
     });
     this.page(tete, `
       ${d.fini ? `<div class="mo-carte mo-fin-parcours">${profHtml(`<p>${L('Tu connais les règles et les bonnes bases. Maintenant, on construit ton plan du jour.', 'You know the rules and the good basics. Now let’s build your plan for today.')}</p>`, 'fier')}<button type="button" class="primary" data-mo-routine>${L('Créer ma routine', 'Create my routine')}</button></div>` : ''}
-      ${revoir.length ? `<div class="mo-revision" data-mo-revision-carte><span><strong>${L('À revoir aujourd’hui', 'To review today')}</strong><small>${L('5 exercices · conseillé, pas obligatoire', '5 exercises · recommended, not required')}</small></span><button type="button" class="primary" data-mo-revision>${L('Go', 'Go')}</button></div>` : ''}
+      ${revoir.length ? `<div class="mo-revision" data-mo-revision-carte><span><strong>${L('À revoir aujourd’hui', 'To review today')}</strong><small>${L('5 exercices · conseillé, pas obligatoire', '5 exercises · recommended, not required')}</small></span><button type="button" class="primary" data-mo-revision>${L('À toi', 'Your turn')}</button></div>` : ''}
       <div class="mo-traversee">${this.route()}<div class="mo-mondes">${M.MONDES.map(ligne).join('')}</div></div>
       ${finis === 0 && !M.coursFaits(d, 1) ? profHtml(`<p>${L('Salut ! Ici, tu apprends à jouer, pas à pas. Commence par le monde 1 : les pièces.', 'Hi! Here you learn to play, step by step. Start with world 1: the pieces.')}</p>`) : ''}
       ${d.fini ? '' : `<p class="mo-passer"><button type="button" class="link-btn" data-mo-passer>${L('Je connais déjà les règles', 'I already know the rules')}</button></p>`}`);
@@ -150,7 +150,7 @@ export class MondesPage {
       const e = M.etatCours(d, n, c.id);
       const ouvert = M.coursOuvert(d, n, i);
       const revoir = e && !M.estMaitrise(e) && e.prochaine <= today && e.revu !== today;
-      const droite = e ? `<span class="mo-etoiles">${etoilesTxt(e.etoiles)}</span>` : i === actuel ? `<span class="mo-go">${L('Go', 'Go')}</span>` : `<span class="mo-etoiles vide">☆☆☆</span>`;
+      const droite = e ? `<span class="mo-etoiles">${etoilesTxt(e.etoiles)}</span>` : i === actuel ? `<span class="mo-go">${L('À toi', 'Your turn')}</span>` : `<span class="mo-etoiles vide">☆☆☆</span>`;
       return `<button type="button" class="mo-cours${i === actuel ? ' actu' : ''}${ouvert ? '' : ' ferme'}" data-mo-cours="${c.id}" ${ouvert ? '' : 'disabled'}><span class="mo-txt"><strong>${esc(T(c.titre))}${M.estMaitrise(e) ? ` <span class="mo-couronne" title="${L('Maîtrisé', 'Mastered')}">♔ ${L('maîtrisé', 'mastered')}</span>` : ''}${revoir ? ` <span class="mo-pastille">${L('à revoir', 'to review')}</span>` : ''}</strong><small>${esc(T(c.sous))}</small></span>${droite}</button>`;
     };
     const tous = M.tousFaits(d, n);
@@ -161,7 +161,7 @@ export class MondesPage {
     // Retour du testeur (20 déc.) : arrivé au monde 2, il avait oublié le monde 1. Un petit rappel avant de commencer,
     // et l'antisèche du monde précédent (la 1re phrase « À retenir » de chaque cours), toujours là.
     const prec = n > 1 ? M.COURS[n - 1] || [] : [];
-    const rappel = prec.length ? `<div class="mo-rappel-monde">${M.coursFaits(d, n) ? '' : `<button type="button" class="mo-revision" data-mo-rappel><span><strong>${L(`Petit rappel du monde ${n - 1}`, `Quick reminder of world ${n - 1}`)}</strong><small>${L('6 exercices · conseillé avant de commencer', '6 exercises · recommended before you start')}</small></span><span class="mo-go">${L('Go', 'Go')}</span></button>`}
+    const rappel = prec.length ? `<div class="mo-rappel-monde">${M.coursFaits(d, n) ? '' : `<button type="button" class="mo-revision" data-mo-rappel><span><strong>${L(`Petit rappel du monde ${n - 1}`, `Quick reminder of world ${n - 1}`)}</strong><small>${L('6 exercices · conseillé avant de commencer', '6 exercises · recommended before you start')}</small></span><span class="mo-go">${L('À toi', 'Your turn')}</span></button>`}
       <details class="mo-antiseche" data-mo-antiseche><summary>${L(`Antisèche du monde ${n - 1}`, `World ${n - 1} cheat sheet`)}</summary><ul>${prec.map((c) => `<li><strong>${esc(T(c.titre))}</strong> · ${esc(T(c.memo[0]))}</li>`).join('')}</ul></details></div>` : '';
     this.page(this.tete({ titre: L(`Monde ${n} · ${T(monde.titre)}`, `World ${n} · ${T(monde.titre)}`), sous: L(`${cours.length} cours · 1 examen`, `${cours.length} lessons · 1 exam`), retour: L('‹ Parcours', '‹ Path') }), `${rappel}<div class="mo-liste">${cours.map(ligne).join('')}${examen}</div>`);
     this.$('[data-mo-rappel]')?.addEventListener('click', () => this.lancer({ mode: 'rappel', monde: n, liste: M.rappelDe(n - 1, Date.now() % 1000) }));

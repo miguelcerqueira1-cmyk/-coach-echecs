@@ -1,3 +1,5 @@
+import { langue as langueErr } from './i18n.js';
+const Lerr = (fr, en) => (langueErr() === 'en' ? en : fr); // messages d'erreur dans la langue choisie (audit 24 déc.)
 // Transfert des données de l'appareil (progression, réglages, partie, analyses…) vers un
 // autre appareil, par un fichier. Les secrets (jeton Lichess, code d'accès, clé YouTube) ne
 // sont JAMAIS exportés : ils se ressaisissent dans ⚙ Réglages sur le nouvel appareil.
@@ -39,7 +41,7 @@ export function describe(dump) {
 
 // Vérifie puis écrit l'export ; les clés inconnues ou les secrets sont ignorés.
 export function importData(dump, storage = localStorage) {
-  if (!dump || dump.format !== FORMAT || typeof dump.data !== 'object') throw new Error('Fichier non reconnu : ce n’est pas un export de BlitzRefute (ex-Coach Échecs).');
+  if (!dump || dump.format !== FORMAT || typeof dump.data !== 'object') throw new Error(Lerr('Fichier non reconnu : ce n’est pas un export de BlitzRefute (ex-Coach Échecs).', 'File not recognised: this is not a BlitzRefute export.'));
   let n = 0;
   for (const [k, v] of Object.entries(dump.data)) {
     if (!k.startsWith(PREFIX) || SKIP.includes(k) || typeof v !== 'string') continue;

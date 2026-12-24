@@ -640,7 +640,7 @@ test('Accueil nouveau visiteur (vitrine) : en-tête, promesse, piège joué tout
   await page.locator('#page-maison [data-m-panier]:visible, #btn-pro:visible').first().click(); // téléphone : en-tête de l’Accueil ; ordinateur : bandeau du haut
   const bq = page.locator('#page-boutique');
   await expect(bq).toBeVisible();
-  await expect(bq.locator('.pro-compare')).toContainText('Partie contre Stockfish');
+  await expect(bq.locator('.pro-compare')).toContainText('Parties contre Miguel');
   await expect(bq.locator('.pro-compare tfoot')).toContainText('29 €');
   await page.goto('./#/maison');
   await expect(m.locator('[data-m-probleme]')).toHaveCount(0); // le problème du jour est dans S'entraîner → Problèmes
