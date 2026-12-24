@@ -114,7 +114,8 @@ site/                         Site statique (GitHub Pages), modules ES, aucun bu
   js/pwa.js                   Service worker, bandeau de mise à jour
   js/installation.js / installation-core.js  Guide d'installation, rappels de sauvegarde, stockage persistant
   js/router.js                Navigation par hash ; animerEntree (animation d'arrivée des pages et zones)
-  js/croix.js                 Croix ✕ ajoutée à toutes les fenêtres (dialog), même ouvertes plus tard
+  js/croix.js                 Croix ✕ ajoutée à toutes les fenêtres (dialog), même ouvertes plus tard ; retour Android = fermer
+  js/barre-jeu.js             Barre d'onglets du bas cachée sur téléphone quand un échiquier jouable est affiché (html.en-jeu)
   data/repertoires/meta.js    Les 35 répertoires (id, titre, couleur, groupe, racine SAN, gratuites, elite) ; groupe
                               `surprise` = 6 « Ouvertures surprises » (rangée à part d'Apprendre, jamais dans `choisis`)
   data/repertoires/<id>.js    **Fiches d'un répertoire** (à éditer : `export default [ …fiches ]`)

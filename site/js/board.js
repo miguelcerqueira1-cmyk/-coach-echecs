@@ -10,6 +10,12 @@ const FILES = 'abcdefgh';
 const PROMO = ['q', 'r', 'b', 'n'];
 const PROMO_NAMES = { q: ['Dame', 'Queen'], r: ['Tour', 'Rook'], b: ['Fou', 'Bishop'], n: ['Cavalier', 'Knight'] };
 const LB = (fr, en) => (langue() === 'en' ? en : fr);
+const NOMS_PIECES = { p: ['Pion', 'pawn'], n: ['Cavalier', 'knight'], b: ['Fou', 'bishop'], r: ['Tour', 'rook'], q: ['Dame', 'queen'], k: ['Roi', 'king'] };
+function nomPiece(p) {
+  const [fr, en] = NOMS_PIECES[p.type] || [p.type, p.type];
+  const blanc = p.color === 'w';
+  return LB(`${fr} ${blanc ? (p.type === 'q' || p.type === 'r' ? 'blanche' : 'blanc') : (p.type === 'q' || p.type === 'r' ? 'noire' : 'noir')}`, `${blanc ? 'White' : 'Black'} ${en}`);
+}
 const nomPromo = (p) => LB(...PROMO_NAMES[p]);
 
 export class Board {
@@ -207,7 +213,7 @@ export class Board {
           pc.dataset.key = key;
           pc.style.backgroundImage = `url(${this.piecesUrl}verre/${key}.webp)`; // pièces « Verre » sur tous les échiquiers (21 déc.)
           pc.setAttribute('role', 'img');
-          pc.setAttribute('aria-label', `${p.color === 'w' ? 'blanc' : 'noir'} ${p.type}`);
+          pc.setAttribute('aria-label', nomPiece(p)); // « Cavalier blanc », lu par les lecteurs d'écran
         }
         pc.classList.toggle('movable', this.interactive && p.color === this.turn);
       } else if (pc) {

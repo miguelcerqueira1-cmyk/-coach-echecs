@@ -1230,6 +1230,9 @@ button .ico, a .ico { color: inherit; }
   .toast { bottom: calc(var(--bas) + 12px); }
   .tour-bulle { bottom: calc(var(--bas) + 10px); }
   .inst-bandeau { bottom: calc(var(--bas) + 10px); }
+  /* Leçons, exercices, parties : barre du bas cachée (js/barre-jeu.js, audit du 24 déc.) */
+  :root.en-jeu { --bas: env(safe-area-inset-bottom); }
+  :root.en-jeu .tabs { display: none; }
 }
 
 /* Refonte : liens, bandeaux, petits détails */
@@ -2291,7 +2294,7 @@ body[data-page="maison"]:has(.maison.vitrine) { background: var(--feuille); } /*
 .piece { background-size: auto 104%; background-position: center bottom; background-repeat: no-repeat; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
 /* Pièces « Verre » sur TOUS les styles d’échiquier (demande du 21 déc.), détourées de noir (15 déc.) : elles ressortent sur toutes les cases. */
 .piece[data-key^="w"] { filter: drop-shadow(.5px 0 0 rgba(40, 40, 40, .7)) drop-shadow(-.5px 0 0 rgba(40, 40, 40, .7)) drop-shadow(0 .5px 0 rgba(40, 40, 40, .7)) drop-shadow(0 -.5px 0 rgba(40, 40, 40, .7)) drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
-.piece[data-key^="b"] { filter: drop-shadow(.5px 0 0 rgba(40, 40, 40, .7)) drop-shadow(-.5px 0 0 rgba(40, 40, 40, .7)) drop-shadow(0 .5px 0 rgba(40, 40, 40, .7)) drop-shadow(0 -.5px 0 rgba(40, 40, 40, .7)) drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
+.piece[data-key^="b"] { filter: brightness(.62) contrast(1.18) drop-shadow(.5px 0 0 rgba(40, 40, 40, .7)) drop-shadow(-.5px 0 0 rgba(40, 40, 40, .7)) drop-shadow(0 .5px 0 rgba(40, 40, 40, .7)) drop-shadow(0 -.5px 0 rgba(40, 40, 40, .7)) drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
 
 /* Moments en 3D (14 déc., js/piege3d.js) : plein écran sur tissu sombre, rendu seulement quand ça bouge. */
 .p3d { position: fixed; inset: 0; z-index: 200; background: radial-gradient(120% 80% at 50% 40%, #22382C, #0B1510 70%); color: #F5F1E8; touch-action: none; overscroll-behavior: contain; }
@@ -3227,3 +3230,13 @@ body[data-page="maison"] footer.foot.small, body[data-page="maison"] footer.foot
 .fn-grille { display: flex; flex-direction: column; gap: 6px; }
 /* Limite du jour atteinte (formule gratuite) : bouton éteint ; le toucher explique pourquoi (doseFinie). */
 button.quota-off { filter: grayscale(.8); opacity: .6; box-shadow: none; }
+
+/* Zones à toucher plus grandes sur téléphone (audit du 24 déc., lot 7) : liens « ‹ … », volets repliables,
+   cases à cocher. */
+@media (pointer: coarse) {
+  .dec-quitter, .rep-retour { min-height: 44px; display: inline-flex; align-items: center; }
+  button.link-btn { min-height: 36px; padding-block: .35rem; }
+  details > summary { padding-block: .55rem; }
+  input[type="checkbox"], input[type="radio"] { min-width: 22px; min-height: 22px; }
+  label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-height: 40px; }
+}

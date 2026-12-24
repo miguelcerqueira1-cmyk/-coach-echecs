@@ -38,6 +38,7 @@ import { aFaire as visiteAFaire, lancerVisite } from './tour.js';
 import { TesteurPage } from './testeur.js';
 import { bullePage } from './bulles-pages.js';
 import { croixFenetres } from './croix.js';
+import { suivreBarreJeu } from './barre-jeu.js';
 import { ouvrirAide } from './aide.js';
 import { ProgressionPage } from './progression-page.js';
 import { explicationGratuite, renderExplication, menaceSerieuse } from './explain-free.js';
@@ -246,6 +247,7 @@ async function init() {
   refreshCoachPill();
   renderAll();
   croixFenetres(); // ✕ en haut à droite de chaque fenêtre
+  suivreBarreJeu(); // barre d'onglets du bas cachée pendant les leçons, exercices et parties
   initEssai(); // essai Pro de 7 jours : fin d'essai et bilan
   demarrerRappels(); // rappel d'entraînement quotidien (bandeau à l'heure choisie, appli ouverte)
   initRouter({

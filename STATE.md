@@ -63,9 +63,16 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   Blitz (réussite ≥ 2/3, Noirs au trait aussi, pendule 3+2), Légendes (plus de simples reprises, ≥ 3 moments par partie,
   noms et lieux en français, coups à revoir au bilan ; `node scripts/legendes.mjs --completer <études>`), Maître (thème
   « centre » sans prise de pion ; études Lichess à télécharger SANS commentaires : `?comments=false&variations=false`),
-  filtre de niveau par défaut selon le questionnaire. **Lot 5 commencé** : échange mal nommé, « Merci pour la pièce »
-  seulement pour une pièce offerte, problème du jour 900–1500, outils du propriétaire repliés, mot « trou » remplacé.
-  Suite : fin du lot 5 (points 2, 4–11, 13–15 de l'audit).
+  filtre de niveau par défaut selon le questionnaire. **Lot 5 fait** : échange mal nommé, « Merci pour la pièce »
+  seulement pour une pièce offerte, problème du jour 900–1500, outils du propriétaire repliés, « Pièce donnée ?! » même
+  partie gagnée, Finales essentielles dans le menu Problèmes, boutons grisés sans quota, Mes parties (adversaire, cadence,
+  transpositions `rejoint()`), Profil sans Lichess/Chess.com si aucun pseudo, niveau du moteur = niveau du questionnaire.
+  **Lot 6 fait** : « : » anglais sans espace, « Sprint tactique », « Ton plan du jour » partout, « leçon » au lieu de
+  « fiche » à l'écran, erreurs en anglais (`Lerr`), Worker au tutoiement, aide à jour, Boutique (Sprint, Miguel 3/6, prix EN),
+  « Entraîne-toi en solo ». **Lot 7 fait** : barre du bas cachée en jeu (`js/barre-jeu.js`, `<html class="en-jeu">`),
+  pièces noires Verre plus foncées, retour Android ferme la fenêtre ouverte (croix.js), zones à toucher agrandies,
+  lecteurs d'écran « Cavalier blanc », « Chess.com : injoignable ». Non faits (petits / à voir) : majuscules des pièces,
+  sélecteur de niveau en double, calcul des mondes hors fil principal, chargement à la demande, Réglages en 3 blocs.
   - Légendes : menus « Trier » (date, joueur, difficulté, pas encore jouées) et « Joueur » (24 déc., demande utilisateur).
 - **Retours testeur monde 1 (24 déc.)** : animation des pièces mesurée à chaque saut (la pièce sortait de l'échiquier
   quand la page défilait) ; tour : étape « une pièce noire sur son chemin, elle peut la prendre » + consigne et réponse

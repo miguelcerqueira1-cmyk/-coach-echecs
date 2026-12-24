@@ -212,7 +212,7 @@ export class GamesPage {
         this.games.push(...list);
         this.status[site] = { state: 'ok', n: list.length };
       } catch (e) {
-        this.status[site] = { state: 'error', error: e.message };
+        this.status[site] = { state: 'error', error: String(e.message || '').replace(new RegExp(`^${site.replace('.', '\\.')}\\s*:?\\s*`), '') }; // pas de « Chess.com : Chess.com injoignable »
       }
       this.render();
     }));
