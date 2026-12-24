@@ -101,7 +101,7 @@ export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, re
   }
   pourquoi = [pourquoi, phraseVoisine(voisine, san), v.phrase].filter(Boolean).join(' ');
   const icone = { imprecision: '?!', erreur: '✘', gaffe: '✘✘' }[v.id];
-  return { id: v.id, label: `${maj(v.label)} ${icone}`, mark: v.mark, san, pourquoi, mieux: best ? sanFr(best.san) : null,
+  return { id: v.id, label: `${maj(v.label)} ${icone}`, mark: v.mark, san, pourquoi, mieux: best ? (mots ? avecMots(best.san) : sanFr(best.san)) : null,
     sanMots: avecMots(m.san), mieuxMots: best ? avecMots(best.san) : null };
 }
 

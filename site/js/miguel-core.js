@@ -36,14 +36,21 @@ export function ecrire(d, store = globalThis.localStorage) { try { store?.setIte
 
 // Débloquée : la 1re toujours ; sinon la précédente tenue, ou une partie déjà jouée à un de ses niveaux ou plus haut
 // (bilans de partie-stockfish-core, pour ne rien retirer à qui jouait déjà à ces niveaux).
-export function debloquee(d, id, bilans = {}) {
+// Niveau de départ selon le niveau du questionnaire (prefs-core, audit du 24 déc.) : un joueur 800+ ne recommence pas
+// contre « Miguel tranquille » ; les versions jusqu'à ce niveau sont ouvertes d'office (les plus faibles restent jouables).
+export const DEPART_PAR_NIVEAU = [0, 1, 2, 3, 4];
+export function niveauDepart(store = globalThis.localStorage) {
+  try { const n = JSON.parse(store?.getItem('coach-echecs:prefs-v1') || 'null')?.level; return Number.isFinite(n) ? DEPART_PAR_NIVEAU[n] ?? null : null; } catch { return null; }
+}
+export function debloquee(d, id, bilans = {}, depart = niveauDepart()) {
   const i = VERSIONS.findIndex((v) => v.id === id);
   if (i <= 0) return i === 0;
+  if (depart !== null && Math.min(...VERSIONS[i].niveaux) <= depart) return true;
   if (d.tenues[VERSIONS[i - 1].id]) return true;
   const min = Math.min(...VERSIONS[i].niveaux);
   return Object.entries(bilans || {}).some(([n, b]) => Number(n) >= min && (b.v + b.n + b.d) > 0);
 }
-export const niveauxOuverts = (d, bilans = {}) => VERSIONS.filter((v) => debloquee(d, v.id, bilans)).flatMap((v) => v.niveaux);
+export const niveauxOuverts = (d, bilans = {}, depart = niveauDepart()) => VERSIONS.filter((v) => debloquee(d, v.id, bilans, depart)).flatMap((v) => v.niveaux);
 export const tenue = (d, id) => !!d.tenues[id];
 export function noterTenue(d, id, date) { return d.tenues[id] ? d : { ...d, tenues: { ...d.tenues, [id]: date || true } }; }
 

@@ -16,7 +16,7 @@ import { isPro, canOpenFiche, openPaywall, RUSH_GRATUITS } from './pro.js';
 import { LIMITES, restant as resteQuota, compter as compterQuota } from './quota-core.js';
 import { profHtml, profSvg } from './prof.js';
 import { AMIS, amiDe } from './amis-core.js';
-import { VERSIONS as MIGUELS, versionDe, niveauxOuverts, debloquee as miguelOuvert, lire as lireMiguel } from './miguel-core.js';
+import { VERSIONS as MIGUELS, versionDe, niveauxOuverts, debloquee as miguelOuvert, lire as lireMiguel, niveauDepart } from './miguel-core.js';
 import { prendreDemande } from './demande-entrainement.js';
 import { charger as chargerRush, enregistrer as enregistrerRush, partiesDuJour } from './rush-core.js';
 import { svgIcone } from './icones.js';
@@ -421,7 +421,8 @@ export class TrainingPage {
     if (v !== undefined) n = Number(v);
     else {
       const m = lireMondesSF();
-      n = (m.actif || m.fini || Object.keys(m.cours || {}).length) ? 0 : lireParcours().propose ? 1 : 3;
+      const dep = niveauDepart(); // niveau choisi au questionnaire (0–400 → 0 … 1200+ → 4)
+      n = (m.actif || m.fini || Object.keys(m.cours || {}).length) ? 0 : lireParcours().propose ? 1 : dep ?? 3;
     }
     // Seulement les versions de Miguel débloquées (miguel-core) : sinon le plus haut niveau ouvert en dessous.
     const ouverts = niveauxOuverts(lireMiguel(), lireSF().niveaux || {});

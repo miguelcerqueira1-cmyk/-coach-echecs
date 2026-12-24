@@ -2,6 +2,7 @@
 // Stockfish répond avec la force choisie (partie-stockfish-core). Reprendre un coup, abandonner,
 // proposer… rien n'est inventé : la fin de partie vient de chess.js, les coups de Stockfish.
 import { Chess } from '../vendor/chess.js';
+import { lire as lirePrefs, politique as politiquePrefs } from './prefs-core.js';
 import { Board } from './board.js';
 import { sanFr, barreAvantage, whitePovScore } from './analysis.js';
 import { Pendule, cadenceDe, nomCadence, formatPendule, bilanTemps } from './pendule-core.js';
@@ -43,7 +44,8 @@ export class StockfishGameRunner {
     this.miguel = this.ami ? { id: this.ami.id, nom: this.ami.nom, expr: this.ami.expr, perso: this.ami.perso } : versionDe(this.niv.n);
     this.prenom = this.ami ? this.ami.prenom : 'Miguel';
     // Débutants (parcours, niveaux sans chiffres) : chaque coup écrit aussi en mots, « Cf3 (le cavalier va en f3) ».
-    this.mots = !!match || sansChiffres(this.niv.n);
+    // Coups en mots aussi pour les joueurs de moins de 800 (prefs-core), quel que soit le niveau de Miguel.
+    this.mots = !!match || sansChiffres(this.niv.n) || politiquePrefs(lirePrefs()).titresEnMots;
     if (this.ami?.hasard != null) this.niv = { ...this.niv, hasard: this.ami.hasard }; // plus faible que son niveau de base
     this.cadence = cadenceDe(lire().cadence);
     this.camp = camp;
@@ -338,11 +340,16 @@ export class StockfishGameRunner {
     }
     const bi = this.$('[data-indice]');
     if (bi) bi.hidden = !!this.fini;
+    // Partie finie : plus de « Reprendre mon coup » ni d'« Abandonner » (audit du 24 déc.).
+    const br = this.$('[data-reprendre]');
+    if (br) br.hidden = !!this.cadence.init || !!this.fini;
+    const ba = this.$('[data-abandon]');
+    if (ba) ba.hidden = !!this.fini;
     const h = this.chess.history();
     const n = Math.floor((h.length - this.debut + 1) / 2);
     const nd = (this.donnees || []).length;
     const dz = this.$('[data-mg-donnees]');
-    if (dz) dz.innerHTML = L(`Pièces données : <b>${nd}</b>`, `Pieces given away: <b>${nd}</b>`);
+    if (dz) { dz.hidden = !!this.fini; dz.innerHTML = L(`Pièces données : <b>${nd}</b>`, `Pieces given away: <b>${nd}</b>`); }
     this.majSuivi();
     this.$('[data-coups]').textContent = L(`Coups joués dans la partie : ${n}${this.reprises ? ` · coups repris : ${this.reprises}` : ''}`, `Moves played in the game: ${n}${this.reprises ? ` · moves taken back: ${this.reprises}` : ''}`);
   }
@@ -544,9 +551,14 @@ export class StockfishGameRunner {
     this.status(`${ISSUE[issue]} (${esc(fin.resultat)}, ${esc(fin.raison)})`, issue === 'v' ? 'ok' : issue === 'd' ? 'err' : '');
     this.pgn = pgnPartie(this.chess, { camp: this.camp, niveau: this.niv.n });
     const nd = this.donnees.length;
+    // Bilan : le compte des pièces données n'est dit qu'une fois (dans le bilan), pas aussi dans le compteur de la partie.
+    const dzFin = this.$('[data-mg-donnees]');
+    if (dzFin) dzFin.hidden = true;
+    this.$('[data-reprendre]')?.setAttribute('hidden', '');
+    this.$('[data-abandon]')?.setAttribute('hidden', '');
     const tenueHtml = `<p class="mg-fin" data-mg-fin>${nd && this.ami ? L(`Pièces données : <b>${nd}</b>. Vise 0 !`, `Pieces given away: <b>${nd}</b>. Aim for 0!`) : nd ? L(`Pièces données : <b>${nd}</b>. Vise 0 pour « tenir » ${esc(this.miguel.nom)}.`, `Pieces given away: <b>${nd}</b>. Aim for 0 to “hold” ${esc(this.miguel.nom)}.`) : L('Aucune pièce donnée : bravo !', 'No piece given away: well done!')}${debloque ? ` <b data-mg-debloque>${L(`Tu as tenu ${esc(this.miguel.nom)} : ${esc(debloque.nom)} est débloqué !`, `You held ${esc(this.miguel.nom)}: ${esc(debloque.nom)} is unlocked!`)}</b>` : ''}</p>`;
     this.$('[data-feedback]').innerHTML = `${tenueHtml}${this.bilanHtml()}${this.tempsHtml(fin)}<p>${L(`Ton bilan au niveau ${this.niv.n} : ${b.v} ${pl(b.v, 'victoire', 'victoires')}, ${b.n} ${pl(b.n, 'nulle', 'nulles')}, ${b.d} ${pl(b.d, 'défaite', 'défaites')}.${conseil ? ` Bon bilan : essaie le niveau ${conseil} !` : ''}`, `Your record at level ${this.niv.n}: ${b.v} ${pl(b.v, 'win', 'wins')}, ${b.n} ${pl(b.n, 'draw', 'draws')}, ${b.d} ${pl(b.d, 'loss', 'losses')}.${conseil ? ` Good record: try level ${conseil}!` : ''}`)}</p>
-      <div class="actions">${this.suite ? `<button type="button" class="primary" data-suite>${esc(this.suite.label)}</button>` : ''}<button type="button" class="${this.suite ? '' : 'primary'}" data-rejouer>↺ ${L('Rejouer', 'Play again')}</button>${this.onAnalyse ? `<button type="button" data-analyser>🔍 ${L('Analyser la partie (page Moteur)', 'Analyse the game (Engine page)')}</button>` : ''}</div>`;
+      <div class="actions">${this.suite ? `<button type="button" class="primary" data-suite>${esc(this.suite.label)}</button>` : ''}<button type="button" class="${this.suite ? '' : 'primary'}" data-rejouer>↺ ${L('Rejouer', 'Play again')}</button>${this.onAnalyse ? `<button type="button" data-analyser>🔍 ${L('Revoir la partie coup par coup', 'Review the game move by move')}</button>` : ''}</div>`;
     this.$('[data-rejouer]').addEventListener('click', () => this.demarrer());
     this.$('[data-suite]')?.addEventListener('click', () => { const run = this.suite.run; this.finir(); run(); });
     this.$('[data-analyser]')?.addEventListener('click', () => { const san = this.chess.history(); this.finir(); this.onAnalyse(san, this.camp, L(`ta partie contre ${this.miguel.nom}${this.ami ? '' : ` (niveau ${this.niv.n})`}`, `your game against ${this.miguel.nom}${this.ami ? '' : ` (level ${this.niv.n})`}`)); });

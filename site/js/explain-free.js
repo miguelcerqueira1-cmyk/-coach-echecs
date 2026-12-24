@@ -75,7 +75,7 @@ export function raisonsDuCoup(fenAvant, m) {
   if (m.san.endsWith('+')) r.push(L('donne échec : l’adversaire doit d’abord protéger son Roi', 'gives check: the opponent must first protect their king'));
   if (m.promotion) r.push(L(`promeut le pion en ${NAME[m.promotion]}`, `promotes the pawn to a ${NAME[m.promotion]}`));
   const home = m.color === 'w' ? '1' : '8';
-  if ('nb'.includes(m.piece) && m.from[1] === home) r.push(L('développe une pièce mineure', 'develops a minor piece'));
+  if ('nb'.includes(m.piece) && m.from[1] === home) r.push(m.piece === 'n' ? L('sort le cavalier de sa case de départ', 'brings the knight out from its starting square') : L('sort le fou de sa case de départ', 'brings the bishop out from its starting square'));
   if (m.piece === 'p' && ['d', 'e'].includes(m.to[0]) && ['3', '4', '5', '6'].includes(m.to[1])) r.push(L('occupe ou conteste le centre', 'occupies or contests the centre'));
   const t = cibles(fenApres, m.to).filter((p) => p.type !== 'k');
   if (t.length) r.push(`${L('attaque', 'attacks')} ${plural(t, pieceAt)}`);

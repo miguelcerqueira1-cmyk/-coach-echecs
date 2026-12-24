@@ -33,7 +33,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   du parcours (`plan-core.js planParcours`) ; dès 800, problèmes « Tous les thèmes » / « Coup défensif » au lieu de
   « Pièce en prise » ; « Comprendre mes parties » : toujours 1 partie contre Miguel + son bilan ; « Aux Blancs de
   jouer » ; sous-titres des tuiles en mots simples sous 800 ; dès 800 la leçon commence par « À toi » (démonstration
-  au choix). Script d'audit : + partie contre Miguel (verdicts + bilan après abandon), pas encore relu.
+  au choix). Script d'audit : + partie contre Miguel (verdicts + bilan après abandon). Audit du 24 déc. corrigé :
+  Miguel démarre selon le niveau du questionnaire (`miguel-core niveauDepart`, versions plus faibles ouvertes), « Pièces
+  données » dit une fois, partie finie sans Reprendre/Abandonner, « Mieux » en mots sous 800, « sort le fou / le
+  cavalier » (plus « pièce mineure »), bouton « Revoir la partie coup par coup ».
 - **Plan du jour dans l'ordre qu'on veut (23 déc.)** : ordre conseillé leçon → exercices (piège, problèmes, finale,
   vitesse) → partie contre Miguel qui part de la dernière leçon apprise (`#/entrainement/jouer/lecon`) ; chaque étape de
   « Mon plan du jour » (Accueil) se lance d'un appui (`demanderEntrainement({type:'bloc'})`). Parcours débutant : les 3

@@ -14,7 +14,7 @@ test('coup de la partie : meilleur coup, avec un fait chess.js comme raison', ()
 test('coup de la partie : bon coup (pas le meilleur, perte faible)', () => {
   const v = expliquerCoup({ fenAvant: DEPART, uci: 'b1c3', avant: { type: 'cp', value: 30 }, apres: { type: 'cp', value: 10 }, meilleur: 'f1b5' });
   assert.equal(v.id, 'bon');
-  assert.match(v.pourquoi, /développe une pièce mineure/);
+  assert.match(v.pourquoi, /sort le (cavalier|fou) de sa case de départ/);
 });
 
 test('coup de la partie : gaffe expliquée par la meilleure réponse de Stockfish (prise), et le meilleur coup', () => {

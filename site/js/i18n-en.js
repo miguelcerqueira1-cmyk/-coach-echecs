@@ -788,7 +788,7 @@ export const EXACT = {
   "À toi de jouer.": "Your move.",
   "Coup repris. À toi de jouer.": "Move taken back. Your move.",
   "↺ Rejouer": "↺ Play again",
-  "🔍 Analyser la partie (page Moteur)": "🔍 Analyse the game (Engine page)",
+  "🔍 Revoir la partie coup par coup": "🔍 Review the game move by move",
   "💡 Indice": "💡 Hint",
   "↺ Recommencer": "↺ Restart",
   "À toi.": "Your move.",

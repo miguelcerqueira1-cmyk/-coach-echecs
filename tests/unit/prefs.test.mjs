@@ -76,3 +76,12 @@ test('audit : plan du jour = étape du parcours débutant ; thèmes et partie se
   const hors = normaliserProfil({ temps: 15, horsLigne: true, sites: [], cadences: [], objectif: 'parties' });
   assert.ok(blocsDuJour('2026-12-24', hors, null).blocs.some((b) => b.id === 'rapide' && /bilan/.test(b.titre)));
 });
+
+test('audit partie : Miguel démarre selon le niveau du questionnaire, les versions plus faibles restent ouvertes', async () => {
+  const m = await import('../../site/js/miguel-core.js');
+  const d = { tenues: {} };
+  assert.deepEqual(m.niveauxOuverts(d, {}, null), [0, 1]);
+  assert.deepEqual(m.niveauxOuverts(d, {}, 4), [0, 1, 2, 3, 4, 5]);
+  assert.equal(m.niveauDepart({ getItem: () => JSON.stringify({ level: 3 }) }), 3);
+  assert.equal(m.niveauDepart({ getItem: () => null }), null);
+});
