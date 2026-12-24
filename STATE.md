@@ -641,6 +641,7 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   Ajouter un ami = un dessin dans PERSOS (prof.js) + une entrée AMIS (+ IMPOSES et livre si ses parties sont fournies).
 
 ## Pays visés (idées notées le 23 déc., pas commencé)
+- Préalable : le paiement à 29 € n'est **pas encore ouvert** (24 déc. : Stripe pas branché) → l'ouvrir d'abord.
 - **Inde d'abord, en anglais** (déjà traduit) : prix Pro en roupies plus bas que 29 € (2e lien de paiement Stripe en INR ;
   Worker : accepter les deux liens ; site : prix ₹ si fuseau Asia/Kolkata ou pays IN), test sur petit Android.
 - **Espagnol ensuite** (Espagne + Amérique latine, espagnol neutre, « tú ») : préparer le code pour une 3e langue, puis
