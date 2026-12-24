@@ -2966,16 +2966,16 @@ dialog.dlg-revanche::backdrop { background: rgba(10, 20, 15, .45); }
 @keyframes mo-saut { 40% { transform: translateY(-10px) scale(1.12); } }
 /* Arrivée : l'échiquier se pose case par case, le pion tombe sur e2. */
 .mo-intro { min-height: 100svh; background: #1B4332; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1.6rem max(5vw, 16px) 6rem; text-align: center; }
-.mo-intro h1 { font-family: var(--font-title); font-size: 1.9rem; margin: 0; color: #fff; animation: mo-monte .6s ease-out 2.4s both; }
+.mo-intro h1 { font-family: var(--font-title); font-size: 1.9rem; margin: 0; color: #fff; animation: mo-monte .5s ease-out 1s both; }
 .mo-intro h1 small { display: block; font-family: var(--font); font-size: .95rem; font-weight: 500; color: #CFE0D4; margin-top: .4rem; }
 .mo-intro-plateau { position: relative; width: min(78vw, 320px); aspect-ratio: 1; }
 .mo-intro-cases { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); border-radius: 8px; overflow: hidden; box-shadow: 0 10px 26px rgba(0, 0, 0, .3); }
 .mo-intro-cases i { background: #EFEBDD; animation: mo-pose .35s ease-out both; }
 .mo-intro-cases i.f { background: #7A9A6C; }
-.mo-intro-pion { position: absolute; left: 50%; top: 75%; width: 12.5%; height: 12.5%; animation: mo-tombe .7s cubic-bezier(.3, 1.5, .6, 1) 1.7s both; border-radius: 50%; }
+.mo-intro-pion { position: absolute; left: 50%; top: 75%; width: 12.5%; height: 12.5%; animation: mo-tombe .6s cubic-bezier(.3, 1.5, .6, 1) .7s both; border-radius: 50%; }
 .mo-intro-pion { box-shadow: 0 0 0 0 rgba(233, 196, 106, .9); }
-.mo-intro-bulle { width: 100%; max-width: 420px; text-align: left; animation: mo-monte .5s ease-out 2.9s both; color: var(--text); }
-.mo-intro-go { width: 100%; max-width: 420px; background: #E9C46A; color: #1B4332; border: 0; border-radius: 14px; padding: 13px; font-family: var(--font); font-size: 1.05rem; font-weight: 600; box-shadow: 0 4px 0 #B8933D; animation: mo-monte .5s ease-out 3.4s both; }
+.mo-intro-bulle { width: 100%; max-width: 420px; text-align: left; animation: mo-monte .4s ease-out 1.2s both; color: var(--text); }
+.mo-intro-go { width: 100%; max-width: 420px; background: #F5F1E8; color: #1B4332; border: 0; border-radius: 14px; padding: 13px; font-family: var(--font); font-size: 1.05rem; font-weight: 600; box-shadow: 0 4px 0 #CFC6B2; animation: mo-monte .4s ease-out 1.5s both; }
 .mo-intro-go:active { transform: translateY(3px); box-shadow: 0 1px 0 #B8933D; }
 .mo-intro .mo-intro-passer { color: #CFE0D4; animation: mo-monte .5s ease-out 3.4s both; }
 @keyframes mo-pose { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }

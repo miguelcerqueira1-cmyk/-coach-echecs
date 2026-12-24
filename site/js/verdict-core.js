@@ -100,7 +100,10 @@ export function verdictCoup({ avant, apres, joueur, joue, meilleur = null, lang 
   const matAvant = avant.type === 'mate' && signe * avant.value > 0;
   const matApres = apres.type === 'mate' && (apres.value === 0 || signe * apres.value > 0);
   if (matAvant && !matApres) {
-    phrase = (en ? `There was mate in ${Math.abs(avant.value)}. ` : `Il y avait un mat en ${Math.abs(avant.value)}. `) + phrase;
+    // Mat lointain (audit 24 déc. : « mat en 17 » pour un débutant) : on dit seulement qu'un mat forcé existait.
+    const n = Math.abs(avant.value);
+    phrase = (n <= 3 ? (en ? `There was mate in ${n}. ` : `Il y avait un mat en ${n}. `)
+      : (en ? 'There was a forced mate (calculated by Stockfish). ' : 'Il y avait un mat forcé (calculé par Stockfish). ')) + phrase;
   }
   return { id: s.id, label: en ? s.en : s.fr, mark: s.mark, phrase, mieux: meilleur };
 }

@@ -359,11 +359,11 @@ test('Leçon détaillée (« En savoir plus ») : nom officiel à chaque étape,
   await expect(card).toContainText('coup 3 / 20');
   await card.locator('[data-drill-skip]').click();
   await expect(card).toContainText('C’est le coup fautif');
-  await expect(card).toContainText('7. Fd3?');
-  await move(page, 'f1d3');
+  await expect(card).toContainText('8. Dc2?');
+  await move(page, 'd1c2');
   await expect(card.locator('.drill-msg')).toContainText('Voilà l’erreur');
-  // Je ne joue que les Blancs : 8. Dc2, 9. Cxg5, 10. Fxc4 ; les réponses noires arrivent seules.
-  for (const [u, n] of [['d1c2', 'coup 15 / 20'], ['f3g5', 'coup 17 / 20'], ['d3c4', 'coup 19 / 20']]) {
+  // Je ne joue que les Blancs : 9. Cxg5, 10. Fxc4 ; les réponses noires arrivent seules.
+  for (const [u, n] of [['f3g5', 'coup 17 / 20'], ['d3c4', 'coup 19 / 20']]) {
     await expect(card).toContainText(n);
     await move(page, u);
   }

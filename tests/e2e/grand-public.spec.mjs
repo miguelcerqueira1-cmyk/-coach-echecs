@@ -543,12 +543,12 @@ test('Défi partagé : lien ouvert à la première visite, indice, coup gagnant,
   await expect(d.locator('[data-defi-msg]')).toContainText('Suite vérifiée par Stockfish');
   await d.locator('[data-defi-msg] a[href="#/maison"]').click();
   await expect(page.locator('#page-maison')).toBeVisible();
-  // Piège : l'erreur est au camp de la fiche (Blancs), c'est aux Noirs de punir (7.Fd3 ? Ce4 !).
+  // Piège : l'erreur est au camp de la fiche (Blancs), c'est aux Noirs de punir (8.Dc2 ? Cxg5 !).
   await page.goto('./#/defi/gd-orthodoxe/g');
-  await expect(d).toContainText('Le coup 7.Fd3 ? est une erreur connue. Tu as les Noirs');
-  await d.locator('[data-sq="f6"]').click();
+  await expect(d).toContainText('Le coup 8.Dc2 ? est une erreur connue. Tu as les Noirs');
   await d.locator('[data-sq="e4"]').click();
-  await expect(d.locator('[data-defi-msg]')).toContainText('Bravo : Ce4 !');
+  await d.locator('[data-sq="g5"]').click();
+  await expect(d.locator('[data-defi-msg]')).toContainText('Bravo : Cxg5 !');
   await page.goto('./#/defi/nexistepas/p');
   await expect(d).toContainText('Défi introuvable');
 });

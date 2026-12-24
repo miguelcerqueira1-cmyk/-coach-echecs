@@ -145,6 +145,8 @@ function exMieux(rng) {
     const fen = fenDe(pieces);
     const prises = partie(fen).moves({ square: from, verbose: true }).filter((m) => m.captured);
     if (prises.length !== 2) continue;
+    // Les deux pièces noires ne doivent pas se protéger entre elles (audit 24 déc.) : sinon « la plus chère » n'est pas la bonne.
+    if (prises.some((m) => { const c = partie(fen); c.move(m); return c.moves({ verbose: true }).some((x) => x.to === m.to); })) continue;
     const best = prises.reduce((a, m) => (VALEURS[m.captured] > VALEURS[a.captured] ? m : a));
     return { type: 'mieux', piece: type, fen, from, bonne: best.to };
   }
@@ -292,7 +294,7 @@ export const COURS = {
       explication: [
         { texte: ['L’échiquier a 64 cases, claires et foncées. On le pose toujours avec une case claire en bas à droite.', 'The board has 64 squares, light and dark. It always goes with a light square in the bottom right corner.'], pieces: {} },
         { texte: ['Chaque colonne a une lettre (de a à h) et chaque rangée un chiffre (de 1 à 8). Une case, c’est sa lettre puis son chiffre : ici, la case e4.', 'Each column has a letter (a to h) and each row a number (1 to 8). A square is its letter then its number: here, square e4.'], pieces: {}, points: ['e4'] },
-        { texte: ['Les Blancs commencent en bas (rangées 1 et 2), les Noirs en haut (rangées 7 et 8). Le plus souvent, tu joues les Blancs. Quand tu joues les Noirs, l’échiquier se retourne : tes pièces sont toujours en bas, en face de toi. Et les Blancs jouent toujours le premier coup.', 'White starts at the bottom (rows 1 and 2), Black at the top (rows 7 and 8). Most of the time you play White. When you play Black, the board turns round: your pieces are always at the bottom, facing you. And White always makes the first move.'], fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' },
+        { texte: ['Les Blancs commencent en bas (rangées 1 et 2), les Noirs en haut (rangées 7 et 8). Tu joues tantôt les Blancs, tantôt les Noirs. Quand tu joues les Noirs, l’échiquier se retourne : tes pièces sont toujours en bas, en face de toi. Et les Blancs jouent toujours le premier coup.', 'White starts at the bottom (rows 1 and 2), Black at the top (rows 7 and 8). Most of the time you play White. When you play Black, the board turns round: your pieces are always at the bottom, facing you. And White always makes the first move.'], fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' },
       ],
       memo: [['64 cases : 8 colonnes (a à h) et 8 rangées (1 à 8).', '64 squares: 8 columns (a to h) and 8 rows (1 to 8).'], ['Une case = une lettre puis un chiffre, comme e4.', 'A square = a letter then a number, like e4.'], ['Les Blancs commencent la partie.', 'White starts the game.']],
       exercices: (rng) => [...R(4, () => exCase(rng)), exChoix(['Combien de cases a l’échiquier ?', 'How many squares does the board have?'], [['32', '32'], ['64', '64'], ['100', '100']], 1), exChoix(['Qui joue le premier coup ?', 'Who makes the first move?'], [['Les Blancs', 'White'], ['Les Noirs', 'Black']], 0)],
@@ -449,7 +451,7 @@ function exEnEchec(rng) {
   for (let i = 0; i < 200; i++) {
     const p = avecRois(rng, [rng.pick(['r', 'b', 'q', 'n']), ...(rng() < 0.5 ? ['p'] : [])]);
     if (!p || p.c.inCheck() !== veut) continue;
-    return { type: 'choix', fen: p.fen, question: ['Le roi blanc est-il en échec ?', 'Is the white king in check?'], options: [['Oui', 'Yes'], ['Non', 'No']], bonne: veut ? 0 : 1 };
+    return { type: 'choix', fen: p.fen, question: ['Le roi blanc est-il en échec ?', 'Is the white king in check?'], options: [['Oui', 'Yes'], ['Non', 'No']], bonne: veut ? 0 : 1 , sansEchec: true };
   }
   return null;
 }
@@ -464,7 +466,8 @@ export function coupConvient(special, fen, mv) {
   if (special === 'sortir') return true; // tout coup permis sort de l'échec (chess.js refuse les autres)
   if (special === 'abri') return gainCoup(fen, mv) >= 0;
   if (special === 'gratuite') return !!mv.captured && gainCoup(fen, mv) >= 2;
-  if (special === 'parer') return !apres._moves({ legal: true }).some((m) => { apres._makeMove(m); const mat = apres.isCheckmate(); apres._undoMove(); return mat; });
+  // Parer le mat du berger sans bouger le roi (3…Re7 n'est pas une parade, audit 24 déc.) ni donner de matériel.
+  if (special === 'parer') return mv.piece !== 'k' && bilanPrises(new Chess(apres.fen())) - bilanBrut(apres) <= 0 && !apres._moves({ legal: true }).some((m) => { apres._makeMove(m); const mat = apres.isCheckmate(); apres._undoMove(); return mat; });
   // Un cavalier ou un fou sort de sa case de départ, pas vers le bord (colonnes a et h), sans être perdu.
   if (special === 'developpe') return ['n', 'b'].includes(mv.piece) && ['b1', 'c1', 'f1', 'g1'].includes(mv.from) && !'ah'.includes(mv.to[0]) && gainCoup(fen, mv) >= 0;
   if (special === 'fourchette') return !pendues(apres.fen(), 'w').includes(mv.to) && cibles(apres, mv.to).length >= 2;
@@ -556,7 +559,7 @@ COURS[2] = [
     explication: [
       { texte: ['Quand une pièce attaque le roi, on dit qu’il est « en échec ». Ici, la tour noire attaque le roi blanc.', 'When a piece attacks the king, we say it is “in check”. Here the black rook attacks the white king.'], fen: '4k3/8/8/8/4r3/8/8/4K3 w - - 0 1', fleches: [{ from: 'e4', to: 'e1' }] },
       { texte: ['Un roi en échec doit s’en sortir TOUT DE SUITE : c’est la règle. On ne laisse jamais son roi en échec.', 'A king in check must get out of it RIGHT AWAY: that’s the rule. You never leave your king in check.'], fen: '4k3/8/8/8/4r3/8/8/4K3 w - - 0 1' },
-      { texte: ['Toi aussi, tu peux donner échec : ici, la dame blanche attaque le roi noir.', 'You can give check too: here the white queen attacks the black king.'], fen: '4k3/8/8/8/8/8/8/Q3K3 w - - 0 1', fleches: [{ from: 'a1', to: 'a4' }] },
+      { texte: ['Toi aussi, tu peux donner échec : ici, la dame blanche va en a4 et attaque le roi noir.', 'You can give check too: here the white queen goes to a4 and attacks the black king.'], fen: '4k3/8/8/8/8/8/8/Q3K3 w - - 0 1', fleches: [{ from: 'a1', to: 'a4' }, { from: 'a4', to: 'e8', kind: 'threat' }] },
     ],
     memo: [['Échec = le roi est attaqué.', 'Check = the king is attacked.'], ['Il faut s’en sortir tout de suite.', 'You must get out of it straight away.'], ['On ne laisse jamais son roi en échec.', 'You never leave your king in check.']],
     exercices: (rng) => [...R(3, () => exEnEchec(rng)), ...R(3, () => exDonneEchec(rng))],
@@ -587,10 +590,10 @@ COURS[2] = [
       { texte: ['Le roque met ton roi à l’abri : le roi fait deux pas vers une tour, et la tour saute de l’autre côté du roi. C’est le seul coup où deux pièces bougent.', 'Castling puts your king in safety: the king takes two steps towards a rook, and the rook jumps to the other side of the king. It is the only move where two pieces move.'], fen: '4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1', fleches: [{ from: 'e1', to: 'g1' }, { from: 'h1', to: 'f1' }] },
       { texte: ['Le petit roque se fait du côté du roi : le roi va en g1 et la tour en f1. C’est le plus courant.', 'Kingside castling (“short castling”) is on the king’s side: the king goes to g1 and the rook to f1. It is the most common.'], fen: '4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1', fleches: [{ from: 'e1', to: 'g1' }, { from: 'h1', to: 'f1' }] },
       { texte: ['Le grand roque se fait du côté de la dame : le roi va en c1 et la tour en d1. « Grand », car la tour fait un plus long chemin (3 cases au lieu de 2).', 'Queenside castling (“long castling”) is on the queen’s side: the king goes to c1 and the rook to d1. “Long”, because the rook travels further (3 squares instead of 2).'], fen: 'r3k3/8/8/8/8/8/PPP5/R3K3 w Q - 0 1', fleches: [{ from: 'e1', to: 'c1' }, { from: 'a1', to: 'd1' }] },
-      { texte: ['Tu peux roquer seulement si : ton roi et ta tour n’ont encore jamais bougé ; il n’y a rien entre eux ; ton roi n’est pas en échec ; et il ne passe sur aucune case attaquée.', 'You may castle only if: your king and rook have never moved yet; there is nothing between them; your king is not in check; and it does not cross any attacked square.'], fen: '4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1' },
+      { texte: ['Tu peux roquer seulement si : ton roi et ta tour n’ont encore jamais bougé ; il n’y a rien entre eux ; ton roi n’est pas en échec ; et il ne passe ni n’arrive sur une case attaquée.', 'You may castle only if: your king and rook have never moved yet; there is nothing between them; your king is not in check; and it neither crosses nor lands on an attacked square.'], fen: '4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1' },
       { texte: ['Pour roquer sur l’appli, touche ton roi puis la case à deux pas de lui.', 'To castle in the app, tap your king, then the square two steps away.'], fen: '4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1', points: ['g1'] },
     ],
-    memo: [['Petit roque côté roi, grand roque côté dame : le roi fait 2 pas, la tour passe de l’autre côté.', 'Short castling on the king’s side, long castling on the queen’s side: the king takes 2 steps, the rook goes to his other side.'], ['Roi et tour n’ont jamais bougé, rien entre eux.', 'King and rook have never moved, nothing between them.'], ['Pas en échec, pas de case attaquée sur le chemin.', 'Not in check, no attacked square on the way.']],
+    memo: [['Petit roque côté roi, grand roque côté dame : le roi fait 2 pas, la tour passe de l’autre côté.', 'Short castling on the king’s side, long castling on the queen’s side: the king takes 2 steps, the rook goes to his other side.'], ['Roi et tour n’ont jamais bougé, rien entre eux.', 'King and rook have never moved, nothing between them.'], ['Pas en échec, pas de case attaquée sur le chemin ni à l’arrivée.', 'Not in check, no attacked square on the way or at the end.']],
     exercices: (rng) => [...R(3, () => exRoque(rng)), ...R(3, () => exRoqueQuestion(rng))],
   },
   {
@@ -631,7 +634,7 @@ COURS[2] = [
   {
     id: 'nulles', titre: ['Les parties nulles', 'Draws'], sous: ['Quand personne ne gagne', 'When nobody wins'],
     explication: [
-      { texte: ['Une partie est nulle (personne ne gagne) s’il y a pat, si les deux joueurs sont d’accord, si la même position revient trois fois, ou si personne n’a assez de pièces pour faire mat.', 'A game is drawn (nobody wins) on stalemate, if both players agree, if the same position comes back three times, or if nobody has enough pieces to checkmate.'], fen: '8/8/3k4/8/8/3K4/8/8 w - - 0 1' },
+      { texte: ['Une partie est nulle (personne ne gagne) s’il y a pat, si les deux joueurs sont d’accord, si la même position revient trois fois, ou si personne n’a assez de pièces pour faire mat. (Il existe aussi une règle plus rare : 50 coups de chaque côté sans prise ni coup de pion.)', 'A game is drawn (nobody wins) on stalemate, if both players agree, if the same position comes back three times, or if nobody has enough pieces to checkmate. (There is also a rarer rule: 50 moves each without a capture or a pawn move.)'], fen: '8/8/3k4/8/8/3K4/8/8 w - - 0 1' },
       { texte: ['Roi contre roi, ou un seul fou, ou un seul cavalier en plus : impossible de faire mat, c’est nulle. Avec une tour, une dame ou un pion, on peut encore gagner.', 'King against king, or just one extra bishop or knight: mate is impossible, it’s a draw. With a rook, a queen or a pawn, you can still win.'], fen: '8/8/3k4/8/8/3KB3/8/8 w - - 0 1' },
     ],
     memo: [['Nulle : pat, accord, 3 fois la même position…', 'Draw: stalemate, agreement, same position 3 times…'], ['… ou pas assez de pièces pour faire mat.', '… or not enough pieces to checkmate.'], ['Roi + fou ou roi + cavalier seul ne peut pas faire mat.', 'King + lone bishop or king + lone knight can’t checkmate.']],
@@ -785,12 +788,23 @@ function exAttaquees(rng) {
   return null;
 }
 // La pièce entourée est attaquée : est-elle défendue ?
+// true / false si toutes les prises noires sur sq disent la même chose (les Blancs peuvent / ne peuvent pas reprendre), null sinon.
+export function reprise(fen, sq) {
+  const c = partie(auxNoirs(fen));
+  const rep = c.moves({ verbose: true }).filter((m) => m.to === sq).map((m) => {
+    c.move(m); const ok = c.moves({ verbose: true }).some((x) => x.to === sq); c.undo(); return ok;
+  });
+  if (!rep.length || rep.some((x) => x !== rep[0])) return null;
+  return rep[0];
+}
 function exDefendue(rng) {
   const veut = rng() < 0.5;
   for (let i = 0; i < 400; i++) {
     const p = avecRois(rng, [...tire(rng, [...BLANCHES, 'P'], 3), ...tire(rng, NOIRES, 2)]);
     if (!p || p.c.inCheck()) continue;
-    const cand = attaquees(p.fen, 'w').filter((sq) => defendue(p.fen, sq) === veut);
+    // Réponse calculée exactement (audit 24 déc.) : on joue chaque prise noire possible et on cherche une reprise blanche
+    // permise ; position écartée si les prises ne donnent pas toutes la même réponse.
+    const cand = attaquees(p.fen, 'w').filter((sq) => reprise(p.fen, sq) === veut);
     if (!cand.length) continue;
     const sq = rng.pick(cand);
     return { type: 'choix', fen: p.fen, cible: sq, question: ['Ta pièce entourée est attaquée. Si les Noirs la prennent, peux-tu reprendre ?', 'Your circled piece is attacked. If Black takes it, can you take back?'], options: [['Oui : elle est défendue', 'Yes: it’s defended'], ['Non : elle est en prise', 'No: it’s hanging']], bonne: veut ? 0 : 1,
@@ -867,7 +881,7 @@ function exVerifie(rng) {
     const noms = choix.map((m) => [`${nomPiece(m.piece, 'fr')} en ${m.to}`, `${nomPiece(m.piece, 'en')} to ${m.to}`].map((x) => x.charAt(0).toUpperCase() + x.slice(1)));
     if (new Set(noms.map((n) => n[0])).size < 3) continue;
     const bonne = choix.findIndex((m) => surs.includes(m));
-    return { type: 'choix', fen: p.fen, question: ['Lequel de ces coups ne donne aucune pièce aux Noirs ?', 'Which of these moves gives Black no piece?'], options: noms, bonne, fleches: choix.map((m) => ({ from: m.from, to: m.to })), raison: ['Les deux autres coups posent ta pièce sur une case attaquée et pas défendue.', 'The other two moves put your piece on an attacked, undefended square.'] };
+    return { type: 'choix', fen: p.fen, question: ['Lequel de ces coups ne donne aucune pièce aux Noirs ?', 'Which of these moves doesn’t give Black a piece?'], options: noms, bonne, fleches: choix.map((m) => ({ from: m.from, to: m.to })), raison: ['Les deux autres coups posent ta pièce sur une case attaquée et pas défendue.', 'The other two moves put your piece on an attacked, undefended square.'] };
   }
   return null;
 }
@@ -1062,7 +1076,7 @@ COURS[4] = [
   {
     id: 'roquer', titre: ['Roquer tôt', 'Castle early'], sous: ['Ton roi à l’abri', 'Your king in safety'],
     explication: [
-      { texte: ['Principe 3 : mettre ton roi à l’abri. Quand ton cavalier et ton fou sont sortis, roque : ton roi se cache derrière ses pions, loin du centre où les pièces se battent, et ta tour entre en jeu.', 'Once your knight and bishop are out, castle: your king gets safe behind its pawns and your rook joins the game.'], fen: fenDebut('e4 e5 Nf3 Nc6 Bc4 Bc5'), fleches: [{ from: 'e1', to: 'g1' }] },
+      { texte: ['Principe 3 : mettre ton roi à l’abri. Quand ton cavalier et ton fou sont sortis, roque : ton roi se cache derrière ses pions, loin du centre où les pièces se battent, et ta tour entre en jeu.', 'Principle 3: get your king to safety. Once your knight and bishop are out, castle: your king hides behind its pawns, away from the centre where the pieces fight, and your rook joins the game.'], fen: fenDebut('e4 e5 Nf3 Nc6 Bc4 Bc5'), fleches: [{ from: 'e1', to: 'g1' }] },
     ],
     memo: [['Sors les pièces entre le roi et la tour…', 'Bring out the pieces between king and rook…'], ['… puis roque, souvent du côté du roi.', '… then castle, often on the king’s side.'], ['Un roi au milieu est plus facile à attaquer.', 'A king in the middle is easier to attack.']],
     exercices: (rng) => [...R(3, () => exRoqueDebut(rng)), ...R(3, () => exPeutRoquer(rng))],
@@ -1250,8 +1264,8 @@ COURS[5] = [
   {
     id: 'escalier', titre: ['Le mat de l’escalier', 'The ladder mate'], sous: ['Deux tours qui montent', 'Two rooks climbing'],
     explication: [
-      { texte: ['Avec deux tours, c’est facile : une tour garde une rangée, l’autre donne échec sur la rangée suivante. Le roi recule comme dans un escalier.', 'With two rooks it’s easy: one rook guards a row, the other gives check on the next one. The king backs away as if down a staircase.'], fen: '3k4/8/8/8/8/R7/1R6/6K1 w - - 0 1', fleches: [{ from: 'b2', to: 'b7' }] },
-      { texte: ['La tour b7 garde la 7e rangée. La tour a3 monte en a8 : échec et mat !', 'The b7 rook guards the 7th row. The a3 rook goes up to a8: checkmate!'], fen: '3k4/1R6/8/8/8/R7/8/6K1 w - - 0 1', fleches: [{ from: 'a3', to: 'a8' }] },
+      { texte: ['Avec deux tours, c’est facile : une tour garde une rangée, l’autre donne échec sur la rangée suivante. Ici, la tour a6 garde la 6e rangée ; la tour h1 monte en h7 et donne échec : le roi doit reculer sur la 8e rangée.', 'With two rooks it’s easy: one rook guards a row, the other gives check on the next one. Here the a6 rook guards the 6th row; the h1 rook goes up to h7 with check: the king must step back to the 8th row.'], fen: '8/3k4/R7/8/8/8/8/6KR w - - 0 1', fleches: [{ from: 'h1', to: 'h7' }] },
+      { texte: ['Le roi noir a reculé en d8. Maintenant la tour h7 garde la 7e rangée, et la tour a6 monte en a8 : échec et mat ! Les deux tours restent loin du roi : il ne peut pas les prendre.', 'The black king stepped back to d8. Now the h7 rook guards the 7th row, and the a6 rook goes up to a8: checkmate! Both rooks stay far from the king, so it can’t take them.'], fen: '3k4/7R/R7/8/8/8/8/6K1 w - - 0 1', fleches: [{ from: 'a6', to: 'a8' }] },
     ],
     memo: [['Une tour garde, l’autre donne échec.', 'One rook guards, the other checks.'], ['Elles avancent à tour de rôle.', 'They take turns moving up.'], ['Garde-les loin du roi adverse.', 'Keep them away from the enemy king.']],
     exercices: (rng) => R(6, () => exEscalier(rng)),
@@ -1421,7 +1435,12 @@ export function issueBataille(fen) {
   const pions = (col) => rows.flat().filter((p) => p && p.color === col).length;
   if (!pions('b')) return 'v';
   if (!pions('w')) return 'd';
-  if (!c.moves().length) return 'n'; // plus personne ne peut avancer
+  if (!c.moves().length) {
+    // Le camp au trait est bloqué (audit 24 déc.) : si l'autre camp peut encore avancer, il gagne ; sinon, nulle.
+    const p = fen.split(' '); p[1] = p[1] === 'w' ? 'b' : 'w'; p[3] = '-';
+    if (!partie(p.join(' ')).moves().length) return 'n';
+    return c.turn() === 'w' ? 'd' : 'v';
+  }
   return null;
 }
 export function coupBataille(fen, rng = Math.random) {

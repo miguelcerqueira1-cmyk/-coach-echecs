@@ -349,3 +349,13 @@ test('bon début : une pièce échangée compte comme sortie ; le cavalier au bo
   assert.equal(M.coupConvient('developpe', depart, { from: 'b1', to: 'a3', piece: 'n' }), false);
   assert.equal(M.coupConvient('developpe', depart, { from: 'b1', to: 'c3', piece: 'n' }), true);
 });
+
+test('audit 24 déc. : reprise exacte et bataille de pions bloquée', async () => {
+  const M = await import('../../site/js/mondes-core.js');
+  // Cavalier c3 défendu par le pion b2, attaqué par le fou a5 : les Blancs reprennent.
+  assert.equal(M.reprise('4k3/8/8/b7/8/2N5/1P6/4K3 w - - 0 1', 'c3'), true);
+  // Cavalier seul attaqué : personne ne reprend.
+  assert.equal(M.reprise('4k3/8/8/b7/8/2N5/8/4K3 w - - 0 1', 'c3'), false);
+  // Blancs bloqués, Noirs peuvent encore avancer : défaite, pas nulle.
+  assert.equal(M.issueBataille('8/p7/8/8/8/8/4p3/4P3 w - - 0 1'), 'd');
+});

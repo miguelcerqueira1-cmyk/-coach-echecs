@@ -62,7 +62,10 @@ export function expliquerCoup({ fenAvant, uci, avant, apres, meilleur = null, re
       mieux: null,
     };
   }
-  if (theorie && ['imprecision', 'erreur'].includes(v.id)) {
+  // Dame sortie très tôt (2.Dh5, 2.Df3…) : connue de la base ECO, mais les mondes apprennent à la garder à la maison
+  // (audit 24 déc.) ; seule la pratique des très forts joueurs (Élite) l'excuse encore.
+  const dameTot = m.piece === 'q' && Number(fenAvant.split(' ')[5] || 1) <= 5 && theorie?.source !== 'elite';
+  if (theorie && !dameTot && ['imprecision', 'erreur'].includes(v.id)) {
     const nom = theorie.nom ? nomFr(theorie.nom) : '';
     const src = theorie.source === 'elite'
       ? L(`joué ${theorie.parties} fois par des joueurs de très haut niveau depuis cette position`, `played ${theorie.parties} times by top-level players from this position`)

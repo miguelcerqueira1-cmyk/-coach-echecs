@@ -45,7 +45,9 @@ function marche(c, p, from, to) {
 // Explication d'un coup refusé, ou null si le coup est légal / la case de départ n'est pas une pièce du camp au trait.
 export function pourquoiInterdit(fen, from, to) {
   let c;
-  try { c = new Chess(fen); } catch { return null; }
+  // Positions sans roi des premiers exercices (monde 1) : chess.js sans contrôle (audit 24 déc.).
+  try { c = new Chess(fen); } catch { try { c = new Chess(fen, { skipValidation: true }); } catch { return null; } }
+  const sansRoi = !c.board().flat().some((x) => x && x.type === 'k' && x.color === c.turn());
   const p = c.get(from);
   const trait = c.turn();
   if (!p) return null;
@@ -54,6 +56,7 @@ export function pourquoiInterdit(fen, from, to) {
     // Pièce touchée qui n'a aucun coup possible.
     if (c.moves({ square: from }).length) return null;
     if (c.inCheck()) return L('Ton Roi est en échec : joue un coup qui le protège.', 'Your king is in check: play a move that protects it.');
+    if (sansRoi) return L('Cette pièce ne peut pas bouger pour l’instant : elle est bloquée.', 'This piece cannot move right now: it is blocked.');
     return L('Cette pièce ne peut pas bouger pour l’instant : elle est bloquée ou elle protège ton Roi.', 'This piece cannot move right now: it is blocked or it is protecting your king.');
   }
   if (c.moves({ square: from, verbose: true }).some((m) => m.to === to)) return null;
@@ -71,6 +74,7 @@ export function pourquoiInterdit(fen, from, to) {
     return L('Pour roquer, le Roi et la Tour ne doivent jamais avoir bougé, les cases entre eux doivent être vides, et le Roi ne doit pas passer par une case attaquée.', 'To castle, the king and rook must never have moved, the squares between them must be empty, and the king must not cross an attacked square.');
   }
   // La marche est bonne : le coup est refusé à cause de l'échec.
+  if (sansRoi) return null;
   if (p.type === 'k') return L('Ton Roi serait en échec sur cette case : une pièce adverse l’attaque.', 'Your king would be in check on that square: an enemy piece attacks it.');
   if (c.inCheck()) return L('Ton Roi est en échec : ce coup ne le protège pas.', 'Your king is in check: this move does not protect it.');
   return L('Cette pièce protège ton Roi : si elle bouge, ton Roi serait en échec.', 'This piece is shielding your king: if it moves, your king would be in check.');

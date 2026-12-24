@@ -7,7 +7,7 @@ import { langue } from './i18n.js';
 import { accueilEssaiHtml } from './essai.js';
 import { carteRangHtml } from './rangs.js';
 import { aChoisi } from './mon-repertoire.js';
-import { lire as lireMondes } from './mondes-core.js';
+import { lire as lireMondes, MONDES } from './mondes-core.js';
 import { demanderEntrainement } from './demande-entrainement.js';
 import { svgIcone } from './icones.js';
 import { transitionEchiquier } from './transitions.js';
@@ -195,16 +195,19 @@ export class MaisonPage {
   // Page vitrine des nouveaux visiteurs (maquette validée le 2026-12-09) : promesse, piège de Légal joué tout seul
   // sur l'échiquier de l'appli, 3 étapes, Gratuit / Pro, appel final (allégée le 2026-12-09 : un seul bouton en haut).
   showVitrine() {
+    // Joueur des mondes (« Je ne connais pas les règles ») : la vitrine le ramène à son monde (audit 24 déc.).
+    const md = lireMondes();
+    const nMonde = md.actif && !md.fini ? (MONDES.find((m) => !md.examens?.[m.n])?.n || 1) : 0;
     this.el.innerHTML = `<div class="maison vitrine">
       <div class="vt-haut"><div class="vt-large">
         ${this.entete()}
         <div class="vt-hero">
           <div class="vt-texte">
-            <div class="vt-prof">${profHtml(`<p>${L('Salut ! Je t’apprends les pièges qui font gagner.', 'Hi! I teach you the traps that win games.')}</p>`)}</div>
+            <div class="vt-prof">${profHtml(`<p>${nMonde ? L(`On reprend « Apprendre à jouer » ? Tu en es au monde ${nMonde}.`, `Shall we carry on with “Learn to play”? You’re on world ${nMonde}.`) : L('Salut ! Je t’apprends les pièges qui font gagner.', 'Hi! I teach you the traps that win games.')}</p>`)}</div>
             <h1 class="vt-titre">${L('Les pièges qui font gagner en blitz.', 'The traps that win blitz games.')}</h1>
             <p class="vt-sous">${L('Apprends les pièges d’ouverture qui font gagner, et la réponse quand on te les tend. Chaque ligne est vérifiée par Stockfish.', 'Learn the opening traps that win games, and the answer when someone sets one for you. Every line is checked by Stockfish.')}</p>
             <div class="vt-actions">
-              <button type="button" class="vt-cta" data-m-commencer>${L('Commencer gratuitement', 'Start for free')}</button>
+              <button type="button" class="vt-cta" data-m-commencer>${nMonde ? L(`Continuer : monde ${nMonde}`, `Continue: world ${nMonde}`) : L('Commencer gratuitement', 'Start for free')}</button>
               <span class="vt-sans">${L('Sans compte · 5 minutes par jour', 'No account · 5 minutes a day')}</span>
             </div>
             <p class="vt-essai"><button type="button" class="vt-mini" data-m-jouer>${L('Jouer contre Miguel', 'Play Miguel')}</button> <button type="button" class="vt-mini" data-m-seul>${L('Entraîne-toi seul/e', 'Practise alone')}</button> <button type="button" class="vt-mini" data-m-decouvrir>${L('Les ouvertures', 'The openings')}</button></p>

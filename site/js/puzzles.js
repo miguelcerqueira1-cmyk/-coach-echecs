@@ -9,6 +9,8 @@ import { gagner, GAINS } from './succes-core.js';
 import { Chess } from '../vendor/chess.js';
 import { Board } from './board.js';
 import { sanFr } from './analysis.js';
+import { avecMots } from './notation-core.js';
+import { lire as lirePrefs } from './prefs-core.js';
 import { urlProbleme, lireProbleme, verdict, bilan, N_PROBLEMES, choisirLocal, lireLocal } from './puzzles-core.js';
 import { langue } from './i18n.js';
 import { lire as lireRevanche, ecrire as ecrireRevanche, noterRate, entreeDe } from './revanche-core.js';
@@ -37,6 +39,9 @@ export class PuzzleRunner {
   // niveaux : { liste: [{ id, nom }], valeur: () => id, onChange(id) } → boutons de niveau dans le panneau
   // (le problème suivant suit le nouveau niveau).
   // parcours : parcours débutant, où un problème terminé avec de l'aide compte quand même (messages adaptés).
+  // Débutant (parcours, ou niveau sous 800) : pas de chiffre de difficulté, coups écrits en mots (audit 24 déc.).
+  petit() { const p = lirePrefs(); return this.parcours || (p ? p.level <= 2 : false); }
+
   constructor({ el, queue, theme, n = N_PROBLEMES, sansFin = false, difficulty = 'easiest', chrono = 0, onDone, onResultat = null, note = null, titre = null, vus = [], niveaux = null, parcours = false, probleme = null, annonce = '', onAnalyser = null, liste = null }) {
     this.liste = liste; // entrées de banque imposées, dans l'ordre (« Ta revanche » : revoir les ratés)
     this.iListe = 0;
@@ -169,7 +174,7 @@ export class PuzzleRunner {
     this.$('[data-solution]').disabled = true;
     this.chess = new Chess(p.fenAvant);
     this.board.setOrientation(new Chess(p.fen).turn());
-    this.$('[data-head]').innerHTML = `<p><strong>${L('Problème', 'Puzzle')} ${this.resultats.length + 1}${this.sansFin ? '' : ` / ${this.n}`}</strong>${p.rating ? ` · ${L('difficulté', 'difficulty')} ${esc(p.rating)}` : ''} · <a href="${esc(p.url)}" target="_blank" rel="noopener">${L('voir sur Lichess ↗', 'view on Lichess ↗')}</a></p>`;
+    this.$('[data-head]').innerHTML = `<p><strong>${L('Problème', 'Puzzle')} ${this.resultats.length + 1}${this.sansFin ? '' : ` / ${this.n}`}</strong>${p.rating && !this.petit() ? ` · ${L('difficulté', 'difficulty')} ${esc(p.rating)}` : ''} · <a href="${esc(p.url)}" target="_blank" rel="noopener">${L('voir sur Lichess ↗', 'view on Lichess ↗')}</a></p>`;
     this.board.setPosition(this.chess, {});
     this.status((this.annonce ? `<strong>${esc(this.annonce)}</strong> ` : '') + L('Regarde son coup…', 'Watch their move…'));
     this.later(() => this.jouerSonCoup(c), 700);
@@ -184,7 +189,7 @@ export class PuzzleRunner {
     this.chess.move(p.dernier);
     if (c.fini) return;
     this.dessiner(true);
-    this.status((this.annonce ? `<strong>${esc(this.annonce)}</strong> ` : '') + L(`Il a joué <strong>${esc(sanFr(p.dernier.san))}</strong>. À toi : trouve le meilleur coup.`, `They played <strong>${esc(sanFr(p.dernier.san))}</strong>. Your turn: find the best move.`), 'player');
+    this.status((this.annonce ? `<strong>${esc(this.annonce)}</strong> ` : '') + L(`Il a joué <strong>${esc(this.petit() ? avecMots(p.dernier.san) : sanFr(p.dernier.san))}</strong>. À toi : trouve le meilleur coup.`, `They played <strong>${esc(this.petit() ? avecMots(p.dernier.san) : sanFr(p.dernier.san))}</strong>. Your turn: find the best move.`), 'player');
     this.lancerChrono();
   }
 

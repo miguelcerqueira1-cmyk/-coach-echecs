@@ -87,7 +87,7 @@ export class MondesPage {
   // ---------- Arrivée (une seule fois) : l'échiquier se pose, le pion tombe sur e2, Miguel présente le voyage ----------
   renderIntro() {
     const cases = [];
-    for (let r = 8; r >= 1; r--) for (let f = 0; f < 8; f++) cases.push(`<i class="${(r + f) % 2 ? 'c' : 'f'}" style="animation-delay:${((8 - r + f) * 0.07).toFixed(2)}s"></i>`);
+    for (let r = 8; r >= 1; r--) for (let f = 0; f < 8; f++) cases.push(`<i class="${(r + f) % 2 ? 'c' : 'f'}" style="animation-delay:${((8 - r + f) * 0.04).toFixed(2)}s"></i>`);
     this.el.innerHTML = `<div class="mo-intro" data-mo-intro>
       <h1>${L('Apprendre à jouer', 'Learn to play')}<small>${L('5 mondes · ton pion va traverser l’échiquier', '5 worlds · your pawn will cross the board')}</small></h1>
       <div class="mo-intro-plateau"><div class="mo-intro-cases">${cases.join('')}</div><img class="mo-intro-pion" src="./pieces/verre/wP.webp" alt=""></div>
@@ -298,13 +298,15 @@ export class MondesPage {
     // Refaire le même exercice (la 1re réponse reste celle qui compte).
     this.$('[data-mo-refaire]').addEventListener('click', () => { clearTimeout(this.minuteur); this.renderExo(); });
     this.repondu = false;
-    const board = new Board(this.$('[data-mo-board]'), { onMove: (mv) => this.onMove(mv), expliquer: e.type === 'coup' && !examen });
+    const board = new Board(this.$('[data-mo-board]'), { onMove: (mv) => this.onMove(mv), expliquer: ['coup', 'prendre', 'mieux', 'etoiles'].includes(e.type) && !examen });
     this.board = board;
     const fen = e.fen || M.fenDe({});
     if (e.type === 'etoiles') { this.cur = e.from; this.restant = [...e.etoiles]; this.coups = 0; this.dessinerEtoiles(); }
     else if (e.type === 'coup') { this.chess = new Chess(e.fen); if (this.chess.turn() === 'b') board.setOrientation('b'); board.setPosition(this.chess, { interactive: true }); if (e.fleche) board.setArrows([{ ...e.fleche, kind: 'reply' }]); }
     else if (e.type === 'prendre' || e.type === 'mieux') { this.chess = M.partie(fen); board.setPosition(this.chess, { interactive: true }); }
     else board.setPosition(M.partie(fen));
+    // « Le roi est-il en échec ? » : la case rouge donnerait la réponse (audit 24 déc.).
+    if (e.sansEchec) { board.checkSquare = null; board.render(); }
     if (e.type === 'choix' && (e.fleche || e.fleches)) board.setArrows((e.fleches || [e.fleche]).map((f) => ({ ...f, kind: e.fleches ? 'stat' : 'best' })));
     if (e.cible && (e.type === 'choix' || e.type === 'coup')) marquer(board, { cible: [e.cible] });
     if (e.type === 'ouinon') {
@@ -558,7 +560,7 @@ export class MondesPage {
       <div class="mo-res"><span><b data-mo-bons>${bons}/${total}</b>${L('réussis', 'correct')}</span><span><b>${seuil}</b>${L('demandés', 'needed')}</span></div>
       ${ok
     ? `${profHtml(`<p>${L(`Exercices réussis ! Dernière étape : ${T((EPREUVES[r.monde] || EPREUVES[1]).but)}`, `Exercises passed! Last step: ${T((EPREUVES[r.monde] || EPREUVES[1]).but)}`)}</p>`, 'fier')}<div class="mo-nav"><button type="button" class="primary" data-mo-bataille>${L('Jouer', 'Play')}</button></div>`
-    : `${profHtml(`<p>${L('Pas encore, mais tu y es presque. Refais les cours où tu as hésité, puis retente quand tu veux.', 'Not yet, but you’re nearly there. Redo the lessons you hesitated on, then try again whenever you like.')}</p>`, 'decu')}<div class="mo-nav"><button type="button" data-mo-monde-retour>${L('Revoir les cours', 'Review the lessons')}</button><button type="button" class="primary" data-mo-retenter>${L('Retenter', 'Try again')}</button></div>`}`);
+    : `${profHtml(`<p>${(bons >= seuil - 2 ? L('Pas encore, mais tu y es presque. Refais les cours où tu as hésité, puis retente quand tu veux.', 'Not yet, but you’re nearly there. Redo the lessons you hesitated on, then try again whenever you like.') : L('Pas encore. Refais les cours de ce monde tranquillement, puis retente quand tu veux : chaque essai t’entraîne.', 'Not yet. Go through this world’s lessons again calmly, then try again whenever you like: every attempt is practice.'))}</p>`, 'decu')}<div class="mo-nav"><button type="button" data-mo-monde-retour>${L('Revoir les cours', 'Review the lessons')}</button><button type="button" class="primary" data-mo-retenter>${L('Retenter', 'Try again')}</button></div>`}`);
     this.$('[data-mo-bataille]')?.addEventListener('click', () => this.renderEpreuve(r.monde));
     this.$('[data-mo-monde-retour]')?.addEventListener('click', () => this.renderMonde(r.monde));
     this.$('[data-mo-retenter]')?.addEventListener('click', () => this.lancer({ mode: 'examen', monde: r.monde, liste: M.examenDe(r.monde, Date.now() % 1000) }));
@@ -580,6 +582,7 @@ export class MondesPage {
     let fini = false;
     const compteur = () => { const c = this.$('[data-mo-compteur]'); if (c && ep.max) c.innerHTML = L(`Coups : <b>${coups}</b> / ${ep.max}`, `Moves: <b>${coups}</b> / ${ep.max}`) + (ep.info ? ep.info(fen) : ''); };
     const board = new Board(this.$('[data-mo-board]'), {
+      expliquer: true,
       onMove: ({ from, to }) => {
         if (fini) return;
         const c = M.partie(fen);
@@ -735,7 +738,7 @@ const EPREUVES = {
     reste: ['la bataille de pions', 'the pawn battle'], but: ['gagne une bataille de pions contre Miguel.', 'win a pawn battle against Miguel.'],
     regle: ['Chacun n’a que ses pions. Le premier qui amène un pion tout au bout gagne ! Pense à prendre en biais.', 'Each side has only its pawns. The first to bring a pawn to the very end wins! Remember to capture diagonally.'],
     fen: M.BATAILLE_FEN, ordi: (fen) => M.coupBataille(fen), issue: (fen) => M.issueBataille(fen), gagne: ['Gagné !', 'You won!'],
-    perdu: (i) => (i === 'n' ? ['Plus personne ne peut avancer : match nul. On rejoue ?', 'Nobody can move any more: a draw. Play again?'] : ['Miguel est arrivé au bout avant toi. On rejoue ?', 'Miguel got to the end first. Play again?']),
+    perdu: (i, fen) => (i === 'n' ? ['Plus personne ne peut avancer : match nul. On rejoue ?', 'Nobody can move any more: a draw. Play again?'] : (M.issueBataille && new Chess(fen).moves().length === 0 ? ['Tes pions sont bloqués et Miguel peut encore avancer : il gagne. On rejoue ?', 'Your pawns are blocked and Miguel can still move: he wins. Play again?'] : ['Miguel est arrivé au bout avant toi. On rejoue ?', 'Miguel got to the end first. Play again?'])),
   },
   2: {
     titre: ['Mat avec la dame', 'Mate with the queen'], court: ['un mat avec roi et dame contre Miguel', 'a king-and-queen mate against Miguel'],
@@ -770,7 +773,7 @@ const EPREUVES = {
   },
   5: {
     titre: ['Le mat de l’escalier', 'The ladder mate'], court: ['un mat avec deux tours contre Miguel', 'a two-rook mate against Miguel'],
-    reste: ['le mat de l’escalier', 'the ladder mate'], but: ['fais mat avec tes deux tours contre le roi seul de Miguel.', 'checkmate the Miguel’s lone king with your two rooks.'],
+    reste: ['le mat de l’escalier', 'the ladder mate'], but: ['fais mat avec tes deux tours contre le roi seul de Miguel.', 'checkmate Miguel’s lone king with your two rooks.'],
     regle: [`Fais mat avec tes deux tours en ${M.ESCALIER_COUPS} coups au plus : une tour garde une rangée, l’autre donne échec. Garde-les loin du roi noir !`, `Mate with your two rooks in at most ${M.ESCALIER_COUPS} moves: one rook guards a row, the other gives check. Keep them away from the black king!`],
     fen: M.ESCALIER_FEN, max: M.ESCALIER_COUPS, ordi: (fen) => M.coupRoiSeul(fen), issue: (fen, coups) => M.issueEscalier(fen, coups), gagne: ['Échec et mat ! Ton pion devient une Dame !', 'Checkmate! Your pawn becomes a Queen!'],
     perdu: (i, fen) => { const c = new Chess(fen); return c.isStalemate() ? ['Pat ! Le roi noir n’a plus de coup sans être en échec : partie nulle. On rejoue ?', 'Stalemate! The black king has no move and isn’t in check: a draw. Play again?'] : c.isInsufficientMaterial() ? ['Le roi noir a pris tes tours : plus de mat possible. On rejoue ?', 'The black king took your rooks: no mate possible. Play again?'] : [`${M.ESCALIER_COUPS} coups sans mat. On rejoue ?`, `${M.ESCALIER_COUPS} moves without mate. Play again?`]; },
