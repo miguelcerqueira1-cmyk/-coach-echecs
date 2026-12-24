@@ -292,7 +292,10 @@ function sectionReglages() {
   box.innerHTML = `<h3>${L('Application sur l’écran d’accueil', 'App on the home screen')}</h3>
     <p class="muted small" id="pwa-install-text"></p>
     <div class="dlg-actions left"><button type="button" id="pwa-install-btn" data-install-direct hidden>${L('Installer l’application', 'Install the app')}</button> <button type="button" id="pwa-guide-btn">📲 ${L('Comment installer l’appli', 'How to install the app')}</button></div>`;
-  form.insertBefore(box, form.querySelector('details') || form.querySelector('.dlg-actions:last-of-type'));
+  // Dans le volet « Apparence » des Réglages (s'il existe), sinon avant le premier volet.
+  const bloc = $('set-apparence');
+  if (bloc) bloc.append(box);
+  else { const ref = form.querySelector(':scope > details'); form.insertBefore(box, ref); }
   $('pwa-install-btn').onclick = () => installerDirect();
   $('pwa-guide-btn').onclick = () => { $('dlg-settings')?.close(); ouvrirGuide(); };
   $('dlg-settings')?.addEventListener('toggle', majReglages);

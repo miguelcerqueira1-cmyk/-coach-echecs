@@ -193,7 +193,7 @@ function sectionReglages() {
     <p class="muted small">${L('Retrouve ta progression sur ton téléphone et ton ordinateur. Tes données sont chiffrées sur cet appareil avec ton code secret : le serveur ne peut pas les lire. Les codes Lichess, YouTube et d’accès ne sont jamais envoyés.', 'Find your progress on your phone and your computer. Your data is encrypted on this device with your secret code: the server cannot read it. Lichess, YouTube and access codes are never sent.')}</p>
     <div id="sync-box"></div>
     <p id="sync-msg" class="muted small" role="status"></p>`;
-  form.insertBefore(sec, h || null);
+  if (h) h.before(sec); else ($('set-donnees') || form).append(sec); // avant « Mes données » (dans son volet)
   $('dlg-settings')?.addEventListener('toggle', majReglages);
   majReglages();
 }
