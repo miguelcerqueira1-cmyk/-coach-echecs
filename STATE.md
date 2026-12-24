@@ -37,6 +37,15 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   Miguel démarre selon le niveau du questionnaire (`miguel-core niveauDepart`, versions plus faibles ouvertes), « Pièces
   données » dit une fois, partie finie sans Reprendre/Abandonner, « Mieux » en mots sous 800, « sort le fou / le
   cavalier » (plus « pièce mineure »), bouton « Revoir la partie coup par coup ».
+- **Apprendre → « Nouveau » (24 déc., maquette https://claude.ai/artifact/GiqUcH4uPTH4L9MQwDZwmq)** : 3 nouveautés validées.
+  1. **Parties légendaires** (#/legendes) FAITE : 30 parties de championnats du monde (1858–2020, dont 6 féminins), source =
+     études Lichess officielles (lien affiché) ; 3 à 7 coups du gagnant à deviner (coup joué = 1er choix de Stockfish
+     prof. 18, ≥ 1,2 pion devant les 2 autres choix) ; époques, partie du jour, étoiles. Ajouter des parties :
+     `node scripts/legendes.mjs --choisir <dossier .pgn>` puis `node scripts/legendes.mjs` (Lichess doit être joignable :
+     environnement « -coach-echecs »).
+  2. **Pense comme un maître** À FAIRE : 40 positions (8 thèmes × 5), 3 plans dont 1 juste, chaque plan relié à un coup
+     vérifié par Stockfish (juste ≈ meilleur, faux ≥ 1 pion de moins), positions tirées des mêmes parties.
+  3. **Gagner en Blitz** À FAIRE : cours de 5 leçons sur la pendule + exercice « je réfléchis / je joue vite ».
 - **Retours testeur monde 1 (24 déc.)** : animation des pièces mesurée à chaque saut (la pièce sortait de l'échiquier
   quand la page défilait) ; tour : étape « une pièce noire sur son chemin, elle peut la prendre » + consigne et réponse
   qui expliquent la case de prise ; dame : « tous les déplacements de la tour et du fou » ; cavalier : « 2 + 1 ou 1 + 2 ».

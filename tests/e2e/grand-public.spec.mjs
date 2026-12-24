@@ -1445,3 +1445,31 @@ test('ami Dimitry : carte dans « Contre Miguel », il ouvre au Gambit dame (Bla
   await partie.locator('[data-sq="e4"]').click();
   await expect(page.locator('[data-status]')).toContainText('c5', { timeout: 30000 });
 });
+
+test('Parties légendaires : carte dans Apprendre, liste, devine les coups du champion, bilan avec étoiles et source', async ({ page }) => {
+  await setup(page, { existant: true });
+  await page.goto('./#/repertoire');
+  await page.locator('[data-rep-legendes]').click();
+  await expect(page).toHaveURL(/#\/legendes$/);
+  const P = page.locator('#page-legendes');
+  await expect(P.locator('.lg-liste .lg-carte')).toHaveCount(30);
+  await P.locator('[data-lg-epoque="femmes"]').click();
+  await expect(P.locator('.lg-liste .lg-carte')).toHaveCount(6);
+  await P.locator('.lg-liste .lg-carte').first().click();
+  await expect(page).toHaveURL(/#\/legendes\/.+/);
+  const n = await P.locator('.lg-etape').textContent().then((t) => Number(/sur (\d+)/.exec(t)[1]));
+  for (let i = 0; i < n; i++) {
+    await expect(P.locator('[data-lg-coup]')).toHaveCount(3);
+    await P.locator('[data-lg-coup]').first().click();
+    await expect(P.locator('.lg-retour')).toBeVisible();
+    await expect(P.locator('.lg-coup.ok')).toHaveCount(1);
+    await P.locator('[data-lg-suite]').click();
+  }
+  await expect(P.locator('.lg-bilan')).toContainText(`sur ${n} coups trouvés`);
+  await expect(P.locator('.lg-bilan a[href^="https://lichess.org/study/"]')).toHaveCount(1);
+  await P.locator('[data-lg-revoir]').click();
+  await P.locator('[data-lg-nav]').nth(2).click();
+  await expect(P.locator('.lg-q')).toContainText('1.');
+  await page.goto('./#/legendes');
+  await expect(P.locator('.lg-fait').first()).toBeVisible(); // la partie jouée porte ses étoiles
+});

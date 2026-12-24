@@ -1,0 +1,97 @@
+// Parties légendaires (« Devine le coup du champion ») : logique sans affichage.
+// Données : site/data/legendes.json, GÉNÉRÉ par scripts/legendes.mjs depuis les études Lichess des championnats du monde
+// (joueurs, dates, coups tels quels ; moments et autres choix calculés par Stockfish, profondeur 18).
+// Progression : coach-echecs:legendes-v1 = { parties: { <id>: { bons, total, etoiles, fait } } }.
+import { Chess } from '../vendor/chess.js';
+
+const CLE = 'coach-echecs:legendes-v1';
+let cache = null;
+
+export async function chargerLegendes(url = './data/legendes.json') {
+  if (cache) return cache;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`legendes ${r.status}`);
+  cache = await r.json();
+  return cache;
+}
+
+export function lire(store = globalThis.localStorage) {
+  try { const v = JSON.parse(store?.getItem(CLE) || 'null'); return v && typeof v === 'object' ? { parties: v.parties || {} } : { parties: {} }; } catch { return { parties: {} }; }
+}
+
+export function enregistrer(etat, store = globalThis.localStorage) {
+  try { store?.setItem(CLE, JSON.stringify(etat)); } catch { /* plein ou absent */ }
+}
+
+// 3 étoiles : au moins 80 % des moments trouvés ; 2 : au moins la moitié ; 1 : partie finie.
+export function etoiles(bons, total) {
+  if (!total) return 0;
+  const r = bons / total;
+  return r >= 0.8 ? 3 : r >= 0.5 ? 2 : 1;
+}
+
+// Résultat d'une partie jouée : on garde le meilleur.
+export function noter(etat, id, bons, total, date = new Date().toISOString().slice(0, 10)) {
+  const avant = etat.parties[id];
+  const e = etoiles(bons, total);
+  if (!avant || e > avant.etoiles || (e === avant.etoiles && bons > avant.bons)) etat.parties[id] = { bons, total, etoiles: e, fait: date };
+  else etat.parties[id] = { ...avant, fait: date };
+  return etat;
+}
+
+// Gagnant (camp joué par le joueur) : celui qui a gagné la partie.
+export const campGagnant = (p) => (p.resultat === '0-1' ? 'b' : 'w');
+export const champion = (p) => (campGagnant(p) === 'w' ? p.blancs : p.noirs);
+
+// Les 3 choix d'un moment, dans un ordre fixe mais mélangé (le bon coup n'est pas toujours au même endroit).
+export function choix(m) {
+  const t = [m.san, ...m.autres];
+  const k = m.ply % 3;
+  return [...t.slice(k), ...t.slice(0, k)];
+}
+
+// Position (FEN) juste avant le coup numéro ply (0 = premier coup des Blancs).
+export function fenAvant(p, ply) {
+  const c = new Chess();
+  for (let i = 0; i < ply; i++) c.move(p.coups[i]);
+  return c.fen();
+}
+
+// Époques pour le tri de la liste.
+export const EPOQUES = [
+  { id: 'toutes', fr: 'Toutes', en: 'All', ok: () => true },
+  { id: 'anciens', fr: 'Avant 1950', en: 'Before 1950', ok: (p) => p.annee < 1950 },
+  { id: 'milieu', fr: '1950 – 1990', en: '1950 – 1990', ok: (p) => p.annee >= 1950 && p.annee < 1990 },
+  { id: 'recents', fr: 'Depuis 1990', en: 'Since 1990', ok: (p) => p.annee >= 1990 },
+  { id: 'femmes', fr: 'Championnes', en: 'Women', ok: (p) => /women/i.test(p.evenement) },
+];
+
+// Difficulté (1 à 3) : part des moments « calmes » (ni prise, ni échec), plus difficiles à voir.
+export function difficulte(p) {
+  if (!p.moments.length) return 1;
+  const calmes = p.moments.filter((m) => !/[x+#]/.test(m.san)).length / p.moments.length;
+  return calmes >= 0.6 ? 3 : calmes >= 0.3 ? 2 : 1;
+}
+
+// Partie du jour : la même pour tout le monde un jour donné.
+export function partieDuJour(parties, date = new Date()) {
+  if (!parties.length) return null;
+  const j = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+  return parties[j % parties.length];
+}
+
+// Numéro de coup affiché : ply 0 → « 1. », ply 1 → « 1… ».
+export const numeroCoup = (ply) => `${Math.floor(ply / 2) + 1}${ply % 2 ? '…' : '.'}`;
+
+// Nom de l'événement en clair, d'après l'en-tête de la source (« FIDE World Championship Match 1966 », ronde « 6 »).
+export function evenementFr(p, en = false) {
+  const n = String(p.ronde || '').split('.')[0];
+  const partie = /^\d+$/.test(n) ? (en ? `, game ${n}` : `, partie ${n}`) : '';
+  if (/women/i.test(p.evenement)) return (en ? `Women's World Championship ${p.annee}` : `Championnat du monde féminin ${p.annee}`) + partie;
+  const rapide = /tie-break/i.test(p.evenement) ? (en ? ' (rapid tie-break)' : ' (départage en rapide)') : '';
+  if (/world (chess )?championship/i.test(p.evenement)) return (en ? `World Championship ${p.annee}` : `Championnat du monde ${p.annee}`) + rapide + partie;
+  const match = /^(.+)-(.+) Match (\d{4})$/.exec(p.evenement);
+  if (match) return `Match ${match[1]} – ${match[2]} ${match[3]}${partie}`;
+  return `${p.evenement}${partie}`;
+}
+

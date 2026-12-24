@@ -3145,3 +3145,43 @@ button.mo-revision { width: 100%; text-align: left; border: 0; border-left: 4px 
 .pa-suivi p{margin:.2rem 0 0}
 .pa-suivi [data-menace="ratee"]{color:var(--error)}
 .pa-suivi [data-menace="paree"],.pa-suivi [data-plan="true"]{color:var(--accent,#1B4332);font-weight:600}
+
+/* Apprendre → « Nouveau » et Parties légendaires (24 déc., maquette https://claude.ai/artifact/GiqUcH4uPTH4L9MQwDZwmq) */
+.rep-nouveau { margin-top: 14px; display: grid; gap: 10px; }
+.rep-nouveau .rep-cartes-tete h2 { margin: 0; }
+.rep-nouveau-carte { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 4px 18px 18px 4px; border-left: 4px solid var(--accent);
+  background: var(--surface); color: var(--text); text-decoration: none; box-shadow: 0 2px 8px rgba(27, 67, 50, .08); }
+.rep-nouveau-carte > span:last-child { display: grid; gap: 2px; }
+.rep-nouveau-ic { font-size: 1.6rem; color: var(--accent); }
+.lg-feuille h2 { font-size: 1.15rem; margin: 14px 0 6px; }
+.lg-progres { margin: 0; }
+.lg-filtres { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.lg-filtres button { min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 0; background: var(--sage); color: var(--text); font: inherit; font-size: .9rem; }
+.lg-filtres button[aria-pressed="true"] { background: var(--accent); color: var(--accent-contrast); }
+.lg-liste { display: grid; gap: 8px; }
+.lg-carte { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 12px; align-items: center; padding: 12px 14px; border-radius: 4px 16px 16px 4px;
+  background: var(--surface); color: var(--text); text-decoration: none; box-shadow: 0 2px 8px rgba(27, 67, 50, .06); }
+.lg-carte.lg-jour { border-left: 4px solid var(--accent); }
+.lg-annee { grid-row: span 2; font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700; }
+.lg-noms { min-width: 0; overflow-wrap: anywhere; }
+.lg-info { grid-column: 2; }
+.lg-fait { grid-row: 1 / span 2; grid-column: 3; }
+.lg-etoiles { color: var(--accent); letter-spacing: 1px; white-space: nowrap; }
+.lg-etoiles > span { opacity: .25; }
+.lg-ou { opacity: .85; margin: 0; }
+.lg-q { margin: 6px 0 10px; }
+.lg-etape { margin: 0; }
+.lg-choix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.lg-coup { min-height: 48px; border-radius: 14px; border: 0; background: var(--sage); color: var(--text); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 1rem; overflow-wrap: anywhere; }
+.lg-coup.ok { background: var(--accent); color: var(--accent-contrast); }
+.lg-coup.ko { background: #F4D9D2; color: #7A2416; }
+.lg-retour { margin-top: 12px; padding: 12px 14px; border-radius: 4px 16px 16px 4px; background: var(--surface); border-left: 4px solid var(--accent); }
+.lg-retour.ko { border-left-color: #B5533C; }
+.lg-retour p { margin: 0 0 10px; }
+.lg-bilan { display: grid; gap: 8px; }
+.lg-score { font-size: 2rem; margin: 0; }
+.lg-actions { display: grid; gap: 8px; }
+.lg-lien { display: inline-block; margin-top: 8px; color: var(--accent); font-weight: 600; }
+.lg-coup:disabled { opacity: 1; cursor: default; }
+.lg-carte .lg-annee { grid-row: span 3; }
+.lg-carte .lg-fait { grid-row: 1 / span 3; }

@@ -402,7 +402,19 @@ export class RepertoirePage {
         <button type="button" class="rep-carte rep-carte-mini" data-view="trash"><span class="rep-carte-nom">${L('🗑 Coups douteux à punir', '🗑 Dubious moves to punish')}</span><span class="rep-carte-n"><strong>${count((e) => !estSurprise(e.rep) && (e.punition || e.piege || e.badge === 'loufoque'))}</strong> ${L('en Blitz', 'in Blitz')}</span></button>
         <a class="rep-carte rep-carte-mini rep-carte-ajout" href="#/ouvertures">${L('+ Ajouter une ouverture', '+ Add an opening')}</a>
       </div>
-      ${this.surprisesHtml(d, carte)}`;
+      ${this.surprisesHtml(d, carte)}
+      ${this.nouveauHtml()}`;
+  }
+
+  // « Nouveau » (24 déc., maquette https://claude.ai/artifact/GiqUcH4uPTH4L9MQwDZwmq) : d'autres façons d'apprendre.
+  nouveauHtml() {
+    const carte = (href, attr, icone, titre, texte) => `<a class="rep-nouveau-carte" href="${href}" ${attr}>
+        <span class="rep-nouveau-ic" aria-hidden="true">${icone}</span>
+        <span><b>${titre}</b><span class="small muted">${texte}</span></span></a>`;
+    return `<section class="rep-nouveau" data-rep-nouveau>
+      <div class="rep-cartes-tete"><h2>${L('Nouveau', 'New')}</h2></div>
+      ${carte('#/legendes', 'data-rep-legendes', '🏆', L('Parties légendaires', 'Legendary games'), L('Devine les coups des champions du monde.', 'Guess the moves of world champions.'))}
+    </section>`;
   }
 
   // « Ouvertures surprises » (19 déc.) : rangée à part, qui défile de côté, Blancs et Noirs mélangés ;

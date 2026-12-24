@@ -6,6 +6,7 @@ import { initChoix, choisis, resume } from './mon-repertoire.js';
 import { MaisonPage } from './maison.js';
 import { DecouvrirPage } from './decouvrir.js';
 import { SeulPage } from './seul.js';
+import { LegendesPage } from './legendes.js';
 import { ChoixPage } from './choix.js';
 import { MondesPage } from './mondes.js';
 import { ParcoursPage } from './parcours.js';
@@ -116,6 +117,7 @@ let trainingPage = null;
 let maisonPage = null;
 let decouvrirPage = null;
 let seulPage = null;
+let legendesPage = null;
 let mondesPage = null;
 let parcoursPage = null;
 let progressionPage = null;
@@ -161,7 +163,7 @@ async function init() {
   // Les liens partagés (défi), les pages légales et le choix des ouvertures restent accessibles ; toute autre
   // adresse (ex. « #/moteur » complétée par le navigateur) mène un nouveau visiteur à l'accueil.
   const pageDemandee = location.hash.replace(/^#\/?/, '').split('/')[0];
-  if (premiereVisite && !['defi', 'legal', 'ouvertures', 'maison', 'accueil', 'decouvrir', 'seul', 'regles', 'parcours', 'testeur', 'demenagement', ''].includes(pageDemandee)) history.replaceState(null, '', '#/maison');
+  if (premiereVisite && !['defi', 'legal', 'ouvertures', 'maison', 'accueil', 'decouvrir', 'seul', 'regles', 'parcours', 'testeur', 'legendes', 'demenagement', ''].includes(pageDemandee)) history.replaceState(null, '', '#/maison');
   // Retour de « Se connecter avec Lichess » (?code=…) : jeton enregistré sur l'appareil, pseudo
   // rempli dans Mes parties, adresse nettoyée.
   const auth = await terminerConnexion();
@@ -257,6 +259,7 @@ async function init() {
       if (page === 'testeur') new TesteurPage({ el: $('page-testeur') }).show();
       if (page === 'parcours') { parcoursPage ??= new ParcoursPage({ el: $('page-parcours'), engine }); parcoursPage.show(); } else parcoursPage?.arreter();
       if (page === 'seul') { seulPage ??= new SeulPage({ el: $('page-seul'), engine }); seulPage.show(); }
+      if (page === 'legendes') { legendesPage ??= new LegendesPage({ el: $('page-legendes') }); legendesPage.show(); }
       if (page === 'maison') { maisonPage ??= new MaisonPage({ el: $('page-maison'), prochaine: () => ensureTrainingPage().prochaineEtape() }); maisonPage.show(); }
       if (page === 'parties') ensureGamesPage().show();
       if (page === 'boutique') afficherBoutique($('page-boutique'));
