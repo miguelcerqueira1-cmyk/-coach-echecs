@@ -1473,3 +1473,23 @@ test('Parties légendaires : carte dans Apprendre, liste, devine les coups du ch
   await page.goto('./#/legendes');
   await expect(P.locator('.lg-fait').first()).toBeVisible(); // la partie jouée porte ses étoiles
 });
+
+test('Pense comme un maître : carte dans Apprendre, série de 5 positions, 3 plans, bon plan montré, progression par thème', async ({ page }) => {
+  await setup(page, { existant: true });
+  await page.goto('./#/repertoire');
+  await page.locator('[data-rep-maitre]').click();
+  await expect(page).toHaveURL(/#\/maitre$/);
+  const P = page.locator('#page-maitre');
+  await expect(P.locator('.mt-themes li')).toHaveCount(8);
+  await P.locator('[data-mt-serie]').click();
+  for (let i = 0; i < 5; i++) {
+    await expect(P.locator('[data-mt-plan]')).toHaveCount(3);
+    await P.locator('[data-mt-plan]').first().click();
+    await expect(P.locator('.mt-plan.ok')).toHaveCount(1);
+    await expect(P.locator('.lg-retour')).toContainText('a joué');
+    await P.locator('[data-mt-suite]').click();
+  }
+  await expect(P.locator('.lg-bilan')).toContainText('sur 5 bons plans');
+  await P.locator('[data-mt-accueil]').click();
+  await expect(P.locator('.lg-progres')).toContainText('sur 40 positions réussies');
+});

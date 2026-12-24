@@ -3185,3 +3185,12 @@ button.mo-revision { width: 100%; text-align: left; border: 0; border-left: 4px 
 .lg-coup:disabled { opacity: 1; cursor: default; }
 .lg-carte .lg-annee { grid-row: span 3; }
 .lg-carte .lg-fait { grid-row: 1 / span 3; }
+.mt-themes { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.mt-themes li { display: flex; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 14px; background: var(--sage); }
+.mt-n { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.maitre [data-mt-serie] { width: 100%; margin-top: 10px; min-height: 48px; }
+.mt-plans { display: grid; gap: 8px; }
+.mt-plan { text-align: left; min-height: 48px; padding: 10px 14px; border-radius: 14px; border: 0; background: var(--sage); color: var(--text); font: inherit; }
+.mt-plan:disabled { opacity: 1; cursor: default; }
+.mt-plan.ok { background: var(--accent); color: var(--accent-contrast); }
+.mt-plan.ko { background: #F4D9D2; color: #7A2416; }

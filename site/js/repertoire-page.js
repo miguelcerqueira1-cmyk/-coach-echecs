@@ -414,6 +414,7 @@ export class RepertoirePage {
     return `<section class="rep-nouveau" data-rep-nouveau>
       <div class="rep-cartes-tete"><h2>${L('Nouveau', 'New')}</h2></div>
       ${carte('#/legendes', 'data-rep-legendes', '🏆', L('Parties légendaires', 'Legendary games'), L('Devine les coups des champions du monde.', 'Guess the moves of world champions.'))}
+      ${carte('#/maitre', 'data-rep-maitre', '🧠', L('Pense comme un maître', 'Think like a master'), L('Pas de coup à trouver : choisis le bon plan parmi 3.', 'No move to find: pick the right plan out of 3.'))}
     </section>`;
   }
 

@@ -43,8 +43,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
      prof. 18, ≥ 1,2 pion devant les 2 autres choix) ; époques, partie du jour, étoiles. Ajouter des parties :
      `node scripts/legendes.mjs --choisir <dossier .pgn>` puis `node scripts/legendes.mjs` (Lichess doit être joignable :
      environnement « -coach-echecs »).
-  2. **Pense comme un maître** À FAIRE : 40 positions (8 thèmes × 5), 3 plans dont 1 juste, chaque plan relié à un coup
-     vérifié par Stockfish (juste ≈ meilleur, faux ≥ 1 pion de moins), positions tirées des mêmes parties.
+  2. **Pense comme un maître** (#/maitre) FAITE : 40 positions (8 thèmes × 5 : pion passé, case forte, colonne ouverte,
+     pièce restée à la maison, casser le centre, échanger, approcher le roi adverse, roi actif en finale), séries de 5
+     thèmes mélangés ; thème = chess.js sur de vrais coups ; Stockfish prof. 18 : coup du maître ≤ 0,4 pion du meilleur,
+     TOUS les coups de chaque mauvais plan ≥ 1 pion de moins. Ajouter : `node scripts/maitre.mjs --choisir <dossier .pgn>`.
   3. **Gagner en Blitz** À FAIRE : cours de 5 leçons sur la pendule + exercice « je réfléchis / je joue vite ».
 - **Retours testeur monde 1 (24 déc.)** : animation des pièces mesurée à chaque saut (la pièce sortait de l'échiquier
   quand la page défilait) ; tour : étape « une pièce noire sur son chemin, elle peut la prendre » + consigne et réponse
