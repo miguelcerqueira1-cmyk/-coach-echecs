@@ -1271,6 +1271,18 @@ test('Apprendre à jouer : dans le cours de la tour, la pièce saute sur ses cas
   const r = page.locator('#page-regles');
   await r.locator('[data-mo-cours="tour"]').click();
   await expect(r.locator('[data-mo-board] .mo-vol')).toHaveCount(1);
+  // La page défile pendant l'animation : la pièce reste sur l'échiquier (retour du testeur, 24 déc.).
+  await page.evaluate(() => window.scrollBy(0, 200));
+  for (let i = 0; i < 6; i++) {
+    await page.waitForTimeout(400);
+    const dedans = await page.evaluate(() => {
+      const v = document.querySelector('[data-mo-board] .mo-vol'); const b = document.querySelector('[data-mo-board]');
+      if (!v) return true;
+      const a = v.getBoundingClientRect(), c = b.getBoundingClientRect();
+      return a.left >= c.left - 2 && a.top >= c.top - 2 && a.right <= c.right + 2 && a.bottom <= c.bottom + 2;
+    });
+    expect(dedans).toBe(true);
+  }
   await expect(r.locator('[data-mo-board] .mo-vol')).toHaveCount(0, { timeout: 10000 });
   await expect(r.locator('[data-mo-board] .mo-point')).toHaveCount(14);
   // Toucher l'échiquier rejoue l'animation.

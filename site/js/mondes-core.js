@@ -302,6 +302,7 @@ export const COURS = {
       explication: [
         { texte: ['La tour avance tout droit : en haut, en bas, à gauche ou à droite, d’autant de cases qu’elle veut. Les points montrent où elle peut aller.', 'The rook moves in straight lines: up, down, left or right, as many squares as it likes. The dots show where it can go.'], pieces: { d4: 'R' }, points: montrer(fenDe({ d4: 'R' }), 'd4') },
         { texte: ['Elle ne saute jamais par-dessus une pièce : une pièce sur son chemin l’arrête.', 'It never jumps over a piece: a piece in its way stops it.'], pieces: { d4: 'R', d6: 'P', f4: 'P' }, points: montrer(fenDe({ d4: 'R', d6: 'P', f4: 'P' }), 'd4') },
+        { texte: ['Une pièce noire sur son chemin ? La tour peut la prendre : elle se pose à sa place. Cette case compte donc aussi parmi celles où elle peut aller (mais elle ne va pas plus loin).', 'A black piece in its way? The rook can capture it: it lands in its place. So that square also counts as one it can go to (but it goes no further).'], pieces: { d4: 'R', d7: 'p' }, points: montrer(fenDe({ d4: 'R', d7: 'p' }), 'd4') },
       ],
       memo: [['La tour va tout droit, en ligne ou en colonne.', 'The rook goes straight, along a row or a column.'], ['Aussi loin qu’elle veut…', 'As far as it likes…'], ['… mais elle ne saute pas par-dessus les pièces.', '… but it does not jump over pieces.']],
       exercices: (rng) => [...R(3, (i) => exEtoiles(rng, 'r', { nb: 2 + (i > 0 ? 1 : 0), bloqueurs: i > 1 ? 2 : 0 })), exToutes(rng, 'r'), ...R(2, () => exOuiNon(rng, 'r'))],
@@ -317,12 +318,12 @@ export const COURS = {
       exercices: (rng) => [...R(3, (i) => exEtoiles(rng, 'b', { nb: 2 + (i > 0 ? 1 : 0), bloqueurs: i > 1 ? 2 : 0 })), exToutes(rng, 'b'), ...R(2, () => exOuiNon(rng, 'b'))],
     },
     {
-      id: 'dame', titre: ['La dame', 'The queen'], sous: ['La tour et le fou à la fois', 'Rook and bishop together'],
+      id: 'dame', titre: ['La dame', 'The queen'], sous: ['Tout droit et en diagonale', 'Straight and diagonally'],
       explication: [
         { texte: ['La dame bouge comme une tour ET comme un fou : tout droit ou en diagonale, aussi loin qu’elle veut. C’est la pièce la plus forte.', 'The queen moves like a rook AND a bishop: straight or diagonally, as far as she likes. She is the strongest piece.'], pieces: { d4: 'Q' }, points: montrer(fenDe({ d4: 'Q' }), 'd4') },
         { texte: ['Elle non plus ne saute pas par-dessus les pièces.', 'She does not jump over pieces either.'], pieces: { d4: 'Q', d6: 'P', f6: 'P' }, points: montrer(fenDe({ d4: 'Q', d6: 'P', f6: 'P' }), 'd4') },
       ],
-      memo: [['La dame = la tour + le fou.', 'The queen = rook + bishop.'], ['Tout droit ou en diagonale, aussi loin qu’elle veut.', 'Straight or diagonally, as far as she likes.'], ['C’est la pièce la plus forte : ne la perds pas !', 'She is the strongest piece: don’t lose her!']],
+      memo: [['La dame peut faire tous les déplacements de la tour et tous ceux du fou.', 'The queen can make every move of the rook and every move of the bishop.'], ['Tout droit ou en diagonale, aussi loin qu’elle veut.', 'Straight or diagonally, as far as she likes.'], ['C’est la pièce la plus forte : ne la perds pas !', 'She is the strongest piece: don’t lose her!']],
       exercices: (rng) => [...R(3, (i) => exEtoiles(rng, 'q', { nb: 3, bloqueurs: i > 1 ? 3 : 0 })), exToutes(rng, 'q'), ...R(2, () => exOuiNon(rng, 'q'))],
     },
     {
@@ -337,11 +338,11 @@ export const COURS = {
     {
       id: 'cavalier', titre: ['Le cavalier', 'The knight'], sous: ['Le saut en L', 'The L-shaped jump'],
       explication: [
-        { texte: ['Le cavalier saute en « L » : deux cases tout droit, puis une sur le côté.', 'The knight jumps in an “L”: two squares straight, then one to the side.'], pieces: { d4: 'N' }, points: montrer(fenDe({ d4: 'N' }), 'd4') },
+        { texte: ['Le cavalier saute en « L » : deux cases tout droit puis une sur le côté, ou une case tout droit puis deux sur le côté.', 'The knight jumps in an “L”: two squares straight then one to the side, or one square straight then two to the side.'], pieces: { d4: 'N' }, points: montrer(fenDe({ d4: 'N' }), 'd4') },
         { texte: ['C’est la seule pièce qui peut sauter par-dessus les autres.', 'It is the only piece that can jump over others.'], pieces: { d4: 'N', c4: 'P', d5: 'P', e4: 'P', d3: 'P', c5: 'P', e5: 'P', c3: 'P', e3: 'P' }, points: montrer(fenDe({ d4: 'N', c4: 'P', d5: 'P', e4: 'P', d3: 'P', c5: 'P', e5: 'P', c3: 'P', e3: 'P' }), 'd4') },
         { texte: ['Au bord, il a beaucoup moins de cases : un cavalier est plus fort au centre.', 'On the edge, he has far fewer squares: a knight is stronger in the centre.'], pieces: { a1: 'N' }, points: montrer(fenDe({ a1: 'N' }), 'a1') },
       ],
-      memo: [['Le cavalier saute en L : 2 cases + 1 sur le côté.', 'The knight jumps in an L: 2 squares + 1 to the side.'], ['Il peut sauter par-dessus les pièces.', 'He can jump over pieces.'], ['Il est plus fort au centre qu’au bord.', 'He is stronger in the centre than on the edge.']],
+      memo: [['Le cavalier saute en L : 2 cases + 1 sur le côté, ou 1 case + 2 sur le côté.', 'The knight jumps in an L: 2 squares + 1 to the side, or 1 square + 2 to the side.'], ['Il peut sauter par-dessus les pièces.', 'He can jump over pieces.'], ['Il est plus fort au centre qu’au bord.', 'He is stronger in the centre than on the edge.']],
       // Retour du testeur (20 déc.) : étoiles proches (1 ou 2, chemin court), pas de pions qui gênent.
       exercices: (rng) => [...R(3, (i) => exEtoiles(rng, 'n', { nb: i ? 2 : 1, ecart: 1 })), exToutes(rng, 'n'), ...R(2, () => exOuiNon(rng, 'n'))],
     },

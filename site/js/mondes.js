@@ -208,8 +208,13 @@ export class MondesPage {
     const src = board.squares[de]?.querySelector('.piece');
     const fin = () => { board.el.querySelector('.mo-vol')?.remove(); if (src) src.style.visibility = ''; marquer(board, { point: tous }); };
     if (!src || !vers.length || matchMedia('(prefers-reduced-motion: reduce)').matches) { fin(); return; }
-    const boite = board.el.getBoundingClientRect();
-    const place = (sq) => { const r = board.squares[sq].getBoundingClientRect(); return `translate(${r.left - boite.left}px, ${r.top - boite.top}px)`; };
+    // Position mesurée à chaque saut (retour du testeur, 24 déc.) : si la page défile ou glisse pendant l'animation,
+    // la pièce reste sur l'échiquier (mesurer l'échiquier une seule fois au début l'envoyait hors des cases).
+    const place = (sq) => {
+      const boite = board.el.getBoundingClientRect();
+      const r = board.squares[sq].getBoundingClientRect();
+      return `translate(${r.left - boite.left - board.el.clientLeft}px, ${r.top - boite.top - board.el.clientTop}px)`;
+    };
     const taille = board.squares[de].getBoundingClientRect().width;
     const vol = src.cloneNode(true);
     vol.className = `piece mo-vol${saut ? ' saute' : ''}`;
@@ -343,7 +348,10 @@ export class MondesPage {
         const ok = !faux.length && !oublis.length;
         marquer(board, { point: e.cases, faux });
         if (e.type === 'marquer') this.resultat(ok, ok ? '' : L(`Les bonnes cases sont marquées (${e.cases.length}).${faux.length ? ' En rouge : tes erreurs.' : ''}`, `The right squares are marked (${e.cases.length}).${faux.length ? ' In red: your mistakes.' : ''}`));
-        else this.resultat(ok, ok ? '' : L(`Les points montrent toutes les cases (${e.cases.length}).${faux.length ? ' En rouge : les cases où elle ne peut pas aller.' : ''}`, `The dots show all the squares (${e.cases.length}).${faux.length ? ' In red: squares it can’t reach.' : ''}`));
+        // Case de prise oubliée (retour du testeur, 24 déc.) : on dit pourquoi elle compte.
+        const priseOubliee = prises(e).filter((x) => oublis.includes(x));
+        const motPrise = priseOubliee.length ? L(` La case ${priseOubliee.join(', ')} compte aussi : il y a une pièce noire, ta pièce peut la prendre et se poser à sa place.`, ` Square ${priseOubliee.join(', ')} counts too: there is a black piece, your piece can capture it and land there.`) : '';
+        if (e.type !== 'marquer') this.resultat(ok, ok ? '' : L(`Les points montrent toutes les cases (${e.cases.length}).${motPrise}${faux.length ? ' En rouge : les cases où elle ne peut pas aller.' : ''}`, `The dots show all the squares (${e.cases.length}).${motPrise}${faux.length ? ' In red: squares it can’t reach.' : ''}`));
       });
     }
     if (e.type === 'case') {
@@ -769,6 +777,14 @@ const EPREUVES = {
   },
 };
 
+// Cases de l'exercice « toutes » où ma pièce prendrait une pièce noire (pas pour le pion : sa consigne le dit déjà).
+function prises(e) {
+  if (e.type !== 'toutes' || e.piece === 'p' || !e.fen) return [];
+  let c;
+  try { c = new Chess(e.fen); } catch { return []; }
+  return (e.cases || []).filter((x) => c.get(x)?.color === 'b');
+}
+
 // Consigne de l'exercice (phrase de Miguel).
 function consigne(e) {
   const p = e.piece ? nomPiece(e.piece) : '';
@@ -776,7 +792,7 @@ function consigne(e) {
     case 'case': return L(`Touche la case <strong>${e.cible}</strong>.`, `Tap square <strong>${e.cible}</strong>.`);
     case 'etoiles': return L(`Mange toutes les étoiles avec ${p}, en le moins de coups possible.`, `Collect all the stars with ${p}, in as few moves as possible.`);
     case 'ouinon': return L(`${Maj(p)} peut-${['la tour', 'la dame'].includes(p) ? 'elle' : 'il'} aller sur la case entourée en un coup ?`, `Can ${p} reach the circled square in one move?`);
-    case 'toutes': return e.piece === 'p' ? L('Touche toutes les cases où le pion peut aller (tout droit, ou en biais s’il peut y prendre une pièce noire), puis « Vérifier ».', 'Tap every square the pawn can reach (straight ahead, or diagonally if it can capture a black piece there), then “Check”.') : L(`Touche toutes les cases où ${p} peut aller, puis « Vérifier ».`, `Tap every square ${p} can reach, then “Check”.`);
+    case 'toutes': return e.piece === 'p' ? L('Touche toutes les cases où le pion peut aller (tout droit, ou en biais s’il peut y prendre une pièce noire), puis « Vérifier ».', 'Tap every square the pawn can reach (straight ahead, or diagonally if it can capture a black piece there), then “Check”.') : prises(e).length ? L(`Touche toutes les cases où ${p} peut aller, puis « Vérifier ». Une case avec une pièce noire compte aussi : ${p} peut la prendre et se poser à sa place.`, `Tap every square ${p} can reach, then “Check”. A square with a black piece counts too: ${p} can capture it and land there.`) : L(`Touche toutes les cases où ${p} peut aller, puis « Vérifier ».`, `Tap every square ${p} can reach, then “Check”.`);
     case 'prendre': return L(`Prends une pièce noire avec ${p}.`, `Capture a black piece with ${p}.`);
     case 'mieux': return L(`${Maj(p)} peut prendre deux pièces. Prends celle qui vaut le plus.`, `${Maj(p)} can capture two pieces. Take the one worth more.`);
     case 'coup': return { roque: L('Roque ! Touche ton roi, puis la case à deux pas de lui.', 'Castle! Tap your king, then the square two steps away.'), passant: L('Le pion noir vient de faire un double pas (flèche). Prends-le en passant !', 'The black pawn has just made a double step (arrow). Capture it en passant!'), promotion: L('Amène ton pion au bout et transforme-le.', 'Bring your pawn to the end and promote it.'), echec: L('Donne échec au roi noir : attaque-le avec une de tes pièces.', 'Give check to the black king: attack it with one of your pieces.'), fuite: L('Ton roi est en échec. Sors-en en <strong>bougeant ton roi</strong>.', 'Your king is in check. Get out of it by <strong>moving your king</strong>.'), prise: L('Ton roi est en échec. Sors-en en <strong>prenant la pièce qui attaque</strong>.', 'Your king is in check. Get out of it by <strong>capturing the attacker</strong>.'), parade: L('Ton roi est en échec. Sors-en en <strong>mettant une pièce entre les deux</strong>.', 'Your king is in check. Get out of it by <strong>blocking with a piece</strong>.'), sortir: L('Ton roi est en échec : sors-en ! Les 3 façons marchent : bouger le roi, prendre la pièce qui attaque, ou mettre une pièce entre les deux.', 'Your king is in check: get out of it! All 3 ways work: move the king, capture the attacker, or put a piece in between.'), abri: L('Ta pièce entourée est en prise. Mets-la à l’abri : déplace-la, défends-la ou prends son attaquant.', 'Your circled piece is hanging. Get it to safety: move it, defend it or capture its attacker.'), gratuite: L('Une pièce noire est en prise. Prends-la gratuitement… mais pas une pièce défendue !', 'A black piece is hanging. Take it for free… but not a defended one!'), developpe: L('Sors un cavalier ou un fou de sa case de départ, sur une case sûre.', 'Bring a knight or bishop off its starting square, onto a safe square.'), fourchette: L('Trouve la fourchette : un coup de cavalier qui attaque deux pièces (ou le roi et une pièce).', 'Find the fork: a knight move that attacks two pieces (or the king and a piece).'), cloue: L('Cloue une pièce noire : place ta pièce pour qu’une pièce noire soit coincée entre elle et le roi noir (sans donner échec).', 'Pin a black piece: place your piece so a black piece is stuck between it and the black king (without giving check).'), parer: L('Tu as les Noirs. La dame et le fou blancs menacent le mat en f7 : empêche-le !', 'You play Black. The white queen and bishop threaten mate on f7: stop it!'), mat: e.aide === 'escalier' ? L('Mat de l’escalier ! Une tour garde déjà la rangée devant le roi noir : fais monter l’autre sur le bord.', 'Ladder mate! One rook already guards the row in front of the black king: bring the other one to the edge.') : e.aide === 'face' ? L('Fais échec et mat en un coup ! Les deux rois sont face à face : mets ta dame sur le bord, sur la ligne du roi noir.', 'Checkmate in one move! The two kings face each other: put your queen on the edge, on the black king’s line.') : e.fen.split(' ')[1] === 'b' ? L('Tu as les Noirs. Fais échec et mat en un coup !', 'You play Black. Checkmate in one move!') : L('Fais échec et mat en un coup !', 'Checkmate in one move!') }[e.special];

@@ -37,6 +37,9 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   Miguel démarre selon le niveau du questionnaire (`miguel-core niveauDepart`, versions plus faibles ouvertes), « Pièces
   données » dit une fois, partie finie sans Reprendre/Abandonner, « Mieux » en mots sous 800, « sort le fou / le
   cavalier » (plus « pièce mineure »), bouton « Revoir la partie coup par coup ».
+- **Retours testeur monde 1 (24 déc.)** : animation des pièces mesurée à chaque saut (la pièce sortait de l'échiquier
+  quand la page défilait) ; tour : étape « une pièce noire sur son chemin, elle peut la prendre » + consigne et réponse
+  qui expliquent la case de prise ; dame : « tous les déplacements de la tour et du fou » ; cavalier : « 2 + 1 ou 1 + 2 ».
 - **Plan du jour dans l'ordre qu'on veut (23 déc.)** : ordre conseillé leçon → exercices (piège, problèmes, finale,
   vitesse) → partie contre Miguel qui part de la dernière leçon apprise (`#/entrainement/jouer/lecon`) ; chaque étape de
   « Mon plan du jour » (Accueil) se lance d'un appui (`demanderEntrainement({type:'bloc'})`). Parcours débutant : les 3
