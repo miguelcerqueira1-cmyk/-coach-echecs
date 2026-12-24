@@ -4,6 +4,7 @@
 // Accueil unique du premier lancement : tant que la routine n'a pas de profil, deux étapes de plus
 // (où et à quelle cadence je joue ; temps par jour et niveau) remplissent la routine (routine-core.js) :
 // la routine du jour est alors prête, bâtie sur les ouvertures choisies. Rien ne quitte l'appareil.
+import { lire as lireDebutant, ecrire as ecrireDebutant, avecDepart } from './debutant-core.js';
 import { localiserData } from './donnees-langue.js';
 import { Chess } from '../vendor/chess.js';
 import { GROUPES, REPERTOIRES, parGroupe, choisis, aChoisi, enregistrer } from './mon-repertoire.js';
@@ -485,7 +486,12 @@ export class ChoixPage {
           } catch { /* stockage bloqué : niveaux par défaut */ }
           // Débutant (moins de 1000 ou « je ne sais pas », ou « apprendre les bases » sauf au-dessus de 1400) : le parcours
           // débutant est proposé d'office.
-          if (parcoursPour(this.profil)) { ecrireParcours({ ...lireParcours(), propose: true }); this.debutant = true; }
+          if (parcoursPour(this.profil)) {
+            ecrireParcours({ ...lireParcours(), propose: true }); this.debutant = true;
+            // 400–800 (« Je connais les bases », « Je progresse ») : le parcours commence à l'étape 3 (audit par niveau).
+            const t = this.profil.tier;
+            if (t === 1 || t === 2) ecrireDebutant(avecDepart(lireDebutant()));
+          }
           // Niveau des explications réglé d'après le niveau donné (modifiable ensuite dans ⚙ Réglages).
           const niveauExpl = niveauExplications(this.profil);
           if (niveauExpl) saveSettings({ ...loadSettings(), level: niveauExpl });

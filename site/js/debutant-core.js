@@ -110,7 +110,7 @@ export const etapeDe = (id) => ETAPES.find((e) => e.id === id) || null;
 export function lire(store = globalThis.localStorage) {
   try {
     const v = JSON.parse(store?.getItem(KEY) || 'null');
-    if (v && typeof v === 'object') return { idee: v.idee || {}, pb: v.pb || {}, match: v.match || {}, ...(v.pause ? { pause: v.pause } : {}) };
+    if (v && typeof v === 'object') return { idee: v.idee || {}, pb: v.pb || {}, match: v.match || {}, ...(v.pause ? { pause: v.pause } : {}), ...(v.depart ? { depart: v.depart } : {}) };
   } catch { /* illisible */ }
   return { idee: {}, pb: {}, match: {} };
 }
@@ -139,18 +139,25 @@ export function problemesDe(d, id, banque) {
 
 // État de chaque étape (dans l'ordre) : temps faits, étape faite, ouverte (la 1re, ou la précédente faite, ou déjà
 // commencée), étoiles du match.
+// depart : nombre de premières étapes « passées » (joueur 400–800 : il connaît déjà) — comptées comme faites, toujours
+// rejouables (audit par niveau, 24 déc.).
+export const ETAPES_PASSEES = 2;
+export const avecDepart = (d, n = ETAPES_PASSEES) => ({ ...d, depart: n });
 export function etat(d) {
   let precedente = true;
-  return ETAPES.map((e) => {
+  const depart = Math.max(0, Math.min(ETAPES.length, Number(d.depart) || 0));
+  return ETAPES.map((e, i) => {
     const idee = !!d.idee[e.id];
     const pb = Math.min(NB_PROBLEMES, (d.pb[e.id] || []).length);
     const m = d.match[e.id] || null;
     const match = !!m?.ok;
-    const fait = idee && pb >= NB_PROBLEMES && match;
+    const reussie = idee && pb >= NB_PROBLEMES && match;
+    const passee = i < depart && !reussie;
+    const fait = reussie || passee;
     const commencee = idee || pb > 0 || !!m;
     const ouverte = precedente || commencee;
     precedente = precedente && fait;
-    return { ...e, idee: e.idee, ideeOk: idee, pbOk: pb, matchOk: match, matchJoue: !!m, etoiles: m?.etoiles || 0, fait, ouverte, commencee };
+    return { ...e, idee: e.idee, ideeOk: idee, pbOk: pb, matchOk: match, matchJoue: !!m, etoiles: m?.etoiles || 0, fait, passee, ouverte, commencee };
   });
 }
 export const enCours = (etats) => etats.find((e) => e.ouverte && !e.fait) || null;

@@ -134,3 +134,18 @@ test('coups en mots pour les débutants', async () => {
   assert.equal(enMots('e8=Q#', 'fr'), 'le pion va en e8 et devient une dame, échec et mat');
   assert.equal(enMots('Nf3', 'en'), 'the knight goes to f3');
 });
+
+test('400–800 : le parcours commence à l’étape 3, les 2 premières « passées » restent rejouables', async () => {
+  const D = await import('../../site/js/debutant-core.js');
+  const d = D.avecDepart({ idee: {}, pb: {}, match: {} });
+  const et = D.etat(d);
+  assert.equal(et[0].passee, true);
+  assert.equal(et[0].fait, true);
+  assert.equal(et[1].passee, true);
+  assert.equal(et[0].ouverte, true);
+  assert.equal(D.enCours(et).id, D.ETAPES[2].id);
+  assert.equal(D.faites(et), 2);
+  // Une étape passée qu'on recommence ne redevient pas « en cours » : la suite reste l'étape 3.
+  const d2 = D.ideeVue(d, D.ETAPES[0].id);
+  assert.equal(D.enCours(D.etat(d2)).id, D.ETAPES[2].id);
+});

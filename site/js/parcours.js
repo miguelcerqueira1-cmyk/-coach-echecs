@@ -74,7 +74,7 @@ export class ParcoursPage {
     const n = D.faites(etats);
     const ligne = (e, i) => {
       const cls = e.fait ? 'fait' : e === cur ? 'actu' : e.ouverte ? 'actu' : 'ferme';
-      const droite = e.fait ? `<span class="mo-etat">${etoilesTxt(e.etoiles)}</span>` : e.ouverte ? `<span class="mo-go">${e.commencee ? L('Continuer', 'Continue') : L('Commencer', 'Start')}</span>` : '';
+      const droite = e.passee ? `<span class="mo-etat">${L('Passée', 'Skipped')}</span>` : e.fait ? `<span class="mo-etat">${etoilesTxt(e.etoiles)}</span>` : e.ouverte ? `<span class="mo-go">${e.commencee ? L('Continuer', 'Continue') : L('Commencer', 'Start')}</span>` : '';
       return `<button type="button" class="mo-monde ${cls}" data-pa-etape="${e.id}" ${e.ouverte ? '' : 'disabled'}><span class="mo-n">${e.fait ? '✓' : i + 1}</span><span class="mo-txt"><strong>${esc(e.titre)}</strong><small>${esc(e.sous)}</small></span>${droite}</button>`;
     };
     const fini = !cur;
@@ -111,7 +111,7 @@ export class ParcoursPage {
         ${temps('pb', L('2. Cinq problèmes', '2. Five puzzles'), L(`${e.pbOk} / ${D.NB_PROBLEMES} · ${e.themes}`, `${e.pbOk} / ${D.NB_PROBLEMES} · ${e.themes}`), e.pbOk >= D.NB_PROBLEMES, true)}
         ${temps('match', L('3. Le match contre Miguel', '3. The match against Miguel'), `${esc(butMatch)}${e.matchJoue ? ` · <span class="mo-etoiles">${etoilesTxt(e.etoiles)}</span>` : ''}`, e.matchOk, true)}
       </div>
-      ${e.fait ? `<p class="small muted">${L('Étape réussie. Tu peux tout refaire quand tu veux.', 'Step passed. You can redo anything whenever you like.')}</p>` : ''}`);
+      ${e.passee ? `<p class="small muted">${L('Étape passée : tu connais déjà les bases. Tu peux la faire quand tu veux.', 'Step skipped: you already know the basics. You can do it whenever you like.')}</p>` : e.fait ? `<p class="small muted">${L('Étape réussie. Tu peux tout refaire quand tu veux.', 'Step passed. You can redo anything whenever you like.')}</p>` : ''}`);
     this.$('[data-retour]').addEventListener('click', () => this.aller('#/parcours'));
     this.$('[data-pa-temps="idee"]').addEventListener('click', () => this.renderIdee(id, 0));
     this.$('[data-pa-temps="pb"]')?.addEventListener('click', () => this.lancerProblemes(id));

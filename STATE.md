@@ -83,8 +83,8 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   anglaises (`localiserFiche` dans titre-mots-core) ; `<html data-niveau>` : `[data-pas-n0]` masque tri, « Pour aller plus loin »
   et Ouvertures surprises au 0–400 ; analyse : V/N/D, 3 meilleurs coups, suite calculée en `data-tech`, bouton « Pourquoi ce
   coup ? » sous 1200 / ouvert à 1200+ ; « plan du jour » partout ; « Punitions en série » (ex-Rush réfutations) ; doublon
-  « Coller une partie » retiré ; 3D mise en cache une fois sur l'appli installée (`3d-cache-v1`). **Question ouverte** : faire
-  commencer le parcours débutant plus loin pour le 400–600 (aujourd'hui identique au 0–400).
+  « Coller une partie » retiré ; 3D mise en cache une fois sur l'appli installée (`3d-cache-v1`). Parcours débutant : 400–800
+  (tiers 1 et 2) commence à l'étape 3, étapes 1-2 « Passée » mais rejouables (`depart` dans debutant-v1, `avecDepart`).
   - Légendes : menus « Trier » (date, joueur, difficulté, pas encore jouées) et « Joueur » (24 déc., demande utilisateur).
 - **Retours testeur monde 1 (24 déc.)** : animation des pièces mesurée à chaque saut (la pièce sortait de l'échiquier
   quand la page défilait) ; tour : étape « une pièce noire sur son chemin, elle peut la prendre » + consigne et réponse

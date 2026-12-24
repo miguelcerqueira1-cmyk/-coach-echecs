@@ -336,6 +336,8 @@ test('nouveau joueur débutant : questionnaire → parcours débutant tout de su
   await ch.locator('[data-choix-next]').click();
   await expect(page).toHaveURL(/#\/parcours$/);
   await expect(page.locator('#page-parcours [data-pa-etape="check-list"]')).toBeVisible();
+  // 400–600 : les 2 premières étapes sont « passées » (rejouables), le parcours commence à l'étape 3.
+  await expect(page.locator('#page-parcours [data-pa-etape="check-list"]')).toContainText('Passée');
   // Des ouvertures simples sont mises d'office (« auto ») ; Miguel les propose à l'étape 9.
   const mon = await page.evaluate(() => JSON.parse(localStorage.getItem('coach-echecs:mon-repertoire')));
   expect(mon.auto).toBe(true);
@@ -353,12 +355,12 @@ test('nouveau joueur débutant : questionnaire → parcours débutant tout de su
   // Plan du jour = l'étape du parcours ; chaque temps se lance dans l'ordre qu'on veut (ici le match d'abord).
   await expect(page.locator('[data-plan-etape]')).toHaveCount(3);
   await page.click('[data-plan-etape="match"]');
-  await expect(page).toHaveURL(/#\/parcours\/check-list\/match$/);
+  await expect(page).toHaveURL(/#\/parcours\/cachees\/match$/);
   await expect(page.locator('#page-parcours [data-pa-jouer]')).toBeVisible();
   await page.goto('./#/maison');
   await page.click('.tabs [data-page="entrainement"]');
-  await expect(page.locator('.train-hub > [data-parcours]')).toContainText('Les 3 questions avant chaque coup');
-  await expect(page.locator('.train-hub > [data-parcours] [data-parcours-go]')).toHaveAttribute('href', '#/parcours/check-list');
+  await expect(page.locator('.train-hub > [data-parcours]')).toContainText('Les attaques cachées');
+  await expect(page.locator('.train-hub > [data-parcours] [data-parcours-go]')).toHaveAttribute('href', '#/parcours/cachees');
   await expect(page.locator('[data-continuer]')).toHaveCount(0);
   await expect(page.locator('.train-hub [data-course]:visible')).toHaveCount(0);
   await expect(page.locator('[data-routine-item="theorie"]')).toContainText('Je découvre');
