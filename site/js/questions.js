@@ -14,8 +14,8 @@ const TITRES = {
 };
 const SOUS = {
   temps: () => L('Ton plan du jour sera fait pour ce temps-là.', 'Your plan for today will fit that time.'),
-  besoins: () => L('Plusieurs choix possibles : chacun ajoute un exercice à ta routine.', 'Several choices allowed: each one adds an exercise to your routine.'),
-  jeu: () => L('Ta routine te proposera les bons liens et le bon rythme.', 'Your routine will suggest the right links and pace.'),
+  besoins: () => L('Plusieurs choix possibles : chacun ajoute un exercice à ton plan du jour.', 'Several choices allowed: each one adds an exercise to your daily plan.'),
+  jeu: () => L('Ton plan du jour te proposera les bons liens et le bon rythme.', 'Your daily plan will suggest the right links and pace.'),
 };
 
 // HTML de la question en attente (ou '' s'il n'y a rien à demander).
@@ -60,7 +60,7 @@ export function brancherQuestion(racine, apres = () => {}) {
     d.profil = normaliserProfil(appliquer(d.profil || {}, id, valeur));
     enregistrer(d);
     repondue(id);
-    fin(L('✔ Noté, ta routine est ajustée. Tu peux la changer quand tu veux dans S’entraîner.', '✔ Noted, your routine is adjusted. You can change it any time in Practice.'));
+    fin(L('✔ Noté, ton plan du jour est ajusté. Tu peux le changer quand tu veux dans S’entraîner.', '✔ Noted, your daily plan is adjusted. You can change it any time in Practice.'));
   };
   const majBoutons = () => sec.querySelectorAll('[data-qr]').forEach((b) => {
     const { qr, val } = b.dataset;

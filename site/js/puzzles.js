@@ -91,7 +91,7 @@ export class PuzzleRunner {
         ${this.niveaux ? `<div class="sf-niveaux" role="group" aria-label="${L('Niveau', 'Level')}" data-pb-niveaux>${this.niveaux.liste.map((n) => `<button type="button" class="chip" data-pb-niveau="${n.id}" aria-pressed="${n.id === this.niveaux.valeur()}">${esc(n.nom)}</button>`).join('')}</div>` : ''}
         <div data-head class="small"></div>
         <div data-feedback class="small"></div>
-        <p class="muted tiny">${esc(this.note || L('Problèmes de la base Lichess (licence CC0). Niveau et chrono réglables dans la routine. Ils ne comptent pas pour ton classement Lichess.', 'Puzzles from the Lichess database (CC0 licence). Level and timer can be set in the routine. They don’t count for your Lichess rating.'))}</p>
+        <p class="muted tiny">${esc(this.note || L('Problèmes de la base Lichess (licence CC0). Niveau et chrono réglables dans ton plan du jour. Ils ne comptent pas pour ton classement Lichess.', 'Puzzles from the Lichess database (CC0 licence). Level and timer can be set in the routine. They don’t count for your Lichess rating.'))}</p>
       </section>
     </div>`;
     this.board = new Board(this.$('[data-board]'), { piecesUrl: './pieces/', onMove: (mv) => this.onMove(mv) });

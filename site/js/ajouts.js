@@ -12,7 +12,7 @@ export const txt = (p) => (Array.isArray(p) ? (langue() === 'en' ? p[1] : p[0]) 
 // HTML du bouton ; items[k] = l'ajout correspondant (branché par brancherAjouts).
 export function boutonAjoutHtml(k, item, label) {
   const deja = estAjoute(lire(), item.cle);
-  return `<button type="button" class="ajout-routine${deja ? ' fait' : ''}" data-ajout-routine="${esc(k)}" ${deja ? 'disabled' : ''}>${deja ? `✓ ${L('Ajouté à ta routine', 'Added to your routine')}` : `${svgIcone('plus')}${esc(label)}`}</button>`;
+  return `<button type="button" class="ajout-routine${deja ? ' fait' : ''}" data-ajout-routine="${esc(k)}" ${deja ? 'disabled' : ''}>${deja ? `✓ ${L('Ajouté à ton plan du jour', 'Added to your daily plan')}` : `${svgIcone('plus')}${esc(label)}`}</button>`;
 }
 
 export function brancherAjouts(racine, items) {
@@ -22,12 +22,12 @@ export function brancherAjouts(racine, items) {
     const r = ajouterEtEnregistrer(item, { des: item.des });
     let msg;
     const demainTxt = item.des && item.des > jour();
-    if (r.plein) msg = L(`Ta routine a déjà ${MAX_AJOUTS} ajouts : fais-en un d’abord (Accueil).`, `Your routine already has ${MAX_AJOUTS} additions: do one first (Home).`);
+    if (r.plein) msg = L(`Ton plan du jour a déjà ${MAX_AJOUTS} ajouts : fais-en un d’abord (Accueil).`, `Your daily plan already has ${MAX_AJOUTS} additions: do one first (Home).`);
     else {
       b.classList.add('fait');
       b.disabled = true;
-      b.textContent = `✓ ${L('Ajouté à ta routine', 'Added to your routine')}`;
-      msg = demainTxt ? L('C’est noté : ça revient demain dans ta routine.', 'Done: it comes back tomorrow in your routine.') : L('C’est noté : c’est dans ta routine (Accueil, « Ajouté par toi »).', 'Done: it’s in your routine (Home, “Added by you”).');
+      b.textContent = `✓ ${L('Ajouté à ton plan du jour', 'Added to your daily plan')}`;
+      msg = demainTxt ? L('C’est noté : ça revient demain dans ton plan du jour.', 'Done: it comes back tomorrow in your daily plan.') : L('C’est noté : c’est dans ton plan du jour (Accueil, « Ajouté par toi »).', 'Done: it’s in your daily plan (Home, “Added by you”).');
     }
     if (b.nextElementSibling?.matches?.('[data-ajout-msg]')) b.nextElementSibling.remove();
     b.insertAdjacentHTML('afterend', `<span class="ajout-msg small" data-ajout-msg role="status">${esc(msg)}</span>`);

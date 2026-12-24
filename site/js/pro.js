@@ -49,7 +49,7 @@ export function comparatif() {
     [L('Leçons pas à pas', 'Step-by-step lessons'), L('3 par ouverture, sans limite', '3 per opening, unlimited'), L('Toutes', 'All')],
     [L('S’entraîner (répétition espacée)', 'Practice (spaced repetition)'), L('Variantes gratuites', 'Free lines'), L('Toutes mes variantes', 'All my lines')],
     [L('Réflexes chronométrés (coups douteux)', 'Timed reflexes (dubious moves)'), L(`Toutes mes ouvertures, ${LIMITES.reflexes} séries par jour`, `All my openings, ${LIMITES.reflexes} sets a day`), L('Sans limite', 'Unlimited')],
-    [L('⚡ Rush réfutations', '⚡ Refutation rush'), L(`${RUSH_GRATUITS} parties par jour`, `${RUSH_GRATUITS} games a day`), L('Sans limite', 'Unlimited')],
+    [L('⚡ Punitions en série', '⚡ Punishment streak'), L(`${RUSH_GRATUITS} parties par jour`, `${RUSH_GRATUITS} games a day`), L('Sans limite', 'Unlimited')],
     [L('Positions ratées de mes parties', 'Missed positions from my games'), '—', '✔'],
     [L('Problèmes par thème', 'Puzzles by theme'), L(`${nTh} thèmes, ${LIMITES.problemes} par jour`, `${nTh} themes, ${LIMITES.problemes} a day`), L('Sans limite', 'Unlimited')],
     [L('Corrige tes erreurs (tes vraies parties)', 'Fix your mistakes (your real games)'), L(`${LIMITES.erreurs} par jour`, `${LIMITES.erreurs} a day`), L('Sans limite', 'Unlimited')],

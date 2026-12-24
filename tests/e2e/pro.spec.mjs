@@ -138,7 +138,7 @@ test('formule gratuite : de quoi essayer (S’entraîner sur les fiches gratuite
   await page.click('[data-rush]');
   const dlg = page.locator('#dlg-pro');
   await expect(dlg).toBeVisible();
-  await expect(dlg.locator('[data-pro-reason]')).toContainText('tes 3 parties de Rush réfutations du jour');
+  await expect(dlg.locator('[data-pro-reason]')).toContainText('tes 3 séries de punitions du jour');
   // Fenêtre courte : mes ouvertures en chiffres réels, garantie, « Préviens-moi », comparatif replié.
   await expect(dlg.locator('.pro-perso')).toContainText('Gambit Dame, Défense Caro-Kann');
   await expect(dlg.locator('.pro-perso')).toContainText(/6 variantes gratuites → \d+ avec Pro/);

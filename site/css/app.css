@@ -3088,7 +3088,10 @@ button.mo-revision { width: 100%; text-align: left; border: 0; border-left: 4px 
 .mg-version small { font-size: .7rem; line-height: 1.2; color: var(--muted); }
 .mg-version.actif { background: var(--accent); color: var(--accent-contrast); }
 .mg-version.actif small { color: var(--accent-contrast); opacity: .85; }
-.mg-version:disabled { opacity: .5; cursor: not-allowed; filter: grayscale(.6); }
+.mg-version:disabled { cursor: not-allowed; opacity: 1; } /* verrouillé : visage grisé, textes lisibles (audit 24 déc.) */
+.mg-version:disabled .mg-tete { opacity: .45; filter: grayscale(.8); }
+.mg-version:disabled strong { color: var(--text); opacity: .7; }
+.mg-version:disabled small { color: var(--muted); }
 .mg-adv { display: grid; grid-template-columns: 48px auto 1fr; align-items: center; gap: 8px; margin: 0 0 6px; min-width: 0; }
 .mg-av { width: 48px; height: 48px; display: block; }
 .mg-nom { display: flex; flex-direction: column; line-height: 1.1; }
@@ -3252,3 +3255,13 @@ button.quota-off { filter: grayscale(.8); opacity: .6; box-shadow: none; }
 #dlg-settings .set-bloc[open] { padding-bottom: .8rem; }
 #dlg-settings .set-bloc > h3:first-of-type { margin-top: .2rem; }
 :root[data-theme="nuit"] #dlg-settings .set-bloc { background: color-mix(in srgb, var(--surface) 80%, var(--accent)); }
+
+/* Téléphone : dans les fenêtres, le menu passe sous son libellé (plus de texte coupé « Coup affiché to… »). */
+@media (max-width: 520px) {
+  dialog label.row { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+  dialog label.row select, dialog label.row input:not([type="checkbox"]):not([type="radio"]) { width: 100%; }
+}
+/* « Importer un fichier » (une étiquette, pas un bouton) : même allure que les boutons voisins. */
+.file-btn { background: color-mix(in srgb, var(--text) 6%, var(--bg)); border-color: transparent; border-radius: 12px; min-height: 42px; padding: .45rem .8rem; }
+.file-btn:hover { border-color: var(--accent); }
+.games-status { scroll-margin-bottom: calc(var(--bas, 0px) + 16px); }

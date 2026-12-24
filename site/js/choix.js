@@ -179,7 +179,7 @@ export class ChoixPage {
     }
     if (id === 'besoins') {
       return `<h2 data-choix-q>${L('Tu perds surtout à cause de…', 'You mostly lose because of…')}</h2>
-        <p class="small muted">${L('Plusieurs choix possibles : chacun ajoute un exercice à ta routine.', 'Several choices allowed: each one adds an exercise to your routine.')}</p>
+        <p class="small muted">${L('Plusieurs choix possibles : chacun ajoute un exercice à ton plan du jour.', 'Several choices allowed: each one adds an exercise to your daily plan.')}</p>
         <div class="choix-grid choix-grid-besoins">${Object.entries(BESOINS).map(([k, o]) => option('besoins', k, o, p.besoins.includes(k))).join('')}</div>`;
     }
     if (id === 'jeu') {
@@ -187,7 +187,7 @@ export class ChoixPage {
         <p class="small muted">${L('Ton plan du jour te proposera des liens et des exercices adaptés (par exemple Puzzle Storm sur Lichess, Puzzle Rush sur Chess.com).', 'Your plan for today will offer matching links and exercises (for example Puzzle Storm on Lichess, Puzzle Rush on Chess.com).')}</p>
         <h3 class="small">${L('🌐 Sites', '🌐 Sites')}</h3>
         <div class="choix-grid choix-grid-mini">${Object.entries(SITES).map(([k, l]) => puce('sites', k, l, p.sites.includes(k))).join('')}${puce('horsligne', '1', L('🙋 Je ne joue pas encore en ligne', '🙋 I don’t play online yet'), !!p.horsLigne)}</div>
-        ${p.horsLigne ? `<p class="small muted">${L('Pas de souci : ta routine te proposera de jouer contre Miguel, ici dans l’appli. Tu pourras ajouter un site plus tard.', 'No problem: your routine will suggest playing against Miguel, here in the app. You can add a site later.')}</p>` : `<h3 class="small">${L('⚡ Cadences', '⚡ Time controls')}</h3>
+        ${p.horsLigne ? `<p class="small muted">${L('Pas de souci : ton plan du jour te proposera de jouer contre Miguel, ici dans l’appli. Tu pourras ajouter un site plus tard.', 'No problem: your daily plan will suggest playing against Miguel, here in the app. You can add a site later.')}</p>` : `<h3 class="small">${L('⚡ Cadences', '⚡ Time controls')}</h3>
         <div class="choix-grid choix-grid-mini">${Object.entries(CADENCES).map(([k, l]) => puce('cadences', k, l, p.cadences.includes(k))).join('')}</div>`}`;
     }
     const recap = [...this.sel].map((r) => REPERTOIRES[r]?.titre).filter(Boolean);
@@ -197,7 +197,7 @@ export class ChoixPage {
       <label class="choix-temps-libre small">${L('Ou tape ton temps :', 'Or type your time:')} <input type="number" inputmode="numeric" min="${TEMPS_MIN}" max="${TEMPS_MAX}" step="1" data-temps-libre value="${esc(this.tempsTape ?? (p.temps == null || TEMPS.includes(Number(p.temps)) ? '' : p.temps))}" placeholder="${L('ex. 25', 'e.g. 25')}" aria-label="${L('Minutes par jour', 'Minutes per day')}"> ${L('min par jour', 'min a day')}</label>
       <h3 class="small">${L('📈 Ta cote environ (pour régler la difficulté des problèmes)', '📈 Your rating, roughly (to set the puzzle difficulty)')}</h3>
       <div class="choix-grid choix-grid-mini">${COTES.map((c) => puce('cote', c.id, c.nom, p.cote === c.id)).join('')}</div>
-      <p class="small choix-recap">${L('Ta routine sera bâtie sur :', 'Your routine will be built on:')} <strong>${recap.map(esc).join(' · ')}</strong> · <span data-recap-temps>${p.temps == null ? esc(L('temps à choisir', 'time to choose')) : esc(L(`${p.temps} min par jour`, `${p.temps} min a day`))}</span> · ${p.horsLigne ? esc(L('parties contre Miguel', 'games against Miguel')) : `${esc(p.sites.map((x) => SITES[x]).join(' + '))} · ${esc(p.cadences.map((x) => CADENCES[x]).join(', '))}`}.
+      <p class="small choix-recap">${L('Ton plan du jour sera bâti sur :', 'Your daily plan will be built on:')} <strong>${recap.map(esc).join(' · ')}</strong> · <span data-recap-temps>${p.temps == null ? esc(L('temps à choisir', 'time to choose')) : esc(L(`${p.temps} min par jour`, `${p.temps} min a day`))}</span> · ${p.horsLigne ? esc(L('parties contre Miguel', 'games against Miguel')) : `${esc(p.sites.map((x) => SITES[x]).join(' + '))} · ${esc(p.cadences.map((x) => CADENCES[x]).join(', '))}`}.
       <span class="muted">${L('Tout reste sur ton appareil ; modifiable ensuite (S’entraîner → Ton plan du jour → ⚙ Modifier).', 'Everything stays on your device; you can change it later (Train → Your plan for today → ⚙ Edit).')}</span></p>`;
   }
 

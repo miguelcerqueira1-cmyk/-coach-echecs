@@ -442,7 +442,7 @@ test('Ma routine du jour : blocs à cocher (gardés), suivi du soir, théorie pr
   await page.goto('./#/entrainement');
   // Premier lancement : 3 questions ; sans site ni cadence, refus expliqué.
   const q = page.locator('[data-routine-profil]');
-  await expect(q).toContainText('Construisons ta routine');
+  await expect(q).toContainText('Construisons ton plan du jour');
   await q.locator('input[name="rp-sites"][value="chesscom"]').uncheck().catch(() => {});
   await q.locator('[data-profil-ok]').click();
   await expect(q.locator('[data-profil-err]')).toContainText('au moins un site');
@@ -865,7 +865,7 @@ test('1 clic : état et « Apprendre » depuis le Répertoire, bouton « Continu
   await expect(page.locator('#page-entrainement [data-lecon-simple]')).toBeVisible();
 });
 
-test('Rush réfutations : 3 vies, score, fin de partie et record', async ({ page }) => {
+test('Punitions en série : 3 vies, score, fin de partie et record', async ({ page }) => {
   await setup(page, { prefs: { rep: 'gd', source: 'fiches' } });
   await page.goto('./#/entrainement');
   await page.click('[data-tuile="reflexes"]');

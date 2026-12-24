@@ -195,6 +195,9 @@ export function loadElite(fetchImpl = (...a) => fetch(...a), now = Date.now()) {
     try {
       return { status: 'ok', data: await get(ELITE_LIVE_URL), source: 'direct' };
     } catch { /* branche absente ou injoignable : copie du site */ }
+    // Sur blitzrefute.com, la copie du site EST le même fichier : ne pas le redemander une 2e fois (audit 24 déc.).
+    const memeFichier = (() => { try { return new URL(ELITE_URL, globalThis.location?.href).href === ELITE_LIVE_URL; } catch { return false; } })();
+    if (memeFichier) return { status: 'unavailable', error: L('data/elite.json injoignable pour l’instant', 'data/elite.json unreachable for now') };
     try {
       return { status: 'ok', data: await get(ELITE_URL), source: 'site' };
     } catch (e) {

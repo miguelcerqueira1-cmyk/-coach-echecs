@@ -812,7 +812,7 @@ function evalBlock(adv) {
   // Niveau « Débutant » : pas d'estimation victoire / nulle / défaite (peu parlante, souvent mal comprise).
   const wdl = niveauExplications() === 'debutant' ? null : adv.wdlPlayer;
   const wdlHtml = wdl ? `
-    ${L(`<dt>Estimation V/N/D</dt><dd>Victoire ${pct(wdl.win)} · nulle ${pct(wdl.draw)} · défaite ${pct(wdl.loss)} <span class="muted">(pour toi)</span>`, `<dt>W/D/L estimate</dt><dd>Win ${pct(wdl.win)} · draw ${pct(wdl.draw)} · loss ${pct(wdl.loss)} <span class="muted">(for you)</span>`)}
+    ${L(`<dt data-tech>Estimation V/N/D</dt><dd data-tech>Victoire ${pct(wdl.win)} · nulle ${pct(wdl.draw)} · défaite ${pct(wdl.loss)} <span class="muted">(pour toi)</span>`, `<dt data-tech>W/D/L estimate</dt><dd data-tech>Win ${pct(wdl.win)} · draw ${pct(wdl.draw)} · loss ${pct(wdl.loss)} <span class="muted">(for you)</span>`)}
     <div class="wdl-bar" aria-hidden="true"><span style="width:${wdl.win / 10}%"></span><span style="width:${wdl.draw / 10}%"></span><span style="width:${wdl.loss / 10}%"></span></div>
     <span class="muted small">${L('Estimation issue du modèle interne du moteur (jeu de niveau moteur des deux côtés), pas une probabilité garantie contre ton adversaire.', 'Estimate from the engine’s internal model (engine-level play on both sides), not a guaranteed probability against your opponent.')}</span></dd>` : '';
   return `<dt data-tech>${L('Évaluation', 'Evaluation')}</dt><dd data-tech><strong>${esc(adv.scoreText)}</strong> <span class="muted">${L(`(point de vue des Blancs${adv.scoreWhite?.type === 'cp' ? ', en pions' : ''})`, `(from White’s point of view${adv.scoreWhite?.type === 'cp' ? ', in pawns' : ''})`)}</span><br><span class="small">${esc((adv.verdict || '').charAt(0).toUpperCase() + (adv.verdict || '').slice(1))}</span></dd>${wdlHtml}`;
@@ -826,7 +826,7 @@ function candidatesBlock(adv) {
   const rows = cands.map((c) => `<li class="cand cand-${c.rank}">
       <span class="cand-head"><strong class="cand-move">${esc(sanFr(c.san))}</strong> <span class="eval">${esc(c.scoreText)}</span>${c.rank > 1 && c.gap != null ? ` <span class="muted small">${L(`(${esc(formatGap(c.gap))} pour les ${who})`, `(${esc(formatGap(c.gap))} for ${adv.turn === 'w' ? 'White' : 'Black'})`)}</span>` : ''}</span>
       <span class="line small">${esc(c.lineText)}</span></li>`).join('');
-  return `<details class="candidates" open><summary>${L(`Comparer les ${cands.length} meilleurs coups`, `Compare the ${cands.length} best moves`)}</summary>
+  return `<details class="candidates" open data-tech><summary>${L(`Comparer les ${cands.length} meilleurs coups`, `Compare the ${cands.length} best moves`)}</summary>
     <ol class="cand-list">${rows}</ol>
     <p class="muted tiny">${L(`Calcul Stockfish en parallèle (MultiPV ${CANDIDATES}) : évaluations du point de vue des Blancs, écart en pions avec le premier coup. À temps égal, chaque ligne est un peu moins approfondie qu’un calcul d’un seul coup.`, `Parallel Stockfish calculation (MultiPV ${CANDIDATES}): evaluations from White’s point of view, gap in pawns from the first move. With the same time, each line is searched slightly less deeply than a single-move calculation.`)}</p>
   </details>`;
@@ -1018,7 +1018,7 @@ function renderAdvice() {
       ${voirPlus(`<dl>
         ${evalBlock(adv)}
         <dt>${L('Réponse adverse principale', 'Main opponent reply')}</dt><dd>${adv.reply ? `${esc(sanFr(adv.reply.san))} <span class="muted">${L('— calculée, pas une prédiction du choix humain', '— calculated, not a prediction of a human choice')}</span>` : '—'}</dd>
-        <dt>${L('Suite calculée', 'Calculated line')}</dt><dd class="line">${esc(adv.lineText)}</dd>
+        <dt data-tech>${L('Suite calculée', 'Calculated line')}</dt><dd class="line" data-tech>${esc(adv.lineText)}</dd>
       </dl>
       ${candidatesBlock(adv)}${techDetails(adv, a)}`)}
       <div class="actions">
@@ -1030,7 +1030,7 @@ function renderAdvice() {
       <p class="move-big reply">${esc(sanFr(adv.best.san))}</p>
       <p class="desc">${esc(adv.bestDescription)}</p>
       <p class="small muted">${L('Le moteur indique le coup le plus fort pour l’adversaire ; un humain peut jouer autre chose. Saisis le coup qu’il a réellement joué.', 'The engine shows the strongest move for your opponent; a human may play something else. Enter the move they actually played.')}</p>
-      ${voirPlus(`<dl>${evalBlock(adv)}<dt>${L('Suite calculée', 'Calculated line')}</dt><dd class="line">${esc(adv.lineText)}</dd></dl>
+      ${voirPlus(`<dl>${evalBlock(adv)}<dt data-tech>${L('Suite calculée', 'Calculated line')}</dt><dd class="line" data-tech>${esc(adv.lineText)}</dd></dl>
       ${candidatesBlock(adv)}${techDetails(adv, a)}`)}`;
   }
   const liveLine = computing && adv ? `<p class="small muted" id="live-text"></p>` : '';
@@ -1331,7 +1331,7 @@ function renderViewAdvice(el) {
       <p class="move-big ${turn === g.playerColor ? 'best' : 'reply'}">${esc(sanFr(adv.best.san))}</p>
       <p class="desc">${esc(adv.bestDescription)}</p>
       ${played ? `<p class="small">${L('Coup réellement joué :', 'Move actually played:')} <strong>${esc(sanFr(played.san))}</strong> ${same ? `<span class="ok">${L('✔ c’était le meilleur coup', '✔ it was the best move')}</span>` : `<span class="muted">${L('(différent du calcul)', '(different from the calculation)')}</span>`}</p>` : ''}
-      ${voirPlus(`<dl>${evalBlock(adv)}<dt>${L('Suite calculée', 'Calculated line')}</dt><dd class="line">${esc(adv.lineText)}</dd></dl>${candidatesBlock(adv)}${techDetails(adv, { movetime: adv.movetime })}`)}`;
+      ${voirPlus(`<dl>${evalBlock(adv)}<dt data-tech>${L('Suite calculée', 'Calculated line')}</dt><dd class="line" data-tech>${esc(adv.lineText)}</dd></dl>${candidatesBlock(adv)}${techDetails(adv, { movetime: adv.movetime })}`)}`;
   }
   el.innerHTML = `<p><span class="badge">${L('Position consultée', 'Viewed position')}</span> <strong>${esc(where)}</strong> — ${L(`trait aux ${COLOR_NAMES[turn]}`, `${turn === 'w' ? 'White' : 'Black'} to move`)}</p>${body}
     <p class="muted small">${L('Ce n’est pas la position actuelle de la partie.', 'This is not the current position of the game.')} <button type="button" class="link-btn" id="btn-back-live">${L('Revenir à la position actuelle', 'Back to the current position')}</button></p>`;
@@ -1496,7 +1496,7 @@ function renderVarianteAdvice(el) {
       <p class="move-big best">${esc(sanFr(adv.best.san))}</p>
       <p class="desc">${esc(adv.bestDescription)}</p>
       <p><button type="button" id="btn-brouillon-best">${L(`Essayer ${sanFr(adv.best.san)}`, `Try ${sanFr(adv.best.san)}`)}</button></p>
-      ${voirPlus(`<dl>${evalBlock(adv)}<dt>${L('Suite calculée', 'Calculated line')}</dt><dd class="line">${esc(adv.lineText)}</dd></dl>${candidatesBlock(adv)}${techDetails(adv, { movetime: adv.movetime })}`)}`;
+      ${voirPlus(`<dl>${evalBlock(adv)}<dt data-tech>${L('Suite calculée', 'Calculated line')}</dt><dd class="line" data-tech>${esc(adv.lineText)}</dd></dl>${candidatesBlock(adv)}${techDetails(adv, { movetime: adv.movetime })}`)}`;
   }
   el.innerHTML = `<p><span class="badge">${L('🧪 Brouillon', '🧪 Draft')}</span> ${L(`trait aux ${COLOR_NAMES[turn]}`, `${turn === 'w' ? 'White' : 'Black'} to move`)}</p>${body}
     <p class="muted small">${L('La partie réelle ne change pas. « Annuler » retire le dernier coup essayé.', 'The real game does not change. “Undo” removes the last move tried.')}</p>`;

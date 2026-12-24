@@ -153,7 +153,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await routine.locator('[data-qr="cadences"][data-val="blitz"]').click();
   await routine.locator('[data-qr-ok]').click();
   await expect(routine.locator('[data-question]')).toHaveCount(0);
-  await expect(routine.locator('[data-routine-pourquoi]')).toContainText('Faite pour toi : tu veux gagner plus de parties, et tu perds surtout sur les pièges d’ouverture et les pièces oubliées');
+  await expect(routine.locator('[data-routine-pourquoi]')).toContainText('Fait pour toi : tu veux gagner plus de parties, et tu perds surtout sur les pièges d’ouverture et les pièces oubliées');
   // « Gagner plus de parties » ajoute un bloc vitesse (23 déc.).
   await expect(routine.locator('[data-routine-item]')).toHaveCount(4);
   await expect(routine.locator('[data-routine-item="vitesse"]')).toHaveCount(1);
@@ -223,7 +223,7 @@ test('première visite : accueil, choix en 4 étapes (Londres, Sicilienne, Indie
   await page.click('[data-mes-lecons]');
   await expect(page.locator('.hub-learn [data-course="londres"]')).toBeVisible();
   await expect(page.locator('[data-routine-profil]')).toHaveCount(0);
-  await expect(page.locator('[data-routine]')).toContainText('Faite pour toi');
+  await expect(page.locator('[data-routine]')).toContainText('Fait pour toi');
   await expect(page.locator('.train-hub > [data-parcours]')).toHaveCount(0); // 1000–1400 : parcours dans « Plus » seulement
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('coach-echecs:routine-v1'))).niveau).toBe('easier');
   // Revenir à l'accueil depuis le logo.
@@ -1030,7 +1030,7 @@ test('routine juste : hors ligne + « je perds au temps » → Rush dans l’app
   await page.reload();
   const r = page.locator('[data-routine]');
   await r.evaluate((d) => { d.open = true; });
-  await expect(r.locator('[data-routine-item="vitesse"]')).toContainText('Vitesse : 1 Rush');
+  await expect(r.locator('[data-routine-item="vitesse"]')).toContainText('Vitesse : 1 série de punitions');
   await expect(r.locator('[data-routine-rush]')).toBeVisible();
   await expect(r.locator('[data-routine-libre]')).toHaveCount(0);
   await profil({ temps: 240, objectif: 'tournoi', besoins: ['pieges'], sites: ['lichess'], cadences: ['blitz'] });

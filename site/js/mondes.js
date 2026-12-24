@@ -125,7 +125,7 @@ export class MondesPage {
       retour: L('‹ Accueil', '‹ Home'),
     });
     this.page(tete, `
-      ${d.fini ? `<div class="mo-carte mo-fin-parcours">${profHtml(`<p>${L('Tu connais les règles et les bonnes bases. Maintenant, on construit ton plan du jour.', 'You know the rules and the good basics. Now let’s build your plan for today.')}</p>`, 'fier')}<button type="button" class="primary" data-mo-routine>${L('Créer ma routine', 'Create my routine')}</button></div>` : ''}
+      ${d.fini ? `<div class="mo-carte mo-fin-parcours">${profHtml(`<p>${L('Tu connais les règles et les bonnes bases. Maintenant, on construit ton plan du jour.', 'You know the rules and the good basics. Now let’s build your plan for today.')}</p>`, 'fier')}<button type="button" class="primary" data-mo-routine>${L('Créer mon plan du jour', 'Create my daily plan')}</button></div>` : ''}
       ${revoir.length ? `<div class="mo-revision" data-mo-revision-carte><span><strong>${L('À revoir aujourd’hui', 'To review today')}</strong><small>${L('5 exercices · conseillé, pas obligatoire', '5 exercises · recommended, not required')}</small></span><button type="button" class="primary" data-mo-revision>${L('À toi', 'Your turn')}</button></div>` : ''}
       <div class="mo-traversee">${this.route()}<div class="mo-mondes">${M.MONDES.map(ligne).join('')}</div></div>
       ${finis === 0 && !M.coursFaits(d, 1) ? profHtml(`<p>${L('Salut ! Ici, tu apprends à jouer, pas à pas. Commence par le monde 1 : les pièces.', 'Hi! Here you learn to play, step by step. Start with world 1: the pieces.')}</p>`) : ''}
@@ -253,13 +253,13 @@ export class MondesPage {
       enregistrerRoutine(cocherRoutine(chargerRoutine(), date, 'monde', true));
     }
     const dernier = r.monde >= M.MONDES.length;
-    const msg = !ok ? L(`${bons} sur ${total}. Il faut tout réussir : retente maintenant, ou demain dans ta routine.`, `${bons} out of ${total}. You need them all: try again now, or tomorrow in your routine.`)
-      : dernier ? L('Les 5 mondes sans faute : tu connais vraiment les règles. Ils quittent ta routine.', 'All 5 worlds without a mistake: you really know the rules. They leave your routine.')
-      : L(`Sans faute ! Demain, dans ta routine : le monde ${r.monde + 1}.`, `No mistakes! Tomorrow, in your routine: world ${r.monde + 1}.`);
+    const msg = !ok ? L(`${bons} sur ${total}. Il faut tout réussir : retente maintenant, ou demain dans ton plan du jour.`, `${bons} out of ${total}. You need them all: try again now, or tomorrow in your daily plan.`)
+      : dernier ? L('Les 5 mondes sans faute : tu connais vraiment les règles. Ils quittent ton plan du jour.', 'All 5 worlds without a mistake: you really know the rules. They leave your daily plan.')
+      : L(`Sans faute ! Demain, dans ton plan du jour : le monde ${r.monde + 1}.`, `No mistakes! Tomorrow, in your daily plan: world ${r.monde + 1}.`);
     this.page(this.tete({ titre: L(`Monde ${r.monde} sans faute`, `World ${r.monde} without a mistake`), sous: esc(T(M.MONDES[r.monde - 1].titre)) }), `
       <div class="mo-res" data-mo-sans-faute="${ok ? 'ok' : 'ko'}"><span><b data-mo-bons>${bons}/${total}</b>${L('réussis', 'correct')}</span></div>
       ${profHtml(`<p>${msg}</p>`, ok ? 'fier' : 'decu')}
-      <div class="mo-nav">${ok ? '' : `<button type="button" data-mo-retenter>${L('Retenter', 'Try again')}</button>`}<button type="button" class="primary" data-mo-ok>${L('Retour à ma routine', 'Back to my routine')}</button></div>`);
+      <div class="mo-nav">${ok ? '' : `<button type="button" data-mo-retenter>${L('Retenter', 'Try again')}</button>`}<button type="button" class="primary" data-mo-ok>${L('Retour à mon plan', 'Back to my plan')}</button></div>`);
     this.$('[data-mo-retenter]')?.addEventListener('click', () => this.lancerSansFaute());
     this.$('[data-mo-ok]').addEventListener('click', () => { location.hash = '#/entrainement'; });
   }
@@ -677,7 +677,7 @@ export class MondesPage {
           <p>${fin ? L('<b>Ton pion devient une dame !</b>Il a traversé tout l’échiquier.', '<b>Your pawn becomes a Queen!</b>It crossed the whole board.') : L(`<b>Ton pion avance</b>${n === 1 ? 'Double pas : ' : ''}le voilà en ${vers}e rangée.`, `<b>Your pawn moves up</b>${n === 1 ? 'Double step: ' : ''}it’s now on rank ${vers}.`)}</p></div>
         <div class="mo-fin-prof">${profHtml(`<p data-mo-bulle>${bulle}</p>`, 'fier')}</div>
         <div class="mo-fin-recap" data-mo-recap><strong>${fin ? L('Et maintenant', 'What’s next') : L(`Dans le monde ${n + 1}`, `In world ${n + 1}`)}</strong><ul>${recap.ce.map((x) => `<li>${esc(T(x))}</li>`).join('')}${recap.ep ? `<li class="ep">${esc(T(recap.ep))}</li>` : ''}</ul></div>
-        <div class="mo-fin-boutons"><button type="button" class="primary" data-mo-ok>${fin ? L('Créer ma routine', 'Create my routine') : L(`Commencer le monde ${n + 1}`, `Start world ${n + 1}`)}</button>${fin ? '' : `<button type="button" class="link-btn" data-mo-plus-tard>${L('Plus tard', 'Later')}</button>`}</div>
+        <div class="mo-fin-boutons"><button type="button" class="primary" data-mo-ok>${fin ? L('Créer mon plan du jour', 'Create my daily plan') : L(`Commencer le monde ${n + 1}`, `Start world ${n + 1}`)}</button>${fin ? '' : `<button type="button" class="link-btn" data-mo-plus-tard>${L('Plus tard', 'Later')}</button>`}</div>
       </div>
     </div>`;
     window.scrollTo(0, 0);

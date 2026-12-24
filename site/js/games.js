@@ -229,6 +229,8 @@ export class GamesPage {
     // Classement de chaque partie importée : courbe Chess.com de « Ma progression ».
     save(KEY_CLASSEMENTS, noterClassements(chargerClassements(), this.games));
     this.render();
+    // Message d'erreur visible au-dessus de la barre d'onglets du bas (audit 24 déc.).
+    if (!this.games.length) this.el.querySelector('.games-status .error-text, .games-status')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
   }
 
   // Suivi du soir de la routine : « Blitz perdus au temps » aujourd'hui, rempli s'il est vide.
@@ -502,12 +504,12 @@ export class GamesPage {
       const trous = b.trous.filter(trouValide);
       const t0 = this.ajoutsItems?.t0;
       if (t0) this.retenir.trou = t0;
-      lignes.push(`<div class="rt-pt" data-retenir-theorie><span class="rt-n">${b.auBout}/${b.n}</span><span class="rt-t"><b>${L('Ta leçon jouée jusqu’au bout', 'Your lesson played all the way')}</b>${trous.length ? L(`${trous.length} ${pl(trous.length, 'trou', 'trous')} à boucher dans ton répertoire`, `${trous.length} ${pl(trous.length, 'gap', 'gaps')} to fill in your repertoire`) : L('aucun trou dans ton répertoire', 'no gap in your repertoire')}</span>${t0 ? boutonAjoutHtml('trou', t0, L('+ routine', '+ routine')) : ''}</div>`);
+      lignes.push(`<div class="rt-pt" data-retenir-theorie><span class="rt-n">${b.auBout}/${b.n}</span><span class="rt-t"><b>${L('Ta leçon jouée jusqu’au bout', 'Your lesson played all the way')}</b>${trous.length ? L(`${trous.length} ${pl(trous.length, 'trou', 'trous')} à boucher dans ton répertoire`, `${trous.length} ${pl(trous.length, 'gap', 'gaps')} to fill in your repertoire`) : L('aucun trou dans ton répertoire', 'no gap in your repertoire')}</span>${t0 ? boutonAjoutHtml('trou', t0, L('+ plan', '+ routine')) : ''}</div>`);
     }
     const r = this.resumes();
     const p0 = pointsFaibles(r)[0];
     if (p0) {
-      lignes.push(`<div class="rt-pt" data-retenir-faiblesse><span class="rt-n">${p0.n}/${p0.total}</span><span class="rt-t"><b>${esc(p0.titre)}</b>${L('ton point faible n°1', 'your number 1 weak point')}</span><button type="button" class="ajout-routine" data-faiblesses-routine>${L('+ routine', '+ routine')}</button></div>`);
+      lignes.push(`<div class="rt-pt" data-retenir-faiblesse><span class="rt-n">${p0.n}/${p0.total}</span><span class="rt-t"><b>${esc(p0.titre)}</b>${L('ton point faible n°1', 'your number 1 weak point')}</span><button type="button" class="ajout-routine" data-faiblesses-routine>${L('+ plan', '+ routine')}</button></div>`);
     }
     const list = this.filtered().filter((g) => !g.local);
     if (list.length) {
@@ -541,7 +543,7 @@ export class GamesPage {
     if (!r.length) return '';
     const corps = pts.length
       ? `<ol class="faiblesses">${pts.map((p) => `<li data-faiblesse="${p.id}"><strong>${esc(p.titre)}</strong> <span class="muted tiny">${p.n} / ${p.total}</span><br><span class="small">${esc(p.phrase)} ${esc(p.conseil)}</span></li>`).join('')}</ol>
-        <div class="actions"><button type="button" data-faiblesses-routine>${L('Travailler ça dans ma routine', 'Work on this in my routine')}</button></div>
+        <div class="actions"><button type="button" data-faiblesses-routine>${L('Travailler ça dans mon plan du jour', 'Work on this in my daily plan')}</button></div>
         ${this.msgFaiblesses ? `<p class="small" role="status">${esc(this.msgFaiblesses)}</p>` : ''}`
       : `<p class="small">${L('Aucune grosse faute qui revient : continue comme ça !', 'No big mistake keeps coming back: keep it up!')}</p>`;
     return `<section class="card" data-faiblesses>
@@ -695,11 +697,11 @@ export class GamesPage {
         <div><b>${b.tombes.length}</b><span>${L(b.tombes.length > 1 ? 'pièges où tu es tombé' : 'piège où tu es tombé', b.tombes.length > 1 ? 'traps you fell into' : 'trap you fell into')}</span></div>
       </div>
       ${tombes.length ? `<div class="th-lab">${L('PIÈGES OÙ TU ES TOMBÉ', 'TRAPS YOU FELL INTO')}</div>
-        ${tombes.map((t, i) => `<div class="th-trou" data-theorie-tombe="${esc(t.id)}"><b>${esc(t.nom)}</b>${nTombe(t.id) > 1 ? L(` · ${nTombe(t.id)} fois`, ` · ${nTombe(t.id)} times`) : ''}<br>${boutonAjoutHtml(`p${i}`, this.ajoutsItems[`p${i}`], L('Apprendre ce piège dans ma routine', 'Learn this trap in my routine'))}</div>`).join('')}` : ''}
+        ${tombes.map((t, i) => `<div class="th-trou" data-theorie-tombe="${esc(t.id)}"><b>${esc(t.nom)}</b>${nTombe(t.id) > 1 ? L(` · ${nTombe(t.id)} fois`, ` · ${nTombe(t.id)} times`) : ''}<br>${boutonAjoutHtml(`p${i}`, this.ajoutsItems[`p${i}`], L('Apprendre ce piège dans mon plan du jour', 'Learn this trap in my daily plan'))}</div>`).join('')}` : ''}
       ${noms.length ? `<p class="small th-noms">${L('Évités : ', 'Avoided: ')}${noms.map(esc).join(' · ')}</p>` : ''}
       ${b.sortie ? `<div class="th-carte"><div class="th-lab">${L('TU SORS DE TA THÉORIE', 'YOU LEAVE YOUR THEORY')}</div>${barre(L('avant', 'before'), b.sortie.avant, max)}${barre(L(`${b.sortie.nRecentes} dernières`, `last ${b.sortie.nRecentes}`), b.sortie.recentes, max)}</div>` : ''}
       ${trous.length ? `<div class="th-lab">${L('COUPS ADVERSES QUE TES LEÇONS NE COUVRENT PAS ENCORE', 'OPPONENT MOVES YOUR LESSONS DON’T COVER YET')}</div>
-        ${trous.map((t, i) => `<div class="th-trou" data-theorie-trou="${i}">${L('On t’a joué', 'You faced')} <b>${esc(ligneTxt(t.san, fr))}</b>${t.n > 1 ? L(` · ${t.n} fois`, ` · ${t.n} times`) : ''}<br><span class="muted small">${L('Tes leçons ne prévoient pas ce coup.', 'Your lessons don’t cover this move.')}</span>${this.openLine ? ` <button type="button" class="link-btn" data-theorie-voir="${i}">${L('Voir ce que conseille Stockfish', 'See what Stockfish suggests')}</button>` : ''}<br>${boutonAjoutHtml(`t${i}`, this.ajoutsItems[`t${i}`], L('Ajouter à ma routine', 'Add to my routine'))}</div>`).join('')}` : ''}
+        ${trous.map((t, i) => `<div class="th-trou" data-theorie-trou="${i}">${L('On t’a joué', 'You faced')} <b>${esc(ligneTxt(t.san, fr))}</b>${t.n > 1 ? L(` · ${t.n} fois`, ` · ${t.n} times`) : ''}<br><span class="muted small">${L('Tes leçons ne prévoient pas ce coup.', 'Your lessons don’t cover this move.')}</span>${this.openLine ? ` <button type="button" class="link-btn" data-theorie-voir="${i}">${L('Voir ce que conseille Stockfish', 'See what Stockfish suggests')}</button>` : ''}<br>${boutonAjoutHtml(`t${i}`, this.ajoutsItems[`t${i}`], L('Ajouter à mon plan', 'Add to my plan'))}</div>`).join('')}` : ''}
     </section>`;
   }
 
@@ -861,7 +863,7 @@ export class GamesPage {
       <p class="small">${this.deviationText(g)}</p>
       ${this.graphHtml(cached.evals, g.color)}
       ${this.revueHtml(g, cached)}
-      ${b.errors.length && isPro() ? `<div class="ajout-partie" data-ajout-partie><p class="small">${L(`Tes erreurs principales : ${b.errors.length} ${pl(b.errors.length, 'position', 'positions')}.`, `Your main mistakes: ${b.errors.length} ${pl(b.errors.length, 'position', 'positions')}.`)}</p>${boutonAjoutHtml('partie', this.itemPartie(g), L('Revoir ces positions dans ma routine', 'Review these positions in my routine'))}</div>` : ''}
+      ${b.errors.length && isPro() ? `<div class="ajout-partie" data-ajout-partie><p class="small">${L(`Tes erreurs principales : ${b.errors.length} ${pl(b.errors.length, 'position', 'positions')}.`, `Your main mistakes: ${b.errors.length} ${pl(b.errors.length, 'position', 'positions')}.`)}</p>${boutonAjoutHtml('partie', this.itemPartie(g), L('Revoir ces positions dans mon plan du jour', 'Review these positions in my daily plan'))}</div>` : ''}
       <details class="voir-plus bilan-plus" data-bilan-plus ${this.bilanPlus ?? window.matchMedia?.('(min-width: 721px)').matches ? 'open' : ''}>
         <summary>${L('Voir plus : moments clés, rapport détaillé, mon temps, tous les coups', 'See more: key moments, detailed report, my time, all moves')}</summary>
         <p class="small">${L(`${b.counts.gaffe} ${pl(b.counts.gaffe, 'gaffe', 'gaffes')} · ${b.counts.erreur} ${pl(b.counts.erreur, 'erreur', 'erreurs')} · ${b.counts.imprecision} ${pl(b.counts.imprecision, 'imprécision', 'imprécisions')}${b.avg != null ? ` · perte moyenne ${(b.avg / 100).toFixed(2).replace('.', ',')} pion/coup` : ''}`, `${b.counts.gaffe} ${pl(b.counts.gaffe, 'blunder', 'blunders')} · ${b.counts.erreur} ${pl(b.counts.erreur, 'mistake', 'mistakes')} · ${b.counts.imprecision} ${pl(b.counts.imprecision, 'inaccuracy', 'inaccuracies')}${b.avg != null ? ` · average loss ${(b.avg / 100).toFixed(2)} pawn/move` : ''}`)}</p>

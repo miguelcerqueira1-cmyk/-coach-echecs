@@ -96,7 +96,7 @@ export class TesteurPage {
       <p class="actions">${b('pidee', L('L’idée', 'The idea'))}${b('ppb', L('Les problèmes', 'The puzzles'))}${b('pmatch', L('Le match', 'The match'))}</p>
       <p class="actions">${b('pfini', L('Parcours fini', 'Path finished'))}</p>
       <h2>${L('Joueur confirmé', 'Experienced player')}</h2>
-      <p class="actions">${b('confirme', L('Routine du jour, 3 leçons faites', 'Daily routine, 3 lessons done'))}${b('miguel', L('Miguel : 6 versions + 9 parties', 'Miguel: 6 versions + 9 games'))}</p>
+      <p class="actions">${b('confirme', L('Plan du jour, 3 leçons faites', 'Daily routine, 3 lessons done'))}${b('miguel', L('Miguel : 6 versions + 9 parties', 'Miguel: 6 versions + 9 games'))}</p>
     </div>`;
     const etape = () => this.el.querySelector('[data-t-etape]').value;
     const actions = {

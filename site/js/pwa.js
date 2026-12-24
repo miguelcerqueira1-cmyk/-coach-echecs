@@ -36,12 +36,27 @@ function showUpdateBanner(reg) {
   document.body.append(bar);
 }
 
+// Appli installée : les moments en 3D (≈ 1,2 Mo, hors du précache) sont mis en cache une fois, au calme, pour marcher
+// ensuite hors connexion (audit 24 déc.). Jamais en mode « économie de données » ni en navigateur simple.
+function prechauffer3D() {
+  try {
+    const installee = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (!installee || navigator.connection?.saveData || !navigator.serviceWorker.controller) return;
+    const cle = 'coach-echecs:3d-cache-v1';
+    if (localStorage.getItem(cle)) return;
+    const go = () => Promise.all(['./vendor/three.module.js', './data/pieces-3d.json'].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); })))
+      .then(() => localStorage.setItem(cle, '1')).catch(() => {});
+    (window.requestIdleCallback || ((f) => setTimeout(f, 8000)))(() => setTimeout(go, 5000));
+  } catch { /* rien : la 3D se chargera à la première utilisation */ }
+}
+
 async function registerServiceWorker() {
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
   let reg;
   try {
     reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
   } catch { return; /* navigation privée, stockage refusé… : l'application marche en ligne */ }
+  prechauffer3D();
   // Une version attend déjà (installée lors d'une visite précédente).
   if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg);
   reg.addEventListener('updatefound', () => {

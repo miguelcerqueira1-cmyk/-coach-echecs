@@ -656,7 +656,7 @@ export class TrainingPage {
         ${this.puzzleRushHtml()}
         ${this.drapeauHtml()}
         <section class="card hub-card hub-rush" data-zone="reflexes">
-          <h2>${L('⚡ Rush réfutations', '⚡ Refutation rush')}</h2>
+          <h2>${L('⚡ Punitions en série', '⚡ Punishment streak')}</h2>
           <p class="small">${L('Les coups douteux de tes ouvertures s’enchaînent : punis-les avant la fin du chrono, qui raccourcit à chaque réussite. 3 vies. Bats ton record !', 'Dubious moves from your openings come one after another: punish them before the clock runs out; it gets shorter with every success. 3 lives. Beat your best!')}</p>
           <p class="small"><strong>${L(`🏆 Record : ${chargerRush().best}`, `🏆 Best: ${chargerRush().best}`)}</strong> <span class="muted">· ${L(`${this.idsRush().length} ${pl(this.idsRush().length, 'réfutation', 'réfutations')} de tes ouvertures`, `${this.idsRush().length} ${pl(this.idsRush().length, 'refutation', 'refutations')} from your openings`)}</span></p>
           ${isPro() ? '' : `<p class="small muted" data-rush-gratuit>${L(`Gratuit : ${RUSH_GRATUITS} parties par jour (${resteJour(this.rushRestants(), 'fr')}). Pro : sans limite.`, `Free: ${RUSH_GRATUITS} games a day (${resteJour(this.rushRestants(), 'en')}). Pro: unlimited.`)}</p>`}
@@ -1350,7 +1350,7 @@ export class TrainingPage {
     const p = profil || { temps: 45, sites: [], cadences: [] };
     const chk = (name, val, label, on) => `<label class="chip-check"><input type="${name === 'temps' ? 'radio' : 'checkbox'}" name="rp-${name}" value="${val}" ${on ? 'checked' : ''}> ${esc(label)}</label>`;
     return `<section class="card routine routine-setup" data-routine data-routine-profil>
-      <h2>${L('📅 Construisons ta routine', '📅 Let’s build your routine')}</h2>
+      <h2>${L('📅 Construisons ton plan du jour', '📅 Let’s build your daily plan')}</h2>
       <p class="small">${L('Trois questions, et l’appli te prépare chaque jour un programme adapté. Tu pourras les changer quand tu veux.', 'Three questions, and the app prepares a tailored programme for you every day. You can change them whenever you like.')}</p>
       <fieldset><legend>${L('Ce que tu veux, d’abord', 'What you want, first')}</legend>${Object.entries(OBJECTIFS).filter(([k, o]) => !o.ancien || p.objectif === k).map(([k, o]) => `<label class="chip-check"><input type="radio" name="rp-objectif" value="${k}" ${p.objectif === k ? 'checked' : ''}> ${esc(o.nom)}</label>`).join('')}</fieldset>
       <fieldset><legend>${L('Tu perds surtout à cause de…', 'You mostly lose because of…')}</legend>${Object.entries(BESOINS).map(([k, o]) => chk('besoins', k, o.nom, (p.besoins || []).includes(k))).join('')}</fieldset>
@@ -1359,7 +1359,7 @@ export class TrainingPage {
       <fieldset><legend>${L('🌐 Où joues-tu ?', '🌐 Where do you play?')}</legend>${Object.entries(SITES).map(([k, l]) => chk('sites', k, l, !p.horsLigne && p.sites.includes(k))).join('')}${chk('horsligne', '1', L('🙋 Je ne joue pas encore en ligne', '🙋 I don’t play online yet'), !!p.horsLigne)}</fieldset>
       <fieldset><legend>${L('⚡ Tu joues plutôt en Blitz, en Rapide… ?', '⚡ Do you mostly play Blitz, Rapid…?')}</legend>${Object.entries(CADENCES).map(([k, l]) => chk('cadences', k, l, p.cadences.includes(k))).join('')}</fieldset>
       <p class="error-text small" data-profil-err></p>
-      <div class="actions"><button type="button" class="primary" data-profil-ok>${L('Créer ma routine', 'Create my routine')}</button>${profil ? `<button type="button" data-profil-annuler>${L('Annuler', 'Cancel')}</button>` : ''}</div>
+      <div class="actions"><button type="button" class="primary" data-profil-ok>${L('Créer mon plan du jour', 'Create my daily plan')}</button>${profil ? `<button type="button" data-profil-annuler>${L('Annuler', 'Cancel')}</button>` : ''}</div>
     </section>`;
   }
 
@@ -1435,7 +1435,7 @@ export class TrainingPage {
     const question = questionHtml();
     return `<details class="card routine" data-routine ${(question && !debutant) || this.routineFermee === false ? 'open' : ''}>
       <summary><h2>${L('📅 Ton plan du jour', '📅 Your plan for today')}</h2> <span class="routine-mini-barre" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="routine-pct">${pct} %</span> <span class="routine-prog">${faits} / ${blocs.length}</span>${s ? ` <span class="badge ok">🔥 ${L(`${s} ${pl(s, 'jour complet', 'jours complets')}`, `${s} full ${pl(s, 'day', 'days')}`)}</span>` : ''}</summary>
-      ${debutant ? `<p class="small routine-debutant" data-routine-debutant>${L('🌱 Commence par l’étape en cours du <strong>parcours débutant</strong> (juste en dessous) ; la routine vient en plus, quand tu as le temps.', '🌱 Start with the current step of the <strong>beginner path</strong> (just below); the routine comes on top, when you have time.')}</p>` : ''}
+      ${debutant ? `<p class="small routine-debutant" data-routine-debutant>${L('🌱 Commence par l’étape en cours du <strong>parcours débutant</strong> (juste en dessous) ; ton plan du jour vient en plus, quand tu as le temps.', '🌱 Start with the current step of the <strong>beginner path</strong> (just below); the routine comes on top, when you have time.')}</p>` : ''}
       ${question}
       <ol class="routine-list">${blocs.map((b) => {
         const ok = j.faits.includes(b.id);
@@ -1929,7 +1929,7 @@ export class TrainingPage {
         // 3 ratés ou plus sur un thème : « Ajouter <thème> à ma routine » (5 problèmes dans « Ajouté par toi »).
         const rates = b.total - b.ok;
         const ajout = theme.id !== 'mix' && rates >= 3 ? { cle: `theme:${theme.id}`, type: 'theme', theme: theme.id, n: 5, titre: [`5 problèmes : ${theme.nom}`, `5 puzzles: ${theme.nom}`], tag: ['Problèmes', 'Puzzles'] } : null;
-        this.el.querySelector('.hub-head')?.insertAdjacentHTML('afterbegin', `<p class="hub-result">${esc(msg)}${ajout ? `<br>${esc(L(`${rates} ratés sur « ${theme.nom} ».`, `${rates} missed on “${theme.nom}”.`))} ${boutonAjoutHtml('theme', ajout, L(`Ajouter « ${theme.nom} » à ma routine`, `Add “${theme.nom}” to my routine`))}` : ''}</p>`);
+        this.el.querySelector('.hub-head')?.insertAdjacentHTML('afterbegin', `<p class="hub-result">${esc(msg)}${ajout ? `<br>${esc(L(`${rates} ratés sur « ${theme.nom} ».`, `${rates} missed on “${theme.nom}”.`))} ${boutonAjoutHtml('theme', ajout, L(`Ajouter « ${theme.nom} » à mon plan`, `Add “${theme.nom}” to my routine`))}` : ''}</p>`);
         if (ajout) brancherAjouts(this.el.querySelector('.hub-result'), { theme: ajout });
       },
     });
@@ -2164,7 +2164,7 @@ export class TrainingPage {
     const idees = [
       idee('data-journee="decouvrir"', '🔍', L('Je découvre', 'Discover'), L('joue des coups, l’appli te dit leur nom', 'play moves, the app tells you their name')),
       pb ? idee('data-journee="problemes"', '🧩', L('Problèmes par thème', 'Puzzles by theme'), reste(pb)) : '',
-      rush && this.idsRush().length ? idee('data-journee="rush"', '⚡', L('Rush réfutations', 'Refutation rush'), reste(rush)) : '',
+      rush && this.idsRush().length ? idee('data-journee="rush"', '⚡', L('Punitions en série', 'Punishment streak'), reste(rush)) : '',
       idee('data-journee="ordi"', '♟', L('Une partie contre Miguel', 'A game against Miguel'), L('sans limite', 'unlimited')),
     ].filter(Boolean).slice(0, 4);
     const rejouer = a.journee ? '' : `<button type="button" class="link-btn" data-journee-rejouer>${esc(a.gratuit ? L(`↺ Rejouer : ${a.titre || a.label}`, `↺ Replay: ${a.titre || a.label}`) : L(`Encore : ${a.titre || a.label}`, `More: ${a.titre || a.label}`))}</button>`;
@@ -2172,7 +2172,7 @@ export class TrainingPage {
       <p class="journee-sur">${L('Ta journée est faite ✔', 'Your day is done ✔')}</p>
       <h2 class="journee-titre">${L('Bravo ! Envie de plus ? Explore l’appli', 'Well done! Want more? Explore the app')}</h2>
       <div class="journee-idees">${idees.join('')}</div>
-      <p class="small journee-bas">${rejouer}${rejouer ? ' · ' : ''}<span class="muted">${L('Demain, une nouvelle routine t’attend.', 'Tomorrow, a new routine is waiting for you.')}</span></p>
+      <p class="small journee-bas">${rejouer}${rejouer ? ' · ' : ''}<span class="muted">${L('Demain, un nouveau plan du jour t’attend.', 'Tomorrow, a new routine is waiting for you.')}</span></p>
     </div>`;
   }
 
@@ -2209,7 +2209,7 @@ export class TrainingPage {
       puzzleRush: L(`tes ${LIMITES.puzzleRush} sprints tactiques du jour`, `your ${LIMITES.puzzleRush} tactics sprints for today`),
       drapeau: L(`tes ${LIMITES.drapeau} séries « Avant le drapeau » du jour`, `your ${LIMITES.drapeau} “Before the flag” runs for today`),
       erreurs: L(`tes ${LIMITES.erreurs} erreurs corrigées du jour`, `your ${LIMITES.erreurs} fixed mistakes for today`),
-      rush: L(`tes ${RUSH_GRATUITS} parties de Rush réfutations du jour`, `your ${RUSH_GRATUITS} refutation rush games for today`),
+      rush: L(`tes ${RUSH_GRATUITS} séries de punitions du jour`, `your ${RUSH_GRATUITS} punishment streaks for today`),
     }[type];
     openPaywall({ message: L(`Bravo, tu as fait ${quoi} ! Reviens demain : tu en auras de nouveau. Tes leçons et la partie contre Miguel restent sans limite. Avec Pro, tu continues tout de suite.`, `Well done, you’ve done ${quoi}! Come back tomorrow for more. Your lessons and games against Miguel stay unlimited. With Pro, you can keep going right now.`) });
   }
