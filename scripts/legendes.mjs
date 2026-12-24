@@ -20,6 +20,7 @@ const ETUDES = process.env.ETUDES ? process.env.ETUDES.split(',') : ['TyYe7iYu',
   'XAbxnp53', 'HALtyMwL', 'nurfx2OL', 'edeMUtJW', 'np5U294M',
   '45nzR0lH', 'J9GGiLxm', 'a2qUVLj3', 'NA28aU3x', 'sabfoIzO', '8DC5cVBx'];
 const ECART = 120; // le coup du champion doit valoir au moins 1,2 pion de plus que les 2 autres choix
+const ECART_MIN = 80; // parties où ce seuil laisse moins de 3 moments
 const MAX_MOMENTS = 7;
 
 const tete = (pgn, k) => (pgn.match(new RegExp(`\\[${k} "([^"]*)"\\]`)) || [])[1] || '';
@@ -108,7 +109,13 @@ async function construire() {
   for (const p of decouper(readFileSync(SOURCE, 'utf8'))) {
     // Tri rapide (profondeur 12, écart plus large), puis confirmation de chaque moment à la profondeur 18.
     const candidats = new Set((await moments(e, p, 12, null, ECART * 0.6)).map((x) => x.ply));
-    const m = (await moments(e, p, 18, candidats)).slice(0, MAX_MOMENTS);
+    let m = (await moments(e, p, 18, candidats)).slice(0, MAX_MOMENTS);
+    // Moins de 3 moments (les simples reprises sont écartées) : écart un peu plus petit, 0,8 pion au lieu de 1,2.
+    if (m.length < 3) {
+      const c2 = new Set((await moments(e, p, 12, null, ECART_MIN * 0.6)).map((x) => x.ply));
+      const m2 = (await moments(e, p, 18, c2, ECART_MIN)).slice(0, MAX_MOMENTS);
+      if (m2.length > m.length) m = m2;
+    }
     const { sans } = rejouer(p);
     const url = tete(p, 'ChapterURL');
     parties.push({
@@ -125,6 +132,52 @@ async function construire() {
   writeFileSync(OUT, JSON.stringify({ source: 'Études Lichess des championnats du monde (lichess.org/@/Lichess)', profondeur: 18, parties }) + '\n');
 }
 
+// --completer : ne recalcule que les parties qui ont moins de 3 moments (plus rapide que tout reconstruire).
+async function completer(dossier) {
+  const remplacees = [];
+  const d = JSON.parse(readFileSync(OUT, 'utf8'));
+  const sources = new Map(decouper(readFileSync(SOURCE, 'utf8')).map((p) => [tete(p, 'ChapterURL'), p]));
+  const e = await new NodeEngine().init();
+  for (const x of d.parties) {
+    if (x.moments.length >= 3) continue;
+    const p = sources.get(x.source);
+    const c2 = new Set((await moments(e, p, 12, null, ECART_MIN * 0.6)).map((y) => y.ply));
+    const m2 = (await moments(e, p, 18, c2, ECART_MIN)).slice(0, MAX_MOMENTS);
+    if (m2.length > x.moments.length) x.moments = m2.map(({ ply, san, autres, mat }) => ({ ply, san, autres, ...(mat ? { mat: true } : {}) }));
+    console.log(x.annee, x.blancs, '-', x.noirs, x.moments.length);
+    // Toujours moins de 3 : une autre partie gagnée du même match (dossier des études téléchargées).
+    if (x.moments.length < 3 && dossier) {
+      const etude = x.source.split('/').at(-2);
+      const autres = decouper(readFileSync(`${dossier}/${etude}.pgn`, 'utf8'))
+        .filter((q) => /^(1-0|0-1)$/.test(tete(q, 'Result')) && tete(q, 'ChapterURL') !== x.source)
+        .filter((q) => { try { const n = rejouer(q).sans.length; return n >= 40 && n <= 130; } catch { return false; } });
+      for (const q of autres) {
+        const c = new Set((await moments(e, q, 12, null, ECART_MIN * 0.6)).map((y) => y.ply));
+        if (c.size < 3) continue;
+        const m = (await moments(e, q, 18, c, ECART_MIN)).slice(0, MAX_MOMENTS);
+        if (m.length < 3) continue;
+        const url = tete(q, 'ChapterURL');
+        Object.assign(x, { id: url.split('/').slice(-2).join('-'), blancs: nom(tete(q, 'White')), noirs: nom(tete(q, 'Black')),
+          annee: Number(tete(q, 'Date').slice(0, 4)), lieu: tete(q, 'Site'), evenement: tete(q, 'Event'), ronde: tete(q, 'Round'),
+          resultat: tete(q, 'Result'), source: url, coups: rejouer(q).sans,
+          moments: m.map(({ ply, san, autres: au, mat }) => ({ ply, san, autres: au, ...(mat ? { mat: true } : {}) })) });
+        remplacees.push([sources.size, q]);
+        console.log('  →', x.annee, x.blancs, '-', x.noirs, x.moments.length);
+        break;
+      }
+    }
+  }
+  e.quit();
+  // Les parties remplacées rejoignent data/legendes/parties.pgn (la source du script).
+  if (remplacees.length) {
+    const garde = d.parties.map((x) => x.source);
+    const toutes = [...sources.values(), ...remplacees.map(([, q]) => q)];
+    writeFileSync(SOURCE, toutes.filter((q) => garde.includes(tete(q, 'ChapterURL'))).join('\n\n') + '\n');
+  }
+  writeFileSync(OUT, JSON.stringify(d) + '\n');
+}
+
 const i = process.argv.indexOf('--choisir');
 if (i > 0) await choisir(process.argv[i + 1]);
+else if (process.argv.includes('--completer')) await completer(process.argv[process.argv.indexOf('--completer') + 1]);
 else await construire();

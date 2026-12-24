@@ -58,7 +58,14 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   **Fait** : lots 1 + 2 (fiches corrigées, règle « le coup ? perd seul » dans verify-repertoire, Pourquoi faux, HTML brut,
   mode nuit, promotion EN) et lot 3 (mondes : exercices justes, démonstrations, règles, coup refusé expliqué, débutants
   sans chiffres, vitrine → « Continuer : monde N »). **Reste du lot 3 pour le lot 7** : barre d'onglets cachée en jeu
-  (exercices coupés), calcul des exercices hors fil principal. Suite : lot 4.
+  (exercices coupés), calcul des exercices hors fil principal.
+  **Lot 4 fait** : noms d'ouverture traduits (nomFr), leçon (coup d'une autre leçon pas compté faux, « Tu sais jouer » ≥ 70 %),
+  Blitz (réussite ≥ 2/3, Noirs au trait aussi, pendule 3+2), Légendes (plus de simples reprises, ≥ 3 moments par partie,
+  noms et lieux en français, coups à revoir au bilan ; `node scripts/legendes.mjs --completer <études>`), Maître (thème
+  « centre » sans prise de pion ; études Lichess à télécharger SANS commentaires : `?comments=false&variations=false`),
+  filtre de niveau par défaut selon le questionnaire. **Lot 5 commencé** : échange mal nommé, « Merci pour la pièce »
+  seulement pour une pièce offerte, problème du jour 900–1500, outils du propriétaire repliés, mot « trou » remplacé.
+  Suite : fin du lot 5 (points 2, 4–11, 13–15 de l'audit).
   - Légendes : menus « Trier » (date, joueur, difficulté, pas encore jouées) et « Joueur » (24 déc., demande utilisateur).
 - **Retours testeur monde 1 (24 déc.)** : animation des pièces mesurée à chaque saut (la pièce sortait de l'échiquier
   quand la page défilait) ; tour : étape « une pièce noire sur son chemin, elle peut la prendre » + consigne et réponse
