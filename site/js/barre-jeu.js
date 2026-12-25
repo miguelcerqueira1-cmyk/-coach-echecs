@@ -10,7 +10,9 @@ export function enJeu(doc = document) {
     if (!p || p.classList.contains('hidden')) continue;
     for (const b of p.querySelectorAll('.board')) {
       if (b.tagName === 'SPAN' || b.getAttribute('role') === 'img') continue;
-      if (b.offsetParent !== null || b.getClientRects().length) return true;
+      // Un vrai échiquier de jeu est grand et visible (pas un aperçu, ni un reste masqué par un parent).
+      const r = b.getBoundingClientRect();
+      if (r.width >= 160 && r.height >= 160 && getComputedStyle(b).visibility !== 'hidden') return true;
     }
   }
   return false;
@@ -22,5 +24,9 @@ export function suivreBarreJeu(doc = document) {
   const planifier = () => { if (!prevu) { prevu = true; requestAnimationFrame(maj); } };
   new MutationObserver(planifier).observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] });
   addEventListener('hashchange', planifier);
+  // iPhone (appli installée) : retour au premier plan, rotation, page restaurée → on revérifie.
+  addEventListener('pageshow', planifier);
+  addEventListener('resize', planifier);
+  doc.addEventListener('visibilitychange', planifier);
   planifier();
 }

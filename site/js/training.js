@@ -508,11 +508,17 @@ export class TrainingPage {
   // jour ; fiches gratuites d'abord. Lien de défi (#/defi/<fiche>/p), ou null si aucune ne convient.
   problemeDuJour(now = Date.now()) {
     const actifs = this.actifs();
-    const ok = this.data.entries.filter((e) => actifs.includes(e.rep) && defiDe(e, 'p'));
+    // Filtre sans chess.js (la ligne a bien un coup fautif suivi d'une réponse), puis defiDe sur la seule fiche
+    // retenue : rejouer toutes les fiches à chaque affichage ralentissait l'Accueil et S'entraîner (25 déc.).
+    const aLigne = (e) => { const t = e?.punition; return t?.san?.length && t.marked >= 0 && t.marked + 1 < t.san.length; };
+    const ok = this.data.entries.filter((e) => actifs.includes(e.rep) && aLigne(e));
     const libres = ok.filter((e) => canOpenFiche(e.id));
     const liste = libres.length ? libres : ok;
     if (!liste.length) return null;
-    const e = liste[Math.floor(now / 86400000) % liste.length];
+    const j = Math.floor(now / 86400000);
+    let e = null;
+    for (let k = 0; k < liste.length && !e; k++) { const x = liste[(j + k) % liste.length]; if (defiDe(x, 'p')) e = x; }
+    if (!e) return null;
     return `#/defi/${e.id}/p`;
   }
 

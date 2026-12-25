@@ -16,6 +16,10 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   règles » → parcours « Apprendre à jouer » en 5 mondes (#/regles, voir plus bas).
 
 ## Fait récemment (résumé ; détail dans l'historique)
+- **Lenteur et barre du bas (25 déc., retour iPhone appli installée)** : l'analyse Stockfish de la page Moteur ne tourne
+  plus en arrière-plan sur les autres pages (relancée en y revenant) ; « problème du jour » : plus de rejeu de toutes les
+  fiches à chaque affichage (Accueil 2× plus rapide). Barre du bas : cachée seulement si un échiquier jouable ≥ 160 px est
+  visible, revérifiée au retour au premier plan / rotation. Bug de la barre NON reproduit en simulation : demander où.
 - **Profil allégé (25 déc., demande utilisateur « trop chargé »)** : en haut un résumé (carte de rang, jours d'affilée,
   objectif du jour en XP), puis 3 onglets `#/progression/progres|rang|objectifs` : Progrès (Mes progrès, classement en
   ligne avec la période, tableaux détaillés repliés) · Mon rang (échelle, points et badges, objectif XP) · Objectifs

@@ -380,6 +380,9 @@ const CANDIDATES = 3; // coups candidats comparés (MultiPV) ; 1 pendant la suit
 
 async function runAnalysis(movetime, { deeper = false } = {}) {
   const g = state.game;
+  // Pas de calcul en arrière-plan hors de la page Moteur (latence sur téléphone, 25 déc.) : relancé en y revenant.
+  const pageCourante = document.body.dataset.page;
+  if (pageCourante && pageCourante !== 'moteur') { state.analysis = { ...state.analysis, status: 'pause' }; return; }
   if (engine.state !== 'ready') {
     state.analysis.status = engine.state === 'error' ? 'engine-error' : 'waiting-engine';
     renderAdvice();
