@@ -480,13 +480,15 @@ test('Ma progression : courbe Lichess, classements Chess.com, routine sur 4 sema
   });
   await page.goto('./#/entrainement');
   await page.click('[data-lien-progression]');
-  await expect(page).toHaveURL(/#\/progression$/);
+  await expect(page).toHaveURL(/#\/progression\/rang$/);
+  await page.click('[data-prog-onglet="progres"]');
   const li = page.locator('[data-prog-lichess]');
   await expect(li).toContainText('Blitz');
   await expect(li).toContainText('1042');
   await expect(li.locator('.prog-courbe').first()).toBeVisible();
   await expect(page.locator('[data-prog-chesscom]')).toContainText('760');
   await expect(page.locator('[data-prog-chesscom]')).toContainText('record 812');
+  await page.locator('[data-prog-plus] > summary').click();
   await expect(page.locator('[data-prog-routine] tbody tr')).toHaveCount(4);
   await expect(page.locator('[data-prog-entrainement]')).toContainText('1/22');
   await page.click('[data-periode="0"]');
@@ -500,7 +502,7 @@ test('Ma progression : objectif de cote (départ = cote actuelle, avancement), r
     { name: 'Blitz', points: [[2026, 5, 1, 990], [2026, 10, 20, 1042]] },
   ] }));
   await page.addInitScript(() => localStorage.setItem('coach-echecs:mes-parties', JSON.stringify({ lichess: 'LeugiMC' })));
-  await page.goto('./#/progression');
+  await page.goto('./#/progression/objectifs');
   const obj = page.locator('[data-prog-objectif]');
   await expect(obj.locator('[data-obj-actuel]')).toHaveText('1042');
   await obj.locator('[data-obj-cible]').fill('1000');

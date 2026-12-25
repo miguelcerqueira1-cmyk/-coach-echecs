@@ -3266,3 +3266,23 @@ button.quota-off { filter: grayscale(.8); opacity: .6; box-shadow: none; }
 .file-btn:hover { border-color: var(--accent); }
 .games-status { scroll-margin-bottom: calc(var(--bas, 0px) + 16px); }
 :root[data-niveau="0"] [data-pas-n0] { display: none !important; }
+
+/* ---------- Profil allégé (25 déc.) : résumé (rang, série, objectif du jour) + 3 onglets ---------- */
+.prog-resume { display: grid; gap: 10px; }
+.prog-resume .rang-carte { margin: 0; }
+.prog-resume-chiffres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.prog-resume-chiffres > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 16px; background: var(--surface-2); min-width: 0; }
+.prog-resume-chiffres .hub-big { font-size: 1.15rem; }
+.prog-resume-chiffres .xp-bar { margin-top: 4px; }
+.prog-onglets { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--surface-2); position: sticky; top: 0; z-index: 2; }
+.prog-onglet { flex: 1 1 0; min-width: 0; min-height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--text); font-weight: 600; font-size: .88rem; cursor: pointer; padding: 0 6px; }
+.prog-onglet[aria-selected="true"] { background: var(--accent); color: var(--accent-contrast); }
+.prog-panneau { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+.prog-panneau > .card, .prog-panneau > section { margin: 0; }
+.prog-enligne { margin: 0 4px; }
+.prog-obj-xp { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+@media (min-width: 1000px) { .prog-onglets-page { max-width: 760px; } }
+.prog-resume .rang-txt { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+.prog-resume .rang-txt .rang-barre { grid-row: auto; }
+.prog-resume .rang-suite { text-align: left; }
+.prog-onglets { position: static; }

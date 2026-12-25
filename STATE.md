@@ -16,6 +16,12 @@ Une étape terminée → la résumer en 1 à 3 lignes ici ; le détail ancien va
   règles » → parcours « Apprendre à jouer » en 5 mondes (#/regles, voir plus bas).
 
 ## Fait récemment (résumé ; détail dans l'historique)
+- **Profil allégé (25 déc., demande utilisateur « trop chargé »)** : en haut un résumé (carte de rang, jours d'affilée,
+  objectif du jour en XP), puis 3 onglets `#/progression/progres|rang|objectifs` : Progrès (Mes progrès, classement en
+  ligne avec la période, tableaux détaillés repliés) · Mon rang (échelle, points et badges, objectif XP) · Objectifs
+  (objectif de classement, rappel quotidien). Bloc « Aide » retiré (bouton « ? » de l'en-tête). Page ≈ 2,3 fois moins longue.
+  Suite prévue (maquette validée https://claude.ai/artifact/6nL6oejatQdkg5Bqkjaukw, pas encore codée, « pour le moment ça
+  va ») : plan du jour bâti sur les faiblesses détectées, S'entraîner en 3 familles, compétences groupées dans le Profil.
 
 - **Niveaux et objectifs (23 déc.)** : les modules `src/*.ts` proposés (prefs, onboarding, calibration) traduits en
   `site/js/prefs-core.js` (pas de TypeScript sur le site ; `src/` supprimé). Questionnaire : 5 niveaux (0–400, 400–600,

@@ -1024,7 +1024,7 @@ test('Aide : « ? » de l’Accueil → « Bien démarrer », « Y aller » ouvr
   await expect(dlg).toBeHidden();
   await expect(page).toHaveURL(/#\/entrainement/);
   await page.goto('./#/progression');
-  await page.click('#page-progression [data-prog-aide]');
+  await page.click('#btn-aide');
   await expect(dlg).toContainText('Bien démarrer');
 });
 

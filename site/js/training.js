@@ -609,7 +609,7 @@ export class TrainingPage {
           <span class="m-etape-titre">${esc(suite.titre || suite.label)}</span>
           <span class="m-etape-sous">${L('Prochaine étape :', 'Next step:')} ${esc(suite.sous || suite.label)}</span>
         </button>`}
-        <p class="small"><button type="button" class="link-btn" data-jouer-ordi>${L('♟ Ou joue une partie contre Miguel', '♟ Or play a game against Miguel')}</button> · <a href="#/progression" data-lien-progression>${L('Mes points et badges', 'My points and badges')}</a></p>
+        <p class="small"><button type="button" class="link-btn" data-jouer-ordi>${L('♟ Ou joue une partie contre Miguel', '♟ Or play a game against Miguel')}</button> · <a href="#/progression/rang" data-lien-progression>${L('Mes points et badges', 'My points and badges')}</a></p>
       </section>`}
       <div class="hub-head" data-resultats></div>
       <nav class="tuiles" aria-label="${L('Sections de l’entraînement', 'Training sections')}">

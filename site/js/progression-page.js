@@ -5,7 +5,7 @@ import {
 } from './progression-core.js';
 import { charger as chargerRoutine, blocsDuJour, profilDe, jour } from './routine-core.js';
 import { loadProgress, vraiesErreurs, dashboard, chargerRevision } from './progress.js';
-import { echelleHtml } from './rangs.js';
+import { echelleHtml, carteRangHtml } from './rangs.js';
 import { initialiser as initXp, enregistrer as enregistrerXp, xpDuJour, BADGES, OBJECTIFS } from './succes-core.js';
 import { filtrerData, REPERTOIRES } from './mon-repertoire.js';
 import { chargerFinales } from './finales.js';
@@ -28,6 +28,7 @@ export class ProgressionPage {
     this.el = el;
     this.client = client;
     this.periode = 182;
+    this.onglet = 'progres'; // Profil allégé (25 déc.) : progres | rang | objectifs
     this.lichess = null; // { etat, series, erreur }
     this.chesscom = null;
   }
@@ -37,6 +38,8 @@ export class ProgressionPage {
   }
 
   show() {
+    const m = (location.hash || '').match(/^#\/progression\/(progres|rang|objectifs)/);
+    if (m) this.onglet = m[1];
     if (!this.data) {
       // Maîtrise par ouverture (même calcul que l'Entraînement) : répertoire des ouvertures choisies.
       chargerRepertoire().then((j) => { this.data = filtrerData(j); this.render(); }).catch(() => {});
@@ -237,14 +240,8 @@ export class ProgressionPage {
     const board = this.data ? dashboard(this.data, chargerRevision(), p) : null;
     const actifs = this.data ? this.data.choisis.filter((id) => this.data.entries.some((e) => e.rep === id)) : [];
     return `${echelleHtml()}<h2>${L('⭐ Mes points et badges', '⭐ My points and badges')}</h2>
-      <div class="xp-row">
-
-        <div class="xp-box" data-xp-objectif><strong>${L('🎯 Objectif du jour', '🎯 Daily goal')}</strong> <span class="small ${duJour >= xp.objectif ? 'ok-text' : 'muted'}">${duJour} / ${xp.objectif} XP${duJour >= xp.objectif ? ' ✔' : ''}</span>
-          <div class="xp-bar obj"><span style="width:${Math.min(100, Math.round((100 * duJour) / xp.objectif))}%"></span></div>
-          <label class="tiny muted">${L('Objectif', 'Goal')} <select data-objectif>${OBJECTIFS.map((o) => `<option value="${o}" ${o === xp.objectif ? 'selected' : ''}>${o} XP</option>`).join('')}</select></label></div>
-      </div>
+      <label class="small muted prog-obj-xp">${L('Objectif de points par jour', 'Daily points goal')} <select data-objectif>${OBJECTIFS.map((o) => `<option value="${o}" ${o === xp.objectif ? 'selected' : ''}>${o} XP</option>`).join('')}</select></label>
       ${board ? `<div class="hub-stats" data-prog-chiffres>
-        <div><span class="hub-big">🔥 ${board.streak}</span><span class="muted small">${L(pl(board.streak, 'jour d’affilée', 'jours d’affilée'), pl(board.streak, 'day in a row', 'days in a row'))}</span></div>
         ${actifs.map((id) => `<div><span class="hub-big">${board.byRep[id].pct} %</span><span class="muted small">${esc(REPERTOIRES[id].titre)}</span></div>`).join('')}
         <div><span class="hub-big">${actifs.reduce((a, id) => a + board.byRep[id].due, 0)}</span><span class="muted small">${L(pl(actifs.reduce((a, id) => a + board.byRep[id].due, 0), 'position à revoir', 'positions à revoir'), pl(actifs.reduce((a, id) => a + board.byRep[id].due, 0), 'position to review', 'positions to review'))}</span></div>
       </div>` : ''}
@@ -284,6 +281,39 @@ export class ProgressionPage {
     }));
   }
 
+  // En haut du Profil : rang, série de jours, objectif du jour (3 chiffres, le reste dans les onglets).
+  resumeHtml() {
+    const p = loadProgress();
+    const xp = initXp(p);
+    const duJour = xpDuJour(xp);
+    const serie = this.data ? dashboard(this.data, chargerRevision(), p).streak : 0;
+    return `<section class="prog-resume" data-prog-resume>
+      ${carteRangHtml(xp.total)}
+      <div class="prog-resume-chiffres">
+        <div><span class="hub-big">🔥 ${serie}</span><span class="small muted">${L(pl(serie, 'jour d’affilée', 'jours d’affilée'), pl(serie, 'day in a row', 'days in a row'))}</span></div>
+        <div data-xp-objectif><span class="hub-big ${duJour >= xp.objectif ? 'ok-text' : ''}">${duJour} / ${xp.objectif} XP${duJour >= xp.objectif ? ' ✔' : ''}</span><span class="small muted">${L('objectif du jour', 'daily goal')}</span>
+          <div class="xp-bar obj"><span style="width:${Math.min(100, Math.round((100 * duJour) / xp.objectif))}%"></span></div></div>
+      </div></section>`;
+  }
+
+  ongletHtml() {
+    const ps = this.pseudos();
+    if (this.onglet === 'rang') return `<section class="card" data-prog-points>${this.pointsHtml()}</section>`;
+    if (this.onglet === 'objectifs') return `<section class="card" data-prog-objectif>${this.objectifHtml()}</section>
+      <section class="card" data-prog-rappels>${this.rappelsHtml()}</section>`;
+    const enLigne = ps.lichess || ps.chesscom;
+    return `${this.progresHtml()}
+      ${enLigne ? `<section class="card"><h2>📈 ${L('Mon classement en ligne', 'My online rating')}</h2>
+        <div class="chips" role="group" aria-label="${L('Période des courbes', 'Curve period')}">${PERIODES.map(([k, l]) => `<button type="button" class="chip" data-periode="${k}" aria-pressed="${String(Number(k) === this.periode)}">${l}</button>`).join('')}</div>
+        ${ps.lichess ? `<div data-prog-lichess><h3>Lichess · ${esc(ps.lichess)}</h3>${this.lichessHtml()}</div>` : ''}
+        ${ps.chesscom ? `<div data-prog-chesscom><h3>Chess.com · ${esc(ps.chesscom)}</h3>${this.chessComHtml()}</div>` : ''}
+      </section>` : `<p class="small muted prog-enligne">${L('Tu joues en ligne ? Mets ton pseudo dans <a href="#/parties">Mes parties</a> : ta vraie cote et sa courbe s’afficheront ici.', 'Do you play online? Add your username in <a href="#/parties">My games</a>: your real rating and its curve will show here.')}</p>`}
+      <details class="card prog-plus" data-prog-plus><summary><strong>${L('Mes tableaux détaillés', 'My detailed tables')}</strong> <span class="small muted">${L('plans des 4 dernières semaines, entraînement', 'plans over the last 4 weeks, training')}</span></summary>
+        <section data-prog-routine><h3>📅 ${L('Mes plans du jour (4 dernières semaines)', 'My daily plans (last 4 weeks)')}</h3>${this.routineHtml()}</section>
+        <section data-prog-entrainement><h3>🎯 ${L('Mon entraînement', 'My training')}</h3>${this.entrainementHtml()}</section>
+      </details>`;
+  }
+
   render() {
     if (this.nouveau()) {
       this.el.innerHTML = `<div class="progression" data-prog-nouveau>
@@ -297,24 +327,14 @@ export class ProgressionPage {
       this.bindProgres();
       return;
     }
-    this.el.innerHTML = `<div class="progression">
-      ${this.progresHtml()}
-      <section class="card" data-prog-points>${this.pointsHtml()}</section>
-      <section class="card prog-aide"><p class="small">${L('Une question sur l’appli ? Où trouver tes leçons, les problèmes, tes parties…', 'A question about the app? Where to find your lessons, puzzles, games…')}</p><button type="button" class="small-btn" data-prog-aide>${L('? Aide', '? Help')}</button></section>
-      <section class="card"><h2>📈 ${L('Ma progression', 'My progress')}</h2>
-        <p class="small muted">${L('Tes classements, ton plan du jour et ton entraînement au même endroit. Chiffres tirés de Lichess, de Chess.com et de ce que tu as fait dans l’appli : rien n’est estimé.', 'Your ratings, your daily plan and your training in one place. Figures taken from Lichess, Chess.com and what you did in the app: nothing is estimated.')}</p>
-        <div class="chips" role="group" aria-label="${L('Période des courbes', 'Curve period')}">${PERIODES.map(([k, l]) => `<button type="button" class="chip" data-periode="${k}" aria-pressed="${String(Number(k) === this.periode)}">${l}</button>`).join('')}</div>
-      </section>
-      <section class="card" data-prog-objectif>${this.objectifHtml()}</section>
-      <section class="card" data-prog-rappels>${this.rappelsHtml()}</section>
-      ${this.pseudos().lichess ? `<section class="card" data-prog-lichess><h3>Lichess · ${esc(this.pseudos().lichess)}</h3>${this.lichessHtml()}</section>` : ''}
-      ${this.pseudos().chesscom ? `<section class="card" data-prog-chesscom><h3>Chess.com · ${esc(this.pseudos().chesscom)}</h3>${this.chessComHtml()}</section>` : ''}
-      ${this.pseudos().lichess || this.pseudos().chesscom ? '' : `<section class="card"><p class="small">${L('Tu joues en ligne ? Mets ton pseudo dans <a href="#/parties">Mes parties</a> : ta vraie cote et sa courbe s’afficheront ici.', 'Do you play online? Add your username in <a href="#/parties">My games</a>: your real rating and its curve will show here.')}</p></section>`}
-      <details class="card prog-plus" data-prog-plus><summary><strong>${L('Mes tableaux détaillés', 'My detailed tables')}</strong> <span class="small muted">${L('plans des 4 dernières semaines, entraînement', 'routine over the last 4 weeks, training')}</span></summary>
-        <section data-prog-routine><h3>📅 ${L('Mes plans du jour (4 dernières semaines)', 'My daily plans (last 4 weeks)')}</h3>${this.routineHtml()}</section>
-        <section data-prog-entrainement><h3>🎯 ${L('Mon entraînement', 'My training')}</h3>${this.entrainementHtml()}</section>
-      </details>
+    const ONGLETS = [['progres', L('Progrès', 'Progress')], ['rang', L('Mon rang', 'My rank')], ['objectifs', L('Objectifs', 'Goals')]];
+    this.el.innerHTML = `<div class="progression prog-onglets-page">
+      ${this.resumeHtml()}
+      <div class="prog-onglets" role="tablist" aria-label="${L('Profil', 'Profile')}">${ONGLETS.map(([k, l]) => `<button type="button" role="tab" class="prog-onglet" data-prog-onglet="${k}" aria-selected="${k === this.onglet}">${l}</button>`).join('')}</div>
+      <div class="prog-panneau" role="tabpanel">${this.ongletHtml()}</div>
     </div>`;
+    this.el.querySelectorAll('[data-prog-onglet]').forEach((b) => b.addEventListener('click', () => { this.onglet = b.dataset.progOnglet; try { history.replaceState(null, '', `#/progression/${this.onglet}`); } catch { /* rien */ } this.render(); }));
+    this.el.querySelector('[data-rang-carte]')?.addEventListener('click', (ev) => { ev.preventDefault(); this.onglet = 'rang'; this.render(); });
     this.el.querySelectorAll('[data-periode]').forEach((b) => b.addEventListener('click', () => { this.periode = Number(b.dataset.periode); this.render(); }));
     this.el.querySelector('[data-prog-aide]')?.addEventListener('click', () => window.dispatchEvent(new CustomEvent('ouvrir-aide')));
     this.el.querySelector('[data-objectif]')?.addEventListener('change', (ev) => {
