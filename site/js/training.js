@@ -55,7 +55,7 @@ import { sousTitreMenu as rvSousTitre, dejaVu as rvVu, ouvrirExplication as rvEx
 import { THEMES_PROBLEMES, themeDe, lire as lireProblemes, ecrire as ecrireProblemes, difficultePour, noterProbleme, themesFaibles, signe, OBJECTIF_JOUR, reussisAujourdhui } from './problemes-core.js';
 import { StockfishGameRunner } from './partie-stockfish.js';
 import { lire as lireMondesSF } from './mondes-core.js';
-import { NIVEAUX_SF, nomSimple, lire as lireSF, ecrire as ecrireSF, departDepuis } from './partie-stockfish-core.js';
+import { NIVEAUX_SF, lire as lireSF, ecrire as ecrireSF, departDepuis } from './partie-stockfish-core.js';
 import { CADENCES_PENDULE, cadenceDe, nomCadence } from './pendule-core.js';
 import { loadProgress, saveProgress, dashboard, pickFiches, planTheorie, recordLesson, recordEtoiles, noterPassage, SU_OBJECTIF, etoilesPour, vraiesErreurs, markCorrige, bilanFiches } from './progress.js';
 import { LessonView } from './cours.js';
@@ -158,6 +158,13 @@ function bravoRoutine() {
   t.textContent = L('Bravo, plan du jour terminé !', 'Well done, today’s plan is complete!');
   document.body.append(t);
   setTimeout(() => t.remove(), 3200);
+}
+
+// Réglage précis : chaque version de Miguel a 2 niveaux (doux, puis plus fort) ; on le dit au lieu de répéter le nom (25 déc.).
+function libelleNiveauMiguel(n) {
+  const v = versionDe(n);
+  if (v.niveaux.length < 2) return v.nom;
+  return v.niveaux[0] === Number(n) ? L(`${v.nom} · en douceur`, `${v.nom} · gentle`) : L(`${v.nom} · plus fort`, `${v.nom} · stronger`);
 }
 
 export class TrainingPage {
@@ -1973,7 +1980,7 @@ export class TrainingPage {
       <div class="mg-versions mg-amis" data-mg-amis>${AMIS.map((a) => `<button type="button" class="mg-version${ami?.id === a.id ? ' actif' : ''}" data-mg-ami="${a.id}" aria-pressed="${ami?.id === a.id}"><span class="mg-tete">${profSvg(a.expr, { perso: a.perso })}</span><strong>${esc(a.nom)}</strong></button>`).join('')}</div>
       <details class="ordi-avance" data-sf-niveau-champ ${ami ? 'hidden' : ''}><summary>${L('Réglage précis du niveau', 'Exact level setting')}</summary>
       <label class="ordi-champ"><span>${L('Niveau', 'Level')}</span>
-        <select data-sf-niveau>${NIVEAUX_SF.filter((x) => ouverts.includes(x.n)).map((x) => `<option value="${x.n}" ${x.n === niv ? 'selected' : ''}>${esc(L(`Niveau ${x.n} — ${versionDe(x.n).nom} (${nomSimple(x.n)})`, `Level ${x.n} — ${versionDe(x.n).nom} (${nomSimple(x.n)})`))}${x.n > 4 && !pro ? ' (Pro)' : ''}</option>`).join('')}</select>
+        <select data-sf-niveau>${NIVEAUX_SF.filter((x) => ouverts.includes(x.n)).map((x) => `<option value="${x.n}" ${x.n === niv ? 'selected' : ''}>${esc(libelleNiveauMiguel(x.n))}${x.n > 4 && !pro ? ' (Pro)' : ''}</option>`).join('')}</select>
       </label></details>
       <div class="ordi-champ"><span>${L('Ta couleur', 'Your colour')}</span><div class="chips" data-sf-camps>${puce('data-sf-camp', 'w', camp, L('Blancs', 'White'))}${puce('data-sf-camp', 'b', camp, L('Noirs', 'Black'))}${puce('data-sf-camp', 'hasard', camp, L('Au hasard', 'Random'))}</div></div>
       <div class="ordi-champ"><span>${L('Pendule', 'Clock')}</span><div class="chips" data-sf-cadences>${CADENCES_PENDULE.map((c) => puce('data-sf-cadence', c.id, cad, esc(nomCadence(c)))).join('')}</div></div>
